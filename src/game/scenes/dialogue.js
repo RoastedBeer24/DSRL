@@ -6,7 +6,7 @@ import { readControls } from '../controls.js';
 import { sfx } from '../sound.js';
 
 const BOX = { x: 6, y: 336, w: W - 12, h: 92 };
-const SKIP = { x: W - 62, y: 6, w: 56, h: 16 };
+const SKIP = { x: W - 62, y: 44, w: 56, h: 16 };
 const TYPE_SPEED = 38;   // 초당 글자 수
 
 export class DialogueScene {
@@ -21,7 +21,7 @@ export class DialogueScene {
     input.takeDrag();
     this.t += dt; this.age += dt;
     if (this.age < 0.25) return;   // 직전 조작이 대사를 넘기지 않게
-    const skip = c.pause || input.taps.some((p) => p.x >= SKIP.x - 4 && p.y <= SKIP.y + SKIP.h + 6);
+    const skip = c.pause || input.taps.some((p) => p.x >= SKIP.x - 4 && p.y >= SKIP.y - 6 && p.y <= SKIP.y + SKIP.h + 6);
     if (skip) { sfx(this.app, 'select'); return this.finish(); }
     if (c.confirm || c.tapped) {
       const full = this.lines[this.i].text.length;

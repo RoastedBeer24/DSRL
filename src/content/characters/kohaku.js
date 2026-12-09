@@ -5,7 +5,7 @@ import sheetUrl from '../../../assets/characters/fox-shrine-maiden-sheet.png';
 import sheetMeta from '../../../assets/characters/fox-shrine-maiden-sheet.json';
 import base from '../../../assets/characters/fox-shrine-maiden-portrait.png';
 import smile from '../../../assets/characters/fox-shrine-maiden-portrait-smile.png';
-import wink from '../../../assets/characters/fox-shrine-maiden-portrait-wink.png';
+import sad from '../../../assets/characters/fox-shrine-maiden-portrait-sad.png';
 import laugh from '../../../assets/characters/fox-shrine-maiden-portrait-laugh.png';
 
 const UP = -Math.PI / 2;
@@ -13,7 +13,7 @@ const UP = -Math.PI / 2;
 export default {
   id: 'kohaku', name: '코하쿠', title: '여우귀 무녀',
   sheet: { url: sheetUrl, meta: sheetMeta },
-  portraits: { base, smile, wink, laugh },
+  portraits: { base, smile, laugh, sad },   // 128×128
   // 판정점은 스프라이트 틀(32×48)의 (16, 24)
   stats: { speed: 158, focusSpeed: 72, maxHp: 3, hitR: 1.6 },
   quotes: { win: '"해냈다! 다 같이 유부 먹으러 가자~!"', lose: '"으으… 한 판만 더 할래!"' },

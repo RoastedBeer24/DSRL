@@ -4,7 +4,7 @@ import { aim, tick, fan, ring, rain, DOWN } from '../patterns.js';
 import { bossAssets } from '../boss-assets.js';
 export default {
   id: 'scifi', name: '폐허 도시의 하늘',
-  line: '쇠로 된 새가 잔뜩 날아다녀! 삑삑거리는 게 좀 귀여운데?', face: 'wink',
+  line: '쇠로 된 새가 잔뜩 날아다녀! 삑삑거리는 게 좀 귀여운데?', face: 'smile',
   bg: ['#0c1a1c', '#12282a', '#1a383a', '#8affc0'],
   sprites: {
     drone: { w: 20, h: 18, paint(P) { P.rect(1, 7, 4, 4, '#5a6478'); P.rect(15, 7, 4, 4, '#5a6478'); P.disc(10, 9, 5.5, '#9aa6bc'); P.disc(9, 7, 2.5, '#c8d2e4'); P.disc(10, 10.5, 2.2, '#1a1024'); P.px(9, 10, '#5dff9a'); P.px(10, 10, '#5dff9a'); P.px(10, 11, '#5dff9a'); } },
