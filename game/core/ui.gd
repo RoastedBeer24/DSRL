@@ -1,0 +1,100 @@
+# 그리기 도구: 글자, 패널, 초상화. 게임 화면(270×480) 위에 즉시 그리는 방식이다.
+# c 는 지금 그리고 있는 CanvasItem. 초상화처럼 원본 해상도로 보여야 하는 그림은 hires 에 쌓아 두면 main 이 화면 해상도로 그린다.
+extends RefCounted
+
+var c: CanvasItem
+var font: Font            # Galmuri11 (12px, 24px)
+var font_s: Font          # Galmuri9 (10px)
+var hires: Array = []     # [tex, Rect2(게임 좌표), Color]
+var inp
+
+func load_fonts() -> void:
+	font = load("res://assets/ui/fonts/Galmuri11.ttf")
+	font_s = load("res://assets/ui/fonts/Galmuri9.ttf")
+	for f in [font, font_s]:
+		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		f.hinting = TextServer.HINTING_NONE
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+
+func _f(size: String) -> Array:
+	match size:
+		"s": return [font_s, 10]
+		"l": return [font, 24]
+	return [font, 12]
+
+## 글자. o: size "s"/"m"/"l", align "left"/"center"/"right", color, alpha, outline(false 면 외곽선 없음), lh 줄 간격
+func text(s: String, x: float, y: float, o := {}) -> void:
+	var fs := _f(o.get("size", "m"))
+	var f: Font = fs[0]
+	var sz: int = fs[1]
+	var col: Color = o.get("color", Color.WHITE)
+	col.a *= float(o.get("alpha", 1.0))
+	var lh: float = o.get("lh", sz + 3)
+	var al: String = o.get("align", "left")
+	var yy := y
+	for line in s.split("\n"):
+		var w := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var xx := x
+		if al == "center": xx = x - w / 2.0
+		elif al == "right": xx = x - w
+		var p := Vector2(roundf(xx), roundf(yy) + f.get_ascent(sz))
+		if o.get("outline", true):
+			c.draw_string_outline(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 1 if sz < 12 else 2, Color(0.04, 0.02, 0.07, col.a))
+		c.draw_string(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+		yy += lh
+
+func width(s: String, size := "m") -> float:
+	var fs := _f(size)
+	return fs[0].get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs[1]).x
+
+## 너비 w 에 맞춰 줄바꿈한 문자열. 띄어쓰기에서 먼저 끊고, 한 단어가 너무 길면 글자에서 끊는다.
+func wrap(s: String, w: float, size := "m") -> String:
+	var out: Array = []
+	for para in s.split("\n"):
+		var line := ""
+		for word in para.split(" "):
+			var t: String = word if line == "" else line + " " + word
+			if width(t, size) <= w:
+				line = t
+				continue
+			if line != "": out.append(line)
+			line = ""
+			for ch in word:
+				if width(line + ch, size) > w:
+					out.append(line)
+					line = ""
+				line += ch
+		out.append(line)
+	return "\n".join(out)
+
+func rect(x: float, y: float, w: float, h: float, col: Color) -> void:
+	c.draw_rect(Rect2(x, y, w, h), col)
+
+func panel(x: float, y: float, w: float, h: float, border := Color("5a4a7a"), fill := Color(0.06, 0.04, 0.1, 0.92)) -> void:
+	c.draw_rect(Rect2(x, y, w, h), fill)
+	c.draw_rect(Rect2(x + 0.5, y + 0.5, w - 1, h - 1), border, false, 1.0)
+
+## 화면 전체를 어둡게. 앞 장면이 쌓아 둔 초상화도 같이 어두워진다.
+func dim(a: float) -> void:
+	c.draw_rect(Rect2(0, 0, 270, 480), Color(0.03, 0.02, 0.06, a))
+	for h in hires: h[2] = Color(h[2].r * (1 - a), h[2].g * (1 - a), h[2].b * (1 - a), h[2].a)
+
+## 초상화. 틀은 게임 화면에, 그림은 화면 해상도로 그린다.
+func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WHITE, border := Color("5a4a7a"), flip := false) -> void:
+	c.draw_rect(Rect2(x - 1, y - 1, size + 2, size + 2), Color(0.06, 0.04, 0.1, mod.a))
+	c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
+	if tex: hires.append([tex, Rect2(x, y, size, size), mod, flip])
+
+func tex(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
+	c.draw_texture(t, Vector2(roundf(x), roundf(y)), mod)
+
+func tex_c(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
+	c.draw_texture(t, Vector2(roundf(x - t.get_width() / 2.0), roundf(y - t.get_height() / 2.0)), mod)
+
+## 메뉴 한 줄(버튼). 선택돼 있으면 밝게. 눌렸는지 돌려준다.
+func button(r: Rect2, label: String, sel: bool, o := {}) -> bool:
+	panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if sel else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.95) if sel else Color(0.06, 0.04, 0.1, 0.9))
+	var sz: String = o.get("size", "m")
+	var th := 12 if sz == "m" else 10
+	text(label, r.position.x + r.size.x / 2.0, r.position.y + (r.size.y - th) / 2.0 - 1, {"align": "center", "size": sz, "color": o.get("color", Color("ffe9a0") if sel else Color.WHITE)})
+	return inp.tapped(r)

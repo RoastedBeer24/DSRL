@@ -1,0 +1,55 @@
+# 저장: 설정과 진행 상황을 user://save.json 한 파일에 둔다.
+extends RefCounted
+
+const PATH := "user://save.json"
+var d := {}
+
+static func defaults() -> Dictionary:
+	return {
+		"vol": {"master": 1.0, "music": 0.7, "sfx": 0.8, "voice": 1.0}, "mute": false,
+		# 키 설정: 동작마다 두 칸. 값은 물리 키코드(0 = 비어 있음)
+		"keys": {
+			"up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S], "left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D],
+			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_X, KEY_SPACE],
+			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0],
+		},
+		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
+		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "fps": false},
+		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
+		"name": "", "stones": 0, "best": 0, "seen": {}, "device": "",
+	}
+
+func _init() -> void:
+	d = defaults()
+	if FileAccess.file_exists(PATH):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		if j is Dictionary: _merge(d, j)
+	if d.device == "":
+		d.device = "%08x%08x" % [randi(), randi()]
+		if d["name"] == "": d["name"] = "여우 %03d" % (randi() % 1000)
+		flush()
+
+# 저장 파일에 없는 새 항목은 기본값을 쓴다
+func _merge(base: Dictionary, over: Dictionary) -> void:
+	for k in over:
+		if base.has(k) and base[k] is Dictionary and over[k] is Dictionary and k != "seen": _merge(base[k], over[k])
+		elif k == "keys": pass
+		else: base[k] = over[k]
+	if over.has("keys") and over["keys"] is Dictionary:
+		var bk: Dictionary = base["keys"]
+		var ok: Dictionary = over["keys"]
+		for a in ok:
+			if bk.has(a) and ok[a] is Array and ok[a].size() >= 2: bk[a] = [int(ok[a][0]), int(ok[a][1])]
+
+func flush() -> void:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(d))
+
+func reset_progress() -> void:
+	d.stones = 0; d.best = 0; d.seen = {}
+	flush()
+
+func reset_all() -> void:
+	var dev: String = d.device
+	d = defaults(); d.device = dev; d["name"] = "여우 %03d" % (randi() % 1000)
+	flush()

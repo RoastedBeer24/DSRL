@@ -1,0 +1,112 @@
+# 대화 장면: 초상화 두 장과 대사 상자. 눌러서 넘기고, 건너뛸 수 있다.
+# 줄마다 음성 파일(assets/voice/<줄 id>.mp3)이 있으면 함께 튼다. 넘기면 음성도 끊긴다.
+# 자동 진행을 켜면 음성이 끝난 뒤(음성이 없으면 글자 수에 맞춘 시간 뒤) 스스로 넘어간다.
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const CPS := [22.0, 38.0, 70.0, 9999.0]     # 글자 속도 (설정: 느리게 / 보통 / 빠르게 / 즉시)
+
+var app
+var me
+var boss: Dictionary
+var lines: Array
+var done: Callable
+var i := 0
+var t := 0.0
+var shown := 0.0
+var wait := 0.0
+var has_voice := false
+var skip_rect := Rect2(C.W - 62, 44, 56, 18)
+var auto_rect := Rect2(C.W - 122, 44, 56, 18)
+
+func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable) -> void:
+	app = a
+	me = me_def
+	boss = boss_def
+	lines = lines_
+	done = done_
+	app.snd.duck(true)
+	_start()
+
+func _start() -> void:
+	t = 0.0; shown = 0.0; wait = 0.0
+	var l: Dictionary = lines[i]
+	has_voice = app.snd.voice(l.voice)
+	app.save.d.seen[l.id] = true
+
+func _finish() -> void:
+	app.snd.voice_stop()
+	app.snd.duck(false)
+	app.save.flush()
+	app.pop()
+	if done.is_valid(): done.call()
+
+func update(dt: float) -> void:
+	var inp = app.inp
+	var d: Dictionary = app.save.d.dialogue
+	t += dt
+	var l: Dictionary = lines[i]
+	var n: int = l.text.length()
+	shown = min(float(n), shown + CPS[clampi(int(d.speed), 0, 3)] * dt)
+	if inp.tapped(skip_rect) or inp.back():
+		_finish()
+		return
+	if inp.tapped(auto_rect) or inp.key_hit(KEY_A):
+		d.auto = not d.auto
+		inp.taps.clear()
+	var next: bool = inp.confirm() or inp.any_tap() or inp.hit("burst")
+	if next and shown < n:
+		shown = n
+		next = false
+	if shown >= n and d.auto and not next:
+		# 자동 진행: 음성이 있으면 끝날 때까지, 없으면 읽을 시간만큼 기다린다
+		if has_voice and app.snd.voice_playing(): wait = 0.0
+		else:
+			wait += dt
+			if wait > (0.6 if has_voice else 1.0 + n * 0.06): next = true
+	if next:
+		i += 1
+		if i >= lines.size(): _finish()
+		else: _start()
+
+func draw(c: CanvasItem) -> void:
+	var ui = app.ui
+	ui.dim(0.45)
+	var l: Dictionary = lines[i]
+	var mine: bool = l.who == "me"
+	var mp: Dictionary = app.assets.chars[me.id].portraits
+	var bp: Dictionary = app.assets.bosses[boss.id].portraits
+	var bc := Color(boss.color)
+	# 지금 말하는 쪽 표정만 바뀐다. 듣는 쪽은 직전 표정을 유지한 채 어두워진다.
+	var mf := "base"
+	var bf := "base"
+	for k in i + 1:
+		if lines[k].who == "me": mf = lines[k].face
+		else: bf = lines[k].face
+	var dimc := Color(0.45, 0.45, 0.55)
+	ui.portrait(mp.get(mf, mp.base), 4, 190, 128, Color.WHITE if mine else dimc, me.color if mine else Color("3a3048"))
+	ui.portrait(bp.get(bf, bp.base), C.W - 132, 190, 128, dimc if mine else Color.WHITE, Color("3a3048") if mine else bc)
+	var col: Color = me.color if mine else bc
+	ui.panel(6, 338, C.W - 12, 84, col)
+	var nm: String = me.name if mine else boss.name
+	var nw: float = ui.width(nm, "s") + 12
+	var nx: float = 10.0 if mine else C.W - 10.0 - nw
+	ui.panel(nx, 324, nw, 15, col, Color(0.1, 0.06, 0.16, 1))
+	ui.text(nm, nx + 6, 326, {"size": "s", "color": col})
+	var full: String = ui.wrap(l.text, C.W - 32)
+	# 줄바꿈 위치가 글자가 찍히는 동안 바뀌지 않도록, 다 줄바꿈한 뒤 앞에서부터 보인다
+	var vis := ""
+	var left := int(shown)
+	for ch in full:
+		if ch == "\n": vis += ch
+		elif left > 0:
+			vis += ch
+			left -= 1
+		else: break
+	ui.text(vis, 16, 352, {"lh": 17})
+	if shown >= l.text.length() and int(t * 2.5) % 2 == 0: ui.text("▼", C.W - 20, 406, {"size": "s", "color": col})
+	ui.button(skip_rect, "건너뛰기", false, {"size": "s"})
+	ui.button(auto_rect, "자동 켬" if app.save.d.dialogue.auto else "자동 끔", app.save.d.dialogue.auto, {"size": "s"})
+
+func state() -> Dictionary:
+	return {"screen": "dialogue", "line": i, "id": lines[i].id}

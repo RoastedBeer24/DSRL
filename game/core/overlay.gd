@@ -1,0 +1,45 @@
+# 게임 화면 위, 창 해상도로 그리는 것들: 초상화(원본 해상도 그대로)와 터치 버튼.
+extends Control
+var app
+var btn := {}
+
+func _draw() -> void:
+	var px: float = app.px
+	var o: Vector2 = app.view_rect.position
+	# 초상화: 256 원본을 게임 속 128 자리에 그린다. 2배 화면이면 1:1 로 찍힌다.
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_equal_approx(fmod(px, 2.0), 0.0) else CanvasItem.TEXTURE_FILTER_LINEAR
+	for h in app.ui.hires:
+		var r: Rect2 = h[1]
+		draw_texture_rect(h[0], Rect2(o + r.position * px, r.size * px), false, h[2])
+	if not (app.buttons_on and app.inp.touch_seen): return
+	var f: Font = app.ui.font_s
+	var sz := int(10 * max(1.0, floor(px)))
+	for id in btn:
+		var b: Dictionary = btn[id]
+		var on: bool = app.inp.btn_held(id) or (id == "burst" and app.burst_fill >= 1.0)
+		if id == "pause":
+			var w: float = 3.0 * px
+			draw_rect(Rect2(b.pos.x - w * 1.5, b.pos.y - w * 1.5, w, w * 3.0), Color(1, 1, 1, 0.7))
+			draw_rect(Rect2(b.pos.x + w * 0.5, b.pos.y - w * 1.5, w, w * 3.0), Color(1, 1, 1, 0.7))
+			continue
+		draw_circle(b.pos, b.r, Color(1, 1, 1, 0.16 if on else 0.08))
+		if id == "burst":
+			# 충전 표시를 겸한다: 게이지만큼 아래부터 차오른다
+			var fill: float = clamp(app.burst_fill, 0.0, 1.0)
+			var col := Color(1.0, 0.54, 0.72, 0.5) if fill >= 1.0 else Color(0.37, 0.7, 1.0, 0.4)
+			var R: float = b.r - 3.0 * px
+			var y0: float = R - 2.0 * R * fill
+			var pts := PackedVector2Array()
+			for i in 25:
+				var yy: float = lerp(y0, R, i / 24.0)
+				var hw: float = sqrt(max(0.0, R * R - yy * yy))
+				pts.append(b.pos + Vector2(-hw, yy))
+			for i in 25:
+				var yy2: float = lerp(R, y0, i / 24.0)
+				var hw2: float = sqrt(max(0.0, R * R - yy2 * yy2))
+				pts.append(b.pos + Vector2(hw2, yy2))
+			if fill > 0.02 and pts.size() >= 3 and y0 < R - 1.0: draw_colored_polygon(pts, col)
+		draw_arc(b.pos, b.r, 0, TAU, 40, Color(1, 1, 1, 0.9 if on else 0.45), max(1.0, px * 0.75))
+		var lab: String = b.label
+		var tw := f.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		draw_string(f, b.pos + Vector2(-tw / 2.0, sz * 0.35), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("ffe46a") if on else Color.WHITE)

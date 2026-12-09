@@ -1,0 +1,28 @@
+{
+ "_doc": "화자별 음성 설정. 더빙할 때 ElevenLabs 의 voice_id 와 연기 지시를 여기에 적는다. scripts/voice-lines.py 가 이 표와 대사 파일로 녹음 목록을 만든다.",
+ "kohaku": {
+  "name": "코하쿠",
+  "voice_id": "",
+  "direction": "밝고 활발한 소녀. 말끝이 올라간다."
+ },
+ "kuroha": {
+  "name": "쿠로하",
+  "voice_id": "",
+  "direction": "낮고 차분하다. 감정을 누르고 말한다."
+ },
+ "noel": {
+  "name": "노엘",
+  "voice_id": "",
+  "direction": "장난기 많고 들뜬 목소리."
+ },
+ "fa00": {
+  "name": "FA-00",
+  "voice_id": "",
+  "direction": "억양이 거의 없는 기계적인 말투."
+ },
+ "nihil": {
+  "name": "니힐",
+  "voice_id": "",
+  "direction": "작고 느린 속삭임."
+ }
+}

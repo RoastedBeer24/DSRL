@@ -1,0 +1,216 @@
+# 플레이 장면: 런을 굴리고, 소리·이야기·코옵 통신을 잇고, HUD 를 그린다.
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const Bg = preload("res://game/run/bg.gd")
+const D = preload("res://game/run/draw.gd")
+const Story = preload("res://game/core/story.gd")
+const Hud = preload("res://game/scenes/hud.gd")
+
+const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
+
+var app
+var g
+var bg
+var t := 0.0
+var coop := false
+var story_q = null        # 곧 띄울 대화 { t, lines, done }
+var banner = null         # 페이즈가 바뀔 때의 한마디 { line, t, boss }
+var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
+var notice_t := 0.0
+var handled_end := false
+var snap_t := 0
+
+func _init(a, run) -> void:
+	app = a
+	g = run
+	coop = g.players.size() > 1
+	var snd = app.snd
+	snd.duck(false)
+	g.on("zoneStart", func(w, _b): _on_zone(w))
+	g.on("bossWarn", func(_a, _b):
+		snd.music("")
+		snd.play("warn"))
+	g.on("bossSpawn", func(e, _b):
+		snd.music(e.def.get("music", "boss-" + e.def.id))
+		_queue_story(e, "meet", Callable()))
+	g.on("bossShift", func(e, idx):
+		snd.play("boom", 0.05, 0.7)
+		if app.save.d.display.flash: g.flash = 0.2
+		g.shake = 0.4
+		g.add_fx("burst", e.x, e.y)
+		if coop: return
+		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx)
+		if ls.size() > 0:
+			banner = {"line": ls[0], "t": 0.0, "boss": e.def}
+			snd.voice(ls[0].voice)
+			app.save.d.seen[ls[0].id] = true)
+	g.on("bossDown", func(e, _b):
+		snd.play("boom")
+		snd.music("")
+		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
+	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
+	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
+	g.on("zoneClear", func(_a, _b): snd.play("clear"))
+	g.on("playerHit", func(_p, _b): snd.play("hurt"))
+	g.on("playerDown", func(_a, _b):
+		snd.play("boom")
+		snd.music(""))
+	g.on("burst", func(_p, _b): snd.play("burst"))
+	g.on("dash", func(p, _b): if p.local: snd.play("dash"))
+	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
+	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
+	if g.world: _on_zone(g.world)
+	if coop: app.net.lost.connect(_on_lost)
+
+func _on_zone(w) -> void:
+	bg = Bg.new(w, g.zone + 1)
+	app.backdrop = Color(w.bg[1])
+	app.queue_redraw()
+	app.snd.music(w.music)
+	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
+	load("res://assets/audio/music-%s.mp3" % w.boss.get("music", "boss-" + w.boss.id))
+	banner = null
+	handled_end = false
+
+## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
+func _queue_story(e, kind: String, done: Callable) -> bool:
+	if coop: return false
+	var ls: Array = Story.lines(g.me.def.id, e.def.id, kind)
+	if ls.is_empty(): return false
+	if app.save.d.dialogue.skip_seen and ls.all(func(l): return app.save.d.seen.has(l.id)): return false
+	story_q = {"t": C.STORY_DELAY, "lines": ls, "boss": e.def, "done": done}
+	return true
+
+func _on_lost() -> void:
+	if g.mode == "guest":
+		app.net.close()
+		app.replace(load("res://game/scenes/notice.gd").new(app, "호스트와 연결이 끊어졌습니다."))
+	else:
+		for p in g.players:
+			if not p.local: p.gone = true
+		notice = "상대가 나갔습니다. 혼자 이어 갑니다."
+		notice_t = 4.0
+
+## 통신으로 받은 것을 런에 반영한다.
+func pump_in() -> void:
+	if not coop: return
+	var net = app.net
+	if g.mode == "guest":
+		for e in net.in_events: g.apply_event(e)
+		net.in_events.clear()
+		if net.snap != null:
+			g.apply_snapshot(net.snap)
+			net.snap = null
+	else:
+		for r in net.in_reqs:
+			if r[0] == "up": g.apply_upgrade(g.players[1], r[1])
+			else: g.apply_request(1, r)
+		net.in_reqs.clear()
+		if net.gstate != null:
+			g.apply_guest_state(1, net.gstate)
+			net.gstate = null
+
+## 이번 갱신에 쌓인 것을 상대에게 보낸다.
+func pump_out() -> void:
+	if not coop or not app.net.coop():
+		g.out.clear(); g.req.clear()
+		return
+	var net = app.net
+	snap_t += 1
+	if g.mode == "host":
+		if not g.out.is_empty():
+			net.send("ev", g.out.duplicate())
+			g.out.clear()
+		if snap_t % 2 == 0: net.send_fast("snap", g.snapshot())
+	else:
+		if not g.req.is_empty():
+			net.send("req", g.req.duplicate())
+			g.req.clear()
+		if snap_t % 2 == 0: net.send_fast("gs", g.guest_state())
+
+func update(dt: float) -> void:
+	var c: Dictionary = app.inp.controls()
+	if c.pause and g.ended == "":
+		app.push(load("res://game/scenes/pause.gd").new(app, self))
+		return
+	tick(dt, c)
+
+## 한 걸음. 코옵에서는 메뉴가 떠 있어도 계속 불린다 (조작만 빈 값).
+func tick(dt: float, c: Dictionary) -> void:
+	t += dt
+	notice_t = max(0.0, notice_t - dt)
+	app.buttons_on = true
+	app.burst_fill = g.me.gauge / 100.0
+	pump_in()
+	if g.world == null:
+		pump_out()
+		return
+	g.update(dt, c)
+	pump_out()
+	if banner:
+		banner.t += dt
+		if banner.t > 3.2: banner = null
+	if story_q:
+		story_q.t -= dt
+		if story_q.t <= 0.0:
+			var q: Dictionary = story_q
+			story_q = null
+			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, q.boss, q.lines, q.done))
+	if g.ended != "" and not handled_end:
+		handled_end = true
+		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
+		else: _finish()
+
+func _finish() -> void:
+	var won: bool = g.ended == "won"
+	var s: Dictionary = app.save.d
+	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))
+	var best: bool = g.score > int(s.best)
+	s.stones = int(s.stones) + stones
+	s.best = max(int(s.best), g.score)
+	app.save.flush()
+	if coop: app.net.close()
+	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "picked": g.me.picked, "coop": coop}))
+
+func draw(c: CanvasItem) -> void:
+	if bg == null:
+		app.ui.text("연결 중…", C.W / 2, 220, {"align": "center"})
+		return
+	var sh := Vector2.ZERO
+	if g.shake > 0.0 and app.save.d.display.shake: sh = Vector2(randi_range(-2, 2), randi_range(-2, 2))
+	c.draw_set_transform(sh, 0.0, Vector2.ONE)
+	bg.draw(c, t)
+	D.field(c, g)
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if g.flash > 0.0 and app.save.d.display.flash: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, g.flash * 2.0))
+	Hud.draw(app, g, self)
+
+func test(cmd: String) -> void:
+	match cmd:
+		"god": g.god = true
+		"boss":
+			g.queue.clear()
+			g.wave_t = -9.0
+			for e in g.foes: e.dead = true
+		"hurtboss":
+			if g.boss: g.hurt(g.boss, g.boss.mx * 0.3)
+		"killboss":
+			if g.boss: g.hurt(g.boss, 1e9)
+		"final":
+			g.zone = C.ZONES
+			g.foes.clear()
+			g.boss = null
+			g.begin_zone()
+		"dash": g._start_dash(g.me, Vector2.RIGHT)
+		"fill": g.me.gauge = 100.0
+		"die":
+			g.god = false
+			g.lives = 1
+			g.me.inv = 0.0
+			g.hit_player(g.me)
+
+func state() -> Dictionary:
+	var s: Dictionary = g.state()
+	s.screen = "play"
+	return s

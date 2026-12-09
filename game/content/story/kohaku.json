@@ -1,0 +1,298 @@
+{
+ "_doc": "코하쿠 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다.",
+ "kuroha": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "쿠로하?! 쿠로하 맞지! 이게 얼마 만이야~!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……코하쿠. 여긴 네가 올 곳이 아니야."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "왜 그래? 우리, 유부 하나도 반씩 나눠 먹던 사이잖아."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그때의 나는 이제 없어. 돌아가. 안 가면 쫓아낼 수밖에."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "싫어. 쿠로하를 두고는 안 가!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "……아직이야. 이 정도로 물러설 거였으면, 여기 서 있지도 않았어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "코하쿠……! 왜 그렇게까지 하는 거야!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……여전하네. 한번 정하면 물러설 줄을 몰라."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "쿠로하, 대체 무슨 일이 있었던 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아직은 말 못 해. ……균열 너머에 가면, 알게 될 거야."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 다 끝나고 꼭 들려줘. 약속이야!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "……바보 여우."
+   }
+  ]
+ },
+ "noel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어라라~? 꼬리 달린 손님이네! 혹시 길 잃었어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하늘에 난 균열을 꿰매러 가는 길이야. 지나가도 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "안 되지~ 마침 새 마법을 시험해 볼 상대가 필요했거든!"
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "에에, 그런 게 어딨어!"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "여기 있지롱! 자, 간다~!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "오~ 제법인데? 그럼 이건 어때!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cry",
+     "text": "에잇, 이제 진짜 안 봐줘! 빗자루 출동~!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cry",
+    "text": "우와앙, 모자 끝이 그을렸잖아! 졌다, 졌어~"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "미안! 그래도 재밌었지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……응, 엄청! 균열은 저쪽이야."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "다음엔 내가 이길 거니까, 각오해 둬!"
+   }
+  ]
+ },
+ "fa00": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미확인 개체 접근. 귀, 꼬리 확인. 분류… 불명."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안녕! 나는 코하쿠야. 너는 이름이 뭐야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "형식 번호 FA-00. 본 공역은 봉쇄 중입니다. 즉시 이탈하십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "에프에이… 그럼 \"에이\"라고 부를게! 근데 난 저 너머로 가야 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "경고 무시 확인. 배제 절차를 개시합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "위협 등급 상향. 미사일 포드, 개방."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "damaged",
+     "text": "손상 누적. ……전 무장, 제한 해제."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "기체 손상 72퍼센트. 전투 속행 불가."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "괜찮아? 내가 너무 세게 했나…"
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "……질문. 적대 개체의 손상을 염려하는 이유는."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "싸웠다고 다 적인 건 아니잖아. 다음엔 같이 유부 먹자!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "\"유부\". 기록에 없는 단어. ……저장합니다."
+   }
+  ]
+ },
+ "nihil": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……왔구나. 꿰매러 온 아이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 하늘을 찢은 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "찢은 게 아니야. 이은 거야. 전부 하나로 섞이면… 아무도 혼자가 아니게 되니까."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "그건 섞이는 게 아니라, 다 없어지는 거잖아!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……그래도 괜찮아. 조용해질 테니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안 돼. 시끌벅적한 쪽이 훨씬 좋단 말이야. 내가 보여 줄게!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……시끄러워."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다들, 여기 있어. 네가 지나온 하늘도, 전부."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……이제 그만. 조용해지자."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……따뜻해. 이게, 네가 말한 거야?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "응. 혼자가 싫으면 섞지 말고, 놀러 오면 돼."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "놀러… 가도, 돼?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "당연하지! 유부도 나눠 줄게!"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……응. 그럼, 닫을게. 또 봐, 코하쿠."
+   }
+  ]
+ }
+}

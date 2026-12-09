@@ -1,0 +1,223 @@
+# 앱 뼈대: 화면 배치(PC·모바일), 고정 간격 갱신, 장면 스택, 공용 도구.
+# 게임 화면은 270×480 SubViewport 에 그리고, 창에는 정수 배율(또는 화면 맞춤)로 확대해 보여 준다.
+extends Control
+
+const C = preload("res://game/core/cfg.gd")
+const Save = preload("res://game/core/save.gd")
+const Inp = preload("res://game/core/inp.gd")
+const Ui = preload("res://game/core/ui.gd")
+const Assets = preload("res://game/core/assets.gd")
+const Sound = preload("res://game/core/sound.gd")
+const Net = preload("res://game/core/net.gd")
+const Content = preload("res://game/content/index.gd")
+const Title = preload("res://game/scenes/title.gd")
+const Tester = preload("res://game/core/tester.gd")
+
+const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 f = clamp((fract(p) - 0.5) * px, -0.5, 0.5) + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
+
+var save
+var inp
+var ui
+var assets
+var snd
+var net
+var vp: SubViewport
+var screen: Node2D
+var view: TextureRect
+var overlay: Control
+var scenes: Array = []
+var acc := 0.0
+var px := 2.0                     # 게임 1픽셀이 화면에서 차지하는 크기
+var view_rect := Rect2()
+var mobile := false
+var build := 0
+var buttons_on := false           # 플레이 중에만 화면 버튼을 보인다
+var burst_fill := 0.0             # 버스트 버튼 충전 표시 (0~1)
+var backdrop := Color("0c0814")
+var tester
+
+func _ready() -> void:
+	mobile = OS.has_feature("mobile")
+	build = int(Engine.get_meta("dsrl_build", 0))
+	save = Save.new()
+	inp = Inp.new(save)
+	ui = Ui.new()
+	ui.inp = inp
+	ui.load_fonts()
+	assets = Assets.new()
+	assets.load_all()
+	for ch in Content.characters(): assets.load_char(ch.id, ch.asset)
+	for w in Content.all_worlds(): assets.load_boss(w.boss.id)
+	snd = Sound.new()
+	add_child(snd)
+	snd.setup(save)
+	net = Net.new()
+	net.name = "Net"
+	add_child(net)
+	net.setup(self)
+
+	vp = SubViewport.new()
+	vp.size = Vector2i(C.W, C.H)
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	vp.snap_2d_transforms_to_pixel = true
+	vp.gui_disable_input = true
+	add_child(vp)
+	screen = Node2D.new()
+	screen.set_script(preload("res://game/core/screen.gd"))
+	screen.app = self
+	vp.add_child(screen)
+	view = TextureRect.new()
+	view.texture = vp.get_texture()
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_SCALE
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = SHARP
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	view.material = mat
+	add_child(view)
+	overlay = Control.new()
+	overlay.set_script(preload("res://game/core/overlay.gd"))
+	overlay.app = self
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	get_viewport().size_changed.connect(layout)
+	_init_window()
+	layout()
+	get_tree().set_auto_accept_quit(true)
+	scenes = [Title.new(self)]
+	tester = Tester.new(self)
+
+## PC: 모니터에 맞는 가장 큰 정수 배율로 창을 연다. 양옆에 안내를 둘 자리를 조금 남긴다.
+func _init_window() -> void:
+	if mobile or OS.has_feature("web"): return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--size="):
+			var wh := a.trim_prefix("--size=").split("x")
+			get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+			return
+	var scr := DisplayServer.screen_get_usable_rect()
+	var k: int = max(1, int(floor((scr.size.y - 60) / float(C.H))))
+	var sz := Vector2i(min(scr.size.x, int(C.H * k * 1.3)), C.H * k)
+	get_window().size = sz
+	get_window().position = scr.position + (scr.size - sz) / 2
+	get_window().min_size = Vector2i(C.W, C.H)
+	apply_display()
+
+func apply_display() -> void:
+	if mobile: return
+	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if save.d.display.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != want: DisplayServer.window_set_mode(want)
+
+## 창 크기에 맞춰 게임 화면과 화면 버튼의 자리를 다시 잡는다.
+func layout() -> void:
+	var win := get_viewport_rect().size
+	var top := 0.0
+	var bottom := 0.0
+	if mobile:
+		# 노치·홈 표시줄을 피한다
+		var safe := DisplayServer.get_display_safe_area()
+		var full := DisplayServer.screen_get_size()
+		if safe.size.y > 0 and full.y > 0:
+			top = safe.position.y * win.y / full.y
+			bottom = max(0.0, (full.y - safe.end.y) * win.y / full.y)
+	var avail := Rect2(0, top, win.x, win.y - top - bottom)
+	var fit: float = min(avail.size.x / C.W, avail.size.y / C.H)
+	var whole: float = max(1.0, floor(fit))
+	var mode: String = save.d.display.fit
+	# 자동: 정수 배율이 화면을 충분히 채우면 정수로, 너무 작아지면(주로 휴대폰) 화면에 맞춘다
+	if mode == "integer" or (mode == "auto" and whole / fit >= 0.86): px = whole
+	else: px = fit
+	var size := Vector2(C.W, C.H) * px
+	var pos := Vector2(avail.position.x + (avail.size.x - size.x) / 2.0, avail.position.y + (avail.size.y - size.y) / 2.0)
+	var spare: float = avail.size.y - size.y
+	# 모바일: 남는 세로 공간은 아래로 몰아 엄지를 올려 둘 자리로 쓴다
+	if mobile or inp.touch_seen: pos.y = avail.position.y + min(spare, max(0.0, spare * 0.15))
+	pos = pos.round()
+	view_rect = Rect2(pos, size)
+	view.position = pos
+	view.size = size
+	(view.material as ShaderMaterial).set_shader_parameter("px", px)
+	inp.view_pos = pos
+	inp.view_scale = px
+	# 화면 버튼: 아래에 빈 공간이 넉넉하면 게임 화면 밖에, 아니면 화면 아래쪽에 겹쳐 둔다
+	var r := 24.0 * px
+	var below: float = avail.end.y - view_rect.end.y
+	var by: float = view_rect.end.y + below / 2.0 if below >= r * 2.0 + 12.0 else view_rect.end.y - 34.0 * px
+	overlay.btn = {
+		"focus": {"pos": Vector2(view_rect.position.x + 34.0 * px, by), "r": r, "label": "저속"},
+		"burst": {"pos": Vector2(view_rect.end.x - 34.0 * px, by), "r": r, "label": "버스트"},
+		"pause": {"pos": Vector2(view_rect.end.x - 14.0 * px, view_rect.position.y + 14.0 * px), "r": 11.0 * px, "label": ""},
+	}
+	queue_redraw()
+
+func _input(ev: InputEvent) -> void:
+	var seen: bool = inp.touch_seen
+	inp.handle(ev)
+	if inp.touch_seen != seen: layout()
+
+func _process(delta: float) -> void:
+	inp.now += delta
+	inp.buttons = overlay.btn if (buttons_on and inp.touch_seen) else {}
+	acc += min(delta, 0.1)
+	while acc >= C.STEP:
+		acc -= C.STEP
+		_step()
+	screen.queue_redraw()
+	overlay.queue_redraw()
+	if tester: tester.process(delta)
+
+func _step() -> void:
+	if inp.hit("mute"): snd.toggle_mute()
+	if inp.key_hit(KEY_F11) or (inp.key_hit(KEY_ENTER) and inp.down.has(KEY_ALT)):
+		save.d.display.fullscreen = not save.d.display.fullscreen
+		save.flush()
+		apply_display()
+	buttons_on = false
+	if scenes.size() > 0: scenes[-1].update(C.STEP)
+	inp.end_step()
+
+func draw_game(c: CanvasItem) -> void:
+	ui.c = c
+	ui.hires.clear()
+	c.draw_rect(Rect2(0, 0, C.W, C.H), C.COL_BG)
+	for s in scenes: s.draw(c)
+	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
+
+func push(s) -> void:
+	scenes.append(s)
+
+func pop() -> void:
+	scenes.pop_back()
+
+func replace(s) -> void:
+	scenes = [s]
+
+## 창의 남는 곳: 어두운 바탕. PC 에서 양옆이 넓으면 조작 안내를 적는다.
+func _draw() -> void:
+	var win := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO, win), backdrop.darkened(0.55))
+	draw_rect(view_rect.grow(px), Color(0, 0, 0, 0.6))
+	var side: float = view_rect.position.x
+	if mobile or inp.touch_seen or side < 110.0 * px: return
+	var k: int = max(1, int(round(px * 0.75)))
+	var f: Font = ui.font
+	var sz := 12 * k
+	var x: float = side - 20.0 * k
+	var y: float = view_rect.position.y + 40.0 * k
+	var keys: Dictionary = save.d["keys"]
+	var rows := [["이동", "up"], ["저속(집중)", "focus"], ["대시", "dash"], ["버스트", "burst"], ["일시정지", "pause"], ["음소거", "mute"]]
+	draw_string(f, Vector2(x - 150 * k, y), "조작", HORIZONTAL_ALIGNMENT_RIGHT, 150 * k, sz, Color("ffd24a"))
+	y += 22 * k
+	for r in rows:
+		var kn: String = "방향키 / WASD" if r[1] == "up" and keys.up == [KEY_UP, KEY_W] else Inp.key_name(int(keys[r[1]][0]))
+		draw_string(f, Vector2(x - 150 * k, y), "%s  %s" % [r[0], kn], HORIZONTAL_ALIGNMENT_RIGHT, 150 * k, sz, Color("b8a8c8"))
+		y += 18 * k
+	draw_string(f, Vector2(view_rect.end.x + 20 * k, view_rect.position.y + 40.0 * k), "F11  전체 화면", HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("6a5a7a"))
+	draw_string(f, Vector2(view_rect.end.x + 20 * k, view_rect.end.y - 12 * k), "빌드 %d" % build, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("4a3a5a"))

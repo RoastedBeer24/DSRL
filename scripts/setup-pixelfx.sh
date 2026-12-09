@@ -3,6 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/.pixelfx"
+trap '[ -d "$DEST" ] && touch "$DEST/.gdignore"' EXIT   # Godot 이 이 폴더를 훑지 않게
 if [ -f "$DEST/tools/render.mjs" ]; then
   echo "pixelfx: 이미 준비됨 ($DEST)"
   exit 0

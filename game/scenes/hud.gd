@@ -1,0 +1,91 @@
+# 플레이 화면 위의 표시: 체력, 점수, 구역, 버스트·대시 게이지, 보스 체력, 구역 연출, 페이즈 한마디.
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+
+static func draw(app, g, play) -> void:
+	var ui = app.ui
+	var p = g.me
+	var touch: bool = app.inp.touch_seen
+	var ic: Dictionary = app.assets.icons
+	var coop: bool = g.players.size() > 1
+	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 12, 4)
+	ui.text("%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
+	ui.text("최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
+
+	# 버스트 게이지 (코옵은 두 사람 것을 나란히)
+	var gx := 62.0
+	var gw := C.W - 124.0
+	var gy := C.H - 9.0
+	var n: int = g.players.size()
+	for q in g.players:
+		var x0: float = gx + (gw / n) * q.idx + (1 if q.idx > 0 else 0)
+		var w0: float = gw / n - (1 if n > 1 else 0)
+		var full: bool = q.gauge >= 100.0
+		ui.rect(x0 - 1, gy - 1, w0 + 2, 6, Color("08060c"))
+		ui.rect(x0, gy, w0, 4, Color("2a2444"))
+		var col: Color = (Color.WHITE if int(g.time * 6.0) % 2 == 1 else Color("ff8ab8")) if full else (C.P_COLORS[q.idx] if coop else Color("5fb4ff"))
+		ui.rect(x0, gy, roundf(w0 * q.gauge / 100.0), 4, col)
+	# 대시: 다시 쓸 수 있을 때까지 차오르는 작은 막대
+	var dk: float = 1.0 - clamp(p.dash_cd / (C.DASH.cd * p.mods.dash_cd), 0.0, 1.0)
+	ui.tex(ic["dash"], gx - 14, gy - 12, Color(1, 1, 1, 1.0 if dk >= 1.0 else 0.4))
+	ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
+	ui.rect(gx, gy - 8, roundf(40 * dk), 3, Color("9affc8") if dk >= 1.0 else Color("4a7a6a"))
+
+	if g.boss:
+		var e = g.boss
+		var bw := C.W - 20.0
+		var pn: int = e.def.phases.size()
+		var inv: bool = g.boss_invuln(e)
+		ui.text("%s  %s" % [e.def.title, e.def.name], 10, 18, {"size": "s", "color": Color("ffe2b8")})
+		var names: Array = e.def.get("phase_names", [])
+		if e.phase < names.size() and e.state != "enter":
+			ui.text(names[e.phase], C.W - 10, 18, {"size": "s", "align": "right", "color": Color(e.def.color)})
+		ui.rect(9, 31, bw + 2, 6, Color("08060c"))
+		ui.rect(10, 32, bw, 4, Color("4a1a2a"))
+		var hpk: float = clamp(e.hp / e.mx, 0.0, 1.0) if e.mx > 0.0 else 1.0
+		# 무적일 때는 체력 막대가 하얗게 깜빡인다
+		var hc := Color("ff5a6a")
+		if inv and e.state != "down": hc = Color.WHITE if int(g.time * 8.0) % 2 == 0 else Color("b8b8d8")
+		ui.rect(10, 32, roundf(bw * hpk), 4, hc)
+		for i in range(1, pn): ui.rect(10 + roundf(bw * i / pn), 32, 1, 4, Color("08060c"))
+		if e.state == "shift": ui.text("무적", C.W / 2, 40, {"size": "s", "align": "center", "color": Color.WHITE, "alpha": 0.6 + 0.4 * sin(g.time * 10.0)})
+
+	if coop:
+		for q in g.players:
+			if q.gone or g.dead: continue
+			ui.text(q.name if q.name != "" else "P%d" % (q.idx + 1), q.x, q.y + 20, {"size": "s", "align": "center", "color": C.P_COLORS[q.idx], "alpha": 0.8 if q.local else 0.55})
+	if play.notice_t > 0.0: ui.text(play.notice, C.W / 2, 60, {"size": "s", "align": "center", "color": Color("ffd24a")})
+
+	if p.gauge >= 100.0 and g.phase != "intro":
+		var hint: String = "버스트 준비 · 화면 두 번 누르기" if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
+		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
+
+	match g.phase:
+		"intro":
+			var w = g.world
+			var a: float = clamp(min(g.pt / 0.3, (C.INTRO_TIME - g.pt) / 0.3), 0.0, 1.0)
+			ui.text("최종 구역" if g.is_final else "구역 %d" % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
+			ui.text(w.name, C.W / 2, 64, {"size": "l", "align": "center", "alpha": a})
+			if not coop:
+				# 초상화와 한마디
+				var por: Dictionary = app.assets.chars[p.def.id].portraits
+				ui.portrait(por.get(w.face, por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
+				ui.panel(142, 130, C.W - 148, 78, Color(p.def.color, a), Color(0.06, 0.04, 0.1, 0.9 * a))
+				ui.text(p.def.name, 148, 136, {"size": "s", "color": p.def.color, "alpha": a})
+				ui.text(ui.wrap(w.line, C.W - 160), 148, 152, {"alpha": a})
+		"warn":
+			if int(g.pt * 5.0) % 2 == 0: ui.text("강한 기척이 다가온다…!", C.W / 2, 150, {"align": "center", "color": Color("ff8a7a")})
+		"clear":
+			ui.text("균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
+
+	# 페이즈가 바뀔 때 보스의 한마디
+	var b = play.banner
+	if b:
+		var a2: float = clamp(min(b.t / 0.2, (3.2 - b.t) / 0.3), 0.0, 1.0)
+		var por2: Dictionary = app.assets.bosses[b.boss.id].portraits
+		var bc := Color(b.boss.color)
+		ui.portrait(por2.get(b.line.face, por2.base), 8, 126, 56, Color(1, 1, 1, a2), bc)
+		ui.panel(68, 130, C.W - 76, 48, Color(bc, a2), Color(0.06, 0.04, 0.1, 0.88 * a2))
+		ui.text(b.boss.name, 73, 133, {"size": "s", "color": bc, "alpha": a2})
+		ui.text(ui.wrap(b.line.text, C.W - 88, "s"), 73, 146, {"size": "s", "alpha": a2})

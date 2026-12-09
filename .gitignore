@@ -4,3 +4,7 @@ records/
 dist/
 .DS_Store
 .claude/settings.local.json
+
+.godot/
+build/
+*.translation

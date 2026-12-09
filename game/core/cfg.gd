@@ -1,0 +1,42 @@
+# 게임 전체 수치. 확정 사양과 임시값을 구분해 둔다. 다른 스크립트는 preload 해서 쓴다.
+extends RefCounted
+
+# ── 확정 (CLAUDE.md)
+const W := 270
+const H := 480
+const SPRITE_W := 32
+const SPRITE_H := 48
+const STEP := 1.0 / 60.0
+const PORTRAIT_SRC := 256          # 초상화 원본 한 변
+const PORTRAIT := 128              # 게임 화면 안에서 차지하는 한 변 (화면에는 원본 해상도로 그린다)
+
+# ── 임시 (정해지면 여기만 고친다)
+const ZONES := 3
+const WAVES_PER_ZONE := 7
+const INTRO_TIME := 3.0
+const ZONE_HP_SCALE := 0.35
+const BOSS_HP_SCALE := 0.3
+const DIFF_SCALE := 0.3
+const MAX_BULLETS := 700
+const INV_TIME := 2.6
+const HIT_CLEAR_RADIUS := 90.0
+const GRAZE_RADIUS := 14.0
+const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.5, "per_graze": 0.8, "on_hit": 12.0}
+const SCORE := {"graze": 20, "clear": 10}
+const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
+# 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다.
+const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}
+# 모바일: 빠르게 쓸면 대시. speed 는 게임 픽셀/초, dist 는 그 동안 움직인 최소 거리
+const FLICK := {"speed": 620.0, "dist": 22.0, "window": 0.08}
+const DOUBLE_TAP := {"time": 0.3, "dist": 36.0}
+# 보스 연출 시간(초)
+const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
+const STORY_DELAY := 1.1
+# 코옵 (LAN, 2인)
+const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
+	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
+const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7}
+const MUSIC_XFADE := 1.2
+
+const COL_BG := Color("0c0814")
+const P_COLORS := [Color("ff8ab8"), Color("7fd4ff")]   # 플레이어 1, 2 구분 색

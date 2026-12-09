@@ -1,0 +1,1047 @@
+# 런 한 판의 상태와 규칙. 콘텐츠(캐릭터·세계·강화)는 이 객체를 g 로 받아 여기 있는 기능만 쓴다.
+#
+# 코옵(LAN): 호스트가 적·탄·피해·진행을 계산한다(auth = true). 게스트는 호스트가 보낸 사건(ev)과 상태(snapshot)로
+# 같은 장면을 그리고, 자기 기체의 이동·피격 판정만 스스로 한다. 플레이어 탄은 양쪽에서 똑같이 만들지만 피해는 호스트만 준다.
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const Content = preload("res://game/content/index.gd")
+const Pat = preload("res://game/run/patterns.gd")
+
+class Bullet:
+	var id := 0
+	var x := 0.0
+	var y := 0.0
+	var ang := 0.0
+	var sp := 0.0
+	var b: Dictionary          # 그림과 판정 (assets.bullets)
+	var av := 0.0              # 휘는 정도
+	var acc := 0.0             # 가속
+	var mx := 0.0              # 최고 속도
+	var t := 0.0
+	var home := 0.0            # 유도: 초당 회전
+	var home_t := 0.0          # 유도 시간
+	var target := 0
+	var bounce := 0            # 벽에서 튕기는 횟수
+	var fuse := 0.0            # 이 시간이 지나면 터진다 (on_fuse)
+	var on_fuse: Callable
+	var grazed := false
+	var dead := false
+
+class Beam:
+	var x := 0.0
+	var y := 0.0
+	var ang := 0.0
+	var warn := 0.8            # 예고 시간
+	var life := 0.5            # 발사 시간
+	var width := 8.0
+	var col := Color.CYAN
+	var t := 0.0
+	var dead := false
+
+class Foe:
+	var id := 0
+	var def: Dictionary
+	var key := ""
+	var boss := false
+	var x := 0.0
+	var y := 0.0
+	var hp := 1.0
+	var mx := 1.0
+	var r := 6.0
+	var t := 0.0
+	var pt := 0.0              # 지금 페이즈에서 흐른 시간
+	var cd := {}
+	var v := {}                # 패턴·움직임이 쓰는 자유 변수
+	var move := ""
+	var flash := 0.0
+	var phase := 0
+	var state := "fight"       # 보스: enter → fight ⇄ shift → down → leave
+	var st := 0.0
+	var anim := "idle"
+	var anim_t := 0.0
+	var atk_cd := 0.0
+	var tx := 0.0              # 게스트: 호스트가 알려 준 위치
+	var ty := 0.0
+	var dead := false
+
+class Player:
+	var idx := 0
+	var def                    # 캐릭터 스크립트
+	var local := true
+	var gone := false
+	var x := 0.0
+	var y := 0.0
+	var tx := 0.0
+	var ty := 0.0
+	var inv := 0.0
+	var gauge := 100.0
+	var focus := 0.0
+	var focus_in := false
+	var firing := true         # 대시 중에는 false: 직접 쏘는 공격이 멈춘다
+	var dash_t := 0.0
+	var dash_cd := 0.0
+	var dash_from := Vector2.ZERO
+	var dash_to := Vector2.ZERO
+	var trail: Array = []
+	var anim := "idle"
+	var anim_t := 0.0
+	var dir := 0
+	var dir_hold := 0.0
+	var kit := {}
+	var up := {}               # 강화 단계
+	var mods := {}             # 강화가 바꾸는 배율
+	var picked: Array = []
+	var upgrades: Array = []
+	var graze_n := 0
+	var name := ""
+
+var W := float(C.W)
+var H := float(C.H)
+var app
+var A                          # assets
+var mode := "solo"             # solo / host / guest
+var auth := true
+var rng := RandomNumberGenerator.new()
+var vrng := RandomNumberGenerator.new()   # 눈에 보이는 것만을 위한 난수 (게스트도 쓴다)
+var dt := 0.0
+var time := 0.0
+var tick := 0
+var players: Array = []
+var me: Player
+var lives := 3
+var max_lives := 3
+var shots: Array = []
+var foes: Array = []
+var bul: Array = []
+var beams: Array = []
+var fx: Array = []
+var rings: Array = []
+var zone := 0
+var zones := C.ZONES
+var is_final := false
+var diff := 1.0
+var score := 0
+var shake := 0.0
+var flash := 0.0
+var boss: Foe
+var world
+var phase := "intro"
+var pt := 0.0
+var queue: Array = []
+var spawner = null
+var wave_t := 0.5
+var ended := ""
+var god := false
+var dead := false              # 모두 쓰러짐
+var story_hold := false        # 격파 대화가 끝날 때까지 보스가 화면에 남는다
+var out: Array = []            # 호스트 → 게스트 사건
+var req: Array = []            # 게스트 → 호스트 요청
+var _cleared: Array = []
+var _bid := 0
+var _fid := 0
+var _foe_by_id := {}
+var _bul_by_id := {}
+var _handlers := {}
+
+func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := []) -> void:
+	app = app_
+	A = app.assets
+	mode = mode_
+	auth = mode != "guest"
+	rng.seed = seed_
+	vrng.seed = seed_ + 77
+	for i in chars.size():
+		var p := Player.new()
+		p.idx = i
+		p.def = chars[i]
+		p.local = i == me_idx
+		p.x = W / 2 + (0 if chars.size() == 1 else (i * 2 - 1) * 36)
+		p.y = H - 80
+		p.tx = p.x; p.ty = p.y
+		p.gauge = C.GAUGE.start
+		p.name = names[i] if i < names.size() else ""
+		p.mods = {"charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0}
+		p.upgrades = p.def.upgrades() + Content.common_upgrades()
+		for u in p.upgrades: p.up[u.id] = 0
+		players.append(p)
+	me = players[me_idx]
+	max_lives = me.def.stats.max_hp + (C.COOP.lives_bonus if players.size() > 1 else 0)
+	lives = max_lives
+	for p in players: p.def.init(self, p)
+	if auth: begin_zone()
+
+# ── 사건 (콘텐츠가 구독한다): kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
+#    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze
+func on(ev_name: String, fn: Callable) -> void:
+	if not _handlers.has(ev_name): _handlers[ev_name] = []
+	_handlers[ev_name].append(fn)
+
+func emit(ev_name: String, a = null, b = null) -> void:
+	for fn in _handlers.get(ev_name, []): fn.call(a, b)
+
+# ══ 갱신 (순서가 곧 규칙이다)
+func update(dt_: float, ctrl: Dictionary) -> void:
+	dt = dt_
+	time += dt
+	tick += 1
+	shake = max(0.0, shake - dt)
+	flash = max(0.0, flash - dt)
+	if auth: _update_director()
+	else: pt += dt
+	if ended != "": return
+	for p in players: _update_player(p, ctrl)
+	for r in rings:
+		r.t += dt
+		r.r += r.speed * dt
+		if auth:
+			for b in bul:
+				if not b.dead and Vector2(b.x - r.x, b.y - r.y).length() < r.r: clear_bullet(b)
+		if r.t > r.life: r.dead = true
+	_update_foes()
+	_update_shots()
+	_update_bullets()
+	_update_beams()
+	for f in fx:
+		f.t += dt
+		if f.t * f.s.fps >= f.s.n: f.dead = true
+	if not _cleared.is_empty():
+		out.append(["x", _cleared.duplicate()])
+		_cleared.clear()
+	_compact(foes); _compact(shots); _compact(bul); _compact(rings); _compact(fx); _compact(beams)
+
+static func _compact(a: Array) -> void:
+	var j := 0
+	for i in a.size():
+		var o = a[i]
+		if not o.dead:
+			a[j] = o
+			j += 1
+	a.resize(j)
+
+# ══ 구역 진행 (호스트)
+func begin_zone() -> void:
+	is_final = zone >= C.ZONES
+	diff = 1.0 + zone * C.DIFF_SCALE
+	# 구역마다 등장 세계를 그때그때 무작위로 뽑는다 (확정 사양)
+	var ws: Array = Content.worlds()
+	world = Content.final_world() if is_final else ws[rng.randi() % ws.size()]
+	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
+	_enter_zone()
+	out.append(["z", zone, world.id])
+
+func _enter_zone() -> void:
+	spawner = null
+	wave_t = 0.5
+	phase = "intro"
+	pt = 0.0
+	emit("zoneStart", world)
+
+func _update_director() -> void:
+	pt += dt
+	if dead and phase != "dying":
+		phase = "dying"; pt = 0.0
+	match phase:
+		"intro":
+			if pt > C.INTRO_TIME:
+				if queue.size() > 0: phase = "waves"
+				else:
+					spawn_boss()
+					phase = "boss"
+				pt = 0.0
+		"waves":
+			if spawner != null:
+				var s: Dictionary = spawner
+				s.t -= dt
+				if s.t <= 0.0:
+					_spawn_wave_enemy(s.w, s.i, s)
+					s.i += 1
+					s.t += s.w.gap
+				if s.i >= s.w.n:
+					spawner = null
+					wave_t = 4.2
+			else:
+				wave_t -= dt
+				# 화면이 비면 다음 웨이브를 당겨 온다
+				if wave_t <= 0.0 or (foes.is_empty() and wave_t < 3.4):
+					if queue.size() > 0:
+						spawner = {"w": queue.pop_front(), "i": 0, "t": 0.0, "base_x": 36.0 + rng.randf() * (W - 72.0)}
+					elif foes.is_empty() or wave_t < -5.0:
+						phase = "warn"; pt = 0.0
+						emit("bossWarn")
+						out.append(["w"])
+		"warn":
+			if pt > 1.8:
+				spawn_boss()
+				phase = "boss"; pt = 0.0
+		"boss":
+			if boss == null:
+				phase = "clear"; pt = 0.0
+				emit("zoneClear")
+				out.append(["c"])
+		"clear":
+			if pt > 2.2: _end("won" if is_final else "zoneClear")
+		"dying":
+			if pt > 1.5: _end("lost")
+
+func _end(result: String) -> void:
+	ended = result
+	out.append(["e", result, score])
+
+## 강화를 고른 뒤 다음 구역으로 (호스트).
+func next_zone() -> void:
+	zone += 1
+	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
+	ended = ""
+	begin_zone()
+
+# ══ 플레이어
+func _update_player(p: Player, ctrl: Dictionary) -> void:
+	if p.gone: return
+	var st: Dictionary = p.def.stats
+	var mvx := 0.0
+	p.inv = max(0.0, p.inv - dt)
+	p.dash_cd = max(0.0, p.dash_cd - dt)
+	if p.local and not dead:
+		var px := p.x
+		if p.dash_t > 0.0:
+			p.dash_t -= dt
+			var k: float = 1.0 - max(0.0, p.dash_t) / C.DASH.time
+			var pos := p.dash_from.lerp(p.dash_to, 1.0 - (1.0 - k) * (1.0 - k))
+			p.x = pos.x; p.y = pos.y
+			if p.dash_t <= 0.0: p.inv = max(p.inv, C.DASH.inv_after)
+		else:
+			var ax: float = ctrl.ax
+			var ay: float = ctrl.ay
+			if ax != 0 and ay != 0:
+				ax *= 0.7071; ay *= 0.7071
+			var sp: float = st.focus_speed if ctrl.focus else st.speed
+			# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
+			p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)
+			p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, H - 14.0)
+			if ctrl.dash and p.dash_cd <= 0.0: _start_dash(p, ctrl.dash_dir)
+		mvx = (p.x - px) / dt
+		p.focus_in = ctrl.focus and p.dash_t <= 0.0
+		if ctrl.burst and (p.gauge >= 100.0 or god) and phase != "clear":
+			if auth: do_burst(p)
+			else: req.append(["burst"])
+	elif not p.local:
+		# 다른 플레이어: 받은 위치로 부드럽게 따라간다
+		var px2 := p.x
+		p.x = lerp(p.x, p.tx, min(1.0, dt * 25.0))
+		p.y = lerp(p.y, p.ty, min(1.0, dt * 25.0))
+		mvx = (p.x - px2) / dt
+		if p.dash_t > 0.0: p.dash_t -= dt
+	p.firing = p.dash_t <= 0.0
+	p.focus = lerp(p.focus, 1.0 if p.focus_in else 0.0, min(1.0, dt * 10.0))
+	if p.dash_t > 0.0:
+		p.trail.push_front(Vector2(p.x, p.y))
+		if p.trail.size() > 6: p.trail.pop_back()
+	elif p.trail.size() > 0: p.trail.pop_back()
+	if not dead: p.def.update(self, p, dt)
+	_animate(p, mvx)
+
+func _start_dash(p: Player, dir: Vector2) -> void:
+	if dir == Vector2.ZERO: dir = Vector2.UP     # 방향 입력이 없으면 위로
+	dir = dir.normalized()
+	p.dash_t = C.DASH.time
+	p.dash_cd = C.DASH.cd * p.mods.dash_cd
+	p.dash_from = Vector2(p.x, p.y)
+	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, H - 14.0))
+	if auth: out.append(["d", p.idx, p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
+	else: req.append(["dash", p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
+	p.def.on_dash(self, p)
+	emit("dash", p)
+
+## 다른 쪽에서 일어난 대시를 이쪽에도 반영한다.
+func remote_dash(idx: int, fx_: float, fy: float, tx: float, ty: float) -> void:
+	var p: Player = players[idx]
+	p.dash_t = C.DASH.time
+	p.dash_from = Vector2(fx_, fy)
+	p.dash_to = Vector2(tx, ty)
+	p.def.on_dash(self, p)
+	emit("dash", p)
+	if auth: out.append(["d", idx, fx_, fy, tx, ty])
+
+func do_burst(p: Player) -> void:
+	if p.gauge < 100.0 and not god: return
+	p.gauge = 0.0
+	p.inv = max(p.inv, 3.0)
+	p.def.burst(self, p)
+	emit("burst", p)
+	out.append(["u", p.idx])
+
+func _animate(p: Player, mvx: float) -> void:
+	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
+	var want := -1 if mvx < -18.0 else (1 if mvx > 18.0 else 0)
+	if want != 0:
+		p.dir = want
+		p.dir_hold = 0.1
+	else:
+		p.dir_hold -= dt
+		if p.dir_hold <= 0.0: p.dir = 0
+	var side := "left" if p.dir < 0 else "right"
+	if p.dir != 0 and p.anim != side and p.anim != side + "In":
+		p.anim = side + "In"; p.anim_t = 0.0
+	if p.dir == 0 and p.anim in ["left", "leftIn", "right", "rightIn"]:
+		p.anim = p.anim.replace("In", "") + "Out"; p.anim_t = 0.0
+	p.anim_t += dt
+	if p.anim.ends_with("In") or p.anim.ends_with("Out"):
+		var a: Dictionary = an[p.anim.replace("Out", "In")]
+		if p.anim_t * a.fps >= a.frames.size():
+			p.anim = p.anim.replace("In", "") if p.anim.ends_with("In") else "idle"
+			p.anim_t = 0.0
+
+func player_frame(p: Player) -> int:
+	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
+	var rev: bool = p.anim.ends_with("Out")
+	var a: Dictionary = an[p.anim.replace("Out", "In") if rev else p.anim]
+	var n: int = a.frames.size()
+	var i := int(p.anim_t * a.fps)
+	i = i % n if a.loop else min(i, n - 1)
+	return int(a.frames[n - 1 - i if rev else i])
+
+## (x, y)에서 가장 가까운 플레이어.
+func target_for(x: float, y: float) -> Player:
+	var best: Player = players[0]
+	var bd := 1e9
+	for p in players:
+		if p.gone: continue
+		var d := Vector2(p.x - x, p.y - y).length_squared()
+		if d < bd:
+			bd = d
+			best = p
+	return best
+
+# ══ 적
+func _spawn_wave_enemy(w: Dictionary, i: int, s: Dictionary) -> void:
+	var x := W / 2
+	match w.x:
+		"col": x = s.base_x
+		"rand": x = 20.0 + rng.randf() * (W - 40.0)
+		"spread": x = 40.0 + (i * (W - 80.0)) / (w.n - 1) if w.n > 1 else W / 2
+	var e := spawn_enemy(w.e, x, -16.0, w.move)
+	match w.move:
+		"drift":
+			e.v = {"bx": x, "sp": (34.0 if w.e == "c" else 46.0) + rng.randf() * 12.0, "ph": rng.randf() * TAU}
+		"dive":
+			e.v = {"ty": 56.0 + rng.randf() * 90.0, "stay": 5.5}
+		"sweep":
+			var dir := -1.0 if i % 2 else 1.0
+			e.x = -14.0 if dir > 0 else W + 14.0
+			e.v = {"dir": dir, "by": 50.0 + rng.randf() * 100.0 + i * 5.0}
+			e.y = e.v.by
+
+## 일반 적 하나. key 는 지금 세계의 enemies 칸 이름.
+func spawn_enemy(key: String, x: float, y: float, move: String, wid := "") -> Foe:
+	var w = world if wid == "" else Content.world(wid)
+	var e := Foe.new()
+	_fid += 1
+	e.id = _fid
+	e.key = key
+	e.def = w.enemies[key]
+	e.x = x; e.y = y; e.tx = x; e.ty = y
+	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if players.size() > 1 else 1.0)
+	e.mx = e.hp
+	e.r = e.def.r
+	e.move = move
+	foes.append(e)
+	_foe_by_id[e.id] = e
+	out.append(["f", e.id, w.id, key, x, y])
+	return e
+
+func spawn_boss() -> void:
+	var def: Dictionary = world.boss
+	var e := Foe.new()
+	_fid += 1
+	e.id = _fid
+	e.def = def
+	e.boss = true
+	e.x = W / 2; e.y = -40.0
+	e.hp = def.hp * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if players.size() > 1 else 1.0)
+	e.mx = e.hp
+	e.r = def.r
+	e.state = "enter"
+	foes.append(e)
+	_foe_by_id[e.id] = e
+	boss = e
+	out.append(["B", e.id, world.id])
+	emit("bossSpawn", e)
+
+func _move_enemy(e: Foe) -> bool:
+	match e.move:
+		"drift":      # 흔들리며 아래로 지나간다
+			e.y += e.v.sp * dt
+			e.x = e.v.bx + sin(e.t * 1.5 + e.v.ph) * 10.0
+			return e.y > H + 24.0
+		"dive":       # 내려와 자리를 잡고 버티다 위로 빠진다
+			if e.t < 1.0: e.y = lerp(-16.0, float(e.v.ty), 1.0 - pow(1.0 - e.t, 3.0))
+			elif e.t < 1.0 + e.v.stay: e.y = e.v.ty + sin((e.t - 1.0) * 2.0) * 3.0
+			else: e.y -= (e.t - 1.0 - e.v.stay) * 90.0 * dt
+			return e.t > 2.0 and e.y < -24.0
+		"sweep":      # 옆에서 들어와 가로질러 간다
+			e.x += e.v.dir * 62.0 * dt
+			e.y = e.v.by + sin(e.t * 2.0) * 12.0
+			return e.t > 1.0 and (e.x < -20.0 or e.x > W + 20.0)
+		"hold":       # 제자리에 떠 있다 (보스가 부른 졸개)
+			e.y = e.v.get("by", e.y) + sin(e.t * 2.0) * 2.0
+			return boss == null or e.t > e.v.get("life", 30.0)
+	return false
+
+func _update_boss(e: Foe) -> void:
+	e.st += dt
+	var n: int = e.def.phases.size()
+	# 기본 위치: 좌우로 천천히 흔들린다. 패턴이 e.v.pos(Vector2)를 두면 그 자리로 간다.
+	var bx: float = W / 2 + sin((e.t - 1.5) * 0.55) * 64.0 * clamp((e.t - 1.5) / 2.0, 0.0, 1.0)
+	var by: float = 84.0 + sin(e.t * 0.9) * 6.0
+	match e.state:
+		"enter":
+			var k: float = min(1.0, e.st / C.BOSS.enter)
+			e.x = W / 2
+			e.y = lerp(-40.0, 84.0, 1.0 - pow(1.0 - k, 3.0))
+			if e.st >= C.BOSS.enter: _boss_state(e, "fight")
+		"fight":
+			var tgt := Vector2(bx, by)
+			if e.v.has("pos"): tgt = e.v.pos
+			var spd: float = e.v.get("move_k", 3.0)
+			e.x = lerp(e.x, tgt.x, min(1.0, dt * spd))
+			e.y = lerp(e.y, tgt.y, min(1.0, dt * spd))
+			# 체력 구간이 바뀌면 무적이 되어 다음 패턴을 준비한다
+			var idx: int = min(n - 1, int((1.0 - e.hp / e.mx) * n))
+			if idx != e.phase:
+				e.phase = idx
+				_boss_state(e, "shift")
+				clear_all()
+				for b in beams: b.dead = true
+				emit("bossShift", e, idx)
+				out.append(["bp", idx])
+			elif not dead:
+				e.pt += dt
+				e.def.phases[e.phase].call(self, e)
+		"shift":
+			e.x = lerp(e.x, W / 2, min(1.0, dt * 3.0))
+			e.y = lerp(e.y, 84.0, min(1.0, dt * 3.0))
+			if e.st >= C.BOSS.shift:
+				e.pt = 0.0; e.cd = {}; e.v = {}
+				_boss_state(e, "fight")
+		"down":
+			e.y += sin(e.t * 30.0) * 0.3
+			if not story_hold and e.st >= C.BOSS.down: boss_leave()
+		"leave":
+			if e.st >= C.BOSS.leave:
+				e.dead = true
+				_foe_by_id.erase(e.id)
+				boss = null
+				emit("bossGone", e)
+				out.append(["bg"])
+
+func _boss_state(e: Foe, s: String) -> void:
+	e.state = s
+	e.st = 0.0
+	out.append(["bs", s])
+
+## 보스가 물러난다. 격파 대화가 있으면 장면이 대화를 마친 뒤 부른다.
+func boss_leave() -> void:
+	if boss and boss.state == "down": _boss_state(boss, "leave")
+
+## 보스 공격 모션. 패턴이 큰 공격을 쏠 때 부른다.
+func boss_attack(e: Foe) -> void:
+	if e.atk_cd > 0.0 or e.anim == "attack": return
+	e.atk_cd = C.BOSS.attack_anim_gap
+	e.anim = "attack"; e.anim_t = 0.0
+	out.append(["ba"])
+
+func boss_invuln(e: Foe) -> bool:
+	return e.state != "fight"
+
+func _update_foes() -> void:
+	for e in foes:
+		if e.dead: continue
+		e.t += dt
+		e.flash = max(0.0, e.flash - dt)
+		if e.boss:
+			e.anim_t += dt
+			e.atk_cd = max(0.0, e.atk_cd - dt)
+			var an: Dictionary = A.bosses[e.def.id].sheet.meta.animations
+			if e.anim == "attack" and e.anim_t * an.attack.fps >= an.attack.frames.size():
+				e.anim = "idle"; e.anim_t = 0.0
+		if auth:
+			if e.boss: _update_boss(e)
+			else:
+				if _move_enemy(e):
+					e.dead = true
+					_foe_by_id.erase(e.id)
+					out.append(["g", e.id])
+					continue
+				# 화면 아래쪽까지 내려온 적은 쏘지 않는다 (피할 틈이 없어서)
+				if e.def.has("fire") and e.y > 8.0 and e.y < H * 0.68 and not dead: e.def.fire.call(self, e)
+		else:
+			e.x = lerp(e.x, e.tx, min(1.0, dt * 22.0))
+			e.y = lerp(e.y, e.ty, min(1.0, dt * 22.0))
+			e.st += dt
+		# 몸에 닿으면 피격 (자기 기체만 판정한다)
+		if not me.gone and not dead and (not e.boss or e.state == "fight"):
+			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
+
+func hurt(e: Foe, dmg: float, owner := -1) -> void:
+	if e.dead: return
+	if e.boss and boss_invuln(e):
+		return
+	e.flash = 0.05
+	if not auth: return
+	e.hp -= dmg
+	if owner >= 0: gain(players[owner], dmg * C.GAUGE.per_damage)
+	if e.hp <= 0.0: kill(e, owner)
+
+func kill(e: Foe, owner := -1) -> void:
+	score += e.def.score
+	if e.boss:
+		# 보스는 바로 사라지지 않는다: 쓰러진 채 남았다가 대화 뒤에 물러난다
+		e.hp = 0.0
+		_boss_state(e, "down")
+		shake = 0.6
+		flash = 0.25
+		clear_all()
+		for b in beams: b.dead = true
+		for f in foes:
+			if not f.dead and not f.boss:
+				f.dead = true
+				_foe_by_id.erase(f.id)
+				add_fx("pop", f.x, f.y)
+				out.append(["k", f.id])
+		add_fx("boom", e.x, e.y)
+		emit("bossDown", e)
+		out.append(["bd"])
+		return
+	e.dead = true
+	_foe_by_id.erase(e.id)
+	if owner >= 0: gain(players[owner], C.GAUGE.per_kill)
+	add_fx("pop", e.x, e.y)
+	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
+	emit("kill", e)
+	out.append(["k", e.id])
+
+## 가장 가까운 적 (없으면 null).
+func nearest(x: float, y: float, max_d := 1e9) -> Foe:
+	var best: Foe = null
+	var bd := max_d
+	for e in foes:
+		if e.dead or e.y < -4.0: continue
+		var d := Vector2(e.x - x, e.y - y).length()
+		if d < bd:
+			bd = d
+			best = e
+	return best
+
+# ══ 적 탄
+## 적 탄 발사 (호스트). kind 는 "모양:색". o: av 휘기, acc 가속, max 최고 속도, home·home_t 유도, bounce 튕김,
+## fuse 터지는 시간과 on_fuse(g, b), target 노릴 플레이어 번호.
+func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> void:
+	if not auth or bul.size() >= C.MAX_BULLETS: return
+	_bid += 1
+	var b := _mk_bullet(_bid, x, y, ang, sp, kind, o)
+	if o.has("on_fuse"): b.on_fuse = o.on_fuse
+	if mode == "host":
+		var oo := o.duplicate()
+		oo.erase("on_fuse")
+		out.append(["b", _bid, x, y, ang, sp, kind, oo])
+
+func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String, o: Dictionary) -> Bullet:
+	var b := Bullet.new()
+	b.id = id
+	b.x = x; b.y = y; b.ang = ang; b.sp = sp
+	b.b = A.bullets[kind]
+	b.av = o.get("av", 0.0)
+	b.acc = o.get("acc", 0.0)
+	b.mx = o.get("max", 0.0)
+	b.home = o.get("home", 0.0)
+	b.home_t = o.get("home_t", 0.0)
+	b.target = o.get("target", 0)
+	b.bounce = o.get("bounce", 0)
+	b.fuse = o.get("fuse", 0.0)
+	bul.append(b)
+	if mode != "solo": _bul_by_id[id] = b
+	return b
+
+## 예고 뒤에 나가는 광선 (호스트). o: warn, life, width, color
+func beam(x: float, y: float, ang: float, o := {}) -> void:
+	if not auth: return
+	_mk_beam(x, y, ang, o)
+	out.append(["l", x, y, ang, o])
+
+func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
+	var b := Beam.new()
+	b.x = x; b.y = y; b.ang = ang
+	b.warn = o.get("warn", 0.8)
+	b.life = o.get("life", 0.5)
+	b.width = o.get("width", 8.0)
+	b.col = Color(o.get("color", "5ff0ff"))
+	beams.append(b)
+
+func _update_bullets() -> void:
+	var p := me
+	var gr: float = C.GRAZE_RADIUS + p.mods.graze_r
+	var can_hit: bool = not p.gone and not dead
+	for b in bul:
+		if b.dead: continue
+		b.t += dt
+		if b.av != 0.0:
+			b.ang += b.av * dt
+			b.av *= 1.0 - 0.5 * dt
+		if b.acc != 0.0: b.sp = min(b.mx, b.sp * (1.0 + b.acc * dt)) if b.acc > 0 else max(b.mx, b.sp * (1.0 + b.acc * dt))
+		if b.home_t > 0.0:
+			b.home_t -= dt
+			var tp: Player = players[b.target] if b.target < players.size() else players[0]
+			b.ang += clamp(angle_difference(b.ang, atan2(tp.y - b.y, tp.x - b.x)), -b.home * dt, b.home * dt)
+		b.x += cos(b.ang) * b.sp * dt
+		b.y += sin(b.ang) * b.sp * dt
+		if b.bounce > 0:
+			if (b.x < 4.0 and cos(b.ang) < 0) or (b.x > W - 4.0 and cos(b.ang) > 0):
+				b.ang = PI - b.ang
+				b.bounce -= 1
+			elif b.y < 4.0 and sin(b.ang) < 0:
+				b.ang = -b.ang
+				b.bounce -= 1
+		if b.fuse > 0.0 and b.t >= b.fuse:
+			_drop_bullet(b)
+			add_fx("pop", b.x, b.y)
+			if auth and b.on_fuse.is_valid(): b.on_fuse.call(self, b)
+			continue
+		if b.x < -18.0 or b.x > W + 18.0 or b.y < -18.0 or b.y > H + 18.0:
+			_drop_bullet(b)
+			continue
+		if not can_hit: continue
+		var d := Vector2(b.x - p.x, b.y - p.y).length()
+		if p.dash_t > 0.0:
+			# 대시 중에는 맞지 않는다. '스치는 걸음' 강화가 있으면 뚫고 지나간 탄이 게이지가 된다.
+			if d < b.b.r + 8.0 and not b.grazed and p.up.get("dashgraze", 0) > 0:
+				b.grazed = true
+				_graze(p, 3)
+		elif d < b.b.r + p.def.stats.hit_r:
+			if p.inv <= 0.0 and not god:
+				_drop_bullet(b)
+				_local_hit(b.id)
+		elif d < gr and not b.grazed:
+			b.grazed = true
+			_graze(p, 1)
+
+func _drop_bullet(b: Bullet) -> void:
+	b.dead = true
+	if mode != "solo": _bul_by_id.erase(b.id)
+
+func _graze(p: Player, n: int) -> void:
+	p.graze_n += n
+	if auth: apply_graze(p, n)
+	emit("graze", p)
+
+func apply_graze(p: Player, n: int) -> void:
+	score += C.SCORE.graze * n
+	gain(p, C.GAUGE.per_graze * n * p.mods.graze_gain)
+
+func _update_beams() -> void:
+	var p := me
+	for b in beams:
+		b.t += dt
+		if b.t > b.warn + b.life:
+			b.dead = true
+			continue
+		if b.t < b.warn or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
+		# 광선과 판정점 사이 거리
+		var dx: float = p.x - b.x
+		var dy: float = p.y - b.y
+		var along: float = dx * cos(b.ang) + dy * sin(b.ang)
+		var side: float = abs(-dx * sin(b.ang) + dy * cos(b.ang))
+		if along > 0.0 and side < b.width / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+
+func clear_bullet(b: Bullet) -> void:
+	if b.dead or not auth: return
+	_drop_bullet(b)
+	score += C.SCORE.clear
+	if fx.size() < 60: add_fx("hit", b.x, b.y)
+	emit("bulletCleared", b)
+	if mode == "host": _cleared.append(b.id)
+
+func clear_all() -> void:
+	for b in bul: clear_bullet(b)
+
+## (x, y)에서 퍼져 나가며 탄을 지우는 고리.
+func clear_ring(x: float, y: float, speed: float, life: float) -> void:
+	rings.append({"x": x, "y": y, "r": 0.0, "t": 0.0, "speed": speed, "life": life, "dead": false})
+
+# ══ 피격
+## 자기 기체가 맞았다. 호스트면 바로 처리하고, 게스트면 호스트에 알린다.
+func _local_hit(bullet_id: int) -> void:
+	var p := me
+	if god or p.inv > 0.0 or p.dash_t > 0.0 or dead: return
+	if auth: hit_player(p)
+	else:
+		p.inv = C.INV_TIME + p.mods.inv
+		req.append(["hit", bullet_id])
+
+func hit_player(p: Player) -> void:
+	if dead: return
+	lives -= 1
+	p.inv = C.INV_TIME + p.mods.inv
+	_hit_fx(p)
+	var cr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
+	for b in bul:
+		if Vector2(b.x - p.x, b.y - p.y).length() < cr: clear_bullet(b)
+	gain(p, C.GAUGE.on_hit)
+	emit("playerHit", p)
+	out.append(["ph", p.idx, lives])
+	if lives <= 0: _all_down()
+
+func _hit_fx(p: Player) -> void:
+	shake = 0.35
+	add_fx("pop", p.x, p.y)
+
+func _all_down() -> void:
+	dead = true
+	shake = 0.6
+	for p in players:
+		if not p.gone: add_fx("boom", p.x, p.y)
+	emit("playerDown")
+
+## 버스트 게이지 충전.
+func gain(p: Player, v: float) -> void:
+	var was := p.gauge
+	p.gauge = min(100.0, p.gauge + v * p.mods.charge)
+	if was < 100.0 and p.gauge >= 100.0 and p.local: emit("gaugeFull")
+
+# ══ 플레이어 탄
+## 플레이어 탄 추가. { x, y, ang, sp, dmg, r, owner, draw(c, s) } 에 더해
+## turn·range 유도, life 수명, pierce 관통(dmg 가 초당 피해), clear 주변 탄 제거 반지름, trail_len 잔상 수, on_hit(s, e), pen 관통 횟수.
+func add_shot(s: Dictionary) -> Dictionary:
+	s.t = 0.0
+	s.dead = false
+	if s.has("trail_len"): s.trail = []
+	shots.append(s)
+	return s
+
+func _update_shots() -> void:
+	for s in shots:
+		if s.dead: continue
+		s.t += dt
+		if s.has("turn"):
+			var tgt := nearest(s.x, s.y, s.get("range", 260.0))
+			if tgt: s.ang += clamp(angle_difference(s.ang, atan2(tgt.y - s.y, tgt.x - s.x)), -s.turn * dt, s.turn * dt)
+		if s.has("life") and s.t > s.life:
+			s.dead = true
+			continue
+		s.x += cos(s.ang) * s.sp * dt
+		s.y += sin(s.ang) * s.sp * dt
+		if s.x < -24.0 or s.x > W + 24.0 or s.y < -24.0 or s.y > H + 24.0:
+			s.dead = true
+			continue
+		if s.has("trail"):
+			s.trail_t = s.get("trail_t", 0.0) - dt
+			if s.trail_t <= 0.0:
+				s.trail_t = 0.04
+				s.trail.push_front(Vector2(s.x, s.y))
+				if s.trail.size() > s.trail_len: s.trail.pop_back()
+		if s.has("clear") and auth:
+			for b in bul:
+				if not b.dead and Vector2(b.x - s.x, b.y - s.y).length() < s.clear: clear_bullet(b)
+		for e in foes:
+			if e.dead or Vector2(e.x - s.x, e.y - s.y).length() > e.r + s.r: continue
+			if s.get("pierce", false):
+				hurt(e, s.dmg * dt, s.owner)
+				continue
+			if s.get("skip") == e.id: continue
+			if s.has("on_hit"): s.on_hit.call(s, e)
+			hurt(e, s.dmg, s.owner)
+			if s.get("pen", 0) > 0:
+				s.pen -= 1
+				s.skip = e.id
+				continue
+			s.dead = true
+			break
+
+# ══ 이펙트
+## 이펙트 재생. name 은 assets/fx/ 의 시트 이름.
+func add_fx(fx_name: String, x: float, y: float) -> void:
+	if A.fx.has(fx_name): fx.append({"s": A.fx[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
+
+# ══ 강화
+## 지금 뽑을 수 있는 강화 중 n 개.
+func roll_upgrades(p: Player, n: int) -> Array:
+	var pool: Array = []
+	for u in p.upgrades:
+		if p.up[u.id] < u.max and (not u.has("available") or u.available.call(self, p)): pool.append(u)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([rng.seed, zone, p.idx])
+	for i in range(pool.size() - 1, 0, -1):
+		var j := r.randi() % (i + 1)
+		var t = pool[i]
+		pool[i] = pool[j]
+		pool[j] = t
+	return pool.slice(0, n)
+
+func apply_upgrade(p: Player, id: String) -> void:
+	for u in p.upgrades:
+		if u.id != id: continue
+		if not u.get("instant", false):
+			p.up[id] += 1
+			p.picked.append(u.name)
+		if u.has("apply"): u.apply.call(self, p, p.up[id])
+		p.set_meta("chose", zone)
+		emit("upgrade", u, p)
+
+# ══ 코옵 동기화
+## 호스트 → 게스트: 자주 바뀌는 상태.
+func snapshot() -> Array:
+	var ps: Array = []
+	for p in players: ps.append([p.x, p.y, p.focus_in, p.gauge, p.gone])
+	var fs := PackedFloat32Array()
+	for e in foes:
+		if not e.dead: fs.append_array([e.id, e.x, e.y, e.hp])
+	return [tick, score, lives, phase, pt, ps, fs]
+
+func apply_snapshot(s: Array) -> void:
+	score = s[1]; lives = s[2]
+	if phase != s[3]: phase = s[3]
+	pt = s[4]
+	for i in s[5].size():
+		var p: Player = players[i]
+		var d: Array = s[5][i]
+		var was := p.gauge
+		p.gauge = d[3]
+		p.gone = d[4]
+		if p.local:
+			if was < 100.0 and p.gauge >= 100.0: emit("gaugeFull")
+			continue
+		p.tx = d[0]; p.ty = d[1]; p.focus_in = d[2]
+	var fs: PackedFloat32Array = s[6]
+	for i in range(0, fs.size(), 4):
+		var e: Foe = _foe_by_id.get(int(fs[i]))
+		if e == null: continue
+		e.tx = fs[i + 1]; e.ty = fs[i + 2]
+		if fs[i + 3] < e.hp: e.flash = 0.05
+		e.hp = fs[i + 3]
+
+## 게스트 → 호스트: 자기 기체 상태.
+func guest_state() -> Array:
+	return [me.x, me.y, me.focus_in, me.graze_n]
+
+func apply_guest_state(idx: int, s: Array) -> void:
+	var p: Player = players[idx]
+	p.tx = s[0]; p.ty = s[1]; p.focus_in = s[2]
+	var n: int = int(s[3]) - p.graze_n
+	if n > 0:
+		p.graze_n = s[3]
+		apply_graze(p, min(n, 30))
+
+## 호스트가 받은 게스트 요청.
+func apply_request(idx: int, r: Array) -> void:
+	var p: Player = players[idx]
+	match r[0]:
+		"hit":
+			var b: Bullet = _bul_by_id.get(r[1])
+			if b and not b.dead:
+				_drop_bullet(b)
+				_cleared.append(b.id)
+			hit_player(p)
+		"burst": do_burst(p)
+		"dash": remote_dash(idx, r[1], r[2], r[3], r[4])
+
+## 게스트가 받은 사건.
+func apply_event(e: Array) -> void:
+	match e[0]:
+		"b": _mk_bullet(e[1], e[2], e[3], e[4], e[5], e[6], e[7])
+		"l": _mk_beam(e[1], e[2], e[3], e[4])
+		"x":
+			for id in e[1]:
+				var b: Bullet = _bul_by_id.get(id)
+				if b == null or b.dead: continue
+				_drop_bullet(b)
+				if fx.size() < 60: add_fx("hit", b.x, b.y)
+				emit("bulletCleared", b)
+		"f":
+			var w = Content.world(e[2])
+			var f := Foe.new()
+			f.id = e[1]; f.key = e[3]; f.def = w.enemies[e[3]]
+			f.x = e[4]; f.y = e[5]; f.tx = f.x; f.ty = f.y
+			f.r = f.def.r
+			f.hp = 1e9; f.mx = 1.0
+			foes.append(f)
+			_foe_by_id[f.id] = f
+		"B":
+			var w2 = Content.world(e[2])
+			var f2 := Foe.new()
+			f2.id = e[1]; f2.def = w2.boss; f2.boss = true
+			f2.x = W / 2; f2.y = -40.0; f2.tx = f2.x; f2.ty = f2.y
+			f2.r = f2.def.r
+			f2.hp = 1e9; f2.mx = -1.0
+			f2.state = "enter"
+			foes.append(f2)
+			_foe_by_id[f2.id] = f2
+			boss = f2
+			emit("bossSpawn", f2)
+		"k", "g":
+			var f3: Foe = _foe_by_id.get(e[1])
+			if f3:
+				f3.dead = true
+				_foe_by_id.erase(f3.id)
+				if e[0] == "k":
+					add_fx("pop", f3.x, f3.y)
+					emit("kill", f3)
+		"bs":
+			if boss:
+				boss.state = e[1]; boss.st = 0.0
+		"bp":
+			if boss:
+				boss.phase = e[1]
+				emit("bossShift", boss, e[1])
+		"ba":
+			if boss:
+				boss.anim = "attack"; boss.anim_t = 0.0
+		"bd":
+			if boss:
+				shake = 0.6; flash = 0.25
+				add_fx("boom", boss.x, boss.y)
+				emit("bossDown", boss)
+		"bg":
+			if boss:
+				boss.dead = true
+				_foe_by_id.erase(boss.id)
+				emit("bossGone", boss)
+				boss = null
+		"z":
+			zone = e[1]
+			is_final = zone >= C.ZONES
+			world = Content.world(e[2])
+			bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
+			ended = ""
+			_enter_zone()
+		"w": emit("bossWarn")
+		"c": emit("zoneClear")
+		"e":
+			ended = e[1]
+			score = e[2]
+		"ph":
+			var p: Player = players[e[1]]
+			lives = e[2]
+			p.inv = C.INV_TIME + p.mods.inv
+			_hit_fx(p)
+			emit("playerHit", p)
+			if lives <= 0: _all_down()
+		"u":
+			var p2: Player = players[e[1]]
+			p2.gauge = 0.0
+			p2.inv = max(p2.inv, 3.0)
+			p2.def.burst(self, p2)
+			emit("burst", p2)
+		"d":
+			if not players[e[1]].local: remote_dash(e[1], e[2], e[3], e[4], e[5])
+		"up": apply_upgrade(players[e[1]], e[2])
+
+## 플레이테스트용 상태 요약.
+func state() -> Dictionary:
+	var p := me
+	return {
+		"zone": zone + 1, "world": world.id if world else "", "phase": phase, "lives": lives,
+		"player": {"x": roundi(p.x), "y": roundi(p.y), "gauge": roundi(p.gauge), "dash_cd": p.dash_cd},
+		"foes": foes.size(), "bullets": bul.size(), "shots": shots.size(), "beams": beams.size(),
+		"boss": {"name": boss.def.name, "hp": roundi(boss.hp), "phase": boss.phase, "state": boss.state} if boss else null,
+		"score": score, "upgrades": p.picked,
+	}
