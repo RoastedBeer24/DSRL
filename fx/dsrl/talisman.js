@@ -1,34 +1,35 @@
-// 코하쿠의 유도 부적: 빛나는 종이 부적이 주홍빛 꼬리를 끌며 날아간다. 오른쪽을 향해 그리고, 게임에서 돌려 쓴다.
-import { fit, cycle, TAU, WHITE } from "../../core/index.js";
+// 코하쿠의 유도 부적: 붉은 글씨가 적힌 흰 종이 부적이 팔랑이며 날아간다. 오른쪽을 향해 그리고, 게임에서 돌려 쓴다.
+// 불꽃이 아니라 '종이'로 읽혀야 한다: 또렷한 직사각형, 테두리, 붉은 글씨와 인장. 빛은 옅은 잔상만 둔다.
+import { fit, TAU } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL talisman", desc: "A glowing paper talisman flying right, trailing vermilion and gold light that sheds sparks. Seamless loop.",
+  name: "DSRL talisman", desc: "A paper ofuda talisman flying right: cream paper strip with red brush glyphs and a seal, fluttering, with a faint afterimage. Seamless loop.",
   tags: ["dsrl", "projectile", "loop"],
   size: [36, 16], origin: [25, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#7a1626", "#e0344a", "#ff8a5a", "#ffd24a", "#fff3c8", "#ffffff"], seed: 3 },
+  // 종이 그림자, 종이, 종이 밝은 면, 먹 테두리, 붉은 글씨, 잔상 빛
+  options: { palette: ["#c9b48a", "#f4ead0", "#ffffff", "#5a3a2a", "#d8243c", "#ffd9a0"] },
 };
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 6), ph = (t / meta.duration) * TAU;
-  // 꼬리: 뒤로 갈수록 가늘어지고 붉어지며 흩어진다
-  for (let d = 4; d <= 22; d += 0.5) {
-    const u = (d - 4) / 18, w = 2.2 * (1 - u) * (1 - u) + 0.3, y = Math.sin(ph + d * 0.55) * u * 1.6;
-    const c = u < 0.2 ? C[4] : u < 0.45 ? C[3] : u < 0.7 ? C[2] : C[1];
-    for (let v = -w; v <= w; v += 0.5) p.dot(-d, y + v, c, (1 - u) * 1.25 - Math.abs(v) / (w + 0.5) * 0.4);
+  // 바람결: 종이 뒤로 짧은 선 두 줄만 남긴다 (불꽃처럼 보이지 않게 가늘고 짧게)
+  const w = Math.floor((t / meta.duration) * 4) % 2;
+  p.rect(-14 - w, -2, 5, 1, C[5]); p.rect(-12 + w, 1, 3, 1, C[5]);
+  // 종이 본체 (길이 14, 폭 6). 칸마다 위아래로 살짝 물결쳐 팔랑인다
+  for (let x = -7; x <= 6; x++) {
+    const y = Math.round(Math.sin(ph + x * 0.5) * 0.7 * (x < 0 ? 1 : 0.4));   // 꼬리 쪽이 더 많이 흔들린다
+    p.px(x, y - 3, C[3]); p.px(x, y + 2, C[3]);                 // 위아래 테두리
+    for (let v = -2; v <= 1; v++) p.px(x, y + v, v === 1 ? C[0] : v === -2 ? C[2] : C[1]);
+    // 붉은 글씨: 세로 획과 점을 번갈아
+    if (x >= -5 && x <= 1) {
+      const k = (x + 5) % 3;
+      if (k === 0) { p.px(x, y - 1, C[4]); p.px(x, y, C[4]); }
+      else if (k === 1) p.px(x, y - 2 + ((x + 5) % 2), C[4]);
+    }
+    // 앞쪽의 붉은 인장
+    if (x >= 3 && x <= 5) { p.px(x, y - 1, C[4]); p.px(x, y, C[4]); }
+    if (x === 4) p.px(x, y - 1, C[2]);
   }
-  p.glowLine(-18, 0, 0, 0, 4, C[2], 0.45);
-  // 떨어져 나가는 불티
-  cycle(t, meta.duration, 5, o.seed, 0.3, (age, life, r) => {
-    const k = age / life, x = -6 - r.range(0, 10) - k * 8, y = r.range(-3, 3) * (0.4 + k);
-    p.px(x, y, k < 0.5 ? C[4] : C[3]);
-  });
-  // 부적 본체: 종이, 붉은 글씨, 흰 앞머리
-  p.rect(-5, -2, 10, 4, C[3]);
-  p.rect(-4, -1, 9, 2, C[4]);
-  p.rect(-2, -1, 4, 2, C[1]);
-  p.px(Math.sin(ph) > 0 ? -1 : 0, -1, C[2]);
-  p.rect(3, -1, 2, 2, WHITE);
-  p.px(5, -1, WHITE); p.px(5, 0, WHITE);
-  p.glow(1, 0, 8, C[3], 0.55 + 0.1 * Math.sin(ph));
-  p.glow(4, 0, 4, WHITE, 0.4);
+  const yl = Math.round(Math.sin(ph - 3.5) * 0.7), yr = Math.round(Math.sin(ph + 3) * 0.28);
+  for (let v = -3; v <= 2; v++) { p.px(-8, yl + v, C[3]); p.px(7, yr + v, C[3]); }   // 양 끝 테두리
 }

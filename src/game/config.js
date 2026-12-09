@@ -27,5 +27,8 @@ export const SOUND = {
   sfx: { pop: 0.3, hurt: 0.7, burst: 0.7, boom: 0.7, select: 0.4, powerup: 0.5, warn: 0.6, clear: 0.6, ready: 0.45 },
 };
 export const DOUBLE_TAP = { time: 0.3, dist: 36 };   // 모바일 버스트: 이 시간·거리 안에 두 번 누르기
+export const PORTRAIT = 128;          // 초상화 한 변 (확정)
+export const BOSS_ATTACK_EVERY = 3.2; // 보스 공격 모션을 다시 트는 간격(초, 임시)
+export const STORY_DELAY = { meet: 1.3, defeat: 1.3 };   // 보스 등장·격파 뒤 대화가 뜨기까지(초)
 export const FONT = 'Galmuri11', FONT_SMALL = 'Galmuri9';
 export const SAVE_PREFIX = 'dsrl.';

@@ -1,7 +1,7 @@
 // 적과 보스: 등장, 움직임, 패턴 호출. 무엇을 쏘는지는 세계 파일이 정한다.
 import { TAU, lerp, easeOut } from '../../engine/util.js';
 import { drawCentered } from '../../engine/pixel.js';
-import { W, H, ZONE_HP_SCALE, BOSS_HP_SCALE } from '../config.js';
+import { W, H, ZONE_HP_SCALE, BOSS_HP_SCALE, BOSS_ATTACK_EVERY } from '../config.js';
 
 /** 웨이브 w의 i번째 적을 내보낸다. */
 export function spawnEnemy(g, w, i, s) {
@@ -44,7 +44,7 @@ export const MOVES = {
 
 export function spawnBoss(g, def) {
   const hp = def.hp * (1 + g.zone * BOSS_HP_SCALE);
-  const e = { def, boss: true, x: W / 2, y: -40, hp, max: hp, r: def.r, t: 0, pt: 0, cd: {}, phase: 0, pause: 0, flash: 0 };
+  const e = { def, boss: true, x: W / 2, y: -40, hp, max: hp, r: def.r, t: 0, pt: 0, cd: {}, phase: 0, pause: 0, flash: 0, anim: 'idle', animT: 0, atkCd: 0 };
   g.foes.push(e); g.boss = e;
   g.events.emit('bossSpawn', e);
 }
@@ -60,8 +60,16 @@ function updateBoss(g, e, dt) {
     g.clearAll();
     g.addFx('pop', e.x, e.y); g.shake = 0.25;
   }
-  if (e.pause > 0) e.pause -= dt;
-  else if (e.t > 1.6 && !g.p.dead) { e.pt += dt; e.def.phases[e.phase](g, e); }
+  e.animT += dt;
+  const A = g.A.bosses[e.def.id]?.sheet.meta.animations;
+  if (e.anim === 'attack' && A && e.animT * A.attack.fps >= A.attack.frames.length) { e.anim = 'idle'; e.animT = 0; }
+  if (e.pause > 0) { e.pause -= dt; e.atkCd = 0; }
+  else if (e.t > 1.6 && !g.p.dead) {
+    e.pt += dt; e.def.phases[e.phase](g, e);
+    // 공격 모션: 패턴을 시작할 때와 그 뒤 일정 간격으로
+    e.atkCd -= dt;
+    if (e.atkCd <= 0 && A?.attack) { e.atkCd = BOSS_ATTACK_EVERY; e.anim = 'attack'; e.animT = 0; }
+  }
 }
 
 export function updateFoes(g, dt) {
@@ -82,5 +90,11 @@ export function updateFoes(g, dt) {
 }
 
 export function drawFoes(g) {
-  for (const e of g.foes) drawCentered(g.ctx, (e.flash > 0 ? g.S.white : g.S.enemies)[e.def.spr], e.x, e.y);
+  for (const e of g.foes) {
+    const B = e.boss && g.A.bosses[e.def.id];
+    if (!B) { drawCentered(g.ctx, (e.flash > 0 ? g.S.white : g.S.enemies)[e.def.spr], e.x, e.y); continue; }
+    const m = B.sheet.meta, [fw, fh] = m.frame, an = m.animations[e.anim] || m.animations.idle;
+    const fr = an.frames[Math.floor(e.animT * an.fps) % an.frames.length];
+    g.ctx.drawImage(e.flash > 0 ? B.sheet.white : B.sheet.img, fr * fw, 0, fw, fh, Math.round(e.x - fw / 2), Math.round(e.y - fh / 2), fw, fh);
+  }
 }

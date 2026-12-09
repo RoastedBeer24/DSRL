@@ -1,5 +1,5 @@
 // 플레이 장면: 런을 돌리고, 구역이 끝나면 강화 장면을, 런이 끝나면 결과 장면을 위에 올린다.
-import { W, H } from '../config.js';
+import { W, H, STORY_DELAY } from '../config.js';
 import { BUTTONS, readControls } from '../controls.js';
 import { Run } from '../run.js';
 import { createBackground } from '../systems/background.js';
@@ -7,7 +7,8 @@ import { drawHud } from '../systems/hud.js';
 import { drawHitbox } from '../systems/player.js';
 import { UpgradeScene } from './upgrade.js';
 import { ResultScene } from './result.js';
-import { bindRunSounds, music, sfx, drawSoundToggle, tapSoundToggle, SOUND_TOGGLE_W } from '../sound.js';
+import { DialogueScene } from './dialogue.js';
+import { bindRunSounds, sfx, drawSoundToggle, tapSoundToggle, SOUND_TOGGLE_W } from '../sound.js';
 
 const TOGGLE = { x: W / 2 - SOUND_TOGGLE_W / 2, y: 276 };
 
@@ -19,7 +20,11 @@ export class PlayScene {
     this.run = new Run(app, app.character, app.seed + app.runs++ * 7919);
     this.bg = createBackground(this.run.world, this.run.zone + 1);
     bindRunSounds(app, this.run);
-    music(app, 'stage');
+    // 이야기: 보스를 만났을 때(meet)와 쓰러뜨렸을 때(defeat). 대사는 플레이어 캐릭터의 story[보스 id]
+    this.story = null;
+    const queue = (kind) => (e) => { const lines = app.character.story?.[e.def.id]?.[kind]; if (lines?.length) this.story = { boss: e.def, lines, t: STORY_DELAY[kind] }; };
+    this.run.events.on('bossSpawn', queue('meet'));
+    this.run.events.on('bossDown', queue('defeat'));
     this.run.events.on('zoneStart', (w) => { this.bg = createBackground(w, this.run.zone + 1); });
   }
   enter() { this.app.input.setButtons(BUTTONS); }
@@ -35,6 +40,10 @@ export class PlayScene {
     this.app.audio.duck(this.paused);
     if (this.paused) return;
     g.update(dt, c);
+    if (this.story && !g.p.dead && (this.story.t -= dt) <= 0) {
+      const s = this.story; this.story = null;
+      return scenes.push(new DialogueScene(this.app, this, s.boss, s.lines));
+    }
     if (g.ended === 'zoneClear') { g.ended = null; scenes.push(new UpgradeScene(this.app, this)); }
     else if (g.ended) scenes.push(new ResultScene(this.app, this, g.ended === 'won'));
   }
@@ -52,7 +61,7 @@ export class PlayScene {
     if (this.paused) {
       ui.dim(W, H, 0.7);
       ui.text('일시정지', W / 2, 210, { align: 'center', size: 22 });
-      ui.text(this.app.input.touchSeen ? '화면을 눌러 계속' : 'Esc 키 또는 화면을 눌러 계속', W / 2, 246, { align: 'center', size: 9, color: '#d8c8e8' });
+      ui.text(this.app.input.touchSeen ? '화면을 눌러 계속' : 'Esc · 클릭으로 계속', W / 2, 246, { align: 'center', size: 9, color: '#d8c8e8' });
       drawSoundToggle(this.app, TOGGLE.x, TOGGLE.y);
     }
   }

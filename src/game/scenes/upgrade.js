@@ -1,10 +1,10 @@
 // 구역 돌파 보상: 강화 3개 중 1개 선택.
-import { W, H } from '../config.js';
+import { W, H, PORTRAIT } from '../config.js';
 import { readControls } from '../controls.js';
 import { sfx } from '../sound.js';
 
 const BRANCH_COLOR = { 부적: '#ff6a7a', 여우불: '#6fbcff', 버스트: '#ff8ab8', 회복: '#8fe09a' };
-const CARD = { x: 14, w: 242, h: 84, y0: 168, gap: 94 };
+const CARD = { x: 8, w: 254, h: 84, y0: 176, gap: 92 };
 
 export class UpgradeScene {
   constructor(app, play) {
@@ -35,19 +35,21 @@ export class UpgradeScene {
   }
   draw() {
     const { ctx, ui, input } = this.app, g = this.run;
-    ui.dim(W, H);
-    ui.text('강화를 고르세요', W / 2, 22, { size: 22, align: 'center', color: '#ffe46a' });
-    ui.framed(g.A.char.portraits.smile || g.A.char.portraits.base, W / 2 - 48, 58);
+    ui.dim(W, H, 0.93);
+    ui.framed(g.A.char.portraits.smile || g.A.char.portraits.base, 8, 36);
+    ui.text('구역 돌파 보상', 148, 70, { size: 9, color: '#ffd24a' });
+    ui.text('강화 선택', 148, 86, { size: 22, color: '#ffe46a' });
+    ui.text('셋 중 하나를\n고르세요', 148, 118, { size: 9, color: '#d8c8e8' });
     this.choices.forEach((u, i) => {
       const y = CARD.y0 + i * CARD.gap, on = i === this.sel, col = BRANCH_COLOR[u.branch] || '#f3e6c8';
       ui.panel(CARD.x, y, CARD.w, CARD.h, on ? '#ffffff' : col, on ? '#3a2a58' : '#1e1630');
       ctx.fillStyle = col; ctx.fillRect(CARD.x + 1, y + 1, 4, CARD.h - 2);
-      ui.text(u.branch, 26, y + 7, { size: 9, color: col });
-      if (!u.instant) ui.text(`${g.up[u.id]} → ${g.up[u.id] + 1} 단계`, 246, y + 7, { size: 9, align: 'right', color: '#b8a8c8' });
-      ui.text(u.name, 26, y + 23, { size: 11 });
-      ui.text(u.desc, 26, y + 44, { size: 9, color: '#d8c8e8' });
+      ui.text(u.branch, CARD.x + 12, y + 7, { size: 9, color: col });
+      if (!u.instant) ui.text(g.up[u.id] ? `${g.up[u.id]}단계 → ${g.up[u.id] + 1}단계` : '새 강화', CARD.x + CARD.w - 8, y + 7, { size: 9, align: 'right', color: '#b8a8c8' });
+      ui.text(u.name, CARD.x + 12, y + 23, { size: 11 });
+      ui.text(ui.wrap(u.desc, CARD.w - 24, 9), CARD.x + 12, y + 44, { size: 9, color: '#d8c8e8' });
     });
-    ui.text(input.touchSeen ? '카드를 눌러 선택' : '↑↓ 로 고르고 Z 키로 결정 (눌러도 됨)', W / 2, H - 26, { size: 9, align: 'center', color: '#b8a8c8' });
+    ui.text(input.touchSeen ? '카드를 눌러 선택' : '↑↓ 선택 · Z 결정', W / 2, H - 20, { size: 9, align: 'center', color: '#b8a8c8' });
   }
   state() { return { ...this.play.state(), screen: 'upgrade', choices: this.choices.map((u) => u.id) }; }
 }

@@ -5,21 +5,28 @@ import { SOUND } from './config.js';
 const files = import.meta.glob('../../assets/audio/*.mp3', { eager: true, import: 'default' });
 
 export function loadSounds(audio) {
-  const map = {};
-  for (const [path, url] of Object.entries(files)) map[path.split('/').pop().replace('.mp3', '')] = url;
-  return audio.load(map);
+  const now = {}, later = {};
+  for (const [path, url] of Object.entries(files)) {
+    const name = path.split('/').pop().replace('.mp3', '');
+    (name.startsWith('music-') ? later : now)[name] = url;   // 음악은 크므로 쓰일 때 불러온다
+  }
+  audio.lazy(later);
+  return audio.load(now);
 }
 
 /** 효과음 하나. 음량은 SOUND.sfx에서 찾는다. */
 export function sfx(app, name, o) { app.audio.play(name, { volume: SOUND.sfx[name] ?? 0.5, ...o }); }
+/** 음악 이름: 'title', 'world-<세계 id>', 'boss-<보스 id>'. 파일은 assets/audio/music-<이름>.mp3 */
 export function music(app, name) { app.audio.music(name ? 'music-' + name : null, { volume: SOUND.music }); }
+const worldMusic = (w) => w.music || 'world-' + w.id;
 
 /** 런의 사건에 소리를 붙인다. */
 export function bindRunSounds(app, g) {
+  music(app, worldMusic(g.world));
   const on = (ev, fn) => g.events.on(ev, fn);
-  on('zoneStart', () => music(app, 'stage'));
+  on('zoneStart', (w) => { music(app, worldMusic(w)); app.audio.preload('music-boss-' + w.boss.id); });
   on('bossWarn', () => { music(app, null); sfx(app, 'warn'); });
-  on('bossSpawn', () => music(app, 'boss'));
+  on('bossSpawn', (e) => music(app, 'boss-' + e.def.id));
   on('kill', (e) => { if (!e.boss) sfx(app, 'pop', { minGap: 0.06, rate: 0.92 + Math.random() * 0.16 }); });   // 소리 높낮이만 바꾸는 것이라 g.rng를 쓰지 않는다
   on('bossDown', () => { music(app, null); sfx(app, 'boom'); });
   on('zoneClear', () => sfx(app, 'clear'));

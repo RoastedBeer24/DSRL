@@ -4,6 +4,6 @@
 //   available  뽑기 후보에 넣을지 (없으면 항상 넣는다)
 //   apply      고른 순간 한 번 실행. instant: true면 단계가 쌓이지 않는 일회성 효과다.
 export default [
-  { id: 'heal', branch: '회복', name: '유부 한 입', desc: '체력을 하나 회복한다.', max: 99, instant: true,
+  { id: 'heal', branch: '회복', name: '유부 한 입', desc: '체력을 한 칸 회복한다.', max: 99, instant: true,
     available: (g) => g.p.hp < g.p.maxHp, apply: (g) => { g.p.hp = Math.min(g.p.maxHp, g.p.hp + 1); } },
 ];

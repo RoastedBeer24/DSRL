@@ -16,7 +16,7 @@ export class Run {
   constructor(app, character, seed) {
     this.W = W; this.H = H;
     this.ctx = app.ctx; this.char = character;
-    this.A = { fx: app.A.fx, char: app.A.chars[character.id] };
+    this.A = { fx: app.A.fx, char: app.A.chars[character.id], bosses: app.A.bosses };
     this.S = { ...app.S, char: app.S.chars[character.id] };
     this.rng = mulberry32(seed);
     this.events = new Events();

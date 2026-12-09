@@ -5,7 +5,7 @@
 export function createAudio({ save, xfade = 1.2 } = {}) {
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = AC ? new AC() : null;
-  const buffers = {}, lastAt = {};
+  const buffers = {}, lastAt = {}, lazy = {}, loading = {};
   let muted = !!save?.get('muted', false);
   let master, sfxBus, musicBus, track = null, want = null, wantVol = 1, held = false;
   if (ctx) {
@@ -48,6 +48,8 @@ export function createAudio({ save, xfade = 1.2 } = {}) {
         } catch (e) { console.warn('소리를 불러오지 못했습니다: ' + name); }
       }));
     },
+    /** { 이름: 주소 } 를 등록만 해 두고, 처음 쓰일 때(music) 불러온다. 큰 음악 파일용. */
+    lazy(map) { Object.assign(lazy, map); },
     /** 효과음. minGap초 안에 같은 소리가 또 오면 건너뛴다 (겹쳐서 시끄러워지는 것을 막는다). */
     play(name, { volume = 1, minGap = 0.04, rate = 1 } = {}) {
       const buf = buffers[name];
@@ -60,7 +62,12 @@ export function createAudio({ save, xfade = 1.2 } = {}) {
       src.connect(g); g.connect(sfxBus); src.start();
     },
     /** 음악을 바꾼다 (null이면 끈다). 같은 곡이면 그대로 둔다. 실제 전환은 update에서 일어난다. */
-    music(name, { volume = 1 } = {}) { want = name; wantVol = volume; },
+    music(name, { volume = 1 } = {}) {
+      want = name; wantVol = volume;
+      if (name && !buffers[name] && lazy[name] && !loading[name]) { loading[name] = true; this.load({ [name]: lazy[name] }); }
+    },
+    /** 곧 쓸 음악을 미리 불러 둔다. */
+    preload(name) { if (name && !buffers[name] && lazy[name] && !loading[name]) { loading[name] = true; this.load({ [name]: lazy[name] }); } },
     /** 매 갱신마다 부른다. 곡 전환과 반복 재생을 처리한다. */
     update() {
       if (!ctx || ctx.state !== 'running') return;

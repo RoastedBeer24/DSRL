@@ -47,7 +47,7 @@ assets/          그림, 이펙트 시트, 글꼴
 | `systems/bullets.js` | 적 탄 이동, 피격·스침 판정 |
 | `systems/background.js` | 세계별 배경 |
 | `systems/hud.js` | 체력, 점수, 게이지, 보스 체력, 구역 연출, 터치 버튼 |
-| `scenes/` | `title` 제목, `play` 플레이, `upgrade` 강화 선택, `result` 결과 |
+| `scenes/` | `title` 제목, `play` 플레이, `dialogue` 보스 대화, `upgrade` 강화 선택, `result` 결과 |
 
 ### `g` — 콘텐츠가 쓰는 기능 (`game/run.js`)
 
@@ -71,6 +71,9 @@ assets/          그림, 이펙트 시트, 글꼴
 | 적 추가·수정 | 그 세계 파일의 `sprites`와 `enemies` |
 | 임시 적 그림을 AI 도트로 교체 | 그림을 `assets/enemies/`에 넣고, 세계 파일 `sprites`의 항목을 `{ url: 가져온_이미지 }`로 바꾼다 |
 | 보스 패턴 추가·수정 | 세계 파일 `boss.phases`. 도구는 `content/patterns.js` |
+| 보스 그림·초상화 교체 | `assets/bosses/`에 `<id>-sheet.png`·`.json`, `<id>-portrait-<표정>.png`. `content/boss-assets.js`가 이름으로 묶는다 |
+| 이야기(대화) 추가·수정 | 플레이어 캐릭터 파일의 `story[보스 id].meet / .defeat`. 장면은 `game/scenes/dialogue.js` |
+| 브금 교체 | `assets/audio/music-title.mp3`, `music-world-<세계 id>.mp3`, `music-boss-<보스 id>.mp3`. 세계 파일에 `music`을 적으면 그 곡을 쓴다 |
 | 탄 모양·색 추가 | `game/sprites.js`의 `BULLET_SHAPES` / `BULLET_COLORS` |
 | 적 움직임 종류 추가 | `game/systems/foes.js`의 `MOVES` |
 | 웨이브 구성 변경 | `content/waves.js` (세계별로 다르게 하려면 세계 파일에 `waves`) |
