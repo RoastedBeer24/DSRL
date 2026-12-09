@@ -35,7 +35,7 @@ func _init(a, run) -> void:
 		snd.music(e.def.get("music", "boss-" + e.def.id))
 		_queue_story(e, "meet", Callable()))
 	g.on("bossShift", func(e, idx):
-		snd.play("boom", 0.05, 0.7)
+		snd.play("shift")
 		if app.save.d.display.flash: g.flash = 0.2
 		g.shake = 0.4
 		g.add_fx("burst", e.x, e.y)
@@ -202,6 +202,11 @@ func test(cmd: String) -> void:
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()
+		"youkai", "fantasy", "scifi":   # 그 세계의 보스로 바로
+			g.world = preload("res://game/content/index.gd").world(cmd)
+			g.queue.clear()
+			g.wave_t = -9.0
+			for e in g.foes: e.dead = true
 		"dash": g._start_dash(g.me, Vector2.RIGHT)
 		"fill": g.me.gauge = 100.0
 		"die":
