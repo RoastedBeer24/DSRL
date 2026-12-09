@@ -77,6 +77,9 @@ func panel(x: float, y: float, w: float, h: float, border := Color("5a4a7a"), fi
 ## 화면 전체를 어둡게. 앞 장면이 쌓아 둔 초상화도 같이 어두워진다.
 func dim(a: float) -> void:
 	c.draw_rect(Rect2(0, 0, 270, 480), Color(0.03, 0.02, 0.06, a))
+	if a >= 0.9:
+		hires.clear()      # 거의 가리는 화면이면 앞 장면의 초상화는 아예 지운다
+		return
 	for h in hires: h[2] = Color(h[2].r * (1 - a), h[2].g * (1 - a), h[2].b * (1 - a), h[2].a)
 
 ## 초상화. 틀은 게임 화면에, 그림은 화면 해상도로 그린다.

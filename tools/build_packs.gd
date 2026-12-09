@@ -1,0 +1,103 @@
+# 업데이트 묶음(pck)과 목록(manifest.json)을 만든다. CI 가 부른다.
+#   godot --headless --path . -s tools/build_packs.gd -- --build=42 --out=build/packs --base-url=https://…/download/v42 [--prev=이전 manifest.json]
+# 묶음마다 원본 파일들의 해시를 구해, 이전 목록과 같으면 다시 만들지 않고 이전 항목(주소 포함)을 그대로 쓴다.
+# 그래서 플레이어는 내용이 바뀐 묶음만 받게 된다.
+extends SceneTree
+
+# 묶음 나누기: [이름, 경로 앞부분들]. 위에서부터 먼저 맞는 묶음에 들어간다. 브금은 곡마다 따로 나눈다.
+const GROUPS := [
+	["art", ["res://assets/characters/", "res://assets/bosses/"]],
+	["voice", ["res://assets/voice/"]],
+	["sfx", ["res://assets/audio/"]],
+	["font", ["res://assets/ui/fonts/"]],
+	["core", ["res://game/", "res://assets/"]],
+]
+
+func _init() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	var build := int(args.get("build", "1"))
+	var out: String = args.get("out", "build/packs")
+	var base: String = args.get("base-url", "")
+	var prev := {}
+	if args.has("prev") and FileAccess.file_exists(args.prev):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(args.prev))
+		if j is Dictionary:
+			for p in j.get("packs", []): prev[p.name] = p
+	DirAccess.make_dir_recursive_absolute(out)
+	var groups := {}
+	for f in _walk("res://game") + _walk("res://assets"):
+		var g := _group(f)
+		if g == "": continue
+		if not groups.has(g): groups[g] = []
+		groups[g].append(f)
+	var packs: Array = []
+	var bundled := {}
+	var names := groups.keys()
+	names.sort()
+	for g in names:
+		var files: Array = groups[g]
+		files.sort()
+		var h := HashingContext.new()
+		h.start(HashingContext.HASH_SHA256)
+		for f in files:
+			h.update(f.to_utf8_buffer())
+			h.update(FileAccess.get_sha256(f).to_utf8_buffer())
+		var src := h.finish().hex_encode()
+		var old: Dictionary = prev.get(g, {})
+		if old.get("src", "") == src:
+			packs.append(old)
+			bundled[g] = int(old.build)
+			print("그대로: %s (빌드 %d)" % [g, int(old.build)])
+			continue
+		var path := "%s/%s.pck" % [out, g]
+		var pk := PCKPacker.new()
+		pk.pck_start(path)
+		var seen := {}
+		for f in files:
+			pk.add_file(f, f)
+			# 가져온 그림·소리는 .import 가 가리키는 변환 결과(.godot/imported/…)도 함께 넣는다
+			if f.ends_with(".import"):
+				var cf := ConfigFile.new()
+				cf.load(f)
+				for d in cf.get_value("deps", "dest_files", []):
+					if not seen.has(d) and FileAccess.file_exists(d):
+						seen[d] = true
+						pk.add_file(d, d)
+		pk.flush()
+		packs.append({"name": g, "build": build, "size": FileAccess.get_file_as_bytes(path).size(), "sha256": FileAccess.get_sha256(path), "src": src, "url": "%s/%s.pck" % [base, g]})
+		bundled[g] = build
+		print("새로 만듦: %s (%d개 파일)" % [g, files.size()])
+	var man := {"build": build, "min_app": int(_json("res://boot/build.json").get("app", 1)), "packs": packs}
+	_write(out + "/manifest.json", JSON.stringify(man, " "))
+	# 실행 파일에 넣을 빌드 정보
+	_write("res://boot/build.json", JSON.stringify({"build": build, "app": man.min_app, "packs": bundled}))
+	quit()
+
+func _group(f: String) -> String:
+	if f.ends_with(".uid"): return ""
+	var name := f.get_file()
+	if f.begins_with("res://assets/audio/music-"): return name.trim_suffix(".import").get_basename()
+	for g in GROUPS:
+		for pre in g[1]:
+			if f.begins_with(pre): return g[0]
+	return ""
+
+func _walk(dir: String) -> Array:
+	var out: Array = []
+	var d := DirAccess.open(dir)
+	if d == null: return out
+	for f in d.get_files(): out.append(dir + "/" + f)
+	for s in d.get_directories(): out.append_array(_walk(dir + "/" + s))
+	return out
+
+func _json(p: String) -> Dictionary:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(p)) if FileAccess.file_exists(p) else null
+	return j if j is Dictionary else {}
+
+func _write(p: String, s: String) -> void:
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(s)
+	f.close()

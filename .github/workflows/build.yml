@@ -1,0 +1,130 @@
+# exe / apk 와 업데이트 묶음을 만든다.
+#   - 어느 브랜치든 푸시하면 빌드해서 Actions 의 Artifacts 에 올린다 (확인용).
+#   - main 에 푸시하면(또는 수동 실행에서 publish 를 켜면) 배포 레포의 Releases 에도 올린다. 게임은 실행할 때 이곳을 보고 스스로 업데이트한다.
+# 필요한 시크릿 (Settings → Secrets and variables → Actions):
+#   RELEASES_TOKEN              배포 레포에 쓸 수 있는 토큰 (없으면 배포 단계를 건너뛴다)
+#   ANDROID_KEYSTORE_BASE64     apk 서명 키(.keystore)를 base64 로 바꾼 것 (없으면 임시 키로 서명한다. 임시 키로 만든 apk 는 덮어 설치가 안 된다)
+#   ANDROID_KEYSTORE_USER       키 별칭
+#   ANDROID_KEYSTORE_PASSWORD   키 비밀번호
+name: build
+on:
+  push:
+    branches: [main, 'ccr-**']
+    paths-ignore: ['docs/**', '**.md', '.claude/**']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 배포 레포에 올리기
+        type: boolean
+        default: false
+
+env:
+  GODOT_VERSION: 4.7.2
+  RELEASES_REPO: ${{ github.repository_owner }}/dsrl-releases
+  BUILD_OFFSET: 100          # 빌드 번호 = 실행 번호 + 이 값
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 빌드 번호
+        run: echo "BUILD=$(( ${{ github.run_number }} + BUILD_OFFSET ))" >> "$GITHUB_ENV"
+
+      - name: Godot 캐시
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Godot 과 내보내기 템플릿 받기
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/g && mv /tmp/g/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/tpl.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/tpl.tpz -d /tmp/t
+          # 쓰는 것만 남긴다 (캐시를 작게)
+          for f in windows_release_x86_64.exe windows_debug_x86_64.exe android_release.apk android_debug.apk android_source.zip version.txt; do
+            mv "/tmp/t/templates/$f" ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/ || true
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 가져오기 (import)
+        run: ~/godot/godot --headless --path . --import || true
+
+      - name: 업데이트 묶음 만들기
+        run: |
+          mkdir -p build/packs
+          # 지난 배포의 목록과 비교해 바뀐 묶음만 새로 만든다
+          curl -fsSL -o build/prev.json "https://github.com/${RELEASES_REPO}/releases/latest/download/manifest.json" || echo "이전 목록 없음: 전부 새로 만든다"
+          ~/godot/godot --headless --path . -s tools/build_packs.gd -- --build=$BUILD --out=build/packs \
+            --base-url="https://github.com/${RELEASES_REPO}/releases/download/v$BUILD" --prev=build/prev.json
+          cat boot/build.json; echo; ls -la build/packs
+
+      - name: Windows exe
+        run: |
+          mkdir -p build/windows
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/DSRL.exe
+          test -s build/windows/DSRL.exe
+          (cd build/windows && zip -q ../DSRL-windows.zip DSRL.exe)
+
+      - name: Android apk
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p build/android ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          sed -i 's/^          //' ~/.config/godot/editor_settings-4.7.tres
+          sed -i "s|^version/code=.*|version/code=$BUILD|" export_presets.cfg
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/release.keystore
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEY_USER"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEY_PASS"
+          else
+            echo "::warning::서명 키 시크릿이 없어 임시 키로 서명합니다. 이 apk 는 다음 빌드로 덮어 설치할 수 없습니다."
+            keytool -genkeypair -keystore /tmp/release.keystore -alias dsrl -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=DSRL"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/release.keystore
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER=dsrl
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          fi
+          ~/godot/godot --headless --path . --export-release "Android" build/android/DSRL.apk
+          test -s build/android/DSRL.apk
+          cp build/android/DSRL.apk build/DSRL.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsrl-build-${{ env.BUILD }}
+          path: |
+            build/DSRL-windows.zip
+            build/DSRL.apk
+            build/packs/
+
+      - name: 배포 (Releases)
+        if: ${{ (github.ref == 'refs/heads/main' && github.event_name == 'push') || inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN 이 없어 배포를 건너뜁니다."; exit 0; fi
+          gh release create "v$BUILD" --repo "$RELEASES_REPO" --title "빌드 $BUILD" --latest \
+            --notes "DSRL 빌드 $BUILD. Windows 는 DSRL-windows.zip, Android 는 DSRL.apk 를 받으세요. 이미 설치했다면 게임을 켤 때 자동으로 업데이트됩니다." \
+            build/DSRL-windows.zip build/DSRL.apk build/packs/*

@@ -912,12 +912,22 @@ func apply_snapshot(s: Array) -> void:
 			continue
 		p.tx = d[0]; p.ty = d[1]; p.focus_in = d[2]
 	var fs: PackedFloat32Array = s[6]
+	var seen := {}
 	for i in range(0, fs.size(), 4):
 		var e: Foe = _foe_by_id.get(int(fs[i]))
 		if e == null: continue
+		seen[e.id] = true
 		e.tx = fs[i + 1]; e.ty = fs[i + 2]
 		if fs[i + 3] < e.hp: e.flash = 0.05
 		e.hp = fs[i + 3]
+	# 호스트 쪽에 더는 없는 적은 정리한다 (사건을 놓쳤을 때의 안전장치)
+	for e2 in foes:
+		if seen.has(e2.id) or e2.boss: e2.v.erase("miss")
+		else:
+			e2.v["miss"] = int(e2.v.get("miss", 0)) + 1
+			if e2.v["miss"] > 12:
+				e2.dead = true
+				_foe_by_id.erase(e2.id)
 
 ## 게스트 → 호스트: 자기 기체 상태.
 func guest_state() -> Array:
