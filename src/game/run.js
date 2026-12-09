@@ -2,7 +2,7 @@
 // 콘텐츠 코드는 이 객체를 g로 받아 여기 있는 것만 쓴다. 시스템 내부를 직접 건드리지 않는다.
 import { mulberry32, compact } from '../engine/util.js';
 import { Events } from '../engine/events.js';
-import { drawFxFrame } from '../engine/assets.js';
+import { drawFxFrame, drawFxRot } from '../engine/assets.js';
 import { drawRot } from '../engine/pixel.js';
 import { W, H, MAX_BULLETS, GAUGE, SCORE, INV_TIME, HIT_CLEAR_RADIUS } from './config.js';
 import { COMMON_UPGRADES } from '../content/index.js';
@@ -78,6 +78,8 @@ export class Run {
   /** 이펙트 재생. name은 assets/fx/ 의 시트 이름. */
   addFx(name, x, y) { this.fx.push({ s: this.A.fx[name], x, y, t: 0 }); }
   drawFx(sheet, frame, x, y, scale) { drawFxFrame(this.ctx, sheet, frame, x, y, scale); }
+  /** 오른쪽을 보는 시트 프레임을 ang 방향으로 돌려 그린다 (탄 이펙트용). */
+  drawFxRot(sheet, frame, ang, x, y) { drawFxRot(this.ctx, sheet, frame, ang, x, y); }
   drawRot(rot, ang, x, y) { drawRot(this.ctx, rot, ang, x, y); }
   /** 가장 가까운 적 (없으면 null). */
   nearest(x, y, maxD = 1e9) {
@@ -110,7 +112,11 @@ export class Run {
     }
   }
   /** 버스트 게이지 충전. */
-  gain(v) { this.p.gauge = Math.min(100, this.p.gauge + v * this.mods.charge); }
+  gain(v) {
+    const p = this.p, was = p.gauge;
+    p.gauge = Math.min(100, p.gauge + v * this.mods.charge);
+    if (was < 100 && p.gauge >= 100) this.events.emit('gaugeFull');
+  }
   clearBullet(b) {
     if (b.dead) return;
     b.dead = true;

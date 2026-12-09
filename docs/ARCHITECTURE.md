@@ -23,7 +23,8 @@ assets/          그림, 이펙트 시트, 글꼴
 | `input.js` | 키보드, 포인터(터치·마우스), 드래그 이동량, 화면 버튼 |
 | `scenes.js` | 장면 스택. 맨 위만 갱신하고 아래부터 전부 그린다 |
 | `events.js` | 이벤트 버스 |
-| `assets.js` | 이미지·글꼴 로더, pixelfx 시트 재생 |
+| `assets.js` | 이미지·글꼴 로더, pixelfx 시트 재생, 시트를 방향별로 돌려 그리기(`drawFxRot`) |
+| `audio.js` | 효과음과 반복 음악 (Web Audio). 첫 입력 때 풀림, 음소거 저장 |
 | `pixel.js` | 코드로 도트를 그리는 도구 (외곽선, 회전 탄, 흰 실루엣) |
 | `ui.js` | 도트 글꼴 글자, 패널 |
 | `save.js` | 브라우저 저장소 래퍼 |
@@ -36,6 +37,7 @@ assets/          그림, 이펙트 시트, 글꼴
 | `config.js` | **모든 수치.** 확정 사양과 임시값을 나눠 적는다. 밸런스는 여기와 콘텐츠 파일만 고친다 |
 | `controls.js` | 키 배치와 화면 버튼. 입력을 게임 동작으로 바꾸는 유일한 곳 |
 | `assets.js` | 에셋 로딩. `assets/fx/`와 콘텐츠가 가리키는 그림을 자동으로 읽는다 |
+| `sound.js` | 소리 배치. `assets/audio/*.mp3`를 자동으로 읽고, 런의 이벤트에 효과음·브금을 붙인다 |
 | `sprites.js` | 공용 코드 도트: 적 탄 모양·색, UI 아이콘 |
 | `run.js` | **런 한 판의 상태와 콘텐츠용 기능(`g`).** 갱신·그리기 순서도 여기서 정한다 |
 | `systems/director.js` | 구역 진행: 시작 연출 → 웨이브 → 보스 → 돌파 |
@@ -53,7 +55,7 @@ assets/          그림, 이펙트 시트, 글꼴
 
 - 상태: `g.p`(플레이어), `g.foes`, `g.bul`, `g.shots`, `g.up`(강화 단계), `g.mods`(배율), `g.zone`, `g.diff`, `g.world`, `g.rng()`, `g.dt`, `g.time`, `g.kit`(캐릭터 전용 상태)
 - 동작: `g.shoot()` 적 탄, `g.addShot()` 플레이어 탄, `g.addFx()` 이펙트, `g.hurt()`, `g.kill()`, `g.gain()` 게이지, `g.clearBullet()`, `g.clearAll()`, `g.clearRing()`, `g.nearest()`, `g.hitPlayer()`
-- 이벤트(`g.events.on(이름, 함수)`): `zoneStart`, `bossSpawn`, `bossDown`, `kill`, `bulletCleared`, `graze`, `playerHit`, `playerDown`, `burst`, `upgrade`
+- 이벤트(`g.events.on(이름, 함수)`): `zoneStart`, `bossWarn`, `bossSpawn`, `bossDown`, `zoneClear`, `gaugeFull`, `kill`, `bulletCleared`, `graze`, `playerHit`, `playerDown`, `burst`, `upgrade`
 
 게임 로직의 무작위는 반드시 `g.rng()`를 쓴다. 그래야 같은 시드에서 같은 런이 재현된다.
 
@@ -78,7 +80,10 @@ assets/          그림, 이펙트 시트, 글꼴
 | 수치 조정 | `game/config.js` (전체 규칙), 콘텐츠 파일 (개별 적·무기) |
 | 조작 변경 | `game/controls.js` |
 | 화면(장면) 추가 | `game/scenes/`에 장면을 만들고 `app.scenes.push()` 또는 `set()` |
-| 소리, 업적 등 새 시스템 | `g.events`를 구독하는 모듈을 추가한다. 기존 시스템은 고치지 않는다 |
+| 효과음·브금 추가·교체 | mp3를 `assets/audio/`에 넣고(브금은 `music-이름.mp3`) `game/sound.js`에서 이벤트에 붙인다. 음량은 `config.js`의 `SOUND` |
+| 차원석 획득량 | `config.js`의 `STONES`. 계산은 `scenes/result.js`, 저장 키는 `stones` |
+| 방향이 있는 탄 이펙트 | `fx/dsrl/`에 오른쪽을 보게 만들어 굽고, 캐릭터 파일에서 `g.drawFxRot(시트, 프레임, 각도, x, y)` |
+| 업적 등 새 시스템 | `g.events`를 구독하는 모듈을 추가한다 (`game/sound.js`가 예). 기존 시스템은 고치지 않는다 |
 
 ## 실행
 

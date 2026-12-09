@@ -18,14 +18,6 @@ export default {
   stats: { speed: 158, focusSpeed: 72, maxHp: 3, hitR: 1.6 },
   quotes: { win: '"해냈다! 유부 먹으러 가자~!"', lose: '"으으… 한 번만 더 해 볼래!"' },
 
-  /** 이 캐릭터가 쓰는 코드 도트. px는 src/engine/pixel.js. 결과는 g.S.char에 들어간다. */
-  sprites(px) {
-    return {
-      talisman: px.rotated(12, 24, (u, v) => (Math.abs(u) > 5 || Math.abs(v) > 2.5 ? null : Math.abs(u) > 4 || Math.abs(v) > 1.5 ? '#c8a878' : Math.abs(u) < 2.4 && Math.abs(v) < 0.6 ? '#e0344a' : '#fff6e4')),
-      bolt: px.rotated(8, 16, (u, v) => (Math.abs(v) > 1 || u < -3.5 || u > 3.5 ? null : u > 1 ? '#ffffff' : '#7fd0ff')),
-    };
-  },
-
   // 런 중 강화 (갈래와 효과는 GDD 3.1 초안, 수치는 임시)
   upgrades: [
     { id: 'tal', branch: '부적', name: '부적 한 장 더', desc: '한 번에 쏘는 부적이\n한 장 늘어난다.', max: 3 },
@@ -41,12 +33,14 @@ export default {
 
   /** 런 시작 때 한 번. 캐릭터 전용 상태는 g.kit에 둔다. */
   init(g) {
-    const k = (g.kit = { foxA: 0, fox: [], fireCd: 0, boltCd: 0, emp: 0, retBudget: 0, hitN: 0 });
-    const S = g.S.char, fox = g.A.fx.foxfire, c = g.ctx;
+    const k = (g.kit = { foxA: 0, fox: [], fireCd: 0, boltCd: 0, emp: 0, retBudget: 0, hitN: 0, shotN: 0 });
+    const fx = g.A.fx, fox = fx.foxfire, c = g.ctx;
+    const loopFrame = (s, o = 0) => (Math.floor(g.time * s.fps) + o) % s.n;
     const foxFrame = (o = 0) => (Math.floor(g.time * fox.fps) + o) % fox.n;
-    // 탄 그리기
-    k.drawTalisman = (s) => { c.globalAlpha = 0.8; g.drawRot(S.talisman, s.ang, s.x, s.y); c.globalAlpha = 1; };
-    k.drawBolt = (s) => { c.globalAlpha = 0.8; g.drawRot(S.bolt, s.ang, s.x, s.y); c.globalAlpha = 1; };
+    // 탄 그리기: 부적과 여우불 화살은 이펙트 시트(fx/dsrl/talisman.js, foxbolt.js)를 진행 방향으로 돌려 그린다.
+    // 탄마다 시작 프레임을 달리해 한꺼번에 깜빡이지 않게 한다.
+    k.drawTalisman = (s) => g.drawFxRot(fx.talisman, loopFrame(fx.talisman, s.seed), s.ang, s.x, s.y);
+    k.drawBolt = (s) => g.drawFxRot(fx.foxbolt, loopFrame(fx.foxbolt, s.seed), s.ang, s.x, s.y);
     k.drawEmber = (s) => g.drawFx(fox, foxFrame(), s.x, s.y + 4);
     k.drawTail = (s) => {
       s.trail.forEach((q, i) => { c.globalAlpha = 0.6 - i * 0.1; g.drawFx(fox, foxFrame(i * 2), q.x, q.y + 4); });
@@ -55,7 +49,7 @@ export default {
     };
     // 부적: 명중하면 번쩍임, '갈라지는 부적'이 있으면 작은 부적 두 장으로
     k.talismanHit = (s) => {
-      if (++k.hitN % 3 === 0) g.addFx('hit', s.x, s.y);
+      if (++k.hitN % 2 === 0 && g.fx.length < 60) g.addFx('talisman-hit', s.x, s.y);
       if (g.up.split && !s.child) for (const d of [-0.42, 0.42]) g.addShot(this.talisman(g, s.x, s.y, s.ang + Math.PI + d, { child: true, sp: 300, dmg: 2, r: 3 }));
     };
     // 옮겨붙는 불씨
@@ -65,7 +59,7 @@ export default {
   },
 
   talisman(g, x, y, ang, o) {
-    return { x, y, ang, sp: 430, dmg: 4, r: 4, turn: 1.7 + 2.4 * g.up.homing, range: 260, draw: g.kit.drawTalisman, onHit: g.kit.talismanHit, ...o };
+    return { x, y, ang, seed: g.kit.shotN++ % 8, sp: 430, dmg: 4, r: 4, turn: 1.7 + 2.4 * g.up.homing, range: 260, draw: g.kit.drawTalisman, onHit: g.kit.talismanHit, ...o };
   },
 
   /** 매 갱신. c는 조작 상태 (src/game/controls.js). 메인 샷은 자동 발사다. */
@@ -96,7 +90,7 @@ export default {
       k.boltCd -= dt;
       if (k.boltCd <= 0) {
         k.boltCd += 0.2;
-        for (const f of k.fox) g.addShot({ x: f.x, y: f.y - 8, ang: UP, sp: 380, dmg: 4.5 * mul, r: 4, draw: k.drawBolt });
+        for (const f of k.fox) g.addShot({ x: f.x, y: f.y - 8, ang: UP, sp: 380, dmg: 4.5 * mul, r: 4, seed: k.shotN++ % 6, draw: k.drawBolt });
       }
     }
   },

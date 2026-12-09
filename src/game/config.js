@@ -19,5 +19,13 @@ export const GRAZE_RADIUS = 14;       // 스침 판정 반지름
 // 버스트 게이지 (0~100). 충전 방식은 미정이라 '피해·처치·스침으로 차는 게이지'를 임시로 쓴다.
 export const GAUGE = { start: 100, perDamage: 0.022, perKill: 1.5, perGraze: 0.8, onHit: 12 };
 export const SCORE = { graze: 20, clear: 10 };
+// 차원석: 런이 끝나면 받는 재화. 캐릭터·스킨 해금에 쓴다 (확정). 획득량 공식은 임시.
+export const STONES = { perZone: 10, perScore: 1 / 2000, clear: 30 };
+// 소리 음량 (임시). sfx는 assets/audio/ 의 파일 이름별.
+export const SOUND = {
+  music: 0.4,
+  sfx: { pop: 0.3, hurt: 0.7, burst: 0.7, boom: 0.7, select: 0.4, powerup: 0.5, warn: 0.6, clear: 0.6, ready: 0.45 },
+};
+export const DOUBLE_TAP = { time: 0.3, dist: 36 };   // 모바일 버스트: 이 시간·거리 안에 두 번 누르기
 export const FONT = 'Galmuri11', FONT_SMALL = 'Galmuri9';
 export const SAVE_PREFIX = 'dsrl.';

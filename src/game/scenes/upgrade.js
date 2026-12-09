@@ -1,6 +1,7 @@
 // 구역 돌파 보상: 강화 3개 중 1개 선택.
 import { W, H } from '../config.js';
 import { readControls } from '../controls.js';
+import { sfx } from '../sound.js';
 
 const BRANCH_COLOR = { 부적: '#ff6a7a', 여우불: '#6fbcff', 버스트: '#ff8ab8', 회복: '#8fe09a' };
 const CARD = { x: 14, w: 242, h: 84, y0: 168, gap: 94 };
@@ -20,6 +21,7 @@ export class UpgradeScene {
     if (!n) return this.pick(null);
     if (c.up) this.sel = (this.sel + n - 1) % n;
     if (c.down) this.sel = (this.sel + 1) % n;
+    if (c.up || c.down) sfx(this.app, 'select');
     if (this.t < 0.5) return; // 직전 조작이 그대로 선택이 되지 않게 잠깐 막는다
     let pick = c.confirm ? this.sel : -1;
     for (const t of input.taps) this.choices.forEach((u, i) => { const y = CARD.y0 + i * CARD.gap; if (t.x >= CARD.x && t.x <= CARD.x + CARD.w && t.y >= y && t.y <= y + CARD.h) pick = i; });

@@ -6,7 +6,7 @@ import { BUTTONS } from '../controls.js';
 export function drawHud(app, g, { live }) {
   const c = app.ctx, ui = app.ui, p = g.p, S = app.S, touch = app.input.touchSeen;
   for (let i = 0; i < p.maxHp; i++) c.drawImage(i < p.hp ? S.heart : S.heartEmpty, 5 + i * 13, 5);
-  ui.text(String(g.score).padStart(7, '0'), W - 5, 4, { size: 9, align: 'right' });
+  ui.text(String(g.score).padStart(7, '0'), touch ? W - 30 : W - 5, 4, { size: 9, align: 'right' });
   ui.text(g.isFinal ? '최종 구역' : `구역 ${g.zone + 1}/${g.zones}`, W / 2, 4, { size: 9, align: 'center', color: '#d8c8e8' });
 
   const full = p.gauge >= 100, gx = 62, gw = W - 124, gy = H - 9;
@@ -26,7 +26,7 @@ export function drawHud(app, g, { live }) {
   }
   if (!live) return;
 
-  if (full) ui.text(touch ? '버스트 준비!' : '버스트 준비! (X)', W / 2, gy - 15, { size: 9, align: 'center', color: '#ffd0e4' });
+  if (full) ui.text(touch ? '버스트 준비! (화면 두 번 누르기)' : '버스트 준비! (X)', W / 2, gy - 15, { size: 9, align: 'center', color: '#ffd0e4' });
   if (g.phase === 'intro') {
     const w = g.world;
     c.globalAlpha = clamp(Math.min(g.pt / 0.3, (INTRO_TIME - g.pt) / 0.3), 0, 1);
@@ -44,10 +44,22 @@ export function drawHud(app, g, { live }) {
   }
   if (touch) {
     for (const b of BUTTONS) {
+      if (b.id === 'pause') { c.globalAlpha = 0.7; c.drawImage(S.pause, b.x - 4, b.y - 4); continue; }
       const on = b.id === 'focus' ? app.input.held('focus') : full;
       c.globalAlpha = on ? 0.9 : 0.4;
+      if (b.id === 'burst') {
+        // 버스트 버튼은 충전 표시를 겸한다: 게이지만큼 아래부터 차오른다
+        const R = b.r - 3, top = R - Math.round((2 * R * p.gauge) / 100);
+        c.fillStyle = full ? (Math.floor(g.time * 6) % 2 ? '#ffffff' : '#ff8ab8') : '#5fb4ff';
+        c.globalAlpha = full ? 0.55 : 0.4;
+        for (let y = Math.max(top, -R); y < R; y++) { const hw = Math.floor(Math.sqrt(R * R - (y + 0.5) * (y + 0.5))); c.fillRect(b.x - hw, b.y + y, hw * 2, 1); }
+        c.globalAlpha = on ? 0.9 : 0.5;
+      }
       c.drawImage(S.button, b.x - b.r - 1, b.y - b.r - 1);
-      ui.text(b.label, b.x, b.y - 6, { size: 9, align: 'center', color: on ? '#ffe46a' : '#ffffff' });
+      if (b.id === 'burst') {
+        ui.text(b.label, b.x, b.y - 11, { size: 9, align: 'center', color: on ? '#ffe46a' : '#ffffff' });
+        ui.text(full ? '준비!' : `${Math.floor(p.gauge)}%`, b.x, b.y + 1, { size: 9, align: 'center', color: on ? '#ffe46a' : '#d8e8ff' });
+      } else ui.text(b.label, b.x, b.y - 6, { size: 9, align: 'center', color: on ? '#ffe46a' : '#ffffff' });
     }
     c.globalAlpha = 1;
   }

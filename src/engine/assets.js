@@ -24,3 +24,31 @@ export function fxSheet(img, json) {
 export function drawFxFrame(ctx, s, i, x, y, scale = 1) {
   ctx.drawImage(s.img, (i % s.cols) * s.fw, Math.floor(i / s.cols) * s.fh, s.fw, s.fh, Math.round(x - s.px * scale), Math.round(y - s.py * scale), s.fw * scale, s.fh * scale);
 }
+/**
+ * 오른쪽을 보게 그린 시트를 n방향으로 미리 돌려 둔다 (탄처럼 방향이 있는 이펙트용). 결과는 시트에 붙여 재사용한다.
+ */
+export function rotateSheet(s, n = 24) {
+  if (s.rot?.n === n) return s.rot;
+  const R = Math.ceil(Math.max(Math.hypot(s.px, s.py), Math.hypot(s.fw - s.px, s.py), Math.hypot(s.px, s.fh - s.py), Math.hypot(s.fw - s.px, s.fh - s.py))) + 1;
+  const frames = [];
+  for (let a = 0; a < n; a++) {
+    const row = [];
+    for (let i = 0; i < s.n; i++) {
+      const c = document.createElement('canvas');
+      c.width = c.height = R * 2;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.translate(R, R); x.rotate((a / n) * Math.PI * 2);
+      x.drawImage(s.img, (i % s.cols) * s.fw, Math.floor(i / s.cols) * s.fh, s.fw, s.fh, -s.px, -s.py, s.fw, s.fh);
+      row.push(c);
+    }
+    frames.push(row);
+  }
+  return (s.rot = { n, R, frames });
+}
+/** 시트의 i번째 프레임을 ang(라디안) 방향으로 돌려 기준점이 (x, y)에 오게 그린다. */
+export function drawFxRot(ctx, s, i, ang, x, y) {
+  const r = rotateSheet(s), t = Math.PI * 2;
+  const a = Math.round((((ang % t) + t) % t) / t * r.n) % r.n;
+  ctx.drawImage(r.frames[a][i % s.n], Math.round(x) - r.R, Math.round(y) - r.R);
+}

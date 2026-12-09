@@ -49,5 +49,11 @@ export function buildCommonSprites() {
   S.heart = make(11, 10, (P) => { P.disc(3.5, 3.5, 2.6, '#ff4a6a'); P.disc(7.5, 3.5, 2.6, '#ff4a6a'); P.tri(1, 4.5, 10, 4.5, 5.5, 9, '#ff4a6a'); P.px(3, 3, '#ffc0cc'); });
   S.heartEmpty = make(11, 10, (P) => { P.disc(3.5, 3.5, 2.6, '#4a3040'); P.disc(7.5, 3.5, 2.6, '#4a3040'); P.tri(1, 4.5, 10, 4.5, 5.5, 9, '#4a3040'); });
   S.button = ringButton(24);
+  // 차원석: 마름모꼴 보석
+  S.stone = make(9, 11, (P) => {
+    P.tri(4.5, 0, 9, 5.5, 0, 5.5, '#7fe8ff'); P.tri(0, 5.5, 9, 5.5, 4.5, 11, '#3a8adf');
+    P.tri(4.5, 1.5, 7, 5.5, 4.5, 5.5, '#e4fbff'); P.tri(2, 5.5, 4.5, 5.5, 4.5, 9, '#6fc4ff');
+  });
+  S.pause = make(9, 9, (P) => { P.rect(1, 0, 3, 9, '#ffffff'); P.rect(5, 0, 3, 9, '#ffffff'); });
   return S;
 }

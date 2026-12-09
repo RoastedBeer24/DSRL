@@ -18,7 +18,7 @@ export function beginZone(g) {
 export function updateDirector(g, dt) {
   g.pt += dt;
   if (g.p.dead && g.phase !== 'dying') { g.phase = 'dying'; g.pt = 0; }
-  if (!g.boss && g.phase === 'boss') { g.phase = 'clear'; g.pt = 0; }
+  if (!g.boss && g.phase === 'boss') { g.phase = 'clear'; g.pt = 0; g.events.emit('zoneClear'); }
 
   if (g.phase === 'intro' && g.pt > INTRO_TIME) {
     if (g.queue.length) g.phase = 'waves';
@@ -35,7 +35,7 @@ export function updateDirector(g, dt) {
       // 화면이 비면 다음 웨이브를 당겨 온다
       if (g.waveT <= 0 || (g.foes.length === 0 && g.waveT < 3.4)) {
         if (g.queue.length) g.spawner = { w: g.queue.shift(), i: 0, t: 0, baseX: 36 + g.rng() * (g.W - 72) };
-        else if (g.foes.length === 0 || g.waveT < -5) { g.phase = 'warn'; g.pt = 0; }
+        else if (g.foes.length === 0 || g.waveT < -5) { g.phase = 'warn'; g.pt = 0; g.events.emit('bossWarn'); }
       }
     }
   } else if (g.phase === 'warn' && g.pt > 1.8) {

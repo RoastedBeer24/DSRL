@@ -8,7 +8,8 @@
  *   advance:1000       window.__dsrl.advance(1000) 호출 (게임이 지원할 때, 고정 간격으로 시간을 넘김)
  *   down:ArrowLeft     키 누르기      up:ArrowLeft   키 떼기      press:KeyX  눌렀다 떼기
  *   drag:135,400,60,300  (x1,y1)에서 (x2,y2)로 드래그 (게임 좌표가 아닌 화면 CSS 픽셀)
- *   tap:135,400        한 번 누르기
+ *   tap:135,400        한 번 누르기 (마우스)
+ *   touch:135,400      손가락으로 한 번 누르기 (--touch 필요). 두 번 연달아 쓰면 더블탭
  *   shot:이름          스크린샷 저장 (out/이름.png)
  *   state              window.__dsrl.state() 결과를 출력 (게임이 지원할 때)
  *   eval:식            페이지에서 식을 실행하고 결과 출력
@@ -78,6 +79,7 @@ function serve(dir) {
     else if (cmd === 'up') await page.keyboard.up(arg);
     else if (cmd === 'press') await page.keyboard.press(arg);
     else if (cmd === 'tap') { const [x, y] = arg.split(',').map(Number); await page.mouse.click(x, y); }
+    else if (cmd === 'touch') { const [x, y] = arg.split(',').map(Number); await page.touchscreen.tap(x, y); }
     else if (cmd === 'drag') {
       const [x1, y1, x2, y2] = arg.split(',').map(Number);
       await page.mouse.move(x1, y1); await page.mouse.down();

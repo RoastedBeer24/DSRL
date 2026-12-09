@@ -11,6 +11,9 @@ export class Input {
     this.dragX = 0; this.dragY = 0;
     this.pointers = new Map();
     this.buttons = [];
+    this.doubleTap = false;       // 이번 갱신에서 터치로 빈 곳을 두 번 연달아 눌렀는가
+    this.doubleTapTime = 0.3; this.doubleTapDist = 36;
+    this.lastTap = null;
     this.touchSeen = !!window.matchMedia?.('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -30,6 +33,11 @@ export class Input {
       this.taps.push(p);
       let role = 'drag';
       for (const b of this.buttons) if (Math.hypot(p.x - b.x, p.y - b.y) <= b.r + 4) { role = b.id; this.btnPressed.add(b.id); }
+      if (role === 'drag' && e.pointerType && e.pointerType !== 'mouse') {
+        const now = performance.now() / 1000, l = this.lastTap;
+        if (l && now - l.t <= this.doubleTapTime && Math.hypot(p.x - l.x, p.y - l.y) <= this.doubleTapDist) { this.doubleTap = true; this.lastTap = null; }
+        else this.lastTap = { t: now, x: p.x, y: p.y };
+      }
       this.pointers.set(e.pointerId, { role, x: p.x, y: p.y });
       e.preventDefault();
     }, { passive: false });
@@ -54,5 +62,5 @@ export class Input {
   /** 지난번 이후 드래그로 움직인 양을 가져가고 0으로 되돌린다. */
   takeDrag() { const d = { x: this.dragX, y: this.dragY }; this.dragX = this.dragY = 0; return d; }
   /** 갱신 한 번이 끝날 때 불러 '새로 눌림' 상태를 비운다. */
-  endStep() { this.pressed.clear(); this.btnPressed.clear(); this.taps.length = 0; }
+  endStep() { this.pressed.clear(); this.btnPressed.clear(); this.taps.length = 0; this.doubleTap = false; }
 }
