@@ -3,9 +3,12 @@
 
   balance                              남은 생성 횟수 확인 (무료)
   image    DESC OUT.png [옵션]         pixflux로 도트 1장 생성 (1회 차감)
+  refimage DESC REF.png OUTPREFIX      참조 그림을 넣어 후보 여러 장 생성 (Pro, 10회 차감)
   animate  FIRST.png ACTION OUTPREFIX  v3 텍스트 애니메이션 (1회 차감, 프레임 N+1장 저장)
+                                       --loop 를 붙이면 마지막 프레임도 첫 프레임으로 맞춰 반복 재생용이 된다
   topixel  IN.png OUT.png --size WxH   일반 그림을 도트로 변환 (1회 차감)
   snap     REF.png IN.png... --out DIR 프레임 색을 기준 이미지 팔레트에 맞춤 (무료, 로컬)
+  lean     AMOUNT OUTDIR FRAME.png...  행 밀기로 기울임 프레임 생성 (무료, 로컬. 음수는 왼쪽)
   sheet    OUT.png FRAME.png...        프레임을 가로 한 줄 시트로 묶음 (무료, 로컬)
   preview  IN.png OUT.png [--scale N]  어두운 배경에 정수 배율로 확대 (무료, 로컬)
 
@@ -58,6 +61,57 @@ def send(args, path, body):
     return curl("POST", path, body)
 
 
+def wait_job(jid):
+    s = {}
+    for _ in range(120):
+        time.sleep(5)
+        s = curl("GET", "/background-jobs/" + jid, timeout=60)
+        if s.get("status") in ("completed", "failed"):
+            break
+    return s
+
+
+def cmd_refimage(args):
+    ref = Image.open(args.ref).convert("RGB")
+    if max(ref.size) > 1024:
+        k = 1024 / max(ref.size)
+        ref = ref.resize((round(ref.width * k), round(ref.height * k)), Image.LANCZOS)
+    buf = io.BytesIO(); ref.save(buf, "PNG")
+    body = {"description": args.desc, "image_size": size(args.size), "no_background": True, "seed": args.seed,
+            "reference_images": [{"image": {"type": "base64", "base64": base64.b64encode(buf.getvalue()).decode()},
+                                  "size": {"width": ref.width, "height": ref.height},
+                                  "usage_description": args.usage}]}
+    d = send(args, "/generate-image-v2", body)
+    jid = d.get("background_job_id")
+    if not jid:
+        sys.exit("요청 실패: " + json.dumps(d, ensure_ascii=False)[:400])
+    s = wait_job(jid)
+    imgs = (s.get("last_response") or {}).get("images") or []
+    if s.get("status") != "completed" or not imgs:
+        sys.exit("생성 실패: " + json.dumps(s, ensure_ascii=False)[:400])
+    for i, im in enumerate(imgs):
+        save_b64(im, "%s-%02d.png" % (args.prefix, i))
+    print("저장: %s-00..%02d.png (%d장) 차감: %s" % (
+        args.prefix, len(imgs) - 1, len(imgs), (s.get("last_response") or {}).get("billing_usage")))
+
+
+def cmd_lean(args):
+    import os
+    os.makedirs(args.out, exist_ok=True)
+    ims = [Image.open(f).convert("RGBA") for f in args.frames]
+    top = min(i.getbbox()[1] for i in ims); bot = max(i.getbbox()[3] for i in ims)
+    for f, im in zip(args.frames, ims):
+        out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        for y in range(im.height):
+            t = min(1, max(0, (bot - 1 - y) / max(1, bot - 1 - top)))
+            out.paste(im.crop((0, y, im.width, y + 1)), (int(round(t * args.amount)), y))
+        a = sum(1 for p in out.getchannel("A").tobytes() if p); b = sum(1 for p in im.getchannel("A").tobytes() if p)
+        if a != b:
+            sys.exit("%s: 기울이면 %d픽셀이 화면 밖으로 잘린다. 양을 줄이거나 그림을 가운데로 옮긴다." % (f, b - a))
+        out.save(os.path.join(args.out, os.path.basename(f)))
+    print("기울임 %+d픽셀로 %d장 저장: %s" % (args.amount, len(ims), args.out))
+
+
 def cmd_balance(args):
     d = curl("GET", "/balance")
     sub = d.get("subscription") or {}
@@ -80,6 +134,8 @@ def cmd_image(args):
 def cmd_animate(args):
     body = {"first_frame": b64(args.first), "action": args.action,
             "frame_count": args.frames, "no_background": True, "seed": args.seed}
+    if args.loop:
+        body["last_frame"] = b64(args.first)
     d = send(args, "/animate-with-text-v3", body)
     jid = d.get("background_job_id")
     if not jid:
@@ -166,7 +222,14 @@ def main():
     p = sp.add_parser("animate"); p.set_defaults(fn=cmd_animate)
     p.add_argument("first"); p.add_argument("action"); p.add_argument("prefix")
     p.add_argument("--frames", type=int, default=4); p.add_argument("--seed", type=int, default=3)
+    p.add_argument("--loop", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p = sp.add_parser("refimage"); p.set_defaults(fn=cmd_refimage)
+    p.add_argument("desc"); p.add_argument("ref"); p.add_argument("prefix"); p.add_argument("--size", default="32x48")
+    p.add_argument("--usage", default="character design reference. Keep the same character, outfit and colors.")
+    p.add_argument("--seed", type=int, default=7); p.add_argument("--dry-run", action="store_true")
+    p = sp.add_parser("lean"); p.set_defaults(fn=cmd_lean)
+    p.add_argument("amount", type=int); p.add_argument("out"); p.add_argument("frames", nargs="+")
     p = sp.add_parser("topixel"); p.set_defaults(fn=cmd_topixel)
     p.add_argument("src"); p.add_argument("out"); p.add_argument("--size", default="96x96")
     p.add_argument("--seed", type=int, default=1); p.add_argument("--dry-run", action="store_true")
