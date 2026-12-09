@@ -1,100 +1,94 @@
-# DSRL 코드 구조
+# 코드 구조
 
-코드는 세 층으로 나뉜다. 아래 층은 위 층을 모른다.
+Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **270×480 한 장에 코드로 직접 그린다**(즉시 그리기). 장면은 Godot 씬 파일이 아니라 `update(dt)`·`draw(c)` 를 가진 스크립트 객체다.
+
+## 층
+
+| 층 | 폴더 | 아는 것 |
+|---|---|---|
+| 시작 | `boot/` | 자동 업데이트만. 게임 본체를 모른다 |
+| 뼈대 | `game/main.gd`, `game/core/` | 화면 배치, 입력, 소리, 저장, 그리기 도구, 통신. 게임 내용을 모른다 |
+| 규칙 | `game/run/` | 런 한 판: 구역 진행, 플레이어, 적, 탄, 피격, 강화, 코옵 동기화 |
+| 내용 | `game/content/` | 캐릭터, 세계(적·보스 패턴), 강화, 대사. `g`(런)의 기능만 쓴다 |
+| 화면 | `game/scenes/` | 제목, 플레이·HUD, 대화, 강화, 결과, 일시정지, 설정, 로비 |
+
+규칙:
+- `class_name` 과 autoload 를 쓰지 않는다. 스크립트는 `const X = preload("res://…")` 로 잇는다 (업데이트 묶음으로 스크립트를 바꿔 끼우기 위해서다).
+- 수치는 `game/core/cfg.gd` 와 콘텐츠 파일에만 둔다.
+- 게임 로직의 무작위는 `g.rng` 만 쓴다.
+
+## 화면이 그려지는 길
 
 ```
-src/
-  main.js        진입점. 엔진 부품을 조립하고 첫 장면을 올린다
-  engine/        범용 엔진. 이 게임의 내용(무녀, 요괴, 버스트 등)을 전혀 모른다
-  game/          이 게임의 규칙과 시스템
-  content/       데이터: 캐릭터, 세계, 적, 탄막 패턴, 강화
-fx/dsrl/         pixelfx 이펙트 원본 (scripts/bake-fx.sh 가 assets/fx/ 로 굽는다)
-assets/          그림, 이펙트 시트, 글꼴
+main.gd (Control, 창 전체)
+ ├ SubViewport 270×480 ─ screen.gd ─ draw_game(): 장면 스택을 아래부터 차례로 draw(c)
+ ├ TextureRect  위 화면을 정수 배율(또는 화면 맞춤)로 확대
+ └ overlay.gd   창 해상도로 그리는 것: 초상화(256 원본 그대로), 터치 버튼
 ```
 
-의존 방향은 `content → game → engine` 한쪽뿐이다. 예외로 `game/`은 `content/index.js`(등록 목록)를 읽는다.
+- `main.layout()` 이 창 크기에 맞춰 배율과 위치를 정한다. PC 는 가운데, 모바일은 위쪽에 붙이고 남는 아래 공간에 터치 버튼을 둔다.
+- 초상화는 `ui.portrait()` 로 그린다. 틀은 게임 화면에, 그림은 `ui.hires` 에 쌓였다가 overlay 가 창 해상도로 그린다.
+- 고정 간격 갱신(1/60초): `main._process` → `_step()` → 맨 위 장면의 `update()`.
 
-## engine/ — 범용 엔진
+## 런 (`game/run/run.gd`)
 
-| 파일 | 하는 일 |
+런 객체 `g` 하나가 한 판의 상태를 전부 가진다. 콘텐츠는 아래만 쓴다.
+
+| 기능 | 설명 |
 |---|---|
-| `loop.js` | 고정 간격(1/60초) 갱신 루프. `advance(ms)`로 수동 진행(플레이테스트용) |
-| `display.js` | 내부 해상도를 기기 픽셀 기준 정수 배율로 확대 |
-| `input.js` | 키보드, 포인터(터치·마우스), 드래그 이동량, 화면 버튼 |
-| `scenes.js` | 장면 스택. 맨 위만 갱신하고 아래부터 전부 그린다 |
-| `events.js` | 이벤트 버스 |
-| `assets.js` | 이미지·글꼴 로더, pixelfx 시트 재생, 시트를 방향별로 돌려 그리기(`drawFxRot`) |
-| `audio.js` | 효과음과 반복 음악 (Web Audio). 첫 입력 때 풀림, 음소거 저장 |
-| `pixel.js` | 코드로 도트를 그리는 도구 (외곽선, 회전 탄, 흰 실루엣) |
-| `ui.js` | 도트 글꼴 글자, 패널 |
-| `save.js` | 브라우저 저장소 래퍼 |
-| `util.js` | 수학, 시드 난수 |
+| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐 |
+| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color` |
+| `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |
+| `g.hurt(e, dmg, owner)` / `g.nearest(x, y)` | 적에게 피해 / 가장 가까운 적 |
+| `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
+| `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
+| `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때 |
+| `g.boss_attack(e)` | 보스 공격 모션 |
+| `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, burst, dash, upgrade, bulletCleared … |
+| `g.target_for(x, y)` | 가장 가까운 플레이어 |
 
-## game/ — 규칙과 시스템
+갱신 순서: 구역 진행 → 플레이어 → 탄 지우는 고리 → 적 → 플레이어 탄 → 적 탄 → 광선 → 이펙트.
 
-| 파일 | 하는 일 |
+보스 상태: `enter`(등장, 무적) → `fight` ⇄ `shift`(페이즈 전환, 무적) → `down`(쓰러짐. 격파 대화가 끝날 때까지 남는다) → `leave`(물러남).
+
+## 코옵 (LAN)
+
+- `game/core/net.gd`: 방 알림(UDP 방송, 포트 47271), 연결(ENet, 포트 47270), 참여 요청·승인·거절 잠금, 메시지 전달.
+- **호스트가 계산하는 것**(`g.auth`): 구역 진행, 적 움직임과 발사, 피해와 처치, 점수, 체력, 게이지.
+- **각자 계산하는 것**: 자기 기체의 이동·대시, 자기 기체의 피격·스침 판정(맞으면 호스트에 알린다), 탄의 이동(발사 순간의 값으로 양쪽이 똑같이 굴린다), 플레이어 탄의 모습(피해는 호스트만 준다).
+- 호스트 → 게스트
+  - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`.
+  - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지, 적 위치·체력.
+- 게스트 → 호스트: 요청 `g.req` (피격 `hit`, 버스트 `burst`, 대시 `dash`, 강화 `up`), 상태 `guest_state()` (위치, 저속, 스침 횟수).
+- **새 규칙을 넣을 때**: 호스트에서만 일어나야 하면 `if not g.auth: return` 을 두고, 게스트가 보아야 하면 사건을 하나 추가해 `apply_event()` 에서 받는다. 탄의 새 성질은 `shoot()` 의 `o` 에 넣으면 그대로 전해진다(함수는 못 보낸다. `on_fuse` 처럼 호스트만 실행한다).
+
+## 대사와 더빙
+
+- 대본: `game/content/story/<캐릭터>.json`. 보스 id 아래 `meet`, `shift`(페이즈 전환 순서대로), `defeat`.
+- `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
+- `scenes/dialogue.gd` 는 음성 파일이 있으면 튼다. 넘기면 끊고, 자동 진행은 음성이 끝나기를 기다린다. 음량은 Voice 버스.
+- `scripts/voice-lines.py` 가 녹음 목록(`docs/voice-lines.csv`)을 만든다: id, 화자, 표정, 대사, 파일 유무.
+
+## 자동 업데이트와 빌드
+
+- `tools/build_packs.gd` 가 내용을 묶음으로 나눈다: `core`(스크립트·작은 그림), `art`(캐릭터·보스), `sfx`, `font`, `voice`, 브금은 곡마다 하나. 묶음의 원본 해시가 지난 배포와 같으면 다시 만들지 않는다.
+- `boot/boot.gd` 가 실행할 때 `manifest.json` 을 받아, 실행 파일에 든 것(`boot/build.json`)보다 새 묶음만 내려받고 `load_resource_pack` 으로 덮어씌운다.
+- `.github/workflows/build.yml` 이 exe·apk·묶음을 만들고, `main` 푸시 때 배포 레포의 Releases 에 올린다. 절차는 `docs/RELEASE.md`.
+
+## 무엇을 고치려면 어디를 보나
+
+| 하고 싶은 것 | 볼 곳 |
 |---|---|
-| `config.js` | **모든 수치.** 확정 사양과 임시값을 나눠 적는다. 밸런스는 여기와 콘텐츠 파일만 고친다 |
-| `controls.js` | 키 배치와 화면 버튼. 입력을 게임 동작으로 바꾸는 유일한 곳 |
-| `assets.js` | 에셋 로딩. `assets/fx/`와 콘텐츠가 가리키는 그림을 자동으로 읽는다 |
-| `sound.js` | 소리 배치. `assets/audio/*.mp3`를 자동으로 읽고, 런의 이벤트에 효과음·브금을 붙인다 |
-| `sprites.js` | 공용 코드 도트: 적 탄 모양·색, UI 아이콘 |
-| `run.js` | **런 한 판의 상태와 콘텐츠용 기능(`g`).** 갱신·그리기 순서도 여기서 정한다 |
-| `systems/director.js` | 구역 진행: 시작 연출 → 웨이브 → 보스 → 돌파 |
-| `systems/player.js` | 이동, 저속, 버스트 발동, 스프라이트 애니메이션 |
-| `systems/shots.js` | 플레이어 탄 (유도, 관통, 탄 지우기 등을 필드로 지정) |
-| `systems/foes.js` | 적·보스 등장과 움직임 종류(`MOVES`) |
-| `systems/bullets.js` | 적 탄 이동, 피격·스침 판정 |
-| `systems/background.js` | 세계별 배경 |
-| `systems/hud.js` | 체력, 점수, 게이지, 보스 체력, 구역 연출, 터치 버튼 |
-| `scenes/` | `title` 제목, `play` 플레이, `dialogue` 보스 대화, `upgrade` 강화 선택, `result` 결과 |
-
-### `g` — 콘텐츠가 쓰는 기능 (`game/run.js`)
-
-캐릭터·세계·강화 코드는 런 객체를 `g`로 받아 아래 것만 쓴다. 시스템 내부를 직접 건드리지 않는다.
-
-- 상태: `g.p`(플레이어), `g.foes`, `g.bul`, `g.shots`, `g.up`(강화 단계), `g.mods`(배율), `g.zone`, `g.diff`, `g.world`, `g.rng()`, `g.dt`, `g.time`, `g.kit`(캐릭터 전용 상태)
-- 동작: `g.shoot()` 적 탄, `g.addShot()` 플레이어 탄, `g.addFx()` 이펙트, `g.hurt()`, `g.kill()`, `g.gain()` 게이지, `g.clearBullet()`, `g.clearAll()`, `g.clearRing()`, `g.nearest()`, `g.hitPlayer()`
-- 이벤트(`g.events.on(이름, 함수)`): `zoneStart`, `bossWarn`, `bossSpawn`, `bossDown`, `zoneClear`, `gaugeFull`, `kill`, `bulletCleared`, `graze`, `playerHit`, `playerDown`, `burst`, `upgrade`
-
-게임 로직의 무작위는 반드시 `g.rng()`를 쓴다. 그래야 같은 시드에서 같은 런이 재현된다.
-
-## content/ — 데이터
-
-`worlds/`와 `characters/`는 **파일을 추가하면 자동 등록된다** (`content/index.js`). 다른 파일을 고칠 필요가 없다.
-
-## 자주 하는 작업
-
-| 하고 싶은 일 | 고칠 곳 |
-|---|---|
-| 세계 추가 | `content/worlds/새이름.js` 추가 (기존 파일을 복사해 시작) |
-| 적 추가·수정 | 그 세계 파일의 `sprites`와 `enemies` |
-| 임시 적 그림을 AI 도트로 교체 | 그림을 `assets/enemies/`에 넣고, 세계 파일 `sprites`의 항목을 `{ url: 가져온_이미지 }`로 바꾼다 |
-| 보스 패턴 추가·수정 | 세계 파일 `boss.phases`. 도구는 `content/patterns.js` |
-| 보스 그림·초상화 교체 | `assets/bosses/`에 `<id>-sheet.png`·`.json`, `<id>-portrait-<표정>.png`. `content/boss-assets.js`가 이름으로 묶는다 |
-| 이야기(대화) 추가·수정 | 플레이어 캐릭터 파일의 `story[보스 id].meet / .defeat`. 장면은 `game/scenes/dialogue.js` |
-| 브금 교체 | `assets/audio/music-title.mp3`, `music-world-<세계 id>.mp3`, `music-boss-<보스 id>.mp3`. 세계 파일에 `music`을 적으면 그 곡을 쓴다 |
-| 탄 모양·색 추가 | `game/sprites.js`의 `BULLET_SHAPES` / `BULLET_COLORS` |
-| 적 움직임 종류 추가 | `game/systems/foes.js`의 `MOVES` |
-| 웨이브 구성 변경 | `content/waves.js` (세계별로 다르게 하려면 세계 파일에 `waves`) |
-| 캐릭터 추가 | `content/characters/새이름.js` 추가. 그림, 능력치, 무기, 버스트, 강화를 그 파일이 전부 가진다 |
-| 강화 추가 | 캐릭터 전용은 캐릭터 파일의 `upgrades`, 공용은 `content/upgrades.js` |
-| 이펙트 추가 | `fx/dsrl/이름.js` 작성 → `scripts/bake-fx.sh 이름` → 코드에서 `g.addFx('이름', x, y)` |
-| 수치 조정 | `game/config.js` (전체 규칙), 콘텐츠 파일 (개별 적·무기) |
-| 조작 변경 | `game/controls.js` |
-| 화면(장면) 추가 | `game/scenes/`에 장면을 만들고 `app.scenes.push()` 또는 `set()` |
-| 효과음·브금 추가·교체 | mp3를 `assets/audio/`에 넣고(브금은 `music-이름.mp3`) `game/sound.js`에서 이벤트에 붙인다. 음량은 `config.js`의 `SOUND` |
-| 차원석 획득량 | `config.js`의 `STONES`. 계산은 `scenes/result.js`, 저장 키는 `stones` |
-| 방향이 있는 탄 이펙트 | `fx/dsrl/`에 오른쪽을 보게 만들어 굽고, 캐릭터 파일에서 `g.drawFxRot(시트, 프레임, 각도, x, y)` |
-| 업적 등 새 시스템 | `g.events`를 구독하는 모듈을 추가한다 (`game/sound.js`가 예). 기존 시스템은 고치지 않는다 |
-
-## 실행
-
-```bash
-npm install
-npm run dev        # 개발 서버
-npm run build      # dist/ 에 배포용 빌드
-npm run bake-fx    # 이펙트 시트 다시 굽기
-```
-
-주소 뒤에 `?seed=숫자`를 붙이면 첫 런이 항상 같게 나온다. 개발용 훅은 `window.__dsrl` (`advance(ms)`, `state()`, `run`, `app`)이고, `__dsrl.run.god = true`로 무적이 된다.
+| 수치(체력, 대시, 코옵 배율 등) | `game/core/cfg.gd` |
+| 캐릭터의 공격·강화 | `game/content/kohaku.gd` |
+| 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄 |
+| 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
+| 탄 모양 추가 | `scripts/make-sprites.py` 에 그림, `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
+| 공용 강화 | `game/content/upgrades.gd` |
+| 대사 | `game/content/story/*.json` |
+| HUD | `game/scenes/hud.gd` |
+| 화면 배치·배율 | `game/main.gd` 의 `layout()` |
+| 키 기본값·저장 항목 | `game/core/save.gd` |
+| 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
+| 소리 음량·파일 | `cfg.gd` 의 `SFX_VOL`, `assets/audio/` |
+| 묶음 나누는 기준 | `tools/build_packs.gd` 의 `GROUPS` |

@@ -1,72 +1,59 @@
 ---
 name: playtest
-description: DSRL 게임을 헤드리스 브라우저로 띄워 키·터치 입력을 넣고 스크린샷과 콘솔 오류로 확인한다. 게임 코드를 고친 뒤 실제 화면에서 동작을 확인할 때, 탄막 패턴이나 이펙트가 화면에서 어떻게 보이는지 볼 때, 버그를 재현할 때 쓴다.
+description: DSRL 게임(Godot)을 가상 화면에 띄워 키·터치 입력을 넣고 스크린샷과 오류 로그로 확인한다. 게임 코드를 고친 뒤 실제 화면에서 동작을 확인할 때, 탄막 패턴이나 이펙트가 화면에서 어떻게 보이는지 볼 때, 버그를 재현할 때, 코옵을 두 창으로 시험할 때 쓴다.
 ---
 
-# 플레이테스트
+# playtest — 실제 화면에서 확인하기
 
-게임 코드를 고치면 테스트 통과만 보지 말고 실제 화면을 띄워 확인한다. 조금 고치고, 띄우고, 보고, 다시 고치는 짧은 주기를 유지한다.
+## 준비
 
-## 도구
+- Godot 4.7.2 실행 파일이 필요하다. 기본 위치는 `/opt/godot/godot` (다르면 `GODOT=/경로` 로 지정).
+  없으면 받는다: `https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip`
+- 그림·소리를 새로 넣었거나 처음이면 가져오기를 먼저 돌린다: `godot --headless --path . --import`
 
-`scripts/playtest.cjs`가 폴더를 임시 서버로 띄우고(또는 주소를 열고) Chromium에서 단계를 차례로 실행한다. Playwright와 Chromium은 클라우드 세션에 이미 설치돼 있다. 따로 설치하지 않는다.
+## 실행
 
-```bash
-P=.claude/skills/playtest/scripts/playtest.cjs
-node $P --dir <게임이 있는 폴더> --out <스크린샷 폴더> --scale 2 \
-  wait:200 shot:start down:ArrowLeft advance:500 shot:left state up:ArrowLeft
+```
+scripts/run-test.sh "<단계;단계;…>" [창크기=540x960]
 ```
 
-| 옵션 | 뜻 |
-|---|---|
-| `--dir 폴더` | 그 폴더를 정적 서버로 띄운다 (`index.html`이 있어야 한다) |
-| `--url 주소` | 이미 떠 있는 개발 서버나 파일 주소를 연다 |
-| `--out 폴더` | 스크린샷을 저장할 곳. 스크래치패드를 쓴다 |
-| `--scale N` | 화면 배율. 사람에게 보여 줄 스크린샷은 2, 혼자 확인할 때는 1 |
-| `--size WxH` | 화면 크기. 기본은 게임 내부 해상도 270×480 |
-| `--touch` | 모바일처럼 터치 화면으로 연다 |
+단계 (`game/core/tester.gd`):
 
 | 단계 | 뜻 |
 |---|---|
-| `wait:ms` | 실제 시간으로 기다린다 |
-| `advance:ms` | 게임 시간을 고정 간격으로 넘긴다 (아래 훅 필요) |
-| `down:키` `up:키` `press:키` | 키 입력. 키 이름은 `ArrowLeft`, `KeyZ`, `ShiftLeft` 같은 코드 |
-| `drag:x1,y1,x2,y2` `tap:x,y` | 드래그와 누르기. 좌표는 화면 CSS 픽셀 |
-| `touch:x,y` | 손가락으로 누르기 (`--touch` 필요). 두 번 연달아 쓰면 더블탭(모바일 버스트) |
-| `shot:이름` | 스크린샷 저장 |
-| `state` | 게임 상태를 글자로 출력 (아래 훅 필요) |
-| `eval:식` | 페이지에서 식을 실행해 결과 출력 |
+| `wait:초` | 기다린다 |
+| `key:이름[:초]` | 키를 누른다 (Enter, Escape, Left, Shift, X …). 초를 주면 그동안 누르고 있는다 |
+| `tap:x,y` | 게임 좌표(270×480)를 누른다 |
+| `touch` | 터치 기기처럼 동작시킨다 (화면 버튼이 나온다) |
+| `flick:dx,dy` | 쓸기 (대시) |
+| `shot:경로.png` | 창 전체를 저장한다 |
+| `state` | 맨 위 장면의 상태를 `STATE {…}` 한 줄로 출력한다 |
+| `call:이름` | 장면의 시험용 기능. 플레이: `god` 무적, `boss` 웨이브를 건너뛰고 보스, `hurtboss` 보스 체력 30% 깎기, `killboss`, `final` 최종 구역으로, `fill` 게이지 채우기, `die`. 로비: `host`, `browse`, `joinlocal`, `accept`, `reject`, `start` |
+| `quit` | 끝낸다 |
 
-콘솔 오류, 잡히지 않은 예외, 실패한 요청은 끝에 모아서 출력하고, 하나라도 있으면 종료 코드가 1이다.
+예: 제목 → 시작 → 보스까지 가서 한 장 찍기
+```
+scripts/run-test.sh "wait:1;key:Enter;wait:1;call:god;call:boss;wait:6;key:Backspace;wait:3;shot:/tmp/boss.png;state;quit"
+```
+(대화 장면은 Backspace 로 건너뛴다. Escape 는 플레이 중 일시정지다.)
 
-## 게임이 갖춰야 할 훅
+## 확인하는 법
 
-게임 코드는 개발용으로 `window.__dsrl`에 두 함수를 내놓는다.
+- 출력에서 `SCRIPT ERROR` 가 없는지 본다. 끝날 때 나오는 `leaked`, `ObjectDB`, ALSA 관련 줄은 강제 종료 때문이라 무시한다.
+- 스크린샷은 **직접 열어서** 본다. 글자 겹침, 초상화 위치, 탄이 보이는지.
+- 화면 배치는 창 크기를 바꿔 본다: PC 넓은 창 `1300x960`, 휴대폰 `540x1200` + `touch`.
 
-- `advance(ms)`: 실제 시간과 무관하게 게임을 `ms`만큼 고정 간격으로 진행하고 한 번 그린다. 같은 입력이면 같은 화면이 나오게 해서 탄막 패턴을 반복 확인할 수 있다.
-- `state()`: 플레이어 위치, 체력, 탄 수, 적 수, 현재 구역 같은 값을 객체로 돌려준다. 스크린샷으로 판단하기 애매한 것을 숫자로 확인한다.
+## 코옵을 한 컴퓨터에서 시험하기
 
-이를 위해 게임 루프는 갱신(`update`)과 그리기(`draw`)를 분리하고, 갱신은 고정 간격으로 돈다. 무작위는 시드를 줄 수 있게 해 둔다. 훅이 없으면 `advance`는 실제 시간 대기로 대신하고 `state`는 `null`을 출력한다.
+두 개를 따로 띄운다. 저장 폴더가 겹치지 않게 `XDG_DATA_HOME` 을 다르게 준다.
 
-빌드 결과로 확인할 때는 `npm run build` 뒤 `--dir dist`를 쓴다. 그 밖의 개발용 훅:
+```
+XDG_DATA_HOME=/tmp/h scripts/run-test.sh "wait:1;key:Down;key:Enter;wait:0.5;call:host;wait:5;call:accept;wait:1;call:start;wait:9;shot:/tmp/h.png;state;quit" &
+XDG_DATA_HOME=/tmp/g scripts/run-test.sh "wait:2;key:Down;key:Enter;wait:0.5;call:browse;wait:2.5;state;call:joinlocal;wait:12;shot:/tmp/g.png;state;quit"
+```
 
-- `window.__dsrl.run`: 진행 중인 런. `eval:(window.__dsrl.run.god=true,1)`로 무적이 되어 뒤 구역까지 빨리 볼 수 있다.
-- `eval:(window.__dsrl.run.zone=2,window.__dsrl.run.nextZone(),1)`: 구역 건너뛰기.
-- 주소에 `?seed=숫자`를 주면 첫 런이 항상 같다.
+실제 기기 두 대 사이의 연결(공유기, 방화벽, 안드로이드)은 여기서 확인할 수 없다. 사람이 직접 해 봐야 한다.
 
-## 확인 순서
+## 자동 업데이트 시험하기
 
-1. 바꾼 내용을 보여 줄 가장 짧은 단계 목록을 짠다.
-2. 실행하고 **스크린샷을 직접 열어 본다.** 저장됐다는 것만으로 확인한 것이 아니다.
-3. `state` 값과 콘솔 오류를 본다.
-4. 이상하면 고치고 같은 단계를 다시 실행한다.
-5. 사용자에게 보여 줄 때는 `--scale 2`로 다시 찍어 보낸다.
-
-## 볼 것
-
-- 도트가 흐려지지 않았는가 (정수 배율, 이미지 보간 꺼짐)
-- 캐릭터가 화면 밖으로 나가지 않는가
-- 탄과 캐릭터가 배경과 구분되는가, 탄이 많을 때도 읽히는가
-- 입력을 떼면 바로 멈추는가, 키를 동시에 눌러도 정상인가
-- 터치 드래그에서 손가락이 움직인 만큼 기체가 움직이는가 (`--touch`)
-- 오래 진행해도 탄 수와 적 수가 계속 늘지 않는가 (`advance`를 길게 준 뒤 `state`)
+`docs/ARCHITECTURE.md` 의 '자동 업데이트와 빌드' 참고. `tools/build_packs.gd` 로 묶음을 만들어 로컬 서버(`python3 -m http.server`)에 두고, `--export-pack` 으로 만든 pck 를 `godot --main-pack 파일.pck -- --manifest=http://127.0.0.1:포트/manifest.json` 으로 실행한다.
