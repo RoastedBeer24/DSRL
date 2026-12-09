@@ -51,8 +51,20 @@ assets/
   ui/           UI 요소
 docs/           기획서 등 문서
 scripts/        개발 보조 스크립트
-.claude/skills/ 프로젝트 스킬 (pixelfx)
+.claude/skills/ 프로젝트 스킬 (아래 '스킬' 참고)
 ```
+
+## 스킬
+
+| 스킬 | 언제 쓰나 |
+|---|---|
+| `pixelfx` | 이펙트를 만들 때 |
+| `pixellab` | 캐릭터·적·보스 도트, 모션, 초상화를 생성할 때. 생성 횟수가 드는 작업이다 |
+| `playtest` | 게임 코드를 고친 뒤 실제 화면에서 확인할 때 |
+| `pixel-art`, `pixel-art-sprites` | 도트를 다듬거나 검토할 때 (외부 참고 자료) |
+| `game-engine`, `game-design` | 게임 루프·충돌·입력 구조나 밸런스를 잡을 때 (외부 참고 자료) |
+
+외부에서 가져온 스킬의 출처와 수정 내용은 `.claude/skills/THIRD-PARTY.md`에 있다. 외부 스킬 내용이 이 파일이나 `docs/GDD.md`와 어긋나면 프로젝트 문서를 따른다.
 
 ## pixelfx 사용
 
