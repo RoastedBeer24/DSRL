@@ -47,6 +47,12 @@ node $P --dir <게임이 있는 폴더> --out <스크린샷 폴더> --scale 2 \
 
 이를 위해 게임 루프는 갱신(`update`)과 그리기(`draw`)를 분리하고, 갱신은 고정 간격으로 돈다. 무작위는 시드를 줄 수 있게 해 둔다. 훅이 없으면 `advance`는 실제 시간 대기로 대신하고 `state`는 `null`을 출력한다.
 
+빌드 결과로 확인할 때는 `npm run build` 뒤 `--dir dist`를 쓴다. 그 밖의 개발용 훅:
+
+- `window.__dsrl.run`: 진행 중인 런. `eval:(window.__dsrl.run.god=true,1)`로 무적이 되어 뒤 구역까지 빨리 볼 수 있다.
+- `eval:(window.__dsrl.run.zone=2,window.__dsrl.run.nextZone(),1)`: 구역 건너뛰기.
+- 주소에 `?seed=숫자`를 주면 첫 런이 항상 같다.
+
 ## 확인 순서
 
 1. 바꾼 내용을 보여 줄 가장 짧은 단계 목록을 짠다.

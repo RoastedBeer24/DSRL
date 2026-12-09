@@ -22,6 +22,7 @@
 | 엔진 | 순수 Canvas 2D (게임 엔진 라이브러리 없음) |
 | 내부 해상도 | 270×480 (9:16). 화면에는 정수 배율로 확대 |
 | 플레이어 스프라이트 | 32×48 (가로×세로). 위를 향한 뒷모습 1방향 |
+| 빌드 | Vite + 자바스크립트 |
 | 개발 환경 | GitHub 레포 + 클라우드 Claude Code |
 
 ## 미정 사항
@@ -48,11 +49,26 @@ assets/
   enemies/      일반 적
   bosses/       중간보스·최종보스
   backgrounds/  세계별 배경 타일
-  ui/           UI 요소
-docs/           기획서 등 문서
+  fx/           pixelfx로 구운 이펙트 시트 (scripts/bake-fx.sh 가 만든다)
+  ui/           UI 요소, 글꼴
+src/
+  engine/       범용 엔진 (루프, 입력, 장면, 도트 도구). 게임 내용을 모른다
+  game/         규칙과 시스템 (수치는 game/config.js)
+  content/      데이터: 캐릭터, 세계, 적, 패턴, 강화. 파일을 추가하면 자동 등록
+fx/dsrl/        pixelfx 이펙트 원본
+docs/           기획서, 코드 구조(ARCHITECTURE.md) 등 문서
 scripts/        개발 보조 스크립트
 .claude/skills/ 프로젝트 스킬 (아래 '스킬' 참고)
 ```
+
+## 코드 작업
+
+- 구조와 '무엇을 고치려면 어디를 보나'는 `docs/ARCHITECTURE.md`에 있다. 코드를 고치기 전에 읽는다.
+- 층을 지킨다: `engine/`에는 게임 내용을 넣지 않고, 콘텐츠는 `g`(런)의 기능만 쓴다.
+- 수치는 `src/game/config.js`와 콘텐츠 파일에만 둔다. 임시값은 임시라고 적는다.
+- 게임 로직의 무작위는 `g.rng()`만 쓴다 (시드 재현).
+- 빌드 도구는 Vite, 언어는 자바스크립트다. `npm run dev` / `npm run build`.
+- 코드를 고치면 `playtest` 스킬로 실제 화면을 확인한다.
 
 ## 스킬
 
