@@ -200,6 +200,7 @@ static func _hearts(c: CanvasItem, g) -> void:
 
 static func _foes(c: CanvasItem, g) -> void:
 	for e in g.foes:
+		_foe_status(c, g, e)
 		if not e.boss:
 			var s: Dictionary = g.A.enemies[e.def.spr]
 			var t: Texture2D = s.white if e.flash > 0.0 else s.tex
@@ -242,6 +243,22 @@ static func _foes(c: CanvasItem, g) -> void:
 		c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
 		# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
 		if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
+
+## 강화가 건 적 상태 표시: 묶임(노란 별 셋이 돈다), 느려짐(푸른 고리), 취약(붉은 꺾쇠)
+static func _foe_status(c: CanvasItem, g, e) -> void:
+	if e.dead: return
+	var cp := Vector2(e.x, e.y)
+	if e.stun_t > 0.0:
+		for i in 3:
+			var a: float = g.time * 5.0 + i * TAU / 3.0
+			c.draw_circle(cp + Vector2(cos(a) * (e.r + 3.0), -e.r - 4.0 + sin(a) * 2.0), 1.5, Color("ffe46a"))
+	if e.slow_t > 0.0: ring(c, cp, e.r + 3.0, Color("7ad0ff"), 0.6, 0.0, TAU, 1.0)
+	if e.vuln_t > 0.0:
+		var rr: float = e.r + 5.0
+		for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var corner: Vector2 = cp + q * rr
+			c.draw_line(corner, corner - Vector2(q.x * 4.0, 0), Color("ff6a6a"), 1.0)
+			c.draw_line(corner, corner - Vector2(0, q.y * 4.0), Color("ff6a6a"), 1.0)
 
 static func _player(c: CanvasItem, g, p) -> void:
 	if p.gone or g.dead: return

@@ -192,6 +192,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	if g.ended != "" and not handled_end:
 		handled_end = true
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
+		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
 		else: _finish()
 
 func _finish() -> void:
@@ -239,6 +240,9 @@ func draw(c: CanvasItem) -> void:
 func test(cmd: String) -> void:
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
+		return
+	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
+		g.apply_upgrade(g.me, cmd.substr(3))
 		return
 	match cmd:
 		"god": g.god = true
@@ -291,8 +295,9 @@ func test(cmd: String) -> void:
 		"heart": g._drop_heart(g.me.x, g.me.y - 60.0)
 		"hurt":   # 체력 1 깎기 (무적은 그대로)
 			g.lives = max(1, g.lives - 1)
-		"allup":
-			for id in g.me.up: g.me.up[id] = max(g.me.up[id], 1)
+		"allup":   # 함께 고를 수 있는 강화를 모두 한 단계씩
+			for u in g.me.upgrades:
+				if g.can_pick(g.me, u) and not u.get("instant", false): g.apply_upgrade(g.me, u.id)
 		"die":
 			g.god = false
 			g.lives = 1

@@ -77,6 +77,12 @@ class Foe:
 	var atk_cd := 0.0
 	var tx := 0.0              # 게스트: 호스트가 알려 준 위치
 	var ty := 0.0
+	var stun_t := 0.0           # 묶임: 움직이지도 쏘지도 않는다 (보스는 안 묶임)
+	var slow_t := 0.0           # 느려짐: slow_k 만큼 느리게 움직이고 쏜다
+	var slow_k := 0.0
+	var vuln_t := 0.0           # 취약: 받는 피해 +vuln_k
+	var vuln_k := 0.0
+	var last_src := ""          # 마지막으로 받은 피해의 출처 (shot 의 src. 처치 사건에서 쓴다)
 	var dead := false
 
 class Player:
@@ -113,6 +119,7 @@ class Player:
 	var graze_n := 0
 	var dodge_n := 0               # 이번 대시로 피한 탄 수 (게이지가 되는 수에 상한이 있다)
 	var vel := Vector2.ZERO        # 얼음 바닥에서 미끄러질 때의 속도
+	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
 
 var W := float(C.W)
@@ -174,6 +181,11 @@ var _fid := 0
 var _foe_by_id := {}
 var _bul_by_id := {}
 var _handlers := {}
+var bslow_t := 0.0             # 적 탄 느리게: 남은 시간과 느려지는 정도 (강화가 건다. 양쪽에서 똑같이 굴린다)
+var bslow_k := 0.0
+var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으로 간다 (호스트만 쓴다)
+var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
+var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
 
 func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := []) -> void:
 	app = app_
@@ -192,7 +204,10 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		p.tx = p.x; p.ty = p.y
 		p.gauge = C.GAUGE.start
 		p.name = names[i] if i < names.size() else ""
-		p.mods = {"charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0}
+		# 공용 강화가 바꾸는 배율. dmg 모든 피해, rate 기본 공격 발사 간격, sub 보조 피해, burst 버스트 피해, bdur 버스트 지속,
+		# finish 약한 적 추가 피해, boss 보스 추가 피해, mom 대시 뒤 추가 피해
+		p.mods = {"charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0,
+			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0}
 		p.upgrades = p.def.upgrades() + Content.common_upgrades()
 		for u in p.upgrades: p.up[u.id] = 0
 		players.append(p)
@@ -239,6 +254,12 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	if auth: _update_director()
 	else: pt += dt
 	if ended != "": return
+	if bslow_t > 0.0: bslow_t -= dt
+	for d in decoys:
+		d.t -= dt
+	decoys = decoys.filter(func(d): return d.t > 0.0)
+	for p in players:
+		if p.mom_t > 0.0: p.mom_t -= dt
 	for p in players: _update_player(p, ctrl)
 	for r in rings:
 		r.t += dt
@@ -284,6 +305,7 @@ func begin_zone() -> void:
 		world = ws[rng.randi() % ws.size()]
 		seen_worlds[world.id] = true
 	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
+	mid_done = is_final
 	_enter_zone()
 	out.append(["z", zone, world.id])
 
@@ -320,6 +342,12 @@ func _update_director() -> void:
 			else:
 				wave_t -= dt
 				# 화면이 비면 다음 웨이브를 당겨 온다
+				# 구역 중간 강화: 정해진 수의 웨이브가 끝나고 화면이 비면 한 번 고른다
+				if not mid_done and queue.size() <= C.WAVES_PER_ZONE - C.PICK.mid_after and foes.is_empty() and wave_t < 3.4:
+					mid_done = true
+					clear_all()
+					_end("midPick")
+					return
 				if wave_t <= 0.0 or (foes.is_empty() and wave_t < 3.4):
 					if queue.size() > 0:
 						spawner = {"w": queue.pop_front(), "i": 0, "t": 0.0, "base_x": 36.0 + rng.randf() * (W - 72.0)}
@@ -347,10 +375,18 @@ func _end(result: String) -> void:
 
 ## 강화를 고른 뒤 다음 구역으로 (호스트).
 func next_zone() -> void:
+	pick_n += 1
 	zone += 1
 	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 	ended = ""
 	begin_zone()
+
+## 구역 중간 강화를 고른 뒤 이어 간다 (호스트).
+func resume_mid() -> void:
+	pick_n += 1
+	ended = ""
+	wave_t = 1.0
+	out.append(["m"])
 
 # ══ 플레이어
 func _update_player(p: Player, ctrl: Dictionary) -> void:
@@ -431,6 +467,7 @@ func _dash_tick(p: Player) -> void:
 	if p.def.has_method("dash_tick"): p.def.dash_tick(self, p, k)
 	if p.dash_t <= 0.0:
 		p.hop = 0.0
+		if p.mods.mom > 0.0: p.mom_t = 1.5
 		if p.def.has_method("on_dash_end"): p.def.on_dash_end(self, p)
 
 func _dash_setup(p: Player) -> void:
@@ -447,6 +484,10 @@ func _start_dash(p: Player, dir: Vector2) -> void:
 	p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
 	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - 10.0))
+	# 캐릭터가 도착점을 바꿀 수 있다 (강화). 바뀐 도착점은 상대에게도 그대로 간다
+	if p.def.has_method("dash_target"):
+		var t2: Vector2 = p.def.dash_target(self, p, p.dash_to)
+		p.dash_to = Vector2(clamp(t2.x, 8.0, W - 8.0), clamp(t2.y, 20.0, floor_y() - 10.0))
 	if auth: out.append(["d", p.idx, p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	else: req.append(["dash", p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	p.def.on_dash(self, p)
@@ -504,6 +545,15 @@ func player_frame(p: Player) -> int:
 func target_for(x: float, y: float) -> Player:
 	var best: Player = players[0]
 	var bd := 1e9
+	# 미끼가 있으면 적은 가장 가까운 미끼를 노린다 (미끼는 위치만 가진 가짜 기체)
+	for dc in decoys:
+		var dd := Vector2(dc.x - x, dc.y - y).length_squared()
+		if dd < bd:
+			bd = dd
+			var fp := Player.new()
+			fp.x = dc.x; fp.y = dc.y; fp.idx = -1
+			best = fp
+	if bd < 1e9: return best
 	for p in players:
 		if p.gone: continue
 		var d := Vector2(p.x - x, p.y - y).length_squared()
@@ -699,16 +749,27 @@ func _update_foes() -> void:
 			var an: Dictionary = A.bosses[e.def.id].sheet.meta.animations
 			if e.anim == "attack" and e.anim_t * an.attack.fps >= an.attack.frames.size():
 				e.anim = "idle"; e.anim_t = 0.0
+		if e.stun_t > 0.0: e.stun_t -= dt
+		if e.slow_t > 0.0: e.slow_t -= dt
+		if e.vuln_t > 0.0: e.vuln_t -= dt
 		if auth:
-			if e.boss: _update_boss(e)
+			# 묶이거나 느려진 적은 이 적의 시간만 느리게 흐른다 (움직임과 패턴 모두)
+			var keep_dt := dt
+			if e.stun_t > 0.0: dt = 0.0
+			elif e.slow_t > 0.0: dt *= 1.0 - e.slow_k
+			if e.boss:
+				_update_boss(e)
+				dt = keep_dt
 			else:
-				if _move_enemy(e):
+				var gone_: bool = _move_enemy(e)
+				# 화면 아래쪽까지 내려온 적은 쏘지 않는다 (피할 틈이 없어서)
+				if not gone_ and dt > 0.0 and e.def.has("fire") and e.y > 8.0 and e.y < H * 0.68 and not dead: e.def.fire.call(self, e)
+				dt = keep_dt
+				if gone_:
 					e.dead = true
 					_foe_by_id.erase(e.id)
 					out.append(["g", e.id])
 					continue
-				# 화면 아래쪽까지 내려온 적은 쏘지 않는다 (피할 틈이 없어서)
-				if e.def.has("fire") and e.y > 8.0 and e.y < H * 0.68 and not dead: e.def.fire.call(self, e)
 		else:
 			e.x = lerp(e.x, e.tx, min(1.0, dt * 22.0))
 			e.y = lerp(e.y, e.ty, min(1.0, dt * 22.0))
@@ -717,15 +778,64 @@ func _update_foes() -> void:
 		if not me.gone and not dead and (not e.boss or e.state == "fight"):
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
 
-func hurt(e: Foe, dmg: float, owner := -1) -> void:
+## 적에게 피해. owner 는 플레이어 번호, src 는 출처("main" 기본·"sub" 보조·"burst" 버스트·"dash" 대시, 캐릭터가 정한 다른 이름도 된다).
+## 강화 배율(모든 피해·보조·버스트·약한 적·보스·기세)과 적의 취약을 여기서 곱한다.
+func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 	if e.dead or (boss_hold and e.boss): return
 	if e.boss and boss_invuln(e):
 		return
 	e.flash = 0.05
 	if not auth: return
+	var k := 1.0
+	if owner >= 0 and owner < players.size():
+		var m: Dictionary = players[owner].mods
+		k = m.dmg
+		if src == "sub": k *= m.sub
+		elif src == "burst": k *= m.burst
+		if e.hp < e.mx * 0.3: k *= 1.0 + m.finish
+		if e.boss: k *= 1.0 + m.boss
+		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
+	if e.vuln_t > 0.0: k *= 1.0 + e.vuln_k
+	dmg *= k
 	e.hp -= dmg
+	e.last_src = src
 	if owner >= 0: gain(players[owner], dmg * C.GAUGE.per_damage)
 	if e.hp <= 0.0: kill(e, owner)
+
+# ══ 적 상태 (호스트가 건다. 게스트에는 그림용으로 알린다)
+## t 초 묶는다. 보스는 묶이지 않는다
+func stun(e: Foe, t: float) -> void:
+	if not auth or e.dead or e.boss: return
+	e.stun_t = max(e.stun_t, t)
+	out.append(["fs", e.id, e.stun_t, e.slow_t, e.slow_k, e.vuln_t])
+
+## t 초 동안 k(0~1) 만큼 느리게. 보스는 C.FOE_ST.boss_slow 까지만
+func slow(e: Foe, t: float, k: float) -> void:
+	if not auth or e.dead: return
+	if e.boss: k = min(k, C.FOE_ST.boss_slow)
+	e.slow_t = max(e.slow_t, t)
+	e.slow_k = max(e.slow_k if e.slow_t > 0.0 else 0.0, k)
+	out.append(["fs", e.id, e.stun_t, e.slow_t, e.slow_k, e.vuln_t])
+
+## t 초 동안 받는 피해 +k
+func vuln(e: Foe, t: float, k: float) -> void:
+	if not auth or e.dead: return
+	e.vuln_t = max(e.vuln_t, t)
+	e.vuln_k = max(e.vuln_k, k)
+	out.append(["fs", e.id, e.stun_t, e.slow_t, e.slow_k, e.vuln_t])
+
+## 적 탄을 t 초 동안 k(0~1) 만큼 느리게 (양쪽 모두 같은 값으로 굴린다)
+func slow_bullets(t: float, k: float) -> void:
+	if not auth: return
+	bslow_t = max(bslow_t, t)
+	bslow_k = k
+	out.append(["bsl", bslow_t, bslow_k])
+
+## 미끼: (x, y)에 t 초. 그동안 적의 조준이 이쪽으로 간다
+func add_decoy(x: float, y: float, t: float) -> Dictionary:
+	var d := {"x": x, "y": y, "t": t}
+	decoys.append(d)
+	return d
 
 func kill(e: Foe, owner := -1) -> void:
 	score += e.def.score
@@ -752,7 +862,7 @@ func kill(e: Foe, owner := -1) -> void:
 	if owner >= 0: gain(players[owner], C.GAUGE.per_kill)
 	add_fx("pop", e.x, e.y)
 	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
-	emit("kill", e)
+	emit("kill", e, owner)
 	out.append(["k", e.id])
 	if rng.randf() < C.HEART.chance: _drop_heart(e.x, e.y)
 
@@ -883,6 +993,7 @@ func _update_bullets() -> void:
 					b.ang = atan2(tp2.y - b.y, tp2.x - b.x)
 					b.ang0 = b.ang
 				b.halt = 0.0
+		if bslow_t > 0.0: mv *= 1.0 - bslow_k
 		b.x += cos(b.ang) * mv * dt + b.wx * dt
 		b.y += sin(b.ang) * mv * dt
 		if b.bounce > 0:
@@ -1090,7 +1201,9 @@ func _update_shots() -> void:
 		if s.dead: continue
 		s.t += dt
 		if s.has("turn"):
-			var tgt := nearest(s.x, s.y, s.get("range", 260.0))
+			# lock: 정한 적(id)만 쫓는다. 그 적이 사라지면 가장 가까운 적으로
+			var tgt: Foe = _foe_by_id.get(s.lock) if s.has("lock") and _foe_by_id.has(s.lock) else null
+			if tgt == null or tgt.dead: tgt = nearest(s.x, s.y, s.get("range", 260.0))
 			if tgt: s.ang += clamp(angle_difference(s.ang, atan2(tgt.y - s.y, tgt.x - s.x)), -s.turn * dt, s.turn * dt)
 		if s.has("life") and s.t > s.life:
 			s.dead = true
@@ -1112,11 +1225,11 @@ func _update_shots() -> void:
 		for e in foes:
 			if e.dead or Vector2(e.x - s.x, e.y - s.y).length() > e.r + s.r: continue
 			if s.get("pierce", false):
-				hurt(e, s.dmg * dt, s.owner)
+				hurt(e, s.dmg * dt, s.owner, s.get("src", ""))
 				continue
 			if s.has("skip") and s.skip.has(e.id): continue   # 이미 꿰뚫은 적
 			if s.has("on_hit"): s.on_hit.call(s, e)
-			hurt(e, s.dmg, s.owner)
+			hurt(e, s.dmg, s.owner, s.get("src", ""))
 			if s.get("pen", 0) > 0:
 				s.pen -= 1
 				if not s.has("skip"): s.skip = {}
@@ -1131,19 +1244,48 @@ func add_fx(fx_name: String, x: float, y: float) -> void:
 	if A.fx.has(fx_name): fx.append({"s": A.fx[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
 
 # ══ 강화
-## 지금 뽑을 수 있는 강화 중 n 개.
+## 지금 고를 수 있는 강화인가: 최대 단계 전이고, 조건(available)이 맞고, 이미 고른 카드와 부딪치지 않는다(excl).
+func can_pick(p: Player, u: Dictionary) -> bool:
+	if p.up[u.id] >= u.max: return false
+	if u.has("available") and not u.available.call(self, p): return false
+	for x in u.get("excl", []):
+		if p.up.get(x, 0) > 0: return false
+	return true
+
+## 이번에 보여 줄 강화 (확정: 구역마다 두 번). 고유 C.PICK.uniq 장 + 공용 C.PICK.common 장.
+## 공격 카드(cat "atk")는 1장 이상, 수비(cat "def")는 C.PICK.def_max 장까지. 모자라면 다른 쪽에서 채운다.
 func roll_upgrades(p: Player, n: int) -> Array:
-	var pool: Array = []
-	for u in p.upgrades:
-		if p.up[u.id] < u.max and (not u.has("available") or u.available.call(self, p)): pool.append(u)
 	var r := RandomNumberGenerator.new()
-	r.seed = hash([rng.seed, zone, p.idx])
-	for i in range(pool.size() - 1, 0, -1):
-		var j := r.randi() % (i + 1)
-		var t = pool[i]
-		pool[i] = pool[j]
-		pool[j] = t
-	return pool.slice(0, n)
+	r.seed = hash([rng.seed, zone, p.idx, pick_n])
+	var mine: Array = []
+	var com: Array = []
+	for u in p.upgrades:
+		if can_pick(p, u): (com if u.get("common", false) else mine).append(u)
+	for arr in [mine, com]:
+		for i in range(arr.size() - 1, 0, -1):
+			var j := r.randi() % (i + 1)
+			var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+	var out_: Array = []
+	var cnt := {"def": 0}          # 람다 안에서 바꾸므로 사전에 둔다
+	var take := func(arr: Array, k: int) -> void:
+		var got := 0
+		for u in arr.duplicate():
+			if got >= k or out_.size() >= n: break
+			if u.get("cat", "atk") == "def":
+				if cnt.def >= C.PICK.def_max: continue
+				cnt.def += 1
+			out_.append(u); arr.erase(u); got += 1
+	take.call(mine, C.PICK.uniq)
+	take.call(com, n - out_.size())
+	take.call(mine, n - out_.size())
+	# 공격 카드가 하나도 없으면 마지막 장을 공격 카드로 바꾼다
+	if not out_.any(func(u): return u.get("cat", "atk") == "atk"):
+		for arr in [com, mine]:
+			var atk: Array = arr.filter(func(u): return u.get("cat", "atk") == "atk")
+			if not atk.is_empty() and not out_.is_empty():
+				out_[out_.size() - 1] = atk[0]
+				break
+	return out_
 
 func apply_upgrade(p: Player, id: String) -> void:
 	for u in p.upgrades:
@@ -1152,7 +1294,7 @@ func apply_upgrade(p: Player, id: String) -> void:
 			p.up[id] += 1
 			p.picked.append(u.name)
 		if u.has("apply"): u.apply.call(self, p, p.up[id])
-		p.set_meta("chose", zone)
+		p.set_meta("chose", pick_n)
 		emit("upgrade", u, p)
 
 # ══ 코옵 동기화
@@ -1306,6 +1448,7 @@ func apply_event(e: Array) -> void:
 			world = Content.world(e[2])
 			bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 			ended = ""
+			if zone > 0: pick_n += 1
 			_enter_zone()
 		"w": emit("bossWarn")
 		"c": emit("zoneClear")
@@ -1328,6 +1471,15 @@ func apply_event(e: Array) -> void:
 		"d":
 			if not players[e[1]].local: remote_dash(e[1], e[2], e[3], e[4], e[5])
 		"up": apply_upgrade(players[e[1]], e[2])
+		"m":
+			ended = ""
+			pick_n += 1
+		"fs":
+			var f4: Foe = _foe_by_id.get(e[1])
+			if f4:
+				f4.stun_t = e[2]; f4.slow_t = e[3]; f4.slow_k = e[4]; f4.vuln_t = e[5]
+		"bsl":
+			bslow_t = e[1]; bslow_k = e[2]
 
 ## 플레이테스트용 상태 요약.
 func state() -> Dictionary:

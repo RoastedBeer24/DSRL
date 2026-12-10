@@ -1,7 +1,8 @@
 # 밸런스 측정: 화면 없이 런을 끝까지 돌려 본다. 봇이 탄을 피하며(가끔 대시) 보스 밑에서 싸우고,
 # 게이지가 차면 버스트를 쓰고, 구역이 끝나면 강화를 무작위로 고른다. 죽어도 체력을 채우고 계속해서
 # 몇 번 맞았는지 센다.
-# 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수]
+# 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
+#   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
 
 const C = preload("res://game/core/cfg.gd")
@@ -32,7 +33,9 @@ func _init() -> void:
 	var seeds: int = int(args[1]) if args.size() > 1 else 3
 	dash_farm = args.size() > 2 and args[2] == "dash"
 	if args.size() > 2 and args[2].begins_with("dps"):
-		for id in ids: _dps(id, args[2] == "dpsmax")
+		for id in ids:
+			if args[2] == "dps6": _dps6(id, seeds)
+			else: _dps(id, args[2] == "dpsmax")
 		quit()
 		return
 	for id in ids:
@@ -63,10 +66,11 @@ func _run(id: String, seed_: int) -> void:
 	var dash_dodge := 0
 	var last_n := 0
 	while t < 1500.0:
-		if g.ended == "zoneClear":
+		if g.ended == "zoneClear" or g.ended == "midPick":
 			var ch3: Array = g.roll_upgrades(p, 3)
 			if ch3.size() > 0: g.apply_upgrade(p, ch3[g.rng.randi() % ch3.size()].id)
-			g.next_zone()
+			if g.ended == "midPick": g.resume_mid()
+			else: g.next_zone()
 		elif g.ended != "": break
 		if g.dead:
 			g.dead = false
@@ -168,17 +172,54 @@ func _bot(g, p) -> Dictionary:
 # 순수 화력 (dps: 강화 없음, dpsmax: 모든 강화 최대): 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110)에 서서 20초 동안 준 피해. 강화 없음.
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.
 func _dps(id: String, maxed := false) -> void:
-	var ch = null
-	for c in Content.characters():
-		if c.id == id: ch = c
 	var line := "%-9s" % id
 	for mode in ["far", "near", "sway"]:
-		var g = Run.new(app, [ch], 1000)
+		var picks: Array = []
+		if maxed:
+			var g0 = Run.new(app, [_char(id)], 1000)
+			for u in g0.me.upgrades:
+				for i in u.get("max", 1): picks.append(u.id)
+		line += "  %s %5.1f" % [mode, _measure(id, mode, picks, 1000)]
+	print(line)
+
+func _char(id: String):
+	for c in Content.characters():
+		if c.id == id: return c
+	return null
+
+## 한 판 몫(6번) 강화를 제시 규칙대로 뽑아 공격 카드를 고르고 화력을 잰다. 고른 카드도 찍는다
+func _dps6(id: String, seeds: int) -> void:
+	var sum := {"far": 0.0, "near": 0.0, "sway": 0.0}
+	var mx := {"far": 0.0, "near": 0.0, "sway": 0.0}
+	for sd in seeds:
+		var g0 = Run.new(app, [_char(id)], 2000 + sd * 31)
+		var p0 = g0.me
+		var picks: Array = []
+		for k in 6:
+			g0.pick_n = k
+			g0.zone = k / 2
+			var ch3: Array = g0.roll_upgrades(p0, 3)
+			var atk: Array = ch3.filter(func(u): return u.get("cat", "atk") == "atk")
+			var pool: Array = atk if not atk.is_empty() else ch3
+			if pool.is_empty(): continue
+			var u = pool[g0.rng.randi() % pool.size()]
+			g0.apply_upgrade(p0, u.id)
+			picks.append(u.id)
+		var line := "   %s" % ", ".join(picks)
+		for mode in ["far", "near", "sway"]:
+			var v := _measure(id, mode, picks, 1000)
+			sum[mode] += v
+			mx[mode] = max(mx[mode], v)
+			line += "  %s %.0f" % [mode, v]
+		print(line)
+	print("%-9s 평균  far %5.1f  near %5.1f  sway %5.1f   (최고 far %.0f near %.0f)" % [id, sum.far / seeds, sum.near / seeds, sum.sway / seeds, mx.far, mx.near])
+
+func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
+		var g = Run.new(app, [_char(id)], seed_)
 		g.god = true
 		var p = g.me
-		if maxed:
-			for u in p.upgrades:
-				for i in u.get("max", 1): g.apply_upgrade(p, u.id)
+		for pid in picks: g.apply_upgrade(p, pid)
+		g.mid_done = true
 		g.queue.clear()
 		g.phase = "waves"
 		g.wave_t = -9.0
@@ -200,5 +241,4 @@ func _dps(id: String, maxed := false) -> void:
 				ft += C.STEP
 				g.boss.hp = g.boss.mx
 			t += C.STEP
-		line += "  %s %5.1f" % [mode, dealt / max(ft, 0.01)]
-	print(line)
+		return dealt / max(ft, 0.01)

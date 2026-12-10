@@ -1,4 +1,4 @@
-# 구역을 넘긴 뒤의 강화 고르기. 코옵에서는 각자 고르고, 모두 고르면 다음 구역으로 간다.
+# 강화 고르기 (구역마다 두 번: 중간 mid, 보스 뒤). 코옵에서는 각자 고르고, 모두 고르면 이어 가거나 다음 구역으로 간다.
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -12,10 +12,12 @@ var choices: Array = []
 var sel := 0
 var t := 0.0
 var picked := false
+var mid := false
 
-func _init(a, play_) -> void:
+func _init(a, play_, mid_ := false) -> void:
 	app = a
 	play = play_
+	mid = mid_
 	g = play.g
 	p = g.me
 	choices = g.roll_upgrades(p, 3)
@@ -54,8 +56,9 @@ func _wait() -> void:
 		if g.ended == "": _close()
 		return
 	for q in g.players:
-		if not q.gone and int(q.get_meta("chose", -1)) != g.zone: return
-	g.next_zone()
+		if not q.gone and int(q.get_meta("chose", -1)) != g.pick_n: return
+	if mid: g.resume_mid()
+	else: g.next_zone()
 	play.pump_out()
 	_close()
 
@@ -67,7 +70,7 @@ func _close() -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.9)
-	ui.text("구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
+	ui.text("숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
 	var por: Dictionary = app.assets.chars[p.def.id].portraits
 	ui.portrait(por.get("smile", por.base), 8, 50, 96, Color.WHITE, p.def.color)
 	ui.panel(110, 60, C.W - 118, 76, p.def.color)
@@ -84,7 +87,7 @@ func draw(c: CanvasItem) -> void:
 		var lv: int = p.up[u.id]
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.96) if on else Color(0.07, 0.05, 0.11, 0.94))
 		ui.text(u.branch, r.position.x + 8, r.position.y + 7, {"size": "s", "color": Color("8ad4ff")})
-		var tag := "새 강화"
+		var tag := "공용" if u.get("common", false) else "새 강화"
 		if u.get("instant", false): tag = "바로 적용"
 		elif lv > 0: tag = "%d단계 → %d단계" % [lv, lv + 1]
 		ui.text(tag, r.end.x - 8, r.position.y + 7, {"size": "s", "align": "right", "color": Color("ffd24a") if lv == 0 else Color("9affc8")})

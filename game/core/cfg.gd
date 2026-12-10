@@ -13,6 +13,11 @@ const PORTRAIT := 128              # 게임 화면 안에서 차지하는 한 �
 # ── 임시 (정해지면 여기만 고친다)
 const ZONES := 3
 const WAVES_PER_ZONE := 7
+# 강화: 구역마다 두 번 고른다 (확정). mid_after 번째 웨이브가 끝나 화면이 비면 한 번, 보스를 쓰러뜨린 뒤 한 번.
+# 한 번에 uniq 장(캐릭터 고유)과 common 장(공용)을 보여 준다. 공격 카드는 1장 이상, 수비 카드는 def_max 장까지 (임시값)
+const PICK := {"mid_after": 4, "uniq": 2, "common": 1, "def_max": 1}
+# 적 상태 (강화가 건다). 보스는 묶이지 않고, 느려짐은 boss_slow 까지만 (임시값)
+const FOE_ST := {"boss_slow": 0.15}
 const INTRO_TIME := 3.0
 const ZONE_HP_SCALE := 0.35
 const BOSS_HP_SCALE := 0.3
