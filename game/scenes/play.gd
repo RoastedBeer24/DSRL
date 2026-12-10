@@ -257,6 +257,9 @@ func test(cmd: String) -> void:
 			if g.boss:
 				var pn: int = g.boss.def.phases.size()
 				g.boss.hp = g.boss.mx * (1.0 - (int(cmd.substr(2)) + 0.02) / pn)
+		"bosshold": g.boss_hold = true   # 보스가 피해를 입지 않는다 (페이즈 패턴을 오래 볼 때)
+		"low":   # 보스 체력을 마지막 페이즈의 바닥(8%)으로
+			if g.boss: g.boss.hp = g.boss.mx * 0.08
 		"hurtboss":
 			if g.boss: g.hurt(g.boss, g.boss.mx * 0.3)
 		"killboss":
@@ -266,7 +269,7 @@ func test(cmd: String) -> void:
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()
-		"youkai", "fantasy", "scifi", "temple", "clockwork", "underworld", "desert":   # 그 세계의 보스로 바로
+		"youkai", "fantasy", "scifi", "temple", "clockwork", "underworld", "desert", "dokkaebi", "aurora", "dragon", "library", "forest":   # 그 세계의 보스로 바로
 			g.world = preload("res://game/content/index.gd").world(cmd)
 			g.queue.clear()
 			g.wave_t = -9.0

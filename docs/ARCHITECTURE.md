@@ -39,8 +39,11 @@ main.gd (Control, 창 전체)
 
 | 기능 | 설명 |
 |---|---|
-| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐 |
-| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color` |
+| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다) |
+| `g.morph(tag, o)` | 이름이 붙은 탄을 한꺼번에 둔갑시킨다(게스트에도 알린다). o: `blink` 깜빡임만(예고), `kind`, `sp`, `aim`, `ang`, `dang`, `av`, `wa`, `acc`·`max`, `stop`, `ntag` 새 이름, `split`·`spread` 갈라지기 |
+| `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림 (윷 결과, 계절 이름 등). 게스트에도 알린다 |
+| `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |
+| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림) |
 | `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |
 | `g.hurt(e, dmg, owner)` / `g.nearest(x, y)` | 적에게 피해 / 가장 가까운 적 |
 | `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
@@ -101,9 +104,9 @@ main.gd (Control, 창 전체)
 | 하고 싶은 것 | 볼 곳 |
 |---|---|
 | 수치(체력, 대시, 코옵 배율 등) | `game/core/cfg.gd` |
-| 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd`, `marin.gd`, `neji.gd`, `lingling.gd`, `saha.gd` (`var unlock := true` 면 해금 필요) |
+| 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd`, `marin.gd`, `neji.gd`, `lingling.gd`, `saha.gd`, `ara.gd`, `tobi.gd`, `luka.gd`, `page.gd`, `elly.gd` (`var unlock := true` 면 해금 필요). 그림(시트·초상화·버스트 아이콘)이 아직 없으면 임시 실루엣·빈 초상화·글자 버튼으로 대신한다(`assets.gd` 의 `load_char`) |
 | 작업 중인 세계 숨기기 | 세계 파일의 `var wip := true` — 무작위 구역에서 빠지고 시험 명령(`call:<세계 id>`)으로만 들어간다 |
-| 보스 페이즈별 어둠·모래바람 | 보스 정의의 `"dark": [페이즈]`, `"sand": [페이즈]` → `run.gd` 의 `dark`·`sand`, 그리기는 `draw.gd` 의 `_env` |
+| 보스 페이즈별 어둠·모래바람·얼음·용암 | 보스 정의의 `"dark": [페이즈]`, `"sand"`, `"ice"`(미끄러운 이동, `cfg.gd` 의 `ICE`), `"lava"`(아래에서 차오름, 높이는 `"lava_h"`) → `run.gd` 의 `dark`·`sand`·`ice`·`lava`, 그리기는 `draw.gd` 의 `_env` |
 | 탄의 흔들림·멈춤·바람 | 탄 옵션 `wa`/`wf`(좌우 흔들림), `halt`/`hold`/`halt_aim`(멈췄다 다시 조준), `wx`(바람) — `run.gd` 의 `_update_bullets` |
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |

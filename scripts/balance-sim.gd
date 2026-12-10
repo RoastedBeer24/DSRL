@@ -14,7 +14,8 @@ class FakeApp:
 
 var app := FakeApp.new()
 var dash_farm := false     # 세 번째 인자 dash: 대시가 준비되면 탄 사이로 적극적으로 대시한다 (게이지 측정용)
-const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 30.0}}
+const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 30.0},
+	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}}
 var dirs: Array = []
 
 func _init() -> void:
@@ -114,7 +115,8 @@ func _bot(g, p) -> Dictionary:
 	var st: Dictionary = p.def.stats
 	var hr: float = st.hit_r
 	var tgt = g.boss if g.boss else g.nearest(p.x, p.y)
-	# 캐릭터마다 사람이 할 법한 자리: 마린은 사거리가 짧아 보스에게 붙고, 네지는 포탑을 깔려고 좌우로 움직인다
+	# 캐릭터마다 사람이 할 법한 자리: 마린·루카는 사거리가 짧은 보조 무기를 쓰려고 보스에게 붙고, 페이지는 글자 덫이 닿게 다가가고,
+	# 네지는 포탑을 깔려고, 토비는 기세를 올리려고 좌우로 움직인다
 	var want := Vector2(tgt.x if tgt else C.W / 2.0, 400.0)
 	var style: Dictionary = STYLE.get(p.def.id, {})
 	if tgt and style.has("dy"): want.y = clamp(tgt.y + style.dy, 200.0, 420.0)

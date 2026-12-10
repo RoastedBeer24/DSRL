@@ -1,0 +1,171 @@
+{
+ "frames": [
+  {
+   "filename": "ara-orb 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ara-orb 1",
+   "frame": {
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ara-orb 2",
+   "frame": {
+    "x": 0,
+    "y": 10,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ara-orb 3",
+   "frame": {
+    "x": 16,
+    "y": 10,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ara-orb 4",
+   "frame": {
+    "x": 0,
+    "y": 20,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ara-orb 5",
+   "frame": {
+    "x": 16,
+    "y": 20,
+    "w": 16,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 10
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ara-orb.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 32,
+   "h": 30
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ara-orb",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ara-orb",
+   "name": "DSRL ara orb",
+   "fps": 20,
+   "loop": true,
+   "frames": 6,
+   "frameSize": [
+    16,
+    10
+   ],
+   "pivot": [
+    10,
+    5
+   ],
+   "columns": 2
+  }
+ }
+}

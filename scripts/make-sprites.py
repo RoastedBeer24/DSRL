@@ -87,6 +87,26 @@ ENEMIES = {
  'beetle': (20, 18, lambda P: (P.ell(10, 10, 7, 7, '#2a8a7a'), P.rect(10, 4, 1, 13, '#1a5a50'), P.ell(10, 4, 4, 2.5, '#ffd24a'), P.ell(7, 8, 2, 3, '#5fd8c0'), P.rect(1, 8, 2, 1, '#2a8a7a'), P.rect(17, 8, 2, 1, '#2a8a7a'), P.rect(2, 13, 2, 1, '#2a8a7a'), P.rect(16, 13, 2, 1, '#2a8a7a'))),
  'obelisk': (16, 28, lambda P: (P.tri(8, 1, 3, 6, 13, 6, '#ffd24a'), P.rect(3, 6, 10, 20, '#c8a060'), P.rect(3, 6, 3, 20, '#e8c890'), P.rect(7, 11, 3, 3, '#ff6a3a'), P.rect(7, 17, 3, 1, '#8a6430'), P.rect(7, 20, 3, 1, '#8a6430'))),
  'cobra': (20, 22, lambda P: (P.ell(10, 7, 7, 6, '#d89a3a'), P.ell(10, 8, 3.5, 4, '#f3d890'), P.rect(8, 12, 4, 8, '#b07a2a'), P.rect(5, 18, 10, 2, '#b07a2a'), P.px(8, 6, '#ff3a3a'), P.px(12, 6, '#ff3a3a'))),
+ # 도깨비 달밤 장터: 도깨비불, 엽전 꾸러미, 탈 쓴 도깨비
+ 'dokkaebibul': (18, 20, lambda P: (P.tri(4, 11, 14, 11, 9, 1, '#3ad0a0'), P.disc(9, 13, 5.5, '#3ad0a0'), P.disc(9, 13, 3.5, '#b8ffe4'), P.disc(9, 13, 1.5, '#ffffff'), P.px(7, 12, '#0a3a2a'), P.px(11, 12, '#0a3a2a'))),
+ 'coinpouch': (22, 22, lambda P: (P.ell(11, 14, 8, 7, '#b0703a'), P.ell(9, 12, 4, 3, '#d89a5a'), P.rect(7, 5, 8, 3, '#8a4a20'), P.tri(6, 2, 16, 2, 11, 6, '#c8343a'), P.disc(5, 17, 3, '#ffd24a'), P.rect(4, 16, 2, 2, '#8a6410'), P.disc(17, 17, 3, '#ffd24a'), P.rect(16, 16, 2, 2, '#8a6410'))),
+ 'talmask': (22, 24, lambda P: (P.ell(11, 12, 9, 10, '#f0e2c0'), P.ell(9, 9, 4, 3, '#fff6e0'), P.tri(3, 2, 7, 7, 3, 8, '#d8465a'), P.tri(19, 2, 15, 7, 19, 8, '#d8465a'), P.rect(5, 10, 4, 2, '#2a1a1a'), P.rect(13, 10, 4, 2, '#2a1a1a'), P.disc(6, 15, 2, '#ff8a9a'), P.disc(16, 15, 2, '#ff8a9a'), P.rect(8, 18, 6, 2, '#8a2a2a'), P.rect(9, 18, 4, 1, '#ffffff'))),
+ # 오로라 빙하 성채: 얼음 정령, 눈 늑대, 서리 까마귀
+ 'icesprite': (18, 20, lambda P: (P.tri(9, 1, 3, 10, 15, 10, '#9ae8ff'), P.tri(3, 10, 15, 10, 9, 19, '#4ab0e8'), P.tri(9, 3, 6, 10, 9, 10, '#e8fbff'), P.rect(1, 9, 3, 1, '#c8f4ff'), P.rect(14, 9, 3, 1, '#c8f4ff'), P.px(7, 9, '#1a3a6a'), P.px(11, 9, '#1a3a6a'))),
+ 'snowwolf': (24, 20, lambda P: (P.ell(12, 12, 9, 6, '#dce8f4'), P.ell(12, 8, 6, 5, '#eef6ff'), P.tri(6, 1, 9, 6, 5, 7, '#dce8f4'), P.tri(18, 1, 15, 6, 19, 7, '#dce8f4'), P.tri(7, 3, 8, 6, 6, 6, '#9ab8d8'), P.tri(17, 3, 16, 6, 18, 6, '#9ab8d8'), P.rect(9, 8, 2, 1, '#3a8adf'), P.rect(13, 8, 2, 1, '#3a8adf'), P.rect(11, 11, 2, 1, '#2a3a5a'), P.rect(4, 15, 3, 3, '#c8d8ea'), P.rect(17, 15, 3, 3, '#c8d8ea'))),
+ 'frostcrow': (24, 16, lambda P: (P.tri(1, 6, 10, 5, 6, 12, '#3a4a7a'), P.tri(23, 6, 14, 5, 18, 12, '#3a4a7a'), P.ell(12, 8, 4, 5, '#2a3460'), P.disc(12, 4, 3, '#2a3460'), P.tri(12, 6, 14, 6, 13, 9, '#ffd24a'), P.px(11, 4, '#9ae8ff'), P.px(13, 4, '#9ae8ff'), P.rect(3, 6, 5, 1, '#9ae8ff'), P.rect(16, 6, 5, 1, '#9ae8ff'))),
+ # 용암 용의 둥지: 불도마뱀, 용암 덩어리, 비늘 기사
+ 'salamander': (20, 22, lambda P: (P.ell(10, 11, 5, 7, '#e8541a'), P.disc(10, 5, 4, '#ff7a2e'), P.tri(10, 17, 8, 21, 12, 21, '#c8401a'), P.rect(3, 8, 3, 2, '#e8541a'), P.rect(14, 8, 3, 2, '#e8541a'), P.rect(3, 14, 3, 2, '#e8541a'), P.rect(14, 14, 3, 2, '#e8541a'), P.rect(9, 8, 2, 8, '#ffd070'), P.px(8, 4, '#2a0a00'), P.px(12, 4, '#2a0a00'))),
+ 'magma': (22, 22, lambda P: (P.disc(11, 11, 9, '#3a1a14'), P.disc(11, 11, 7, '#5a2a1a'), P.rect(6, 7, 6, 2, '#ff7a2e'), P.rect(11, 12, 6, 2, '#ffb040'), P.rect(7, 15, 4, 1, '#ff7a2e'), P.rect(14, 6, 2, 4, '#ffd070'), P.disc(11, 11, 2, '#fff0b0'))),
+ 'scaleknight': (22, 24, lambda P: (P.rect(5, 8, 12, 12, '#4a2a2a'), P.rect(6, 9, 10, 2, '#8a3a2a'), P.rect(6, 13, 10, 2, '#8a3a2a'), P.disc(11, 6, 5, '#3a2020'), P.rect(8, 5, 6, 2, '#ff7a2e'), P.tri(5, 1, 8, 4, 5, 5, '#2a1414'), P.tri(17, 1, 14, 4, 17, 5, '#2a1414'), P.rect(1, 9, 3, 12, '#c8a060'), P.rect(18, 8, 3, 9, '#6a3a2a'), P.rect(19, 9, 1, 7, '#ffb040'))),
+ # 별의 도서관: 날아다니는 책, 잉크 요정, 촛대 골렘
+ 'flybook': (24, 18, lambda P: (P.tri(12, 9, 1, 3, 2, 14, '#5a3a9a'), P.tri(12, 9, 23, 3, 22, 14, '#5a3a9a'), P.tri(12, 9, 3, 4, 4, 13, '#f0e8d8'), P.tri(12, 9, 21, 4, 20, 13, '#f0e8d8'), P.rect(11, 4, 2, 11, '#ffd24a'), P.rect(5, 7, 4, 1, '#9a8ac8'), P.rect(15, 7, 4, 1, '#9a8ac8'), P.rect(5, 10, 4, 1, '#9a8ac8'), P.rect(15, 10, 4, 1, '#9a8ac8'))),
+ 'inkfairy': (20, 20, lambda P: (P.ell(5, 8, 4, 5, '#b8a8ff'), P.ell(15, 8, 4, 5, '#b8a8ff'), P.disc(10, 10, 4.5, '#1a1440'), P.disc(10, 6, 3.5, '#2a2060'), P.px(9, 6, '#ffffff'), P.px(11, 6, '#ffffff'), P.tri(8, 14, 12, 14, 10, 19, '#1a1440'), P.px(10, 18, '#7a6aff'))),
+ 'candlegolem': (20, 28, lambda P: (P.rect(5, 12, 10, 14, '#c8b890'), P.rect(5, 12, 3, 14, '#e8dcb8'), P.rect(3, 24, 14, 3, '#8a6a32'), P.rect(9, 7, 2, 5, '#3a2a1a'), P.disc(10, 5, 3, '#ffb040'), P.disc(10, 4, 1.5, '#fff6c0'), P.rect(6, 16, 2, 2, '#2a1a1a'), P.rect(12, 16, 2, 2, '#2a1a1a'), P.rect(1, 14, 4, 2, '#c8b890'), P.rect(15, 14, 4, 2, '#c8b890'))),
+ # 세계수의 숲: 포자 버섯, 딱정벌레 기사, 꽃 요정
+ 'sporecap': (22, 20, lambda P: (P.ell(11, 8, 10, 6, '#b04a8a'), P.ell(8, 6, 4, 2, '#e88ac0'), P.disc(5, 8, 1.5, '#ffe0f0'), P.disc(11, 5, 1.5, '#ffe0f0'), P.disc(16, 8, 1.5, '#ffe0f0'), P.rect(8, 12, 6, 7, '#f0e0c8'), P.px(9, 14, '#2a1a1a'), P.px(12, 14, '#2a1a1a'))),
+ 'beetleknight': (22, 22, lambda P: (P.ell(11, 13, 8, 8, '#2a6a3a'), P.rect(11, 6, 1, 15, '#1a4a2a'), P.ell(8, 11, 2, 4, '#6ad07a'), P.disc(11, 5, 4, '#1a3a24'), P.rect(10, 0, 2, 5, '#c8e0a0'), P.rect(9, 4, 1, 1, '#ffd24a'), P.rect(12, 4, 1, 1, '#ffd24a'), P.rect(1, 12, 3, 1, '#2a6a3a'), P.rect(18, 12, 3, 1, '#2a6a3a'))),
+ 'flowerfairy': (20, 20, lambda P: ([P.disc(10 + 5 * math.cos(a * math.pi / 2.5), 10 + 5 * math.sin(a * math.pi / 2.5), 3.2, '#ff9ac8') for a in range(5)], P.disc(10, 10, 3.5, '#ffd24a'), P.disc(10, 10, 1.5, '#fff6c0'), P.px(9, 10, '#5a3a1a'), P.px(11, 10, '#5a3a1a'))),
 }
 for name, (w, h, fn) in ENEMIES.items(): make(f'enemies/{name}.png', w, h, fn)
 
@@ -255,6 +275,40 @@ def scarab_sdf(u, v):
 sdf_sprite('bullets/scarab-gold.png', 14, 12, scarab_sdf, bright(COLORS['gold']))
 sdf_sprite('bullets/grain-orange.png', 7, 7, circle(2.6), energy(COLORS['orange']))
 sdf_sprite('bullets/grain-gold.png', 7, 7, circle(2.6), energy(COLORS['gold']))
+
+# 홍란: 엽전 — 가운데 네모 구멍이 뚫린 둥근 동전, 돈다
+def coin_sdf(u, v): return max(math.hypot(u, v) - 4.6, 1.5 - max(abs(u), abs(v)))
+SILVER = ['#4a5470', '#c8d4ec', '#ffffff']
+sdf_sprite('bullets/coin-gold.png', 12, 12, coin_sdf, bright(COLORS['gold']))
+sdf_sprite('bullets/coin-silver.png', 12, 12, coin_sdf, bright(SILVER))
+sdf_sprite('bullets/coin-red.png', 12, 12, coin_sdf, bright(COLORS['red']))
+# 시그리: 얼음 결정 (육각, 천천히 돈다), 얼음 조각
+def hexa(u, v):
+    a = math.atan2(v, u); r = math.hypot(u, v)
+    k = math.cos(math.pi / 6) / math.cos(((a + math.pi / 6) % (math.pi / 3)) - math.pi / 6)
+    return r - 4.4 * k
+sdf_sprite('bullets/crystal-cyan.png', 12, 12, hexa, energy(COLORS['cyan']))
+sdf_sprite('bullets/crystal-blue.png', 12, 12, hexa, energy(COLORS['blue']))
+sdf_sprite('bullets/shard-cyan.png', 14, 7, poly([(-7, 0), (6.5, -3), (6.5, 3)]), energy(COLORS['cyan']))
+# 이그나: 불꽃 (주황·금)
+for cn in ('orange', 'gold'): sdf_sprite(f'bullets/flame-{cn}.png', 14, 11, teardrop(3.8, 8, 2.2), energy(COLORS[cn]))
+# 아스트레아: 글자 — 빛나는 룬 획(세로 대 + 가지 둘)
+def glyph_sdf(u, v):
+    w = 0.95
+    return min(seg_dist(u, v, 0, -4.6, 0, 4.6) - w, seg_dist(u, v, 0, -1.6, 3.4, -4.2) - w, seg_dist(u, v, 0, 1.4, -3.4, -1.2) - w, seg_dist(u, v, 0, 4.6, 3.0, 3.0) - w)
+for cn in ('violet', 'gold', 'blue'): sdf_sprite(f'bullets/glyph-{cn}.png', 12, 13, glyph_sdf, bright(COLORS[cn]), cy=6.5)
+# 실바: 꽃잎(오른쪽이 앞), 잎, 포자
+def petal_sdf(u, v): return max(ellipse(5.2, 2.8)(u, v), -(math.hypot(u + 6.2, v) - 2.0))
+for cn in ('pink', 'gold'): sdf_sprite(f'bullets/petal-{cn}.png', 12, 8, petal_sdf, energy(COLORS[cn]))
+def leaf_sdf(u, v): return max(math.hypot(u, v + 4.2) - 6.0, math.hypot(u, v - 4.2) - 6.0) if False else max(math.hypot(u, v + 4.0) - 5.6, math.hypot(u, v - 4.0) - 5.6)
+LEAF_AUT = ['#7a2a0a', '#ff8a2a', '#ffe0a0']
+for cn, col in (('green', COLORS['green']), ('orange', LEAF_AUT)):
+    sdf_sprite(f'bullets/leaf-{cn}.png', 13, 7, lambda u, v: max(math.hypot(u, v + 4.0) - 5.6, math.hypot(u, v - 4.0) - 5.6) if False else max(math.hypot(u, v + 2.6) - 5.4, math.hypot(u, v - 2.6) - 5.4), energy(col))
+def spore_paint(dd, dmax):
+    c = energy(['#5a1a6a', '#d87aff', '#f8e0ff'])(dd, dmax)
+    return c
+sdf_sprite('bullets/spore-violet.png', 11, 11, lambda u, v: math.hypot(u, v) - (4.0 + 0.6 * math.cos(6 * math.atan2(v, u))), spore_paint)
+sdf_sprite('bullets/spore-gold.png', 11, 11, lambda u, v: math.hypot(u, v) - (4.0 + 0.6 * math.cos(6 * math.atan2(v, u))), energy(COLORS['gold']))
 
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))

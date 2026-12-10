@@ -92,6 +92,34 @@ static func _env(c: CanvasItem, g) -> void:
 			var y: float = fposmod(i * 97.0 + sin(g.time * 1.3 + i) * 12.0, C.H)
 			var ln: float = 4.0 + (i % 4) * 2.0
 			c.draw_line(Vector2(x, y), Vector2(x + ln, y + ln * 0.12), Color(1.0, 0.82, 0.5, (0.25 + (i % 3) * 0.15) * k), 1.0)
+	if g.ice > 0.0:
+		# 얼음 바닥: 화면 가장자리에 서리, 가끔 반짝이는 결정
+		var ki: float = g.ice
+		for e2 in 2:
+			var x0: float = 0.0 if e2 == 0 else C.W - 10.0
+			c.draw_rect(Rect2(x0, 0, 10, C.H), Color(0.75, 0.92, 1.0, 0.10 * ki))
+		for i in 24:
+			var fx2: float = fposmod(i * 71.0, C.W)
+			var fy2: float = fposmod(i * 131.0 + g.time * (8.0 + i % 5), C.H)
+			var tw: float = 0.5 + 0.5 * sin(g.time * 3.0 + i)
+			c.draw_rect(Rect2(fx2, fy2, 1, 1), Color(0.85, 0.97, 1.0, 0.5 * ki * tw))
+	if g.lava > 0.0:
+		# 차오르는 용암: 바닥 띠 + 일렁이는 표면 + 빛
+		var fy: float = g.floor_y()
+		var top := Color("ffb040")
+		c.draw_rect(Rect2(0, fy, C.W, C.H - fy + 2), Color("8a1a08"))
+		for x in range(0, C.W, 2):
+			var wv: float = sin(x * 0.11 + g.time * 2.2) * 2.0 + sin(x * 0.05 - g.time * 1.3) * 1.5
+			c.draw_rect(Rect2(x, fy + wv - 1.0, 2, 3), top)
+			c.draw_rect(Rect2(x, fy + wv + 2.0, 2, 4), Color("e85a14"))
+		for i in 10:
+			var bx: float = fposmod(i * 61.0 + g.time * 7.0, C.W)
+			var by: float = fy + 10.0 + fposmod(i * 23.0, max(4.0, C.H - fy - 12.0))
+			c.draw_rect(Rect2(bx, by, 2, 1), Color("ffd070"))
+		var gfy: float = fy + off.y
+		glow.append(func(c2: CanvasItem):
+			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c2.draw_rect(Rect2(0, gfy - 8.0, C.W, 14.0), Color(0.35, 0.12, 0.02)))
 	if g.dark > 0.0 and not g.me.gone:
 		var k2: float = g.dark
 		var ctr := Vector2(g.me.x, g.me.y)
@@ -255,8 +283,12 @@ static func _hitbox(c: CanvasItem, g, p) -> void:
 
 static func _beams(c: CanvasItem, g) -> void:
 	for b in g.beams:
+		if b.style != "":
+			_wall(c, g, b)
+			continue
 		var a := Vector2(b.x, b.y)
-		var e: Vector2 = a + Vector2(cos(b.ang), sin(b.ang)) * 700.0
+		var L: float = b.len
+		var e: Vector2 = a + Vector2(cos(b.ang), sin(b.ang)) * L
 		if b.t < b.warn:
 			# 예고: 광선이 실제로 지나갈 폭만큼의 띠. 발사가 가까울수록 진해지고 빨리 깜빡이며,
 			# 바깥에서 좁혀 오는 선이 띠에 닿는 순간 발사된다.
@@ -265,21 +297,21 @@ static func _beams(c: CanvasItem, g) -> void:
 			var pulse: float = 0.5 + 0.5 * sin(b.t * (10.0 + k * 34.0))
 			var col := Color(b.col.r, b.col.g, b.col.b)
 			c.draw_set_transform(a + off, b.ang, Vector2.ONE)
-			c.draw_rect(Rect2(0, -hw, 700, b.width), Color(col, 0.12 + 0.2 * k + 0.1 * pulse))
+			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, 0.12 + 0.2 * k + 0.1 * pulse))
 			var edge := Color(col.lerp(Color.WHITE, 0.35), 0.6 + 0.4 * k)
-			c.draw_line(Vector2(0, -hw - 0.5), Vector2(700, -hw - 0.5), edge, 1.2, true)
-			c.draw_line(Vector2(0, hw + 0.5), Vector2(700, hw + 0.5), edge, 1.2, true)
+			c.draw_line(Vector2(0, -hw - 0.5), Vector2(L, -hw - 0.5), edge, 1.2, true)
+			c.draw_line(Vector2(0, hw + 0.5), Vector2(L, hw + 0.5), edge, 1.2, true)
 			var gap: float = hw + 1.0 + (1.0 - k) * (hw * 1.5 + 6.0)
 			var closing := Color(col, 0.35 + 0.3 * k)
-			c.draw_line(Vector2(0, -gap - 0.5), Vector2(700, -gap - 0.5), closing, 1.0, true)
-			c.draw_line(Vector2(0, gap + 0.5), Vector2(700, gap + 0.5), closing, 1.0, true)
+			c.draw_line(Vector2(0, -gap - 0.5), Vector2(L, -gap - 0.5), closing, 1.0, true)
+			c.draw_line(Vector2(0, gap + 0.5), Vector2(L, gap + 0.5), closing, 1.0, true)
 			# 가운데 점선: 쏘는 방향으로 흐른다
 			var flow: float = fmod(b.t * 90.0, 12.0)
 			var d: float = flow - 12.0
-			while d < 700.0:
-				c.draw_line(Vector2(max(d, 0.0), 0), Vector2(d + 6.0, 0), Color(1, 1, 1, 0.55 + 0.4 * pulse), 1.2, true)
+			while d < L:
+				c.draw_line(Vector2(max(d, 0.0), 0), Vector2(min(d + 6.0, L), 0), Color(1, 1, 1, 0.55 + 0.4 * pulse), 1.2, true)
 				d += 12.0
-			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, 700, b.width), Color(1, 1, 1, 0.45))
+			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.45))
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
 			# 예고 띠도 은은하게 빛난다
 			var gk: float = 0.12 + 0.18 * k
@@ -288,7 +320,7 @@ static func _beams(c: CanvasItem, g) -> void:
 			var gang: float = b.ang
 			glow.append(func(c2: CanvasItem):
 				c2.draw_set_transform(ga, gang, Vector2.ONE)
-				c2.draw_rect(Rect2(0, -hw - 3, 700, b.width + 6), gcol))
+				c2.draw_rect(Rect2(0, -hw - 3, L, b.width + 6), gcol))
 		else:
 			var k2: float = (b.t - b.warn) / b.life
 			var w: float = b.width * (1.0 - k2 * k2 * 0.7)
@@ -306,6 +338,45 @@ static func _beams(c: CanvasItem, g) -> void:
 				c2.draw_line(a2, e2, Color(bc.r * 0.25 * fade, bc.g * 0.25 * fade, bc.b * 0.25 * fade), w + 14.0)
 				c2.draw_line(a2, e2, Color(bc.r * 0.45 * fade, bc.g * 0.45 * fade, bc.b * 0.45 * fade), w + 6.0))
 
+## 벽처럼 쓰는 넓은 광선: 덩굴(초록, 가시 마디) · 불벽(주황, 일렁임). 예고 동안은 가장자리에서 새싹·불씨가 돋는다
+static func _wall(c: CanvasItem, g, b) -> void:
+	var hw: float = b.width / 2.0
+	var a := Vector2(b.x, b.y) + off
+	c.draw_set_transform(a, b.ang, Vector2.ONE)
+	var vine: bool = b.style == "vine"
+	var base := Color("2f6a2a") if vine else Color("c8401a")
+	var lite := Color("7fd06a") if vine else Color("ffb040")
+	if b.t < b.warn:
+		var k: float = b.t / b.warn
+		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(base, 0.10 + 0.15 * k))
+		var y := 6.0
+		while y < b.len:
+			var s1: float = 2.0 + 4.0 * k + sin(y * 0.3 + g.time * 6.0)
+			for sd in [-1.0, 1.0]:
+				c.draw_line(Vector2(y, sd * hw), Vector2(y + 2.0, sd * (hw - s1)), Color(lite, 0.5 + 0.5 * k), 1.0)
+			y += 9.0
+	else:
+		var k2: float = clamp((b.t - b.warn) / 0.25, 0.0, 1.0) * clamp((b.warn + b.life - b.t) / 0.3, 0.0, 1.0)
+		var w: float = b.width * k2
+		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, 0.92))
+		var y2 := fmod(g.time * (8.0 if vine else 40.0), 12.0) - 12.0
+		while y2 < b.len:
+			for i in 3:
+				var off2: float = (i - 1) * w * 0.3 + sin(y2 * 0.2 + i * 2.0 + g.time * (1.0 if vine else 5.0)) * w * 0.1
+				c.draw_line(Vector2(y2, off2), Vector2(y2 + 8.0, off2 + (2.0 if vine else -1.0)), lite, 2.0 if vine else 1.5)
+			if vine: c.draw_rect(Rect2(y2 + 4.0, -w / 2.0 - 1.0, 2.0, 2.0), Color("d8ffb8"))
+			y2 += 12.0
+		c.draw_line(Vector2(0, -w / 2.0), Vector2(b.len, -w / 2.0), lite, 1.0)
+		c.draw_line(Vector2(0, w / 2.0), Vector2(b.len, w / 2.0), lite, 1.0)
+		var ga := a
+		var gang: float = b.ang
+		var gl: float = b.len
+		var gc := Color(lite.r * 0.22, lite.g * 0.22, lite.b * 0.22)
+		glow.append(func(c2: CanvasItem):
+			c2.draw_set_transform(ga, gang, Vector2.ONE)
+			c2.draw_rect(Rect2(0, -w / 2.0 - 4.0, gl, w + 8.0), gc))
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+
 static func _bullets(c: CanvasItem, g) -> void:
 	for b in g.bul:
 		var d: Dictionary = b.b
@@ -315,6 +386,7 @@ static func _bullets(c: CanvasItem, g) -> void:
 		c.draw_set_transform(pos, ang, Vector2.ONE)
 		var half := Vector2(t.get_width() / 2.0, t.get_height() / 2.0)
 		if ang == 0.0: half = half.round()
-		c.draw_texture(t, -half)
+		if b.blink > 0.0 and int(b.blink * 16.0) % 2 == 0: c.draw_texture(t, -half, Color(2.2, 2.2, 2.2))
+		else: c.draw_texture(t, -half)
 		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])
 	c.draw_set_transform(off, 0.0, Vector2.ONE)

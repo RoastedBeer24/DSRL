@@ -9,6 +9,11 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/clockwork.gd"),
 	preload("res://game/content/worlds/underworld.gd"),
 	preload("res://game/content/worlds/desert.gd"),
+	preload("res://game/content/worlds/dokkaebi.gd"),
+	preload("res://game/content/worlds/aurora.gd"),
+	preload("res://game/content/worlds/dragon.gd"),
+	preload("res://game/content/worlds/library.gd"),
+	preload("res://game/content/worlds/forest.gd"),
 	preload("res://game/content/worlds/rift.gd"),
 ]
 const CHAR_SCRIPTS := [
@@ -19,6 +24,11 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/neji.gd"),
 	preload("res://game/content/lingling.gd"),
 	preload("res://game/content/saha.gd"),
+	preload("res://game/content/ara.gd"),
+	preload("res://game/content/tobi.gd"),
+	preload("res://game/content/luka.gd"),
+	preload("res://game/content/page.gd"),
+	preload("res://game/content/elly.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")

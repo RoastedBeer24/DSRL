@@ -1,0 +1,127 @@
+{
+ "frames": [
+  {
+   "filename": "elly-arrow 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 8
+   },
+   "duration": 50
+  },
+  {
+   "filename": "elly-arrow 1",
+   "frame": {
+    "x": 22,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 8
+   },
+   "duration": 50
+  },
+  {
+   "filename": "elly-arrow 2",
+   "frame": {
+    "x": 0,
+    "y": 8,
+    "w": 22,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 8
+   },
+   "duration": 50
+  },
+  {
+   "filename": "elly-arrow 3",
+   "frame": {
+    "x": 22,
+    "y": 8,
+    "w": 22,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 8
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "elly-arrow.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 44,
+   "h": 16
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "elly-arrow",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/elly-arrow",
+   "name": "DSRL elly arrow",
+   "fps": 20,
+   "loop": true,
+   "frames": 4,
+   "frameSize": [
+    22,
+    8
+   ],
+   "pivot": [
+    14,
+    4
+   ],
+   "columns": 2
+  }
+ }
+}

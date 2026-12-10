@@ -93,6 +93,13 @@ static func draw(app, g, play) -> void:
 		"clear":
 			ui.text("균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
 
+	# 큰 글자 알림 (윷 결과, 계절 이름 등)
+	if not g.ann.is_empty():
+		var at: float = g.ann.t
+		var aa: float = clamp(min(at / 0.12, (g.ann.dur - at) / 0.25), 0.0, 1.0)
+		var sc: float = 1.0 + max(0.0, 0.12 - at) * 3.0
+		ui.text(g.ann.text, C.W / 2, 214 - 6.0 * (sc - 1.0) * 10.0, {"size": "l", "align": "center", "color": g.ann.color, "alpha": aa})
+
 	# 페이즈가 바뀔 때 보스의 한마디
 	var b = play.banner
 	if b:

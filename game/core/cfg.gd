@@ -43,6 +43,8 @@ const DOUBLE_TAP := {"time": 0.3, "dist": 36.0}
 # 떠오르는 조이스틱: r 끝까지 기울이는 데 필요한 거리(게임 픽셀), dead 가운데 무시하는 비율 (임시값)
 const STICK := {"r": 32.0, "dead": 0.12}   # r: 기본 반지름(게임 좌표). 설정의 조이스틱 크기를 곱한다
 # 보스 연출 시간(초)
+# 얼음 바닥(보스의 ice 페이즈): 원하는 속도를 따라가는 빠르기. 낮을수록 더 미끄럽다 (임시값)
+const ICE := {"grip": 3.2, "grip_focus": 9.0}
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
 const STORY_DELAY := 1.1
 # 코옵 (LAN, 2인)

@@ -31,6 +31,8 @@ class Bullet:
 	var hold := 0.0            #       이만큼 뒤에 다시 간다 (aim 이면 그때 플레이어를 노린다)
 	var halt_aim := false
 	var wx := 0.0              # 바람: 초당 가로로 밀리는 거리
+	var tag := ""             # 무리 이름: morph() 로 한꺼번에 둔갑시킬 때 쓴다
+	var blink := 0.0           # 둔갑 예고로 깜빡이는 남은 시간 (그리기만)
 	var on_fuse: Callable
 	var grazed := false
 	var dead := false
@@ -43,6 +45,9 @@ class Beam:
 	var life := 0.5            # 발사 시간
 	var width := 8.0
 	var col := Color.CYAN
+	var len := 700.0           # 길이 (점과 점을 잇는 레이저는 짧다)
+	var vx := 0.0              # 시작점이 초당 가로로 움직이는 거리 (좁혀 오는 벽)
+	var style := ""            # 그림: "" 광선, "vine" 덩굴, "fire" 불벽
 	var t := 0.0
 	var dead := false
 
@@ -104,6 +109,7 @@ class Player:
 	var upgrades: Array = []
 	var graze_n := 0
 	var dodge_n := 0               # 이번 대시로 피한 탄 수 (게이지가 되는 수에 상한이 있다)
+	var vel := Vector2.ZERO        # 얼음 바닥에서 미끄러질 때의 속도
 	var name := ""
 
 var W := float(C.W)
@@ -138,6 +144,10 @@ var shake := 0.0
 var flash := 0.0
 var dark := 0.0                # 어둠(시야가 좁아짐) 세기 0~1. 보스의 dark 페이즈에서 차오른다
 var sand := 0.0                # 모래 폭풍 세기 0~1. 보스의 sand 페이즈
+var ice := 0.0                 # 얼음 바닥 0~1. 보스의 ice 페이즈: 플레이어가 미끄러진다
+var lava := 0.0                # 차오르는 용암 0~1. 보스의 lava 페이즈: 아래쪽이 막힌다
+var ann := {}                  # 화면 가운데 큰 글자 알림 {text, color, t, dur}
+var boss_hold := false         # 시험용: 보스가 피해를 입지 않는다 (play.gd 의 bosshold)
 var portal := 0.0              # 최종보스가 차원을 여는 연출의 진행 0~1 (페이즈가 바뀌는 무적 시간 동안)
 var portal_id := ""            # 여는 중인 세계 id
 var dim_id := ""               # 지금 열려 있는 세계 id (배경에 스며든다)
@@ -209,6 +219,11 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	var bf: bool = boss != null and boss.state == "fight"
 	dark = move_toward(dark, 1.0 if bf and boss.def.get("dark", []).has(boss.phase) else 0.0, dt * 1.2)
 	sand = move_toward(sand, 1.0 if bf and boss.def.get("sand", []).has(boss.phase) else 0.0, dt * 1.2)
+	ice = move_toward(ice, 1.0 if bf and boss.def.get("ice", []).has(boss.phase) else 0.0, dt * 1.5)
+	lava = move_toward(lava, 1.0 if bf and boss.def.get("lava", []).has(boss.phase) else 0.0, dt * (0.3 if bf else 0.8))
+	if not ann.is_empty():
+		ann.t += dt
+		if ann.t > ann.dur: ann = {}
 	# 차원 열기: 페이즈가 바뀌는 무적 시간 동안 균열이 열리고, 다 열리면 그 세계가 배경에 스며든다
 	portal = 0.0
 	if boss and not boss.dims.is_empty() and boss.phase >= 1 and boss.phase - 1 < boss.dims.size():
@@ -355,9 +370,18 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var ax: float = mv.x
 			var ay: float = mv.y
 			var sp: float = st.focus_speed if ctrl.focus else st.speed
-			# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
-			p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)
-			p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, H - 14.0)
+			if ice > 0.0:
+				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
+				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag / dt
+				var grip: float = lerp(30.0, C.ICE.grip_focus if ctrl.focus else C.ICE.grip, ice)
+				p.vel = p.vel.lerp(want, min(1.0, dt * grip))
+				p.x = clamp(p.x + p.vel.x * dt, 8.0, W - 8.0)
+				p.y = clamp(p.y + p.vel.y * dt, 20.0, floor_y() - 10.0)
+			else:
+				# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
+				p.vel = Vector2(ax, ay) * sp
+				p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)
+				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, floor_y() - 10.0)
 			if ctrl.dash and p.dash_cd <= 0.0: _start_dash(p, ctrl.dash_dir)
 		mvx = (p.x - px) / dt
 		p.focus_in = ctrl.focus and p.dash_t <= 0.0
@@ -387,7 +411,7 @@ func _start_dash(p: Player, dir: Vector2) -> void:
 	p.dodge_n = 0
 	p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
-	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, H - 14.0))
+	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - 10.0))
 	if auth: out.append(["d", p.idx, p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	else: req.append(["dash", p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	p.def.on_dash(self, p)
@@ -659,7 +683,7 @@ func _update_foes() -> void:
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
 
 func hurt(e: Foe, dmg: float, owner := -1) -> void:
-	if e.dead: return
+	if e.dead or (boss_hold and e.boss): return
 	if e.boss and boss_invuln(e):
 		return
 	e.flash = 0.05
@@ -774,6 +798,7 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.hold = o.get("hold", 0.0)
 	b.halt_aim = o.get("halt_aim", false)
 	b.wx = o.get("wx", 0.0)
+	b.tag = o.get("tag", "")
 	bul.append(b)
 	if mode != "solo": _bul_by_id[id] = b
 	return b
@@ -791,6 +816,9 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.life = o.get("life", 0.5)
 	b.width = o.get("width", 8.0)
 	b.col = Color(o.get("color", "5ff0ff"))
+	b.len = o.get("len", 700.0)
+	b.vx = o.get("vx", 0.0)
+	b.style = o.get("style", "")
 	beams.append(b)
 
 func _update_bullets() -> void:
@@ -800,6 +828,7 @@ func _update_bullets() -> void:
 	for b in bul:
 		if b.dead: continue
 		b.t += dt
+		if b.blink > 0.0: b.blink -= dt
 		if b.av != 0.0:
 			b.ang += b.av * dt
 			b.av *= 1.0 - 0.5 * dt
@@ -872,6 +901,7 @@ func _update_beams() -> void:
 	var p := me
 	for b in beams:
 		b.t += dt
+		b.x += b.vx * dt
 		if b.t > b.warn + b.life:
 			b.dead = true
 			continue
@@ -881,7 +911,64 @@ func _update_beams() -> void:
 		var dy: float = p.y - b.y
 		var along: float = dx * cos(b.ang) + dy * sin(b.ang)
 		var side: float = abs(-dx * sin(b.ang) + dy * cos(b.ang))
-		if along > 0.0 and side < b.width / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+		if along > 0.0 and along < b.len and side < b.width / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+
+## 용암이 차오른 높이: 플레이어가 내려갈 수 있는 가장 아래 (용암이 없으면 화면 바닥)
+func floor_y() -> float:
+	var lh: float = boss.def.get("lava_h", 110.0) if boss else 110.0
+	return H - 4.0 - lava * lh
+
+## 이름(tag)이 붙은 탄을 한꺼번에 둔갑시킨다 (호스트가 부르면 게스트에도 알린다).
+## o: blink 깜빡임(예고만), kind 모양, sp 속도, aim 플레이어를 다시 노림, ang 방향 정하기, dang 방향 돌리기, av 휘기, wa 흔들림,
+##    acc·max 가속, stop 멈춤, ntag 새 이름, split·spread 갈라지기(호스트만 새 탄을 쏜다)
+func morph(tag: String, o: Dictionary) -> void:
+	if not auth: return
+	out.append(["mo", tag, o])
+	_apply_morph(tag, o)
+
+func _apply_morph(tag: String, o: Dictionary) -> void:
+	for b in bul:
+		if b.dead or b.tag != tag: continue
+		if o.has("blink"):
+			b.blink = o.blink
+			continue
+		if o.has("split") and auth:
+			var n: int = o.split
+			var spread: float = o.get("spread", 0.8)
+			var k2: String = o.get("kind", "")
+			for i in n:
+				var a: float = b.ang + ((float(i) / (n - 1) - 0.5) * spread if n > 1 else 0.0)
+				shoot(b.x, b.y, a, o.get("sp", b.sp), k2 if k2 != "" else _kind_of(b), {"tag": o.get("ntag", "")})
+			_drop_bullet(b)
+			if mode == "host": _cleared.append(b.id)
+			continue
+		if o.has("kind"): b.b = A.bullets[o.kind]
+		if o.get("aim", false):
+			var tp: Player = target_for(b.x, b.y)
+			b.ang = atan2(tp.y - b.y, tp.x - b.x)
+		if o.has("ang"): b.ang = o.ang
+		if o.has("dang"): b.ang += o.dang
+		b.ang0 = b.ang
+		b.wa = o.get("wa", 0.0) if o.has("wa") else b.wa
+		if o.has("sp"): b.sp = o.sp
+		if o.get("stop", false): b.sp = 0.0
+		if o.has("av"): b.av = o.av
+		if o.has("acc"):
+			b.acc = o.acc
+			b.mx = o.get("max", 200.0)
+		b.halt = 0.0
+		b.blink = 0.15
+		if o.has("ntag"): b.tag = o.ntag
+
+func _kind_of(b: Bullet) -> String:
+	for k in A.bullets:
+		if A.bullets[k] == b.b: return k
+	return "orb:gold"
+
+## 화면 가운데 큰 글자 알림 (윷 결과, 계절 이름 등). 게스트에도 알린다.
+func announce(text: String, color := "ffffff", dur := 1.2) -> void:
+	if auth: out.append(["an", text, color, dur])
+	ann = {"text": text, "color": Color(color), "t": 0.0, "dur": dur}
 
 func clear_bullet(b: Bullet) -> void:
 	if b.dead or not auth: return
@@ -1103,6 +1190,8 @@ func apply_event(e: Array) -> void:
 	match e[0]:
 		"b": _mk_bullet(e[1], e[2], e[3], e[4], e[5], e[6], e[7])
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
+		"mo": _apply_morph(e[1], e[2])
+		"an": announce(e[1], e[2], e[3])
 		"x":
 			for id in e[1]:
 				var b: Bullet = _bul_by_id.get(id)
