@@ -12,6 +12,10 @@ var title := "산호의 인어 기사"
 var asset := "marin"
 var color := Color("4fd0e8")
 var unlock := true          # 차원석으로 해금
+# 대시: 파도를 타고 돌진 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
+var dash := {"kind": "charge"}
+# 파도 돌진: 닿은 적 하나에 한 번 dmg, 판정 반지름 hit_r(기체 중심), 파도 머리가 앞에 나온 거리 front (임시값)
+const SURF := {"dmg": 55.0, "hit_r": 14.0, "front": 8.0}
 # 꿰뚫는 작살(메인): 간격과 한 발의 피해. 산탄 작살(서브): 간격 (임시값, scripts/balance-sim.gd 의 dps 로 맞춘다)
 const LANCE_GAP := 0.2
 const LANCE_DMG := 13.0
@@ -26,7 +30,7 @@ var info := {
 		["메인 샷", "꿰뚫는 작살. 쉬지 않고 던지며, 멀리 있는 적까지 따라가 꿰뚫는다."],
 		["서브웨폰", "산탄 작살. 일정 간격으로 부채꼴로 퍼지며, 가까운 적일수록 큰 피해를 준다. 저속 중에는 모인다."],
 		["버스트", "해일. 화면 아래에서 거대한 파도가 밀려 올라가며 탄을 쓸어 낸다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "파도를 타고 돌진한다. 부딪힌 적에게 피해를 준다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -58,7 +62,7 @@ func upgrades() -> Array:
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "bubble_cd": 0.0, "n": 0, "power": 0, "waves": []}
+	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "bubble_cd": 0.0, "n": 0, "power": 0, "waves": [], "surf_hit": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_harpoon = func(c, s): D.fx_rot(c, fxs["marin-harpoon"], D.loop_frame(g, fxs["marin-harpoon"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -139,14 +143,37 @@ func burst(g, p) -> void:
 	k.waves.append({"y": g.H + 20.0, "t": 0.0})
 	if p.up.tide > 0: k.waves.append({"y": g.H + 20.0, "t": -1.1})
 
-## 대시: '잠수 돌격'이 있으면 대시 끝에서 작살이 사방으로 튄다.
+## 대시: 파도를 타고 돌진. 몸과 파도 머리에 닿은 적에게 대시 한 번에 한 번씩 피해를 준다.
+## 양쪽 화면에서 불리고 위치는 출발·도착점으로 똑같이 계산한다. 피해는 g.hurt 가 호스트에서만 준다.
+## '잠수 돌격'이 있으면 대시 끝에서 작살이 사방으로 튄다.
 func on_dash(g, p) -> void:
+	p.kit.surf_hit = {}
+	g.add_fx("hit", p.dash_from.x, p.dash_from.y + 6.0)
+
+func dash_tick(g, p, k: float) -> void:
+	var pos: Vector2 = g.dash_at(p, k)
+	var front: Vector2 = pos + (p.dash_to - p.dash_from).normalized() * SURF.front
+	for e in g.foes:
+		if e.dead or p.kit.surf_hit.has(e.id): continue
+		if pos.distance_to(Vector2(e.x, e.y)) < SURF.hit_r + e.r or front.distance_to(Vector2(e.x, e.y)) < SURF.hit_r + e.r:
+			p.kit.surf_hit[e.id] = true
+			g.hurt(e, SURF.dmg, p.idx)
+			g.add_fx("hit", e.x, e.y)
+
+func on_dash_end(g, p) -> void:
 	var n: int = 6 * p.up.dive
 	for i in n:
 		g.add_shot(_harpoon(g, p, p.dash_to.x, p.dash_to.y, TAU * i / n, {"dmg": 6.0, "life": 0.35}))
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	if p.dash_t > 0.0:
+		# 파도 타기: 진행 방향으로 돌린 파도가 발밑에서 밀어 준다. 끝나 갈수록 잦아든다
+		var sf: Dictionary = g.A.fx["marin-surf"]
+		var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
+		var at: Vector2 = Vector2(p.x, p.y + 10.0) + dir * 8.0   # 발치에서 조금 앞: 마루와 양 끝이 몸 밖으로 보이게
+		var kk: float = g.dash_k(p)
+		D.fx_rot(c, sf, D.loop_frame(g, sf), dir.angle() + PI / 2.0, at.x, at.y, Color(1, 1, 1, 1.0 - kk * kk * 0.6))
 	var wv: Dictionary = g.A.fx["marin-wave"]
 	for w in k.waves:
 		if w.t < 0.0: continue

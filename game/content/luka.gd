@@ -167,15 +167,15 @@ func on_dash(_g, p) -> void:
 	p.kit.lance_fx = 0.0
 
 ## 돌진 중 창끝 자리. 몸은 run.gd 의 돌진(charge)과 같은 길로 움직인다 (게스트 화면의 상대 기체도 같게 보이도록 직접 계산)
-func _lance(p, k: float) -> Array:
+func _lance(g, p, k: float) -> Array:
 	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
-	var body: Vector2 = p.dash_from.lerp(p.dash_to, 1.0 - (1.0 - k) * (1.0 - k))
+	var body: Vector2 = g.dash_at(p, k)
 	var reach: float = LANCE_AHEAD * clamp(k * 3.0, 0.0, 1.0)
 	return [body, body + dir * (16.0 + reach), dir]
 
 ## 돌진하는 동안: 출발점부터 지금 창끝까지 닿은 적을 한 번씩 꿰뚫는다 (피해는 g.hurt 가 호스트만 준다)
 func dash_tick(g, p, k: float) -> void:
-	var l: Array = _lance(p, k)
+	var l: Array = _lance(g, p, k)
 	var a: Vector2 = p.dash_from
 	var tip: Vector2 = l[1]
 	var dmg: float = LANCE_DMG * (1.0 + 0.4 * p.up.lance)
@@ -194,7 +194,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	# 돌진 찌르기: 몸 앞으로 뻗은 창 빛줄기와 창끝. 끝나는 순간 창끝이 한 번 더 번쩍인다
 	if p.dash_t > 0.0 or k.lance_fx > 0.0:
-		var l: Array = _lance(p, g.dash_k(p) if p.dash_t > 0.0 else 1.0)
+		var l: Array = _lance(g, p, g.dash_k(p) if p.dash_t > 0.0 else 1.0)
 		var dir: Vector2 = l[2]
 		var a2: float = 1.0 if p.dash_t > 0.0 else k.lance_fx / 0.16
 		D.streak(c, l[0] + dir * 4.0, l[1], STEEL, a2, 2.0)

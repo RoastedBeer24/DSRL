@@ -17,7 +17,7 @@ var dash := {"kind": "charge"}
 # 리벳탄은 적 쪽으로 살짝 휜다(유도). 리벳탄 한 발 피해, 포탑 한 발 피해, 포탑을 놓는 움직인 거리 간격 (임시값, scripts/balance-sim.gd 의 dps 로 맞춘다)
 const RIVET_DMG := 4.4
 const TURRET_DMG := 4.5
-const TURRET_STEP := 100.0
+const TURRET_STEP := 110.0
 # 버스트 일제 사격: 펼치는 포탑 수, 이어지는 시간, 그동안 포탑 발사 간격 배율. 너무 세서 줄였다 (임시값: 6개·3초·0.35 → 4개·2.5초·0.5)
 const SALVO_N := 4
 const SALVO_TIME := 2.5

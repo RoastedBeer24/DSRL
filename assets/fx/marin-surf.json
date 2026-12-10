@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "marin-surf 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 3",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 4",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 5",
+   "frame": {
+    "x": 52,
+    "y": 60,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 6",
+   "frame": {
+    "x": 104,
+    "y": 60,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  },
+  {
+   "filename": "marin-surf 7",
+   "frame": {
+    "x": 156,
+    "y": 60,
+    "w": 52,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 60
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "marin-surf.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 208,
+   "h": 120
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "marin-surf",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/marin-surf",
+   "name": "DSRL marin surf",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    52,
+    60
+   ],
+   "pivot": [
+    26,
+    18
+   ],
+   "columns": 4
+  }
+ }
+}

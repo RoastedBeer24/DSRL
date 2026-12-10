@@ -14,6 +14,11 @@ var name := "FA-01"
 var title := "버려진 후속기"
 var asset := "fa01"
 var color := Color("ffa040")
+# 대시: 뒤로 펄스탄을 산탄처럼 쏘며 도약 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
+var dash := {"kind": "leap"}
+# 도약 산탄: 뛰어오를 때 n 발, 정점에서 n-1 발, 진행 반대 방향 부채꼴(fan 라디안), 한 발 피해 dmg, 사거리 life 초 (임시값).
+# 일곱 발이 한 적에게 다 맞으면 약 52
+const LEAP_SHOT := {"n": 4, "fan": 0.9, "dmg": 7.5, "sp": 380.0, "life": 0.45}
 var stats := {"speed": 162.0, "focus_speed": 74.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"해냈어…! 나, 실패작 아니지?\"", "lose": "\"미안해… 조금만 쉬었다가, 다시 일어날게.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -25,7 +30,7 @@ var info := {
 		["메인 샷", "충전 빔. 저절로 충전되어 굵은 빔이 곧게 나간다. 저속 중에는 가늘고 세진다."],
 		["서브웨폰", "펄스탄. 빔을 쏘지 않는 동안 나가며 적을 따라간다."],
 		["버스트", "최대 출력. 2.2초 동안 굵은 빔을 쏘며 기둥 안의 탄을 지운다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "도약. 뛰어오르며 진행 반대 방향으로 펄스탄을 산탄처럼 두 번 흩뿌린다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -62,7 +67,7 @@ func init(g, p) -> void:
 	p.kit = {"charge": 0.0, "beam_t": 0.0, "burst_t": 0.0, "pulse_cd": 0.0, "after": 0.0, "over": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
-	k.draw_pulse = func(c, s): D.fx_rot(c, fxs["fa01-pulse"], D.loop_frame(g, fxs["fa01-pulse"]), s.ang, s.x, s.y)
+	k.draw_pulse = func(c, s): D.fx_rot(c, fxs["fa01-pulse"], D.loop_frame(g, fxs["fa01-pulse"]), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_spark = func(c, s): D.fx_frame(c, fxs["fa01-spark"], D.loop_frame(g, fxs["fa01-spark"]), s.x, s.y)
 	# 스침: 충전이 빨라진다. 양쪽 화면에서 같은 플레이어의 스침이 모두 이 사건으로 온다.
 	g.on("graze", func(q, _b):
@@ -129,9 +134,28 @@ func burst(g, p) -> void:
 	k.beam_t = 0.0
 	k.after = 7.0
 
-func on_dash(_g, p) -> void:
+## 대시: 도약. 뛰어오르는 순간과 정점에서 진행 반대 방향으로 펄스탄 산탄을 쏜다.
+## 양쪽 화면에서 불리고 방향은 출발·도착점으로 정해져 똑같다(무작위 없음). 피해는 g.hurt 가 호스트에서만 준다.
+func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
+	k.leap_n = 1
+	_leap_volley(g, p, p.dash_from, LEAP_SHOT.n)
 	if p.up.vent > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.3 * p.up.vent)
+
+func dash_tick(g, p, kk: float) -> void:
+	if kk >= 0.5 and p.kit.get("leap_n", 2) < 2:
+		p.kit.leap_n = 2
+		_leap_volley(g, p, p.dash_from.lerp(p.dash_to, 0.5), LEAP_SHOT.n - 1)
+
+## 진행 반대 방향 부채꼴. 두 번째는 한 발 적게 쏴서 첫 번째의 빈틈 사이로 나간다
+func _leap_volley(g, p, at: Vector2, n: int) -> void:
+	var back: float = (p.dash_from - p.dash_to).angle()
+	var step: float = LEAP_SHOT.fan / (LEAP_SHOT.n - 1)
+	for i in n:
+		var o: float = (i - (n - 1) / 2.0) * step
+		g.add_shot({"x": at.x, "y": at.y, "ang": back + o, "sp": LEAP_SHOT.sp, "dmg": LEAP_SHOT.dmg, "r": 4.0,
+			"life": LEAP_SHOT.life, "sc": 1.3, "owner": p.idx, "draw": p.kit.draw_pulse})
+	g.add_fx("fa01-spark", at.x, at.y)
 
 ## 빔 기둥: 몸통 조각을 위로 이어 붙이고, 포구를 섬광으로 가린다.
 ## 평소 빔은 16×32 조각을 폭에 맞게 늘리고, 버스트는 폭 48로 그린 넓은 조각(56×32)을 쓴다.

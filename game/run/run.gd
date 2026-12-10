@@ -415,7 +415,10 @@ func dash_k(p: Player) -> float:
 
 ## 대시 방식에 따른 지금 위치. teleport 는 처음 절반은 출발점에서 사라져 있다가 도착점에 나타난다
 func _dash_pos(p: Player) -> Vector2:
-	var k := dash_k(p)
+	return dash_at(p, dash_k(p))
+
+## 진행도 k 일 때의 대시 위치 (콘텐츠가 대시 경로를 따라 판정할 때 쓴다)
+func dash_at(p: Player, k: float) -> Vector2:
 	match p.dash_kind:
 		"teleport": return p.dash_from if k < 0.5 else p.dash_to
 		"leap": return p.dash_from.lerp(p.dash_to, k)
@@ -919,6 +922,13 @@ func _update_bullets() -> void:
 func _drop_bullet(b: Bullet) -> void:
 	b.dead = true
 	if mode != "solo": _bul_by_id.erase(b.id)
+
+## 대시 중 탄을 지우는 캐릭터(셀레스 방패 등)가 지운 탄을 대시로 피한 탄으로 셀 때 쓴다
+func dash_dodge(p: Player, b) -> void:
+	if not p.local or b.grazed or p.dodge_n >= C.DODGE.cap: return
+	b.grazed = true
+	p.dodge_n += 1
+	_graze(p, C.DODGE.n)
 
 func _graze(p: Player, n: int) -> void:
 	p.graze_n += n
