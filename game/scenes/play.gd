@@ -231,7 +231,7 @@ func test(cmd: String) -> void:
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()
-		"youkai", "fantasy", "scifi":   # 그 세계의 보스로 바로
+		"youkai", "fantasy", "scifi", "temple", "clockwork", "underworld", "desert":   # 그 세계의 보스로 바로
 			g.world = preload("res://game/content/index.gd").world(cmd)
 			g.queue.clear()
 			g.wave_t = -9.0

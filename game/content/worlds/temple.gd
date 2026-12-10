@@ -1,0 +1,65 @@
+# 가라앉은 신전: 바다 위로 솟은 폐신전의 하늘. 보스는 세이렌 아이돌 리라 (수치·패턴은 초안)
+extends RefCounted
+
+const P = preload("res://game/run/patterns.gd")
+
+var id := "temple"
+var name := "가라앉은 신전의 하늘"
+var final := false
+var music := "world-temple"
+var bg := ["0a1a2a", "10304a", "18486a", "9af0ff"]
+var enemies := {
+	"a": {"spr": "fish", "hp": 8.0, "r": 6.0, "score": 100, "fire": func(g, e):
+		if P.tick(g, e, "a", 1.8 / g.diff): g.shoot(e.x, e.y, P.aim(g, e), 124.0, "orb:cyan")},
+	"b": {"spr": "jelly", "hp": 50.0, "r": 10.0, "score": 400, "fire": func(g, e):
+		if P.tick(g, e, "a", 2.0): P.ring(g, e, 8 + 2 * g.zone, 36.0, e.t, "bubble:cyan", {"acc": 1.0, "max": 120.0})},
+	"c": {"spr": "conch", "hp": 18.0, "r": 7.0, "score": 200,
+		"fire": func(g, e):
+			if P.tick(g, e, "a", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.5, 96.0, "note:pink", {"wa": 0.35, "wf": 5.0}),
+		"death": func(g, e): P.ring(g, e, 6, 76.0, 0.2, "orb:cyan")},
+}
+
+# 거품 감옥: 플레이어 둘레에 거품이 맺혀 안쪽으로 조여 오다 멈추고, 잠시 뒤 터져 작은 탄이 된다
+static func prison(g, e, n: int, rad: float) -> void:
+	var tp = g.target_for(e.x, e.y)
+	for i in n:
+		var a: float = float(i) / n * TAU + g.rng.randf() * 0.2
+		var x: float = clamp(tp.x + cos(a) * rad, 6.0, g.W - 6.0)
+		var y: float = clamp(tp.y + sin(a) * rad, 6.0, g.H - 6.0)
+		g.shoot(x, y, a + PI, 46.0, "bubble:cyan", {"acc": -1.3, "max": 0.0, "fuse": 2.2 + (i % 2) * 0.15, "on_fuse": func(g2, b):
+			g2.shoot(b.x, b.y, b.ang, 70.0, "orb:cyan")
+			g2.shoot(b.x, b.y, b.ang + PI, 70.0, "orb:cyan")})
+
+var boss := {
+	"id": "lyra", "name": "리라", "title": "심해의 가희", "color": "7fe8ff", "music": "boss-lyra",
+	"hp": 2450.0, "r": 15.0, "score": 5000,
+	"phase_names": ["첫 소절", "거품의 무대", "앙코르"],
+	"phases": [
+		# 1) 물결치며 퍼지는 음표 고리 + 조준한 거품 부채
+		func(g, e):
+			if P.tick(g, e, "r", 0.95):
+				g.boss_attack(e)
+				e.v.s = not e.v.get("s", false)
+				P.ring(g, e, 16, 64.0, 0.0 if e.v.s else TAU / 32.0, "note:pink" if e.v.s else "note:violet", {"wa": 0.3 if e.v.s else -0.3, "wf": 5.5})
+			if P.tick(g, e, "b", 2.2): P.fan(g, e, P.aim(g, e), 5, 0.6, 100.0, "bubble:cyan"),
+		# 2) 거품 감옥 + 좌우로 흔들리며 쏟아지는 음표 줄기
+		func(g, e):
+			if P.tick(g, e, "p", 3.2):
+				g.boss_attack(e)
+				prison(g, e, 12, 74.0)
+			if P.tick(g, e, "s", 0.16):
+				var a: float = P.DOWN + sin(e.pt * 1.4) * 0.9
+				g.shoot(e.x, e.y + 6.0, a, 104.0, "note:pink", {"wa": 0.25, "wf": 7.0}),
+		# 3) 무대를 오가며 겹겹의 물결 고리, 큰 거품이 다가와 터진다
+		func(g, e):
+			e.v.pos = Vector2(g.W / 2 + sin(e.pt * 0.9) * 80.0, 76.0 + sin(e.pt * 1.8) * 8.0)
+			if P.tick(g, e, "r", 0.6):
+				e.v.k = e.v.get("k", 0) + 1
+				var sg: float = 1.0 if e.v.k % 2 else -1.0
+				P.ring(g, e, 14, 70.0, e.t * 0.6, "note:violet" if sg > 0 else "note:cyan", {"wa": 0.35 * sg, "wf": 4.5})
+			if P.tick(g, e, "B", 2.1):
+				g.boss_attack(e)
+				g.shoot(e.x, e.y, P.aim(g, e), 62.0, "bubblebig:cyan", {"fuse": 1.6, "on_fuse": func(g2, b):
+					P.ring_at(g2, b.x, b.y, 12, 80.0, g2.rng.randf() * TAU, "bubble:cyan")}),
+	],
+}

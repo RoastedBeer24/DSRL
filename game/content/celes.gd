@@ -24,7 +24,7 @@ var info := {
 	"skills": [
 		["메인 샷", "검기. 두 줄로 나가 가까운 적을 따라가며, 적을 꿰뚫는다."],
 		["서브웨폰", "방패. 저속 중에 앞을 막아 투사체를 지운다. 막는 수는 시간이 지나면 회복된다. 광선은 못 막는다."],
-		["버스트", "빛의 일섬. 화면을 가로지르는 칼날이 위로 쓸고 올라가며 탄을 지운다."],
+		["버스트", "빛의 일섬. 거대한 초승달 검기를 위로 날려 탄을 지우고 벤다."],
 		["대시", "순간 이동. 대시 중에는 무적이다."],
 	],
 }
@@ -64,8 +64,9 @@ func init(g, p) -> void:
 	k.draw_blade = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y)
 	k.draw_crescent = func(c, s): D.fx_rot(c, fxs["celes-crescent"], D.loop_frame(g, fxs["celes-crescent"]), s.ang, s.x, s.y)
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"]), s.ang, s.x, s.y)
-	# 일섬 조각: 모든 조각이 같은 프레임을 써야 이어진다
-	k.draw_slash = func(c, s): D.fx_frame(c, fxs["celes-slash"], D.loop_frame(g, fxs["celes-slash"]), s.x, s.y)
+	# 버스트 '빛의 일섬': 큰 초승달 검기
+	k.draw_burst = func(c, s): D.fx_frame(c, fxs["celes-burst"], D.loop_frame(g, fxs["celes-burst"]), s.x, s.y - 42.0)
+	k.draw_none = func(_c, _s): pass
 	k.draw_thrust = func(c, s): D.fx_rot(c, fxs["celes-thrust"], int(s.t * fxs["celes-thrust"].fps), s.fx_ang, s.x, s.y)
 
 func _shield_max(p) -> int:
@@ -108,7 +109,7 @@ func update(g, p, dt: float) -> void:
 				g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": 12.0 * p.up.reflect, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "draw": k.draw_bolt})
 			if k.sh < 1.0: break
 
-## 버스트: 빛의 일섬. 화면을 가로지르는 빛의 칼날이 위로 쓸고 올라가며 탄을 지우고 벤다.
+## 버스트: 빛의 일섬. 거대한 초승달 검기가 위로 날아가며 탄을 지우고 벤다.
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	g.add_fx("burst", p.x, p.y)
@@ -116,9 +117,15 @@ func burst(g, p) -> void:
 	g.shake = 0.3
 	k.emp = 7.0
 	if p.up.sanct > 0: k.sh = float(_shield_max(p))
-	# 조각 너비 40 × 7 = 280. 양쪽이 5씩 화면 밖으로 나간다
-	for i in 7:
-		g.add_shot({"x": 40.0 * i + 15.0, "y": p.y - 8.0, "ang": UP, "sp": 340.0, "dmg": 520.0, "r": 22.0, "pierce": true, "clear": 24.0, "owner": -1, "draw": k.draw_slash})
+	# 큰 초승달 검기 그림 하나(판정 없음)와, 초승달 호를 따라 늘어선 보이지 않는 판정 조각들이 같은 속도로 올라간다.
+	# 그림의 기준점은 앞날 꼭대기에서 18 아래, 호는 반지름 150 (fx/dsrl/celes-burst.js). 그림 칸은 기준점 아래로 66 까지라
+	# 그림용 탄은 42 아래에 두고 그린다: 탄이 화면 위로 나가 사라질 때 그림도 막 화면을 벗어난다.
+	var oy: float = p.y - 20.0
+	g.add_shot({"x": p.x, "y": oy + 42.0, "ang": UP, "sp": 330.0, "dmg": 0.0, "r": -999.0, "owner": -1, "draw": k.draw_burst})
+	for i in 9:
+		var dx: float = (i - 4) * 26.0
+		var ay: float = -18.0 + 150.0 - sqrt(150.0 * 150.0 - dx * dx) + 9.0   # 호의 두꺼운 부분 가운데
+		g.add_shot({"x": p.x + dx, "y": oy + ay, "ang": UP, "sp": 330.0, "dmg": 520.0, "r": 18.0, "pierce": true, "clear": 22.0, "owner": -1, "draw": k.draw_none})
 
 ## 대시: '돌진 찌르기'가 있으면 지나간 길을 벤다.
 func on_dash(g, p) -> void:

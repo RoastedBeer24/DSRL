@@ -24,6 +24,13 @@ class Bullet:
 	var target := 0
 	var bounce := 0            # 벽에서 튕기는 횟수
 	var fuse := 0.0            # 이 시간이 지나면 터진다 (on_fuse)
+	var wa := 0.0              # 물결: 진행 방향이 ±wa 라디안으로 흔들린다
+	var wf := 0.0              # 물결 빠르기 (rad/s)
+	var ang0 := 0.0
+	var halt := 0.0            # 멈춤: 이 시간에 멈췄다가
+	var hold := 0.0            #       이만큼 뒤에 다시 간다 (aim 이면 그때 플레이어를 노린다)
+	var halt_aim := false
+	var wx := 0.0              # 바람: 초당 가로로 밀리는 거리
 	var on_fuse: Callable
 	var grazed := false
 	var dead := false
@@ -125,6 +132,8 @@ var diff := 1.0
 var score := 0
 var shake := 0.0
 var flash := 0.0
+var dark := 0.0                # 어둠(시야가 좁아짐) 세기 0~1. 보스의 dark 페이즈에서 차오른다
+var sand := 0.0                # 모래 폭풍 세기 0~1. 보스의 sand 페이즈
 var boss: Foe
 var world
 var seen_worlds := {}        # 이번 런에 이미 나온 세계 id
@@ -189,6 +198,10 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	tick += 1
 	shake = max(0.0, shake - dt)
 	flash = max(0.0, flash - dt)
+	# 보스 페이즈에 딸린 환경 (호스트·게스트 모두 보스 페이즈로 계산한다)
+	var bf: bool = boss != null and boss.state == "fight"
+	dark = move_toward(dark, 1.0 if bf and boss.def.get("dark", []).has(boss.phase) else 0.0, dt * 1.2)
+	sand = move_toward(sand, 1.0 if bf and boss.def.get("sand", []).has(boss.phase) else 0.0, dt * 1.2)
 	if auth: _update_director()
 	else: pt += dt
 	if ended != "": return
@@ -682,6 +695,13 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.target = o.get("target", 0)
 	b.bounce = o.get("bounce", 0)
 	b.fuse = o.get("fuse", 0.0)
+	b.wa = o.get("wa", 0.0)
+	b.wf = o.get("wf", 0.0)
+	b.ang0 = ang
+	b.halt = o.get("halt", 0.0)
+	b.hold = o.get("hold", 0.0)
+	b.halt_aim = o.get("halt_aim", false)
+	b.wx = o.get("wx", 0.0)
 	bul.append(b)
 	if mode != "solo": _bul_by_id[id] = b
 	return b
@@ -716,8 +736,19 @@ func _update_bullets() -> void:
 			b.home_t -= dt
 			var tp: Player = players[b.target] if b.target < players.size() else players[0]
 			b.ang += clamp(angle_difference(b.ang, atan2(tp.y - b.y, tp.x - b.x)), -b.home * dt, b.home * dt)
-		b.x += cos(b.ang) * b.sp * dt
-		b.y += sin(b.ang) * b.sp * dt
+		if b.wa != 0.0: b.ang = b.ang0 + b.wa * sin(b.t * b.wf)
+		var mv: float = b.sp
+		if b.halt > 0.0 and b.t >= b.halt:
+			if b.t < b.halt + b.hold: mv = 0.0
+			else:
+				# 다시 출발: 그 자리에서 플레이어를 노린다
+				if b.halt_aim:
+					var tp2: Player = players[b.target] if b.target < players.size() else players[0]
+					b.ang = atan2(tp2.y - b.y, tp2.x - b.x)
+					b.ang0 = b.ang
+				b.halt = 0.0
+		b.x += cos(b.ang) * mv * dt + b.wx * dt
+		b.y += sin(b.ang) * mv * dt
 		if b.bounce > 0:
 			if (b.x < 4.0 and cos(b.ang) < 0) or (b.x > W - 4.0 and cos(b.ang) > 0):
 				b.ang = PI - b.ang

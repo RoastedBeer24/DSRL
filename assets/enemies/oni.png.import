@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b71d5h12ij0q7"
-path="res://.godot/imported/celes-slash.png-47ab4d01ad53695f2f51d1ad29d42b24.ctex"
+uid="uid://rxtc1d2d3en8"
+path="res://.godot/imported/oni.png-ca8bf18f9745de0d652d949b5a12d67e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fx/glow/celes-slash.png"
-dest_files=["res://.godot/imported/celes-slash.png-47ab4d01ad53695f2f51d1ad29d42b24.ctex"]
+source_file="res://assets/enemies/oni.png"
+dest_files=["res://.godot/imported/oni.png-ca8bf18f9745de0d652d949b5a12d67e.ctex"]
 
 [params]
 

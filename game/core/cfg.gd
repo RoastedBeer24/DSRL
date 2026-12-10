@@ -42,5 +42,7 @@ const MUSIC_XFADE := 1.2
 
 const COL_BG := Color("0c0814")
 # 빛 번짐(블룸) 세기. 1 이 기본 (임시값)
+# 설정 > 화면 > 빛 번짐: 약하게·보통·강하게. 번짐 층 전체에 곱한다. 눈부시지 않게 보통도 낮게 잡았다 (임시값)
+const GLOW_LEVELS := [0.35, 0.6, 0.9]
 const GLOW := {"bullet": Color(0.85, 0.85, 0.85)}
 const P_COLORS := [Color("ff8ab8"), Color("7fd4ff")]   # 플레이어 1, 2 구분 색

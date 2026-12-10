@@ -76,7 +76,31 @@ static func field(c: CanvasItem, g) -> void:
 	for f in g.fx: fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
 	_beams(c, g)
 	_bullets(c, g)
+	_env(c, g)
 	for p in g.players: _hitbox(c, g, p)
+
+## 보스 페이즈에 딸린 환경: 모래 폭풍(가로로 흩날리는 모래), 어둠(내 기체 둘레만 보인다)
+static func _env(c: CanvasItem, g) -> void:
+	if g.sand > 0.0:
+		var k: float = g.sand
+		c.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.55, 0.38, 0.15, 0.10 * k))
+		for i in 70:
+			var sp: float = 160.0 + (i * 37 % 90)
+			var x: float = fposmod(i * 53.0 + g.time * sp, C.W + 40.0) - 20.0
+			var y: float = fposmod(i * 97.0 + sin(g.time * 1.3 + i) * 12.0, C.H)
+			var ln: float = 4.0 + (i % 4) * 2.0
+			c.draw_line(Vector2(x, y), Vector2(x + ln, y + ln * 0.12), Color(1.0, 0.82, 0.5, (0.25 + (i % 3) * 0.15) * k), 1.0)
+	if g.dark > 0.0 and not g.me.gone:
+		var k2: float = g.dark
+		var ctr := Vector2(g.me.x, g.me.y)
+		var r0: float = lerp(400.0, 74.0, k2)
+		# 가장자리가 부드러운 구멍: 안쪽부터 점점 진해지는 고리 몇 겹 + 바깥 전체
+		for j in 6:
+			var r: float = r0 + j * 6.0
+			c.draw_arc(ctr, r + 3.0, 0, TAU, 48, Color(0.01, 0.0, 0.03, 0.14 * k2), 6.0)
+		var ro: float = r0 + 36.0
+		var big := 700.0
+		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.84 * k2), big)
 
 static func _foes(c: CanvasItem, g) -> void:
 	for e in g.foes:

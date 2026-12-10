@@ -1,0 +1,60 @@
+# 태엽 공중 도시: 증기와 톱니가 떠 있는 비행선 도시. 보스는 태엽 박사 엘리제 (수치·패턴은 초안)
+extends RefCounted
+
+const P = preload("res://game/run/patterns.gd")
+
+var id := "clockwork"
+var name := "태엽 공중 도시의 하늘"
+var final := false
+var music := "world-clockwork"
+var bg := ["1a1410", "2c2018", "40301e", "ffd89a"]
+var enemies := {
+	"a": {"spr": "cogbot", "hp": 9.0, "r": 6.0, "score": 100, "fire": func(g, e):
+		if P.tick(g, e, "a", 1.9 / g.diff): g.shoot(e.x, e.y, P.aim(g, e), 118.0, "gear:gold")},
+	"b": {"spr": "blimp", "hp": 54.0, "r": 11.0, "score": 400, "fire": func(g, e):
+		if P.tick(g, e, "a", 2.2):
+			P.fan(g, e, P.DOWN, 5 + g.zone, 0.9, 92.0, "orb:orange")
+			P.fan(g, e, P.aim(g, e), 2, 0.2, 130.0, "rice:gold")},
+	"c": {"spr": "spring", "hp": 16.0, "r": 7.0, "score": 200,
+		"fire": func(g, e):
+			if P.tick(g, e, "a", 2.0):
+				var a: float = P.aim(g, e)
+				for s in [140.0, 124.0, 108.0]: g.shoot(e.x, e.y, a, s, "rice:gold"),
+		"death": func(g, e): P.ring(g, e, 8, 74.0, 0.3, "gear:orange")},
+}
+
+var boss := {
+	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",
+	"hp": 2500.0, "r": 16.0, "score": 5000,
+	"phase_names": ["태엽 감기", "증기 기관", "시간 정지"],
+	"phases": [
+		# 1) 등의 태엽 팔 넷이 돌며 톱니를 뿌린다 + 렌치로 조준 사격
+		func(g, e):
+			e.v.a = e.v.get("a", 0.0) + g.dt * 1.25
+			if P.tick(g, e, "s", 0.18):
+				for i in 4: g.shoot(e.x, e.y, e.v.a + i * PI / 2, 92.0, "gear:gold")
+			if P.tick(g, e, "f", 2.0):
+				g.boss_attack(e)
+				P.fan(g, e, P.aim(g, e), 5, 0.5, 150.0, "rice:orange"),
+		# 2) 증기 기둥이 하늘에서 내리꽂히고, 톱니가 쏟아진다
+		func(g, e):
+			if P.tick(g, e, "v", 2.5):
+				g.boss_attack(e)
+				var tp = g.target_for(e.x, e.y)
+				for i in 3:
+					var x: float = clamp(tp.x + (i - 1) * 58.0 + (g.rng.randf() - 0.5) * 20.0, 12.0, g.W - 12.0)
+					g.beam(x, -4.0, P.DOWN, {"warn": 0.9 + i * 0.1, "life": 0.55, "width": 14.0, "color": "ffd89a"})
+			if P.tick(g, e, "r", 0.32): P.rain(g, 88.0, "gear:orange")
+			if P.tick(g, e, "c", 1.7): P.ring(g, e, 12, 70.0, e.t, "orb:orange"),
+		# 3) 시간 정지: 고리로 퍼진 탄이 멈췄다가 일제히 플레이어를 노린다 + 시곗바늘처럼 도는 줄기
+		func(g, e):
+			e.v.h = e.v.get("h", 0.0) + g.dt * 0.8
+			if P.tick(g, e, "h", 0.09):
+				g.shoot(e.x, e.y, e.v.h, 120.0, "rice:gold")
+				g.shoot(e.x, e.y, -e.v.h * 0.5 + PI, 100.0, "rice:orange")
+			if P.tick(g, e, "t", 2.0):
+				g.boss_attack(e)
+				var tgt: int = g.target_for(e.x, e.y).idx
+				P.ring(g, e, 18, 110.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tgt}),
+	],
+}

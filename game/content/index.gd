@@ -5,6 +5,10 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/youkai.gd"),
 	preload("res://game/content/worlds/fantasy.gd"),
 	preload("res://game/content/worlds/scifi.gd"),
+	preload("res://game/content/worlds/temple.gd"),
+	preload("res://game/content/worlds/clockwork.gd"),
+	preload("res://game/content/worlds/underworld.gd"),
+	preload("res://game/content/worlds/desert.gd"),
 	preload("res://game/content/worlds/rift.gd"),
 ]
 const CHAR_SCRIPTS := [

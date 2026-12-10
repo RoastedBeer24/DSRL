@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://82xdxtp56t3t"
-path="res://.godot/imported/celes-slash.png-232fa1d38db9449df96101b98abd56a2.ctex"
+uid="uid://c1rxxwib7m7gk"
+path="res://.godot/imported/bubble-cyan.png-ab3058e6f515ab56f54286cae219a835.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fx/celes-slash.png"
-dest_files=["res://.godot/imported/celes-slash.png-232fa1d38db9449df96101b98abd56a2.ctex"]
+source_file="res://assets/bullets/bubble-cyan.png"
+dest_files=["res://.godot/imported/bubble-cyan.png-ab3058e6f515ab56f54286cae219a835.ctex"]
 
 [params]
 

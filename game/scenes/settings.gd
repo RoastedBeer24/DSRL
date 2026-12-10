@@ -50,6 +50,7 @@ func _items() -> Array:
 			out2.append({"t": "choice", "label": "화면 맞춤", "d": d.display, "k": "fit", "vals": ["auto", "integer", "fit"], "names": ["자동", "정수 배율", "꽉 채우기"]})
 			out2.append({"t": "toggle", "label": "화면 흔들림", "d": d.display, "k": "shake"})
 			out2.append({"t": "toggle", "label": "번쩍임 효과", "d": d.display, "k": "flash"})
+			out2.append({"t": "choice", "label": "빛 번짐", "d": d.display, "k": "glow", "vals": [0, 1, 2], "names": ["약하게", "보통", "강하게"]})
 			out2.append({"t": "toggle", "label": "초당 프레임 표시", "d": d.display, "k": "fps"})
 			return out2
 		3: return [

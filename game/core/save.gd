@@ -14,7 +14,7 @@ static func defaults() -> Dictionary:
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
 		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
-		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "fps": false},
+		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "glow": 1, "fps": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)

@@ -16,6 +16,8 @@ const BULLET_SHAPES := {
 	"star": {"r": 3.0, "spin": 5.0}, "paw": {"r": 3.2}, "potion": {"r": 3.6, "spin": 7.0},
 	"missile": {"r": 2.6, "rot": true}, "bolt": {"r": 1.6, "rot": true},
 	"void": {"r": 4.0}, "voidbig": {"r": 8.0}, "shard": {"r": 2.0, "rot": true},
+	"bubble": {"r": 4.0}, "bubblebig": {"r": 7.5}, "note": {"r": 3.0}, "gear": {"r": 4.2, "spin": 6.0},
+	"soul": {"r": 2.6, "rot": true}, "scarab": {"r": 3.4, "rot": true}, "grain": {"r": 1.8},
 }
 
 ## 폴더의 파일 이름들. 내보낸 빌드에서는 원본 대신 .import / .remap 만 남으므로 그것까지 풀어서 돌려준다.
@@ -81,6 +83,13 @@ func load_char(id: String, prefix: String) -> void:
 		if not f.begins_with(prefix + "-portrait") or not f.ends_with(".png"): continue
 		var face: String = f.trim_suffix(".png").trim_prefix(prefix + "-portrait").trim_prefix("-")
 		por[face if face != "" else "base"] = load("res://assets/characters/" + f)
+	if not ResourceLoader.exists("res://assets/characters/%s-sheet.png" % prefix):
+		# 그림이 아직 없는 캐릭터: 임시 실루엣 (개발 중에만 보인다)
+		var t := _blank(32, 48, Color(0.8, 0.8, 0.9))
+		chars[id] = {"sheet": {"tex": t, "meta": {"animations": {"idle": {"frames": [0], "fps": 1}, "leftIn": {"frames": [0], "fps": 1}, "left": {"frames": [0], "fps": 1}, "rightIn": {"frames": [0], "fps": 1}, "right": {"frames": [0], "fps": 1}}}}, "portraits": por}
+		if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
+		return
+	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
 	chars[id] = {"sheet": {"tex": load("res://assets/characters/%s-sheet.png" % prefix), "meta": json("res://assets/characters/%s-sheet.json" % prefix)}, "portraits": por}
 
 func load_boss(id: String) -> void:
@@ -88,5 +97,21 @@ func load_boss(id: String) -> void:
 	for f in list("res://assets/bosses"):
 		if f.begins_with(id + "-portrait-") and f.ends_with(".png"):
 			por[f.trim_suffix(".png").trim_prefix(id + "-portrait-")] = load("res://assets/bosses/" + f)
+	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.45, 0.4, 0.55))
+	if not ResourceLoader.exists("res://assets/bosses/%s-sheet.png" % id):
+		# 그림이 아직 없는 보스: 임시 원 (개발 중에만 보인다)
+		var tb := _blank(56, 56, Color(0.9, 0.7, 0.9), true)
+		bosses[id] = {"sheet": {"tex": tb, "white": whiten(tb), "meta": {"frame": [56, 56], "animations": {"idle": {"frames": [0], "fps": 1}, "attack": {"frames": [0], "fps": 1}}}}, "portraits": por}
+		return
 	var t: Texture2D = load("res://assets/bosses/%s-sheet.png" % id)
 	bosses[id] = {"sheet": {"tex": t, "white": whiten(t), "meta": json("res://assets/bosses/%s-sheet.json" % id)}, "portraits": por}
+
+## 임시 그림 (에셋이 아직 없을 때)
+static func _blank(w: int, h: int, col: Color, round_ := false) -> Texture2D:
+	var im := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		for x in w:
+			var u := (x + 0.5) / w * 2.0 - 1.0
+			var v := (y + 0.5) / h * 2.0 - 1.0
+			if (u * u + v * v < 0.8) if round_ else (abs(u) < 0.6 and v > -0.8): im.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(im)

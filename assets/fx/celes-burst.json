@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "celes-burst 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 1",
+   "frame": {
+    "x": 236,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 2",
+   "frame": {
+    "x": 0,
+    "y": 88,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 3",
+   "frame": {
+    "x": 236,
+    "y": 88,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 4",
+   "frame": {
+    "x": 0,
+    "y": 176,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 5",
+   "frame": {
+    "x": 236,
+    "y": 176,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 6",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-burst 7",
+   "frame": {
+    "x": 236,
+    "y": 264,
+    "w": 236,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 88
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "celes-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 472,
+   "h": 352
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "celes-burst",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/celes-burst",
+   "name": "DSRL celes burst crescent",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    236,
+    88
+   ],
+   "pivot": [
+    118,
+    22
+   ],
+   "columns": 2
+  }
+ }
+}

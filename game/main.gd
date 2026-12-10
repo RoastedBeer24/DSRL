@@ -193,6 +193,8 @@ func _process(delta: float) -> void:
 		_step()
 	screen.queue_redraw()
 	under_layer.queue_redraw()
+	var gk: float = C.GLOW_LEVELS[clampi(int(save.d.display.glow), 0, 2)]
+	glow_layer.modulate = Color(gk, gk, gk)
 	glow_layer.queue_redraw()
 	overlay.queue_redraw()
 	if tester: tester.process(delta)

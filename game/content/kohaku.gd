@@ -69,8 +69,9 @@ func init(g, p) -> void:
 	k.draw_ember = func(c, s): D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire), s.x, s.y + 4)
 	k.draw_tail = func(c, s):
 		for i in s.trail.size():
-			D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire, i * 2), s.trail[i].x, s.trail[i].y + 4, 1.0, Color(1, 1, 1, 0.6 - i * 0.1))
-		D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire), s.x, s.y + 8, 2.0)
+			D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire, i * 2), s.trail[i].x, s.trail[i].y + 4, 1.0, Color(0.85, 0.9, 1, 0.5 - i * 0.09))
+		# 아홉 갈래가 겹쳐 하얗게 뭉치지 않도록 조금 어둡게
+		D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire), s.x, s.y + 8, 2.0, Color(0.82, 0.88, 1.0))
 	# 부적 명중: 번쩍임. 큰 부적은 주변까지 터지고, '갈라지는 부적'이 있으면 작은 부적으로 갈라진다.
 	k.talisman_hit = func(s, e):
 		k.hit_n += 1

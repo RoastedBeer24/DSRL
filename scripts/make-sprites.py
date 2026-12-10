@@ -71,6 +71,22 @@ ENEMIES = {
  'mine': (20, 20, lambda P: (P.rect(9, 1, 2, 18, '#5a6478'), P.rect(1, 9, 18, 2, '#5a6478'), P.rect(4, 4, 2, 2, '#5a6478'), P.rect(14, 4, 2, 2, '#5a6478'), P.rect(4, 14, 2, 2, '#5a6478'), P.rect(14, 14, 2, 2, '#5a6478'), P.disc(10, 10, 6, '#3a4254'), P.disc(8.5, 8.5, 2.5, '#566078'), P.disc(10, 10, 2.2, '#ff5a5a'), P.px(9, 9, '#ffc8c8'))),
  # FA-00이 부르는 포대 드론
  'bit': (16, 14, lambda P: (P.rect(2, 4, 12, 6, '#7a8498'), P.rect(2, 4, 12, 2, '#c8d2e4'), P.rect(6, 10, 4, 3, '#4a5468'), P.rect(5, 6, 6, 2, '#5ff0ff'), P.px(1, 6, '#5a6478'), P.px(14, 6, '#5a6478'))),
+ # 가라앉은 신전: 물고기, 해파리, 소라
+ 'fish': (20, 14, lambda P: (P.tri(1, 2, 6, 7, 1, 12, '#3ab0c8'), P.ell(11, 7, 7, 4.5, '#5fd8e8'), P.ell(10, 5.5, 4, 1.8, '#b8f4ff'), P.px(15, 6, '#1a1024'), P.tri(9, 3, 13, 3, 11, 0, '#3ab0c8'))),
+ 'jelly': (22, 24, lambda P: (P.ell(11, 8, 9, 7, '#c890ff'), P.ell(9, 6, 4, 3, '#f0dcff'), P.rect(3, 9, 16, 2, '#9a5ae0'), P.rect(5, 11, 2, 9, '#b47aff'), P.rect(10, 11, 2, 11, '#b47aff'), P.rect(15, 11, 2, 8, '#b47aff'), P.px(8, 9, '#ffffff'), P.px(13, 9, '#ffffff'))),
+ 'conch': (20, 20, lambda P: (P.tri(10, 1, 2, 15, 18, 15, '#f0b890'), P.tri(10, 1, 6, 15, 10, 15, '#ffe0c8'), P.rect(3, 9, 14, 1, '#c07850'), P.rect(5, 12, 10, 1, '#c07850'), P.ell(10, 16, 6, 2.5, '#ff8aa8'), P.disc(10, 16, 1.4, '#ffffff'))),
+ # 태엽 공중 도시: 톱니 드론, 작은 비행선, 용수철 폭탄
+ 'cogbot': (20, 20, lambda P: ([P.rect(9 + 7 * math.cos(a * math.pi / 4) - 1, 9 + 7 * math.sin(a * math.pi / 4) - 1, 3, 3, '#b07a30') for a in range(8)], P.disc(10, 10, 6.5, '#d8a04a'), P.disc(10, 10, 3.2, '#5a3a20'), P.disc(10, 10, 1.6, '#7fe8ff'))),
+ 'blimp': (28, 20, lambda P: (P.ell(14, 8, 12, 6, '#c8885a'), P.ell(12, 6, 7, 2.5, '#f0c898'), P.rect(2, 7, 24, 1, '#8a5a3a'), P.rect(10, 14, 8, 4, '#6a4a3a'), P.rect(11, 15, 2, 2, '#ffd24a'), P.rect(15, 15, 2, 2, '#ffd24a'), P.tri(0, 4, 4, 8, 0, 12, '#8a5a3a'))),
+ 'spring': (18, 20, lambda P: ([P.rect(4, 9 + k * 2, 10, 1, '#c8d2e4' if k % 2 else '#8a94a8') for k in range(5)], P.disc(9, 6, 5, '#b04a3a'), P.disc(8, 5, 2, '#ff9a7a'), P.rect(8, 0, 2, 2, '#ffd24a'))),
+ # 저승 등불 거리: 혼불, 유령, 탈
+ 'soulfire': (16, 20, lambda P: (P.tri(4, 11, 12, 11, 8, 1, '#5aa0ff'), P.disc(8, 13, 5, '#5aa0ff'), P.disc(8, 13, 3, '#c8e4ff'), P.disc(8, 14, 1.5, '#ffffff'))),
+ 'ghost': (22, 24, lambda P: (P.disc(11, 9, 8, '#e8ecff'), P.rect(3, 9, 16, 9, '#e8ecff'), P.tri(3, 18, 7, 18, 5, 22, '#e8ecff'), P.tri(9, 18, 13, 18, 11, 22, '#e8ecff'), P.tri(15, 18, 19, 18, 17, 22, '#e8ecff'), P.ell(8, 9, 1.5, 2.5, '#1a1024'), P.ell(14, 9, 1.5, 2.5, '#1a1024'), P.rect(4, 6, 2, 1, '#ff6a7a'))),
+ 'oni': (22, 22, lambda P: (P.disc(11, 12, 9, '#d8465a'), P.tri(3, 2, 7, 6, 4, 8, '#f3e6c8'), P.tri(19, 2, 15, 6, 18, 8, '#f3e6c8'), P.rect(6, 10, 4, 2, '#ffd24a'), P.rect(12, 10, 4, 2, '#ffd24a'), P.rect(7, 16, 8, 2, '#1a1024'), P.px(8, 15, '#ffffff'), P.px(13, 15, '#ffffff'))),
+ # 태양의 사막: 풍뎅이, 오벨리스크, 코브라
+ 'beetle': (20, 18, lambda P: (P.ell(10, 10, 7, 7, '#2a8a7a'), P.rect(10, 4, 1, 13, '#1a5a50'), P.ell(10, 4, 4, 2.5, '#ffd24a'), P.ell(7, 8, 2, 3, '#5fd8c0'), P.rect(1, 8, 2, 1, '#2a8a7a'), P.rect(17, 8, 2, 1, '#2a8a7a'), P.rect(2, 13, 2, 1, '#2a8a7a'), P.rect(16, 13, 2, 1, '#2a8a7a'))),
+ 'obelisk': (16, 28, lambda P: (P.tri(8, 1, 3, 6, 13, 6, '#ffd24a'), P.rect(3, 6, 10, 20, '#c8a060'), P.rect(3, 6, 3, 20, '#e8c890'), P.rect(7, 11, 3, 3, '#ff6a3a'), P.rect(7, 17, 3, 1, '#8a6430'), P.rect(7, 20, 3, 1, '#8a6430'))),
+ 'cobra': (20, 22, lambda P: (P.ell(10, 7, 7, 6, '#d89a3a'), P.ell(10, 8, 3.5, 4, '#f3d890'), P.rect(8, 12, 4, 8, '#b07a2a'), P.rect(5, 18, 10, 2, '#b07a2a'), P.px(8, 6, '#ff3a3a'), P.px(12, 6, '#ff3a3a'))),
 }
 for name, (w, h, fn) in ENEMIES.items(): make(f'enemies/{name}.png', w, h, fn)
 
@@ -170,16 +186,17 @@ def potion_paint(dd, dmax):
 def potion_sdf(u, v):
     return min(circle(4.3)(u, v - 2), poly([(-1.8, -7), (1.8, -7), (1.8, -1), (-1.8, -1)])(u, v))
 sdf_sprite('bullets/potion-green.png', 13, 15, potion_sdf, potion_paint, cy=7.5)
-# FA-00: 미사일 (금속 몸통은 그대로 그림, 꼬리 불꽃은 빛으로)
-def missile(P):
-    P.rect(4, 2, 8, 4, '#c8d2e4'); P.tri(12, 1.5, 12, 6.5, 16, 4, '#ff4a5a'); P.rect(4, 2, 8, 1, '#ffffff'); P.rect(3, 1, 2, 6, '#5a6478'); P.rect(0, 3, 3, 2, '#ffd24a'); P.px(0, 3, '#fff4c4')
-make('bullets/missile-red.png', 17, 8, missile)
+# FA-00: 미사일 — 앞이 둥근 빛 탄두, 뒤로 길게 가늘어지는 분사 꼬리 (오른쪽이 앞)
+sdf_sprite('bullets/missile-red.png', 17, 8, teardrop(2.6, 10, 4.4), energy(COLORS['red']))
 sdf_sprite('bullets/bolt-cyan.png', 14, 5, ellipse(6.6, 2.1), energy(COLORS['cyan']))
-# 쿠로하: 검은 부적 (오른쪽이 앞). 종이는 검게, 글씨는 붉게 빛난다
-def ofuda(P):
-    P.rect(1, 1, 14, 6, '#241228'); P.rect(2, 2, 12, 4, '#3a1c44')
-    P.rect(4, 3, 1, 2, '#ff6a7a'); P.rect(6, 2, 1, 4, '#ff6a7a'); P.rect(8, 3, 2, 1, '#ff6a7a'); P.rect(8, 5, 2, 1, '#ff6a7a'); P.rect(11, 3, 2, 2, '#ffc0c8')
-make('bullets/ofuda-dark.png', 16, 8, ofuda, '#ff4a5a')
+# 쿠로하: 검은 부적 — 붉게 타오르는 빛 종이. 글씨 획은 심지보다 어두운 붉은 빛 (오른쪽이 앞)
+def ofuda_sprite(path, w, h):
+    sdf_sprite(path, w, h, poly([(-6.8, -2.8), (6.8, -2.8), (6.8, 2.8), (-6.8, 2.8)]), energy(COLORS['red'], 0.85))
+    im = Image.open(os.path.join(ROOT, path))
+    for (x, y) in [(4, 3), (4, 4), (7, 3), (8, 4), (10, 3), (10, 4), (11, 4)]:
+        im.putpixel((x, y), rgba('#c81a3a'))
+    im.save(os.path.join(ROOT, path))
+ofuda_sprite('bullets/ofuda-dark.png', 16, 8)
 # 니힐: 공허 구체 — 빛나는 테두리 고리와 검은 속
 def void_paint(dd, dmax):
     if dd < 0: return None
@@ -192,6 +209,52 @@ sdf_sprite('bullets/voidbig-violet.png', 24, 24, circle(11.5), void_paint)
 # 니힐: 균열 조각 (오른쪽이 앞)
 for cn, col in (('violet', COLORS['violet']), ('white', ['#6a6a8a', '#e8e8ff', '#ffffff'])):
     sdf_sprite(f'bullets/shard-{cn}.png', 14, 7, poly([(-7, 0), (6.5, -3), (6.5, 3)]), energy(col))
+
+# 리라: 거품 — 빛나는 테(흰 심지)와 옅게 비치는 속, 왼쪽 위 반짝임
+def bubble_paint_r(R):
+    def f(dd, dmax):
+        if dd < 0: return None
+        if dd < 1.0: return lerp(rgba('#5fd8f0'), rgba('#ffffff'), dd)
+        if dd < 2.2: return lerp(rgba('#ffffff'), rgba('#7fe8ff'), (dd - 1.0) / 1.2)
+        k = min(1.0, (dd - 2.2) / max(1.0, R - 2.2))
+        c = lerp(rgba('#7fe8ff'), rgba('#2a90c0'), k); return (c[0], c[1], c[2], 150 - 90 * k)
+    return f
+def bubble_sdf(R):
+    return lambda u, v: min(math.hypot(u, v) - R, max(-(math.hypot(u, v) - R), 0) if False else math.hypot(u, v) - R)
+for nm, w, R in (('bubble', 14, 6.3), ('bubblebig', 22, 10.3)):
+    sdf_sprite(f'bullets/{nm}-cyan.png', w, w, circle(R), bubble_paint_r(R))
+    im = Image.open(os.path.join(ROOT, f'bullets/{nm}-cyan.png'))
+    hx = int(w / 2 - R * 0.45); hy = int(w / 2 - R * 0.45)
+    im.putpixel((hx, hy), (255, 255, 255, 255)); im.putpixel((hx + 1, hy), (230, 252, 255, 230)); im.putpixel((hx, hy + 1), (230, 252, 255, 230))
+    im.save(os.path.join(ROOT, f'bullets/{nm}-cyan.png'))
+# 리라: 음표 — 머리·대·깃발 모두 빛으로 (대는 2픽셀 굵기)
+def note_sdf(u, v):
+    return min(ellipse(3.2, 2.5)(u + 1.4, v - 3.2), poly([(0.4, -5.6), (2.3, -5.6), (2.3, 3), (0.4, 3)])(u, v), poly([(2.3, -5.6), (5.2, -3.0), (5.2, -1.2), (2.3, -3.4)])(u, v))
+def bright(col):
+    """가는 모양용: 테두리를 아주 얇게 두고 곧장 밝은 색 → 흰 심지."""
+    d, m, l = (rgba(c) for c in col); w = rgba('#ffffff')
+    def f(dd, dmax):
+        if dd < 0: return None
+        if dd < 0.35: return m
+        t = min(1.0, (dd - 0.35) / max(0.3, dmax - 0.35))
+        return lerp(m, l, t / 0.5) if t < 0.5 else lerp(l, w, (t - 0.5) / 0.5)
+    return f
+for cn in ('pink', 'violet', 'cyan'): sdf_sprite(f'bullets/note-{cn}.png', 12, 14, note_sdf, bright(COLORS[cn]), cy=7)
+# 엘리제: 톱니 — 빛나는 톱니바퀴 (가운데 구멍), 돈다
+def gear_sdf(u, v):
+    r, a = math.hypot(u, v), math.atan2(v, u)
+    tooth = max(0.0, min(1.0, (math.cos(a * 8) - 0.1) * 3))
+    return max(r - (4.4 + 1.6 * tooth), 1.5 - r)
+for cn in ('gold', 'orange'): sdf_sprite(f'bullets/gear-{cn}.png', 14, 14, gear_sdf, bright(COLORS[cn]))
+# 시오리: 혼불 (오른쪽이 앞)
+for cn, col in (('blue', COLORS['blue']), ('white', ['#6a7aa8', '#e8ecff', '#ffffff'])):
+    sdf_sprite(f'bullets/soul-{cn}.png', 15, 11, teardrop(3.6, 9, 3.2), energy(col))
+# 네페르: 스카라베 — 빛나는 딱정벌레 꼴 (오른쪽이 앞), 모래알
+def scarab_sdf(u, v):
+    return min(ellipse(4.0, 3.6)(u + 0.8, v), circle(2.0)(u - 4.0, v), ellipse(5.8, 1.1)(u + 0.6, v - 0.0) if False else ellipse(4.0, 3.6)(u + 0.8, v))
+sdf_sprite('bullets/scarab-gold.png', 14, 12, scarab_sdf, bright(COLORS['gold']))
+sdf_sprite('bullets/grain-orange.png', 7, 7, circle(2.6), energy(COLORS['orange']))
+sdf_sprite('bullets/grain-gold.png', 7, 7, circle(2.6), energy(COLORS['gold']))
 
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
