@@ -1,0 +1,171 @@
+{
+ "frames": [
+  {
+   "filename": "fa01-muzzle-wide 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-muzzle-wide 1",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-muzzle-wide 2",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-muzzle-wide 3",
+   "frame": {
+    "x": 80,
+    "y": 40,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-muzzle-wide 4",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-muzzle-wide 5",
+   "frame": {
+    "x": 80,
+    "y": 80,
+    "w": 80,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 40
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fa01-muzzle-wide.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 160,
+   "h": 120
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "fa01-muzzle-wide",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/fa01-muzzle-wide",
+   "name": "DSRL fa01 muzzle wide",
+   "fps": 20,
+   "loop": true,
+   "frames": 6,
+   "frameSize": [
+    80,
+    40
+   ],
+   "pivot": [
+    40,
+    28
+   ],
+   "columns": 2
+  }
+ }
+}

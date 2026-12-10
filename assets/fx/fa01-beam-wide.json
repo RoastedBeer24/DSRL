@@ -1,0 +1,171 @@
+{
+ "frames": [
+  {
+   "filename": "fa01-beam-wide 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-beam-wide 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-beam-wide 2",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-beam-wide 3",
+   "frame": {
+    "x": 56,
+    "y": 32,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-beam-wide 4",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-beam-wide 5",
+   "frame": {
+    "x": 56,
+    "y": 64,
+    "w": 56,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 32
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fa01-beam-wide.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 112,
+   "h": 96
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "fa01-beam-wide",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/fa01-beam-wide",
+   "name": "DSRL fa01 beam wide",
+   "fps": 20,
+   "loop": true,
+   "frames": 6,
+   "frameSize": [
+    56,
+    32
+   ],
+   "pivot": [
+    28,
+    16
+   ],
+   "columns": 2
+  }
+ }
+}

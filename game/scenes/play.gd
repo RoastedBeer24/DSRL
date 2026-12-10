@@ -212,6 +212,11 @@ func test(cmd: String) -> void:
 			g.queue.clear()
 			g.wave_t = -9.0
 			for e in g.foes: e.dead = true
+		"fixed":   # 같은 세계·같은 웨이브로 구역을 다시 시작 (캐릭터끼리 비교할 때)
+			g.rng.seed = 7
+			g.seen_worlds.clear()
+			for e in g.foes: e.dead = true
+			g.begin_zone()
 		"dash": g._start_dash(g.me, Vector2.RIGHT)
 		"fill": g.me.gauge = 100.0
 		"allup":

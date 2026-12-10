@@ -1,8 +1,8 @@
-// FA-01 펄스탄: 작고 단단한 호박색 에너지탄. 오른쪽이 진행 방향.
-import { fit, TAU, WHITE } from "../../core/index.js";
+// FA-01 펄스탄: 작고 단단한 호박색 에너지탄. 오른쪽이 진행 방향. 둥근 머리에서 꼬리로 가늘어진다.
+import { fit, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL fa01 pulse", desc: "A small hard amber pulse round: pale core, amber shell, a short dark-orange exhaust.",
+  name: "DSRL fa01 pulse", desc: "A small amber pulse round: a round pale head tapering into a short flickering orange tail.",
   tags: ["dsrl", "projectile", "loop"],
   size: [16, 8], origin: [11, 4], duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#7a2e0a", "#d9661a", "#ffb347", "#fff4d0", "#ffffff"], seed: 1 },
@@ -10,18 +10,21 @@ export const meta = {
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), f = Math.floor((t / meta.duration) * 4) % 4;
-  p.shade(-7, -3, 4, 3, (x, y, out) => {
+  const tail = [8, 9.5, 8.5, 10][f];               // 꼬리 길이가 프레임마다 달라진다
+  p.shade(-11, -4, 5, 4, (x, y, out) => {
     const ay = Math.abs(y);
-    // 앞은 둥글고 뒤는 각진 캡슐
-    const h = x > 1 ? Math.sqrt(Math.max(0, 6.25 - (x - 1) * (x - 1) * 1.1)) : 2.5;
-    if (x < -5 || ay > h) return;
-    if (ay < 1 && x > -2 && x < 2.6) return x > 0 ? WHITE : C[3];
-    if (x < -3) return C[1];
-    return ay > 1.6 || x > 2.6 ? C[2] : C[3];
+    if (x >= 0) {                                   // 머리: 반지름 3 의 원
+      const d = Math.hypot(x - 0.5, y);
+      if (d > 3.1) return;
+      return d < 1.5 ? WHITE : d < 2.4 ? C[3] : C[2];
+    }
+    const q = -x / tail;                            // 꼬리: 0(머리 쪽) → 1(끝)
+    if (q > 1) return;
+    const h = 3.0 * (1 - q) ** 0.8;
+    if (ay > h) return;
+    if (ay < h * 0.35 && q < 0.45) return C[3];
+    if (q > 0.7) { out.a = 0.7; return C[0]; }
+    return q < 0.35 ? C[2] : C[1];
   });
-  // 배기: 프레임마다 깜빡인다
-  const e = [0, 1, 0, 2][f];
-  p.px(-6.5, -0.5, C[1]); p.px(-6.5, 0.5, C[1]);
-  p.px(-7.5 - e, -0.5, C[0]); p.px(-7.5 - (e ? 0 : 1), 0.5, C[0]);
-  p.glow(0, 0, 4, C[2], 0.5);
+  p.glow(0.5, 0, 4, C[2], 0.5);
 }

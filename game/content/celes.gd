@@ -53,12 +53,7 @@ func init(g, p) -> void:
 	k.draw_crescent = func(c, s): D.fx_rot(c, fxs["celes-crescent"], D.loop_frame(g, fxs["celes-crescent"]), s.ang, s.x, s.y)
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"]), s.ang, s.x, s.y)
 	# 일섬 조각: 모든 조각이 같은 프레임을 써야 이어진다
-	k.draw_slash = func(c, s):
-		var f: int = D.loop_frame(g, fxs["celes-slash"])
-		# 지나간 자리에 옅은 잔상 두 겹
-		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y + 20.0, 1.0, Color(1.0, 0.7, 0.25, 0.3))
-		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y + 10.0, 1.0, Color(1.0, 0.8, 0.35, 0.6))
-		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y)
+	k.draw_slash = func(c, s): D.fx_frame(c, fxs["celes-slash"], D.loop_frame(g, fxs["celes-slash"]), s.x, s.y)
 	k.draw_thrust = func(c, s): D.fx_rot(c, fxs["celes-thrust"], int(s.t * fxs["celes-thrust"].fps), s.fx_ang, s.x, s.y)
 
 func _shield_max(p) -> int:
@@ -79,7 +74,7 @@ func update(g, p, dt: float) -> void:
 		for i in 2:
 			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 5.0, "pen": 1 + p.up.pierce, "seed": k.volley + i * 3, "owner": p.idx, "draw": k.draw_blade})
 		if p.up.crescent > 0 and k.volley % (7 - 2 * p.up.crescent) == 0:
-			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 150.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
+			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 45.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
 	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.
 	var mx: int = _shield_max(p)
 	if k.sh < mx:

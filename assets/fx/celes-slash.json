@@ -6,7 +6,7 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -14,11 +14,11 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   },
@@ -28,7 +28,7 @@
     "x": 40,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -36,21 +36,21 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   },
   {
    "filename": "celes-slash 2",
    "frame": {
-    "x": 0,
-    "y": 24,
+    "x": 80,
+    "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -58,21 +58,21 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   },
   {
    "filename": "celes-slash 3",
    "frame": {
-    "x": 40,
-    "y": 24,
+    "x": 0,
+    "y": 36,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -80,21 +80,21 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   },
   {
    "filename": "celes-slash 4",
    "frame": {
-    "x": 0,
-    "y": 48,
+    "x": 40,
+    "y": 36,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -102,21 +102,21 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   },
   {
    "filename": "celes-slash 5",
    "frame": {
-    "x": 40,
-    "y": 48,
+    "x": 80,
+    "y": 36,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
@@ -124,11 +124,11 @@
     "x": 0,
     "y": 0,
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "sourceSize": {
     "w": 40,
-    "h": 24
+    "h": 36
    },
    "duration": 50
   }
@@ -139,7 +139,7 @@
   "image": "celes-slash.png",
   "format": "RGBA8888",
   "size": {
-   "w": 80,
+   "w": 120,
    "h": 72
   },
   "scale": "1",
@@ -159,13 +159,13 @@
    "frames": 6,
    "frameSize": [
     40,
-    24
+    36
    ],
    "pivot": [
     20,
-    7
+    9
    ],
-   "columns": 2
+   "columns": 3
   }
  }
 }

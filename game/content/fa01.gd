@@ -20,13 +20,13 @@ var quotes := {"win": "\"해냈어…! 나, 실패작 아니지?\"", "lose": "\"
 func upgrades() -> Array:
 	return [
 		{"id": "cap", "branch": "빔", "name": "대용량 축전기", "max": 3,
-			"desc": func(lv): return "빔이 %.2f초 동안 나간다." % (0.7 + 0.25 * lv)},
+			"desc": func(lv): return "빔이 %.2f초 동안 나간다." % (0.7 + 0.2 * lv)},
 		{"id": "coil", "branch": "빔", "name": "가속 코일", "max": 2,
-			"desc": func(lv): return "충전이 %d%% 빨라진다." % (20 * lv)},
+			"desc": func(lv): return "충전이 %d%% 빨라진다." % (15 * lv)},
 		{"id": "lens", "branch": "빔", "name": "확산 렌즈", "max": 2,
 			"desc": func(lv): return "빔 폭 +%d." % (5 * lv)},
 		{"id": "melt", "branch": "빔", "name": "용해 출력", "max": 2,
-			"desc": func(lv): return "빔 피해 +%d%%." % (25 * lv)},
+			"desc": func(lv): return "빔 피해 +%d%%." % (18 * lv)},
 		{"id": "purge", "branch": "빔", "name": "방열 충격", "max": 1,
 			"desc": func(_lv): return "빔이 나가는 순간 포구 주변의 탄을 지운다."},
 		{"id": "pulse", "branch": "펄스", "name": "보조 포문", "max": 3,
@@ -85,13 +85,13 @@ func update(g, p, dt: float) -> void:
 		if p.firing:
 			k.beam_t -= dt
 			# 저속 중에는 빔이 가늘어지고 그만큼 세진다
-			_burn(g, p, _width(p) / 2.0, 185.0 * (1.0 + 0.25 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
+			_burn(g, p, _width(p) / 2.0, 185.0 * (1.0 + 0.18 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
 	else:
-		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.2 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
+		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.15 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
 		if k.charge >= 1.0 and p.firing:
 			k.charge = 0.0
 			k.over = 0.0
-			k.beam_t = 0.7 + 0.25 * p.up.cap
+			k.beam_t = 0.7 + 0.2 * p.up.cap
 			if p.up.purge > 0:
 				for b in g.bul:
 					if not b.dead and Vector2(b.x - p.x, b.y - (p.y - 20.0)).length() < 30.0: g.block_bullet(b)
@@ -123,22 +123,24 @@ func on_dash(_g, p) -> void:
 	var k: Dictionary = p.kit
 	if p.up.vent > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.3 * p.up.vent)
 
-## 빔 기둥: 몸통 조각(16×32)을 폭에 맞게 늘려 위로 이어 붙이고, 포구를 섬광으로 가린다.
-func _column(c: CanvasItem, g, p, w: float) -> void:
-	var beam: Dictionary = g.A.fx["fa01-beam"]
-	var mz: Dictionary = g.A.fx["fa01-muzzle"]
+## 빔 기둥: 몸통 조각을 위로 이어 붙이고, 포구를 섬광으로 가린다.
+## 평소 빔은 16×32 조각을 폭에 맞게 늘리고, 버스트는 폭 48로 그린 넓은 조각(56×32)을 쓴다.
+func _column(c: CanvasItem, g, p, w: float, wide: bool) -> void:
+	var beam: Dictionary = g.A.fx["fa01-beam-wide" if wide else "fa01-beam"]
+	var mz: Dictionary = g.A.fx["fa01-muzzle-wide" if wide else "fa01-muzzle"]
 	var src: Rect2 = beam.frames[D.loop_frame(g, beam)]
-	var x: float = roundf(p.x - w / 2.0)
+	var dw: float = roundf(w * 56.0 / 46.0) if wide else roundf(w)   # 넓은 조각은 가장자리 여백까지 56
+	var x: float = roundf(p.x - dw / 2.0)
 	var y: float = roundf(p.y) - 16.0
 	while y > -4.0:
 		y -= 32.0
-		c.draw_texture_rect_region(beam.tex, Rect2(x, y, roundf(w), 32.0), src)
-	D.fx_frame(c, mz, D.loop_frame(g, mz), p.x, p.y - 16.0, clampf(roundf(w / 16.0), 1.0, 2.0))
+		c.draw_texture_rect_region(beam.tex, Rect2(x, y, dw, 32.0), src)
+	D.fx_frame(c, mz, D.loop_frame(g, mz), p.x, p.y - 16.0, 1.0 if wide or w < 24.0 else 2.0)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0))
-	elif k.beam_t > 0.0 and p.firing: _column(c, g, p, _width(p))
+	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0), true)
+	elif k.beam_t > 0.0 and p.firing: _column(c, g, p, _width(p), false)
 	else:
 		# 충전: 다 차 가면 빛 알갱이가 모이고, 발밑의 막대가 밝아진다
 		if k.charge > 0.55:
