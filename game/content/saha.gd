@@ -72,8 +72,8 @@ func _throw(g, p, ang: float) -> void:
 	var k: Dictionary = p.kit
 	k.n += 1
 	var big: bool = p.up.big > 0
-	var s := {"x": p.x, "y": p.y - 10.0, "ang": ang, "sp": 380.0, "dmg": 120.0 * (1.0 + 0.2 * p.up.edge), "r": 8.0 if big else 5.5,
-		"pierce": true, "sc": 1.4 if big else 1.0, "seed": k.n % 6, "owner": p.idx, "draw": k.draw_blade,
+	var s := {"x": p.x, "y": p.y - 10.0, "ang": ang, "sp": 380.0, "dmg": 10.0 * (1.0 + 0.2 * p.up.edge), "r": 8.0 if big else 5.5,
+		"pen": 99, "sc": 1.4 if big else 1.0, "seed": k.n % 6, "owner": p.idx, "draw": k.draw_blade,
 		"out": 0.55 * (1.0 + 0.25 * p.up.far) * (1.3 if p.focus_in else 1.0), "back": false, "life": 3.0}
 	g.add_shot(s)
 	k.blades.append(s)
@@ -96,7 +96,9 @@ func update(g, p, dt: float) -> void:
 		if s.dead: continue
 		if not s.back:
 			s.sp = max(60.0, s.sp - 520.0 * dt)
-			if s.t >= s.out: s.back = true
+			if s.t >= s.out:
+				s.back = true
+				s.skip = {}   # 돌아올 때 같은 적을 한 번 더 벤다
 		else:
 			var a: float = atan2(p.y - s.y, p.x - s.x)
 			s.ang = a

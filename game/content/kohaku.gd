@@ -99,7 +99,7 @@ func init(g, p) -> void:
 func talisman(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
 	k.shot_n += 1
-	var s := {"x": x, "y": y, "ang": ang, "seed": k.shot_n % 8, "sp": 430.0, "dmg": 4.0, "r": 4.0,
+	var s := {"x": x, "y": y, "ang": ang, "seed": k.shot_n % 8, "sp": 430.0, "dmg": 4.3, "r": 4.0,
 		"turn": 1.7 + 2.4 * p.up.homing, "range": 260.0 + 70.0 * p.up.homing, "owner": p.idx,
 		"draw": k.draw_talisman, "on_hit": k.talisman_hit}
 	s.merge(o, true)

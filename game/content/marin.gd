@@ -74,7 +74,7 @@ func init(g, p) -> void:
 func _harpoon(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
 	k.n += 1
-	var s := {"x": x, "y": y, "x0": x, "y0": y, "ang": ang, "sp": 400.0, "dmg": 3.2, "r": 4.0, "seed": k.n % 4,
+	var s := {"x": x, "y": y, "x0": x, "y0": y, "ang": ang, "sp": 400.0, "dmg": 5.0, "r": 4.0, "seed": k.n % 4,
 		"life": 0.42 * (1.0 + 0.25 * p.up.reach), "owner": p.idx, "draw": k.draw_harpoon, "on_hit": k.harpoon_hit}
 	s.merge(o, true)
 	return s
@@ -102,8 +102,8 @@ func update(g, p, dt: float) -> void:
 		k.lance_cd = 1.0 - 0.15 * p.up.lance
 		var xs: Array = [p.x - 6.0, p.x + 6.0] if p.up.twin > 0 else [p.x]
 		for x in xs:
-			g.add_shot({"x": x, "y": p.y - 18.0, "ang": UP, "sp": 520.0, "dmg": 60.0 * (1.0 + 0.35 * p.up.lance), "r": 6.0,
-				"pierce": true, "sc": 2.0, "seed": 0, "owner": p.idx, "draw": k.draw_harpoon})
+			g.add_shot({"x": x, "y": p.y - 18.0, "ang": UP, "sp": 520.0, "dmg": 30.0 * (1.0 + 0.35 * p.up.lance), "r": 6.0,
+				"pen": 99, "sc": 2.0, "seed": 0, "owner": p.idx, "draw": k.draw_harpoon})
 			# 물거품: 지나갈 길에 미리 남겨 두고, 잠시 뒤 나타나게 한다
 			for j in 2 * p.up.bubble:
 				g.add_shot({"x": x + g.vrng.randf_range(-8.0, 8.0), "y": p.y - 40.0 - j * 34.0, "ang": UP, "sp": 14.0, "dmg": 0.0, "r": -999.0,

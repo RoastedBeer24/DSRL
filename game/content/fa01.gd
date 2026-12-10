@@ -97,7 +97,7 @@ func update(g, p, dt: float) -> void:
 		if p.firing:
 			k.beam_t -= dt
 			# 저속 중에는 빔이 가늘어지고 그만큼 세진다
-			_burn(g, p, _width(p) / 2.0, 170.0 * (1.0 + 0.18 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
+			_burn(g, p, _width(p) / 2.0, 150.0 * (1.0 + 0.18 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
 	else:
 		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.15 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
 		if k.charge >= 1.0 and p.firing:

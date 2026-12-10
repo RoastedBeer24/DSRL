@@ -79,7 +79,7 @@ func update(g, p, dt: float) -> void:
 			k.n += 1
 			var o: float = i - (n - 1) / 2.0
 			var s := {"x": p.x + o * 8.0, "y": p.y - 14.0, "ang": UP + o * (0.04 if p.focus_in else 0.13), "sp": 360.0,
-				"dmg": 4.2 * mul, "r": 4.0, "turn": 2.0 + 2.0 * p.up.chase, "range": 240.0, "seed": k.n % 5, "owner": p.idx, "draw": k.draw_orb}
+				"dmg": 4.6 * mul, "r": 4.0, "turn": 2.0 + 2.0 * p.up.chase, "range": 240.0, "seed": k.n % 5, "owner": p.idx, "draw": k.draw_orb}
 			if full:
 				s.sc = 1.6; s.r = 6.0; s.dmg = 4.2 * mul * 1.4; s.pen = 3
 			g.add_shot(s)

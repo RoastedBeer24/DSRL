@@ -87,7 +87,7 @@ func update(g, p, dt: float) -> void:
 		for i in n:
 			k.n += 1
 			var o: float = i - (n - 1) / 2.0
-			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "dmg": 3.6 * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "dmg": 5.0 * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 	# 포탑 설치: 저속이 아닐 때 움직인 거리가 쌓이면 지나간 자리에 놓는다
 	var here := Vector2(p.x, p.y)
 	if not p.focus_in and p.firing: k.walk += here.distance_to(k.last)
@@ -106,7 +106,7 @@ func update(g, p, dt: float) -> void:
 			t.cd = rate
 			for j in (2 if p.up.twin > 0 else 1):
 				k.n += 1
-				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": 4.0, "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": 9.0, "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 		if t.guard > 0 and g.auth:
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - t.x, b.y - t.y).length() < b.b.r + 6.0:
