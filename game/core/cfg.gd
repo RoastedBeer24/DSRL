@@ -29,7 +29,9 @@ const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다.
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}
 # 모바일: 빠르게 쓸면 대시. speed 는 게임 픽셀/초, dist 는 그 동안 움직인 최소 거리
-const FLICK := {"speed": 620.0, "dist": 22.0, "window": 0.08}
+# 모바일 쓸기 대시. start: 화면에 손가락을 댄 뒤 이 시간 안에 쓸어야 대시다.
+# 그보다 오래 누르고 있다가 움직이면 홀드 이동으로 보고 대시하지 않는다 (임시값)
+const FLICK := {"speed": 620.0, "dist": 22.0, "window": 0.08, "start": 0.2}
 const DOUBLE_TAP := {"time": 0.3, "dist": 36.0}
 # 보스 연출 시간(초)
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}

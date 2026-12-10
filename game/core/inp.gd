@@ -61,7 +61,11 @@ func _ptr_down(id: int, sp: Vector2, mouse: bool) -> void:
 		if sp.distance_to(buttons[b].pos) <= buttons[b].r * 1.15:
 			role = b
 			btn_hit[b] = true
-	pointers[id] = {"pos": to_game(sp), "spos": sp, "start": to_game(sp), "t0": now, "role": role, "moved": 0.0, "mouse": mouse, "samples": [], "flicked": false}
+	# fresh: 다른 손가락으로 화면을 누르고 있지 않을 때 새로 댄 손가락. 이런 손가락만 쓸기 대시를 할 수 있다
+	var fresh := true
+	for q in pointers.values():
+		if q.role == "drag": fresh = false
+	pointers[id] = {"pos": to_game(sp), "spos": sp, "start": to_game(sp), "t0": now, "role": role, "moved": 0.0, "mouse": mouse, "samples": [], "flicked": false, "fresh": fresh, "applied": Vector2.ZERO}
 
 func _ptr_move(id: int, sp: Vector2) -> void:
 	if not pointers.has(id): return
@@ -71,21 +75,32 @@ func _ptr_move(id: int, sp: Vector2) -> void:
 	p.pos = g; p.spos = sp
 	p.moved += dv.length()
 	if p.role != "drag": return
-	drag += dv * float(save.d.touch.drag)
-	if p.mouse or not save.d.touch.flick_dash: return
-	# 쓸기 감지: 최근 window 초 동안의 이동이 기준 속도·거리를 넘으면 한 번 발동
+	# 최근 window 초 동안의 이동 (쓸기 감지용)
 	var s: Array = p.samples
 	s.append([now, g])
 	while s.size() > 1 and now - s[0][0] > C.FLICK.window: s.pop_front()
 	var span: float = now - s[0][0]
 	var v: Vector2 = g - s[0][1]
 	var k: float = 1.0 / max(0.4, float(save.d.touch.flick))
-	if span > 0.012 and v.length() >= C.FLICK.dist * k and v.length() / span >= C.FLICK.speed * k:
-		if not p.flicked:
-			p.flicked = true
-			flick = v.normalized()
-	elif span > 0.03 and v.length() / span < C.FLICK.speed * k * 0.4:
-		p.flicked = false
+	var fast: bool = span > 0.012 and v.length() >= C.FLICK.dist * k and v.length() / span >= C.FLICK.speed * k
+	# 쓸어서 대시한 손가락은 쓸기가 끝날 때(느려질 때)까지 기체를 끌지 않는다. 그 뒤로는 다시 홀드 이동
+	if p.flicked and not p.get("resumed", false):
+		if span > 0.03 and v.length() / span < C.FLICK.speed * k * 0.3: p.resumed = true
+		else: return
+	var dd: Vector2 = dv * float(save.d.touch.drag)
+	drag += dd
+	p.applied += dd
+	# 쓸기 대시는 화면을 누르고 있지 않던 상태에서 손가락을 대자마자 빠르게 쓸 때만. 홀드 이동 중에는 나가지 않는다
+	if p.mouse or not save.d.touch.flick_dash or not p.fresh or p.flicked: return
+	if now - p.t0 > C.FLICK.start:
+		p.fresh = false
+		return
+	if fast:
+		# 한 번 댄 손가락으로는 한 번만. 쓸면서 끌려간 만큼은 되돌려, 대시가 손을 댄 자리에서 시작하게 한다
+		p.flicked = true
+		flick = v.normalized()
+		drag -= p.applied
+		p.applied = Vector2.ZERO
 
 func _ptr_up(id: int, sp: Vector2) -> void:
 	if not pointers.has(id): return
