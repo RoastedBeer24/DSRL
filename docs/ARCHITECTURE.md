@@ -45,7 +45,11 @@ main.gd (Control, 창 전체)
 | `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |
 | `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림) |
 | `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |
-| `g.hurt(e, dmg, owner)` / `g.nearest(x, y)` | 적에게 피해 / 가장 가까운 적 |
+| `g.hurt(e, dmg, owner, src)` / `g.nearest(x, y)` | 적에게 피해(호스트만. `src` 는 `"main"`·`"sub"`·`"burst"`·`"dash"`, 공용 강화가 갈래를 가린다) / 가장 가까운 적 |
+| `g.stun(e, t)`, `g.slow(e, t, k)`, `g.vuln(e, t, k)` | 적 상태(호스트만, 게스트에 `fs` 로 알림): 묶음(멈추고 공격 안 함. 보스는 안 묶임), 느림(보스는 `C.FOE_ST.boss_slow` 까지), 취약(받는 피해 +k) |
+| `g.slow_bullets(t, k)` | 화면의 적 탄을 잠시 느리게 |
+| `g.add_decoy(x, y, t)` | 미끼(적 탄이 조준하는 대상). 돌려받은 사전의 `x`·`y`·`t` 를 콘텐츠가 고친다 |
+| `g.block_bullet(b)` | 캐릭터가 탄을 막을 때 (양쪽에서 동작) |
 | `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
 | `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때 |
@@ -111,14 +115,19 @@ main.gd (Control, 창 전체)
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
 | 니힐이 여는 차원 | 세계 파일 끝의 `var nihil := {"name", "phase": func(g, e)}` — 그 세계의 힘을 빌린 니힐 패턴. 새 세계를 넣을 때 **반드시 같이 만든다.** 보스 정의 `"dims": n` 이면 등장 때 세계 n개를 무작위로 골라 `e.dims` 에 두고("B" 메시지로 게스트에게도), `run.gd` 의 `dim_world(e)`·`portal`(전환 중 0→1)·`dim_id` 로 연출한다. 그리기 `draw.gd` 의 `_portal`, 배경 섞기 `play.gd` 의 `_dim_bg`, 이름 `hud.gd` |
-| 밸런스 측정 | `scripts/balance-sim.gd` — 화면 없이 런을 끝까지 돌린다 (탄을 피하는 봇, 무작위 강화). `godot --headless --path . -s scripts/balance-sim.gd -- <캐릭터 id,… 또는 all> <시드 수> [dash\|dps\|dpsmax]`. `dash` 는 대시로 탄을 뚫고 다녀 게이지를 재고, `dps` 는 강화 없이 보스 밑에서 20초 화력을 잰다(멀리·가까이·좌우로 흔들며). `dpsmax` 는 강화를 다 모은 상태로 같은 측정을 한다. 캐릭터마다 사람이 할 법한 자리는 맨 위 `STYLE` |
+| 밸런스 측정 | `scripts/balance-sim.gd` — 화면 없이 런을 끝까지 돌린다 (탄을 피하는 봇, 무작위 강화). `godot --headless --path . -s scripts/balance-sim.gd -- <캐릭터 id,… 또는 all> <시드 수> [dash\|dps\|dpsmax\|dps6\|dps1]`. 인자가 없으면 런을 끝까지 돌려 보스별 시간을 찍는다. `dash` 는 대시로 탄을 뚫고 다녀 게이지를 재고, `dps` 는 강화 없이 보스 밑에서 20초 화력을 잰다(멀리·가까이·좌우로 흔들며). `dpsmax` 는 강화를 다 모은 상태로, `dps6` 은 무작위 6장(한 런 분량)을 고른 상태로, `dps1` 은 공격 카드 하나씩 최대 단계로 기본과 비교한다. 마무리·기세·대시·저속 카드는 이 측정에 잡히지 않는다. 캐릭터마다 사람이 할 법한 자리는 맨 위 `STYLE` |
 | 플레이어 탄의 피해 | `pierce` 는 적과 겹친 동안 **초당** `dmg`, `pen` 은 적마다 한 번씩 `dmg` (꿰뚫는 수). 빠르게 지나가는 꿰뚫는 탄은 `pen` 을 쓴다 |
 | 페이즈별 브금 | 보스 정의 `"music_phase": {페이즈: "곡"}` → `play.gd` 의 bossShift |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
-| 공용 강화 | `game/content/upgrades.gd` |
+| 강화 흐름 | 구역마다 두 번: 웨이브 `C.PICK.mid_after` 개 뒤 화면이 비면 `_end("midPick")`(구역 중간), 보스 뒤 구역 끝. 제시는 `run.gd` 의 `roll_upgrades`(고유 `PICK.uniq` + 공용 `PICK.common`, 공격 1장 이상, 수비 `PICK.def_max` 장까지), 적용은 `apply_upgrade`. 코옵에서 둘 다 골랐는지는 `pick_n` 으로 센다 |
+| 강화 카드 형식 | `{"id", "branch": "기본·보조·버스트·대시·특성"(변형은 " · 변형"), "cat": "atk\|def\|util", "name", "max", "excl": [함께 못 고르는 id], "desc": func(lv), "apply"?: func(g, p, lv)}`. 캐릭터 고유는 캐릭터 파일의 `upgrades`, 공용 12종은 `game/content/upgrades.gd`. 단계는 `p.up[id]`, 공통 배율은 `p.mods` (`rate` 기본 공격 간격, `bdur` 버스트 지속, `dash_cd` 등) |
+| 플레이어 탄 옵션 (강화용) | `lock`(그 적만 따라감), `pen`·`skip`(꿰뚫기·이미 맞힌 적 건너뜀), `pierce`(초당 피해), `clear`(탄 지움), `life`, `turn`(유도 회전), `range`, `on_hit` |
+| 누가 쏜 탄인가 | 적 탄의 `b.src` 는 쏜 적의 id, 적의 `shot_t` 는 마지막으로 쏜 시각 (`_update_foes` 가 패턴을 돌리는 동안 `_shooter` 로 잡는다). 되받아치기·'쏜 적에게' 류 강화가 쓴다 |
+| 스침에 반응 | `g.on("graze", func(p, b))` — 스친 탄 `b` 를 넘긴다. 게스트가 받은 상대 스침에는 `b` 가 없다(null) |
+| 보스 체력 | 보스 정의의 `phase_t` (페이즈별 버틸 초) 합 × `C.BOSS_REF_DPS` × 구역 배율 (`run.gd` 의 보스 생성). 페이즈 경계도 `phase_t` 비율로 나눈다. `hp` 를 직접 주면 그 값 |
 | 대사 | `game/content/story/*.json` |
 | 하트 드롭·대시 회피 게이지 | `cfg.gd` 의 `HEART`·`DODGE`. 하트는 `run.gd` 의 `_drop_heart`·`_update_hearts`(코옵: 호스트가 `hs` 떨굼·`hp` 주움을 알린다), 대시 회피는 `_update_bullets` 의 대시 중 처리 |
-| 캐릭터별 대시 | 캐릭터 파일의 `var dash := {"kind": "teleport\|charge\|leap"}`(시간 기본값은 `cfg.gd` 의 `DASH_KIND`). 훅: `on_dash`(시작, 양쪽), `dash_tick(g,p,k)`(매 프레임, k=진행도 0~1), `on_dash_end`. 경로 위치는 `g.dash_at(p,k)`, 대시로 지운 탄을 회피로 셀 때 `g.dash_dodge(p,b)`. 피해는 `g.hurt`(호스트만), 탄 지우기는 `g.block_bullet` |
+| 캐릭터별 대시 | 캐릭터 파일의 `var dash := {"kind": "teleport\|charge\|leap"}`(시간 기본값은 `cfg.gd` 의 `DASH_KIND`). 훅: `dash_target(g,p,to)`(도착점 바꾸기), `on_dash`(시작, 양쪽), `dash_tick(g,p,k)`(매 프레임, k=진행도 0~1. 도약 높이 `p.hop` 을 바꿀 수 있다), `on_dash_end`. 경로 위치는 `g.dash_at(p,k)`, 대시로 지운 탄을 회피로 셀 때 `g.dash_dodge(p,b)`. 피해는 `g.hurt`(호스트만), 탄 지우기는 `g.block_bullet` |
 | 모바일 조작 | 조이스틱·쓸기는 `inp.gd`(손가락 역할 stick/swipe/drag/버튼), 버튼 자리는 `main.gd` 의 `layout()`, 그리기는 `overlay.gd` |
 | HUD | `game/scenes/hud.gd` |
 | UI 틀·아이콘 | 틀은 `assets/ui/frame-*.png` 와 `frames.json`(9칸 분할 여백·늘림), 그리는 곳은 `ui.gd` 의 `nine`·`panel`·`button`. 아이콘은 `assets/ui/<이름>.png` 를 이름으로 불러 쓴다(`assets.icons`). 버스트 버튼 아이콘은 `icon-burst-<캐릭터 id>.png`, 설정 탭은 `tab-*.png` |
