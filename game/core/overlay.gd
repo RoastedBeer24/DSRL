@@ -66,7 +66,7 @@ func _draw() -> void:
 ## 떠오르는 조이스틱: 쥐고 있으면 받침과 손잡이, 아니면 자리만 흐리게
 func _draw_stick(o: Vector2, px: float) -> void:
 	if not app.inp.stick_on: return
-	var R: float = C.STICK.r * px
+	var R: float = app.inp.stick_r() * px
 	var w: float = max(1.0, px * 0.75)
 	var sd: Array = app.inp.stick_draw()
 	if sd.is_empty():

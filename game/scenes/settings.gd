@@ -42,6 +42,7 @@ func _items() -> Array:
 			out.append({"t": "action", "label": "키 설정 기본값으로", "id": "keys"})
 			out.append({"t": "choice", "label": "터치 이동", "d": d.touch, "k": "move", "vals": ["stick", "drag"], "names": ["조이스틱", "끌어서 이동"]})
 			if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 감도", "d": d.touch, "k": "stick", "min": 0.5, "max": 1.5})
+			if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 크기", "d": d.touch, "k": "stick_size", "min": 0.7, "max": 1.6})
 			else: out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
 			out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
 			out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
@@ -69,7 +70,8 @@ func _items() -> Array:
 	]
 
 func _row(i: int) -> Rect2:
-	var h := 22.0 if tab == 1 else ROW_H      # 조작 탭은 줄이 많아 조금 좁게
+	# 줄이 많으면(조작 탭, 터치 항목까지) 돌아가기 버튼 위까지 들어가도록 줄 높이를 줄인다
+	var h: float = min(ROW_H, (_back_rect().position.y - 4.0 - Y0) / max(1, _items().size()))
 	return Rect2(8, Y0 + i * h, C.W - 16, h - 2)
 
 func _tab_rect(i: int) -> Rect2:

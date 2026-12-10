@@ -4,7 +4,7 @@ extends RefCounted
 const P = preload("res://game/run/patterns.gd")
 
 var id := "desert"
-var name := "태양의 사막의 하늘"
+var name := "태양의 사막 하늘"
 var final := false
 var music := "world-desert"
 var bg := ["2a1608", "4a2a10", "6a4018", "ffe0a0"]

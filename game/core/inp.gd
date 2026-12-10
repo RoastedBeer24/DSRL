@@ -89,7 +89,7 @@ func _ptr_move(id: int, sp: Vector2) -> void:
 	if p.role == "stick":
 		# 손가락이 반지름 밖으로 나가면 받침이 따라온다 (방향을 바로 바꿀 수 있게)
 		var off: Vector2 = g - p.base
-		if off.length() > C.STICK.r: p.base = g - off.normalized() * C.STICK.r
+		if off.length() > stick_r(): p.base = g - off.normalized() * stick_r()
 		return
 	if p.role != "drag" and p.role != "swipe": return
 	# 최근 window 초 동안의 이동 (쓸기 감지용)
@@ -136,10 +136,13 @@ func _ptr_up(id: int, sp: Vector2) -> void:
 				_last_tap_pos = g
 
 ## 조이스틱 기울기: 쥔 손가락이 없으면 ZERO. 가운데 조금은 무시한다
+func stick_r() -> float:   # 조이스틱 반지름 (게임 좌표). 설정의 크기를 곱한다
+	return C.STICK.r * float(save.d.touch.get("stick_size", 1.0))
+
 func _stick() -> Vector2:
 	for p in pointers.values():
 		if p.role != "stick": continue
-		var v: Vector2 = (p.pos - p.base) / C.STICK.r
+		var v: Vector2 = (p.pos - p.base) / stick_r()
 		if v.length() < C.STICK.dead: return Vector2.ZERO
 		return v.limit_length(1.0) * float(save.d.touch.get("stick", 1.0))
 	return Vector2.ZERO

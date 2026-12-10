@@ -68,7 +68,7 @@ static func draw(app, g, play) -> void:
 	if play.notice_t > 0.0: ui.text(play.notice, C.W / 2, 60, {"size": "s", "align": "center", "color": Color("ffd24a")})
 
 	if p.gauge >= 100.0 and g.phase != "intro":
-		var hint: String = "버스트 준비 · 화면 두 번 누르기" if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
+		var hint: String = ("버스트 준비 · 화면 두 번 누르기" if app.save.d.touch.double_tap else "버스트 준비") if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
 
 	match g.phase:

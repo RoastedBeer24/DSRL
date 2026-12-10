@@ -161,7 +161,7 @@ func draw(c: CanvasItem) -> void:
 		if lk and items[i][1] == "solo": label = "해금하기 (차원석 %d)" % Content.price(ch)
 		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if lk and items[i][1] == "coop" else {})
 	var help: String
-	if app.inp.touch_seen: help = "끌어서 이동 · 빠르게 쓸어 대시\n두 번 눌러 버스트"
+	if app.inp.touch_seen: help = "조이스틱으로 이동 · 빈 곳을 쓸거나 대시 버튼으로 대시\n버스트 버튼으로 버스트"
 	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · %s 버스트\n키는 설정에서 바꿀 수 있습니다" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 	if msg != "": ui.text(msg, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	else: ui.text(help, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("8a7a9a")})

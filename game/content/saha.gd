@@ -13,7 +13,7 @@ var asset := "saha"
 var color := Color("ffc24a")
 var unlock := true          # 차원석으로 해금
 var stats := {"speed": 166.0, "focus_speed": 76.0, "max_hp": 3, "hit_r": 1.6}
-var quotes := {"win": "\"보물은 내 거~. 아, 네페르 몫도 조금은 남겨 둘게.\"", "lose": "\"쳇, 오늘은 운이 없네. 다음엔 털어 간다?\""}
+var quotes := {"win": "\"보물은 내 거~ 아, 네페르 몫도 조금은 남겨 둘게.\"", "lose": "\"쳇, 오늘은 운이 없네. 다음엔 털어 간다?\""}
 var info := {
 	"world": "태양의 사막 하늘",
 	"intro": "능글맞은 보물 사냥꾼. 허리에 휜 단검 두 자루를 차고 다닌다. 어릴 적부터 함께 자란 네페르가 태양신의 힘에 홀리자 신전으로 숨어들었다.",
