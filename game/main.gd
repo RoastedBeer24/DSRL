@@ -13,7 +13,7 @@ const Content = preload("res://game/content/index.gd")
 const Title = preload("res://game/scenes/title.gd")
 const Tester = preload("res://game/core/tester.gd")
 
-const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 f = clamp((fract(p) - 0.5) * px, -0.5, 0.5) + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
+const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 c = fract(p) - 0.5;\n\tvec2 f = sign(c) * max(abs(c) - (0.5 - 0.5 / px), 0.0) * px + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
 
 var save
 var inp

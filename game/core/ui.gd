@@ -39,7 +39,7 @@ func text(s: String, x: float, y: float, o := {}) -> void:
 		elif al == "right": xx = x - w
 		var p := Vector2(roundf(xx), roundf(yy) + f.get_ascent(sz))
 		if o.get("outline", true):
-			c.draw_string_outline(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 1 if sz < 12 else 2, Color(0.04, 0.02, 0.07, col.a))
+			c.draw_string_outline(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 2 if sz >= 24 else 1, Color(0.04, 0.02, 0.07, col.a))
 		c.draw_string(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 		yy += lh
 
