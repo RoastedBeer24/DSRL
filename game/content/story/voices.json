@@ -34,5 +34,45 @@
   "name": "FA-01",
   "voice_id": "",
   "direction": "부드럽고 다정하다. 잘 웃고, 조금 지친 듯한 숨이 섞인다."
+ },
+ "lyra": {
+  "name": "리라",
+  "voice_id": "",
+  "direction": "화려하고 맑은 아이돌 목소리. 관객에게 말하듯 들뜨지만 끝에 외로움이 비친다."
+ },
+ "elise": {
+  "name": "엘리제",
+  "voice_id": "",
+  "direction": "빠르고 자신만만한 학자 말투. 흥분하면 더 빨라지고 높아진다."
+ },
+ "shiori": {
+  "name": "시오리",
+  "voice_id": "",
+  "direction": "낮고 차갑다. 감정 없이 짧게 끊어 말한다."
+ },
+ "nefer": {
+  "name": "네페르",
+  "voice_id": "",
+  "direction": "고귀하고 거만하다. 느긋하게 내려다보듯 말한다."
+ },
+ "marin": {
+  "name": "마린",
+  "voice_id": "",
+  "direction": "낮고 무뚝뚝하다. 말수가 적고 성실하게 또박또박 말한다."
+ },
+ "neji": {
+  "name": "네지",
+  "voice_id": "",
+  "direction": "차분하고 담담한 소녀 목소리. 서툰 감정이 살짝 묻어난다."
+ },
+ "lingling": {
+  "name": "링링",
+  "voice_id": "",
+  "direction": "밝고 기운찬 소녀. 먹을 얘기만 나오면 목소리가 들뜬다."
+ },
+ "saha": {
+  "name": "사하",
+  "voice_id": "",
+  "direction": "능글맞고 여유롭다. 장난스럽게 말꼬리를 늘인다."
  }
 }
