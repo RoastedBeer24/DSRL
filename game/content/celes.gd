@@ -69,10 +69,10 @@ func update(g, p, dt: float) -> void:
 	elif k.fire_cd <= 0.0:
 		k.fire_cd += 0.12 / (1.0 + 0.15 * p.up.rapid)
 		k.volley += 1
-		var dmg: float = 5.9 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
+		var dmg: float = 4.0 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
 		var off: float = 2.0 if p.focus_in else 9.0
 		for i in 2:
-			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 5.0, "pen": 1 + p.up.pierce, "seed": k.volley + i * 3, "owner": p.idx, "draw": k.draw_blade})
+			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 5.0, "turn": 1.7, "range": 260.0, "pen": 1 + p.up.pierce, "seed": k.volley + i * 3, "owner": p.idx, "draw": k.draw_blade})
 		if p.up.crescent > 0 and k.volley % (7 - 2 * p.up.crescent) == 0:
 			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 45.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
 	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.

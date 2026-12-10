@@ -14,6 +14,10 @@ static func _doc(char_id: String) -> Dictionary:
 		_cache[char_id] = j if j is Dictionary else {}
 	return _cache[char_id]
 
+## 구역에 들어설 때 그 캐릭터가 하는 한마디 { face, text }. 없으면 빈 Dictionary.
+static func zone_line(char_id: String, world_id: String) -> Dictionary:
+	return _doc(char_id).get("_zones", {}).get(world_id, {})
+
 ## 장면의 줄들. scene: "meet" / "defeat" / "shift<N>" (N 은 1부터). 없으면 빈 배열.
 static func lines(char_id: String, boss_id: String, scene: String) -> Array:
 	var b: Dictionary = _doc(char_id).get(boss_id, {})

@@ -32,7 +32,7 @@ func upgrades() -> Array:
 		{"id": "pulse", "branch": "펄스", "name": "보조 포문", "max": 3,
 			"desc": func(lv): return "한 번에 나가는 펄스탄 %d발." % (2 + lv)},
 		{"id": "seek", "branch": "펄스", "name": "추적 펄스", "max": 2,
-			"desc": func(lv): return "펄스탄이 적을 %s 쫓아간다." % ("조금" if lv == 1 else "끈질기게")},
+			"desc": func(lv): return "펄스탄이 적을 %s 쫓아간다." % ("더 잘" if lv == 1 else "끈질기게")},
 		{"id": "spark", "branch": "스침", "name": "스파크", "max": 2,
 			"desc": func(lv): return "탄에 스칠 때마다 가까운 적에게 불꽃이 튄다. 피해 %d." % (9 * lv)},
 		{"id": "over", "branch": "스침", "name": "과부하", "max": 1,
@@ -85,7 +85,7 @@ func update(g, p, dt: float) -> void:
 		if p.firing:
 			k.beam_t -= dt
 			# 저속 중에는 빔이 가늘어지고 그만큼 세진다
-			_burn(g, p, _width(p) / 2.0, 185.0 * (1.0 + 0.18 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
+			_burn(g, p, _width(p) / 2.0, 170.0 * (1.0 + 0.18 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
 	else:
 		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.15 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
 		if k.charge >= 1.0 and p.firing:
@@ -103,10 +103,8 @@ func update(g, p, dt: float) -> void:
 			var n: int = 2 + p.up.pulse
 			for i in n:
 				var o: float = i - (n - 1) / 2.0
-				var s := {"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": 2.9, "r": 3.5, "owner": p.idx, "draw": k.draw_pulse}
-				if p.up.seek > 0:
-					s.turn = 1.5 * p.up.seek
-					s.range = 220.0
+				var s := {"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": 2.4, "r": 3.5,
+					"turn": 1.7 + 1.5 * p.up.seek, "range": 260.0 + 50.0 * p.up.seek, "owner": p.idx, "draw": k.draw_pulse}
 				g.add_shot(s)
 
 ## 버스트: 최대 출력. 굵은 빔을 2.2초 동안 내쏘며 기둥 안의 탄을 지운다.

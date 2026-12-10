@@ -7,8 +7,6 @@ var id := "scifi"
 var name := "폐허 도시의 하늘"
 var final := false
 var music := "world-scifi"
-var line := "쇠로 된 새가 잔뜩 날아다녀! 삑삑거리는 게 좀 귀여운데?"
-var face := "smile"
 var bg := ["0c1a1c", "12282a", "1a383a", "8affc0"]
 var enemies := {
 	"a": {"spr": "drone", "hp": 8.0, "r": 6.0, "score": 100, "fire": func(g, e):

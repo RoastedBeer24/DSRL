@@ -1,5 +1,23 @@
 {
- "_doc": "셀레스 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다.",
+ "_doc": "셀레스 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다. _zones 는 구역에 들어설 때 혼자 하는 한마디다(세계 id 별, 음성 없음).",
+ "_zones": {
+  "youkai": {
+   "face": "base",
+   "text": "불이 혼자 떠다니다니… 낯선 하늘이군요. 경계하겠습니다."
+  },
+  "fantasy": {
+   "face": "smile",
+   "text": "학원의 하늘입니다. 길이라면 제가 잘 압니다."
+  },
+  "scifi": {
+   "face": "flustered",
+   "text": "쇠, 쇠로 된 새가 말을…! 교본에 없던 일입니다."
+  },
+  "rift": {
+   "face": "resolute",
+   "text": "이곳이 균열의 중심. 기사단의 이름으로 끝내겠습니다."
+  }
+ },
  "kuroha": {
   "meet": [
    {

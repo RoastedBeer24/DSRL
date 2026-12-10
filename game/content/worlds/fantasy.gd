@@ -7,8 +7,6 @@ var id := "fantasy"
 var name := "마법 왕국의 하늘"
 var final := false
 var music := "world-fantasy"
-var line := "성이 하늘에 둥둥 떠 있어! 저 책… 방금 눈 깜빡였지?"
-var face := "base"
 var bg := ["0e1830", "182848", "203860", "ffe9a0"]
 var enemies := {
 	"a": {"spr": "imp", "hp": 8.0, "r": 6.0, "score": 100, "fire": func(g, e):

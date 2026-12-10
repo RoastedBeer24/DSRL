@@ -2,6 +2,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Story = preload("res://game/core/story.gd")
 
 static func draw(app, g, play) -> void:
 	var ui = app.ui
@@ -70,10 +71,11 @@ static func draw(app, g, play) -> void:
 			if not coop:
 				# 초상화와 한마디
 				var por: Dictionary = app.assets.chars[p.def.id].portraits
-				ui.portrait(por.get(w.face, por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
+				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
+				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
 				ui.panel(142, 130, C.W - 148, 78, Color(p.def.color, a), Color(0.06, 0.04, 0.1, 0.9 * a))
 				ui.text(p.def.name, 148, 136, {"size": "s", "color": p.def.color, "alpha": a})
-				ui.text(ui.wrap(w.line, C.W - 160), 148, 152, {"alpha": a})
+				ui.text(ui.wrap(zl.get("text", ""), C.W - 160), 148, 152, {"alpha": a})
 		"warn":
 			if int(g.pt * 5.0) % 2 == 0: ui.text("강한 기척이 다가온다…!", C.W / 2, 150, {"align": "center", "color": Color("ff8a7a")})
 		"clear":

@@ -9,8 +9,6 @@ var id := "rift"
 var name := "균열의 근원"
 var final := true
 var music := "boss-nihil"     # 웨이브 없이 바로 보스라 처음부터 보스 곡
-var line := "여기가 하늘이 찢어진 곳… 좋아, 꼼꼼하게 꿰매 줄게!"
-var face := "smile"
 var bg := ["14081c", "221030", "341848", "e0b0ff"]
 var enemies := {}
 

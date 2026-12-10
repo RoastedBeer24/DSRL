@@ -7,9 +7,6 @@ var id := "youkai"
 var name := "요괴의 하늘"
 var final := false
 var music := "world-youkai"
-# 구역 시작 때 캐릭터가 하는 말과 표정
-var line := "와, 고향 하늘이다! 다들 잘 지냈으려나~?"
-var face := "laugh"
 # 배경 색: [바탕, 먼 구름, 가까운 구름, 흩날리는 입자]
 var bg := ["1a1028", "2a1838", "3a2048", "ff9ac8"]
 # 일반 적: spr 그림(assets/enemies), hp 체력, r 판정 반지름, score 점수, fire(g, e) 매 갱신마다, death(g, e) 쓰러질 때
