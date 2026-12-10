@@ -112,7 +112,8 @@ docs/           기획서, 코드 구조(ARCHITECTURE.md), 배포(RELEASE.md)
 - 스킬: `.claude/skills/pixelfx/SKILL.md`
 - 스킬의 도구(`tools/render.mjs` 등)는 pixelfx 체크아웃에서 동작한다. 세션 시작 시 `scripts/setup-pixelfx.sh`가 `.pixelfx/`에 받아 둔다(gitignore 대상). 없으면 직접 실행한다.
 - 이펙트를 렌더하면 contact sheet PNG를 **직접 열어 눈으로 확인**한 뒤 쓴다.
-- 게임에서는 스프라이트 시트로 구워서 쓴다 (`scripts/bake-fx.sh` → `assets/fx/`).
+- 게임에서는 스프라이트 시트로 구워서 쓴다 (`scripts/bake-fx.sh` → `assets/fx/`, 빛 번짐 그림 `assets/fx/glow/` 도 같이 만든다).
+- 탄과 이펙트는 **VFX 풍**: 망점 없이 매끈한 빛(흰 심지 → 밝은 색 → 본색), 바깥 번짐은 게임이 더한다 (`docs/ARCHITECTURE.md` '빛 번짐').
 - 이펙트 팔레트는 공용 팔레트가 정해지면 그 색에 맞춘다.
 
 ## 에셋 규칙

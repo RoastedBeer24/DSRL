@@ -1,25 +1,40 @@
 // 셀레스 반사 화살: 방패가 막은 탄이 되돌아가는 작은 빛 화살. 오른쪽이 진행 방향.
-import { fit, TAU, WHITE } from "../../core/index.js";
+// 또렷한 쐐기 화살촉(흰 심지 → 연금빛 → 금빛 테)과 두 줄 굵기의 빛 자루, 뒤로 진짜 알파로 매끈하게 옅어지는 꼬리.
+// 망점·무작위 없음. 움직임은 밝기 맥동과 자루를 따라 흐르는 하이라이트 하나뿐이다.
+import { fit, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL celes bolt", desc: "A small arrow of reflected light: white chevron head, short gold dashes behind.",
+  name: "DSRL celes bolt", desc: "A small clean arrow of reflected light: crisp wedge head, white core to gold rim, a shaft that fades smoothly behind.",
   tags: ["dsrl", "projectile", "loop"],
   size: [18, 8], origin: [13, 4], duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 3 },
 };
 
+// 진짜 알파로 칠한다 (망점 없음): fn 이 [색, 알파] 를 돌려주면 그 칸에 섞는다
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), f = Math.floor((t / meta.duration) * 4) % 4;
-  // 화살촉
-  p.shade(-3, -3, 4, 3, (x, y) => {
-    const ay = Math.abs(y), d = 3.5 - x;       // 끝에서의 거리
-    if (d < 0 || ay > d * 0.5 + 0.1) return;
-    if (d > 4.5 && ay < 1) return;             // 뒤쪽을 파내 쐐기 모양으로
-    return ay < 0.6 && d < 4 ? WHITE : C[2];
+  const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);
+  const hx = -9 + k * 9;                                   // 자루를 따라 앞으로 흐르는 하이라이트
+  paint(p, -13, -4, 5, 4, (x, y) => {
+    const ay = Math.abs(y);                                // 가운데 두 줄: ay = 0.5, 다음 줄 1.5 ...
+    // 화살촉: 칼끝 x = 4, 뒤로 갈수록 넓어지는 쐐기 (x -1 ~ 4)
+    if (x > -1.5 && x < 4) {
+      const half = (4 - x) * 0.62;
+      if (ay < half) {
+        const d = half - ay;                               // 테에서 안쪽으로
+        if (ay < 1 && x < 2.6) return [WHITE, 1];
+        return [d > 1 ? C[3] : x > 2.6 ? C[3] : C[2], 1];
+      }
+    }
+    // 자루: 두 줄, 앞쪽은 밝고 뒤로 옅어진다
+    if (ay < 1 && x < -1) {
+      const u = (-1 - x) / 12;                             // 0(촉 쪽) → 1(끝)
+      if (u > 1) return;
+      const c = Math.abs(x - hx) < 1 ? WHITE : u < 0.35 ? C[3] : u < 0.7 ? C[2] : C[1];
+      return [c, Math.min(1, (1 - u) * (1.5 + 0.3 * pulse))];
+    }
+    // 화살촉 둘레 한 칸의 옅은 테
+    if (x > -2.5 && x < 5 && ay < (5 - x) * 0.62 + 0.4) return [C[1], 0.3 + 0.15 * pulse];
   });
-  // 자루와 꼬리
-  for (let x = -8; x <= -1; x++) { p.px(x, -0.5, x > -5 ? C[3] : C[2]); p.px(x, 0.5, x > -5 ? C[2] : C[1]); }
-  const tx = -10 - (f % 2);
-  p.px(tx, -0.5, C[1]); p.px(tx - 1, 0.5, C[1]); if (f < 2) p.px(tx - 2, -0.5, C[0]);
-  p.glow(1, 0, 4, C[2], 0.5);
 }

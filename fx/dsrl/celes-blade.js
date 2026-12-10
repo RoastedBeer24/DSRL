@@ -1,60 +1,61 @@
 // 셀레스 기본 사격: 검 모양으로 뭉친 빛의 투사체. 오른쪽이 진행 방향(칼끝).
-// 칼날·코등이·손잡이의 실루엣을 한 덩어리의 빛으로 칠한다(재질 구분 없음):
-// 흰 중심 → 연한 금빛 → 금빛 가장자리, 둘레에 옅은 빛 번짐, 손잡이 뒤로 흩어지는 빛 꼬리.
-import { fit, TAU, WHITE } from "../../core/index.js";
+// 칼날·코등이·손잡이·폼멜을 픽셀 격자 위에 좌우 대칭으로 또렷하게 찍고, 한 덩어리의 빛으로 칠한다(재질 구분 없음):
+// 가장자리에서 안쪽으로 금빛 → 연금빛 → 흰 심지. 둘레에 진짜 알파의 옅은 테 한 칸, 폼멜 뒤로 매끈하게 옅어지는 꼬리.
+// 움직임은 은은하게: 칼날을 따라 미끄러지는 하이라이트 하나와 밝기 맥동만 둔다. 바깥 빛 번짐은 게임이 더한다.
+import { fit, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL celes blade", desc: "A sword-shaped bolt of pure light pointing right: blade, crossguard and grip as one glowing silhouette with a soft halo and a dissolving tail.",
+  name: "DSRL celes blade", desc: "A sword-shaped bolt of pure light pointing right: a crisp symmetric blade, crossguard, grip and pommel as one glowing silhouette, white core to gold rim, with a smooth fading tail.",
   tags: ["dsrl", "projectile", "loop"],
   size: [34, 13], origin: [22, 6], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#7a5a1e", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 1 },
 };
 
-// 검 실루엣까지의 '안쪽 깊이'. 0 이하면 바깥. 칼날·코등이·손잡이를 하나의 모양으로 합친다.
-function depth(x, y) {
+// 검 실루엣(정수 칸, y 는 중심선에서의 거리). 칸 x: -22 ~ 11
+function inside(x, y) {
   const ay = Math.abs(y);
-  let d = -9;
-  // 칼날: x -12 ~ 10, 끝으로 갈수록 가늘어지는 뾰족한 날
-  if (x >= -12 && x <= 10.5) {
-    const h = x < 3 ? 1.9 : 1.9 * (10.5 - x) / 7.5;
-    d = Math.max(d, h - ay);
-  }
-  // 코등이: x -14 ~ -12, 위아래로 넓다
-  if (x >= -14.5 && x <= -11.5) d = Math.max(d, Math.min(3.6 - ay, 1.5 - Math.abs(x + 13)));
-  // 손잡이: x -19 ~ -14
-  if (x >= -19.5 && x <= -14) d = Math.max(d, 1.1 - ay);
-  // 폼멜: 손잡이 끝의 작은 구슬
-  d = Math.max(d, 1.6 - Math.hypot(x + 20, y));
-  return d;
+  if (x >= -8 && x <= 10) return ay <= (x <= 3 ? 2 : x <= 7 ? 1 : 0);      // 칼날과 뾰족한 칼끝
+  if (x >= -11 && x <= -9) return ay <= (x === -10 ? 4 : 3);                 // 코등이 (끝이 둥글다)
+  if (x >= -15 && x <= -12) return ay === 0;                                 // 손잡이 (가늘게)
+  if (x >= -18 && x <= -16) return ay <= (x === -17 ? 2 : 1);                // 폼멜
+  return false;
+}
+
+// 가장자리에서 몇 칸 안쪽인가 (1 = 가장자리)
+function depth(x, y) {
+  if (!inside(x, y)) return 0;
+  for (let d = 1; d < 3; d++)
+    for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) if (!inside(x + dx, y + dy)) return d;
+  return 3;
 }
 
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * TAU;
-  // 손잡이 뒤로 흩어지는 빛 꼬리
-  const tail = 7 + Math.sin(ph) * 1.5;
-  for (let x = -22; x > -22 - tail; x--) {
-    const a = 1 - (-22 - x) / tail;
-    p.dot(x, 0, C[2], a * 0.75);
-    if (a > 0.5) { p.dot(x, -1, C[1], (a - 0.5)); p.dot(x, 1, C[1], (a - 0.5)); }
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  const pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);             // 0 → 1 → 0, 이음매 없음
+  const hx = -8 + k * 22;                                           // 칼날을 따라 미끄러지는 하이라이트
+  // 꼬리: 폼멜 뒤로 가운데 줄은 길게, 옆 줄은 짧게, 진짜 알파로 옅어진다
+  for (let x = -19; x >= -22; x--) {
+    const u = (-19 - x) / 4;
+    p.blend(x + 0.5, 0.5, C[2], (1 - u) * (0.75 + 0.15 * pulse));
+    if (u < 0.45) { p.blend(x + 0.5, -0.5, C[1], (0.45 - u) * 1.2); p.blend(x + 0.5, 1.5, C[1], (0.45 - u) * 1.2); }
   }
-  p.shade(-22, -5, 12, 5, (x, y, out) => {
-    const d = depth(x, y);
-    // 둘레의 빛 번짐: 실루엣 바깥 한두 칸
-    if (d <= 0) {
-      if (d > -1.3) { out.a = 0.45 * (1 + d / 1.3); return C[1]; }
-      return;
+  for (let y = -6; y <= 6; y++)
+    for (let x = -22; x <= 11; x++) {
+      const d = depth(x, y);
+      if (!d) {
+        // 실루엣 바로 바깥 한 칸: 옅은 금빛 테 (칼날 쪽만, 진짜 알파)
+        if (x >= -11 && x <= 10 && (inside(x + 1, y) || inside(x - 1, y) || inside(x, y + 1) || inside(x, y - 1)))
+          p.blend(x + 0.5, y + 0.5, C[1], 0.28 + 0.1 * pulse);
+        continue;
+      }
+      let c = d === 1 ? C[1] : d === 2 ? C[2] : WHITE;
+      // 칼날 가운데 줄은 흰 심지, 손잡이·폼멜 가운데는 연금빛
+      if (d >= 2 && y === 0 && x >= -8) c = WHITE;
+      else if (x < -11) c = d >= 2 ? WHITE : x >= -15 ? C[2] : C[1];   // 손잡이는 연금빛 한 줄, 폼멜은 흰 심
+      // 흐르는 하이라이트: 칼날 안쪽 줄을 한 칸씩 희게
+      if (x >= -8 && Math.abs(y) === 1 && Math.abs(x - hx) < 1.5) c = d === 1 ? C[2] : C[3];
+      p.px(x + 0.5, y + 0.5, c);
     }
-    // 안쪽은 깊을수록 밝다. 일렁임: 칼날을 따라 흐르는 밝은 띠
-    const wave = 0.35 * Math.sin(x * 0.7 - ph * 2);
-    const k = d + wave;
-    if (k > 1.15) return WHITE;
-    if (k > 0.7) return C[3];
-    if (k > 0.35) return C[2];
-    return C[1];
-  });
-  // 칼끝과 코등이의 빛
-  const pulse = 0.6 + 0.4 * Math.sin(ph * 2);
-  p.glow(9, 0, 4, C[2], 0.5 * pulse);
-  p.glow(-13, 0, 4, C[2], 0.3);
-  p.glow(0, 0, 8, C[2], 0.18);
+  // 코등이 가운데 보석처럼 빛나는 점
+  p.px(-9.5, 0.5, WHITE);
 }

@@ -1,59 +1,44 @@
-// 적 격파: 흰 섬광, 빠르게 퍼지는 고리, 감속하는 불꽃 조각, 식어 가는 불덩이. 공중 이펙트라 바닥이 없다.
-import { Lights, Rng, fit, ease, TAU, WHITE } from "../../core/index.js";
+// 적 격파: 흰 섬광, 빠르게 퍼지며 옅어지는 고리, 여덟 방향으로 감속하며 사라지는 빛줄기, 식어 가며 오그라드는 불덩이.
+// 공중 이펙트라 바닥이 없다. 전부 대칭이고 무작위가 없다. 불덩이는 흰 심지 → 노랑 → 주황 → 빨강 테의 동심 띠로 또렷하게,
+// 고리와 빛줄기 끝은 진짜 알파로 옅어진다. 연기 없음.
+import { fit, ease, WHITE } from "../../core/index.js";
 
 export const meta = {
   name: "DSRL pop",
-  desc: "Airborne enemy pop: white flash, a ring snapping out, sparks that brake and wink out, fire puffs cooling.",
+  desc: "Clean airborne enemy pop: white flash, a ring snapping out and fading, eight symmetric streaks that brake and fade, a banded fireball cooling and shrinking.",
   tags: ["dsrl", "explosion", "one-shot"],
   size: [64, 64], origin: [32, 32], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a1a", "#7a1626", "#d8342c", "#ff8a2a", "#ffd24a", "#fff3b0", "#ffffff"], seed: 5 },
 };
 
-export function create(o) {
-  const C = fit(o.palette, 7), R = new Rng(o.seed), lights = new Lights();
-  lights.add(0, 0, 26, C[4], 0.8, 0.3);
-  const sparks = Array.from({ length: 11 }, (_, i) => {
-    const a = (i / 11) * TAU + R.range(-0.25, 0.25);
-    return { x: 0, y: 0, a, sp: R.range(120, 230), life: R.range(0.25, 0.44), px: 0, py: 0 };
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+
+export function draw(p, t, o) {
+  const C = fit(o.palette, 7), D = meta.duration, k = t / D;
+  if (k >= 0.97) return;
+  // 불덩이: 0.04 초 만에 커졌다가 식으며 오그라든다
+  const fb = t < 0.04 ? 7 + 150 * t : 13 * Math.max(0, 1 - (t - 0.04) / 0.36) ** 0.8;
+  const heat = Math.min(1, t / 0.36);                     // 0 뜨거움 → 1 식음
+  // 고리
+  const u = t / 0.28, ring = 3 + 22 * ease.outExpo(Math.min(1, u));
+  // 빛줄기: 머리 거리와 꼬리 길이
+  const sk = Math.min(1, t / 0.4), head = 4 + 24 * ease.outCubic(sk), tail = 10 * (1 - sk) + 2;
+  paint(p, -32, -32, 32, 32, (x, y) => {
+    const dx = x + 0.5, dy = y + 0.5, r = Math.hypot(dx, dy);   // 가운데 칸(-1, -1) 기준
+    if (r < fb) {
+      const v = r / fb, I = (1 - v) * (1 - heat * 0.75) + (1 - heat) * 0.25;
+      const c = I > 0.75 ? WHITE : I > 0.55 ? C[5] : I > 0.38 ? C[4] : I > 0.22 ? C[3] : I > 0.1 ? C[2] : C[1];
+      return [c, v > 0.85 && heat > 0.5 ? 0.6 : 1];
+    }
+    if (u < 1 && Math.abs(r - ring) < (u < 0.35 ? 1 : 0.55)) return [u < 0.3 ? WHITE : C[5], Math.min(1, 1.4 - u * 1.4)];
+    // 여덟 방향 빛줄기 (가로·세로·대각선 위의 한 칸 굵기)
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (sk < 1 && (ax === 0 || ay === 0 || ax === ay)) {
+      const q = (head - r) / tail;                         // 0 머리 → 1 꼬리 끝
+      if (q >= -0.1 && q <= 1) {
+        const c = q < 0.25 ? (sk < 0.5 ? WHITE : C[5]) : q < 0.6 ? C[5] : C[4];
+        return [c, (1 - q * 0.6) * Math.min(1, (1 - sk) * 3)];
+      }
+    }
   });
-  const puffs = Array.from({ length: 6 }, () => {
-    const a = R.range(0, TAU), d = R.range(2, 7);
-    return { x: Math.cos(a) * d, y: Math.sin(a) * d, vx: Math.cos(a) * R.range(10, 26), vy: Math.sin(a) * R.range(10, 26), r: R.range(3.5, 6), life: R.range(0.26, 0.42), d: R.range(0, 0.05) };
-  });
-  let t = 0;
-  return {
-    update(dt) {
-      t += dt;
-      for (const s of sparks) {
-        s.px = s.x; s.py = s.y;
-        s.sp -= s.sp * 7 * dt;
-        s.x += Math.cos(s.a) * s.sp * dt; s.y += Math.sin(s.a) * s.sp * dt;
-      }
-      lights.update(dt);
-    },
-    draw(p) {
-      for (const f of puffs) {
-        const a = t - f.d;
-        if (a < 0 || a > f.life) continue;
-        const k = a / f.life, x = f.x + f.vx * a, y = f.y + f.vy * a, r = f.r * (1 - k * 0.75);
-        p.circle(x, y, r, k < 0.3 ? C[4] : k < 0.6 ? C[3] : k < 0.85 ? C[2] : C[1]);
-        if (k < 0.5) p.circle(x - 0.5, y - 0.5, r * 0.5, k < 0.25 ? C[6] : C[5]);
-      }
-      const u = t / 0.26;
-      if (u < 1) {
-        const r = 3 + 21 * ease.outExpo(u);
-        p.ring(0, 0, r, u < 0.4 ? 2 : 1, u < 0.3 ? WHITE : C[5], 1.4 - u * 1.3);
-        p.glowRing(0, 0, r, 4, C[3], 0.4 * (1 - u));
-      }
-      for (const s of sparks) {
-        if (t > s.life) continue;
-        const k = 1 - t / s.life;
-        p.line(s.px, s.py, s.x, s.y, k > 0.5 ? C[6] : C[4], Math.min(1, k * 2));
-        p.px(s.x, s.y, k > 0.4 ? WHITE : C[4]);
-        p.light(s.x, s.y, C[3], 0.4 * k);
-      }
-      if (t < 0.07) p.circle(0, 0, 8 * (1 - t / 0.07) + 2, WHITE);
-      lights.draw(p);
-    },
-  };
 }

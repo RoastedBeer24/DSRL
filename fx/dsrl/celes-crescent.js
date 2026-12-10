@@ -1,30 +1,41 @@
 // 셀레스 초승달 검기: 진행 방향(오른쪽)에 수직으로 넓게 펼쳐진 초승달. 볼록한 쪽이 앞.
-import { fit, TAU, WHITE } from "../../core/index.js";
+// 앞날은 흰 심지, 안쪽으로 연금빛 → 금빛, 안쪽 가장자리는 진짜 알파로 옅어진다. 양 끝은 뾰족하게 가늘어진다.
+// 뒤에는 같은 모양의 잔상 한 겹(진짜 알파). 날을 따라 위에서 아래로 흐르는 하이라이트 하나와 밝기 맥동만 둔다.
+import { fit, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL celes crescent", desc: "A wide crescent of light flying convex side first, with a dithered afterimage behind.",
+  name: "DSRL celes crescent", desc: "A wide crescent of light flying convex side first: white leading edge, gold body fading inward, one clean afterimage.",
   tags: ["dsrl", "projectile", "loop"],
   size: [18, 42], origin: [11, 21], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 2 },
 };
 
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+
+const R = 28, CX = -22, SP = 0.72;
+// 초승달 좌표: u 0(위 끝) → 1(아래 끝), v 0(안쪽) → 1(앞날). 밖이면 null
+function lens(x, y, cx, wMax) {
+  const dx = x - cx, d = Math.hypot(dx, y), ang = Math.atan2(y, dx);
+  if (Math.abs(ang) > SP || d > R) return null;
+  const u = (ang + SP) / (2 * SP), w = 0.6 + wMax * Math.sin(Math.PI * u) ** 0.9;
+  if (d < R - w) return null;
+  return { u, v: (d - (R - w)) / w };
+}
+
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * TAU;
-  const R = 28, cx = -22, sp = 0.7;
-  // 잔상 두 겹
-  for (let k = 2; k >= 1; k--)
-    p.arc(cx - k * 3, 0, R, (u) => 3.5 * Math.sin(Math.PI * u), -sp + 0.08 * k, sp - 0.08 * k,
-      k === 2 ? C[0] : C[1], (u) => (k === 2 ? 0.3 : 0.5) * Math.sin(Math.PI * u) * (0.8 + 0.2 * Math.sin(ph + k)));
-  // 본체
-  p.arc(cx, 0, R, (u) => 0.8 + 5 * Math.sin(Math.PI * u) ** 0.8, -sp, sp,
-    (u, v) => {
-      const sh = Math.sin(u * 9 - ph);        // 날을 따라 흐르는 빛
-      if (v > 0.62) return WHITE;
-      if (v > 0.34) return sh > 0.6 ? WHITE : C[3];
-      return v > 0.14 ? C[2] : C[1];
-    }, (u, v) => (v < 0.14 ? 0.6 : 1));
-  // 양 끝 반짝임
-  const e = 0.5 + 0.5 * Math.sin(ph);
-  if (e > 0.5) { p.px(cx + R * Math.cos(sp) + 1, -R * Math.sin(sp) - 1, C[3]); p.px(cx + R * Math.cos(sp) + 1, R * Math.sin(sp), C[3]); }
-  p.glow(3, 0, 8, C[2], 0.45);
+  const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);
+  paint(p, -11, -21, 7, 21, (x, y) => {
+    const m = lens(x, y, CX, 5.6);
+    if (m) {
+      const { u, v } = m, end = Math.sin(Math.PI * u);    // 양 끝으로 갈수록 가늘고 어둡다
+      const hl = Math.abs(u - k) < 0.08 ? 0.12 : 0;        // 날을 따라 흐르는 하이라이트
+      const I = v + hl - (1 - end) * 0.25;
+      if (I > 0.7) return [WHITE, 1];
+      if (I > 0.45) return [C[3], 1];
+      if (I > 0.22) return [C[2], 1];
+      return [C[1], 0.45 + 0.25 * pulse];                  // 안쪽 가장자리: 진짜 알파로 옅게
+    }
+    const g = lens(x, y, CX - 3.5, 4.2);                   // 잔상
+    if (g) return [C[1], (0.18 + 0.32 * g.v) * Math.sin(Math.PI * g.u) * (0.85 + 0.15 * pulse)];
+  });
 }

@@ -1,34 +1,36 @@
-// 부적 명중: 붉은 인(印)이 번쩍 찍히고, 종이가 조각나 팔랑이며 흩어진다.
-import { Rng, fit, TAU, WHITE } from "../../core/index.js";
+// 부적 명중: 붉은 인(印)이 흰빛으로 번쩍 찍혔다 붉게 식으며 옅어지고, 빛나는 종이 조각 여섯이 대칭으로 흩어진다.
+// 인장은 네모 테두리 안에 십자 획, 또렷한 한 칸 선. 고리 하나가 퍼진다. 조각은 2×1 작은 직사각형으로 깜빡이지 않고,
+// 진짜 알파로 옅어지며 아래로 처진다. 무작위 없음.
+import { fit, ease, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL talisman hit", desc: "A paper talisman bursts on contact: a red seal mark flashes, then paper scraps flutter away.",
+  name: "DSRL talisman hit", desc: "A paper talisman bursts on contact: a red seal stamps white then cools and fades, a warm ring spreads, six glowing scraps fly out symmetrically.",
   tags: ["dsrl", "impact", "one-shot"],
   size: [36, 36], origin: [18, 18], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#c9b48a", "#f4ead0", "#ffffff", "#5a3a2a", "#d8243c", "#ffd9a0"], seed: 6 },
 };
 
-export function create(o) {
-  const C = fit(o.palette, 6), R = new Rng(o.seed);
-  const scraps = Array.from({ length: 8 }, (_, i) => ({ a: (i / 8) * TAU + R.range(-0.3, 0.3), v: R.range(40, 90), w: R.range(0, TAU), c: i % 4 === 0 ? C[4] : i % 2 ? C[1] : C[0] }));
-  let t = 0;
-  return {
-    update(dt) { t += dt; },
-    draw(p) {
-      const k = 1 - t / 0.3;
-      // 인장: 네모 테두리 안에 십자 획. 찍히는 순간 희고, 곧 붉어지며 사라진다
-      if (t < 0.14) {
-        const c = t < 0.04 ? WHITE : C[4], s = t < 0.04 ? 5 : 4, a = 1.2 - t / 0.14;
-        for (let i = -s; i <= s; i++) { p.px(i, -s, c, a); p.px(i, s, c, a); p.px(-s, i, c, a); p.px(s, i, c, a); }
-        for (let i = -s + 2; i <= s - 2; i++) { p.px(i, 0, c, a); p.px(0, i, c, a); }
-      }
-      // 종이 조각: 팔랑이며(가로·세로로 뒤집히며) 퍼지다 아래로 처진다
-      for (const s of scraps) {
-        if (k < 0.12) continue;
-        const d = s.v * t * (1 - t * 1.3), x = Math.cos(s.a) * d, y = Math.sin(s.a) * d + t * t * 70;
-        if (Math.sin(t * 38 + s.w) > 0) p.rect(x, y, 3, 1, s.c); else p.rect(x, y, 1, 3, s.c);
-      }
-      p.glow(0, 0, 9, C[5], 0.5 * k);
-    },
-  };
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+
+export function draw(p, t, o) {
+  const C = fit(o.palette, 6), k = t / meta.duration;
+  if (k >= 0.95) return;
+  const fade = 1 - k / 0.95;
+  const s = t < 0.04 ? 5 : 4, sa = t < 0.18 ? 1 : Math.max(0, 1 - (t - 0.18) / 0.08);   // 인장 크기·알파
+  const sc = t < 0.04 ? WHITE : t < 0.09 ? C[5] : C[4];
+  const ring = 4 + 12 * ease.outCubic(Math.min(1, k / 0.8));
+  const sd = 3 + 13 * ease.outCubic(k), drop = 10 * k * k;
+  paint(p, -18, -18, 18, 18, (fx, fy) => {
+    const x = Math.floor(fx), y = Math.floor(fy), ax = Math.abs(x), ay = Math.abs(y);   // 가운데 칸 (0, 0)
+    if (sa > 0) {
+      if ((Math.max(ax, ay) === s) || (x === 0 && ay <= s - 2) || (y === 0 && ax <= s - 2)) return [sc, sa];
+    }
+    for (let i = 0; i < 6; i++) {                                // 종이 조각
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 6 + Math.PI / 6;
+      const px = Math.round(Math.cos(a) * sd), py = Math.round(Math.sin(a) * sd + drop);
+      if (k > 0.08 && (x === px || x === px + 1) && y === py) return [i % 2 ? C[2] : C[5], Math.min(1, fade * 2)];
+    }
+    const r = Math.hypot(fx, fy);
+    if (k > 0.05 && k < 0.85 && Math.abs(r - ring) < 0.55) return [C[5], Math.min(1, 1.3 * (1 - k / 0.85))];
+  });
 }

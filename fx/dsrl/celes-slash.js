@@ -1,33 +1,36 @@
 // 셀레스 버스트 '빛의 일섬': 화면을 가로지르는 넓은 검기 띠의 한 조각. 가로 40 간격으로 이어 붙인다. 위로 쓸고 올라간다.
-// 밝은 앞날, 흰 몸통, 뒤로 흩어지며 옅어지는 빛(망점으로 사라진다)과 반짝이.
-import { fit, TAU, WHITE } from "../../core/index.js";
+// 위가 앞날: 진짜 알파의 옅은 앞빛 한 칸 → 흰 칼날 → 연금빛 → 금빛, 그 아래로 빛의 자취가 진짜 알파로 매끈하게 옅어진다.
+// 가로 무늬는 40 칸 주기라 이어 붙여도 이음매가 없다. 칼날을 따라 미끄러지는 하이라이트 하나만 움직인다.
+import { fit, WHITE } from "../../core/index.js";
 
 export const meta = {
-  name: "DSRL celes slash", desc: "One 40px-wide tile of a broad horizontal blade of light sweeping upward, with a dithered golden wake; tiles left to right.",
+  name: "DSRL celes slash", desc: "One 40px-wide tile of a broad horizontal blade of light sweeping upward: white edge, gold body, a smooth translucent wake; tiles left to right.",
   tags: ["dsrl", "burst", "loop", "tile"],
   size: [40, 36], origin: [20, 9], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 6 },
 };
 
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+
 const W = 40;
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * TAU;
-  p.shade(-19.5, -8.5, 19.4, 26.4, (x, y, out) => {
-    const u = ((x + 20) / W) * TAU;               // 가로로 한 조각에 한 바퀴: 좌우가 이어진다
-    const top = -4.5 + 1.0 * Math.sin(u + ph) + 0.5 * Math.sin(u * 3 - ph);
-    if (y < top - 2) return;
-    if (y < top - 1) { out.a = 0.45; return C[2]; }   // 앞날 위로 번지는 빛
-    if (y < top) return C[2];
-    if (y < top + 4) return WHITE;                 // 칼날
-    if (y < top + 6) return Math.sin(u * 2 - ph) > 0.1 ? WHITE : C[3];
-    if (y < top + 8) return C[3];
-    // 뒤따르는 빛: 아래로 갈수록 망점으로 옅어진다. 끝자락은 완만하게 물결친다
-    const len = 15 + 2.5 * Math.sin(u * 2 + ph) + 1.5 * Math.sin(u * 5 - ph);
-    const d = (y - top - 8) / len;
-    if (d > 1) return;
-    out.a = (1 - d) * (1 - d) * 0.95;
-    // 반짝이: 흘러내리는 밝은 점
-    if (Math.sin(u * 4 + y * 1.3 + ph * 2) > 0.93 && d < 0.8) { out.a = 1; return C[3]; }
-    return d < 0.25 ? C[2] : d < 0.6 ? C[1] : C[0];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  const top = -5;
+  paint(p, -20, -9, 20, 27, (x, y) => {
+    const u = (x + 20) / W;                                // 0..1, 한 조각에 한 주기
+    let hd = Math.abs(u - k); hd = Math.min(hd, 1 - hd);  // 흐르는 하이라이트까지의 거리(주기)
+    const hl = hd < 0.08;
+    const dy = y - top;
+    if (dy < -1) return;
+    if (dy < 0) return [C[2], 0.4];                        // 앞날 위 한 칸의 옅은 빛
+    if (dy < 3) return [WHITE, 1];                         // 칼날
+    if (dy < 5) return [hl ? WHITE : C[3], 1];
+    if (dy < 7) return [hl ? C[3] : C[2], 1];
+    // 자취: 길이는 한 주기의 완만한 물결, 진짜 알파로 매끈하게 옅어진다
+    const len = 17 + 2 * Math.cos(u * Math.PI * 2 * 2);
+    const q = (dy - 7) / len;
+    if (q >= 1) return;
+    const a = (1 - q) * (1 - q);
+    return [q < 0.55 ? C[2] : C[1], a * 0.9];
   });
 }

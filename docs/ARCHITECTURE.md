@@ -21,7 +21,10 @@ Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **27
 
 ```
 main.gd (Control, 창 전체)
- ├ SubViewport 270×480 ─ screen.gd ─ draw_game(): 장면 스택을 아래부터 차례로 draw(c)
+ ├ SubViewport 270×480
+ │   ├ under_layer (layer.gd, z -2)  바탕색 + ui.under (전장 배경)
+ │   ├ glow_layer  (layer.gd, z -1)  ui.glow 를 더하기 합성으로: 빛 번짐(블룸)
+ │   └ screen.gd   (z 0)  draw_game(): 장면 스택을 아래부터 차례로 draw(c)
  ├ TextureRect  위 화면을 정수 배율(또는 화면 맞춤)로 확대
  └ overlay.gd   창 해상도로 그리는 것: 초상화(256 원본 그대로), 터치 버튼
 ```
@@ -50,6 +53,16 @@ main.gd (Control, 창 전체)
 갱신 순서: 구역 진행 → 플레이어 → 탄 지우는 고리 → 적 → 플레이어 탄 → 적 탄 → 광선 → 이펙트.
 
 보스 상태: `enter`(등장, 무적) → `fight` ⇄ `shift`(페이즈 전환, 무적) → `down`(쓰러짐. 격파 대화가 끝날 때까지 남는다) → `leave`(물러남).
+
+## 빛 번짐 (VFX)
+
+탄·이펙트는 망점 없는 매끈한 그림(흰 심지 → 밝은 색 → 본색 → 옅어지는 테)이고, 둘레의 빛은 게임이 더한다.
+
+- `screen` 이 그리는 동안 `D.glow`(= `ui.glow`)에 번짐 항목을 쌓고, 그 뒤 `glow_layer` 가 더하기 합성으로 그린다. 항목은 `[텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, 색]` 또는 `Callable(c)`.
+- 이펙트·적 탄의 번짐 그림은 `scripts/make-glow.py` 가 굽는다 (`assets/fx/glow/`, `assets/bullets/glow/`, 둘레 여백 8 = `assets.gd GLOW_PAD` = `draw.gd PAD`). `bake-fx.sh` 가 끝에 같이 돌린다. 탄 그림을 바꾸면 `make-sprites.py` 다음에 직접 돌린다.
+- `D.fx_frame`·`D.fx_rot`·적 탄은 번짐을 알아서 붙인다. 코드로 그리는 빛은 `D.ring`(고리·호), `D.streak`(빛줄기), `D.dot`(작은 표시)을 쓴다.
+- 화면 흔들림은 `D.off` 로 번짐에도 똑같이 준다.
+- pixelfx 이펙트를 새로 만들 때: 반투명은 진짜 알파로 칠하고(`out.a<1`·알파 있는 `p.dot` 은 망점이 된다), `p.glow` 같은 바깥 번짐은 넣지 않는다.
 
 ## 초상화 그리기
 
@@ -91,7 +104,7 @@ main.gd (Control, 창 전체)
 | 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd` |
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
-| 탄 모양 추가 | `scripts/make-sprites.py` 에 그림, `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
+| 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
 | 공용 강화 | `game/content/upgrades.gd` |
 | 대사 | `game/content/story/*.json` |
 | HUD | `game/scenes/hud.gd` |
