@@ -769,6 +769,14 @@ func clear_bullet(b: Bullet) -> void:
 	emit("bulletCleared", b)
 	if mode == "host": _cleared.append(b.id)
 
+## 캐릭터의 방패·빔이 탄을 막았다. 호스트는 지우고 알리며, 게스트는 자기 화면에서 먼저 치운다.
+func block_bullet(b: Bullet) -> void:
+	if b.dead: return
+	if auth: clear_bullet(b)
+	else:
+		_drop_bullet(b)
+		if fx.size() < 60: add_fx("hit", b.x, b.y)
+
 func clear_all() -> void:
 	for b in bul: clear_bullet(b)
 
@@ -899,7 +907,7 @@ func apply_upgrade(p: Player, id: String) -> void:
 ## 호스트 → 게스트: 자주 바뀌는 상태.
 func snapshot() -> Array:
 	var ps: Array = []
-	for p in players: ps.append([p.x, p.y, p.focus_in, p.gauge, p.gone])
+	for p in players: ps.append([p.x, p.y, p.focus_in, p.gauge, p.gone, p.graze_n])
 	var fs := PackedFloat32Array()
 	for e in foes:
 		if not e.dead: fs.append_array([e.id, e.x, e.y, e.hp])
@@ -919,6 +927,9 @@ func apply_snapshot(s: Array) -> void:
 			if was < 100.0 and p.gauge >= 100.0: emit("gaugeFull")
 			continue
 		p.tx = d[0]; p.ty = d[1]; p.focus_in = d[2]
+		if int(d[5]) > p.graze_n:
+			p.graze_n = d[5]
+			emit("graze", p)
 	var fs: PackedFloat32Array = s[6]
 	var seen := {}
 	for i in range(0, fs.size(), 4):
@@ -948,6 +959,7 @@ func apply_guest_state(idx: int, s: Array) -> void:
 	if n > 0:
 		p.graze_n = s[3]
 		apply_graze(p, min(n, 30))
+		emit("graze", p)
 
 ## 호스트가 받은 게스트 요청.
 func apply_request(idx: int, r: Array) -> void:

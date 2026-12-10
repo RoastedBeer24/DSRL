@@ -1,0 +1,142 @@
+# 셀레스 — 백묘 성기사. 노엘의 학원 동기이자 짝. 전투 수치는 초안·임시다.
+# 좁고 강한 직선 검기를 쏘는 정면 화력형. 저속 이동 중에는 앞에 방패를 들어 탄을 막는다.
+# 그림은 코드로 그린다 (검기, 방패, 일섬).
+extends RefCounted
+
+const UP := -PI / 2.0
+const GOLD := Color("ffe9a0")
+const WHITE := Color("ffffff")
+const NAVY := Color("3a4a9a")
+
+var id := "celes"
+var name := "셀레스"
+var title := "백묘 성기사"
+var asset := "celes"
+var color := Color("ffd76a")
+var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
+var quotes := {"win": "\"임무 완수. ……조, 조금은 칭찬해도 됩니다.\"", "lose": "\"아직… 수련이 부족했습니다.\""}
+
+func upgrades() -> Array:
+	return [
+		{"id": "edge", "branch": "검기", "name": "벼린 날", "max": 3,
+			"desc": func(lv): return "검기 피해 +%d%%." % (20 * lv)},
+		{"id": "pierce", "branch": "검기", "name": "꿰뚫는 검", "max": 2,
+			"desc": func(lv): return "검기가 적을 %d명까지 꿰뚫는다." % (2 + lv)},
+		{"id": "rapid", "branch": "검기", "name": "연속 찌르기", "max": 2,
+			"desc": func(lv): return "검기를 %d%% 더 빨리 쏜다." % (15 * lv)},
+		{"id": "crescent", "branch": "검기", "name": "초승달 베기", "max": 2,
+			"desc": func(lv): return "%d번째 검기마다 넓은 초승달이 나가 지나는 적을 모두 벤다." % (7 - 2 * lv)},
+		{"id": "shield", "branch": "방패", "name": "두꺼운 방패", "max": 2,
+			"desc": func(lv): return "방패가 막는 탄 %d발." % (3 + 2 * lv)},
+		{"id": "regen", "branch": "방패", "name": "짧은 기도", "max": 2,
+			"desc": func(lv): return "방패가 %.1f초마다 한 발씩 회복된다." % (3.0 - 0.8 * lv)},
+		{"id": "reflect", "branch": "방패", "name": "되받아치기", "max": 2,
+			"desc": func(lv): return "방패로 막은 탄이 빛의 화살이 되어 돌아간다. 피해 %d." % (12 * lv)},
+		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
+			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
+			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
+		{"id": "judg", "branch": "버스트", "name": "심판의 여운", "max": 1,
+			"desc": func(_lv): return "버스트를 쓴 뒤 7초 동안 검기 피해가 1.8배."},
+		{"id": "sanct", "branch": "버스트", "name": "성역", "max": 1,
+			"desc": func(_lv): return "버스트를 쓰면 방패가 가득 차고, 7초 동안 닳지 않는다."},
+		{"id": "thrust", "branch": "대시", "name": "돌진 찌르기", "max": 2,
+			"desc": func(lv): return "대시로 지나간 길의 적을 벤다. 피해 %d." % (40 * lv)},
+	]
+
+func init(g, p) -> void:
+	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0}
+	var k: Dictionary = p.kit
+	k.draw_blade = func(c, s):
+		var x: float = roundf(s.x)
+		var y: float = roundf(s.y)
+		c.draw_rect(Rect2(x - 2, y - 9, 4, 18), Color(GOLD.r, GOLD.g, GOLD.b, 0.55))
+		c.draw_rect(Rect2(x - 1, y - 10, 2, 20), WHITE)
+	k.draw_crescent = func(c, s):
+		var x: float = roundf(s.x)
+		var y: float = roundf(s.y)
+		for i in range(-4, 5):
+			var h: int = 4 - abs(i) / 2
+			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * 2 - h, 4, h + 2), GOLD if abs(i) > 2 else WHITE)
+	k.draw_bolt = func(c, s):
+		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 5, 2, 10), GOLD)
+	k.draw_slash = func(c, s):
+		var y: float = roundf(s.y)
+		var w: float = g.W / 7.0
+		c.draw_rect(Rect2(roundf(s.x - w / 2.0) - 1, y - 5, w + 2, 12), Color(GOLD.r, GOLD.g, GOLD.b, 0.45))
+		c.draw_rect(Rect2(roundf(s.x - w / 2.0) - 1, y - 2, w + 2, 5), WHITE)
+	k.draw_thrust = func(c, s):
+		c.draw_rect(Rect2(roundf(s.x) - 3, roundf(s.y) - 3, 6, 6), Color(1, 1, 1, clamp(1.0 - s.t / s.life, 0.0, 1.0)))
+
+func _shield_max(p) -> int:
+	return 3 + 2 * p.up.shield
+
+func update(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	k.emp = max(0.0, k.emp - dt)
+	k.sh_flash = max(0.0, k.sh_flash - dt)
+	# 메인 샷: 곧게 나가는 검기 두 줄
+	k.fire_cd -= dt
+	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
+	elif k.fire_cd <= 0.0:
+		k.fire_cd += 0.12 / (1.0 + 0.15 * p.up.rapid)
+		k.volley += 1
+		var dmg: float = 5.0 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
+		var off: float = 2.0 if p.focus_in else 5.0
+		for i in 2:
+			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 3.5, "pen": 1 + p.up.pierce, "owner": p.idx, "draw": k.draw_blade})
+		if p.up.crescent > 0 and k.volley % (7 - 2 * p.up.crescent) == 0:
+			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 150.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
+	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.
+	var mx: int = _shield_max(p)
+	if k.sh < mx:
+		k.sh_cd += dt
+		var every: float = 3.0 - 0.8 * p.up.regen
+		if k.sh_cd >= every:
+			k.sh_cd -= every
+			k.sh = min(float(mx), k.sh + 1.0)
+	else: k.sh_cd = 0.0
+	if p.focus > 0.5 and p.dash_t <= 0.0 and k.sh >= 1.0:
+		var hold: bool = k.emp > 0.0 and p.up.sanct > 0
+		for b in g.bul:
+			if b.dead or abs(b.x - p.x) > 15.0 + b.b.r or b.y > p.y - 12.0 or b.y < p.y - 30.0 - b.b.r: continue
+			g.block_bullet(b)
+			k.sh_flash = 0.12
+			if not hold: k.sh -= 1.0
+			if p.up.reflect > 0:
+				g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": 12.0 * p.up.reflect, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "draw": k.draw_bolt})
+			if k.sh < 1.0: break
+
+## 버스트: 빛의 일섬. 화면을 가로지르는 빛의 칼날이 위로 쓸고 올라가며 탄을 지우고 벤다.
+func burst(g, p) -> void:
+	var k: Dictionary = p.kit
+	g.add_fx("burst", p.x, p.y)
+	g.clear_ring(p.x, p.y, 520.0, 0.5)
+	g.shake = 0.3
+	k.emp = 7.0
+	if p.up.sanct > 0: k.sh = float(_shield_max(p))
+	for i in 7:
+		g.add_shot({"x": g.W * (i + 0.5) / 7.0, "y": p.y - 8.0, "ang": UP, "sp": 340.0, "dmg": 520.0, "r": 22.0, "pierce": true, "clear": 24.0, "owner": -1, "draw": k.draw_slash})
+
+## 대시: '돌진 찌르기'가 있으면 지나간 길을 벤다.
+func on_dash(g, p) -> void:
+	if p.up.thrust <= 0: return
+	for i in 5:
+		var q: Vector2 = p.dash_from.lerp(p.dash_to, (i + 0.5) / 5.0)
+		g.add_shot({"x": q.x, "y": q.y, "ang": UP, "sp": 4.0, "dmg": 40.0 * p.up.thrust / 0.3, "r": 13.0, "pierce": true, "life": 0.3, "owner": p.idx, "draw": p.kit.draw_thrust})
+
+func draw_under(c: CanvasItem, _g, p) -> void:
+	var k: Dictionary = p.kit
+	var n: int = int(k.sh)
+	if p.focus > 0.5 and n > 0:
+		# 방패: 앞쪽의 호. 방금 막았으면 하얗게 번쩍인다
+		var col: Color = WHITE if k.sh_flash > 0.0 else GOLD
+		var x: float = roundf(p.x)
+		var y: float = roundf(p.y) - 24.0
+		for i in range(-3, 4):
+			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * abs(i) * 0.6, 4, 2), col)
+			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * abs(i) * 0.6 + 2, 4, 1), Color(NAVY.r, NAVY.g, NAVY.b, 0.8))
+	# 남은 방패 수: 발밑의 점
+	var mx: int = _shield_max(p)
+	for i in mx:
+		var px: float = roundf(p.x) - mx * 2 + i * 4 + 1
+		c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), GOLD if i < n else Color(0.3, 0.3, 0.4, 0.7))

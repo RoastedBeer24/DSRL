@@ -58,8 +58,9 @@ main.gd (Control, 창 전체)
 - **각자 계산하는 것**: 자기 기체의 이동·대시, 자기 기체의 피격·스침 판정(맞으면 호스트에 알린다), 탄의 이동(발사 순간의 값으로 양쪽이 똑같이 굴린다), 플레이어 탄의 모습(피해는 호스트만 준다).
 - 호스트 → 게스트
   - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`.
-  - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지, 적 위치·체력.
+  - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지·스침 횟수, 적 위치·체력.
 - 게스트 → 호스트: 요청 `g.req` (피격 `hit`, 버스트 `burst`, 대시 `dash`, 강화 `up`), 상태 `guest_state()` (위치, 저속, 스침 횟수).
+- **캐릭터**: 각자 제목 화면에서 고른 캐릭터 id 를 참여 요청에 실어 보내고, 호스트가 시작 신호에 두 사람의 id 를 넣는다. 캐릭터 스크립트의 `update()` 는 양쪽에서 모든 플레이어에 대해 돈다(모습은 각자, 피해는 호스트). 상대의 스침도 `graze` 사건으로 오므로 스침에 반응하는 능력(FA-01 충전)이 양쪽에서 맞는다. 캐릭터가 탄을 막을 때는 `g.block_bullet()` 을 쓴다(호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다).
 - **새 규칙을 넣을 때**: 호스트에서만 일어나야 하면 `if not g.auth: return` 을 두고, 게스트가 보아야 하면 사건을 하나 추가해 `apply_event()` 에서 받는다. 탄의 새 성질은 `shoot()` 의 `o` 에 넣으면 그대로 전해진다(함수는 못 보낸다. `on_fuse` 처럼 호스트만 실행한다).
 
 ## 대사와 더빙
@@ -80,8 +81,8 @@ main.gd (Control, 창 전체)
 | 하고 싶은 것 | 볼 곳 |
 |---|---|
 | 수치(체력, 대시, 코옵 배율 등) | `game/core/cfg.gd` |
-| 캐릭터의 공격·강화 | `game/content/kohaku.gd` |
-| 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄 |
+| 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd` |
+| 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다 |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림, `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
 | 공용 강화 | `game/content/upgrades.gd` |

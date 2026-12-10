@@ -1,0 +1,148 @@
+# FA-01 — 감정을 가진 후속 기체. FA-00의 짝. 전투 수치는 초안·임시다.
+# 포가 저절로 충전되고, 다 차면 굵은 빔을 쏜다. 탄에 스치면 충전이 빨라진다. 빔 사이에는 작은 펄스탄이 나간다.
+# 그림은 코드로 그린다 (빔, 펄스탄, 충전 표시).
+extends RefCounted
+
+const UP := -PI / 2.0
+const AMBER := Color("ffb347")
+const HOT := Color("fff4d0")
+const CHARGE_TIME := 1.5
+
+var id := "fa01"
+var name := "FA-01"
+var title := "버려진 후속기"
+var asset := "fa01"
+var color := Color("ffa040")
+var stats := {"speed": 162.0, "focus_speed": 74.0, "max_hp": 3, "hit_r": 1.6}
+var quotes := {"win": "\"해냈어…! 나, 실패작 아니지?\"", "lose": "\"미안해… 조금만 쉬었다가, 다시 일어날게.\""}
+
+func upgrades() -> Array:
+	return [
+		{"id": "cap", "branch": "빔", "name": "대용량 축전기", "max": 3,
+			"desc": func(lv): return "빔이 %.2f초 동안 나간다." % (0.7 + 0.25 * lv)},
+		{"id": "coil", "branch": "빔", "name": "가속 코일", "max": 2,
+			"desc": func(lv): return "충전이 %d%% 빨라진다." % (20 * lv)},
+		{"id": "lens", "branch": "빔", "name": "확산 렌즈", "max": 2,
+			"desc": func(lv): return "빔 폭 +%d." % (5 * lv)},
+		{"id": "melt", "branch": "빔", "name": "용해 출력", "max": 2,
+			"desc": func(lv): return "빔 피해 +%d%%." % (25 * lv)},
+		{"id": "purge", "branch": "빔", "name": "방열 충격", "max": 1,
+			"desc": func(_lv): return "빔이 나가는 순간 포구 주변의 탄을 지운다."},
+		{"id": "pulse", "branch": "펄스", "name": "보조 포문", "max": 3,
+			"desc": func(lv): return "한 번에 나가는 펄스탄 %d발." % (2 + lv)},
+		{"id": "seek", "branch": "펄스", "name": "추적 펄스", "max": 2,
+			"desc": func(lv): return "펄스탄이 적을 %s 쫓아간다." % ("조금" if lv == 1 else "끈질기게")},
+		{"id": "spark", "branch": "스침", "name": "스파크", "max": 2,
+			"desc": func(lv): return "탄에 스칠 때마다 가까운 적에게 불꽃이 튄다. 피해 %d." % (9 * lv)},
+		{"id": "over", "branch": "스침", "name": "과부하", "max": 1,
+			"desc": func(_lv): return "빔을 쏘는 동안 탄에 스치면 빔이 더 오래 나간다."},
+		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
+			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
+			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
+		{"id": "after", "branch": "버스트", "name": "잔열", "max": 1,
+			"desc": func(_lv): return "버스트를 쓴 뒤 7초 동안 포가 두 배로 빨리 충전된다."},
+		{"id": "vent", "branch": "대시", "name": "배기 대시", "max": 2,
+			"desc": func(lv): return "대시할 때마다 포가 %d%% 충전된다." % (30 * lv)},
+	]
+
+func init(g, p) -> void:
+	p.kit = {"charge": 0.0, "beam_t": 0.0, "burst_t": 0.0, "pulse_cd": 0.0, "after": 0.0, "over": 0.0}
+	var k: Dictionary = p.kit
+	k.draw_pulse = func(c, s):
+		c.draw_rect(Rect2(roundf(s.x) - 2, roundf(s.y) - 3, 4, 6), AMBER)
+		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 2, 2, 4), HOT)
+	k.draw_spark = func(c, s):
+		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 1, 3, 3), HOT)
+	# 스침: 충전이 빨라진다. 양쪽 화면에서 같은 플레이어의 스침이 모두 이 사건으로 온다.
+	g.on("graze", func(q, _b):
+		if q != p: return
+		if k.beam_t > 0.0:
+			if p.up.over > 0 and k.over < 0.8:
+				k.beam_t += 0.08
+				k.over += 0.08
+		elif k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.1)
+		if p.up.spark > 0:
+			g.add_shot({"x": p.x, "y": p.y - 10.0, "ang": UP, "sp": 360.0, "dmg": 9.0 * p.up.spark, "r": 4.0, "turn": 8.0, "range": 400.0, "life": 1.5, "owner": p.idx, "draw": k.draw_spark}))
+
+func _width(p) -> float:
+	return (12.0 + 5.0 * p.up.lens) * (0.65 if p.focus_in else 1.0)
+
+## 기체 위쪽 기둥 안의 적을 태운다.
+func _burn(g, p, half: float, dps: float, owner: int) -> void:
+	for e in g.foes:
+		if not e.dead and e.y < p.y - 8.0 and abs(e.x - p.x) < half + e.r: g.hurt(e, dps * g.dt, owner)
+
+func update(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	k.after = max(0.0, k.after - dt)
+	if k.burst_t > 0.0:
+		# 버스트: 최대 출력. 기둥 안의 탄을 계속 지운다
+		k.burst_t -= dt
+		_burn(g, p, 23.0, 420.0, -1)
+		for b in g.bul:
+			if not b.dead and b.y < p.y and abs(b.x - p.x) < 23.0 + b.b.r: g.block_bullet(b)
+		return
+	if k.beam_t > 0.0:
+		if p.firing:
+			k.beam_t -= dt
+			# 저속 중에는 빔이 가늘어지고 그만큼 세진다
+			_burn(g, p, _width(p) / 2.0, 190.0 * (1.0 + 0.25 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
+	else:
+		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.2 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
+		if k.charge >= 1.0 and p.firing:
+			k.charge = 0.0
+			k.over = 0.0
+			k.beam_t = 0.7 + 0.25 * p.up.cap
+			if p.up.purge > 0:
+				for b in g.bul:
+					if not b.dead and Vector2(b.x - p.x, b.y - (p.y - 20.0)).length() < 30.0: g.block_bullet(b)
+		# 펄스탄: 빔을 쏘지 않는 동안의 기본 사격
+		k.pulse_cd -= dt
+		if not p.firing: k.pulse_cd = max(k.pulse_cd, 0.0)
+		elif k.pulse_cd <= 0.0:
+			k.pulse_cd += 0.16
+			var n: int = 2 + p.up.pulse
+			for i in n:
+				var o: float = i - (n - 1) / 2.0
+				var s := {"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": 2.6, "r": 3.5, "owner": p.idx, "draw": k.draw_pulse}
+				if p.up.seek > 0:
+					s.turn = 1.5 * p.up.seek
+					s.range = 220.0
+				g.add_shot(s)
+
+## 버스트: 최대 출력. 굵은 빔을 2.2초 동안 내쏘며 기둥 안의 탄을 지운다.
+func burst(g, p) -> void:
+	var k: Dictionary = p.kit
+	g.add_fx("burst", p.x, p.y)
+	g.clear_ring(p.x, p.y, 520.0, 0.35)
+	g.shake = 0.4
+	k.burst_t = 2.2
+	k.beam_t = 0.0
+	k.after = 7.0
+
+func on_dash(_g, p) -> void:
+	var k: Dictionary = p.kit
+	if p.up.vent > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.3 * p.up.vent)
+
+func _column(c: CanvasItem, g, p, w: float) -> void:
+	var x: float = roundf(p.x)
+	var top: float = -4.0
+	var bot: float = roundf(p.y) - 14.0
+	var fl: float = 1.0 if int(g.time * 30.0) % 2 == 0 else 0.0
+	var hw: float = roundf(w / 2.0)
+	c.draw_rect(Rect2(x - hw - 2, top, hw * 2 + 4, bot - top), Color(AMBER.r, AMBER.g, AMBER.b, 0.35))
+	c.draw_rect(Rect2(x - hw, top, hw * 2, bot - top), AMBER)
+	var core: float = max(1.0, roundf(hw * 0.5) + fl)
+	c.draw_rect(Rect2(x - core, top, core * 2, bot - top), HOT)
+	c.draw_rect(Rect2(x - hw - 3, bot - 4, hw * 2 + 6, 6), HOT)
+
+func draw_under(c: CanvasItem, g, p) -> void:
+	var k: Dictionary = p.kit
+	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0))
+	elif k.beam_t > 0.0 and p.firing: _column(c, g, p, _width(p))
+	else:
+		# 충전 표시: 발밑의 막대. 다 차 가면 밝아진다
+		var x: float = roundf(p.x)
+		var y: float = roundf(p.y) + 22.0
+		c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))
+		c.draw_rect(Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER)

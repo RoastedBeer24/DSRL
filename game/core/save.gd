@@ -16,7 +16,7 @@ static func defaults() -> Dictionary:
 		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "fps": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
-		"name": "", "stones": 0, "best": 0, "seen": {}, "device": "",
+		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
 	}
 
 func _init() -> void:

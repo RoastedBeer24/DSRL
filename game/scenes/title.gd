@@ -15,7 +15,8 @@ var items: Array = []
 
 func _init(a) -> void:
 	app = a
-	ch = Content.characters()[0]
+	ch = Content.character(app.save.d["char"])
+	if ch == null: ch = Content.characters()[0]
 	bg = Bg.new(Content.final_world(), 3)
 	items = [["혼자 하기", "solo"], ["같이 하기 (LAN)", "coop"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
@@ -27,10 +28,25 @@ func _init(a) -> void:
 func _row(i: int) -> Rect2:
 	return Rect2(55, 262 + i * 30, 160, 24)
 
+func _arrow(dir: int) -> Rect2:
+	return Rect2(39, 124, 28, 52) if dir < 0 else Rect2(203, 124, 28, 52)
+
+## 캐릭터를 바꾼다. 고른 캐릭터는 저장되고 같이 하기에서도 쓴다.
+func _pick(dir: int) -> void:
+	var all: Array = Content.characters()
+	ch = all[posmod(all.find(ch) + dir, all.size())]
+	app.save.d["char"] = ch.id
+	app.save.flush()
+	app.snd.play("select")
+
 func update(dt: float) -> void:
 	t += dt
 	var inp = app.inp
 	sel = posmod(sel + inp.nav().y, items.size())
+	var turn: int = inp.nav().x
+	if inp.tapped(_arrow(-1)): turn = -1
+	elif inp.tapped(_arrow(1)): turn = 1
+	if turn != 0: _pick(turn)
 	var go := ""
 	if inp.confirm(): go = items[sel][1]
 	for i in items.size():
@@ -58,6 +74,9 @@ func draw(c: CanvasItem) -> void:
 	var por: Dictionary = app.assets.chars[ch.id].portraits
 	ui.portrait(por.get("smile", por.base), 71, 86, 128, Color.WHITE, ch.color)
 	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
+	var bob: float = roundf(sin(t * 5.0))
+	ui.text("◀", 53 - bob, 142, {"align": "center", "color": ch.color})
+	ui.text("▶", 217 + bob, 142, {"align": "center", "color": ch.color})
 	ui.tex(app.assets.icons.stone, 88, 241)
 	ui.text("%d" % app.save.d.stones, 102, 242, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("최고 %07d" % app.save.d.best, 190, 242, {"size": "s", "align": "right", "color": Color("b8a8c8")})
@@ -69,4 +88,4 @@ func draw(c: CanvasItem) -> void:
 	ui.text("빌드 %d" % app.build, C.W - 4, C.H - 13, {"size": "s", "align": "right", "color": Color("5a4a6a")})
 
 func state() -> Dictionary:
-	return {"screen": "title", "sel": sel}
+	return {"screen": "title", "sel": sel, "char": ch.id}

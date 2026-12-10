@@ -9,6 +9,8 @@ const WORLD_SCRIPTS := [
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
+	preload("res://game/content/celes.gd"),
+	preload("res://game/content/fa01.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 

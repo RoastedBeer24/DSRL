@@ -17,6 +17,7 @@ var role := ""              # "" / host / guest
 var peer: ENetMultiplayerPeer
 var partner := 0            # 연결된 상대의 peer id (없으면 0)
 var partner_name := ""
+var partner_char := ""        # 호스트: 게스트가 고른 캐릭터 id
 var pending := {}           # 호스트: 승인 대기 중인 요청 { peer, name, device }
 var hosts := {}             # 게스트: 찾은 방. id → { name, ip, port, build, t }
 var locks := {}             # 게스트: 거절당한 방 id → 다시 요청할 수 있는 시각(초)
@@ -79,6 +80,7 @@ func answer(ok: bool) -> void:
 	if ok:
 		partner = p.peer
 		partner_name = p.name
+		partner_char = p.char
 		_reply.rpc_id(p.peer, "ok", 0.0, app.save.d["name"])
 		joined.emit(p)
 	else:
@@ -91,7 +93,7 @@ func _kick_later(id: int) -> void:
 	if peer and role == "host" and id != partner: peer.disconnect_peer(id)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _ask(pname: String, pbuild: int, device: String) -> void:
+func _ask(pname: String, pbuild: int, device: String, pchar: String) -> void:
 	if role != "host": return
 	var id := multiplayer.get_remote_sender_id()
 	var why := ""
@@ -105,7 +107,7 @@ func _ask(pname: String, pbuild: int, device: String) -> void:
 		_reply.rpc_id(id, why, wait, "")
 		_kick_later(id)
 		return
-	pending = {"peer": id, "name": pname.substr(0, 12), "device": device}
+	pending = {"peer": id, "name": pname.substr(0, 12), "device": device, "char": pchar.substr(0, 16)}
 	join_request.emit(pending)
 
 # ── 게스트
@@ -128,7 +130,7 @@ func join(ip: String, host_id := "") -> void:
 	multiplayer.multiplayer_peer = peer
 
 func _on_connected() -> void:
-	_ask.rpc_id(1, app.save.d["name"], app.build, app.save.d.device)
+	_ask.rpc_id(1, app.save.d["name"], app.build, app.save.d.device, app.save.d["char"])
 
 @rpc("authority", "call_remote", "reliable")
 func _reply(result: String, wait: float, host_name: String) -> void:

@@ -58,13 +58,20 @@ func _on_lost() -> void:
 
 func _on_message(kind: String, data) -> void:
 	if kind == "cancel": req = {}
-	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1)
+	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars)
 
-func _start(seed_: int, names: Array, me: int) -> void:
+## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
+func _chars() -> Array:
+	return [app.save.d["char"], net.partner_char]
+
+func _start(seed_: int, names: Array, me: int, char_ids: Array) -> void:
 	_leave()
-	var ch = Content.characters()[0]
+	var chs: Array = []
+	for cid in char_ids:
+		var ch = Content.character(str(cid))
+		chs.append(ch if ch else Content.characters()[0])
 	var Play = load("res://game/scenes/play.gd")
-	app.replace(Play.new(app, Run.new(app, [ch, ch], seed_, "host" if me == 0 else "guest", me, names)))
+	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names)))
 
 func _btn(i: int) -> Rect2:
 	return Rect2(45, 150 + i * 32, 180, 26)
@@ -157,8 +164,8 @@ func update(dt: float) -> void:
 			if net.role == "host" and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
-				net.send("start", {"seed": seed_, "names": names})
-				_start(seed_, names, 0)
+				net.send("start", {"seed": seed_, "names": names, "chars": _chars()})
+				_start(seed_, names, 0, _chars())
 			elif back:
 				net.close()
 				mode = "menu"
@@ -211,6 +218,8 @@ func draw(_c: CanvasItem) -> void:
 			ui.text("방 주인의 수락을 기다리는 중" + dots, C.W / 2, 180, {"align": "center"})
 		"ready":
 			ui.text("%s 님과 연결됐습니다" % net.partner_name, C.W / 2, 150, {"align": "center", "color": Color("9affc8")})
+			var mine = Content.character(app.save.d["char"])
+			ui.text("내 캐릭터  %s" % (mine.name if mine else ""), C.W / 2, 172, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 			if net.role == "host": ui.button(_btn(3), "시작하기", true)
 			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 200, {"size": "s", "align": "center"})
 	if msg != "": ui.text(ui.wrap(msg, C.W - 40, "s"), C.W / 2, C.H - 100, {"size": "s", "align": "center", "color": Color("ffd24a")})
@@ -241,5 +250,5 @@ func test(cmd: String) -> void:
 		"start":
 			var seed_ := 1234
 			var names := [app.save.d["name"], net.partner_name]
-			net.send("start", {"seed": seed_, "names": names})
-			_start(seed_, names, 0)
+			net.send("start", {"seed": seed_, "names": names, "chars": _chars()})
+			_start(seed_, names, 0, _chars())
