@@ -126,6 +126,7 @@ var shake := 0.0
 var flash := 0.0
 var boss: Foe
 var world
+var seen_worlds := {}        # 이번 런에 이미 나온 세계 id
 var phase := "intro"
 var pt := 0.0
 var queue: Array = []
@@ -223,9 +224,16 @@ static func _compact(a: Array) -> void:
 func begin_zone() -> void:
 	is_final = zone >= C.ZONES
 	diff = 1.0 + zone * C.DIFF_SCALE
-	# 구역마다 등장 세계를 그때그때 무작위로 뽑는다 (확정 사양)
-	var ws: Array = Content.worlds()
-	world = Content.final_world() if is_final else ws[rng.randi() % ws.size()]
+	# 구역마다 아직 안 나온 세계 중에서 무작위로 뽑는다 (확정 사양). 다 나왔으면 처음부터 다시 고른다.
+	if is_final:
+		world = Content.final_world()
+	else:
+		var ws: Array = Content.worlds().filter(func(w): return not seen_worlds.has(w.id))
+		if ws.is_empty():
+			seen_worlds.clear()
+			ws = Content.worlds()
+		world = ws[rng.randi() % ws.size()]
+		seen_worlds[world.id] = true
 	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
 	_enter_zone()
 	out.append(["z", zone, world.id])

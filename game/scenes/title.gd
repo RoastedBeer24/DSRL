@@ -64,7 +64,7 @@ func draw(c: CanvasItem) -> void:
 	for i in items.size(): ui.button(_row(i), items[i][0], i == sel)
 	var help: String
 	if app.inp.touch_seen: help = "끌어서 이동 · 빠르게 쓸어 대시\n두 번 눌러 버스트"
-	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · X 버스트\n키는 설정에서 바꿀 수 있습니다"
+	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · %s 버스트\n키는 설정에서 바꿀 수 있습니다" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 	ui.text(help, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 	ui.text("빌드 %d" % app.build, C.W - 4, C.H - 13, {"size": "s", "align": "right", "color": Color("5a4a6a")})
 

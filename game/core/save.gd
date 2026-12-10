@@ -10,7 +10,7 @@ static func defaults() -> Dictionary:
 		# 키 설정: 동작마다 두 칸. 값은 물리 키코드(0 = 비어 있음)
 		"keys": {
 			"up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S], "left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D],
-			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_X, KEY_SPACE],
+			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0],
 		},
 		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
@@ -40,6 +40,8 @@ func _merge(base: Dictionary, over: Dictionary) -> void:
 		var ok: Dictionary = over["keys"]
 		for a in ok:
 			if bk.has(a) and ok[a] is Array and ok[a].size() >= 2: bk[a] = [int(ok[a][0]), int(ok[a][1])]
+		# 버스트 기본 키가 X 에서 R 로 바뀌었다. 예전 기본값 그대로 저장돼 있으면 새 기본값으로 옮긴다
+		if bk.burst == [KEY_X, KEY_SPACE]: bk.burst = [KEY_R, KEY_SPACE]
 
 func flush() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
