@@ -22,7 +22,7 @@ const LANCE_DMG := 13.0
 const SPREAD_GAP := 0.5
 # 강화 수치 (임시값)
 const HOOK := {"every": 4, "stun": 0.6, "boss_k": 2.0}
-const WHIRL := {"t": 1.0, "r": 18.0, "dps": 25.0, "max": 4}
+const WHIRL := {"t": 1.0, "r": 18.0, "dps": 12.0, "max": 2}
 const DEEP := {"pen": 4, "per": 0.2, "splash_r": 20.0, "splash": 8.0}
 const FOAM := {"every": 1.0, "n": 2, "life": 2.5, "dmg": 15.0}
 const WHALER := {"every": 0.9, "dmg": 27.0, "shards": 4, "shard_dmg": 5.0}

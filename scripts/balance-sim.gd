@@ -2,6 +2,7 @@
 # 게이지가 차면 버스트를 쓰고, 구역이 끝나면 강화를 무작위로 고른다. 죽어도 체력을 채우고 계속해서
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
+#   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
 
@@ -35,6 +36,7 @@ func _init() -> void:
 	if args.size() > 2 and args[2].begins_with("dps"):
 		for id in ids:
 			if args[2] == "dps6": _dps6(id, seeds)
+			elif args[2] == "dps1": _dps1(id)
 			else: _dps(id, args[2] == "dpsmax")
 		quit()
 		return
@@ -188,6 +190,18 @@ func _char(id: String):
 	return null
 
 ## 한 판 몫(6번) 강화를 제시 규칙대로 뽑아 공격 카드를 고르고 화력을 잰다. 고른 카드도 찍는다
+func _dps1(id: String) -> void:
+	var base := {}
+	for mode in ["far", "near"]: base[mode] = _measure(id, mode, [], 1000)
+	var g0 = Run.new(app, [_char(id)], 1000)
+	for u in g0.me.upgrades:
+		if u.get("cat", "atk") != "atk" or str(u.get("branch", "")).begins_with("버스트"): continue
+		var picks: Array = []
+		for i in u.get("max", 1): picks.append(u.id)
+		var f: float = _measure(id, "far", picks, 1000)
+		var n: float = _measure(id, "near", picks, 1000)
+		print("  %-9s %-14s far %5.1f (%+4.0f%%)  near %5.1f (%+4.0f%%)" % [id, u.id + "x" + str(u.get("max", 1)), f, (f / base.far - 1.0) * 100.0, n, (n / base.near - 1.0) * 100.0])
+
 func _dps6(id: String, seeds: int) -> void:
 	var sum := {"far": 0.0, "near": 0.0, "sway": 0.0}
 	var mx := {"far": 0.0, "near": 0.0, "sway": 0.0}

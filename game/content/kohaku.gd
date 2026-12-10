@@ -30,9 +30,9 @@ const GREAT := {"gap": 0.39, "dmg": 34.0, "r": 7.0, "turn": 1.3, "blast_r": 24.0
 # 2단계: 터질 때 둘레 spread_r 안의 적에게 표식 spread_n, 둘레 clear_r 안의 탄 clear_n 발 지움
 const SEAL := {"need": 10, "need2": 8, "dmg": 14.0, "keep": 4.0, "big": 5, "spread_r": 32.0, "spread_n": 3, "clear_r": 20.0, "clear_n": 2}
 # 여우불 행렬 2단계: 이웃한 여우불 사이 불줄이 주는 초당 피해
-const LINK_DPS := 20.0
+const LINK_DPS := 12.0
 # 홀리는 불: 찾는 거리, 들러붙는 시간, 초당 피해 (다른 적이 없으면 한 적에 여럿이 붙는다)
-const BEWITCH := {"range": 300.0, "t": 4.0, "dps": 20.0}
+const BEWITCH := {"range": 300.0, "t": 4.0, "dps": 14.0}
 # 불꽃 결계: 불 하나가 탄을 지우는 간격, 도는 피해 배율, 불마다 위로 쏘는 불화살 간격
 const WARD := {"cd": 2.0, "mul": 1.5, "bolt": 0.5}
 # 번지는 여우불: 불씨 n 개(피해 dmg), 2단계 화상 burn_t 초 동안 초당 burn

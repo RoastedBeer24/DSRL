@@ -23,7 +23,7 @@ const GLYPH_DMG := 11.0
 const GLYPH_LIFE := 3.2
 # 강화 수치 (임시값)
 const PLANE := {"gap": 0.2, "dmg": 13.0, "sp": 260.0, "turn": 2.2, "life": 2.4, "pen": 2, "reskip": 0.5}
-const INKL := {"k": 0.85, "t": 0.6, "every": 0.04, "dps": 25.0, "w": 4.0}
+const INKL := {"k": 0.9, "t": 0.6, "every": 0.04, "dps": 20.0, "w": 4.0}
 const SENT := {"n": 16, "dmg": 20.0, "r": 20.0, "carry": 2, "carry_r": 120.0}
 const OVER := {"r": 12.0, "max": 3, "k": 0.8, "small": 0.5}
 const QUEST := {"k": 0.4, "t": 1.5, "boss_slow": 0.3, "vuln": 0.25, "again": 1.0}
@@ -92,6 +92,7 @@ func init(g, p) -> void:
 		c.draw_colored_polygon(PackedVector2Array([tip + D.off, l + D.off, Vector2(s.x, s.y) + D.off, r + D.off]), PAPER)
 		c.draw_line(Vector2(s.x, s.y) + D.off, tip + D.off, INK, 1.0)
 	k.quill_hit = func(s, e):
+		if s.has("ink_t"): k.inks.append({"a": Vector2(s.lx, s.ly), "b": Vector2(e.x, e.y), "t": INKL.t})
 		if s.has("carry") and s.carry.pop < 0.0:
 			var gl: Dictionary = s.carry
 			gl.x = e.x; gl.y = e.y

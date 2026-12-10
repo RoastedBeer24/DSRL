@@ -30,7 +30,7 @@ const MARK := {"n": 3, "t": 4.0, "dmg": 12.0, "dagger": 9.0, "coin": 10}
 const PICK := {"r": 28.0, "coin": 10}
 const PREY := {"frenzy": 1.0}
 const ORBIT := {"t": 0.8, "r": 50.0, "r_focus": 30.0}
-const SAW := {"t": 1.2, "dps": 9.0, "gap": 0.6, "max": 4}
+const SAW := {"t": 1.2, "dps": 50.0, "gap": 0.6, "max": 4}
 const CATCH := {"cd": 0.6, "r": 22.0}
 const THIEF := {"max": 4, "per_s": 2, "dmg": 12.0}
 const MIRAGE := {"t": 4.0, "dx": 40.0, "k": 0.8}
@@ -89,6 +89,11 @@ func init(g, p) -> void:
 	k.draw_blade = func(c, s): D.fx_frame(c, fxs["saha-blade"], D.loop_frame(g, fxs["saha-blade"], s.seed), s.x, s.y, s.get("sc", 1.0))
 	k.draw_dagger = func(c, s):
 		D.fx_rot(c, fxs["saha-dagger"], D.loop_frame(g, fxs["saha-dagger"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
+	# 모래 칼날: 처음 맞은 적 자리에 박힌다
+	k.saw_hit = func(s, _e):
+		if not s.get("stuck", false):
+			s.t = s.out
+			s.life = s.out + SAW.t
 	k.dagger_hit = func(s, e):
 		if s.get("gold", false): return
 		if p.up.mark > 0:
@@ -145,8 +150,9 @@ func _throw(g, p, ang: float, side: float) -> void:
 		s.orbit = ORBIT.r_focus if p.focus_in else ORBIT.r
 		s.life = ORBIT.t
 	elif p.up.sand_saw > 0:
-		s.out *= 1.2
+		s.out *= 1.8
 		s.life = s.out + SAW.t
+		s.on_hit = k.saw_hit
 	g.add_shot(s)
 	k.blades.append(s)
 
