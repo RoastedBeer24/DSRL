@@ -1045,7 +1045,7 @@ func _update_bullets() -> void:
 			if d < b.b.r + C.DODGE.r + (C.DODGE.r_up if dg > 0 else 0.0) and not b.grazed and p.dodge_n < C.DODGE.cap:
 				b.grazed = true
 				p.dodge_n += 1
-				_graze(p, C.DODGE.n_up if dg > 0 else C.DODGE.n)
+				_graze(p, C.DODGE.n_up if dg > 0 else C.DODGE.n, b)
 		elif d < b.b.r + p.def.stats.hit_r:
 			if p.inv <= 0.0 and not god:
 				_drop_bullet(b)
@@ -1053,7 +1053,7 @@ func _update_bullets() -> void:
 				_local_hit(b.id)
 		elif d < gr and not b.grazed:
 			b.grazed = true
-			_graze(p, 1)
+			_graze(p, 1, b)
 
 func _drop_bullet(b: Bullet) -> void:
 	b.dead = true
@@ -1064,12 +1064,13 @@ func dash_dodge(p: Player, b) -> void:
 	if not p.local or b.grazed or p.dodge_n >= C.DODGE.cap: return
 	b.grazed = true
 	p.dodge_n += 1
-	_graze(p, C.DODGE.n)
+	_graze(p, C.DODGE.n, b)
 
-func _graze(p: Player, n: int) -> void:
+## 스침 (b: 스친 탄. 게스트가 호스트에게서 받은 남의 스침에는 없다)
+func _graze(p: Player, n: int, b = null) -> void:
 	p.graze_n += n
 	if auth: apply_graze(p, n)
-	emit("graze", p)
+	emit("graze", p, b)
 
 func apply_graze(p: Player, n: int) -> void:
 	score += C.SCORE.graze * n

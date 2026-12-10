@@ -131,11 +131,14 @@ func init(g, p) -> void:
 		var gain: float = SOUL_GRAZE * (2.0 if k.full_t > 0.0 else 1.0)
 		k.soul = min(_cap(p), k.soul + gain)
 		# 만두 한 상 2단계: 배부른 동안 스친 탄이 혼불이 된다
-		if p.up.feast >= 2 and k.feast > 0.0 and k.graze_cd <= 0.0 and b and not b.dead:
+		if p.up.feast >= 2 and k.feast > 0.0 and k.graze_cd <= 0.0:
 			k.graze_cd = FEAST.clear_cd
-			if g.auth: g.clear_bullet(b)
+			var at := Vector2(p.x, p.y)
+			if b and not b.dead:
+				at = Vector2(b.x, b.y)
+				if g.auth: g.clear_bullet(b)
 			k.n += 1
-			g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 260.0, "dmg": FEAST.orb, "r": 4.0, "turn": 4.0, "range": 420.0,
+			g.add_shot({"x": at.x, "y": at.y, "ang": UP, "sp": 260.0, "dmg": FEAST.orb, "r": 4.0, "turn": 4.0, "range": 420.0,
 				"seed": k.n % 5, "owner": p.idx, "src": "main", "draw": k.draw_orb}))
 	g.on("kill", func(e, _o = null):
 		if p.up.dumpling <= 0 or not k.hit.has(e.id) or g.time - k.hit[e.id] > 0.3: return
