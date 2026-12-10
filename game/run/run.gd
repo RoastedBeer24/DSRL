@@ -31,6 +31,7 @@ class Bullet:
 	var hold := 0.0            #       이만큼 뒤에 다시 간다 (aim 이면 그때 플레이어를 노린다)
 	var halt_aim := false
 	var wx := 0.0              # 바람: 초당 가로로 밀리는 거리
+	var src := 0               # 쏜 적 id (호스트. 0 이면 모른다)
 	var tag := ""             # 무리 이름: morph() 로 한꺼번에 둔갑시킬 때 쓴다
 	var blink := 0.0           # 둔갑 예고로 깜빡이는 남은 시간 (그리기만)
 	var on_fuse: Callable
@@ -82,6 +83,7 @@ class Foe:
 	var slow_k := 0.0
 	var vuln_t := 0.0           # 취약: 받는 피해 +vuln_k
 	var vuln_k := 0.0
+	var shot_t := -99.0         # 마지막으로 탄을 쏜 시각 (호스트)
 	var last_src := ""          # 마지막으로 받은 피해의 출처 (shot 의 src. 처치 사건에서 쓴다)
 	var dead := false
 
@@ -183,6 +185,7 @@ var _bul_by_id := {}
 var _handlers := {}
 var bslow_t := 0.0             # 적 탄 느리게: 남은 시간과 느려지는 정도 (강화가 건다. 양쪽에서 똑같이 굴린다)
 var bslow_k := 0.0
+var _shooter: Foe = null      # 지금 패턴을 돌리는 적 (shoot 가 쏜 적을 탄에 적는다)
 var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으로 간다 (호스트만 쓴다)
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
@@ -779,6 +782,7 @@ func _update_foes() -> void:
 		if auth:
 			# 묶이거나 느려진 적은 이 적의 시간만 느리게 흐른다 (움직임과 패턴 모두)
 			var keep_dt := dt
+			_shooter = e
 			if e.stun_t > 0.0: dt = 0.0
 			elif e.slow_t > 0.0: dt *= 1.0 - e.slow_k
 			if e.boss:
@@ -801,6 +805,7 @@ func _update_foes() -> void:
 		# 몸에 닿으면 피격 (자기 기체만 판정한다)
 		if not me.gone and not dead and (not e.boss or e.state == "fight"):
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
+	_shooter = null
 
 ## 적에게 피해. owner 는 플레이어 번호, src 는 출처("main" 기본·"sub" 보조·"burst" 버스트·"dash" 대시, 캐릭터가 정한 다른 이름도 된다).
 ## 강화 배율(모든 피해·보조·버스트·약한 적·보스·기세)과 적의 취약을 여기서 곱한다.
@@ -942,6 +947,9 @@ func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> 
 	if not auth or bul.size() >= C.MAX_BULLETS: return
 	_bid += 1
 	var b := _mk_bullet(_bid, x, y, ang, sp, kind, o)
+	if _shooter and not _shooter.dead:
+		b.src = _shooter.id
+		_shooter.shot_t = time
 	if o.has("on_fuse"): b.on_fuse = o.on_fuse
 	if mode == "host":
 		var oo := o.duplicate()
