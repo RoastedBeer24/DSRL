@@ -6,7 +6,6 @@ const P = preload("res://game/run/patterns.gd")
 var id := "underworld"
 var name := "저승 등불 거리의 하늘"
 var final := false
-var wip := true   # 작업 중: 도트·대사·브금이 들어오기 전까지 무작위 구역에서 뺀다 (시험 명령으로는 들어갈 수 있다)
 var music := "world-underworld"
 var bg := ["0a0a18", "141430", "1e1e44", "9ab8ff"]
 var enemies := {

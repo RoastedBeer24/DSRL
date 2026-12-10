@@ -6,7 +6,6 @@ const P = preload("res://game/run/patterns.gd")
 var id := "clockwork"
 var name := "태엽 공중 도시의 하늘"
 var final := false
-var wip := true   # 작업 중: 도트·대사·브금이 들어오기 전까지 무작위 구역에서 뺀다 (시험 명령으로는 들어갈 수 있다)
 var music := "world-clockwork"
 var bg := ["1a1410", "2c2018", "40301e", "ffd89a"]
 var enemies := {

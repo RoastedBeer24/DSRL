@@ -6,7 +6,6 @@ const P = preload("res://game/run/patterns.gd")
 var id := "temple"
 var name := "가라앉은 신전의 하늘"
 var final := false
-var wip := true   # 작업 중: 도트·대사·브금이 들어오기 전까지 무작위 구역에서 뺀다 (시험 명령으로는 들어갈 수 있다)
 var music := "world-temple"
 var bg := ["0a1a2a", "10304a", "18486a", "9af0ff"]
 var enemies := {
