@@ -34,6 +34,7 @@ func _merge(base: Dictionary, over: Dictionary) -> void:
 	for k in over:
 		if base.has(k) and base[k] is Dictionary and over[k] is Dictionary and k != "seen": _merge(base[k], over[k])
 		elif k == "keys": pass
+		elif base.get(k) is int and over[k] is float: base[k] = int(over[k])   # JSON 은 수를 전부 실수로 읽는다
 		else: base[k] = over[k]
 	if over.has("keys") and over["keys"] is Dictionary:
 		var bk: Dictionary = base["keys"]

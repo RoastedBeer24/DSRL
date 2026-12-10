@@ -41,6 +41,8 @@ func _pick(dir: int) -> void:
 
 func update(dt: float) -> void:
 	t += dt
+	# 설정에서 초기화하고 돌아오면 저장된 캐릭터가 바뀌어 있을 수 있다
+	if ch.id != app.save.d["char"] and Content.character(app.save.d["char"]) != null: ch = Content.character(app.save.d["char"])
 	var inp = app.inp
 	sel = posmod(sel + inp.nav().y, items.size())
 	var turn: int = inp.nav().x

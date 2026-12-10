@@ -14,6 +14,7 @@ var sel := 0
 var slot := 0             # 키 설정: 고른 칸 (0 또는 1)
 var waiting := false      # 키 입력을 기다리는 중
 var editing := false      # 이름 입력 중
+var under = null          # 코옵: 설정을 보는 동안에도 돌려야 하는 것 (func(dt))
 var msg := ""
 var tabs := ["소리", "조작", "화면", "대사", "기타"]
 var confirm := ""         # 한 번 더 눌러야 실행되는 action 의 id
@@ -137,6 +138,10 @@ func _activate(it: Dictionary) -> void:
 			app.queue_redraw()
 
 func update(_dt: float) -> void:
+	if under:
+		under.call(_dt)
+		app.buttons_on = false
+		if app.scenes[-1] != self: return     # 그사이 강화·결과 화면으로 넘어갔다
 	var inp = app.inp
 	if waiting: return
 	var items := _items()

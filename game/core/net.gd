@@ -26,6 +26,7 @@ var _udp: PacketPeerUDP
 var _beacon_t := 0.0
 var _now := 0.0
 var _join_host := ""
+var _close_t := 0.0          # close_later 로 예약한 닫기까지 남은 시간
 # 게임 중 받은 것 (장면이 꺼내 간다)
 var in_events: Array = []
 var in_reqs: Array = []
@@ -40,7 +41,13 @@ func setup(a) -> void:
 	multiplayer.connection_failed.connect(func(): _fail("failed"))
 	multiplayer.server_disconnected.connect(_on_server_lost)
 
+## 조금 뒤에 닫는다. 마지막으로 보낸 것(런 종료 알림)이 상대에게 닿을 시간을 준다.
+## 그사이 방을 새로 열거나 찾기 시작하면 취소된다.
+func close_later(sec := 1.5) -> void:
+	_close_t = sec
+
 func close() -> void:
+	_close_t = 0.0
 	if _udp:
 		_udp.close()
 		_udp = null
@@ -160,13 +167,18 @@ func _on_peer_disconnected(id: int) -> void:
 		message.emit("cancel", null)
 	if id == partner:
 		partner = 0
-		lost.emit()
+		_emit_lost.call_deferred()
+
+## 끊김 알림은 다음 프레임에 보낸다. 받는 쪽이 close() 를 부르는데,
+## 멀티플레이 신호를 처리하는 도중에 peer 를 닫으면 엔진이 죽는다.
+func _emit_lost() -> void:
+	lost.emit()
 
 func _on_server_lost() -> void:
 	if partner != 0:
 		partner = 0
-		lost.emit()
-	else: _fail("failed")
+		_emit_lost.call_deferred()
+	else: _fail.call_deferred("failed")
 
 func send(kind: String, data) -> void:
 	if partner != 0: _msg.rpc_id(partner, kind, data)
@@ -190,6 +202,9 @@ func _fast(kind: String, data) -> void:
 
 func _process(dt: float) -> void:
 	_now += dt
+	if _close_t > 0.0:
+		_close_t -= dt
+		if _close_t <= 0.0: close()
 	if _udp == null: return
 	if role == "host":
 		_beacon_t -= dt

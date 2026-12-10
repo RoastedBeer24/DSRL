@@ -83,8 +83,15 @@ func _queue_story(e, kind: String, done: Callable) -> bool:
 	story_q = {"t": C.STORY_DELAY, "lines": ls, "boss": e.def, "done": done}
 	return true
 
+## 이 장면을 떠날 때 부른다. 통신 신호와 런의 사건 연결을 끊는다 (안 끊으면 끝난 장면이 계속 반응한다).
+func leave() -> void:
+	if coop and app.net.lost.is_connected(_on_lost): app.net.lost.disconnect(_on_lost)
+	g._handlers.clear()
+
 func _on_lost() -> void:
+	if g.ended == "won" or g.ended == "lost": return   # 런이 끝나 정리하는 중
 	if g.mode == "guest":
+		leave()
 		app.net.close()
 		app.replace(load("res://game/scenes/notice.gd").new(app, "호스트와 연결이 끊어졌습니다."))
 	else:
@@ -174,7 +181,11 @@ func _finish() -> void:
 	s.stones = int(s.stones) + stones
 	s.best = max(int(s.best), g.score)
 	app.save.flush()
-	if coop: app.net.close()
+	if coop:
+		# 호스트는 종료 알림이 게스트에게 닿은 뒤에 닫는다
+		if g.mode == "host": app.net.close_later()
+		else: app.net.close()
+	leave()
 	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "picked": g.me.picked, "coop": coop}))
 
 func draw(c: CanvasItem) -> void:

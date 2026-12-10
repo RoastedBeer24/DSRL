@@ -174,8 +174,11 @@ func _process(delta: float) -> void:
 	if tester: tester.process(delta)
 
 func _step() -> void:
-	if inp.hit("mute"): snd.toggle_mute()
-	if inp.key_hit(KEY_F11) or (inp.key_hit(KEY_ENTER) and inp.down.has(KEY_ALT)):
+	# 이름을 입력하는 중에는 전역 단축키를 받지 않는다
+	var typing: bool = scenes.size() > 0 and scenes[-1].get("editing") == true
+	if typing: pass
+	elif inp.hit("mute"): snd.toggle_mute()
+	if not typing and inp.key_hit(KEY_F11) or (inp.key_hit(KEY_ENTER) and inp.down.has(KEY_ALT)):
 		save.d.display.fullscreen = not save.d.display.fullscreen
 		save.flush()
 		apply_display()

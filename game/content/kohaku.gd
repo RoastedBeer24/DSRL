@@ -76,7 +76,7 @@ func init(g, p) -> void:
 			var n: int = 1 + p.up.split
 			for i in n:
 				var d: float = (i - (n - 1) / 2.0) * 0.6 + (0.3 if n == 2 and false else 0.0)
-				g.add_shot(talisman(g, p, s.x, s.y, s.ang + PI + d, {"child": true, "sp": 300.0, "dmg": 2.0, "r": 3.0, "skip": e.id}))
+				g.add_shot(talisman(g, p, s.x, s.y, s.ang + PI + d, {"child": true, "sp": 300.0, "dmg": 2.0, "r": 3.0, "skip": {e.id: true}}))
 	# 옮겨붙는 불씨
 	g.on("kill", func(e, _b):
 		if e.boss: return

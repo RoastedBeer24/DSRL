@@ -35,13 +35,18 @@ func update(dt: float) -> void:
 		"resume":
 			app.snd.duck(false)
 			app.pop()
-		"settings": app.push(load("res://game/scenes/settings.gd").new(app))
+		"settings":
+			var st = load("res://game/scenes/settings.gd").new(app)
+			# 코옵에서는 설정을 보는 동안에도 게임이 돌아야 한다
+			if play.coop: st.under = func(dt2): play.tick(dt2, play.IDLE)
+			app.push(st)
 		"quit":
 			if not confirm_quit:
 				confirm_quit = true
 				items[2][0] = "정말 그만두기"
 			else:
 				app.snd.duck(false)
+				play.leave()
 				app.net.close()
 				app.replace(load("res://game/scenes/title.gd").new(app))
 

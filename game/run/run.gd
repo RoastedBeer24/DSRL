@@ -43,6 +43,7 @@ class Foe:
 	var id := 0
 	var def: Dictionary
 	var key := ""
+	var wid := ""               # 일반 적: 어느 세계의 적인지
 	var boss := false
 	var x := 0.0
 	var y := 0.0
@@ -428,7 +429,7 @@ func _spawn_wave_enemy(w: Dictionary, i: int, s: Dictionary) -> void:
 		"col": x = s.base_x
 		"rand": x = 20.0 + rng.randf() * (W - 40.0)
 		"spread": x = 40.0 + (i * (W - 80.0)) / (w.n - 1) if w.n > 1 else W / 2
-	var e := spawn_enemy(w.e, x, -16.0, w.move)
+	var e := spawn_enemy(w.e, x, -16.0, w.move, "", false)
 	match w.move:
 		"drift":
 			e.v = {"bx": x, "sp": (34.0 if w.e == "c" else 46.0) + rng.randf() * 12.0, "ph": rng.randf() * TAU}
@@ -439,9 +440,22 @@ func _spawn_wave_enemy(w: Dictionary, i: int, s: Dictionary) -> void:
 			e.x = -14.0 if dir > 0 else W + 14.0
 			e.v = {"dir": dir, "by": 50.0 + rng.randf() * 100.0 + i * 5.0}
 			e.y = e.v.by
+			e.tx = e.x; e.ty = e.y
+	announce_enemy(e)
+
+## 새 적을 게스트에게 알린다. 위치를 다 정한 뒤에 부른다.
+func announce_enemy(e: Foe) -> void:
+	out.append(["f", e.id, e.wid, e.key, e.x, e.y])
+
+## 아직 남아 있는 플레이어 수. 상대가 나간 뒤에는 적 체력을 혼자 할 때 기준으로 만든다.
+func _present() -> int:
+	var n := 0
+	for p in players:
+		if not p.gone: n += 1
+	return n
 
 ## 일반 적 하나. key 는 지금 세계의 enemies 칸 이름.
-func spawn_enemy(key: String, x: float, y: float, move: String, wid := "") -> Foe:
+func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell := true) -> Foe:
 	var w = world if wid == "" else Content.world(wid)
 	var e := Foe.new()
 	_fid += 1
@@ -449,13 +463,14 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "") -> Fo
 	e.key = key
 	e.def = w.enemies[key]
 	e.x = x; e.y = y; e.tx = x; e.ty = y
-	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if players.size() > 1 else 1.0)
+	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = e.def.r
 	e.move = move
 	foes.append(e)
 	_foe_by_id[e.id] = e
-	out.append(["f", e.id, w.id, key, x, y])
+	e.wid = w.id
+	if tell: announce_enemy(e)
 	return e
 
 func spawn_boss() -> void:
@@ -466,14 +481,14 @@ func spawn_boss() -> void:
 	e.def = def
 	e.boss = true
 	e.x = W / 2; e.y = -40.0
-	e.hp = def.hp * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if players.size() > 1 else 1.0)
+	e.hp = def.hp * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = def.r
 	e.state = "enter"
 	foes.append(e)
 	_foe_by_id[e.id] = e
 	boss = e
-	out.append(["B", e.id, world.id])
+	out.append(["B", e.id, world.id, e.mx])
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -728,6 +743,7 @@ func _update_bullets() -> void:
 		elif d < b.b.r + p.def.stats.hit_r:
 			if p.inv <= 0.0 and not god:
 				_drop_bullet(b)
+				if mode == "host": _cleared.append(b.id)   # 게스트 화면에서도 지운다
 				_local_hit(b.id)
 		elif d < gr and not b.grazed:
 			b.grazed = true
@@ -863,12 +879,13 @@ func _update_shots() -> void:
 			if s.get("pierce", false):
 				hurt(e, s.dmg * dt, s.owner)
 				continue
-			if s.get("skip") == e.id: continue
+			if s.has("skip") and s.skip.has(e.id): continue   # 이미 꿰뚫은 적
 			if s.has("on_hit"): s.on_hit.call(s, e)
 			hurt(e, s.dmg, s.owner)
 			if s.get("pen", 0) > 0:
 				s.pen -= 1
-				s.skip = e.id
+				if not s.has("skip"): s.skip = {}
+				s.skip[e.id] = true
 				continue
 			s.dead = true
 			break
@@ -927,9 +944,10 @@ func apply_snapshot(s: Array) -> void:
 			if was < 100.0 and p.gauge >= 100.0: emit("gaugeFull")
 			continue
 		p.tx = d[0]; p.ty = d[1]; p.focus_in = d[2]
-		if int(d[5]) > p.graze_n:
+		var gn: int = int(d[5]) - p.graze_n
+		if gn > 0:
 			p.graze_n = d[5]
-			emit("graze", p)
+			for _i in min(gn, 30): emit("graze", p)
 	var fs: PackedFloat32Array = s[6]
 	var seen := {}
 	for i in range(0, fs.size(), 4):
@@ -959,7 +977,7 @@ func apply_guest_state(idx: int, s: Array) -> void:
 	if n > 0:
 		p.graze_n = s[3]
 		apply_graze(p, min(n, 30))
-		emit("graze", p)
+		for _i in min(n, 30): emit("graze", p)
 
 ## 호스트가 받은 게스트 요청.
 func apply_request(idx: int, r: Array) -> void:
@@ -1001,7 +1019,8 @@ func apply_event(e: Array) -> void:
 			f2.id = e[1]; f2.def = w2.boss; f2.boss = true
 			f2.x = W / 2; f2.y = -40.0; f2.tx = f2.x; f2.ty = f2.y
 			f2.r = f2.def.r
-			f2.hp = 1e9; f2.mx = -1.0
+			f2.mx = e[3] if e.size() > 3 else -1.0
+			f2.hp = f2.mx if f2.mx > 0.0 else 1e9
 			f2.state = "enter"
 			foes.append(f2)
 			_foe_by_id[f2.id] = f2
