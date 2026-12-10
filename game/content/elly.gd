@@ -22,6 +22,10 @@ const BOLT_DMG := 46.0
 const DRAW_FOCUS := 1.7
 const DRAW_FREE := 5.0
 const MIN_RELEASE := 0.35     # 저속을 풀 때 이만큼은 모여 있어야 쏜다
+# 대시: 돌진하며 가까운 적에게 유도 화살을 쏜다. 화살 수와 한 발 피해 (대시 한 번에 기본 공격 약 1초치, 임시값)
+const DASH_ARROWS := 3
+const DASH_ARROW_DMG := 14.0
+var dash := {"kind": "charge"}
 var stats := {"speed": 156.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"……과녁 정중앙. 숲으로 돌아가자.\"", "lose": "\"숨을 고르자. 다음 화살은 빗나가지 않아.\""}
 var info := {
@@ -32,7 +36,7 @@ var info := {
 		["메인 샷", "화살. 쉬지 않고 쏘며, 멀리 있는 적까지 따라간다."],
 		["서브웨폰", "모아 쏘기. 시위를 당겨 굵은 화살을 곧게 쏜다. 줄지은 적을 모두 꿰뚫는다. 저속 중에는 빨리 당겨지고, 저속을 풀면 모은 만큼 쏜다."],
 		["버스트", "화살비. 하늘에서 화살이 쏟아져 적을 꿰뚫고 탄을 지운다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "돌진 사격. 짧게 돌진하며 가까운 적에게 따라가는 화살 세 발을 쏜다. 돌진 중에는 무적이다."],
 	],
 }
 
@@ -60,11 +64,11 @@ func upgrades() -> Array:
 		{"id": "storm", "branch": "버스트", "name": "폭우", "max": 1,
 			"desc": func(_lv): return "화살비가 1.2초 더 길고 더 촘촘하다."},
 		{"id": "roll", "branch": "대시", "name": "구르며 쏘기", "max": 2,
-			"desc": func(lv): return "대시한 끝에서 화살 %d발이 가까운 적을 쫓는다." % (3 * lv)},
+			"desc": func(lv): return "돌진하며 쏘는 화살이 %d발이 된다." % (DASH_ARROWS + 2 * lv)},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "n": 0, "pull": 0.0, "was_focus": false, "rain": 0.0, "rain_cd": 0.0, "flash": 0.0}
+	p.kit = {"fire_cd": 0.0, "n": 0, "pull": 0.0, "was_focus": false, "rain": 0.0, "rain_cd": 0.0, "flash": 0.0, "volley": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_arrow = func(c, s): D.fx_rot(c, fxs["elly-arrow"], D.loop_frame(g, fxs["elly-arrow"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -143,11 +147,22 @@ func burst(g, p) -> void:
 	k.rain_cd = 0.0
 	k.pull = 1.0 - 0.0001
 
-func on_dash(g, p) -> void:
-	if p.up.roll <= 0: return
-	var n: int = 3 * p.up.roll
-	for i in n:
-		g.add_shot(_arrow(g, p, p.dash_to.x, p.dash_to.y - 8.0, UP + (i - (n - 1) / 2.0) * 0.35, {"dmg": 9.0, "turn": 8.0, "range": 400.0, "life": 1.5}))
+## 대시: 돌진 사격. 돌진하는 동안 고르게 나눠 가까운 적에게 화살을 쏜다.
+func on_dash(_g, p) -> void:
+	p.kit.volley = 0
+
+## 돌진하는 동안: 진행도가 나눈 자리를 지날 때마다 한 발. 양쪽 화면에서 같은 수가 나가고 피해는 호스트만 준다
+func dash_tick(g, p, k: float) -> void:
+	var kit: Dictionary = p.kit
+	var n: int = DASH_ARROWS + 2 * p.up.roll
+	while kit.volley < n and k >= (kit.volley + 0.5) / n:
+		kit.volley += 1
+		var ang: float = UP
+		var tgt = g.nearest(p.x, p.y, 320.0)
+		if tgt: ang = atan2(tgt.y - p.y, tgt.x - p.x)
+		g.add_shot(_arrow(g, p, p.x, p.y - 10.0, ang + (kit.volley % 2 * 2 - 1) * 0.25,
+			{"dmg": DASH_ARROW_DMG * (1.0 + 0.2 * p.up.tip), "sp": 520.0, "turn": 9.0, "range": 400.0, "life": 1.5, "sc": 1.2}))
+		kit.flash = 0.1
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -159,4 +174,6 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		if k.pull >= MIN_RELEASE and p.focus_in: kk += 0.25 * sin(g.time * 18.0)
 		D.streak(c, base, base + Vector2(0, -ln), LEAF, kk, 1.5)
 		D.ring(c, Vector2(p.x, p.y + 2.0), 15.0, LEAF, 0.3 + 0.4 * k.pull, PI * 0.25 + PI * 0.5 * (1.0 - k.pull), PI * 0.75, 1.0)
+	# 돌진 사격: 활을 겨눈 채 달린다 (발밑 잎빛 호)
+	if p.dash_t > 0.0: D.ring(c, Vector2(p.x, p.y + 2.0), 13.0, LEAF, 0.6, PI * 0.15, PI * 0.85, 1.0)
 	if k.flash > 0.0: D.ring(c, Vector2(p.x, p.y - 18.0), 10.0 - k.flash * 30.0, LEAF, k.flash / 0.15, 0.0, TAU, 1.5)

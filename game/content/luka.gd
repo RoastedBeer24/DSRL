@@ -20,6 +20,12 @@ const FLAME_DMG := 6.5
 const SPEAR_GAP := 0.5
 const SPEAR_DMG := 6.0
 const SPEAR_REACH := 96.0
+# 대시: 창을 앞세우고 돌진한다. 창끝은 도착점 너머 LANCE_AHEAD 까지 뻗는다.
+# 지나는 길과 창끝에 닿은 적마다 한 번씩 LANCE_DMG (대시 한 번에 기본 공격 약 1초치, 임시값)
+const LANCE_DMG := 44.0
+const LANCE_AHEAD := 34.0
+const LANCE_W := 7.0          # 창 판정의 반폭
+var dash := {"kind": "charge"}
 # 창이 맞으면 잠시 용이 신난다: 불꽃 간격이 줄어드는 정도와 시간
 const EXCITE := 0.15
 const EXCITE_T := 0.8
@@ -35,7 +41,7 @@ var info := {
 		["메인 샷", "새끼 용의 불꽃. 어깨 위의 용이 쉬지 않고 불꽃을 뱉어 적을 따라간다."],
 		["서브웨폰", "창 찌르기. 앞을 길게 찌른다. 가까운 적일수록 큰 피해를 주고, 맞히면 용이 잠시 더 빨리 쏜다."],
 		["버스트", "커진 용의 화염. 용이 커다랗게 자라 앞으로 화염을 내뿜는다. 화염 안의 탄을 지우고 적을 태운다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "돌진 찌르기. 창을 앞세우고 짧게 돌진한다. 지나는 길과 그 앞까지 뻗은 창끝에 닿은 적을 꿰뚫는다. 돌진 중에는 무적이다."],
 	],
 }
 
@@ -63,16 +69,15 @@ func upgrades() -> Array:
 		{"id": "roar", "branch": "버스트", "name": "용왕의 숨결", "max": 1,
 			"desc": func(_lv): return "화염이 1.2초 더 길고 더 넓게 퍼진다."},
 		{"id": "lance", "branch": "대시", "name": "돌격", "max": 2,
-			"desc": func(lv): return "대시한 길의 적을 창으로 꿰뚫는다. 피해 %d." % (40 * lv)},
+			"desc": func(lv): return "돌진 찌르기 피해 +%d%%." % (40 * lv)},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "spear_cd": 0.2, "n": 0, "excite": 0.0, "burns": {}, "breath": 0.0, "puff_cd": 0.0, "thrust": 0.0, "tip": 0.0, "grow": 0.0}
+	p.kit = {"fire_cd": 0.0, "spear_cd": 0.2, "n": 0, "excite": 0.0, "burns": {}, "breath": 0.0, "puff_cd": 0.0, "thrust": 0.0, "tip": 0.0, "grow": 0.0, "lanced": {}, "lance_fx": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_flame = func(c, s): D.fx_rot(c, fxs["luka-flame"], D.loop_frame(g, fxs["luka-flame"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_none = func(_c, _s): pass
-	k.draw_thrust = func(c, s): D.fx_rot(c, fxs["celes-thrust"], int(s.t * fxs["celes-thrust"].fps), s.fx_ang, s.x, s.y, Color(0.75, 0.9, 1.2))
 	# 불꽃 명중: 불붙이기
 	k.flame_hit = func(_s, e):
 		if p.up.burn > 0: k.burns[e.id] = {"e": e, "t": 2.0}
@@ -91,6 +96,7 @@ func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.excite = max(0.0, k.excite - dt)
 	k.thrust = max(0.0, k.thrust - dt)
+	k.lance_fx = max(0.0, k.lance_fx - dt)
 	k.grow = move_toward(k.grow, 1.0 if k.breath > 0.0 else 0.0, dt * 4.0)
 	var dr: Vector2 = _perch(g, p)
 	# 메인 샷: 새끼 용의 불꽃. 대시 중과 화염을 뿜는 동안은 쉰다
@@ -155,16 +161,46 @@ func burst(g, p) -> void:
 	k.breath = 2.4 + 1.2 * p.up.roar
 	k.puff_cd = 0.0
 
-## 대시: '돌격'이 있으면 지나간 길을 꿰뚫는다.
-func on_dash(g, p) -> void:
-	if p.up.lance <= 0: return
-	var ang: float = (p.dash_to - p.dash_from).angle()
-	for i in 5:
-		var q: Vector2 = p.dash_from.lerp(p.dash_to, (i + 0.5) / 5.0)
-		g.add_shot({"x": q.x, "y": q.y, "ang": UP, "sp": 0.0, "fx_ang": ang, "dmg": 40.0 * p.up.lance / 0.27, "r": 13.0, "pierce": true, "life": 0.27, "owner": p.idx, "draw": p.kit.draw_thrust})
+## 대시: 돌진 찌르기. 이번 돌진에 맞힌 적을 비운다.
+func on_dash(_g, p) -> void:
+	p.kit.lanced = {}
+	p.kit.lance_fx = 0.0
+
+## 돌진 중 창끝 자리. 몸은 run.gd 의 돌진(charge)과 같은 길로 움직인다 (게스트 화면의 상대 기체도 같게 보이도록 직접 계산)
+func _lance(p, k: float) -> Array:
+	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
+	var body: Vector2 = p.dash_from.lerp(p.dash_to, 1.0 - (1.0 - k) * (1.0 - k))
+	var reach: float = LANCE_AHEAD * clamp(k * 3.0, 0.0, 1.0)
+	return [body, body + dir * (16.0 + reach), dir]
+
+## 돌진하는 동안: 출발점부터 지금 창끝까지 닿은 적을 한 번씩 꿰뚫는다 (피해는 g.hurt 가 호스트만 준다)
+func dash_tick(g, p, k: float) -> void:
+	var l: Array = _lance(p, k)
+	var a: Vector2 = p.dash_from
+	var tip: Vector2 = l[1]
+	var dmg: float = LANCE_DMG * (1.0 + 0.4 * p.up.lance)
+	for e in g.foes:
+		if e.dead or p.kit.lanced.has(e.id): continue
+		var q: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(e.x, e.y), a, tip)
+		if q.distance_to(Vector2(e.x, e.y)) < e.r + LANCE_W:
+			p.kit.lanced[e.id] = true
+			g.hurt(e, dmg, p.idx)
+			if g.fx.size() < 60: g.add_fx("hit", q.x, q.y)
+	if k >= 1.0:
+		p.kit.lance_fx = 0.16
+		if g.fx.size() < 60: g.add_fx("hit", tip.x, tip.y)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	# 돌진 찌르기: 몸 앞으로 뻗은 창 빛줄기와 창끝. 끝나는 순간 창끝이 한 번 더 번쩍인다
+	if p.dash_t > 0.0 or k.lance_fx > 0.0:
+		var l: Array = _lance(p, g.dash_k(p) if p.dash_t > 0.0 else 1.0)
+		var dir: Vector2 = l[2]
+		var a2: float = 1.0 if p.dash_t > 0.0 else k.lance_fx / 0.16
+		D.streak(c, l[0] + dir * 4.0, l[1], STEEL, a2, 2.0)
+		var th: Dictionary = g.A.fx["celes-thrust"]
+		var fr: int = int(g.dash_k(p) * (th.n - 1)) if p.dash_t > 0.0 else th.n - 1
+		D.fx_rot(c, th, fr, dir.angle(), l[1].x - dir.x * 8.0, l[1].y - dir.y * 8.0, Color(0.75, 0.9, 1.2, a2))
 	# 창 찌르기: 루카 앞으로 뻗는 빛줄기와 창끝
 	if k.thrust > 0.0:
 		var a: float = k.thrust / 0.14

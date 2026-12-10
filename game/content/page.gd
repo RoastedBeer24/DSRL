@@ -1,7 +1,7 @@
 # 페이지 — 책벌레 요정. 별의 도서관 서가 사이에 사는 수줍은 요정 (GDD 3.6). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 깃펜이 적을 따라간다. 쓰는 동안 앞에 '글자 덫'을 하나씩 써 두는데, 덫은 천천히 떠올라 닿는 적에게 터진다.
 # 저속 중에는 덫이 그 자리에 머물러, 길목에 깔아 둘 수 있다.
-# 이펙트: fx/dsrl/page-quill.js, page-glyph.js (pixelfx → assets/fx/). 책 폭풍의 종이는 코드로 그린다.
+# 이펙트: fx/dsrl/page-quill.js, page-glyph.js, page-blink.js (pixelfx → assets/fx/). 책 폭풍의 종이는 코드로 그린다.
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
@@ -21,6 +21,8 @@ const QUILL_GAP := 0.135
 const GLYPH_GAP := 0.7
 const GLYPH_DMG := 11.0
 const GLYPH_LIFE := 3.2
+# 대시: 반짝이는 빛과 함께 순간이동. 출발점과 도착점에 반짝임 (page-blink)
+var dash := {"kind": "teleport"}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"끝, 끝났어요…? 이 이야기, 꼭 적어 둘게요.\"", "lose": "\"죄, 죄송해요… 다음 장에서는 더 잘할게요…\""}
 var info := {
@@ -31,7 +33,7 @@ var info := {
 		["메인 샷", "깃펜. 쉬지 않고 날아가 가까운 적을 따라간다."],
 		["서브웨폰", "글자 덫. 앞에 글자를 써 두면 천천히 떠오르다 닿은 적에게 터진다. 저속 중에 쓴 글자는 그 자리에 머문다."],
 		["버스트", "책 폭풍. 책장이 페이지를 감싸고 휘몰아쳐 둘레의 탄을 지우고 적을 벤다. 끝나면 깃펜이 사방으로 흩어진다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "별빛 순간이동. 반짝이는 빛과 함께 그 자리에서 사라져 조금 떨어진 곳에 나타난다. 사라진 동안 무적이다."],
 	],
 }
 
@@ -59,11 +61,11 @@ func upgrades() -> Array:
 		{"id": "tome", "branch": "버스트", "name": "두꺼운 책", "max": 1,
 			"desc": func(_lv): return "책 폭풍이 1.5초 더 이어지고 더 넓게 휘몰아친다."},
 		{"id": "flip", "branch": "대시", "name": "책장 넘기기", "max": 2,
-			"desc": func(lv): return "대시한 길에 글자 덫 %d개를 남긴다." % (1 + lv)},
+			"desc": func(lv): return "순간이동한 길에 글자 덫 %d개를 남긴다." % (1 + lv)},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "glyph_cd": 0.3, "mark_cd": 0.0, "n": 0, "glyphs": [], "storm": 0.0, "storm_len": 0.0, "spin": 0.0}
+	p.kit = {"fire_cd": 0.0, "glyph_cd": 0.3, "mark_cd": 0.0, "n": 0, "glyphs": [], "storm": 0.0, "storm_len": 0.0, "spin": 0.0, "arrived": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_quill = func(c, s): D.fx_rot(c, fxs["page-quill"], D.loop_frame(g, fxs["page-quill"], s.seed), s.ang, s.x, s.y)
@@ -169,15 +171,31 @@ func burst(g, p) -> void:
 	k.storm_len = 2.6 + 1.5 * p.up.tome
 	k.storm = k.storm_len
 
+## 대시: 별빛 순간이동. 떠나는 자리에 반짝임 (도착점의 반짝임은 나타나는 순간 dash_tick 에서)
 func on_dash(g, p) -> void:
+	p.kit.arrived = false
+	g.add_fx("page-blink", p.dash_from.x, p.dash_from.y)
 	if p.up.flip <= 0: return
 	var n: int = 1 + p.up.flip
 	for i in n:
 		var q: Vector2 = p.dash_from.lerp(p.dash_to, (i + 0.5) / n)
 		_glyph(g, p, q.x, q.y, true)
 
+## 순간이동 중: 절반이 지나 도착점에 나타나는 순간 반짝인다 (run.gd 의 teleport 와 같은 시점)
+func dash_tick(g, p, k: float) -> void:
+	if k >= 0.5 and not p.kit.arrived:
+		p.kit.arrived = true
+		g.add_fx("page-blink", p.dash_to.x, p.dash_to.y)
+
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	# 사라진 동안: 출발점에서 도착점으로 별빛 줄기가 스친다
+	if p.dash_t > 0.0 and not k.arrived:
+		var dk: float = g.dash_k(p) * 2.0
+		var head: Vector2 = p.dash_from.lerp(p.dash_to, clamp(dk, 0.0, 1.0))
+		var tail: Vector2 = p.dash_from.lerp(p.dash_to, clamp(dk - 0.5, 0.0, 1.0))
+		D.streak(c, tail, head, INK, 0.8, 1.5)
+		D.dot(c, Rect2(head.x - 1.0, head.y - 1.0, 2.0, 2.0), Color("ffe9a0"), 0.6)
 	var gf: Dictionary = g.A.fx["page-glyph"]
 	for gl in k.glyphs:
 		if gl.pop >= 0.0:

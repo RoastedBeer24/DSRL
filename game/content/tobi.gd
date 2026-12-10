@@ -13,6 +13,8 @@ var title := "눈토끼 배달부"
 var asset := "tobi"
 var color := Color("ff8a9a")
 var unlock := true          # 차원석으로 해금
+# 대시: 돌진. 눈보라를 일으키며 그 거리를 빠르게 달려 지나간다 (거리·시간은 cfg.gd 의 공용 값)
+var dash := {"kind": "charge"}
 # 눈뭉치 편지: 간격과 한 통의 피해. 기세가 가득하면 간격이 MOMENTUM 만큼 줄어든다 (임시값, scripts/balance-sim.gd 의 dps 로 맞춘다)
 const LETTER_GAP := 0.11
 const LETTER_DMG := 7.0
@@ -25,12 +27,12 @@ var quotes := {"win": "\"배달 완료~! 아, 영수증? 서명은 여기, 여�
 var info := {
 	"world": "오로라 빙하 성채의 하늘",
 	"intro": "빙하 성채와 아랫마을을 오가는 눈토끼 배달부. 말이 많고 발이 아주 빠르다. 성채에 틀어박힌 시그리에게 보낸 편지가 자꾸 되돌아오자 직접 배달하러 나섰다.",
-	"trait": "움직일수록 편지가 빨라진다. 대시로 지나온 자리에 얼음 결정을 세워 탄을 막는다.",
+	"trait": "움직일수록 편지가 빨라진다. 돌진해 지나온 자리에 얼음 결정을 세워 탄을 막는다.",
 	"skills": [
 		["메인 샷", "눈뭉치 편지. 쉬지 않고 던지며, 멀리 있는 적까지 따라간다. 달리는 동안에는 더 빨리 던진다."],
-		["서브웨폰", "얼음 결정. 대시하면 떠난 자리에 결정이 솟아 닿는 탄을 막는다. 결정은 잠시 뒤 녹는다."],
+		["서브웨폰", "얼음 결정. 대시로 돌진하면 떠난 자리에 결정이 솟아 닿는 탄을 막는다. 결정은 잠시 뒤 녹는다."],
 		["버스트", "눈사태. 큰 눈덩이들이 화면 위에서 굴러 내려오며 탄을 덮어 지우고 적을 짓누른다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "돌진. 눈보라를 일으키며 짧은 거리를 빠르게 달려 지나간다. 지나는 동안 무적이고, 떠난 자리에 얼음 결정을 남긴다."],
 	],
 }
 
@@ -62,7 +64,7 @@ func upgrades() -> Array:
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "n": 0, "vol": 0, "side": 1, "mom": 0.0, "hop": 0.0, "last": Vector2(p.x, p.y), "crystals": [], "balls": []}
+	p.kit = {"fire_cd": 0.0, "n": 0, "vol": 0, "side": 1, "mom": 0.0, "hop": 0.0, "last": Vector2(p.x, p.y), "crystals": [], "balls": [], "spray": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_snow = func(c, s): D.fx_rot(c, fxs["tobi-snow"], D.loop_frame(g, fxs["tobi-snow"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -135,6 +137,12 @@ func update(g, p, dt: float) -> void:
 		for e in g.foes:
 			if not e.dead and Vector2(e.x - bl.x, e.y - bl.y).length() < bl.r + e.r: g.hurt(e, 300.0 * dt, p.idx)
 	k.balls = k.balls.filter(func(bl): return bl.y < g.H + 40.0)
+	# 돌진 눈보라: 그림만
+	for sp in k.spray:
+		sp.t += dt
+		sp.x += sp.vx * dt
+		sp.y += sp.vy * dt
+	k.spray = k.spray.filter(func(sp): return sp.t < 0.4)
 
 ## 버스트: 눈사태. 화면 위에서 큰 눈덩이들이 차례로 굴러 내려와 지나는 길의 탄을 지우고 적을 짓누른다.
 func burst(g, p) -> void:
@@ -161,8 +169,21 @@ func on_dash(g, p) -> void:
 	if k.crystals.size() > 8: k.crystals = k.crystals.slice(k.crystals.size() - 8)
 	if p.up.hop > 0: k.hop = 1.0 + 0.8 * p.up.hop
 
+## 돌진하는 동안: 발밑에서 눈보라가 뒤로 흩날린다 (그림만, vrng)
+func dash_tick(g, p, _k: float) -> void:
+	var back: Vector2 = (p.dash_from - p.dash_to).normalized()
+	for i in 2:
+		var side: Vector2 = Vector2(-back.y, back.x) * g.vrng.randf_range(-7.0, 7.0)
+		var v: Vector2 = back * g.vrng.randf_range(30.0, 90.0) + side * 3.0
+		p.kit.spray.append({"x": p.x + side.x, "y": p.y + 8.0 + side.y, "vx": v.x, "vy": v.y, "t": 0.0, "seed": g.vrng.randi() % 6})
+	if p.kit.spray.size() > 40: p.kit.spray = p.kit.spray.slice(p.kit.spray.size() - 40)
+
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	var snow: Dictionary = g.A.fx["tobi-snow"]
+	for sp in k.spray:
+		var a: float = 1.0 - sp.t / 0.4
+		D.fx_frame(c, snow, sp.seed % snow.n, sp.x, sp.y, 0.5 + 0.5 * a, Color(1, 1, 1, a))
 	var cf: Dictionary = g.A.fx["tobi-crystal"]
 	for cr in k.crystals:
 		var left: float = cr.life - cr.t
