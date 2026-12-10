@@ -71,7 +71,8 @@ assets/
   bosses/       보스 시트(<id>-sheet.png/.json)와 초상화(<id>-portrait-<표정>.png). 이름만 맞추면 자동으로 묶인다
   bullets/      적 탄 (<모양>-<색>.png). scripts/make-sprites.py 가 만든다
   fx/           pixelfx로 구운 이펙트 시트 (scripts/bake-fx.sh 가 만든다)
-  audio/        효과음과 브금 mp3. 브금은 music-title, music-world-<세계 id>, music-boss-<보스 id>
+  audio/        효과음 mp3, 브금 ogg. 브금은 music-title, music-world-<세계 id>, music-boss-<보스 id>.
+                반복 지점은 loops.json, 원본은 src/ (scripts/bake-music-loop.py 가 굽는다)
   voice/        대사 음성 (<줄 id>.mp3). 넣기만 하면 대화 장면이 튼다
   ui/           아이콘, 글꼴
 fx/dsrl/        pixelfx 이펙트 원본

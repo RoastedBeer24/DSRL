@@ -49,7 +49,6 @@ const STORY_DELAY := 1.1
 const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
 const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7}
-const MUSIC_XFADE := 1.2
 
 const COL_BG := Color("0c0814")
 # 빛 번짐(블룸) 세기. 1 이 기본 (임시값)

@@ -120,4 +120,5 @@ main.gd (Control, 창 전체)
 | 해금 | 캐릭터 스크립트에 `var unlock := true` (가격은 `price`, 없으면 `cfg.UNLOCK_PRICE`). 저장은 `save.d.unlocked`, 판정은 `index.gd` 의 `locked()`, 제목 화면이 해금 버튼을 보인다 |
 | 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번) |
 | 소리 음량·파일 | `cfg.gd` 의 `SFX_VOL`, `assets/audio/` |
+| 브금 반복 지점 | `assets/audio/loops.json` (곡마다 [시작, 끝] 초). 원본 `assets/audio/src/music-*.mp3` 에서 `scripts/bake-music-loop.py` 가 `music-*.ogg` 를 굽는다(끝을 자르고 이음매를 겹쳐 두고, 가져오기 설정의 `loop_offset` 에 시작 지점). 새 곡을 넣으면 원본을 src 에 두고 지점을 고른 뒤 굽는다 |
 | 묶음 나누는 기준 | `tools/build_packs.gd` 의 `GROUPS` |

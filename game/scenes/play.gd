@@ -71,7 +71,7 @@ func _on_zone(w) -> void:
 	app.queue_redraw()
 	app.snd.music(w.music)
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
-	load("res://assets/audio/music-%s.mp3" % w.boss.get("music", "boss-" + w.boss.id))
+	load("res://assets/audio/music-%s.ogg" % w.boss.get("music", "boss-" + w.boss.id))
 	banner = null
 	handled_end = false
 

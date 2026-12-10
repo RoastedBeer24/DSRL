@@ -89,6 +89,7 @@ func _walk(dir: String) -> Array:
 	var out: Array = []
 	var d := DirAccess.open(dir)
 	if d == null: return out
+	if d.file_exists(".gdignore"): return out      # 원본 보관 폴더 (예: assets/audio/src) 는 넣지 않는다
 	for f in d.get_files(): out.append(dir + "/" + f)
 	for s in d.get_directories(): out.append_array(_walk(dir + "/" + s))
 	return out

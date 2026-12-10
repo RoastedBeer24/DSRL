@@ -1,4 +1,5 @@
-# 소리: 효과음, 브금(겹쳐 넘기는 반복 재생), 대사 음성. 버스는 Music / SFX / Voice.
+# 소리: 효과음, 브금, 대사 음성. 버스는 Music / SFX / Voice.
+# 브금은 music-<이름>.ogg. 반복 지점은 파일에 구워 두었다(scripts/bake-music-loop.py): 끝나면 가져오기 설정의 loop_offset 으로 돌아간다.
 extends Node
 
 const C = preload("res://game/core/cfg.gd")
@@ -61,13 +62,13 @@ func play(sfx_name: String, gap := 0.05, vol := 1.0) -> void:
 			p.play()
 			return
 
-## 브금 바꾸기. "" 이면 끈다. 파일은 assets/audio/music-<이름>.mp3
+## 브금 바꾸기. "" 이면 끈다. 파일은 assets/audio/music-<이름>.ogg
 func music(track: String) -> void:
 	if track == _track: return
 	_track = track
 	_fade(_mus[_cur], -80.0, 0.6, true)
 	if track == "": return
-	var s := _stream("res://assets/audio/music-%s.mp3" % track)
+	var s := _stream("res://assets/audio/music-%s.ogg" % track)
 	if s == null: return
 	_cur = 1 - _cur
 	_start(_mus[_cur], s, 0.5)
@@ -101,14 +102,6 @@ func duck(on: bool) -> void:
 	_duck_to = 0.35 if on else 1.0
 
 func _process(dt: float) -> void:
-	# 곡 끝이 깔끔하게 이어지지 않으므로, 끝나기 직전에 처음부터 다시 틀어 겹쳐 넘긴다
-	var p: AudioStreamPlayer = _mus[_cur]
-	if p.playing and p.stream and _track != "":
-		var left := p.stream.get_length() - p.get_playback_position()
-		if left < C.MUSIC_XFADE:
-			_fade(p, -80.0, C.MUSIC_XFADE, true)
-			_cur = 1 - _cur
-			_start(_mus[_cur], p.stream, C.MUSIC_XFADE)
 	if _duck != _duck_to:
 		_duck = move_toward(_duck, _duck_to, dt * 3.0)
 		var mi := AudioServer.get_bus_index("Music")
