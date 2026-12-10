@@ -1,0 +1,640 @@
+{
+ "_doc": "마린 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다. _zones 는 구역에 들어설 때 혼자 하는 한마디다(세계 id 별, 음성 없음).",
+ "_zones": {
+  "youkai": {
+   "face": "base",
+   "text": "불이 혼자 떠다닌다. ……물 없는 하늘은 영 낯설군."
+  },
+  "fantasy": {
+   "face": "base",
+   "text": "성이 떠 있군. 바다 위 신전도 이상할 건 없다는 건가."
+  },
+  "scifi": {
+   "face": "base",
+   "text": "쇠로 된 새들이다. 작살이 박히는지부터 본다."
+  },
+  "rift": {
+   "face": "angry",
+   "text": "하늘이 찢어진 곳. 여기를 닫으면 리라도 돌아온다."
+  },
+  "temple": {
+   "face": "base",
+   "text": "신전의 하늘이다. ……노랫소리가 아직 들리는군."
+  },
+  "clockwork": {
+   "face": "base",
+   "text": "톱니 소리가 시끄럽군. 물에 젖으면 멈추려나."
+  },
+  "underworld": {
+   "face": "base",
+   "text": "등불만 있고 물이 없다. 오래 있을 곳은 아니군."
+  },
+  "desert": {
+   "face": "angry",
+   "text": "……덥다. 비늘이 마른다. 빨리 지나간다."
+  }
+ },
+ "kuroha": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……멈춰. 지느러미 달린 손님은 처음이네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산호 신전의 기사, 마린이다. 길을 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 돼. 이 앞은 아무도 못 지나가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사람을 데리러 가는 길이다. 기다리게 할 수 없어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……데리러, 라. 그 말이 제일 듣기 싫어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "……물러서. 너까지 다칠 필요는 없잖아."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 다들 그렇게 누군가를 찾아오는 거야……!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌어. 지나가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너도 누군가를 기다리고 있나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "기다리는 게 아니야. ……오지 않길 바라는 거지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 녀석은 아마 올 거다. 나라면 간다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "……무뚝뚝한 주제에, 할 말은 다 하네."
+   }
+  ]
+ },
+ "noel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "우와, 진짜 인어다! 다리가 물이야? 찰랑찰랑해!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "만지지 마라. 균열로 가는 길이다. 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "싫지롱~ 인어랑 붙어 볼 기회가 어딨다고!"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……시간 없다. 한 번에 끝낸다."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "오, 무서운 얼굴! 자, 간다~!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "물에 젖은 별사탕도 꽤 예쁘네? 그럼 이건!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cry",
+     "text": "작살 따가워! 이제 안 봐줘, 빗자루 출동~!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cry",
+    "text": "우와앙, 모자가 흠뻑 젖었어! 졌다, 졌어~"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……미안하다. 말려 줄 불은 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "괜찮아, 마법으로 말리면 돼! 균열은 저쪽이야."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "다음엔 물속에서 붙자! ……아, 나 수영 못 하지."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그땐 내가 업어 주지."
+   }
+  ]
+ },
+ "fa00": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미확인 개체 접근. 하반신 액체. 분류… 불명."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "인어다. 신전 기사 마린. 지나가게 해 줘."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "요청 기각. 본 공역은 봉쇄 중입니다. 즉시 이탈하십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "명령이라면 어쩔 수 없겠지. 나도 마찬가지다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "경고 무시 확인. 배제 절차를 개시합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "위협 등급 상향. 미사일 포드, 개방."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "damaged",
+     "text": "손상 누적. 침수 경보. ……전 무장, 제한 해제."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "기체 손상 68퍼센트. 내부 침수. 전투 속행 불가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "녹슬기 전에 말려라. 바닷물은 오래 남는다."
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "……질문. 적대 개체에게 정비 조언을 하는 이유는."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "처지가 같아서다. 맡은 일은 끝까지 하는 쪽."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "\"같은 처지\". ……저장합니다."
+   }
+  ]
+ },
+ "nihil": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……왔구나. 바다에서 온 아이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 하늘을 찢었나. 리라가 돌아오지 않는 것도."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 아이는 관객을 원했어. 전부 섞이면 모두가 관객이야."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "아니. 리라가 원한 건 진짜로 들어 주는 한 사람이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……한 사람으로 충분해? 이상하네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "충분하다. 그걸 증명하러 왔다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……시끄러워. 파도 소리."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "네가 지나온 하늘도, 전부 여기 있어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……이제 그만. 조용해지자."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……차가운데, 따뜻해. 바닷물 같아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바다는 원래 그렇다. 혼자 들어가면 춥지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……둘이면?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "견딜 만하다. 노래도 들을 수 있고."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……응. 닫을게. 또 봐, 마린."
+   }
+  ]
+ },
+ "lyra": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "여러분~ 기다리셨죠! 오늘 밤도 리라의 무대예요!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……리라. 관객은 없다. 나 하나뿐이다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "어머, 맨 앞줄 손님! 박수는 크게 부탁해요~"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "장난치지 마. 신전이 잠기고 있어. 내려와라."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "내려가면… 아무도 날 안 봐. 노래가 끝나면 다 떠나잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "난 안 떠났다. 어릴 때부터 계속 맨 앞에 있었다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……그럼 마지막 곡까지 들어 줘. 그게 조건이야!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "자, 다음 곡! 거품의 무대, 놓치지 마세요~!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "아직 끝내기 싫어… 앙코르! 앙코르는 내가 정할래!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……목소리가 안 나와. 무대가, 끝났네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "좋은 노래였다. 처음부터 끝까지 들었다."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "박수도 안 쳐 줬으면서. 무뚝뚝한 건 여전하네."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "……짝, 짝. 이러면 되나."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "푸훗, 서툴러! ……그래도, 제일 좋은 박수야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "돌아가자, 리라. 다음 무대는 신전에서 하면 된다."
+   }
+  ]
+ },
+ "elise": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "오오! 액체 하지로 자율 보행이라니, 흥미로운 구조군!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "구조가 아니라 인어다. 균열로 가는 길을 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "거절! 지금 도시를 통째로 내 시계에 맞춰 감는 중이거든!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……말이 빠르군. 반은 못 알아들었다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "괜찮아, 이해는 지고 나서 천천히 하면 되니까!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "보일러 점화! 증기압 백이십, 아니 백오십이다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "어, 계산이 안 맞는데? 좋아, 시간째로 멈춰 주지!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼! 바닷물이 톱니 사이에… 녹이 슨다고!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물에 약하면 비 오는 날은 어떻게 하나."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그, 그건 방수 설계를 아직… 시끄러워!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "돌아가서 고쳐라. 기다리는 사람이 있을 거다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "……흥. 박사는 원래 기다리게 하는 쪽이야!"
+   }
+  ]
+ },
+ "shiori": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 산 자가 저승 하늘을 지나는 건 규칙 위반이다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산호 신전의 기사, 마린이다. 지나갈 사정이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "사정은 규칙보다 가볍다. 돌아가라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "규칙은 존중한다. 하지만 기다리는 사람이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……그렇다면 혼을 거둬서라도 돌려보낸다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "제법이군. 낫을 든다. 달이 차오른다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "등불을 끈다. 어둠 속에서는 길을 잃을 것이다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌다. 규칙대로, 이긴 자는 지나간다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엄격하군. 하지만 공정하다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "규칙이 없으면 혼이 길을 잃는다. 그뿐이다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "나도 비슷하다. 맹세가 없으면 바다에서 길을 잃지."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "……가라. 등불은 다시 켜 두겠다."
+   }
+  ]
+ },
+ "nefer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "무엄하구나. 물고기 따위가 태양 앞에 고개를 드느냐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물고기가 아니라 인어다. 균열로 가는 길이다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "같은 것이다. 이 하늘은 태양신의 것, 곧 나의 것이니라."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "덥고 시끄럽군. 빨리 끝낸다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "말라 비틀어지게 해 주마. 엎드려라!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "태양의 눈이 너를 보았다. 이제 모래가 덮을 차례다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "감히…! 태양을 가려서라도 너를 지우겠다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "어찌…! 물 한 방울이 태양을 이기다니!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물은 원래 버틴다. 마르기 전에 끝냈을 뿐이다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "닥쳐라. ……허나 이 열기, 내 것이 아닌 것 같구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 돌려줘라. 원래 주인에게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……가거라. 그 말, 잠시 기억해 두마."
+   }
+  ]
+ }
+}

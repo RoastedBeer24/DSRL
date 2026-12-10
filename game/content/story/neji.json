@@ -1,0 +1,645 @@
+{
+ "_doc": "네지 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다. _zones 는 구역에 들어설 때 혼자 하는 한마디다(세계 id 별, 음성 없음).",
+ "_zones": {
+  "youkai": {
+   "face": "surprised",
+   "text": "불이 저 혼자 떠 있습니다. 연료 공급 경로가 없는데요."
+  },
+  "fantasy": {
+   "face": "base",
+   "text": "성이 떠 있습니다. 태엽 없이 뜨는 원리, 기록해 둘게요."
+  },
+  "scifi": {
+   "face": "base",
+   "text": "기계가 많은 하늘입니다. 정비하고 싶은 게 잔뜩이네요."
+  },
+  "rift": {
+   "face": "base",
+   "text": "하늘이 찢어진 곳. 수리 범위가 꽤 넓겠습니다."
+  },
+  "temple": {
+   "face": "surprised",
+   "text": "바다 위 신전입니다. ……저, 녹슬지 않을까요."
+  },
+  "clockwork": {
+   "face": "smile",
+   "text": "고향 하늘입니다. 톱니 소리가 조금, 반가워요."
+  },
+  "underworld": {
+   "face": "base",
+   "text": "등불이 많은 거리입니다. 저에게도 혼이 있을까요."
+  },
+  "desert": {
+   "face": "base",
+   "text": "모래가 관절에 들어옵니다. 나중에 꼭 청소할게요."
+  }
+ },
+ "kuroha": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……멈춰. 넌 뭐야. 등에 열쇠가 꽂혀 있네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태엽 인형 네지입니다. 정비 일로 균열에 가는 중이에요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "인형이 왜 그런 걸 해. 돌아가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "만든 분이 폭주하고 있어서요. 멈춰 드려야 합니다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……만든 사람 때문에, 라. 그럼 더더욱 못 보내."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "……인형 주제에, 멈추질 않네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "그렇게까지 해서 데려가고 싶은 거야……!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌어. 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "실례지만, 표정이 고장 난 것처럼 보입니다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……인형한테 그런 말 들을 줄은 몰랐어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "고장은 고칠 수 있어요. 제가 그 일을 하거든요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "……흥. 그럼 다 끝나면 와서 고쳐 보든가."
+   }
+  ]
+ },
+ "noel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "우와, 태엽 인형이다! 열쇠 돌려 봐도 돼? 응?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "아, 안 됩니다. 함부로 감으면 과회전합니다."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "과회전! 재밌겠다! 그럼 마법으로 감아 볼까~"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……설득은 실패한 것 같네요. 포탑을 설치합니다."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "오, 장난감이다! 자, 간다~!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "포탑이 자꾸 늘어나! 그럼 나도 발자국 잔뜩~!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cry",
+     "text": "에잇, 다 맞히잖아! 빗자루 출동~!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cry",
+    "text": "졌다아~ 모자 끝에 나사가 박혔어…"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "죄송합니다! 바로 빼 드릴게요. 가만히 계세요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……오, 하나도 안 아파. 손재주 좋다!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "정비공이니까요. 균열은 어느 쪽인가요?"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "저쪽! 다음엔 그 열쇠, 꼭 감아 볼 거야~"
+   }
+  ]
+ },
+ "fa00": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미확인 개체 접근. 구동 방식: 태엽. 분류… 구식 기계."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태엽 인형 네지입니다. 통행을 허가해 주세요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "요청 기각. 본 공역은 봉쇄 중입니다. 즉시 이탈하십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "명령이 있으시군요. 저에게도 정비 의뢰가 있어서요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "경고 무시 확인. 배제 절차를 개시합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "위협 등급 상향. 미사일 포드, 개방."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "damaged",
+     "text": "손상 누적. ……전 무장, 제한 해제."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "기체 손상 71퍼센트. 전투 속행 불가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응급 정비를 해도 될까요? 배선 세 곳만 잇겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "……질문. 적대 개체를 수리하는 이유는."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "고장 난 걸 보면, 손이 먼저 움직여서요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "\"손이 먼저\". 비논리적. ……저장합니다."
+   }
+  ]
+ },
+ "nihil": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……왔구나. 태엽으로 움직이는 아이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "균열의 근원이군요. 수리하러 왔습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "전부 섞이면, 태엽도 필요 없어. 멈출 일도 없고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……멈추지 않는 건 편할지도 모릅니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그래도 박사님이 매일 감아 주는 태엽이, 저는 좋아요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……이상한 인형. 조용히, 같이 멈추자."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……시끄러워. 째깍째깍."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "네가 지나온 하늘도, 전부 여기 있어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……이제 그만. 조용해지자."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……따뜻해. 쇠로 된 손인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박사님이 손난로를 넣어 주셨어요. 외롭지 말라고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……외롭다는 걸, 너도 알아?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "배우는 중입니다. 방금 하나 더 배웠어요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……응. 닫을게. 또 봐, 네지."
+   }
+  ]
+ },
+ "lyra": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "여러분~ 리라의 무대예요! 어머, 인형 손님이네?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태엽 인형 네지입니다. 바다가 하늘까지 차올라서요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "제 노래가 그만큼 멀리 닿은 거예요! 멋지죠?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "멋진지는 모르겠습니다. 다만 톱니가 젖어요."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……끝까지 들어 줄 거죠? 다들 중간에 가 버리거든요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 끝까지 듣겠습니다. 그리고 멈춰 드릴게요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "다음 곡! 거품의 무대, 반짝반짝 갇혀 보세요~!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "아직 끝내기 싫어요… 앙코르, 한 곡만 더!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……목소리가 안 나와요. 무대가 끝났네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끝까지 들었습니다. 가슴 부위가 이상하게 울려요."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "그게… 감동이라는 거예요. 몰랐어요?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "처음입니다. '감동', 기록해 둘게요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "후훗, 첫 감동이 제 노래라니. 영광이에요!"
+   }
+  ]
+ },
+ "elise": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "오, 네지! 마침 잘 왔다! 도시를 통째로 감는 중이야!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박사님, 그만하세요. 도시의 시계가 전부 엉켰습니다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "엉킨 게 아니라 재조정이지! 곧 시간까지 내 손에 들어와!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사흘째 안 주무셨죠. 식사도 커피만 드셨고요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그, 그건 효율의 문제고! 인형이 언제부터 잔소리를!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "박사님이 그렇게 만드셨잖아요. 걱정하는 법까지."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "……흥, 좋아! 그럼 창조주의 실력을 보여 주지!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "증기 기관 가동! 네 설계도는 전부 내 머릿속에 있다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "어째서 계산을 넘어서지…? 좋아, 시간째 멈춘다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 내가 만든 인형에게 지다니!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박사님이 잘 만드셔서 그래요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "칭찬으로 넘어갈 줄 알고! ……정말, 언제 이렇게 컸어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "매일 태엽을 감아 주셨으니까요. 이번엔 제 차례예요."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "……흥. 돌아가서 푹 자 주지. 이건 박사 명령이다!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 기록해 둘게요. 오늘은 '기쁘다'예요."
+   }
+  ]
+ },
+ "shiori": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 혼 없는 것이 저승을 지나간 선례는 없다."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "저는 혼이 없나요? ……조금, 서운하네요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "인형에게는 거둘 혼이 없다. 그러니 돌려보낼 뿐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 돌아가는 대신 지나가겠습니다. 정비할 게 있어서요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "규칙 위반이다. 낫으로 태엽을 끊는다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……거둘 혼도 없는데, 왜 이리 버티지."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "등불을 끈다. 어둠 속에서 멈춰라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌다. 규칙대로 지나가라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하나만 여쭤도 될까요. 저에게 정말 혼이 없나요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……방금, 지기 싫다고 생각했나."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "네. 처음 느끼는 감각이었습니다."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "그렇다면 정정한다. 작은 혼불이 하나 보인다."
+   }
+  ]
+ },
+ "nefer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "태엽 장난감이 감히 태양의 신전에 발을 들이느냐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네지입니다. 균열까지 지나가기만 하겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "허락하지 않는다. 모래에 묻혀 녹이나 슬거라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "녹은 물 때문에 습니다. 모래는 마모를 일으키고요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……나를 가르치려 드느냐! 엎드려라!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "태양의 눈을 버티다니. 그럼 모래가 삼킬 것이다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "무례한 인형 같으니! 태양을 가려 어둠에 가두마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "어찌… 태엽 따위에게 태양이 지다니!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "괜찮으세요? 열이 지나치게 오르신 것 같습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……이 열은 내 것이 아니다. 신의 것이다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 과열입니다. 쉬셔야 해요. 기계든 사람이든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……무엄하나, 틀린 말은 아니구나. 가거라."
+   }
+  ]
+ }
+}

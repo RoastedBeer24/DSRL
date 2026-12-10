@@ -1,0 +1,645 @@
+{
+ "_doc": "링링 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때 한마디, 바뀌는 순서대로), defeat(격파). who: me(플레이어 캐릭터)/boss, face: 그쪽 초상화 표정. 줄 id 는 <캐릭터>-<보스>-<장면>-<번호> 로 자동으로 붙고, 음성 파일은 assets/voice/<id>.mp3 이다. _zones 는 구역에 들어설 때 혼자 하는 한마디다(세계 id 별, 음성 없음).",
+ "_zones": {
+  "youkai": {
+   "face": "laugh",
+   "text": "여우불이다! 군고구마 굽기 딱 좋겠다~"
+  },
+  "fantasy": {
+   "face": "base",
+   "text": "성이 둥둥! 저 안에 과자 창고 있으려나?"
+  },
+  "scifi": {
+   "face": "pout",
+   "text": "다 쇳덩이뿐이네… 먹을 게 하나도 없잖아."
+  },
+  "rift": {
+   "face": "base",
+   "text": "하늘이 찢어졌어. 다 꿰매고 만두 먹으러 가자!"
+  },
+  "temple": {
+   "face": "laugh",
+   "text": "바다다! 해파리 냉채! ……아, 저건 적이구나."
+  },
+  "clockwork": {
+   "face": "base",
+   "text": "톱니가 빙글빙글~ 보고 있으니까 배가 더 고파."
+  },
+  "underworld": {
+   "face": "laugh",
+   "text": "우리 동네 하늘이다! 시오리, 또 순찰 중이려나~"
+  },
+  "desert": {
+   "face": "pout",
+   "text": "더워어… 부적이 땀에 떨어질 것 같아."
+  }
+ },
+ "kuroha": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……멈춰. 넌 뭐야. 이마에 부적이 붙어 있네."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "강시 링링이야! 너 여우 무녀지? 유부 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……없어. 그리고 여긴 놀러 올 데가 아니야."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "치, 놀러 온 거 아니거든? 균열 닫으러 가는 거야."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그럼 더 안 돼. 돌아가."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "……부적이 붙은 채로 잘도 움직이네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 다들 웃으면서 덤비는 거야……!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌어. 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너, 배고프지? 얼굴이 딱 배고픈 얼굴이야."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……무슨 소리야."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "자, 월병 반 개! 반씩 먹으면 더 맛있어."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "……반씩, 이라. 예전에 누가 똑같은 말을 했었지."
+   }
+  ]
+ },
+ "noel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "어라~? 소매가 엄청 긴 애네! 손은 어디 있어?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "여기 있지롱! 강시 링링이야. 너, 과자 냄새 난다?"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "들켰다! 별사탕이야. 이기면 나눠 줄게~"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "진짜? 좋아, 그럼 진심으로 간다!"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "오, 눈빛이 달라졌어! 자, 간다~!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "별사탕을 다 피하잖아! 그럼 발자국은 어때!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cry",
+     "text": "에잇, 왜 일부러 스치는 거야! 빗자루 출동~!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cry",
+    "text": "우와앙, 졌다~ 별사탕 다 뺏기게 생겼어…"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "약속은 약속! 한 주먹만!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……한 주먹이 왜 이렇게 커? 소매 안에 넣지 마!"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "에이, 조금만 더~"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "안 돼! 균열은 저쪽이야. 다음엔 내가 뺏어 먹을 거야!"
+   }
+  ]
+ },
+ "fa00": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미확인 개체 접근. 체온 저하, 맥박 없음. 분류… 사망자."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "죽은 거 아니거든! 강시야, 강시. 링링이라고 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정정 불가. 본 공역은 봉쇄 중입니다. 즉시 이탈하십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "싫어. 저 너머에 할 일이 있어. 만두는 그다음이고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "경고 무시 확인. 배제 절차를 개시합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "위협 등급 상향. 미사일 포드, 개방."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "damaged",
+     "text": "손상 누적. 회피 패턴 이상. ……전 무장, 제한 해제."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "기체 손상 69퍼센트. 전투 속행 불가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너도 맥박 없지? 우리 좀 비슷하다~"
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "……질문. 본 기체와 사망자의 공통점을 찾는 이유는."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "친구 될 수 있나 해서! 너도 만두 먹어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "\"만두\". 섭취 기능 없음. ……그래도, 저장합니다."
+   }
+  ]
+ },
+ "nihil": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……왔구나. 죽었는데 웃는 아이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 하늘을 찢었어? 저승까지 다 엉망이 됐잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "전부 섞이면, 산 것도 죽은 것도 없어. 아무도 안 떠나."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그럼 밥은? 같이 먹을 사람도 없어지잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……밥?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그래! 혼자 먹으면 맛없어. 그러니까 섞는 건 안 돼!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……시끄러워."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "네가 지나온 하늘도, 전부 여기 있어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……이제 그만. 조용해지자."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……따뜻해. 차가운 손인데."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "몸은 차도 마음은 뜨끈하거든!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……같이 먹는다는 거, 해 보고 싶어."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "좋아! 만두 큰 걸로 사 줄게. 시오리 몫까지!"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……응. 닫을게. 또 봐, 링링."
+   }
+  ]
+ },
+ "lyra": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "여러분~ 리라의 무대예요! 오늘의 첫 손님은~?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "링링이야! 와, 반짝반짝하다! 노래하는 사람이야?"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "맞아요! 끝까지 들어 줄 거죠? 중간에 나가면 안 돼요~"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "음… 노래는 좋은데, 바다가 하늘까지 넘쳐 오잖아."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "무대가 끝나면 다들 가 버리니까… 끝낼 수 없어요."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그럼 신나게 듣고 이겨 줄게! 박수 준비 완료!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "다음 곡! 거품의 무대예요~ 갇히면 안 돼요?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "벌써 끝? 싫어요… 앙코르! 앙코르!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……노래가 끊겼어. 다들 또 가 버리겠죠."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "난 안 가. 배는 고프지만."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……에?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "노래 좋았어! 다음엔 만두 먹으면서 또 들려줘!"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……만두 콘서트? 후훗, 처음 들어 봐요."
+   }
+  ]
+ },
+ "elise": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "오! 굳지 않는 자율 보행 사체라니! 표본으로 딱인데!"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "표본 아니거든! 강시 링링이야. 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "거절이다! 지금 도시를 통째로 감는 중이라 바쁘거든!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바쁘면 밥은 먹었어? 얼굴이 기름투성이야."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그, 그건 윤활유다! 시끄러워, 실험 개시!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "증기 기관 출력 최대! 그 긴 소매, 펄럭이게 해 주지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 일부러 스치는 거지?! 좋아, 시간째로 멈춘다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼! 내 계산에 '먹보'라는 변수는 없었어!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "배고픈 강시는 강하거든!"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그런 비과학적인… 꼬르륵."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "자, 찐빵! 박사님도 밥 먹고 해!"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "……흥. 연구 자료로 받아 두지. 고맙다는 건 아니다!"
+   }
+  ]
+ },
+ "shiori": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "링링. 또 묘지를 비웠군. 순찰 기록에 적어 두겠다."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "으, 시오리! 하필 지금 만나다니."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "균열 쪽으로 간다면 막는다. 그쪽은 위험하다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알아. 그러니까 가는 거야. 등불 거리가 다 흔들리잖아."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "규칙이다. 강시는 묘지를 지킨다. 돌아가라."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "규칙, 규칙! 그러다 너 혼자 다 떠안으려는 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……말이 많다. 거둬서라도 돌려보낸다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "……또 일부러 스치는군. 낫의 달이다, 피해 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "등불을 끈다. 어둠이 무서우면 지금 돌아가라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌다. 규칙대로, 지나가라."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "헤헤, 이겼다~! 근데 시오리, 하오리 찢어졌어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "상관없다. ……너야말로 부적이 떨어질 뻔했다."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "걱정했으면 걱정했다고 해. 맨날 그런 식이야."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "……무사히 돌아와라. 순찰은 둘이 하는 게 규칙이다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그런 규칙 없잖아! ……응, 다녀올게. 만두 사 올게!"
+   }
+  ]
+ },
+ "nefer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "시체가 감히 태양 아래 서느냐. 썩기 전에 물러나라."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "썩긴 누가 썩어! 강시 링링이야. 지나갈래."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "천한 것이 입도 험하구나. 태양에 바싹 말려 주마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "말리면 육포 되잖아… 그건 좀 싫다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……농을 하느냐! 엎드려라!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "태양의 눈을 버티는구나. 그럼 모래에 묻혀라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "끈질긴 시체 같으니! 태양을 가려 어둠에 가두마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "어찌…! 태양이 시체 하나를 못 태우다니!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "부적 덕분이야! 그리고 땀 엄청 흘렸어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……이 열기, 나조차 데이는구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무리하지 마. 너, 얼굴이 하나도 안 즐거워 보여."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……무엄하다. 허나, 가거라."
+   }
+  ]
+ }
+}
