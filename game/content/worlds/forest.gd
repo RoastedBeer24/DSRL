@@ -87,7 +87,8 @@ static func seasons(g, e) -> void:
 
 var boss := {
 	"id": "silva", "name": "실바", "title": "세계수의 정령", "color": COL, "music": "boss-silva",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 26, 32], "r": 15.0, "score": 5000,
 	"phase_names": ["꽃바람", "포자와 덩굴", "사계"],
 	"phases": [
 		# 1) 꽃바람: 퍼졌다가 흩날리며 떨어지는 꽃잎 고리 + 조준한 금빛 꽃잎

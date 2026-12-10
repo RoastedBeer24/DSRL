@@ -114,7 +114,8 @@ static func big_coin(g, e) -> void:
 
 var boss := {
 	"id": "hongran", "name": "홍란", "title": "달밤 장터의 도깨비 상인", "color": "e0483e", "music": "boss-hongran",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 26, 30], "r": 15.0, "score": 5000,
 	"phase_names": ["윷놀이", "나와라 뚝딱", "둔갑 장터"],
 	"phases": [
 		# 1) 윷을 던지고(결과를 크게 알린다) 반 박자 뒤 그 결과대로 쏜다. 사이사이 느린 은 엽전 고리

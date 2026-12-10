@@ -32,7 +32,8 @@ static func prison(g, e, n: int, rad: float) -> void:
 
 var boss := {
 	"id": "lyra", "name": "리라", "title": "심해의 가희", "color": "7fe8ff", "music": "boss-lyra",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["첫 소절", "거품의 무대", "앙코르"],
 	"phases": [
 		# 1) 물결치며 퍼지는 음표 고리 + 조준한 거품 부채

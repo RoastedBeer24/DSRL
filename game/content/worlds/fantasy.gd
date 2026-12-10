@@ -29,7 +29,8 @@ static func potion(g, e, n: int) -> void:
 
 var boss := {
 	"id": "noel", "name": "노엘", "title": "장난꾸러기 고양이 마녀", "color": "8a9aff", "music": "boss-noel",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["별사탕 폭죽", "발자국 산책", "빗자루 대소동"],
 	"phases": [
 		# 1) 색이 번갈아 바뀌는 별 고리 + 벽에 튕기는 별

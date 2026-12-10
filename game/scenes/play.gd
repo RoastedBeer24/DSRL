@@ -259,8 +259,9 @@ func test(cmd: String) -> void:
 			for e in g.foes: e.dead = true
 		"ph1", "ph2", "ph3":   # 보스 체력을 그 페이즈가 막 시작되는 곳으로 (페이즈 패턴 확인용)
 			if g.boss:
-				var pn: int = g.boss.def.phases.size()
-				g.boss.hp = g.boss.mx * (1.0 - (int(cmd.substr(2)) + 0.02) / pn)
+				var mk: Array = g.phase_marks(g.boss.def)
+				var i: int = min(int(cmd.substr(2)), mk.size() - 1)
+				g.boss.hp = g.boss.mx * (1.0 - mk[i] - 0.01)
 		"bosshold": g.boss_hold = true   # 보스가 피해를 입지 않는다 (페이즈 패턴을 오래 볼 때)
 		"low":   # 보스 체력을 마지막 페이즈의 바닥(8%)으로
 			if g.boss: g.boss.hp = g.boss.mx * 0.08

@@ -621,7 +621,8 @@ func spawn_boss() -> void:
 	e.def = def
 	e.boss = true
 	e.x = W / 2; e.y = -40.0
-	e.hp = def.hp * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0)
+	var base: float = def.hp if def.has("hp") else Array(def.phase_t).reduce(func(a, b): return a + b, 0.0) * C.BOSS_REF_DPS
+	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = def.r
 	e.state = "enter"
@@ -678,7 +679,7 @@ func _update_boss(e: Foe) -> void:
 			e.x = lerp(e.x, tgt.x, min(1.0, dt * spd))
 			e.y = lerp(e.y, tgt.y, min(1.0, dt * spd))
 			# 체력 구간이 바뀌면 무적이 되어 다음 패턴을 준비한다
-			var idx: int = min(n - 1, int((1.0 - e.hp / e.mx) * n))
+			var idx := phase_at(e.def, 1.0 - e.hp / e.mx)
 			if idx != e.phase:
 				e.phase = idx
 				_boss_state(e, "shift")
@@ -705,6 +706,29 @@ func _update_boss(e: Foe) -> void:
 				boss = null
 				emit("bossGone", e)
 				out.append(["bg"])
+
+## 페이즈가 시작되는 지점 (깎인 체력 비율 0~1, 페이즈마다 하나). phase_t 가 있으면 그 비율로, 없으면 똑같이 나눈다
+static func phase_marks(def: Dictionary) -> Array:
+	var n: int = def.phases.size()
+	var t: Array = def.get("phase_t", [])
+	if t.size() != n:
+		t = []
+		for i in n: t.append(1.0)
+	var sum: float = t.reduce(func(a, b): return a + b, 0.0)
+	var m: Array = []
+	var acc := 0.0
+	for i in n:
+		m.append(acc / sum)
+		acc += t[i]
+	return m
+
+## 깎인 체력 비율 k 일 때의 페이즈
+static func phase_at(def: Dictionary, k: float) -> int:
+	var m := phase_marks(def)
+	var idx := 0
+	for i in range(1, m.size()):
+		if k >= m[i]: idx = i
+	return idx
 
 func _boss_state(e: Foe, s: String) -> void:
 	e.state = s

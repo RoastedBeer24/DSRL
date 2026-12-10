@@ -51,7 +51,8 @@ static func walls(g, sp: float, life: float, style := "fire", col := COL) -> voi
 
 var boss := {
 	"id": "igna", "name": "이그나", "title": "화룡의 딸", "color": COL, "music": "boss-igna",
-	"hp": 2500.0, "r": 16.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 30], "r": 16.0, "score": 5000,
 	"phase_names": ["화염 숨결", "용암 분화", "외로운 불꽃"],
 	"lava": [1],      # 이 페이즈에서는 아래에서 용암이 차올라 내려갈 수 있는 곳이 줄어든다
 	"lava_h": 130.0,

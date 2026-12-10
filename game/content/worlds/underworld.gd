@@ -27,7 +27,8 @@ static func scythe(g, e, a: float, n: int, kind: String) -> void:
 
 var boss := {
 	"id": "shiori", "name": "시오리", "title": "혼을 거두는 사신", "color": "e06a8a", "music": "boss-shiori",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["혼 거두기", "낫의 달", "등불 끄기"],
 	"dark": [2],     # 이 페이즈에서는 시야가 좁아진다
 	"phases": [

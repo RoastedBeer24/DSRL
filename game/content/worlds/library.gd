@@ -73,7 +73,8 @@ static func net(g, e, n: int, rad: float, rot: float) -> void:
 
 var boss := {
 	"id": "astrea", "name": "아스트레아", "title": "별의 사서", "color": COL, "music": "boss-astrea",
-	"hp": 2450.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 26, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["낭독", "별자리 색인", "금서 개봉"],
 	"phases": [
 		# 1) 낭독: 빈칸이 옮겨 가는 글줄이 쉼표마다 멈춘다 + 책갈피 조준탄

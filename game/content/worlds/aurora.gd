@@ -72,7 +72,8 @@ static func band(g, e, gap_x: float, gap_w: float, kind: String) -> void:
 
 var boss := {
 	"id": "sigri", "name": "시그리", "title": "빙하 성채의 기사", "color": COL, "music": "boss-sigri",
-	"hp": 2500.0, "r": 15.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 26, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["빙창", "서리 결계", "오로라"],
 	"ice": [1],      # 이 페이즈에서는 바닥이 얼어 미끄러진다 (cfg ICE)
 	"phases": [

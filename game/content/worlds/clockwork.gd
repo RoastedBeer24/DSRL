@@ -25,7 +25,8 @@ var enemies := {
 
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",
-	"hp": 2500.0, "r": 16.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태엽 감기", "증기 기관", "시간 정지"],
 	"phases": [
 		# 1) 등의 태엽 팔 넷이 돌며 톱니를 뿌린다 + 렌치로 조준 사격

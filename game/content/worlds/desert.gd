@@ -26,7 +26,8 @@ static func scarab(g, e, a: float, sp: float) -> void:
 
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
-	"hp": 2500.0, "r": 16.0, "score": 5000,
+	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
+	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태양의 눈", "모래 폭풍", "일식"],
 	"sand": [1],     # 이 페이즈에서는 모래 폭풍이 분다 (탄이 바람에 밀린다)
 	"phases": [
