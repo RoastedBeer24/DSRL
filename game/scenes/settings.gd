@@ -124,9 +124,12 @@ func _activate(it: Dictionary) -> void:
 				app.queue_redraw()
 		"text":
 			editing = not editing
-			if editing and app.mobile: DisplayServer.virtual_keyboard_show(str(it.d[it.k]))
-			elif app.mobile: DisplayServer.virtual_keyboard_hide()
-			if not editing: _changed()
+			if editing:
+				var r := _row(sel)
+				app.field_open(str(it.d[it.k]), 10, Rect2(110, r.position.y + 1, C.W - 122, r.size.y), HORIZONTAL_ALIGNMENT_RIGHT)
+			else:
+				app.field_close()
+				_changed()
 		"action":
 			if confirm != it.id:
 				confirm = it.id
@@ -158,11 +161,13 @@ func update(_dt: float) -> void:
 	var items := _items()
 	if editing:
 		var it: Dictionary = items[sel]
-		var s := str(it.d[it.k])
-		if inp.text_input != "": s = (s + inp.text_input).substr(0, 10)
-		if inp.key_hit(KEY_BACKSPACE): s = s.substr(0, max(0, s.length() - 1))
+		# 글자는 입력칸(app.field)이 받는다 (한글 조합 때문에)
+		var s: String = app.field.text
 		it.d[it.k] = s
-		if inp.key_hit(KEY_ENTER) or inp.key_hit(KEY_ESCAPE) or inp.any_tap():
+		var outside := false
+		for tp in inp.taps:
+			if not app.field_rect.has_point(tp): outside = true
+		if app.field_done or inp.key_hit(KEY_ENTER) or inp.key_hit(KEY_ESCAPE) or outside:
 			if s.strip_edges() == "": it.d[it.k] = "여우"
 			_activate(it)
 		return
@@ -265,7 +270,7 @@ func draw(_c: CanvasItem) -> void:
 				ui.text("◀ %s ▶" % it.names[max(0, it.vals.find(it.d[it.k]))], C.W - 16, y, {"align": "right", "color": Color("9affc8")})
 			"text":
 				ui.text(it.label, 16, y, {"color": lc})
-				ui.text(str(it.d[it.k]) + ("_" if editing and on else ""), C.W - 16, y, {"align": "right", "color": Color("9affc8")})
+				if not (editing and on): ui.text(str(it.d[it.k]), C.W - 16, y, {"align": "right", "color": Color("9affc8")})   # 입력 중에는 app.field 가 그린다
 			"key":
 				ui.text(it.label, 16, y, {"color": lc})
 				for s in 2:

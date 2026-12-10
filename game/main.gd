@@ -110,6 +110,7 @@ func _ready() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
+	_make_field()
 
 	get_viewport().size_changed.connect(layout)
 	_init_window()
@@ -170,6 +171,7 @@ func layout() -> void:
 	(view.material as ShaderMaterial).set_shader_parameter("px", px)
 	inp.view_pos = pos
 	inp.view_scale = px
+	_place_field()
 	# 화면 버튼은 오른쪽 아래에 모은다: 버스트(크게, 구석), 그 왼쪽에 대시, 위에 저속.
 	# 아래에 빈 공간이 넉넉하면 게임 화면 밖에, 아니면 화면 아래쪽에 겹쳐 둔다. 왼쪽 아래는 조이스틱 자리
 	var r := 24.0 * px
@@ -234,6 +236,51 @@ func draw_game(c: CanvasItem) -> void:
 		s.draw(c)
 	ui.top = true
 	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
+
+## 글자 입력칸 (이름·콘솔). 글자를 직접 받으면 한글처럼 조합하는 입력(PC 입력기, 휴대폰 키보드)이
+## 깨지므로 Godot 의 LineEdit 에 맡긴다. 입력하는 동안만 게임 화면의 그 자리에 게임 글꼴로 띄운다.
+var field: LineEdit
+var field_rect := Rect2()      # 게임 좌표
+var field_done := false        # 엔터(휴대폰 키보드의 완료 포함)로 확정했다
+
+func _make_field() -> void:
+	field = LineEdit.new()
+	field.visible = false
+	field.flat = true
+	field.context_menu_enabled = false
+	field.caret_blink = true
+	for st in ["normal", "focus", "read_only"]: field.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	field.add_theme_color_override("font_color", Color("9affc8"))
+	field.add_theme_color_override("caret_color", Color.WHITE)
+	field.add_theme_color_override("selection_color", Color(0.6, 0.4, 1.0, 0.5))
+	field.text_submitted.connect(func(_t): field_done = true)
+	add_child(field)
+
+func _place_field() -> void:
+	if field == null: return
+	field.add_theme_font_override("font", ui.font)
+	field.add_theme_font_size_override("font_size", int(round(12.0 * px)))
+	field.position = view_rect.position + field_rect.position * px
+	field.size = field_rect.size * px
+
+## 입력칸을 연다. r 는 게임 좌표, align 은 HORIZONTAL_ALIGNMENT_*.
+func field_open(text: String, max_len: int, r: Rect2, align := HORIZONTAL_ALIGNMENT_LEFT, color := Color("9affc8")) -> void:
+	field_rect = r
+	field_done = false
+	field.max_length = max_len
+	field.text = text
+	field.alignment = align
+	field.add_theme_color_override("font_color", color)
+	_place_field()
+	field.visible = true
+	field.grab_focus.call_deferred()
+	field.caret_column = text.length()
+
+func field_close() -> void:
+	field.release_focus()
+	field.visible = false
+	field_done = false
+	if mobile: DisplayServer.virtual_keyboard_hide()
 
 ## 콘솔(테스트용 명령 창)을 연다. 같이 하기 중에는 상대 화면이 멈추지 않도록 열지 않는다.
 func open_console() -> void:

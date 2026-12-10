@@ -41,7 +41,9 @@ func process(dt: float) -> void:
 				wait = 0.05
 			"type":
 				# 글자 입력 (콘솔·이름). 콜론은 쓸 수 없다
-				app.inp.text_input += ":".join(s.slice(1))
+				var tx: String = ":".join(s.slice(1))
+				if app.field.visible: app.field.insert_text_at_caret(tx)   # 입력칸이 열려 있으면 거기로
+				else: app.inp.text_input += tx
 				wait = 0.05
 			"swipe":
 				var a := s[1].split(",")

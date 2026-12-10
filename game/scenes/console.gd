@@ -22,14 +22,14 @@ var skip := true          # 연 직후의 콘솔 키 글자(`)는 받지 않는�
 func _init(a) -> void:
 	app = a
 	_out("명령을 입력하세요. /help 로 목록을 봅니다.", Color("8a7a9a"))
-	if app.mobile: DisplayServer.virtual_keyboard_show("")
+	app.field_open("", 40, Rect2(20, 207, C.W - 28, 18), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE)
 
 func _out(s: String, col := Color("d8c8e8")) -> void:
 	lines.append([s, col])
 	while lines.size() > 12: lines.pop_front()
 
 func _close() -> void:
-	if app.mobile: DisplayServer.virtual_keyboard_hide()
+	app.field_close()
 	app.pop()
 
 func _close_rect() -> Rect2:
@@ -41,16 +41,18 @@ func update(dt: float) -> void:
 	if inp.key_hit(KEY_ESCAPE) or inp.tapped(_close_rect()) or (not skip and inp.hit("console")):
 		_close()
 		return
-	var typed: String = inp.text_input
-	if skip:
-		typed = typed.replace("`", "")
-		skip = false
-	if inp.hit("console"): typed = typed.replace("`", "")
-	line = (line + typed).substr(0, 40)
-	if inp.key_hit(KEY_BACKSPACE): line = line.substr(0, max(0, line.length() - 1))
-	if inp.key_hit(KEY_ENTER) or inp.key_hit(KEY_KP_ENTER):
+	skip = false
+	# 글자는 입력칸(app.field)이 받는다. 콘솔 키 글자(`)는 지운다
+	var f: LineEdit = app.field
+	if f.text.contains("`"):
+		f.text = f.text.replace("`", "")
+		f.caret_column = f.text.length()
+	line = f.text
+	if app.field_done or inp.key_hit(KEY_ENTER) or inp.key_hit(KEY_KP_ENTER):
+		app.field_done = false
 		var cmd := line.strip_edges()
 		line = ""
+		f.text = ""
 		if cmd != "":
 			_out("> " + cmd, Color("ffe9a0"))
 			run(cmd)
@@ -98,8 +100,7 @@ func draw(_c: CanvasItem) -> void:
 	ui.button(_close_rect(), "닫기", false, {"size": "s"})
 	for i in lines.size():
 		ui.text(lines[i][0], 8, 32 + i * 14, {"size": "s", "color": lines[i][1]})
-	var cur := "_" if int(t * 2.0) % 2 == 0 else " "
-	ui.text("> " + line + cur, 8, 212, {"color": Color.WHITE})
+	ui.text(">", 8, 212, {"color": Color.WHITE})   # 입력 글자는 app.field 가 그린다
 
 func state() -> Dictionary:
 	return {"screen": "console", "lines": lines.map(func(l): return l[0])}
