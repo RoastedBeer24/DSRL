@@ -3,7 +3,6 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 
-var wip := true   # 패턴·그림이 다 들어가면 지운다 (그 전에는 무작위 구역에 안 나온다)
 var id := "forest"
 var name := "세계수의 숲 하늘"
 var final := false
