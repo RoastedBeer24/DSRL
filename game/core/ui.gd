@@ -7,6 +7,8 @@ var font: Font            # Galmuri11 (12px, 24px)
 var font_s: Font          # Galmuri9 (10px)
 var hires: Array = []     # [tex, Rect2(게임 좌표), Color]
 var inp
+var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
+var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
 var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 장면마다 정한다)
 
 func load_fonts() -> void:

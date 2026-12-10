@@ -74,82 +74,124 @@ ENEMIES = {
 }
 for name, (w, h, fn) in ENEMIES.items(): make(f'enemies/{name}.png', w, h, fn)
 
-# ── 적 탄. 색: [진한 테두리, 본색, 밝은 색]
+# ── 적 탄 (VFX 풍: 매끈한 그라데이션, 진짜 알파로 다듬은 가장자리, 흰 심지. 빛 번짐은 게임이 make-glow.py 그림으로 더한다)
+# 색: [진한 테두리, 본색, 밝은 색]
 COLORS = {
  'pink': ['#8a1450', '#ff5fa2', '#ffd0e4'], 'orange': ['#8a3a10', '#ff9a3c', '#ffe2b8'],
  'blue': ['#183a9a', '#5fa8ff', '#d4e8ff'], 'gold': ['#8a6410', '#ffd24a', '#fff4c4'],
  'green': ['#0f6a3a', '#5dff9a', '#d8ffe6'], 'cyan': ['#0f5a7a', '#5ff0ff', '#dcfcff'],
  'violet': ['#4a1a8a', '#b47aff', '#ead8ff'], 'red': ['#7a0f1c', '#ff4a5a', '#ffd0d0'],
 }
-def orb(name, r, col):
-    s = math.ceil(r) * 2 + 2; d, m, l = col
-    make(name, s, s, lambda P: (P.disc(s / 2, s / 2, r, d), P.disc(s / 2, s / 2, r - .8, m), P.disc(s / 2, s / 2, r - 2, l), P.disc(s / 2, s / 2, r - 3, '#ffffff')), None)
-for cn, col in COLORS.items():
-    orb(f'bullets/orb-{cn}.png', 4.5, col)
-    orb(f'bullets/big-{cn}.png', 8, col)
-    def rice(u, v, col=col):
-        e = u * u / 32 + v * v / 8
-        return None if e > 1 else col[0] if e > .72 else col[1] if e > .36 else col[2] if e > .1 else '#ffffff'
-    shade(f'bullets/rice-{cn}.png', 12, 6, rice)
+SS = 4   # 한 픽셀을 SS×SS 로 나눠 계산해 가장자리를 매끈하게 한다
 
-# 쿠로하: 검은 부적 (오른쪽이 앞)
+def lerp(c1, c2, t): return tuple(c1[i] + (c2[i] - c1[i]) * t for i in range(4))
+
+def energy(col, core=1.0):
+    """깊이(가장자리에서 안쪽으로 몇 픽셀인가, 가장 깊은 곳 depth_max) → RGBA. 테두리 → 본색 → 밝은 색 → 흰 심지."""
+    d, m, l = (rgba(c) for c in col); w = rgba('#ffffff')
+    def f(dd, dmax):
+        if dd < 0: return None
+        rim = min(0.9, dmax * 0.3)          # 가는 탄은 테두리도 가늘게
+        if dd < rim: return d
+        t = min(1.0, (dd - rim) / max(0.4, dmax - rim))
+        if t < 0.35: return lerp(m, l, t / 0.35)
+        if t < 0.7: return lerp(l, w, (t - 0.35) / 0.35 * core)
+        return lerp(l, w, core)
+    return f
+
+def sdf_sprite(path, w, h, sdf, paint, dmax=None, cx=None, cy=None):
+    """sdf(u, v): 모양 안쪽이면 음수(가장자리까지의 거리). paint(깊이, 최대 깊이) → RGBA 또는 None."""
+    cx = w / 2 if cx is None else cx; cy = h / 2 if cy is None else cy
+    if dmax is None:
+        dmax = max(-sdf(i / SS + .5 / SS - cx, j / SS + .5 / SS - cy) for i in range(w * SS) for j in range(h * SS))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for j in range(h):
+        for i in range(w):
+            acc = [0.0, 0.0, 0.0, 0.0]
+            for sj in range(SS):
+                for si in range(SS):
+                    u = i + (si + .5) / SS - cx; v = j + (sj + .5) / SS - cy
+                    c = paint(-sdf(u, v), dmax)
+                    if c is None: continue
+                    a = c[3] / 255
+                    acc[0] += c[0] * a; acc[1] += c[1] * a; acc[2] += c[2] * a; acc[3] += a
+            if acc[3] <= 0: continue
+            n = SS * SS
+            im.putpixel((i, j), (int(acc[0] / acc[3]), int(acc[1] / acc[3]), int(acc[2] / acc[3]), int(255 * acc[3] / n)))
+    full = os.path.join(ROOT, path); os.makedirs(os.path.dirname(full), exist_ok=True)
+    im.save(full)
+
+def circle(r): return lambda u, v: math.hypot(u, v) - r
+def ellipse(a, b): return lambda u, v: (math.hypot(u / a, v / b) - 1) * min(a, b)
+def seg_dist(px_, py_, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = max(0, min(1, ((px_ - ax) * dx + (py_ - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px_ - ax - dx * t, py_ - ay - dy * t)
+def poly(pts):
+    """볼록·오목 다각형의 부호 있는 거리 (안쪽 음수)."""
+    def f(u, v):
+        d = min(seg_dist(u, v, *pts[i], *pts[(i + 1) % len(pts)]) for i in range(len(pts)))
+        inside = False
+        for i in range(len(pts)):
+            (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % len(pts)]
+            if (y1 > v) != (y2 > v) and u < (x2 - x1) * (v - y1) / (y2 - y1) + x1: inside = not inside
+        return -d if inside else d
+    return f
+
+for cn, col in COLORS.items():
+    sdf_sprite(f'bullets/orb-{cn}.png', 11, 11, circle(4.5), energy(col))
+    sdf_sprite(f'bullets/big-{cn}.png', 18, 18, circle(8), energy(col))
+    sdf_sprite(f'bullets/rice-{cn}.png', 12, 6, ellipse(5.6, 2.6), energy(col))
+
+# 여우불: 물방울 꼴 불꽃 (오른쪽이 앞, 꼬리가 왼쪽). 머리 반지름 R, 꼬리 길이 L
+def teardrop(R, L, hx):
+    def f(u, v):
+        x = u - hx
+        if x >= 0: return math.hypot(x, v) - R
+        k = max(0.0, 1 + x / L)
+        return max(abs(v) - R * k ** 0.8, -L - x, math.hypot(x, v) - R - L)
+    return f
+for cn in ('red', 'violet'):
+    sdf_sprite(f'bullets/flame-{cn}.png', 14, 11, teardrop(3.8, 8, 2.2), energy(COLORS[cn]))
+# 노엘: 별 (돌면서 난다)
+def star_sdf(u, v):
+    r, a = math.hypot(u, v), math.atan2(v, u)
+    k = math.cos(2.5 * (a + math.pi / 2)) ** 2
+    return (r - (2.6 + 3.6 * k ** 1.6)) * 0.8
+for cn in ('gold', 'pink', 'blue'): sdf_sprite(f'bullets/star-{cn}.png', 14, 14, star_sdf, energy(COLORS[cn]))
+# 노엘: 고양이 발자국 (발바닥 + 발가락 넷)
+def paw_sdf(u, v):
+    parts = [ellipse(3.8, 3.0)(u - 0, v - 2.2), circle(1.8)(u + 4.4, v + 1.2), circle(1.8)(u + 1.6, v + 3.6), circle(1.8)(u - 1.6, v + 3.6), circle(1.8)(u - 4.4, v + 1.2)]
+    return min(parts)
+for cn in ('violet', 'pink'): sdf_sprite(f'bullets/paw-{cn}.png', 14, 13, paw_sdf, energy(COLORS[cn], 0.8), cy=6.5)
+# 노엘: 물약병 (던져서 터진다) — 빛나는 초록 물약, 유리병 윤곽
+def potion_paint(dd, dmax):
+    return energy(['#2a7a5a', '#5dff9a', '#d8ffe6'])(dd, dmax)
+def potion_sdf(u, v):
+    return min(circle(4.3)(u, v - 2), poly([(-1.8, -7), (1.8, -7), (1.8, -1), (-1.8, -1)])(u, v))
+sdf_sprite('bullets/potion-green.png', 13, 15, potion_sdf, potion_paint, cy=7.5)
+# FA-00: 미사일 (금속 몸통은 그대로 그림, 꼬리 불꽃은 빛으로)
+def missile(P):
+    P.rect(4, 2, 8, 4, '#c8d2e4'); P.tri(12, 1.5, 12, 6.5, 16, 4, '#ff4a5a'); P.rect(4, 2, 8, 1, '#ffffff'); P.rect(3, 1, 2, 6, '#5a6478'); P.rect(0, 3, 3, 2, '#ffd24a'); P.px(0, 3, '#fff4c4')
+make('bullets/missile-red.png', 17, 8, missile)
+sdf_sprite('bullets/bolt-cyan.png', 14, 5, ellipse(6.6, 2.1), energy(COLORS['cyan']))
+# 쿠로하: 검은 부적 (오른쪽이 앞). 종이는 검게, 글씨는 붉게 빛난다
 def ofuda(P):
     P.rect(1, 1, 14, 6, '#241228'); P.rect(2, 2, 12, 4, '#3a1c44')
-    P.rect(4, 3, 1, 2, '#ff4a5a'); P.rect(6, 2, 1, 4, '#ff4a5a'); P.rect(8, 3, 2, 1, '#ff4a5a'); P.rect(8, 5, 2, 1, '#ff4a5a'); P.rect(11, 3, 2, 2, '#ff8a9a')
+    P.rect(4, 3, 1, 2, '#ff6a7a'); P.rect(6, 2, 1, 4, '#ff6a7a'); P.rect(8, 3, 2, 1, '#ff6a7a'); P.rect(8, 5, 2, 1, '#ff6a7a'); P.rect(11, 3, 2, 2, '#ffc0c8')
 make('bullets/ofuda-dark.png', 16, 8, ofuda, '#ff4a5a')
-# 여우불: 물방울 꼴 불꽃 (오른쪽이 앞, 꼬리가 왼쪽)
-def flame(col):
-    d, m, l = col
-    def f(P):
-        P.tri(1, 5.5, 8, 2, 8, 9, d); P.disc(9, 5.5, 4, d)
-        P.tri(4, 5.5, 8, 3.4, 8, 7.6, m); P.disc(9, 5.5, 3, m); P.disc(9.6, 5.5, 1.8, l); P.px(10, 5, '#ffffff')
-    return f
-make('bullets/flame-red.png', 14, 11, flame(COLORS['red']), None)
-make('bullets/flame-violet.png', 14, 11, flame(COLORS['violet']), None)
-# 노엘: 별 (돌면서 난다)
-def star(col):
-    d, m, l = col
-    def f(u, v):
-        r, a = math.hypot(u, v), math.atan2(v, u)
-        k = math.cos(2.5 * (a + math.pi / 2)) ** 2          # 다섯 갈래
-        lim = 2.3 + 3.6 * k ** 1.6
-        return None if r > lim + .9 else d if r > lim else m if r > lim - 1.6 else l if r > 1 else '#ffffff'
-    return f
-for cn in ('gold', 'pink', 'blue'): shade(f'bullets/star-{cn}.png', 14, 14, star(COLORS[cn]))
-# 노엘: 고양이 발자국
-def paw(col):
-    d, m, l = col
-    def f(P):
-        P.ell(6.5, 8.5, 3.6, 2.8, m); P.disc(2.5, 5, 1.6, m); P.disc(5, 2.6, 1.6, m); P.disc(8.5, 2.6, 1.6, m); P.disc(11, 5, 1.6, m)
-        P.ell(6.5, 8.2, 2, 1.4, l)
-    return f
-make('bullets/paw-violet.png', 14, 13, paw(COLORS['violet']), COLORS['violet'][0])
-make('bullets/paw-pink.png', 14, 13, paw(COLORS['pink']), COLORS['pink'][0])
-# 노엘: 물약병 (던져서 터진다)
-def potion(P):
-    P.rect(5, 1, 3, 2, '#c8a070'); P.rect(5, 3, 3, 2, '#dcfcff'); P.disc(6.5, 9, 4.2, '#dcfcff'); P.disc(6.5, 9.6, 3.4, '#5dff9a'); P.rect(4, 8, 5, 1, '#d8ffe6'); P.px(5, 10, '#ffffff')
-make('bullets/potion-green.png', 13, 15, potion)
-# FA-00: 미사일, 광탄
-def missile(P):
-    P.rect(4, 2, 8, 4, '#c8d2e4'); P.tri(12, 1.5, 12, 6.5, 16, 4, '#ff4a5a'); P.rect(4, 2, 8, 1, '#ffffff'); P.rect(3, 1, 2, 6, '#5a6478'); P.rect(0, 3, 3, 2, '#ffd24a'); P.px(0, 3, '#ff9a3c')
-make('bullets/missile-red.png', 17, 8, missile)
-def bolt(u, v):
-    e = u * u / 49 + v * v / 2.6
-    return None if e > 1 else '#0f5a7a' if e > .7 else '#5ff0ff' if e > .3 else '#ffffff'
-shade('bullets/bolt-cyan.png', 14, 4, bolt)
-# 니힐: 공허 구체, 균열 조각
-def void(r):
-    def f(u, v):
-        d = math.hypot(u, v)
-        return None if d > r else '#ead8ff' if d > r - 1 else '#b47aff' if d > r - 2.2 else '#2a0e4a' if d > r - 3.4 else '#0c0414'
-    return f
-shade('bullets/void-violet.png', 14, 14, void(6.5))
-shade('bullets/voidbig-violet.png', 24, 24, void(11.5))
-def shard(col):
-    d, m, l = col
-    return lambda P: (P.tri(0, 3.5, 13, 0.5, 13, 6.5, d), P.tri(2, 3.5, 12, 1.5, 12, 5.5, m), P.tri(6, 3.5, 12, 2.5, 12, 4.5, l))
-make('bullets/shard-violet.png', 14, 7, shard(COLORS['violet']), None)
-make('bullets/shard-white.png', 14, 7, shard(['#6a6a8a', '#e8e8ff', '#ffffff']), None)
+# 니힐: 공허 구체 — 빛나는 테두리 고리와 검은 속
+def void_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.8: return rgba('#ead8ff')
+    if dd < 2.0: return lerp(rgba('#ffffff'), rgba('#b47aff'), (dd - 0.8) / 1.2)
+    if dd < 3.2: return lerp(rgba('#b47aff'), rgba('#2a0e4a'), (dd - 2.0) / 1.2)
+    return rgba('#0c0414')
+sdf_sprite('bullets/void-violet.png', 14, 14, circle(6.5), void_paint)
+sdf_sprite('bullets/voidbig-violet.png', 24, 24, circle(11.5), void_paint)
+# 니힐: 균열 조각 (오른쪽이 앞)
+for cn, col in (('violet', COLORS['violet']), ('white', ['#6a6a8a', '#e8e8ff', '#ffffff'])):
+    sdf_sprite(f'bullets/shard-{cn}.png', 14, 7, poly([(-7, 0), (6.5, -3), (6.5, 3)]), energy(col))
 
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))

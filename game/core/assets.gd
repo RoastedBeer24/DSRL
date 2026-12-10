@@ -7,6 +7,7 @@ var enemies := {}   # 이름 → { tex, white }
 var chars := {}     # id → { sheet: { tex, meta }, portraits: { 표정: tex } }
 var bosses := {}    # id → { sheet: { tex, white, meta }, portraits }
 var icons := {}
+const GLOW_PAD := 8   # 블룸 그림이 본 그림보다 사방으로 넓은 픽셀 수 (scripts/make-glow.py 의 PAD)
 
 # 탄 모양별 성질. 모양을 추가하려면 scripts/make-sprites.py 에 그림을, 여기에 한 줄을 넣는다.
 const BULLET_SHAPES := {
@@ -51,11 +52,21 @@ func load_all() -> void:
 			frames.append(Rect2(fr.frame.x, fr.frame.y, fr.frame.w, fr.frame.h))
 		var px: Dictionary = j.meta.pixelfx
 		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "loop": px.loop}
+		# 빛 번짐(블룸) 그림: 프레임마다 사방으로 GLOW_PAD 넓힌 칸이 가로 한 줄로 있다 (scripts/make-glow.py)
+		if ResourceLoader.exists("res://assets/fx/glow/%s.png" % id):
+			var gf: Array = []
+			var gx := 0.0
+			for r in frames:
+				gf.append(Rect2(gx, 0, r.size.x + 2 * GLOW_PAD, r.size.y + 2 * GLOW_PAD))
+				gx += r.size.x + 2 * GLOW_PAD
+			fx[id].glow = load("res://assets/fx/glow/%s.png" % id)
+			fx[id].gframes = gf
 	for f in list("res://assets/bullets"):
 		if not f.ends_with(".png"): continue
 		var parts: PackedStringArray = f.trim_suffix(".png").split("-")
 		var sh: Dictionary = BULLET_SHAPES.get(parts[0], {})
-		bullets["%s:%s" % [parts[0], parts[1]]] = {"tex": load("res://assets/bullets/" + f), "r": float(sh.get("r", 2.4)), "rot": sh.get("rot", false), "spin": float(sh.get("spin", 0.0))}
+		bullets["%s:%s" % [parts[0], parts[1]]] = {"tex": load("res://assets/bullets/" + f), "r": float(sh.get("r", 2.4)), "rot": sh.get("rot", false), "spin": float(sh.get("spin", 0.0)),
+			"glow": load("res://assets/bullets/glow/" + f) if ResourceLoader.exists("res://assets/bullets/glow/" + f) else null}
 	for f in list("res://assets/enemies"):
 		if not f.ends_with(".png"): continue
 		var t: Texture2D = load("res://assets/enemies/" + f)

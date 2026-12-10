@@ -3,18 +3,34 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 
+# 빛 번짐(블룸) 층. main 이 ui.glow 를 넣어 준다. 여기 쌓인 것은 더하기 합성 층에 그려져 본체 아래에서 빛난다.
+#   항목: [텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, Color] 또는 Callable(c) (선 같은 것을 직접 그린다)
+static var glow: Array = []
+static var off := Vector2.ZERO          # 화면 흔들림 (play 가 정한다)
+const PAD := 8.0                        # assets.gd 의 GLOW_PAD
+
+static func _glow(s: Dictionary, frame: int, dst: Rect2, xf: Transform2D, mod: Color, k := 1.0) -> void:
+	if not s.has("glow"): return
+	var sc: float = dst.size.x / s.frames[frame].size.x
+	glow.append([s.glow, s.gframes[frame], dst.grow(PAD * sc), xf, Color(mod.r * k, mod.g * k, mod.b * k, mod.a)])
+
 ## 이펙트 시트의 한 프레임을 (x, y)에 중심(피벗)을 맞춰 그린다.
 static func fx_frame(c: CanvasItem, s: Dictionary, frame: int, x: float, y: float, scale := 1.0, mod := Color.WHITE) -> void:
-	var r: Rect2 = s.frames[clampi(frame, 0, s.n - 1)]
+	var i := clampi(frame, 0, s.n - 1)
+	var r: Rect2 = s.frames[i]
 	var pv: Vector2 = s.pivot * scale
-	c.draw_texture_rect_region(s.tex, Rect2(roundf(x - pv.x), roundf(y - pv.y), r.size.x * scale, r.size.y * scale), r, mod)
+	var dst := Rect2(roundf(x - pv.x), roundf(y - pv.y), r.size.x * scale, r.size.y * scale)
+	c.draw_texture_rect_region(s.tex, dst, r, mod)
+	_glow(s, i, dst, Transform2D(0.0, off), mod)
 
 ## 오른쪽을 보는 프레임을 ang 방향으로 돌려 그린다 (탄 이펙트용).
-static func fx_rot(c: CanvasItem, s: Dictionary, frame: int, ang: float, x: float, y: float, mod := Color.WHITE) -> void:
-	var r: Rect2 = s.frames[clampi(frame, 0, s.n - 1)]
-	c.draw_set_transform(Vector2(x, y), ang, Vector2.ONE)
+static func fx_rot(c: CanvasItem, s: Dictionary, frame: int, ang: float, x: float, y: float, mod := Color.WHITE, scale := 1.0) -> void:
+	var i := clampi(frame, 0, s.n - 1)
+	var r: Rect2 = s.frames[i]
+	c.draw_set_transform(Vector2(x, y) + off, ang, Vector2(scale, scale))
 	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, mod)
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+	_glow(s, i, Rect2(-s.pivot, r.size), Transform2D(ang, Vector2(scale, scale), 0.0, Vector2(x, y) + off), mod)
 
 static func loop_frame(g, s: Dictionary, off := 0) -> int:
 	return (int(g.time * s.fps) + off) % s.n
@@ -109,7 +125,7 @@ static func _beams(c: CanvasItem, g) -> void:
 			var hw: float = b.width / 2.0
 			var pulse: float = 0.5 + 0.5 * sin(b.t * (10.0 + k * 34.0))
 			var col := Color(b.col.r, b.col.g, b.col.b)
-			c.draw_set_transform(a, b.ang, Vector2.ONE)
+			c.draw_set_transform(a + off, b.ang, Vector2.ONE)
 			c.draw_rect(Rect2(0, -hw, 700, b.width), Color(col, 0.12 + 0.2 * k + 0.1 * pulse))
 			var edge := Color(col.lerp(Color.WHITE, 0.35), 0.6 + 0.4 * k)
 			c.draw_rect(Rect2(0, -hw - 1, 700, 1), edge)
@@ -119,27 +135,47 @@ static func _beams(c: CanvasItem, g) -> void:
 			c.draw_rect(Rect2(0, -gap - 1, 700, 1), closing)
 			c.draw_rect(Rect2(0, gap, 700, 1), closing)
 			# 가운데 점선: 쏘는 방향으로 흐른다
-			var off: float = fmod(b.t * 90.0, 12.0)
-			var d: float = off - 12.0
+			var flow: float = fmod(b.t * 90.0, 12.0)
+			var d: float = flow - 12.0
 			while d < 700.0:
 				c.draw_rect(Rect2(max(d, 0.0), -0.5, 6.0 + min(d, 0.0), 1), Color(1, 1, 1, 0.55 + 0.4 * pulse))
 				d += 12.0
 			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, 700, b.width), Color(1, 1, 1, 0.45))
-			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c.draw_set_transform(off, 0.0, Vector2.ONE)
+			# 예고 띠도 은은하게 빛난다
+			var gk: float = 0.12 + 0.18 * k
+			var gcol := Color(col.r * gk, col.g * gk, col.b * gk)
+			var ga := a + off
+			var gang: float = b.ang
+			glow.append(func(c2: CanvasItem):
+				c2.draw_set_transform(ga, gang, Vector2.ONE)
+				c2.draw_rect(Rect2(0, -hw - 3, 700, b.width + 6), gcol))
 		else:
 			var k2: float = (b.t - b.warn) / b.life
 			var w: float = b.width * (1.0 - k2 * k2 * 0.7)
-			c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.85), w)
-			c.draw_line(a, e, Color.WHITE, max(1.0, w - 4.0))
+			# 본체: 색 테두리 → 흰 심지
+			c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.9), w)
+			c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.6), 1.0), max(1.0, w - 3.0))
+			c.draw_line(a, e, Color.WHITE, max(1.0, w - 6.0))
+			# 빛 번짐: 넓고 옅은 띠 두 겹
+			var bc: Color = b.col
+			var a2 := a + off
+			var e2 := e + off
+			var fade: float = 1.0 - k2
+			glow.append(func(c2: CanvasItem):
+				c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				c2.draw_line(a2, e2, Color(bc.r * 0.25 * fade, bc.g * 0.25 * fade, bc.b * 0.25 * fade), w + 14.0)
+				c2.draw_line(a2, e2, Color(bc.r * 0.45 * fade, bc.g * 0.45 * fade, bc.b * 0.45 * fade), w + 6.0))
 
 static func _bullets(c: CanvasItem, g) -> void:
 	for b in g.bul:
 		var d: Dictionary = b.b
 		var t: Texture2D = d.tex
-		if d.rot or d.spin != 0.0:
-			c.draw_set_transform(Vector2(roundf(b.x), roundf(b.y)), b.ang if d.rot else b.t * d.spin, Vector2.ONE)
-			c.draw_texture(t, Vector2(-t.get_width() / 2.0, -t.get_height() / 2.0))
-		else:
-			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			c.draw_texture(t, Vector2(roundf(b.x - t.get_width() / 2.0), roundf(b.y - t.get_height() / 2.0)))
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var ang: float = (b.ang if d.rot else b.t * d.spin) if (d.rot or d.spin != 0.0) else 0.0
+		var pos := Vector2(roundf(b.x), roundf(b.y)) + off
+		c.draw_set_transform(pos, ang, Vector2.ONE)
+		var half := Vector2(t.get_width() / 2.0, t.get_height() / 2.0)
+		if ang == 0.0: half = half.round()
+		c.draw_texture(t, -half)
+		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])
+	c.draw_set_transform(off, 0.0, Vector2.ONE)

@@ -145,6 +145,13 @@ func _column(c: CanvasItem, g, p, w: float, wide: bool) -> void:
 	while y > -4.0:
 		y -= 32.0
 		c.draw_texture_rect_region(beam.tex, Rect2(x, y, dw, 32.0), src)
+	# 빛 번짐: 기둥 둘레에 넓고 옅은 띠 두 겹 (조각마다 번짐을 붙이면 이음매가 겹쳐 보인다)
+	var gx: float = p.x + D.off.x
+	var gy: float = roundf(p.y) - 16.0 + D.off.y
+	D.glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c2.draw_rect(Rect2(gx - dw / 2.0 - 10.0, 0, dw + 20.0, gy), Color(0.35, 0.16, 0.04))
+		c2.draw_rect(Rect2(gx - dw / 2.0 - 4.0, 0, dw + 8.0, gy), Color(0.45, 0.25, 0.08)))
 	D.fx_frame(c, mz, D.loop_frame(g, mz), p.x, p.y - 16.0, 1.0 if wide or w < 24.0 else 2.0)
 
 func draw_under(c: CanvasItem, g, p) -> void:

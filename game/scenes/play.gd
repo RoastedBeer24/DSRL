@@ -194,10 +194,17 @@ func draw(c: CanvasItem) -> void:
 		return
 	var sh := Vector2.ZERO
 	if g.shake > 0.0 and app.save.d.display.shake: sh = Vector2(randi_range(-2, 2), randi_range(-2, 2))
+	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
+	var bgt: float = t
+	app.ui.under.append(func(c2: CanvasItem):
+		c2.draw_set_transform(sh, 0.0, Vector2.ONE)
+		bg.draw(c2, bgt)
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	D.off = sh
 	c.draw_set_transform(sh, 0.0, Vector2.ONE)
-	bg.draw(c, t)
 	D.field(c, g)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	D.off = Vector2.ZERO
 	if g.flash > 0.0 and app.save.d.display.flash: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, g.flash * 2.0))
 	Hud.draw(app, g, self)
 

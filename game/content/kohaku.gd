@@ -64,12 +64,7 @@ func init(g, p) -> void:
 	var fxs: Dictionary = g.A.fx
 	# 탄 그리기: 부적과 여우불 화살은 이펙트 시트를 진행 방향으로 돌려 그린다. 탄마다 시작 프레임을 달리해 한꺼번에 깜빡이지 않게 한다.
 	k.draw_talisman = func(c, s):
-		if s.get("big", false):
-			c.draw_set_transform(Vector2(s.x, s.y), s.ang, Vector2(1.6, 1.6))
-			var fr: Rect2 = fxs.talisman.frames[D.loop_frame(g, fxs.talisman, s.seed)]
-			c.draw_texture_rect_region(fxs.talisman.tex, Rect2(-fxs.talisman.pivot, fr.size), fr)
-			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		else: D.fx_rot(c, fxs.talisman, D.loop_frame(g, fxs.talisman, s.seed), s.ang, s.x, s.y)
+		D.fx_rot(c, fxs.talisman, D.loop_frame(g, fxs.talisman, s.seed), s.ang, s.x, s.y, Color.WHITE, 1.6 if s.get("big", false) else 1.0)
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs.foxbolt, D.loop_frame(g, fxs.foxbolt, s.seed), s.ang, s.x, s.y)
 	k.draw_ember = func(c, s): D.fx_frame(c, fxs.foxfire, D.loop_frame(g, fxs.foxfire), s.x, s.y + 4)
 	k.draw_tail = func(c, s):

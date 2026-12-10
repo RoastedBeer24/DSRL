@@ -15,3 +15,5 @@ for n in "${names[@]}"; do
   cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
   echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
 done
+# 빛 번짐(블룸) 그림도 다시 만든다
+python3 "$ROOT/scripts/make-glow.py"

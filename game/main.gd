@@ -12,6 +12,7 @@ const Net = preload("res://game/core/net.gd")
 const Content = preload("res://game/content/index.gd")
 const Title = preload("res://game/scenes/title.gd")
 const Tester = preload("res://game/core/tester.gd")
+const D = preload("res://game/run/draw.gd")
 
 const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 c = fract(p) - 0.5;\n\tvec2 f = sign(c) * max(abs(c) - (0.5 - 0.5 / px), 0.0) * px + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
 
@@ -23,6 +24,8 @@ var snd
 var net
 var vp: SubViewport
 var screen: Node2D
+var under_layer: Node2D           # 게임 화면 맨 아래: 바탕색과 전장 배경
+var glow_layer: Node2D            # 그 위: 빛 번짐(더하기 합성). 그 위에 screen 이 본체를 그린다
 var view: TextureRect
 var overlay: Control
 var scenes: Array = []
@@ -64,10 +67,28 @@ func _ready() -> void:
 	vp.snap_2d_transforms_to_pixel = true
 	vp.gui_disable_input = true
 	add_child(vp)
+	# 그리기 층: screen 의 _draw 가 먼저 불려 그림을 모으고(아래 queue_redraw 순서), z 순서로 겹친다:
+	# under(바탕·배경) → glow(빛 번짐, 더하기) → screen(본체·화면 글자·메뉴)
 	screen = Node2D.new()
 	screen.set_script(preload("res://game/core/screen.gd"))
 	screen.app = self
 	vp.add_child(screen)
+	under_layer = Node2D.new()
+	under_layer.set_script(preload("res://game/core/layer.gd"))
+	under_layer.app = self
+	under_layer.kind = "under"
+	under_layer.z_index = -2
+	vp.add_child(under_layer)
+	glow_layer = Node2D.new()
+	glow_layer.set_script(preload("res://game/core/layer.gd"))
+	glow_layer.app = self
+	glow_layer.kind = "glow"
+	glow_layer.z_index = -1
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow_layer.material = add
+	vp.add_child(glow_layer)
+	D.glow = ui.glow
 	view = TextureRect.new()
 	view.texture = vp.get_texture()
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -170,6 +191,8 @@ func _process(delta: float) -> void:
 		acc -= C.STEP
 		_step()
 	screen.queue_redraw()
+	under_layer.queue_redraw()
+	glow_layer.queue_redraw()
 	overlay.queue_redraw()
 	if tester: tester.process(delta)
 
@@ -189,7 +212,9 @@ func _step() -> void:
 func draw_game(c: CanvasItem) -> void:
 	ui.c = c
 	ui.hires.clear()
-	c.draw_rect(Rect2(0, 0, C.W, C.H), C.COL_BG)
+	ui.glow.clear()
+	ui.under.clear()
+	D.off = Vector2.ZERO
 	for s in scenes:
 		ui.top = s == scenes[-1]
 		s.draw(c)
