@@ -101,7 +101,10 @@ main.gd (Control, 창 전체)
 | 하고 싶은 것 | 볼 곳 |
 |---|---|
 | 수치(체력, 대시, 코옵 배율 등) | `game/core/cfg.gd` |
-| 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd` |
+| 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd`, `marin.gd`, `neji.gd`, `lingling.gd`, `saha.gd` (`var unlock := true` 면 해금 필요) |
+| 작업 중인 세계 숨기기 | 세계 파일의 `var wip := true` — 무작위 구역에서 빠지고 시험 명령(`call:<세계 id>`)으로만 들어간다 |
+| 보스 페이즈별 어둠·모래바람 | 보스 정의의 `"dark": [페이즈]`, `"sand": [페이즈]` → `run.gd` 의 `dark`·`sand`, 그리기는 `draw.gd` 의 `_env` |
+| 탄의 흔들림·멈춤·바람 | 탄 옵션 `wa`/`wf`(좌우 흔들림), `halt`/`hold`/`halt_aim`(멈췄다 다시 조준), `wx`(바람) — `run.gd` 의 `_update_bullets` |
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
