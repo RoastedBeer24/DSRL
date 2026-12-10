@@ -21,6 +21,13 @@ const MAX_BULLETS := 700
 const INV_TIME := 2.6
 const HIT_CLEAR_RADIUS := 90.0
 const GRAZE_RADIUS := 14.0
+# 하트: 일반 적 처치 때 chance 확률로 떨어진다 (구역당 1개 안팎, 임시값). pop 처음 튀어 오르는 속도, fall 최대 낙하 속도,
+# magnet 이 거리 안이면 플레이어에게 끌려가고 pick 안이면 줍는다. 체력이 가득이면 score 점
+const HEART := {"chance": 0.02, "pop": 70.0, "fall": 45.0, "magnet": 34.0, "pick": 10.0, "score": 5000}
+# 대시로 피한 탄: 기체에서 탄 반지름 + r 안을 지나간 탄 하나가 스치기 n 번 몫의 게이지(per_graze × n). 강화하면 r_up 만큼 넓고 n_up.
+# 대시 한 번에 cap 개까지만 센다. 보스전에서 대시로 적극적으로 피하면 버스트를 2~3번 쓸 수 있게 잡은 임시값
+# (보스 밑에서 피해·스침만으로 약 1분에 1번. 탄 사이로 대시할 때마다 2~4개를 피하면 1분에 1~1.5번 더)
+const DODGE := {"r": 12.0, "r_up": 8.0, "n": 2, "n_up": 3, "cap": 6}
 const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.5, "per_graze": 0.8, "on_hit": 12.0}
 const SCORE := {"graze": 20, "clear": 10}
 # 해금 가격 (차원석). 해금이 필요한 캐릭터의 기본값이다 (캐릭터 스크립트의 price 로 따로 정할 수 있다)

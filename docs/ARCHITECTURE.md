@@ -110,6 +110,8 @@ main.gd (Control, 창 전체)
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
 | 공용 강화 | `game/content/upgrades.gd` |
 | 대사 | `game/content/story/*.json` |
+| 하트 드롭·대시 회피 게이지 | `cfg.gd` 의 `HEART`·`DODGE`. 하트는 `run.gd` 의 `_drop_heart`·`_update_hearts`(코옵: 호스트가 `hs` 떨굼·`hp` 주움을 알린다), 대시 회피는 `_update_bullets` 의 대시 중 처리 |
+| 모바일 조작 | 조이스틱·쓸기는 `inp.gd`(손가락 역할 stick/swipe/drag/버튼), 버튼 자리는 `main.gd` 의 `layout()`, 그리기는 `overlay.gd` |
 | HUD | `game/scenes/hud.gd` |
 | UI 틀·아이콘 | 틀은 `assets/ui/frame-*.png` 와 `frames.json`(9칸 분할 여백·늘림), 그리는 곳은 `ui.gd` 의 `nine`·`panel`·`button`. 아이콘은 `assets/ui/<이름>.png` 를 이름으로 불러 쓴다(`assets.icons`). 버스트 버튼 아이콘은 `icon-burst-<캐릭터 id>.png`, 설정 탭은 `tab-*.png` |
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |

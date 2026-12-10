@@ -30,5 +30,5 @@ static func list() -> Array:
 			"desc": func(lv): return "대시를 다시 쓰기까지의 시간 -%d%%." % (25 * lv),
 			"apply": func(_g, p, lv): p.mods.dash_cd = 1.0 - 0.25 * lv},
 		{"id": "dashgraze", "branch": "대시", "name": "스치는 걸음", "max": 1,
-			"desc": func(_lv): return "대시로 뚫고 지나간 탄마다 버스트 게이지가 크게 찬다."},
+			"desc": func(_lv): return "대시로 피한 탄을 더 넓게 잡고, 탄마다 버스트 게이지가 더 많이 찬다."},
 	]

@@ -61,6 +61,7 @@ func _init(a, run) -> void:
 	g.on("dash", func(p, _b): if p.local: snd.play("dash"))
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
+	g.on("heal", func(_p, _b): snd.play("powerup"))
 	if g.world: _on_zone(g.world)
 	if coop: app.net.lost.connect(_on_lost)
 
@@ -246,7 +247,14 @@ func test(cmd: String) -> void:
 			for e in g.foes: e.dead = true
 			g.begin_zone()
 		"dash": g._start_dash(g.me, Vector2.RIGHT)
+		"dodge":   # 기체 오른쪽에 멈춘 탄 8개를 두고 오른쪽으로 대시 (대시로 피한 탄이 게이지가 되는지)
+			for i in 8: g.shoot(g.me.x + 12.0 + i * 6.0, g.me.y - 4.0 + (i % 3) * 4.0, PI / 2.0, 0.0, "orb:cyan")
+			g._start_dash(g.me, Vector2.RIGHT)
 		"fill": g.me.gauge = 100.0
+		"empty": g.me.gauge = 0.0
+		"heart": g._drop_heart(g.me.x, g.me.y - 60.0)
+		"hurt":   # 체력 1 깎기 (무적은 그대로)
+			g.lives = max(1, g.lives - 1)
 		"allup":
 			for id in g.me.up: g.me.up[id] = max(g.me.up[id], 1)
 		"die":

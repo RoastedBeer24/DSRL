@@ -102,6 +102,7 @@ class Player:
 	var picked: Array = []
 	var upgrades: Array = []
 	var graze_n := 0
+	var dodge_n := 0               # 이번 대시로 피한 탄 수 (게이지가 되는 수에 상한이 있다)
 	var name := ""
 
 var W := float(C.W)
@@ -125,6 +126,8 @@ var bul: Array = []
 var beams: Array = []
 var fx: Array = []
 var rings: Array = []
+var hearts: Array = []          # 떨어진 하트: { id, x, y, vy, t, dead }. 줍기는 호스트가 정한다
+var _hid := 0
 var zone := 0
 var zones := C.ZONES
 var is_final := false
@@ -217,13 +220,14 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	_update_shots()
 	_update_bullets()
 	_update_beams()
+	_update_hearts()
 	for f in fx:
 		f.t += dt
 		if f.t * f.s.fps >= f.s.n: f.dead = true
 	if not _cleared.is_empty():
 		out.append(["x", _cleared.duplicate()])
 		_cleared.clear()
-	_compact(foes); _compact(shots); _compact(bul); _compact(rings); _compact(fx); _compact(beams)
+	_compact(foes); _compact(shots); _compact(bul); _compact(rings); _compact(fx); _compact(beams); _compact(hearts)
 
 static func _compact(a: Array) -> void:
 	var j := 0
@@ -367,6 +371,7 @@ func _start_dash(p: Player, dir: Vector2) -> void:
 	if dir == Vector2.ZERO: dir = Vector2.UP     # 방향 입력이 없으면 위로
 	dir = dir.normalized()
 	p.dash_t = C.DASH.time
+	p.dodge_n = 0
 	p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
 	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, H - 14.0))
@@ -656,6 +661,39 @@ func kill(e: Foe, owner := -1) -> void:
 	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
 	emit("kill", e)
 	out.append(["k", e.id])
+	if rng.randf() < C.HEART.chance: _drop_heart(e.x, e.y)
+
+# ══ 하트: 일반 적이 가끔 떨어뜨린다. 주우면 체력 1 회복, 가득이면 점수
+func _drop_heart(x: float, y: float) -> void:
+	_hid += 1
+	hearts.append({"id": _hid, "x": clamp(x, 10.0, W - 10.0), "y": y, "vy": -C.HEART.pop, "t": 0.0, "dead": false})
+	if auth: out.append(["hs", _hid, x, y])
+
+func _update_hearts() -> void:
+	for h in hearts:
+		h.t += dt
+		h.vy = min(C.HEART.fall, h.vy + 220.0 * dt)
+		h.y += h.vy * dt
+		# 가까운 플레이어 쪽으로 끌려간다
+		var best: Player = null
+		var bd := C.HEART.magnet
+		for p in players:
+			if p.gone or dead: continue
+			var d := Vector2(p.x - h.x, p.y - h.y).length()
+			if d < bd: bd = d; best = p
+		if best:
+			var dir := Vector2(best.x - h.x, best.y - h.y).normalized()
+			h.x += dir.x * 160.0 * dt
+			h.y += dir.y * 160.0 * dt
+			if auth and bd < C.HEART.pick: _pick_heart(h, best)
+		if h.y > H + 12.0: h.dead = true
+
+func _pick_heart(h: Dictionary, p: Player) -> void:
+	h.dead = true
+	if lives < max_lives: lives += 1
+	else: score += C.HEART.score
+	out.append(["hp", h.id, lives, p.idx])
+	emit("heal", p)
 
 ## 가장 가까운 적 (없으면 null).
 func nearest(x: float, y: float, max_d := 1e9) -> Foe:
@@ -767,10 +805,13 @@ func _update_bullets() -> void:
 		if not can_hit: continue
 		var d := Vector2(b.x - p.x, b.y - p.y).length()
 		if p.dash_t > 0.0:
-			# 대시 중에는 맞지 않는다. '스치는 걸음' 강화가 있으면 뚫고 지나간 탄이 게이지가 된다.
-			if d < b.b.r + 8.0 and not b.grazed and p.up.get("dashgraze", 0) > 0:
+			# 대시 중에는 맞지 않는다. 대시로 피한(기체를 스친) 탄은 버스트 게이지가 된다.
+			# '스치는 걸음' 강화가 있으면 더 넓게, 더 많이 찬다
+			var dg: int = p.up.get("dashgraze", 0)
+			if d < b.b.r + C.DODGE.r + (C.DODGE.r_up if dg > 0 else 0.0) and not b.grazed and p.dodge_n < C.DODGE.cap:
 				b.grazed = true
-				_graze(p, 3)
+				p.dodge_n += 1
+				_graze(p, C.DODGE.n_up if dg > 0 else C.DODGE.n)
 		elif d < b.b.r + p.def.stats.hit_r:
 			if p.inv <= 0.0 and not god:
 				_drop_bullet(b)
@@ -1065,6 +1106,12 @@ func apply_event(e: Array) -> void:
 				if e[0] == "k":
 					add_fx("pop", f3.x, f3.y)
 					emit("kill", f3)
+		"hs": _drop_heart(e[2], e[3]); hearts[-1].id = e[1]
+		"hp":
+			for h in hearts:
+				if h.id == e[1]: h.dead = true
+			lives = e[2]
+			emit("heal", players[e[3]])
 		"bs":
 			if boss:
 				boss.state = e[1]; boss.st = 0.0

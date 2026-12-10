@@ -72,6 +72,7 @@ static func loop_frame(g, s: Dictionary, off := 0) -> int:
 static func field(c: CanvasItem, g) -> void:
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
+	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
 	for f in g.fx: fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
 	_beams(c, g)
@@ -101,6 +102,16 @@ static func _env(c: CanvasItem, g) -> void:
 		var ro: float = r0 + 36.0
 		var big := 700.0
 		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.84 * k2), big)
+
+## 떨어진 하트: 은은한 빛 위에 하트 아이콘, 살짝 위아래로 흔들린다
+static func _hearts(c: CanvasItem, g) -> void:
+	var t: Texture2D = g.A.icons.get("heart")
+	if t == null: return
+	for h in g.hearts:
+		var bob: float = roundf(sin(h.t * 5.0))
+		var p := Vector2(roundf(h.x), roundf(h.y) + bob)
+		c.draw_circle(p, 9.0, Color(1.0, 0.35, 0.45, 0.16 + 0.08 * sin(h.t * 8.0)))
+		c.draw_texture(t, p - (t.get_size() / 2.0).round())
 
 static func _foes(c: CanvasItem, g) -> void:
 	for e in g.foes:
