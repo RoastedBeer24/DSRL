@@ -48,6 +48,7 @@ func _ready() -> void:
 	ui = Ui.new()
 	ui.inp = inp
 	ui.load_fonts()
+	ui.load_frames()
 	assets = Assets.new()
 	assets.load_all()
 	for ch in Content.characters(): assets.load_char(ch.id, ch.asset)

@@ -10,6 +10,9 @@ var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
 var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
 var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 장면마다 정한다)
+# 9칸 분할 틀 그림: assets/ui/frames.json 의 { 이름: { "file": "frame-panel.png", "margin": [왼, 위, 오른, 아래] } }.
+# 있으면 panel·button 이 그 그림으로 그리고, 없으면 코드로 그린 사각형을 쓴다.
+var frames := {}
 
 func load_fonts() -> void:
 	font = load("res://assets/ui/fonts/Galmuri11.ttf")
@@ -18,6 +21,31 @@ func load_fonts() -> void:
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		f.hinting = TextServer.HINTING_NONE
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+
+func load_frames() -> void:
+	var path := "res://assets/ui/frames.json"
+	if not FileAccess.file_exists(path): return
+	var j = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not j is Dictionary: return
+	for k in j:
+		var f: Dictionary = j[k]
+		var file := "res://assets/ui/" + String(f.file)
+		if not ResourceLoader.exists(file): continue
+		var sb := StyleBoxTexture.new()
+		sb.texture = load(file)
+		var m: Array = f.get("margin", [4, 4, 4, 4])
+		sb.texture_margin_left = m[0]; sb.texture_margin_top = m[1]; sb.texture_margin_right = m[2]; sb.texture_margin_bottom = m[3]
+		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		frames[k] = sb
+
+## 9칸 분할 틀을 그린다. 그 이름의 그림이 없으면 false.
+func nine(name: String, r: Rect2, mod := Color.WHITE) -> bool:
+	if not frames.has(name): return false
+	var sb: StyleBoxTexture = frames[name]
+	sb.modulate_color = mod
+	c.draw_style_box(sb, Rect2(r.position.round(), r.size.round()))
+	return true
 
 func _f(size: String) -> Array:
 	match size:
@@ -74,6 +102,7 @@ func rect(x: float, y: float, w: float, h: float, col: Color) -> void:
 	c.draw_rect(Rect2(x, y, w, h), col)
 
 func panel(x: float, y: float, w: float, h: float, border := Color("5a4a7a"), fill := Color(0.06, 0.04, 0.1, 0.92)) -> void:
+	if border == Color("5a4a7a") and nine("panel", Rect2(x, y, w, h), Color(1, 1, 1, fill.a)): return
 	c.draw_rect(Rect2(x, y, w, h), fill)
 	c.draw_rect(Rect2(x + 0.5, y + 0.5, w - 1, h - 1), border, false, 1.0)
 
@@ -98,7 +127,7 @@ func tex_c(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
 
 ## 메뉴 한 줄(버튼). 선택돼 있으면 밝게. 눌렸는지 돌려준다.
 func button(r: Rect2, label: String, sel: bool, o := {}) -> bool:
-	panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if sel else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.95) if sel else Color(0.06, 0.04, 0.1, 0.9))
+	if not nine("button-sel" if sel else "button", r): panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if sel else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.95) if sel else Color(0.06, 0.04, 0.1, 0.9))
 	var sz: String = o.get("size", "m")
 	var th := 12 if sz == "m" else 10
 	text(label, r.position.x + r.size.x / 2.0, r.position.y + (r.size.y - th) / 2.0 - 1, {"align": "center", "size": sz, "color": o.get("color", Color("ffe9a0") if sel else Color.WHITE)})
