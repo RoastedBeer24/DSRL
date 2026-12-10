@@ -12,17 +12,27 @@ var title := "태엽 인형 정비공"
 var asset := "neji"
 var color := Color("5cf0a0")
 var unlock := true          # 차원석으로 해금
+# 대시: 돌진 (run.gd 의 대시 방식 틀). 추가 효과는 없다
+var dash := {"kind": "charge"}
+# 리벳탄은 적 쪽으로 살짝 휜다(유도). 리벳탄 한 발 피해, 포탑 한 발 피해, 포탑을 놓는 움직인 거리 간격 (임시값, scripts/balance-sim.gd 의 dps 로 맞춘다)
+const RIVET_DMG := 4.4
+const TURRET_DMG := 4.5
+const TURRET_STEP := 100.0
+# 버스트 일제 사격: 펼치는 포탑 수, 이어지는 시간, 그동안 포탑 발사 간격 배율. 너무 세서 줄였다 (임시값: 6개·3초·0.35 → 4개·2.5초·0.5)
+const SALVO_N := 4
+const SALVO_TIME := 2.5
+const SALVO_RATE := 0.5
 var stats := {"speed": 155.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완료. ……이 기분은, '기쁘다'로 기록해 둘게요.\"", "lose": "\"태엽이… 풀렸습니다. 다시 감아 주세요.\""}
 var info := {
 	"world": "태엽 공중 도시의 하늘",
 	"intro": "엘리제 박사가 만든 소녀 인형. 차분하고 일을 잘하지만 감정은 아직 배우는 중이다. 박사의 폭주를 멈추려고 공구 가방을 챙겨 나왔다.",
-	"trait": "움직이며 포탑을 깔아 화력을 쌓는다. 자리를 잘 잡을수록 세다.",
+	"trait": "움직이며 포탑을 깔아 화력을 보탠다. 자리를 잘 잡을수록 세다.",
 	"skills": [
-		["메인 샷", "리벳탄. 곧게 두 줄로 나간다. 저속 중에는 더 빨리 쏜다."],
+		["메인 샷", "리벳탄. 두 줄로 나가며 적 쪽으로 살짝 휜다. 저속 중에는 더 빨리 쏜다."],
 		["서브웨폰", "태엽 포탑. 움직이면 일정 거리마다 포탑을 놓는다. 포탑은 가까운 적을 쏘다가 태엽이 풀리면 사라진다."],
-		["버스트", "일제 사격. 주위에 포탑을 한꺼번에 펼치고, 모든 포탑이 잠시 쉬지 않고 쏜다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["버스트", "일제 사격. 주위에 포탑 몇 개를 한꺼번에 펼치고, 모든 포탑이 잠시 빠르게 쏜다."],
+		["대시", "돌진. 짧은 거리를 빠르게 지나간다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -48,7 +58,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
 			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
 		{"id": "salvo", "branch": "버스트", "name": "긴 일제 사격", "max": 1,
-			"desc": func(_lv): return "일제 사격이 1.5초 더 이어지고 포탑이 4개 더 펼쳐진다."},
+			"desc": func(_lv): return "일제 사격이 1.5초 더 이어지고 포탑이 3개 더 펼쳐진다."},
 		{"id": "drop", "branch": "대시", "name": "낙하 설치", "max": 1,
 			"desc": func(_lv): return "대시한 끝에 포탑 하나를 바로 놓는다."},
 	]
@@ -87,16 +97,16 @@ func update(g, p, dt: float) -> void:
 		for i in n:
 			k.n += 1
 			var o: float = i - (n - 1) / 2.0
-			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "dmg": 5.8 * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "turn": 2.0, "range": 420.0, "dmg": RIVET_DMG * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 	# 포탑 설치: 저속이 아닐 때 움직인 거리가 쌓이면 지나간 자리에 놓는다
 	var here := Vector2(p.x, p.y)
 	if not p.focus_in and p.firing: k.walk += here.distance_to(k.last)
 	k.last = here
-	if k.walk >= 46.0:
+	if k.walk >= TURRET_STEP:
 		k.walk = 0.0
 		_place(g, p, p.x, p.y + 6.0)
 	# 포탑: 가까운 적을 쏜다. 일제 사격 중에는 쉬지 않고 쏜다
-	var rate: float = (0.42 / (1.0 + 0.2 * p.up.gun)) * (0.35 if k.salvo > 0.0 else 1.0)
+	var rate: float = (0.42 / (1.0 + 0.2 * p.up.gun)) * (SALVO_RATE if k.salvo > 0.0 else 1.0)
 	for t in k.turrets:
 		t.t += dt
 		t.cd -= dt
@@ -106,7 +116,7 @@ func update(g, p, dt: float) -> void:
 			t.cd = rate
 			for j in (2 if p.up.twin > 0 else 1):
 				k.n += 1
-				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": 5.0 * (0.7 if p.up.twin > 0 else 1.0), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": TURRET_DMG * (0.7 if p.up.twin > 0 else 1.0), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 		if t.guard > 0 and g.auth:
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - t.x, b.y - t.y).length() < b.b.r + 6.0:
@@ -122,8 +132,8 @@ func burst(g, p) -> void:
 	g.add_fx("burst", p.x, p.y)
 	g.clear_ring(p.x, p.y, 480.0, 0.6)
 	g.shake = 0.3
-	var n: int = 6 + 4 * p.up.salvo
-	var dur: float = 3.0 + 1.5 * p.up.salvo
+	var n: int = SALVO_N + 3 * p.up.salvo
+	var dur: float = SALVO_TIME + 1.5 * p.up.salvo
 	for i in n:
 		var a: float = UP + TAU * i / n
 		_place(g, p, clamp(p.x + cos(a) * 40.0, 8.0, g.W - 8.0), clamp(p.y + sin(a) * 34.0, 8.0, g.H - 8.0), dur)

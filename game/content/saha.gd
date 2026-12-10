@@ -1,6 +1,7 @@
 # 사하 — 자칼 귀 도적. 네페르와 함께 자란 보물 사냥꾼 (GDD 3.5). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 휜 단검을 던지면 앞으로 날아갔다가 사하에게 돌아온다. 가고 올 때 모두 적을 벤다. 저속 중에는 더 멀리 곧게 던진다.
-# 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/saha-*.js → assets/fx/).
+# 대시는 모래바람을 일으키는 돌진이다. 지나가며 닿은 적을 벤다.
+# 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/saha-*.js → assets/fx/. 대시 모래바람은 saha-sand).
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
@@ -12,6 +13,11 @@ var title := "자칼 귀 도적"
 var asset := "saha"
 var color := Color("ffc24a")
 var unlock := true          # 차원석으로 해금
+# 대시: 모래바람 돌진 (run.gd 의 대시 방식 틀). 피해는 dash_tick
+var dash := {"kind": "charge"}
+# 돌진하며 닿은 적 하나당 피해(대시 한 번에 한 번)와 닿는 반지름 (기본 공격 약 1초치, 임시값)
+const DASH_DMG := 45.0
+const DASH_R := 12.0
 # 단검 한 자루의 피해 (한 번에 1·2·3자루일 때). 자루가 늘면 한 자루는 조금 약해진다
 const DAGGER := [10.5, 9.5, 9.0]
 # 돌아오는 칼날 한 번 벨 때의 피해. 가까이 붙었을 때의 덤이라 멀리서 쏘는 단검보다 작게 잡는다 (scripts/balance-sim.gd 의 dps 로 맞춘다)
@@ -21,12 +27,12 @@ var quotes := {"win": "\"보물은 내 거~ 아, 네페르 몫도 조금은 남�
 var info := {
 	"world": "태양의 사막 하늘",
 	"intro": "능글맞은 보물 사냥꾼. 허리에 휜 단검 두 자루를 차고 다닌다. 어릴 적부터 함께 자란 네페르가 태양신의 힘에 홀리자 신전으로 숨어들었다.",
-	"trait": "칼날이 가고 오며 두 번 벤다. 적과 사하 사이에 서면 왕복으로 갈아 낸다.",
+	"trait": "칼날이 가고 오며 두 번 벤다. 적과 사하 사이에 서면 왕복으로 갈아 낸다. 모래바람 돌진으로 적을 뚫고 지나가며 벤다.",
 	"skills": [
 		["메인 샷", "돌아오는 칼날. 앞으로 날아갔다가 사하에게 돌아오며, 가고 올 때 모두 적을 꿰뚫는다."],
 		["서브웨폰", "던지는 단검. 쉬지 않고 날아가 멀리 있는 적까지 따라가 꽂힌다."],
 		["버스트", "모래 회오리. 거대한 회오리가 위로 나아가며 탄을 휘감아 지우고 적을 갈아 낸다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "모래바람 돌진. 모래바람을 일으키며 빠르게 지나가고, 닿은 적을 벤다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -58,7 +64,7 @@ func upgrades() -> Array:
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "since": 0.0, "coin_cd": 0.0, "n": 0, "blades": [], "storms": [], "haste": 0.0}
+	p.kit = {"fire_cd": 0.0, "since": 0.0, "coin_cd": 0.0, "n": 0, "blades": [], "storms": [], "haste": 0.0, "dash_hit": {}, "sand_n": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_blade = func(c, s): D.fx_frame(c, fxs["saha-blade"], D.loop_frame(g, fxs["saha-blade"], s.seed), s.x, s.y, s.get("sc", 1.0))
@@ -150,10 +156,26 @@ func burst(g, p) -> void:
 
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
+	k.dash_hit = {}
+	k.sand_n = 0
 	for i in 2 * p.up.slash:
 		var q: Vector2 = p.dash_from.lerp(p.dash_to, (i + 0.5) / (2.0 * p.up.slash))
 		k.n += 1
 		g.add_shot({"x": q.x, "y": q.y, "ang": UP, "sp": 0.0, "dmg": 60.0, "r": 7.0, "pierce": true, "life": 1.2, "seed": k.n % 6, "owner": p.idx, "draw": k.draw_blade})
+
+## 돌진 중 매 프레임: 지나간 길에 모래바람을 남기고, 닿은 적을 한 번씩 벤다 (피해는 g.hurt 가 호스트에서만 준다)
+func dash_tick(g, p, k: float) -> void:
+	var kit: Dictionary = p.kit
+	var want: int = int(k * 5.0) + 1      # 돌진 한 번에 모래바람 다섯 개쯤
+	while kit.sand_n < mini(want, 5):
+		kit.sand_n += 1
+		var q: Vector2 = p.dash_from.lerp(p.dash_to, (kit.sand_n - 0.5) / 5.0)
+		g.add_fx("saha-sand", q.x, q.y)
+	for e in g.foes:
+		if e.dead or kit.dash_hit.has(e.id): continue
+		if Vector2(e.x - p.x, e.y - p.y).length() < DASH_R + e.r:
+			kit.dash_hit[e.id] = true
+			g.hurt(e, DASH_DMG, p.idx)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit

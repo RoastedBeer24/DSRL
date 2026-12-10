@@ -1,6 +1,7 @@
 # 아라 — 해태 수호 소녀. 홍란의 장터를 지키던 고지식한 문지기 (GDD 3.6). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 앞을 막는 방패가 늘 서 있다. 방패로 막은 탄은 '불씨'로 삼켜 두었다가 다음 불꽃 구슬을 크게 만든다.
 # 버스트는 화면의 탄을 모두 삼켰다가 삼킨 만큼 센 불길로 토해 낸다.
+# 대시는 돌진이다. 돌진하며 닿은 적 탄을 삼키고(지우고), 끝나면 삼킨 수만큼 화염탄을 내뿜는다.
 # 이펙트: fx/dsrl/ara-orb.js (pixelfx → assets/fx/). 방패와 불길은 코드로 그린다.
 extends RefCounted
 
@@ -15,6 +16,13 @@ var title := "해태 수호 소녀"
 var asset := "ara"
 var color := Color("7ee8c8")
 var unlock := true          # 차원석으로 해금
+# 대시: 돌진 (run.gd 의 대시 방식 틀). 삼키기는 dash_tick, 화염탄은 on_dash_end
+var dash := {"kind": "charge"}
+# 돌진 삼키기: 기체에서 탄 반지름 + GULP_R 안의 탄을 삼킨다. 화염탄은 삼킨 탄 하나에 한 발, FLAME_MAX 발까지.
+# 한 발 FLAME_DMG 라 가득 채우면 적 하나에 약 66 (기본 공격 약 1초치, 임시값)
+const GULP_R := 10.0
+const FLAME_MAX := 12
+const FLAME_DMG := 5.5
 # 불꽃 구슬 한 알의 피해 (한 번에 2·3·4알일 때). 알이 늘면 한 알은 조금 약해진다 (임시값, scripts/balance-sim.gd 의 dps 로 맞춘다)
 const ORB := [4.6, 3.6, 3.1]
 const ORB_GAP := 0.15
@@ -28,12 +36,12 @@ var quotes := {"win": "\"문 앞은 지켜 냈습니다. ……규칙대로, 통
 var info := {
 	"world": "도깨비 달밤 장터의 하늘",
 	"intro": "장터의 문을 지키는 해태 소녀. 고지식하고 규칙에 엄격해서 내기 좋아하는 홍란과는 늘 부딪친다. 불을 삼키는 해태의 힘을 물려받았다.",
-	"trait": "앞을 막는 방패가 늘 서 있다. 막아 낸 탄을 불씨로 삼켜 다음 구슬을 키운다. 막을수록 세진다.",
+	"trait": "앞을 막는 방패가 늘 서 있다. 막아 낸 탄을 불씨로 삼켜 다음 구슬을 키우고, 탄 사이로 돌진해 삼킨 탄을 화염으로 되돌려 준다. 막을수록 세진다.",
 	"skills": [
 		["메인 샷", "불꽃 구슬. 쉬지 않고 날아가 적을 따라간다. 불씨가 있으면 커지고 세진다."],
 		["서브웨폰", "해태 방패. 앞에서 오는 투사체를 막고 불씨로 삼킨다. 막는 힘은 시간이 지나면 회복된다. 저속 중에는 넓어진다. 광선은 못 막는다."],
 		["버스트", "삼킴. 화면의 탄을 모두 삼켰다가, 삼킨 만큼 센 불길을 위로 토해 낸다."],
-		["대시", "순간 이동. 대시 중에는 무적이다."],
+		["대시", "돌진. 지나가며 닿은 적 탄을 삼키고, 돌진이 끝나면 삼킨 만큼 화염탄을 내뿜어 적을 노린다(최대 %d발). 삼킨 탄이 없으면 나가지 않는다. 대시 중에는 무적이다." % FLAME_MAX],
 	],
 }
 
@@ -66,7 +74,7 @@ func upgrades() -> Array:
 
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "n": 0, "guard": float(GUARD), "regen": 0.0, "flash": 0.0, "ember": 0,
-		"gulp": [], "breath": 0.0, "breath_len": 0.0, "power": 0, "puff_cd": 0.0}
+		"gulp": [], "breath": 0.0, "breath_len": 0.0, "power": 0, "puff_cd": 0.0, "eat": 0, "spew": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_orb = func(c, s): D.fx_rot(c, fxs["ara-orb"], D.loop_frame(g, fxs["ara-orb"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -95,6 +103,7 @@ func _orb(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.flash = max(0.0, k.flash - dt)
+	k.spew = max(0.0, k.spew - dt)
 	# 메인 샷: 불꽃 구슬. 불씨가 있으면 한 번에 쏘는 알이 모두 커진다
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
@@ -183,10 +192,32 @@ func burst(g, p) -> void:
 	k.puff_cd = 0.0
 
 func on_dash(_g, p) -> void:
-	if p.up.step <= 0: return
 	var k: Dictionary = p.kit
+	k.eat = 0
+	if p.up.step <= 0: return
 	k.guard = min(float(_guard_max(p)), k.guard + p.up.step)
 	k.ember = mini(k.ember + p.up.step, _ember_max(p))
+
+## 돌진 중 매 프레임: 닿은 적 탄을 삼킨다. 호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다(block_bullet)
+func dash_tick(g, p, _k: float) -> void:
+	var kit: Dictionary = p.kit
+	for b in g.bul:
+		if b.dead or Vector2(b.x - p.x, b.y - p.y).length() > b.b.r + GULP_R: continue
+		g.block_bullet(b)
+		kit.eat += 1
+		if kit.gulp.size() < 80:
+			kit.gulp.append({"x0": b.x, "y0": b.y, "x": b.x, "y": b.y, "t": 0.0, "dur": 0.18})
+
+## 돌진이 끝나면: 삼킨 탄 수만큼(FLAME_MAX 까지) 화염탄을 부채꼴로 내뿜는다. 적이 있으면 따라가고 없으면 위로 간다
+func on_dash_end(g, p) -> void:
+	var kit: Dictionary = p.kit
+	var n: int = mini(kit.eat, FLAME_MAX)
+	kit.eat = 0
+	if n <= 0: return
+	kit.spew = 0.25
+	for i in n:
+		var o: float = (i - (n - 1) / 2.0) / max(1.0, (n - 1) / 2.0)
+		g.add_shot(_orb(g, p, p.x + o * 6.0, p.y - 12.0, UP + o * 0.7, {"dmg": FLAME_DMG, "sc": 1.4, "r": 5.0, "sp": 330.0, "turn": 6.0, "range": 480.0}))
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -194,6 +225,12 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 삼켜지는 불꽃
 	for q in k.gulp:
 		D.fx_rot(c, orb, D.loop_frame(g, orb, int(q.x0) % 6), atan2(p.y - q.y, p.x - q.x), q.x, q.y)
+	# 돌진 중: 삼킨 만큼 몸에 불빛이 돈다. 끝나고 내뿜을 때: 입가에서 퍼지는 불 고리
+	if p.dash_t > 0.0 and k.eat > 0:
+		D.ring(c, Vector2(p.x, p.y - 4.0), 9.0 + mini(k.eat, FLAME_MAX) * 0.5, FIRE, 0.7, 0.0, TAU, 1.5)
+	if k.spew > 0.0:
+		var sa: float = 1.0 - k.spew / 0.25
+		D.ring(c, Vector2(p.x, p.y - 10.0), lerp(6.0, 22.0, sa), FIRE, 1.0 - sa, PI, TAU, 2.0)
 	# 머금는 동안: 입가에 모이는 불
 	if k.breath > k.breath_len:
 		var a: float = 1.0 - (k.breath - k.breath_len) / 0.55
