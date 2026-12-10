@@ -73,9 +73,12 @@ static func draw(app, g, play) -> void:
 				var por: Dictionary = app.assets.chars[p.def.id].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
 				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
-				ui.panel(142, 130, C.W - 148, 78, Color(p.def.color, a), Color(0.06, 0.04, 0.1, 0.9 * a))
+				# 상자 높이는 줄 수에 맞춘다 (이름 22 + 줄마다 15 + 아래 여백). 3줄보다 낮아지지는 않는다
+				var zt: String = ui.wrap(zl.get("text", ""), C.W - 160)
+				var zn: int = max(3, zt.count("\n") + 1)
+				ui.panel(142, 130, C.W - 148, 22 + zn * 15 + 11, Color(p.def.color, a), Color(0.06, 0.04, 0.1, 0.9 * a))
 				ui.text(p.def.name, 148, 136, {"size": "s", "color": p.def.color, "alpha": a})
-				ui.text(ui.wrap(zl.get("text", ""), C.W - 160), 148, 152, {"alpha": a})
+				ui.text(zt, 148, 152, {"alpha": a})
 		"warn":
 			if int(g.pt * 5.0) % 2 == 0: ui.text("강한 기척이 다가온다…!", C.W / 2, 150, {"align": "center", "color": Color("ff8a7a")})
 		"clear":
@@ -88,6 +91,9 @@ static func draw(app, g, play) -> void:
 		var por2: Dictionary = app.assets.bosses[b.boss.id].portraits
 		var bc := Color(b.boss.color)
 		ui.portrait(por2.get(b.line.face, por2.base), 8, 126, 56, Color(1, 1, 1, a2), bc)
-		ui.panel(68, 130, C.W - 76, 48, Color(bc, a2), Color(0.06, 0.04, 0.1, 0.88 * a2))
+		# 상자 높이는 줄 수에 맞춘다 (이름 16 + 줄마다 13 + 아래 여백). 2줄보다 낮아지지는 않는다
+		var bt: String = ui.wrap(b.line.text, C.W - 88, "s")
+		var bn: int = max(2, bt.count("\n") + 1)
+		ui.panel(68, 130, C.W - 76, 16 + bn * 13 + 6, Color(bc, a2), Color(0.06, 0.04, 0.1, 0.88 * a2))
 		ui.text(b.boss.name, 73, 133, {"size": "s", "color": bc, "alpha": a2})
-		ui.text(ui.wrap(b.line.text, C.W - 88, "s"), 73, 146, {"size": "s", "alpha": a2})
+		ui.text(bt, 73, 146, {"size": "s", "alpha": a2})

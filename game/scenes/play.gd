@@ -223,6 +223,9 @@ func test(cmd: String) -> void:
 			g.queue.clear()
 			g.wave_t = -9.0
 			for e in g.foes: e.dead = true
+		"zoneyoukai", "zonescifi":   # 그 세계로 구역을 다시 시작 (입장 대사 확인용)
+			g.world = preload("res://game/content/index.gd").world(cmd.trim_prefix("zone"))
+			g._enter_zone()
 		"fixed":   # 같은 세계·같은 웨이브로 구역을 다시 시작 (캐릭터끼리 비교할 때)
 			g.rng.seed = 7
 			g.seen_worlds.clear()
