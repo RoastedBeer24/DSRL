@@ -7,11 +7,11 @@ extends RefCounted
 
 static func list() -> Array:
 	return [
-		{"id": "heal", "branch": "회복", "name": "유부 한 입", "max": 99, "instant": true,
+		{"id": "heal", "branch": "회복", "name": "한숨 돌리기", "max": 99, "instant": true,
 			"desc": func(_lv): return "체력을 한 칸 회복한다.",
 			"available": func(g, _p): return g.lives < g.max_lives,
 			"apply": func(g, _p, _lv): g.lives = min(g.max_lives, g.lives + 1)},
-		{"id": "life", "branch": "회복", "name": "여벌 방울", "max": 1,
+		{"id": "life", "branch": "회복", "name": "여벌 가호", "max": 1,
 			"desc": func(_lv): return "최대 체력이 한 칸 늘고, 그만큼 회복한다.",
 			"apply": func(g, _p, _lv):
 				g.max_lives += 1

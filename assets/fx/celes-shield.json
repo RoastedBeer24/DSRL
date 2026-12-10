@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "celes-shield 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 1",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 2",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 3",
+   "frame": {
+    "x": 0,
+    "y": 18,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 4",
+   "frame": {
+    "x": 40,
+    "y": 18,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 5",
+   "frame": {
+    "x": 80,
+    "y": 18,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 6",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 7",
+   "frame": {
+    "x": 40,
+    "y": 36,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 8",
+   "frame": {
+    "x": 80,
+    "y": 36,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 9",
+   "frame": {
+    "x": 0,
+    "y": 54,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 10",
+   "frame": {
+    "x": 40,
+    "y": 54,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 11",
+   "frame": {
+    "x": 80,
+    "y": 54,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 12",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 13",
+   "frame": {
+    "x": 40,
+    "y": 72,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 14",
+   "frame": {
+    "x": 80,
+    "y": 72,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "celes-shield 15",
+   "frame": {
+    "x": 0,
+    "y": 90,
+    "w": 40,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 18
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "celes-shield.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 120,
+   "h": 108
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "celes-shield",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/celes-shield",
+   "name": "DSRL celes shield",
+   "fps": 20,
+   "loop": true,
+   "frames": 16,
+   "frameSize": [
+    40,
+    18
+   ],
+   "pivot": [
+    20,
+    15
+   ],
+   "columns": 3
+  }
+ }
+}

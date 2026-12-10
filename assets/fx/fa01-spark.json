@@ -1,0 +1,127 @@
+{
+ "frames": [
+  {
+   "filename": "fa01-spark 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-spark 1",
+   "frame": {
+    "x": 10,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-spark 2",
+   "frame": {
+    "x": 0,
+    "y": 10,
+    "w": 10,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 10
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa01-spark 3",
+   "frame": {
+    "x": 10,
+    "y": 10,
+    "w": 10,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 10
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fa01-spark.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 20,
+   "h": 20
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "fa01-spark",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/fa01-spark",
+   "name": "DSRL fa01 spark",
+   "fps": 20,
+   "loop": true,
+   "frames": 4,
+   "frameSize": [
+    10,
+    10
+   ],
+   "pivot": [
+    5,
+    5
+   ],
+   "columns": 2
+  }
+ }
+}

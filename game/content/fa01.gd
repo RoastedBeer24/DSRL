@@ -1,8 +1,9 @@
 # FA-01 — 감정을 가진 후속 기체. FA-00의 짝. 전투 수치는 초안·임시다.
 # 포가 저절로 충전되고, 다 차면 굵은 빔을 쏜다. 탄에 스치면 충전이 빨라진다. 빔 사이에는 작은 펄스탄이 나간다.
-# 그림은 코드로 그린다 (빔, 펄스탄, 충전 표시).
+# 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/fa01-*.js → assets/fx/).
 extends RefCounted
 
+const D = preload("res://game/run/draw.gd")
 const UP := -PI / 2.0
 const AMBER := Color("ffb347")
 const HOT := Color("fff4d0")
@@ -48,11 +49,9 @@ func upgrades() -> Array:
 func init(g, p) -> void:
 	p.kit = {"charge": 0.0, "beam_t": 0.0, "burst_t": 0.0, "pulse_cd": 0.0, "after": 0.0, "over": 0.0}
 	var k: Dictionary = p.kit
-	k.draw_pulse = func(c, s):
-		c.draw_rect(Rect2(roundf(s.x) - 2, roundf(s.y) - 3, 4, 6), AMBER)
-		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 2, 2, 4), HOT)
-	k.draw_spark = func(c, s):
-		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 1, 3, 3), HOT)
+	var fxs: Dictionary = g.A.fx
+	k.draw_pulse = func(c, s): D.fx_rot(c, fxs["fa01-pulse"], D.loop_frame(g, fxs["fa01-pulse"]), s.ang, s.x, s.y)
+	k.draw_spark = func(c, s): D.fx_frame(c, fxs["fa01-spark"], D.loop_frame(g, fxs["fa01-spark"]), s.x, s.y)
 	# 스침: 충전이 빨라진다. 양쪽 화면에서 같은 플레이어의 스침이 모두 이 사건으로 온다.
 	g.on("graze", func(q, _b):
 		if q != p: return
@@ -86,7 +85,7 @@ func update(g, p, dt: float) -> void:
 		if p.firing:
 			k.beam_t -= dt
 			# 저속 중에는 빔이 가늘어지고 그만큼 세진다
-			_burn(g, p, _width(p) / 2.0, 190.0 * (1.0 + 0.25 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
+			_burn(g, p, _width(p) / 2.0, 185.0 * (1.0 + 0.25 * p.up.melt) * (1.35 if p.focus_in else 1.0), p.idx)
 	else:
 		k.charge = min(1.0, k.charge + dt / CHARGE_TIME * (1.0 + 0.2 * p.up.coil) * (2.0 if k.after > 0.0 and p.up.after > 0 else 1.0))
 		if k.charge >= 1.0 and p.firing:
@@ -104,7 +103,7 @@ func update(g, p, dt: float) -> void:
 			var n: int = 2 + p.up.pulse
 			for i in n:
 				var o: float = i - (n - 1) / 2.0
-				var s := {"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": 2.6, "r": 3.5, "owner": p.idx, "draw": k.draw_pulse}
+				var s := {"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": 2.9, "r": 3.5, "owner": p.idx, "draw": k.draw_pulse}
 				if p.up.seek > 0:
 					s.turn = 1.5 * p.up.seek
 					s.range = 220.0
@@ -124,24 +123,27 @@ func on_dash(_g, p) -> void:
 	var k: Dictionary = p.kit
 	if p.up.vent > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.3 * p.up.vent)
 
+## 빔 기둥: 몸통 조각(16×32)을 폭에 맞게 늘려 위로 이어 붙이고, 포구를 섬광으로 가린다.
 func _column(c: CanvasItem, g, p, w: float) -> void:
-	var x: float = roundf(p.x)
-	var top: float = -4.0
-	var bot: float = roundf(p.y) - 14.0
-	var fl: float = 1.0 if int(g.time * 30.0) % 2 == 0 else 0.0
-	var hw: float = roundf(w / 2.0)
-	c.draw_rect(Rect2(x - hw - 2, top, hw * 2 + 4, bot - top), Color(AMBER.r, AMBER.g, AMBER.b, 0.35))
-	c.draw_rect(Rect2(x - hw, top, hw * 2, bot - top), AMBER)
-	var core: float = max(1.0, roundf(hw * 0.5) + fl)
-	c.draw_rect(Rect2(x - core, top, core * 2, bot - top), HOT)
-	c.draw_rect(Rect2(x - hw - 3, bot - 4, hw * 2 + 6, 6), HOT)
+	var beam: Dictionary = g.A.fx["fa01-beam"]
+	var mz: Dictionary = g.A.fx["fa01-muzzle"]
+	var src: Rect2 = beam.frames[D.loop_frame(g, beam)]
+	var x: float = roundf(p.x - w / 2.0)
+	var y: float = roundf(p.y) - 16.0
+	while y > -4.0:
+		y -= 32.0
+		c.draw_texture_rect_region(beam.tex, Rect2(x, y, roundf(w), 32.0), src)
+	D.fx_frame(c, mz, D.loop_frame(g, mz), p.x, p.y - 16.0, clampf(roundf(w / 16.0), 1.0, 2.0))
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0))
 	elif k.beam_t > 0.0 and p.firing: _column(c, g, p, _width(p))
 	else:
-		# 충전 표시: 발밑의 막대. 다 차 가면 밝아진다
+		# 충전: 다 차 가면 빛 알갱이가 모이고, 발밑의 막대가 밝아진다
+		if k.charge > 0.55:
+			var ch: Dictionary = g.A.fx["fa01-charge"]
+			D.fx_frame(c, ch, D.loop_frame(g, ch), p.x, p.y - 6.0, 1.0, Color(1, 1, 1, (k.charge - 0.55) / 0.45))
 		var x: float = roundf(p.x)
 		var y: float = roundf(p.y) + 22.0
 		c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))

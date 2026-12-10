@@ -1,8 +1,9 @@
 # 셀레스 — 백묘 성기사. 노엘의 학원 동기이자 짝. 전투 수치는 초안·임시다.
 # 좁고 강한 직선 검기를 쏘는 정면 화력형. 저속 이동 중에는 앞에 방패를 들어 탄을 막는다.
-# 그림은 코드로 그린다 (검기, 방패, 일섬).
+# 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/celes-*.js → assets/fx/).
 extends RefCounted
 
+const D = preload("res://game/run/draw.gd")
 const UP := -PI / 2.0
 const GOLD := Color("ffe9a0")
 const WHITE := Color("ffffff")
@@ -46,26 +47,19 @@ func upgrades() -> Array:
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0}
 	var k: Dictionary = p.kit
-	k.draw_blade = func(c, s):
-		var x: float = roundf(s.x)
-		var y: float = roundf(s.y)
-		c.draw_rect(Rect2(x - 2, y - 9, 4, 18), Color(GOLD.r, GOLD.g, GOLD.b, 0.55))
-		c.draw_rect(Rect2(x - 1, y - 10, 2, 20), WHITE)
-	k.draw_crescent = func(c, s):
-		var x: float = roundf(s.x)
-		var y: float = roundf(s.y)
-		for i in range(-4, 5):
-			var h: int = 4 - abs(i) / 2
-			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * 2 - h, 4, h + 2), GOLD if abs(i) > 2 else WHITE)
-	k.draw_bolt = func(c, s):
-		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 5, 2, 10), GOLD)
+	var fxs: Dictionary = g.A.fx
+	# 탄 그리기: pixelfx 로 구운 시트를 진행 방향으로 돌려 그린다
+	k.draw_blade = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y)
+	k.draw_crescent = func(c, s): D.fx_rot(c, fxs["celes-crescent"], D.loop_frame(g, fxs["celes-crescent"]), s.ang, s.x, s.y)
+	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"]), s.ang, s.x, s.y)
+	# 일섬 조각: 모든 조각이 같은 프레임을 써야 이어진다
 	k.draw_slash = func(c, s):
-		var y: float = roundf(s.y)
-		var w: float = g.W / 7.0
-		c.draw_rect(Rect2(roundf(s.x - w / 2.0) - 1, y - 5, w + 2, 12), Color(GOLD.r, GOLD.g, GOLD.b, 0.45))
-		c.draw_rect(Rect2(roundf(s.x - w / 2.0) - 1, y - 2, w + 2, 5), WHITE)
-	k.draw_thrust = func(c, s):
-		c.draw_rect(Rect2(roundf(s.x) - 3, roundf(s.y) - 3, 6, 6), Color(1, 1, 1, clamp(1.0 - s.t / s.life, 0.0, 1.0)))
+		var f: int = D.loop_frame(g, fxs["celes-slash"])
+		# 지나간 자리에 옅은 잔상 두 겹
+		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y + 20.0, 1.0, Color(1.0, 0.7, 0.25, 0.3))
+		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y + 10.0, 1.0, Color(1.0, 0.8, 0.35, 0.6))
+		D.fx_frame(c, fxs["celes-slash"], f, s.x, s.y)
+	k.draw_thrust = func(c, s): D.fx_rot(c, fxs["celes-thrust"], int(s.t * fxs["celes-thrust"].fps), s.fx_ang, s.x, s.y)
 
 func _shield_max(p) -> int:
 	return 3 + 2 * p.up.shield
@@ -80,10 +74,10 @@ func update(g, p, dt: float) -> void:
 	elif k.fire_cd <= 0.0:
 		k.fire_cd += 0.12 / (1.0 + 0.15 * p.up.rapid)
 		k.volley += 1
-		var dmg: float = 5.0 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
-		var off: float = 2.0 if p.focus_in else 5.0
+		var dmg: float = 5.9 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
+		var off: float = 2.0 if p.focus_in else 9.0
 		for i in 2:
-			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 3.5, "pen": 1 + p.up.pierce, "owner": p.idx, "draw": k.draw_blade})
+			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 5.0, "pen": 1 + p.up.pierce, "seed": k.volley + i * 3, "owner": p.idx, "draw": k.draw_blade})
 		if p.up.crescent > 0 and k.volley % (7 - 2 * p.up.crescent) == 0:
 			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 150.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
 	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.
@@ -100,6 +94,7 @@ func update(g, p, dt: float) -> void:
 		for b in g.bul:
 			if b.dead or abs(b.x - p.x) > 15.0 + b.b.r or b.y > p.y - 12.0 or b.y < p.y - 30.0 - b.b.r: continue
 			g.block_bullet(b)
+			g.add_fx("celes-shield-hit", b.x, b.y)
 			k.sh_flash = 0.12
 			if not hold: k.sh -= 1.0
 			if p.up.reflect > 0:
@@ -114,27 +109,24 @@ func burst(g, p) -> void:
 	g.shake = 0.3
 	k.emp = 7.0
 	if p.up.sanct > 0: k.sh = float(_shield_max(p))
+	# 조각 너비 40 × 7 = 280. 양쪽이 5씩 화면 밖으로 나간다
 	for i in 7:
-		g.add_shot({"x": g.W * (i + 0.5) / 7.0, "y": p.y - 8.0, "ang": UP, "sp": 340.0, "dmg": 520.0, "r": 22.0, "pierce": true, "clear": 24.0, "owner": -1, "draw": k.draw_slash})
+		g.add_shot({"x": 40.0 * i + 15.0, "y": p.y - 8.0, "ang": UP, "sp": 340.0, "dmg": 520.0, "r": 22.0, "pierce": true, "clear": 24.0, "owner": -1, "draw": k.draw_slash})
 
 ## 대시: '돌진 찌르기'가 있으면 지나간 길을 벤다.
 func on_dash(g, p) -> void:
 	if p.up.thrust <= 0: return
 	for i in 5:
 		var q: Vector2 = p.dash_from.lerp(p.dash_to, (i + 0.5) / 5.0)
-		g.add_shot({"x": q.x, "y": q.y, "ang": UP, "sp": 4.0, "dmg": 40.0 * p.up.thrust / 0.3, "r": 13.0, "pierce": true, "life": 0.3, "owner": p.idx, "draw": p.kit.draw_thrust})
+		g.add_shot({"x": q.x, "y": q.y, "ang": UP, "sp": 0.0, "fx_ang": (p.dash_to - p.dash_from).angle(), "dmg": 40.0 * p.up.thrust / 0.27, "r": 13.0, "pierce": true, "life": 0.27, "owner": p.idx, "draw": p.kit.draw_thrust})
 
-func draw_under(c: CanvasItem, _g, p) -> void:
+func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var n: int = int(k.sh)
 	if p.focus > 0.5 and n > 0:
-		# 방패: 앞쪽의 호. 방금 막았으면 하얗게 번쩍인다
-		var col: Color = WHITE if k.sh_flash > 0.0 else GOLD
-		var x: float = roundf(p.x)
-		var y: float = roundf(p.y) - 24.0
-		for i in range(-3, 4):
-			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * abs(i) * 0.6, 4, 2), col)
-			c.draw_rect(Rect2(x + i * 4 - 2, y + abs(i) * abs(i) * 0.6 + 2, 4, 1), Color(NAVY.r, NAVY.g, NAVY.b, 0.8))
+		# 방패: 앞쪽의 호. 방금 막았으면 밝게 번쩍인다
+		var sh: Dictionary = g.A.fx["celes-shield"]
+		D.fx_frame(c, sh, D.loop_frame(g, sh), p.x, p.y - 16.0, 1.0, Color(1.6, 1.6, 1.6) if k.sh_flash > 0.0 else Color.WHITE)
 	# 남은 방패 수: 발밑의 점
 	var mx: int = _shield_max(p)
 	for i in mx:

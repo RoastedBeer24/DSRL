@@ -1,0 +1,237 @@
+{
+ "frames": [
+  {
+   "filename": "celes-thrust 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 1",
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 2",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 3",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 4",
+   "frame": {
+    "x": 30,
+    "y": 16,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 5",
+   "frame": {
+    "x": 60,
+    "y": 16,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 6",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 7",
+   "frame": {
+    "x": 30,
+    "y": 32,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  },
+  {
+   "filename": "celes-thrust 8",
+   "frame": {
+    "x": 60,
+    "y": 32,
+    "w": 30,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 16
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "celes-thrust.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 90,
+   "h": 48
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "celes-thrust",
+    "from": 0,
+    "to": 8,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/celes-thrust",
+   "name": "DSRL celes thrust",
+   "fps": 30,
+   "loop": false,
+   "frames": 9,
+   "frameSize": [
+    30,
+    16
+   ],
+   "pivot": [
+    15,
+    8
+   ],
+   "columns": 3
+  }
+ }
+}

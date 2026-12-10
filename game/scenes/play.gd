@@ -20,6 +20,7 @@ var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
 var notice_t := 0.0
 var handled_end := false
 var snap_t := 0
+var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
 
 func _init(a, run) -> void:
 	app = a
@@ -146,6 +147,9 @@ func tick(dt: float, c: Dictionary) -> void:
 	if g.world == null:
 		pump_out()
 		return
+	if track:
+		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
+		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
 	g.update(dt, c)
 	pump_out()
 	if banner:
@@ -189,6 +193,7 @@ func draw(c: CanvasItem) -> void:
 func test(cmd: String) -> void:
 	match cmd:
 		"god": g.god = true
+		"track": track = true
 		"boss":
 			g.queue.clear()
 			g.wave_t = -9.0
@@ -209,6 +214,8 @@ func test(cmd: String) -> void:
 			for e in g.foes: e.dead = true
 		"dash": g._start_dash(g.me, Vector2.RIGHT)
 		"fill": g.me.gauge = 100.0
+		"allup":
+			for id in g.me.up: g.me.up[id] = max(g.me.up[id], 1)
 		"die":
 			g.god = false
 			g.lives = 1
