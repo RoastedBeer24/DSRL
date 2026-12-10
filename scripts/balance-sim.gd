@@ -199,7 +199,8 @@ func _dps6(id: String, seeds: int) -> void:
 			g0.pick_n = k
 			g0.zone = k / 2
 			var ch3: Array = g0.roll_upgrades(p0, 3)
-			var atk: Array = ch3.filter(func(u): return u.get("cat", "atk") == "atk")
+			# 이 측정은 버스트를 쓰지 않으므로 버스트 카드는 고르지 않는다 (버스트 카드는 따로 계산으로 본다)
+			var atk: Array = ch3.filter(func(u): return u.get("cat", "atk") == "atk" and not str(u.get("branch", "")).begins_with("버스트"))
 			var pool: Array = atk if not atk.is_empty() else ch3
 			if pool.is_empty(): continue
 			var u = pool[g0.rng.randi() % pool.size()]

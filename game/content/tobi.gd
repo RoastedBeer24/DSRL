@@ -6,6 +6,7 @@ extends RefCounted
 const D = preload("res://game/run/draw.gd")
 const UP := -PI / 2.0
 const ICE := Color("bfe8ff")
+const MAIL := Color("ff8a9a")
 
 var id := "tobi"
 var name := "토비"
@@ -22,6 +23,21 @@ const MOMENTUM := 0.22
 # 얼음 결정: 남는 시간, 막는 탄 수
 const CRYSTAL_LIFE := 4.0
 const CRYSTAL_GUARD := 3
+# 눈사태: 눈덩이 수, 굴러 내려오는 데 걸리는 시간, 초당 피해
+const AVALANCHE := {"n": 12, "spread": 1.6, "dps": 300.0}
+# ── 고유 강화 수치 (전부 임시값)
+const ADDR := {"step": 0.04, "max": 8, "turn": 6.0}                       # 수신인 지정: 연속 한 번에 +4%, 8번까지
+const SNOWBALL := {"share": 0.4, "from": 0.3, "cap": 120.0, "min": 20.0, "sp": 300.0, "splash": 30.0}   # 눈덩이 굴리기
+const REDELIVER := {"min": 0.5, "split": 0.7, "range": 200.0}             # 재배송: 넘친 피해 최소 50%, 2단계 두 통 70%씩
+const WALL := {"life": 3.0, "guard": 8, "w": 6.0}                          # 얼음 벽
+const POSTBOX := {"life": 6.0, "guard": 3, "rate": 3.0, "max": 9, "near": 26.0, "dmg": 1.2, "n": 3}   # 우체통
+const FROST := {"life": 3.0, "w": 20.0, "slow": 0.5, "dps": 15.0, "n": 3}  # 서리 길
+const BIGBALL := {"r0": 24.0, "rmax": 56.0, "grow": 0.4, "sp": 110.0, "sp_hit": 70.0, "dps": 200.0, "pop": 80.0, "pull": 40.0}   # 큰 눈덩이
+const MAILSTORM := {"t": 3.0, "rate": 36.0, "rate_full": 50.0, "dmg": 4.5, "spin": 2.0}   # 우편 대방출
+const SNOWFIELD := {"life": 4.0, "guard": 6, "r": 12.0, "letters": 16}    # 설원
+const ROLL := {"dmg": 24.0, "body": 10.0, "dist": 140.0, "sp": 260.0, "guard": 5, "ball_dmg": 20.0, "r": 9.0}   # 데굴데굴
+const TAIL := {"life": 0.5, "w": 12.0, "back": 20.0, "guard": 8, "letters": 4, "dmg": 1.5}   # 눈보라 꼬리
+const JOG := {"want": 0.8, "rise": 0.5}                                    # 제자리 뜀박질
 var stats := {"speed": 176.0, "focus_speed": 80.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"배달 완료~! 아, 영수증? 서명은 여기, 여기 그리고 여기!\"", "lose": "\"으앙, 편지가 다 젖었어… 다시 쓰면 되지 뭐!\""}
 var info := {
@@ -38,96 +54,217 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "express", "branch": "편지", "name": "빠른우편", "max": 2,
-			"desc": func(lv): return "편지를 %d%% 더 자주 던진다." % (12 * lv)},
-		{"id": "thick", "branch": "편지", "name": "두툼한 편지", "max": 3,
-			"desc": func(lv): return "편지 피해 +%d%%." % (15 * lv)},
-		{"id": "parcel", "branch": "편지", "name": "소포", "max": 2,
-			"desc": func(lv): return "%d번째 편지마다 큰 소포가 나간다. 피해 3배, 맞으면 눈이 터져 주변까지 덮친다." % (10 - 2 * lv)},
-		{"id": "reply", "branch": "편지", "name": "답장", "max": 2,
-			"desc": func(lv): return "적을 쓰러뜨리면 가까운 적에게 답장 %d통이 날아간다." % lv},
-		{"id": "stride", "branch": "기세", "name": "날랜 발", "max": 2,
-			"desc": func(lv): return "기세가 더 빨리 오르고, 기세가 가득하면 편지가 %d%% 더 빨리 나간다." % (22 + 8 * lv)},
-		{"id": "more", "branch": "얼음 결정", "name": "결정 하나 더", "max": 2,
-			"desc": func(lv): return "대시할 때마다 결정 %d개가 지나온 길에 솟는다." % (1 + lv)},
-		{"id": "hard", "branch": "얼음 결정", "name": "단단한 얼음", "max": 2,
-			"desc": func(lv): return "결정 하나가 탄 %d발을 막고 %.0f초 동안 남는다." % [CRYSTAL_GUARD + 2 * lv, CRYSTAL_LIFE + 1.5 * lv]},
-		{"id": "frost", "branch": "얼음 결정", "name": "서릿발", "max": 2,
-			"desc": func(lv): return "결정 둘레의 적이 얼어붙어 초당 %d 피해를 입는다." % (30 * lv)},
-		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
-			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
-			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
-		{"id": "avalanche", "branch": "버스트", "name": "큰 눈사태", "max": 1,
-			"desc": func(_lv): return "눈덩이가 8개 더 굴러오고 더 크다."},
-		{"id": "hop", "branch": "대시", "name": "깡충", "max": 2,
-			"desc": func(lv): return "대시한 뒤 %.1f초 동안 기세가 가득 찬다." % (1.0 + 0.8 * lv)},
+		{"id": "addressee", "branch": "기본 · 변형", "name": "수신인 지정", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "편지가 처음 맞힌 적만 쫓는다. 연달아 닿을수록 +%d%%씩 (최대 +%d%%)." % [roundi(ADDR.step * 100), roundi(ADDR.step * ADDR.max * 100)]},
+		{"id": "snowball", "branch": "기본 · 변형", "name": "눈덩이 굴리기", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "달리는 동안 머리 위 눈덩이에 편지 피해가 쌓인다. 기세가 꺾이거나 가득 차면 던진다."},
+		{"id": "redeliver", "branch": "기본", "name": "재배송", "max": 2, "cat": "atk",
+			"desc": func(lv): return "적을 쓰러뜨린 편지가 넘친 피해로 다음 적에게 간다." if lv < 2 else "다시 가는 편지가 두 통으로 나뉘어 서로 다른 적을 쫓는다."},
+		{"id": "icewall", "branch": "보조 · 변형", "name": "얼음 벽", "max": 1, "cat": "def", "excl": ["postbox"],
+			"desc": func(_lv): return "결정 대신 대시한 길 전체에 얼음 벽이 %d초 선다. 탄 %d발까지 막는다." % [WALL.life, WALL.guard]},
+		{"id": "postbox", "branch": "보조 · 변형", "name": "우체통", "max": 1, "cat": "atk", "excl": ["icewall"],
+			"desc": func(_lv): return "결정 대신 우체통이 선다. 편지가 초당 %d통 쌓이고, 토비가 다가가면 한꺼번에 발송." % POSTBOX.rate},
+		{"id": "frostpath", "branch": "보조", "name": "서리 길", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("대시한 길이 %d초 얼어, 그 위 적은 느려지고 초당 %d 피해." % [FROST.life, FROST.dps]) if lv < 2 else "서리 길 위에서는 기세가 가득 차고, 결정·벽·우체통이 녹지 않는다."},
+		{"id": "bigball", "branch": "버스트 · 변형", "name": "큰 눈덩이", "max": 1, "cat": "atk", "excl": ["mailstorm"],
+			"desc": func(_lv): return "거대한 눈덩이 하나가 위로 굴러가며 탄을 휘말아 커진다. 끝에서 터진다."},
+		{"id": "mailstorm", "branch": "버스트 · 변형", "name": "우편 대방출", "max": 1, "cat": "atk", "excl": ["bigball"],
+			"desc": func(_lv): return "%d초 동안 편지를 사방으로 쏟는다. 초당 %d통, 기세가 가득하면 %d통." % [MAILSTORM.t, MAILSTORM.rate, MAILSTORM.rate_full]},
+		{"id": "snowfield", "branch": "버스트", "name": "설원", "max": 2, "cat": "util",
+			"desc": func(lv): return ("버스트가 지나간 자리에 눈이 %d초 쌓여 탄을 막는다." % SNOWFIELD.life) if lv < 2 else ("눈이 녹을 때 편지 %d통으로 뭉쳐 적을 쫓는다." % SNOWFIELD.letters)},
+		{"id": "rolling", "branch": "대시 · 변형", "name": "데굴데굴", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "몸을 말아 돌진해 닿은 적에게 %d. 끝나면 눈덩이가 앞으로 굴러가 탄을 지우고 적에게 %d." % [ROLL.dmg, ROLL.ball_dmg]},
+		{"id": "blizzardtail", "branch": "대시", "name": "눈보라 꼬리", "max": 2, "cat": "util",
+			"desc": func(lv): return ("돌진한 길에 눈보라가 %.1f초 남아 탄 %d발까지 지운다." % [TAIL.life, TAIL.guard]) if lv < 2 else ("눈보라가 가라앉으며 편지 %d통이 되어 적을 쫓는다." % TAIL.letters)},
+		{"id": "jog", "branch": "특성 · 변형", "name": "제자리 뜀박질", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "저속 중에는 제자리에서 뛰어 기세가 %d%%까지 오른다." % roundi(JOG.want * 100)},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "n": 0, "vol": 0, "side": 1, "mom": 0.0, "hop": 0.0, "last": Vector2(p.x, p.y), "crystals": [], "balls": [], "spray": []}
+	p.kit = {"fire_cd": 0.0, "n": 0, "vol": 0, "side": 1, "mom": 0.0, "last": Vector2(p.x, p.y), "crystals": [], "balls": [], "spray": [],
+		"addr": -1, "streak": 0, "snow": 0.0, "snow_full": 0.0, "redo": [], "wall": {}, "boxes": [], "frost": [], "big": {},
+		"storm": 0.0, "storm_t": 0.0, "storm_cd": 0.0, "cells": [], "rolled": {}, "rolls": [], "tails": [], "frozen": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_snow = func(c, s): D.fx_rot(c, fxs["tobi-snow"], D.loop_frame(g, fxs["tobi-snow"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
-	# 소포: 맞으면 눈이 터져 주변 적까지 덮친다
-	k.parcel_hit = func(s, e):
+	# 편지 명중: 수신인 지정과 재배송 (on_hit 은 피해 전에 불린다. s.dmg 를 바꾸면 이번 피해가 바뀐다)
+	k.letter_hit = func(s, e):
+		if p.up.addressee > 0 and s.get("src", "") == "main":
+			if k.addr < 0 or not g._foe_by_id.has(k.addr):
+				k.addr = e.id
+				k.streak = k.streak / 2
+			if e.id == k.addr:
+				k.streak = mini(k.streak + 1, ADDR.max)
+				s.dmg *= 1.0 + ADDR.step * k.streak
+		if p.up.redeliver > 0 and not s.get("re", false) and not e.boss:
+			var real: float = s.dmg * p.mods.dmg
+			if real >= e.hp:
+				s.re = true
+				s.pen = s.get("pen", 0) + 1     # 엔진이 이 적을 꿰뚫은 것으로 치고 편지는 남는다
+				s.redo = max(real - e.hp, s.dmg * p.mods.dmg * REDELIVER.min) / p.mods.dmg
+				k.redo.append(s)
+	# 던진 눈덩이: 쌓인 피해 전부, 둘레 적에게 절반
+	k.snow_hit = func(s, e):
 		g.add_fx("pop", s.x, s.y)
 		for f in g.foes:
-			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < 28.0 + f.r: g.hurt(f, s.dmg * 0.5, p.idx)
-	# 답장
-	g.on("kill", func(e, _b):
-		if p.up.reply <= 0 or e == null or e.boss: return
-		for i in p.up.reply:
-			g.add_shot(_letter(g, p, e.x, e.y, UP + (i - (p.up.reply - 1) / 2.0) * 0.8, {"sp": 300.0, "turn": 8.0, "range": 400.0, "life": 2.0})))
+			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < SNOWBALL.splash + f.r: g.hurt(f, s.dmg * 0.5, p.idx, "main")
 
 func _letter(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
 	k.n += 1
-	var s := {"x": x, "y": y, "ang": ang, "sp": 470.0, "dmg": LETTER_DMG * (1.0 + 0.15 * p.up.thick), "r": 4.0, "turn": 4.5, "range": 360.0,
-		"seed": k.n % 6, "owner": p.idx, "draw": k.draw_snow}
+	var s := {"x": x, "y": y, "ang": ang, "sp": 470.0, "dmg": LETTER_DMG, "r": 4.0, "turn": 4.5, "range": 360.0,
+		"seed": k.n % 6, "owner": p.idx, "draw": k.draw_snow, "src": "main", "on_hit": k.letter_hit}
+	if p.up.addressee > 0 and k.addr >= 0 and g._foe_by_id.has(k.addr):
+		s.lock = k.addr
+		s.turn = ADDR.turn
 	s.merge(o, true)
 	return s
 
+## 편지 n 통을 부채꼴로 띄운다 (우체통·설원·눈보라 꼬리)
+func _fan(g, p, x: float, y: float, n: int, o := {}) -> void:
+	for i in n:
+		var a: float = UP + (i - (n - 1) / 2.0) * min(0.4, 2.4 / max(n, 1))
+		g.add_shot(_letter(g, p, x, y, a, o))
+
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
+	# 서리 길 2단계: 토비가 서리 길 위에 있으면 기세 가득, 결정·벽·우체통이 녹지 않는다
+	k.frozen = false
+	if p.up.frostpath >= 2:
+		for fr in k.frost:
+			if _seg_d(Vector2(p.x, p.y), fr.a, fr.b) < FROST.w * 0.5 + 4.0: k.frozen = true
+	var age: float = 0.0 if k.frozen else dt
 	# 기세: 움직인 빠르기로 오르고, 멈추면 천천히 식는다
 	var here := Vector2(p.x, p.y)
 	var v: float = here.distance_to(k.last) / max(dt, 0.0001)
 	k.last = here
-	k.hop = max(0.0, k.hop - dt)
 	if p.dash_t <= 0.0:
 		var want: float = clamp(v / (p.def.stats.speed * 0.6), 0.0, 1.0)
-		var rise: float = 1.2 + 0.8 * p.up.stride
+		var rise: float = 1.2
+		if p.up.jog > 0 and p.focus_in and want < JOG.want:
+			want = JOG.want
+			rise = JOG.rise
 		k.mom = move_toward(k.mom, want, dt * (rise if want > k.mom else 0.7))
-	if k.hop > 0.0: k.mom = 1.0
+	if k.frozen: k.mom = 1.0
 	# 메인 샷: 눈뭉치 편지. 양손을 번갈아 던진다
-	k.fire_cd -= dt * (1.0 + (MOMENTUM + 0.08 * p.up.stride) * k.mom)
+	k.fire_cd -= dt * (1.0 + MOMENTUM * k.mom)
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
-		k.fire_cd += LETTER_GAP / (1.0 + 0.12 * p.up.express)
+		k.fire_cd += LETTER_GAP * p.mods.rate
 		k.vol += 1
 		k.side = -k.side
-		var s := _letter(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * (0.03 if p.focus_in else 0.12))
-		if p.up.parcel > 0 and k.vol % (10 - 2 * p.up.parcel) == 0:
-			s.dmg *= 3.0; s.sc = 1.7; s.r = 6.0; s.on_hit = k.parcel_hit
-		g.add_shot(s)
-	# 얼음 결정: 닿는 탄을 막고, 서릿발이 있으면 둘레의 적을 얼린다
+		g.add_shot(_letter(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * (0.03 if p.focus_in else 0.12)))
+		# 눈덩이 굴리기: 달리는 동안 편지 피해의 일부가 머리 위 눈덩이에 쌓인다
+		if p.up.snowball > 0 and k.mom >= SNOWBALL.from:
+			k.snow = min(SNOWBALL.cap, k.snow + LETTER_DMG * SNOWBALL.share * k.mom)
+	if p.up.snowball > 0:
+		k.snow_full = k.snow_full + dt if k.snow >= SNOWBALL.cap else 0.0
+		if k.snow > 0.0 and p.firing and (k.mom < SNOWBALL.from or k.snow_full > 0.4): _throw_snow(g, p)
+	# 재배송: 적을 쓰러뜨린 편지가 넘친 피해를 싣고 다음 적에게
+	for s in k.redo:
+		if s.dead: continue
+		var tg: Array = _near_two(g, s.x, s.y)
+		if tg.is_empty(): continue
+		var o := {"re": true, "turn": 8.0, "range": REDELIVER.range, "life": 1.2, "sc": 1.2}
+		s.merge(o, true)
+		s.t = 0.0
+		s.dmg = s.redo
+		s.lock = tg[0].id
+		s.erase("on_hit")
+		if p.up.redeliver >= 2:
+			s.dmg = s.redo * REDELIVER.split
+			s.ang -= 0.5
+			var s2: Dictionary = _letter(g, p, s.x, s.y, s.ang + 1.0, o)
+			s2.dmg = s.dmg
+			s2.lock = tg[tg.size() - 1].id
+			s2.erase("on_hit")
+			g.add_shot(s2)
+	k.redo.clear()
+	# 얼음 결정 (또는 우체통·얼음 벽): 닿는 탄을 막는다
 	for cr in k.crystals:
-		cr.t += dt
-		if cr.guard > 0:
-			for b in g.bul:
-				if b.dead or Vector2(b.x - cr.x, b.y - cr.y).length() > b.b.r + 9.0: continue
-				g.block_bullet(b)
-				cr.guard -= 1
-				cr.flash = 0.1
-				if cr.guard <= 0: break
-		cr.flash = max(0.0, cr.get("flash", 0.0) - dt)
-		if p.up.frost > 0:
-			for e in g.foes:
-				if not e.dead and Vector2(e.x - cr.x, e.y - cr.y).length() < e.r + 22.0: g.hurt(e, 30.0 * p.up.frost * dt, p.idx)
-	for cr in k.crystals:
+		cr.t += age
+		_guard_circle(g, cr, 9.0)
+	k.crystals = k.crystals.filter(func(cr):
 		if cr.t >= cr.life or cr.guard <= 0: g.add_fx("hit", cr.x, cr.y)
-	k.crystals = k.crystals.filter(func(cr): return cr.t < cr.life and cr.guard > 0)
-	# 버스트: 굴러 내려오는 눈덩이
+		return cr.t < cr.life and cr.guard > 0)
+	_update_wall(g, p, k, age)
+	_update_boxes(g, p, k, dt, age)
+	# 서리 길: 그 위의 적이 느려지고 언다
+	for fr in k.frost:
+		fr.t += dt
+		for e in g.foes:
+			if e.dead or _seg_d(Vector2(e.x, e.y), fr.a, fr.b) > FROST.w * 0.5 + e.r: continue
+			if e.slow_t < 0.1: g.slow(e, 0.3, FROST.slow)
+			g.hurt(e, FROST.dps * dt, p.idx, "sub")
+	k.frost = k.frost.filter(func(fr): return fr.t < FROST.life)
+	_update_burst(g, p, k, dt)
+	_update_dash_fx(g, p, k, dt)
+
+## 눈덩이 굴리기: 쌓인 만큼 큰 눈덩이를 위로 던진다 (적으면 흩어진다)
+func _throw_snow(g, p) -> void:
+	var k: Dictionary = p.kit
+	if k.snow >= SNOWBALL.min:
+		var f: float = k.snow / SNOWBALL.cap
+		g.add_shot(_letter(g, p, p.x, p.y - 22.0, UP, {"dmg": k.snow, "sp": SNOWBALL.sp, "turn": 2.5, "range": 400.0, "r": 6.0 + 10.0 * f,
+			"sc": 1.5 + 2.5 * f, "on_hit": k.snow_hit, "src": "main", "lock": -1}))
+	else: g.add_fx("hit", p.x, p.y - 22.0)
+	k.snow = 0.0
+	k.snow_full = 0.0
+
+## 가까운 적 둘 (하나뿐이면 하나)
+func _near_two(g, x: float, y: float) -> Array:
+	var l: Array = []
+	for e in g.foes:
+		if e.dead or e.y < -4.0: continue
+		var d: float = Vector2(e.x - x, e.y - y).length()
+		if d < REDELIVER.range: l.append([d, e])
+	l.sort_custom(func(a, b): return a[0] < b[0])
+	return l.slice(0, 2).map(func(a): return a[1])
+
+static func _seg_d(q: Vector2, a: Vector2, b: Vector2) -> float:
+	return q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b))
+
+## 둥근 막이: 닿는 탄을 guard 발까지 막는다
+func _guard_circle(g, o: Dictionary, rad: float) -> void:
+	o.flash = max(0.0, o.get("flash", 0.0) - g.dt)
+	if o.guard <= 0: return
+	for b in g.bul:
+		if b.dead or Vector2(b.x - o.x, b.y - o.y).length() > b.b.r + rad: continue
+		g.block_bullet(b)
+		o.guard -= 1
+		o.flash = 0.1
+		if o.guard <= 0: break
+
+func _update_wall(g, _p, k: Dictionary, age: float) -> void:
+	var w: Dictionary = k.wall
+	if w.is_empty(): return
+	w.t += age
+	w.flash = max(0.0, w.flash - g.dt)
+	for b in g.bul:
+		if w.guard <= 0: break
+		if b.dead or _seg_d(Vector2(b.x, b.y), w.a, w.b) > b.b.r + WALL.w * 0.5: continue
+		g.block_bullet(b)
+		w.guard -= 1
+		w.flash = 0.1
+	if w.t >= w.life or w.guard <= 0:
+		for i in 3: g.add_fx("hit", w.a.lerp(w.b, i / 2.0).x, w.a.lerp(w.b, i / 2.0).y)
+		k.wall = {}
+
+func _update_boxes(g, p, k: Dictionary, dt: float, age: float) -> void:
+	for bx in k.boxes:
+		bx.t += age
+		bx.acc = min(float(POSTBOX.max), bx.acc + POSTBOX.rate * dt)
+		_guard_circle(g, bx, 10.0)
+		var n: int = int(bx.acc)
+		var gone: bool = bx.t >= bx.life or bx.guard <= 0
+		if n > 0 and (gone or Vector2(p.x - bx.x, p.y - bx.y).length() < POSTBOX.near):
+			bx.acc -= n
+			_fan(g, p, bx.x, bx.y - 8.0, n, {"dmg": LETTER_DMG * POSTBOX.dmg, "turn": 6.0, "range": 400.0, "src": "sub", "sc": 1.2})
+			g.add_fx("hit", bx.x, bx.y - 8.0)
+	k.boxes = k.boxes.filter(func(bx): return bx.t < bx.life and bx.guard > 0)
+
+func _update_burst(g, p, k: Dictionary, dt: float) -> void:
+	# 눈사태: 굴러 내려오는 눈덩이
 	for bl in k.balls:
 		bl.t += dt
 		if bl.t < 0.0: continue
@@ -135,8 +272,96 @@ func update(g, p, dt: float) -> void:
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - bl.x, b.y - bl.y).length() < bl.r + b.b.r + 4.0: g.block_bullet(b)
 		for e in g.foes:
-			if not e.dead and Vector2(e.x - bl.x, e.y - bl.y).length() < bl.r + e.r: g.hurt(e, 300.0 * dt, p.idx)
+			if not e.dead and Vector2(e.x - bl.x, e.y - bl.y).length() < bl.r + e.r: g.hurt(e, AVALANCHE.dps * dt, p.idx, "burst")
 	k.balls = k.balls.filter(func(bl): return bl.y < g.H + 40.0)
+	# 큰 눈덩이: 위로 굴러가며 탄을 휘말아 커진다. 토비의 좌우 이동을 절반만큼 따라간다
+	var bg: Dictionary = k.big
+	if not bg.is_empty():
+		bg.x = clamp(bg.x + (p.x - bg.px) * 0.5, 0.0, g.W)
+		bg.px = p.x
+		var touching := false
+		for e in g.foes:
+			if e.dead or Vector2(e.x - bg.x, e.y - bg.y).length() > bg.r + e.r: continue
+			touching = true
+			g.hurt(e, BIGBALL.dps * dt, p.idx, "burst")
+			if g.auth and not e.boss:
+				e.x = move_toward(e.x, bg.x, BIGBALL.pull * dt)
+				e.y = move_toward(e.y, bg.y, BIGBALL.pull * dt)
+		bg.y -= (BIGBALL.sp_hit if touching else BIGBALL.sp) / p.mods.bdur * dt
+		for b in g.bul:
+			if not b.dead and Vector2(b.x - bg.x, b.y - bg.y).length() < bg.r + b.b.r:
+				g.block_bullet(b)
+				bg.r = min(BIGBALL.rmax, bg.r + BIGBALL.grow)
+		if p.up.snowfield > 0 and bg.last.distance_to(Vector2(bg.x, bg.y)) > 32.0:
+			bg.last = Vector2(bg.x, bg.y)
+			_cell(k, bg.x, bg.y, bg.r * 0.6)
+		bg.spin += dt * 4.0
+		if bg.y - bg.r * 0.5 < 0.0:
+			var rr: float = bg.r * 1.5
+			for e in g.foes:
+				if not e.dead and Vector2(e.x - bg.x, e.y - bg.y).length() < rr + e.r: g.hurt(e, BIGBALL.pop, p.idx, "burst")
+			for b in g.bul:
+				if not b.dead and Vector2(b.x - bg.x, b.y - bg.y).length() < rr: g.block_bullet(b)
+			g.add_fx("burst", bg.x, max(bg.y, 10.0))
+			g.shake = 0.2
+			k.big = {}
+	# 우편 대방출: 둘레로 돌아가며 편지를 쏟는다 (각도는 경과 시간으로 정해 양쪽이 같다)
+	if k.storm > 0.0:
+		k.storm -= dt
+		k.storm_t += dt
+		k.storm_cd -= dt
+		while k.storm_cd <= 0.0:
+			k.storm_cd += 1.0 / (MAILSTORM.rate_full if k.mom >= 0.9 else MAILSTORM.rate)
+			var a: float = k.storm_t * MAILSTORM.spin * TAU
+			g.add_shot(_letter(g, p, p.x + cos(a) * 8.0, p.y + sin(a) * 8.0, a, {"dmg": MAILSTORM.dmg, "turn": 7.0, "range": 400.0, "clear": 5.0,
+				"src": "burst", "life": 2.0, "lock": -1}))
+	# 설원: 쌓인 눈이 탄을 막고, 2단계는 녹을 때 편지로 뭉친다
+	for ce in k.cells:
+		ce.t += dt
+		if ce.t < 0.0: continue
+		_guard_circle(g, ce, ce.r)
+	var melt: Array = k.cells.filter(func(ce): return ce.t >= SNOWFIELD.life)
+	if not melt.is_empty():
+		k.cells = k.cells.filter(func(ce): return ce.t < SNOWFIELD.life)
+		if p.up.snowfield >= 2:
+			var each: int = ceili(float(SNOWFIELD.letters) / max(1, k.cell_n))
+			for ce in melt:
+				var n: int = mini(each, k.cell_left)
+				k.cell_left -= n
+				if n > 0: _fan(g, p, ce.x, ce.y, n, {"turn": 6.0, "range": 400.0, "src": "burst", "lock": -1})
+
+func _cell(k: Dictionary, x: float, y: float, r: float, delay := 0.0) -> void:
+	k.cells.append({"x": x, "y": y, "r": max(r, 8.0), "t": -delay, "guard": SNOWFIELD.guard, "flash": 0.0})
+
+func _update_dash_fx(g, p, k: Dictionary, dt: float) -> void:
+	# 데굴데굴: 돌진이 끝나고 앞으로 굴러가는 눈덩이
+	for rl in k.rolls:
+		var step: float = ROLL.sp * dt
+		rl.x += rl.dir.x * step
+		rl.y += rl.dir.y * step
+		rl.d += step
+		rl.spin += dt * 12.0
+		_guard_circle(g, rl, ROLL.r)
+		for e in g.foes:
+			if e.dead or rl.hit.has(e.id) or Vector2(e.x - rl.x, e.y - rl.y).length() > ROLL.r + e.r: continue
+			rl.hit[e.id] = true
+			g.hurt(e, ROLL.ball_dmg, p.idx, "dash")
+			g.add_fx("hit", rl.x, rl.y)
+	k.rolls = k.rolls.filter(func(rl):
+		if rl.d >= ROLL.dist: g.add_fx("pop", rl.x, rl.y)
+		return rl.d < ROLL.dist and rl.x > -10.0 and rl.x < g.W + 10.0 and rl.y > -10.0 and rl.y < g.H + 10.0)
+	# 눈보라 꼬리: 돌진한 길에 잠깐 남아 탄을 지운다. 2단계는 가라앉으며 편지가 된다
+	for tl in k.tails:
+		tl.t += dt
+		for b in g.bul:
+			if tl.guard <= 0: break
+			if b.dead or _seg_d(Vector2(b.x, b.y), tl.a, tl.b) > b.b.r + TAIL.w: continue
+			g.block_bullet(b)
+			tl.guard -= 1
+		if tl.t >= TAIL.life and p.up.blizzardtail >= 2:
+			var m: Vector2 = tl.a.lerp(tl.b, 0.5)
+			_fan(g, p, m.x, m.y, TAIL.letters, {"dmg": LETTER_DMG * TAIL.dmg, "turn": 7.0, "range": 400.0, "src": "dash", "sc": 1.2, "lock": -1})
+	k.tails = k.tails.filter(func(tl): return tl.t < TAIL.life)
 	# 돌진 눈보라: 그림만
 	for sp in k.spray:
 		sp.t += dt
@@ -144,58 +369,162 @@ func update(g, p, dt: float) -> void:
 		sp.y += sp.vy * dt
 	k.spray = k.spray.filter(func(sp): return sp.t < 0.4)
 
-## 버스트: 눈사태. 화면 위에서 큰 눈덩이들이 차례로 굴러 내려와 지나는 길의 탄을 지우고 적을 짓누른다.
+## 버스트: 눈사태(기본) · 큰 눈덩이 · 우편 대방출. 처음에 둘레 탄을 지우는 고리는 모두 같다.
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	g.add_fx("burst", p.x, p.y)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.35
-	var n: int = 12 + 8 * p.up.avalanche
-	var big: float = 1.25 if p.up.avalanche > 0 else 1.0
-	# 가로 칸을 고르게 섞어 쓴다 (칸 번호에 서로소를 곱해 차례를 섞는다: 무작위 없이 겹치지 않게)
-	for i in n:
-		var col: int = (i * 7) % n
-		var x: float = 14.0 + (g.W - 28.0) * (col + 0.5) / n
-		k.balls.append({"x": x, "y": -30.0, "t": -i * 1.6 / n, "sp": 300.0 + 40.0 * (i % 3), "r": 15.0 * big, "seed": i % 6})
+	k.cells.clear()
+	if p.up.bigball > 0:
+		k.big = {"x": p.x, "y": p.y - 30.0, "px": p.x, "r": BIGBALL.r0, "spin": 0.0, "last": Vector2(p.x, p.y - 30.0)}
+		if p.up.snowfield > 0: _cell(k, p.x, p.y - 30.0, BIGBALL.r0 * 0.6)
+	elif p.up.mailstorm > 0:
+		k.storm = MAILSTORM.t * p.mods.bdur
+		k.storm_t = 0.0
+		k.storm_cd = 0.0
+		if p.up.snowfield > 0:
+			for i in 6: _cell(k, p.x + cos(TAU * i / 6.0) * 36.0, p.y + sin(TAU * i / 6.0) * 36.0, 16.0)
+	else:
+		var n: int = AVALANCHE.n
+		var spread: float = AVALANCHE.spread * p.mods.bdur
+		# 가로 칸을 고르게 섞어 쓴다 (칸 번호에 서로소를 곱해 차례를 섞는다: 무작위 없이 겹치지 않게)
+		for i in n:
+			var col: int = (i * 7) % n
+			var x: float = 14.0 + (g.W - 28.0) * (col + 0.5) / n
+			var delay: float = i * spread / n
+			k.balls.append({"x": x, "y": -30.0, "t": -delay, "sp": 300.0 + 40.0 * (i % 3), "r": 15.0, "seed": i % 6})
+			# 설원: 눈덩이가 지나간 줄의 아래쪽에 눈이 쌓인다 (눈덩이가 닿을 즈음부터)
+			if p.up.snowfield > 0:
+				for yy in [g.H * 0.72, g.H * 0.86]: _cell(k, x, yy, SNOWFIELD.r, delay + yy / 320.0)
+	k.cell_n = k.cells.size()
+	k.cell_left = SNOWFIELD.letters
 
-## 대시: 떠난 자리부터 지나온 길에 얼음 결정을 세운다.
+## 대시: 떠난 자리에 얼음 결정 (또는 우체통·얼음 벽), 지나온 길에 서리.
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
-	var n: int = 1 + p.up.more
-	for i in n:
-		var q: Vector2 = p.dash_from.lerp(p.dash_to, i / float(n) * 0.8)
-		k.crystals.append({"x": q.x, "y": q.y - 4.0, "t": 0.0, "life": CRYSTAL_LIFE + 1.5 * p.up.hard, "guard": CRYSTAL_GUARD + 2 * p.up.hard, "flash": 0.0})
-		g.add_fx("hit", q.x, q.y)
-	if k.crystals.size() > 8: k.crystals = k.crystals.slice(k.crystals.size() - 8)
-	if p.up.hop > 0: k.hop = 1.0 + 0.8 * p.up.hop
+	k.rolled = {}
+	var a: Vector2 = p.dash_from
+	var b: Vector2 = p.dash_to
+	if p.up.icewall > 0:
+		k.wall = {"a": a, "b": b, "t": 0.0, "life": WALL.life, "guard": WALL.guard, "flash": 0.0}
+	elif p.up.postbox > 0:
+		k.boxes.append({"x": a.x, "y": a.y - 4.0, "t": 0.0, "life": POSTBOX.life, "guard": POSTBOX.guard, "acc": 0.0, "flash": 0.0})
+		if k.boxes.size() > POSTBOX.n:
+			var old: Dictionary = k.boxes.pop_front()
+			old.t = old.life     # 가장 오래된 우체통은 남은 편지를 보내고 사라진다
+			k.boxes.push_front(old)
+	else:
+		k.crystals.append({"x": a.x, "y": a.y - 4.0, "t": 0.0, "life": CRYSTAL_LIFE, "guard": CRYSTAL_GUARD, "flash": 0.0})
+		if k.crystals.size() > 8: k.crystals = k.crystals.slice(k.crystals.size() - 8)
+	g.add_fx("hit", a.x, a.y)
+	if p.up.frostpath > 0:
+		k.frost.append({"a": a, "b": b, "t": 0.0})
+		if k.frost.size() > FROST.n: k.frost.pop_front()
 
-## 돌진하는 동안: 발밑에서 눈보라가 뒤로 흩날린다 (그림만, vrng)
-func dash_tick(g, p, _k: float) -> void:
+## 돌진하는 동안: 발밑에서 눈보라가 뒤로 흩날린다 (그림만, vrng). 데굴데굴이면 몸에 닿은 적을 친다
+func dash_tick(g, p, kk: float) -> void:
+	var k: Dictionary = p.kit
+	if p.up.rolling > 0:
+		var body: Vector2 = g.dash_at(p, kk)
+		for e in g.foes:
+			if e.dead or k.rolled.has(e.id) or Vector2(e.x - body.x, e.y - body.y).length() > ROLL.body + e.r: continue
+			k.rolled[e.id] = true
+			g.hurt(e, ROLL.dmg, p.idx, "dash")
+			g.add_fx("hit", e.x, e.y)
 	var back: Vector2 = (p.dash_from - p.dash_to).normalized()
 	for i in 2:
 		var side: Vector2 = Vector2(-back.y, back.x) * g.vrng.randf_range(-7.0, 7.0)
 		var v: Vector2 = back * g.vrng.randf_range(30.0, 90.0) + side * 3.0
-		p.kit.spray.append({"x": p.x + side.x, "y": p.y + 8.0 + side.y, "vx": v.x, "vy": v.y, "t": 0.0, "seed": g.vrng.randi() % 6})
-	if p.kit.spray.size() > 40: p.kit.spray = p.kit.spray.slice(p.kit.spray.size() - 40)
+		k.spray.append({"x": p.x + side.x, "y": p.y + 8.0 + side.y, "vx": v.x, "vy": v.y, "t": 0.0, "seed": g.vrng.randi() % 6})
+	if k.spray.size() > 40: k.spray = k.spray.slice(k.spray.size() - 40)
+
+func on_dash_end(_g, p) -> void:
+	var k: Dictionary = p.kit
+	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
+	if dir == Vector2.ZERO: dir = Vector2.UP
+	if p.up.rolling > 0:
+		k.rolls.append({"x": p.dash_to.x + dir.x * 6.0, "y": p.dash_to.y + dir.y * 6.0, "dir": dir, "d": 0.0, "guard": ROLL.guard, "hit": {}, "spin": 0.0, "flash": 0.0})
+	if p.up.blizzardtail > 0:
+		k.tails.append({"a": p.dash_from - dir * TAIL.back, "b": p.dash_to, "t": 0.0, "guard": TAIL.guard})
+	if p.up.snowball > 0 and k.snow > 0.0: _throw_snow(_g, p)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var snow: Dictionary = g.A.fx["tobi-snow"]
+	# 서리 길: 얼어붙은 띠
+	for fr in k.frost:
+		var a: float = clamp((FROST.life - fr.t) * 2.0, 0.0, 1.0)
+		c.draw_line(fr.a, fr.b, Color(ICE, 0.16 * a), FROST.w)
+		D.streak(c, fr.a, fr.b, ICE, 0.35 * a, 1.0)
+	# 설원: 쌓인 눈
+	for ce in k.cells:
+		if ce.t < 0.0: continue
+		var a2: float = clamp(ce.t * 4.0, 0.0, 1.0) * clamp((SNOWFIELD.life - ce.t) * 2.0, 0.0, 1.0)
+		c.draw_circle(Vector2(ce.x, ce.y), ce.r, Color(1, 1, 1, 0.14 * a2))
+		D.ring(c, Vector2(ce.x, ce.y), ce.r, ICE, (0.5 if ce.flash > 0.0 else 0.25) * a2, 0.0, TAU, 1.0)
+	# 눈보라 꼬리
+	for tl in k.tails:
+		var a3: float = 1.0 - tl.t / TAIL.life
+		c.draw_line(tl.a, tl.b, Color(1, 1, 1, 0.12 * a3), TAIL.w * 2.0)
+		for i in 5:
+			var q: Vector2 = tl.a.lerp(tl.b, (i + 0.5) / 5.0)
+			D.fx_frame(c, snow, (i + int(g.time * 10.0)) % snow.n, q.x, q.y, 0.7, Color(1, 1, 1, 0.6 * a3))
 	for sp in k.spray:
-		var a: float = 1.0 - sp.t / 0.4
-		D.fx_frame(c, snow, sp.seed % snow.n, sp.x, sp.y, 0.5 + 0.5 * a, Color(1, 1, 1, a))
+		var a4: float = 1.0 - sp.t / 0.4
+		D.fx_frame(c, snow, sp.seed % snow.n, sp.x, sp.y, 0.5 + 0.5 * a4, Color(1, 1, 1, a4))
+	# 얼음 결정
 	var cf: Dictionary = g.A.fx["tobi-crystal"]
 	for cr in k.crystals:
-		var left: float = cr.life - cr.t
-		if left < 0.8 and int(g.time * 12.0) % 2 == 0: continue
+		if cr.life - cr.t < 0.8 and int(g.time * 12.0) % 2 == 0: continue
 		var m := Color(1.6, 1.6, 1.6) if cr.flash > 0.0 else Color.WHITE
 		D.fx_frame(c, cf, D.loop_frame(g, cf, int(cr.x) % 7), cr.x, cr.y, 1.0, m)
-		if p.up.frost > 0: D.ring(c, Vector2(cr.x, cr.y), 22.0, ICE, 0.25 + 0.1 * sin(g.time * 6.0), 0.0, TAU, 1.0)
-	# 눈덩이: 편지 그림을 크게 굴린다
-	var sf: Dictionary = g.A.fx["tobi-snow"]
+	# 얼음 벽: 결정을 줄지어 세운 벽
+	var w: Dictionary = k.wall
+	if not w.is_empty() and not (w.life - w.t < 0.8 and int(g.time * 12.0) % 2 == 0):
+		c.draw_line(w.a, w.b, Color(ICE, 0.35), WALL.w)
+		D.streak(c, w.a, w.b, ICE, 1.0 if w.flash > 0.0 else 0.6, 1.5)
+		var n: int = maxi(2, int(w.a.distance_to(w.b) / 14.0))
+		for i in n + 1:
+			var q2: Vector2 = w.a.lerp(w.b, i / float(n))
+			D.fx_frame(c, cf, D.loop_frame(g, cf, i), q2.x, q2.y, 0.6, Color(1.4, 1.4, 1.4) if w.flash > 0.0 else Color.WHITE)
+	# 우체통: 빨간 통 위에 쌓인 편지 수
+	for bx in k.boxes:
+		if bx.life - bx.t < 0.8 and int(g.time * 12.0) % 2 == 0: continue
+		var body := Rect2(bx.x - 4.0, bx.y - 8.0, 8.0, 12.0)
+		c.draw_rect(body.grow(1.0), Color("5a1a2a"))
+		c.draw_rect(body, Color("ffffff") if bx.flash > 0.0 else MAIL)
+		c.draw_rect(Rect2(bx.x - 3.0, bx.y - 5.0, 6.0, 1.0), Color("5a1a2a"))
+		for i in int(bx.acc):
+			D.dot(c, Rect2(bx.x - 9.0 + (i % 5) * 4.0, bx.y - 13.0 - (i / 5) * 3.0, 2.0, 2.0), Color.WHITE)
+	# 눈사태 · 큰 눈덩이 · 데굴데굴: 편지 그림을 크게 굴린다
 	for bl in k.balls:
 		if bl.t < 0.0: continue
-		D.fx_rot(c, sf, D.loop_frame(g, sf, bl.seed), PI / 2.0, bl.x, bl.y, Color.WHITE, bl.r / 4.0)
-	# 기세: 발밑의 하늘빛 호
+		D.fx_rot(c, snow, D.loop_frame(g, snow, bl.seed), PI / 2.0, bl.x, bl.y, Color.WHITE, bl.r / 4.0)
+	if not k.big.is_empty():
+		D.ring(c, Vector2(k.big.x, k.big.y), k.big.r, ICE, 0.5, 0.0, TAU, 1.5)
+		D.fx_rot(c, snow, D.loop_frame(g, snow), k.big.spin, k.big.x, k.big.y, Color.WHITE, k.big.r / 4.0)
+	for rl in k.rolls:
+		D.fx_rot(c, snow, D.loop_frame(g, snow, 2), rl.spin, rl.x, rl.y, Color.WHITE, ROLL.r / 4.0)
+	# 데굴데굴 돌진: 몸을 감싼 눈 고리
+	if p.dash_t > 0.0 and p.up.rolling > 0:
+		D.ring(c, Vector2(p.x, p.y), ROLL.body + 2.0, ICE, 0.8, g.time * 20.0, g.time * 20.0 + PI * 1.4, 2.0)
+	# 우편 대방출: 둘레를 도는 편지 고리
+	if k.storm > 0.0:
+		D.ring(c, Vector2(p.x, p.y), 16.0, MAIL, 0.6, k.storm_t * TAU * 2.0, k.storm_t * TAU * 2.0 + PI, 1.5)
+	# 눈덩이 굴리기: 머리 위에서 커지는 눈덩이
+	if k.snow > 0.0:
+		var f: float = k.snow / SNOWBALL.cap
+		D.fx_rot(c, snow, D.loop_frame(g, snow, 3), g.time * 3.0, p.x, p.y - 22.0 - 6.0 * f, Color(1, 1, 1, 0.5 + 0.5 * f), 0.8 + 2.5 * f)
+	# 수신인: 머리 위 우표
+	if p.up.addressee > 0 and k.addr >= 0 and g._foe_by_id.has(k.addr):
+		var e = g._foe_by_id[k.addr]
+		var st := Rect2(e.x - 3.0, e.y - e.r - 10.0, 6.0, 7.0)
+		c.draw_rect(st.grow(1.0), Color.WHITE)
+		c.draw_rect(st, MAIL)
+		for i in mini(k.streak, ADDR.max):
+			D.dot(c, Rect2(e.x - 8.0 + i * 2.0, e.y - e.r - 13.0, 1.0, 1.0), ICE)
+	# 기세: 발밑의 하늘빛 호 (제자리 뜀박질 중이면 통통 튄다)
 	if k.mom > 0.05:
-		D.ring(c, Vector2(p.x, p.y + 2.0), 15.0, ICE, 0.25 + 0.5 * k.mom, PI * 0.25 + PI * 0.5 * (1.0 - k.mom), PI * 0.75, 1.0)
+		var hop: float = abs(sin(g.time * 14.0)) * 2.0 if (p.up.jog > 0 and p.focus_in) else 0.0
+		D.ring(c, Vector2(p.x, p.y + 2.0 - hop), 15.0, ICE, 0.25 + 0.5 * k.mom, PI * 0.25 + PI * 0.5 * (1.0 - k.mom), PI * 0.75, 1.0)
