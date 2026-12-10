@@ -20,6 +20,19 @@ const SURF := {"dmg": 55.0, "hit_r": 14.0, "front": 8.0}
 const LANCE_GAP := 0.2
 const LANCE_DMG := 13.0
 const SPREAD_GAP := 0.5
+# 강화 수치 (임시값)
+const HOOK := {"every": 4, "stun": 0.6, "boss_k": 2.0}
+const WHIRL := {"t": 1.0, "r": 18.0, "dps": 25.0, "max": 4}
+const DEEP := {"pen": 4, "per": 0.2, "splash_r": 20.0, "splash": 8.0}
+const FOAM := {"every": 1.0, "n": 2, "life": 2.5, "dmg": 15.0}
+const WHALER := {"every": 0.9, "dmg": 27.0, "shards": 4, "shard_dmg": 5.0}
+const RIPPLE := {"every": 0.5, "n": 8, "reach": 0.7}
+const BARB := {"t": 1.0, "k": 1.6, "pop": 6}
+const EBB := {"slow_t": 4.0, "slow": 0.3}
+const WHALE := {"t": 1.2, "w": 60.0, "dps": 900.0, "sp": 420.0}
+const SPRING := {"t": 6.0, "k": 1.9, "twin": 0.75}
+const BIGWAVE := {"r": 22.0, "push": 40.0}
+const CLEAVE := {"n": 7, "fan": 0.9, "k": 1.9}
 var stats := {"speed": 152.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"끝났다. ……리라에게 들려줄 이야기가 하나 늘었군.\"", "lose": "\"……아직이다. 파도는 다시 온다.\""}
 var info := {
@@ -36,116 +49,210 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "lance", "branch": "꿰뚫는 작살", "name": "무거운 작살", "max": 3,
-			"desc": func(lv): return "꿰뚫는 작살 피해 +%d%%." % (25 * lv)},
-		{"id": "twin", "branch": "꿰뚫는 작살", "name": "쌍작살", "max": 1,
-			"desc": func(_lv): return "꿰뚫는 작살이 두 개씩 나간다. 한 개의 피해는 조금 줄어든다."},
-		{"id": "bubble", "branch": "꿰뚫는 작살", "name": "물거품", "max": 2,
-			"desc": func(lv): return "꿰뚫는 작살을 던질 때 앞쪽에 물거품이 남아 닿는 탄을 지운다 (%d초마다 %d개)." % [1, 2 * lv]},
-		{"id": "spread", "branch": "산탄 작살", "name": "작살 한 갈래 더", "max": 2,
-			"desc": func(lv): return "산탄 작살 %d발." % (5 + lv)},
-		{"id": "close", "branch": "산탄 작살", "name": "물밑 일격", "max": 2,
-			"desc": func(lv): return "산탄 작살이 가까운 적에게 주는 피해 +%d%%." % (20 * lv)},
-		{"id": "reach", "branch": "산탄 작살", "name": "긴 자루", "max": 2,
-			"desc": func(lv): return "산탄 작살이 %d%% 더 멀리 날아가고, 멀리서도 덜 약해진다." % (25 * lv)},
-		{"id": "rapid", "branch": "산탄 작살", "name": "물살 연타", "max": 2,
-			"desc": func(lv): return "산탄 작살을 %d%% 더 자주 던진다." % (15 * lv)},
-		{"id": "riptide", "branch": "스침", "name": "역류", "max": 2,
-			"desc": func(lv): return "탄에 스치면 다음 산탄 작살 %d발이 두 배 피해." % (2 * lv)},
-		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
-			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
-			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
-		{"id": "tide", "branch": "버스트", "name": "밀물", "max": 1,
-			"desc": func(_lv): return "해일이 한 번 더 밀려온다."},
-		{"id": "dive", "branch": "대시", "name": "잠수 돌격", "max": 2,
-			"desc": func(lv): return "대시한 끝에서 작살 %d발이 사방으로 튄다." % (6 * lv)},
+		{"id": "hookline", "branch": "기본 · 변형", "cat": "atk", "name": "낚시 작살", "max": 1,
+			"desc": func(_lv): return "4번째 작살마다 사슬 작살: 맞은 적을 0.6초 묶는다. 보스에게는 피해 2배."},
+		{"id": "whirl", "branch": "기본 · 변형", "cat": "atk", "name": "소용돌이 작살", "max": 1,
+			"desc": func(_lv): return "작살이 꿰뚫은 자리에 1초 동안 소용돌이: 안의 적 초당 %d, 들어온 탄은 빨려 사라진다." % WHIRL.dps},
+		{"id": "deeppierce", "branch": "기본", "cat": "atk", "name": "깊은 관통", "max": 2,
+			"desc": func(lv): return "작살이 %d명까지 꿰뚫고, 꿰뚫을 때마다 다음 피해 +20%%." % DEEP.pen + (" 꿰뚫을 때마다 물보라가 터진다." if lv >= 2 else "")},
+		{"id": "foamtrail", "branch": "기본", "cat": "util", "name": "물거품 길", "max": 2,
+			"desc": func(lv): return "작살이 지나간 길에 물거품이 남아 닿는 탄을 지운다." + (" 물거품이 적에 닿으면 터져 %d 피해." % FOAM.dmg if lv >= 2 else "")},
+		{"id": "whaler", "branch": "보조 · 변형", "cat": "atk", "name": "포경포", "max": 1, "excl": ["ripple"],
+			"desc": func(_lv): return "산탄 대신 0.9초마다 굵은 작살 한 발(가까울수록 셈). 맞으면 파편 4발이 튄다."},
+		{"id": "ripple", "branch": "보조 · 변형", "cat": "atk", "name": "파문 찌르기", "max": 1, "excl": ["whaler"],
+			"desc": func(_lv): return "산탄이 기체 둘레 8방향으로 퍼진다(사거리 0.7배). 저속 중에는 앞쪽 4방향만."},
+		{"id": "barb", "branch": "보조 · 변형", "cat": "atk", "name": "미늘 작살", "max": 1,
+			"desc": func(_lv): return "산탄 작살이 적에 박혔다가 1초 뒤 빠지며 1.6배 피해. 한 적에 6개가 박히면 바로 한꺼번에 빠진다."},
+		{"id": "ebbflow", "branch": "버스트", "cat": "atk", "name": "밀물과 썰물", "max": 2, "excl": ["whale"],
+			"desc": func(lv): return "해일이 위에 닿으면 썰물이 되어 한 번 더 쓸어 내려간다." + (" 그 뒤 4초 동안 적 탄이 느려진다." if lv >= 2 else "")},
+		{"id": "whale", "branch": "버스트 · 변형", "cat": "atk", "name": "고래의 길", "max": 1, "excl": ["ebbflow"],
+			"desc": func(_lv): return "해일 대신 물의 고래가 솟구쳐 가장 센 적에게 돌진한다. 지나는 길의 탄을 지우고 크게 친다."},
+		{"id": "springtide", "branch": "버스트", "cat": "atk", "name": "만조", "max": 2,
+			"desc": func(lv): return "버스트 뒤 6초 동안 산탄이 거리와 상관없이 가장 센 피해." + (" 그동안 꿰뚫는 작살이 두 갈래." if lv >= 2 else "")},
+		{"id": "bigwave", "branch": "대시", "cat": "atk", "name": "큰 파도", "max": 2,
+			"desc": func(lv): return "파도가 커지고 파도 머리에 닿은 탄을 지운다." + (" 돌진이 끝나도 파도가 앞으로 밀려가며 적에게 %d." % BIGWAVE.push if lv >= 2 else "")},
+		{"id": "cleave", "branch": "대시 · 변형", "cat": "atk", "name": "물살 가르기", "max": 1,
+			"desc": func(_lv): return "돌진이 끝나는 순간 진행 방향으로 산탄 작살 7발. 이 작살은 거리와 상관없이 1.9배."},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "bubble_cd": 0.0, "n": 0, "power": 0, "waves": [], "surf_hit": {}}
+	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "foam_cd": 0.0, "n": 0, "ln": 0, "waves": [], "surf_hit": {},
+		"whirls": [], "barbs": [], "spring": 0.0, "whale": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_harpoon = func(c, s): D.fx_rot(c, fxs["marin-harpoon"], D.loop_frame(g, fxs["marin-harpoon"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_bubble = func(c, s):
-		D.ring(c, Vector2(s.x, s.y), 2.6, Color(0.55, 0.95, 1.0, 0.75), 0.5, 0.0, TAU, 1.0)
+		D.ring(c, Vector2(s.x, s.y), 2.6 * s.get("sc", 1.0), Color(0.55, 0.95, 1.0, 0.75), 0.5, 0.0, TAU, 1.0)
 		D.dot(c, Rect2(roundf(s.x) - 2.0, roundf(s.y) - 2.0, 1, 1), Color(1, 1, 1, 0.9))
-	# 가까울수록 센 산탄: 날아간 거리로 피해를 정한다
-	k.harpoon_hit = func(s, _e):
-		var dist: float = Vector2(s.x - s.x0, s.y - s.y0).length()
-		var far: float = 150.0 * (1.0 + 0.25 * p.up.reach)
-		var mul: float = lerp(1.0 + 0.2 * p.up.close + 0.7, 0.45 + 0.15 * p.up.reach, clamp(dist / far, 0.0, 1.0))
+	k.draw_surf = func(c, s): D.fx_rot(c, fxs["marin-surf"], D.loop_frame(g, fxs["marin-surf"]), s.ang + PI / 2.0, s.x, s.y)
+	# 가까울수록 센 산탄: 날아간 거리로 피해를 정한다 (flat 이면 거리와 상관없이 그 배율)
+	k.harpoon_hit = func(s, e):
+		var mul: float = s.get("flat", 0.0)
+		if mul <= 0.0:
+			if k.spring > 0.0: mul = SPRING.k
+			else:
+				var dist: float = Vector2(s.x - s.x0, s.y - s.y0).length()
+				mul = lerp(1.9, 0.45, clamp(dist / 150.0, 0.0, 1.0))
 		s.dmg *= mul
+		# 미늘 작살: 바로 피해를 주지 않고 박힌다
+		if p.up.barb > 0 and s.get("barb", false):
+			k.barbs.append({"id": e.id, "t": BARB.t, "dmg": s.dmg * BARB.k})
+			s.dmg = 0.0
+			if k.barbs.filter(func(b): return b.id == e.id).size() >= BARB.pop:
+				for b in k.barbs:
+					if b.id == e.id: b.t = 0.0
 		if g.fx.size() < 60 and k.n % 3 == 0: g.add_fx("hit", s.x, s.y)
-	g.on("graze", func(q, _b):
-		if q == p and p.up.riptide > 0: k.power = min(k.power + 2 * p.up.riptide, 12))
+	# 포경포: 맞으면 뒤쪽으로 파편
+	k.whaler_hit = func(s, e):
+		k.harpoon_hit.call(s, e)
+		for i in WHALER.shards:
+			g.add_shot(_harpoon(g, p, s.x, s.y + 6.0, PI / 2.0 + (i - 1.5) * 0.45, {"dmg": WHALER.shard_dmg, "flat": 1.0, "life": 0.3, "src": "sub"}))
+	# 꿰뚫는 작살: 낚시·소용돌이·깊은 관통
+	k.lance_hit = func(s, e):
+		if s.get("hook", false):
+			g.stun(e, HOOK.stun)
+			if e.boss: s.dmg *= HOOK.boss_k
+		if p.up.deeppierce > 0:
+			s.dmg *= 1.0 + DEEP.per * s.get("pierced", 0)
+			s.pierced = s.get("pierced", 0) + 1
+			if p.up.deeppierce >= 2:
+				g.add_fx("hit", e.x, e.y)
+				for f in g.foes:
+					if not f.dead and f != e and Vector2(f.x - e.x, f.y - e.y).length() < DEEP.splash_r + f.r: g.hurt(f, DEEP.splash, p.idx, "main")
+		if p.up.whirl > 0 and k.whirls.size() < WHIRL.max: k.whirls.append({"x": e.x, "y": e.y, "t": WHIRL.t})
 
 func _harpoon(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
 	k.n += 1
 	var s := {"x": x, "y": y, "x0": x, "y0": y, "ang": ang, "sp": 400.0, "dmg": 5.0, "r": 4.0, "seed": k.n % 4,
-		"life": 0.42 * (1.0 + 0.25 * p.up.reach), "owner": p.idx, "draw": k.draw_harpoon, "on_hit": k.harpoon_hit}
+		"life": 0.42, "owner": p.idx, "src": "sub", "draw": k.draw_harpoon, "on_hit": k.harpoon_hit}
 	s.merge(o, true)
 	return s
 
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
-	# 서브웨폰: 산탄 작살 (가까울수록 세다)
+	k.spring = max(0.0, k.spring - dt)
+	_update_extras(g, p, dt)
+	# 서브웨폰: 산탄 작살 (가까울수록 세다). 변형: 포경포, 파문 찌르기
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
-		k.fire_cd += SPREAD_GAP / (1.0 + 0.15 * p.up.rapid)
-		var n: int = 5 + p.up.spread
-		var fan: float = lerp(0.85, 0.28, p.focus)
-		for i in n:
-			var o: float = (i - (n - 1) / 2.0) / max(1.0, (n - 1) / 2.0)
-			var s := _harpoon(g, p, p.x + o * 4.0, p.y - 14.0, UP + o * fan * 0.5)
-			if p.focus_in: s.life *= 1.35
-			if k.power > 0:
-				k.power -= 1
-				s.dmg *= 2.0
-			g.add_shot(s)
+		if p.up.whaler > 0:
+			k.fire_cd += WHALER.every
+			g.add_shot(_harpoon(g, p, p.x, p.y - 14.0, UP, {"dmg": WHALER.dmg, "r": 6.0, "sc": 2.0, "life": 0.55, "on_hit": k.whaler_hit}))
+		elif p.up.ripple > 0:
+			k.fire_cd += RIPPLE.every
+			var n: int = 4 if p.focus_in else RIPPLE.n
+			for i in n:
+				var a: float = UP + (i - 1.5) * 0.35 if p.focus_in else UP + i * TAU / RIPPLE.n
+				var s := _harpoon(g, p, p.x, p.y - 4.0, a, {"life": 0.42 * RIPPLE.reach})
+				if p.up.barb > 0: s.barb = true
+				g.add_shot(s)
+		else:
+			k.fire_cd += SPREAD_GAP
+			var n: int = 5
+			var fan: float = lerp(0.85, 0.28, p.focus)
+			for i in n:
+				var o: float = (i - (n - 1) / 2.0) / max(1.0, (n - 1) / 2.0)
+				var s := _harpoon(g, p, p.x + o * 4.0, p.y - 14.0, UP + o * fan * 0.5)
+				if p.focus_in: s.life *= 1.35
+				if p.up.barb > 0: s.barb = true
+				g.add_shot(s)
 	# 메인 샷: 꿰뚫는 작살. 기본 공격 몫의 유도형 장거리 탄이라 쉬지 않고 나가고, 멀리 있는 적까지 따라간다
 	k.lance_cd -= dt
 	if not p.firing: k.lance_cd = max(k.lance_cd, 0.0)
 	elif k.lance_cd <= 0.0:
-		k.lance_cd += LANCE_GAP
-		var xs: Array = [p.x - 6.0, p.x + 6.0] if p.up.twin > 0 else [p.x]
+		k.lance_cd += LANCE_GAP * p.mods.rate
+		k.ln += 1
+		var twin: bool = p.up.springtide >= 2 and k.spring > 0.0
+		var xs: Array = [p.x - 6.0, p.x + 6.0] if twin else [p.x]
+		var hook: bool = p.up.hookline > 0 and k.ln % HOOK.every == 0
 		for i in xs.size():
 			k.n += 1
 			g.add_shot({"x": xs[i], "y": p.y - 18.0, "ang": UP + (i - (xs.size() - 1) / 2.0) * 0.2, "sp": 460.0,
-				"dmg": LANCE_DMG * (0.75 if p.up.twin > 0 else 1.0) * (1.0 + 0.25 * p.up.lance), "r": 5.0,
-				"turn": 3.5, "range": 420.0, "pen": 2, "sc": 1.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_harpoon})
-	# 물거품: 앞쪽 길에 남겨 두고, 닿는 탄을 지운다
-	k.bubble_cd -= dt
-	if p.firing and p.up.bubble > 0 and k.bubble_cd <= 0.0:
-		k.bubble_cd = 1.0
-		for j in 2 * p.up.bubble:
-			g.add_shot({"x": p.x + g.vrng.randf_range(-8.0, 8.0), "y": p.y - 40.0 - j * 34.0, "ang": UP, "sp": 14.0, "dmg": 0.0, "r": -999.0,
-				"clear": 7.0, "life": 2.5, "owner": p.idx, "draw": k.draw_bubble})
-	# 버스트 해일: 화면 아래에서 위로
+				"dmg": LANCE_DMG * (SPRING.twin if twin else 1.0), "r": 5.0, "turn": 3.5, "range": 420.0,
+				"pen": DEEP.pen if p.up.deeppierce > 0 else 2, "sc": 1.8 if hook else 1.5, "seed": k.n % 4, "hook": hook,
+				"owner": p.idx, "src": "main", "on_hit": k.lance_hit, "draw": k.draw_harpoon})
+	# 물거품 길: 앞쪽 길에 남겨 두고, 닿는 탄을 지운다 (2단계: 적에 닿으면 터진다)
+	k.foam_cd -= dt
+	if p.firing and p.up.foamtrail > 0 and k.foam_cd <= 0.0:
+		k.foam_cd = FOAM.every
+		for j in FOAM.n:
+			var fs := {"x": p.x + g.vrng.randf_range(-8.0, 8.0), "y": p.y - 40.0 - j * 34.0, "ang": UP, "sp": 14.0, "dmg": 0.0, "r": -999.0,
+				"clear": 7.0, "life": FOAM.life, "owner": p.idx, "draw": k.draw_bubble}
+			if p.up.foamtrail >= 2:
+				fs.r = 6.0; fs.dmg = FOAM.dmg; fs.sc = 1.5; fs.clear = 10.0; fs.src = "main"
+			g.add_shot(fs)
+	# 버스트 해일: 화면 아래에서 위로 (썰물이면 위에서 다시 아래로)
 	for w in k.waves:
 		w.t += dt
 		if w.t < 0.0: continue
-		w.y -= 300.0 * dt
+		w.y += w.get("dir", -1.0) * 300.0 * dt
 		if g.auth:
 			for b in g.bul:
 				if not b.dead and b.y > w.y - 6.0 and b.y < w.y + 26.0: g.clear_bullet(b)
 		for e in g.foes:
-			if not e.dead and abs(e.y - (w.y + 10.0)) < 18.0 + e.r: g.hurt(e, 420.0 * dt, p.idx)
-	k.waves = k.waves.filter(func(w): return w.y > -60.0)
+			if not e.dead and abs(e.y - (w.y + 10.0)) < 18.0 + e.r: g.hurt(e, 420.0 * dt, p.idx, "burst")
+		if w.get("dir", -1.0) < 0.0 and w.y <= -60.0 and p.up.ebbflow > 0 and not w.get("ebb", false):
+			w.ebb = true
+			k.waves.append({"y": -40.0, "t": 0.0, "dir": 1.0, "ebb": true})
+		elif w.get("dir", -1.0) > 0.0 and w.y > g.H + 30.0 and p.up.ebbflow >= 2 and not w.get("slowed", false):
+			w.slowed = true
+			g.slow_bullets(EBB.slow_t, EBB.slow)
+	k.waves = k.waves.filter(func(w): return w.y > -60.0 and w.y < g.H + 40.0)
 
-## 버스트: 해일. 화면 폭 전체의 파도가 아래에서 밀려 올라가며 탄을 쓸어 내고 적을 친다.
+## 소용돌이·미늘·고래
+func _update_extras(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	for v in k.whirls:
+		v.t -= dt
+		for b in g.bul:
+			if not b.dead and Vector2(b.x - v.x, b.y - v.y).length() < WHIRL.r: g.block_bullet(b)
+		for e in g.foes:
+			if not e.dead and Vector2(e.x - v.x, e.y - v.y).length() < WHIRL.r + e.r: g.hurt(e, WHIRL.dps * dt, p.idx, "main")
+	k.whirls = k.whirls.filter(func(v): return v.t > 0.0)
+	for b in k.barbs:
+		b.t -= dt
+		if b.t <= 0.0:
+			var e = g._foe_by_id.get(b.id)
+			if e and not e.dead:
+				g.hurt(e, b.dmg, p.idx, "sub")
+				if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
+	k.barbs = k.barbs.filter(func(b): return b.t > 0.0)
+	var wh: Dictionary = k.whale
+	if not wh.is_empty():
+		wh.t -= dt
+		wh.x += wh.dx * WHALE.sp * dt
+		wh.y += wh.dy * WHALE.sp * dt
+		var pos := Vector2(wh.x, wh.y)
+		var dir := Vector2(wh.dx, wh.dy)
+		for b in g.bul:
+			if not b.dead and absf((Vector2(b.x, b.y) - pos).cross(dir)) < WHALE.w / 2.0 and (Vector2(b.x, b.y) - pos).dot(dir) < 20.0 and (Vector2(b.x, b.y) - pos).dot(dir) > -50.0: g.block_bullet(b)
+		for e in g.foes:
+			if not e.dead and Vector2(e.x, e.y).distance_to(pos) < WHALE.w / 2.0 + e.r: g.hurt(e, WHALE.dps * dt, p.idx, "burst")
+		if wh.t <= 0.0: k.whale = {}
+
+## 버스트: 해일. 화면 폭 전체의 파도가 아래에서 밀려 올라가며 탄을 쓸어 내고 적을 친다. (변형: 고래의 길)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	g.add_fx("burst", p.x, p.y)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.35
-	k.waves.append({"y": g.H + 20.0, "t": 0.0})
-	if p.up.tide > 0: k.waves.append({"y": g.H + 20.0, "t": -1.1})
+	if p.up.springtide > 0: k.spring = SPRING.t * p.mods.bdur
+	if p.up.whale > 0:
+		# 가장 체력이 많은 적을 향해 아래에서 비스듬히 솟구친다 (없으면 곧장 위로)
+		var tgt = null
+		for e in g.foes:
+			if not e.dead and (tgt == null or e.hp > tgt.hp): tgt = e
+		var from := Vector2(p.x, g.H + 30.0)
+		var to: Vector2 = Vector2(tgt.x, tgt.y) if tgt else Vector2(p.x, 0.0)
+		var d: Vector2 = (to - from).normalized()
+		k.whale = {"x": from.x, "y": from.y, "dx": d.x, "dy": d.y, "t": WHALE.t * p.mods.bdur}
+		return
+	k.waves.append({"y": g.H + 20.0, "t": 0.0, "dir": -1.0})
 
 ## 대시: 파도를 타고 돌진. 몸과 파도 머리에 닿은 적에게 대시 한 번에 한 번씩 피해를 준다.
 ## 양쪽 화면에서 불리고 위치는 출발·도착점으로 똑같이 계산한다. 피해는 g.hurt 가 호스트에서만 준다.
-## '잠수 돌격'이 있으면 대시 끝에서 작살이 사방으로 튄다.
 func on_dash(g, p) -> void:
 	p.kit.surf_hit = {}
 	g.add_fx("hit", p.dash_from.x, p.dash_from.y + 6.0)
@@ -153,27 +260,53 @@ func on_dash(g, p) -> void:
 func dash_tick(g, p, k: float) -> void:
 	var pos: Vector2 = g.dash_at(p, k)
 	var front: Vector2 = pos + (p.dash_to - p.dash_from).normalized() * SURF.front
+	var hr: float = BIGWAVE.r if p.up.bigwave > 0 else SURF.hit_r
+	if p.up.bigwave > 0:
+		for b in g.bul:
+			if not b.dead and front.distance_to(Vector2(b.x, b.y)) < hr + b.b.r:
+				g.dash_dodge(p, b)
+				g.block_bullet(b)
 	for e in g.foes:
 		if e.dead or p.kit.surf_hit.has(e.id): continue
-		if pos.distance_to(Vector2(e.x, e.y)) < SURF.hit_r + e.r or front.distance_to(Vector2(e.x, e.y)) < SURF.hit_r + e.r:
+		if pos.distance_to(Vector2(e.x, e.y)) < hr + e.r or front.distance_to(Vector2(e.x, e.y)) < hr + e.r:
 			p.kit.surf_hit[e.id] = true
-			g.hurt(e, SURF.dmg, p.idx)
+			g.hurt(e, SURF.dmg, p.idx, "dash")
 			g.add_fx("hit", e.x, e.y)
 
 func on_dash_end(g, p) -> void:
-	var n: int = 6 * p.up.dive
-	for i in n:
-		g.add_shot(_harpoon(g, p, p.dash_to.x, p.dash_to.y, TAU * i / n, {"dmg": 6.0, "life": 0.35}))
+	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
+	if p.up.bigwave >= 2:
+		g.add_shot({"x": p.dash_to.x, "y": p.dash_to.y, "ang": dir.angle(), "sp": 240.0, "dmg": BIGWAVE.push, "r": 14.0, "pen": 99, "clear": 16.0,
+			"life": 0.25, "owner": p.idx, "src": "dash", "draw": p.kit.draw_surf})
+	if p.up.cleave > 0:
+		for i in CLEAVE.n:
+			var o: float = (i - (CLEAVE.n - 1) / 2.0) / ((CLEAVE.n - 1) / 2.0)
+			g.add_shot(_harpoon(g, p, p.dash_to.x, p.dash_to.y, dir.angle() + o * CLEAVE.fan * 0.5, {"flat": CLEAVE.k, "src": "dash"}))
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	# 소용돌이
+	for v in k.whirls:
+		for j in 3:
+			var a0: float = g.time * 7.0 + j * TAU / 3.0
+			D.ring(c, Vector2(v.x, v.y), WHIRL.r * (0.45 + 0.25 * j), Color(0.5, 0.9, 1.0), clamp(v.t, 0.0, 1.0) * 0.7, a0, a0 + 2.2, 1.0)
+	# 미늘: 박힌 적 위에 작은 점
+	for b in k.barbs:
+		var e = g._foe_by_id.get(b.id)
+		if e: D.dot(c, Rect2(roundf(e.x) - 1.0 + (int(b.t * 50.0) % 5) - 2.0, roundf(e.y) - 1.0, 2, 2), Color(0.6, 1.0, 1.0))
+	# 고래: 물빛 덩어리와 물보라 (그림 자원 대신 파도 시트를 크게)
+	if not k.whale.is_empty():
+		var wh: Dictionary = k.whale
+		var sf: Dictionary = g.A.fx["marin-surf"]
+		D.fx_rot(c, sf, D.loop_frame(g, sf), atan2(wh.dy, wh.dx) + PI / 2.0, wh.x, wh.y, Color(0.8, 1.0, 1.2), 3.0)
+		D.ring(c, Vector2(wh.x, wh.y), WHALE.w / 2.0, Color(0.55, 0.95, 1.0), 0.6, 0.0, TAU, 2.0)
 	if p.dash_t > 0.0:
 		# 파도 타기: 진행 방향으로 돌린 파도가 발밑에서 밀어 준다. 끝나 갈수록 잦아든다
-		var sf: Dictionary = g.A.fx["marin-surf"]
+		var sf2: Dictionary = g.A.fx["marin-surf"]
 		var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
 		var at: Vector2 = Vector2(p.x, p.y + 10.0) + dir * 8.0   # 발치에서 조금 앞: 마루와 양 끝이 몸 밖으로 보이게
 		var kk: float = g.dash_k(p)
-		D.fx_rot(c, sf, D.loop_frame(g, sf), dir.angle() + PI / 2.0, at.x, at.y, Color(1, 1, 1, 1.0 - kk * kk * 0.6))
+		D.fx_rot(c, sf2, D.loop_frame(g, sf2), dir.angle() + PI / 2.0, at.x, at.y, Color(1, 1, 1, 1.0 - kk * kk * 0.6), 1.5 if p.up.bigwave > 0 else 1.0)
 	var wv: Dictionary = g.A.fx["marin-wave"]
 	for w in k.waves:
 		if w.t < 0.0: continue
@@ -182,6 +315,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		while x < g.W + 24.0:
 			D.fx_frame(c, wv, f, x + 24.0, w.y)
 			x += 48.0
-	# 역류: 강해진 작살이 남아 있으면 발밑에 물빛 점
-	for i in min(k.power, 6):
-		D.dot(c, Rect2(roundf(p.x) - 5.0 + i * 2.0, roundf(p.y) + 14.0, 1, 1), Color(0.5, 0.95, 1.0, 0.9))
+	# 만조: 발밑에 물빛 점
+	if k.spring > 0.0:
+		for i in 6:
+			D.dot(c, Rect2(roundf(p.x) - 5.0 + i * 2.0, roundf(p.y) + 14.0, 1, 1), Color(0.5, 0.95, 1.0, 0.9))
