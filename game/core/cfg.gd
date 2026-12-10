@@ -35,6 +35,10 @@ const UNLOCK_PRICE := 100
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다.
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}
+# 대시 이동 방식별 걸리는 시간(초). 거리는 모두 DASH.dist 로 같다 (임시값).
+# teleport 그 자리에서 사라졌다가 도착점에 나타남, charge 그 거리를 빠르게 지나감, leap 뛰어올라 내려앉음
+const DASH_KIND := {"teleport": 0.16, "charge": 0.2, "leap": 0.26}
+const LEAP_H := 12.0   # 도약할 때 그림이 떠오르는 높이 (그림만. 판정 위치는 그대로)
 # 모바일: 빠르게 쓸면 대시. speed 는 게임 픽셀/초, dist 는 그 동안 움직인 최소 거리
 # 모바일 쓸기 대시. start: 화면에 손가락을 댄 뒤 이 시간 안에 쓸어야 대시다.
 # 그보다 오래 누르고 있다가 움직이면 홀드 이동으로 보고 대시하지 않는다 (임시값)

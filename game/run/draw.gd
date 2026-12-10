@@ -261,10 +261,13 @@ static func _player(c: CanvasItem, g, p) -> void:
 		var ka: float = 0.45 - i * 0.06
 		c.draw_texture_rect_region(sheet.tex, tr, src, Color(0.6, 0.85, 1.0, ka * 0.6))
 		glow.append([sheet.tex, src, tr, Transform2D(0.0, off), Color(0.35 * ka * 2.0, 0.6 * ka * 2.0, 1.0 * ka * 2.0)])
-	if p.dash_t > 0.0 or p.inv <= 0.0 or int(g.time * 15.0) % 2 == 1:
+	# 순간이동은 사라져 있는 동안 그리지 않는다. 도약은 그림자를 남기고 그림만 떠오른다
+	var hidden: bool = p.dash_t > 0.0 and p.dash_kind == "teleport" and g.dash_k(p) < 0.5
+	if p.hop > 0.5: c.draw_circle(Vector2(p.x, p.y + 18.0), 6.0 - p.hop * 0.15, Color(0, 0, 0, 0.35))
+	if not hidden and (p.dash_t > 0.0 or p.inv <= 0.0 or int(g.time * 15.0) % 2 == 1):
 		var m := tint
 		if p.dash_t > 0.0: m = Color(0.8, 0.95, 1.0, 0.85)
-		c.draw_texture_rect_region(sheet.tex, Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H), src, m)
+		c.draw_texture_rect_region(sheet.tex, Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - p.hop - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H), src, m)
 
 ## 판정점. 저속 이동 중에만 보이고, 탄 위에 그린다.
 static func _hitbox(c: CanvasItem, g, p) -> void:

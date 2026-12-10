@@ -97,6 +97,9 @@ class Player:
 	var dash_cd := 0.0
 	var dash_from := Vector2.ZERO
 	var dash_to := Vector2.ZERO
+	var dash_kind := "charge"   # 캐릭터의 dash.kind: teleport·charge·leap
+	var dash_time := 0.2        # 이번 대시에 걸리는 시간
+	var hop := 0.0              # 도약 중 그림이 떠오른 높이 (그림만)
 	var trail: Array = []
 	var anim := "idle"
 	var anim_t := 0.0
@@ -360,9 +363,9 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 		var px := p.x
 		if p.dash_t > 0.0:
 			p.dash_t -= dt
-			var k: float = 1.0 - max(0.0, p.dash_t) / C.DASH.time
-			var pos := p.dash_from.lerp(p.dash_to, 1.0 - (1.0 - k) * (1.0 - k))
+			var pos := _dash_pos(p)
 			p.x = pos.x; p.y = pos.y
+			_dash_tick(p)
 			if p.dash_t <= 0.0: p.inv = max(p.inv, C.DASH.inv_after)
 		else:
 			# 키보드 대각선과 조이스틱: 길이가 1을 넘지 않게
@@ -394,20 +397,49 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 		p.x = lerp(p.x, p.tx, min(1.0, dt * 25.0))
 		p.y = lerp(p.y, p.ty, min(1.0, dt * 25.0))
 		mvx = (p.x - px2) / dt
-		if p.dash_t > 0.0: p.dash_t -= dt
+		if p.dash_t > 0.0:
+			p.dash_t -= dt
+			_dash_tick(p)
 	p.firing = p.dash_t <= 0.0
 	p.focus = lerp(p.focus, 1.0 if p.focus_in else 0.0, min(1.0, dt * 10.0))
-	if p.dash_t > 0.0:
+	if p.dash_t > 0.0 and p.dash_kind != "teleport":
 		p.trail.push_front(Vector2(p.x, p.y))
 		if p.trail.size() > 6: p.trail.pop_back()
 	elif p.trail.size() > 0: p.trail.pop_back()
 	if not dead: p.def.update(self, p, dt)
 	_animate(p, mvx)
 
+## 진행도 0~1 (대시가 시작되면 0, 끝나면 1)
+func dash_k(p: Player) -> float:
+	return clamp(1.0 - max(0.0, p.dash_t) / p.dash_time, 0.0, 1.0)
+
+## 대시 방식에 따른 지금 위치. teleport 는 처음 절반은 출발점에서 사라져 있다가 도착점에 나타난다
+func _dash_pos(p: Player) -> Vector2:
+	var k := dash_k(p)
+	match p.dash_kind:
+		"teleport": return p.dash_from if k < 0.5 else p.dash_to
+		"leap": return p.dash_from.lerp(p.dash_to, k)
+	return p.dash_from.lerp(p.dash_to, 1.0 - (1.0 - k) * (1.0 - k))
+
+## 대시하는 동안 매 프레임: 도약 높이, 캐릭터의 dash_tick, 끝나는 순간의 on_dash_end
+func _dash_tick(p: Player) -> void:
+	var k := dash_k(p)
+	p.hop = sin(k * PI) * C.LEAP_H if p.dash_kind == "leap" else 0.0
+	if p.def.has_method("dash_tick"): p.def.dash_tick(self, p, k)
+	if p.dash_t <= 0.0:
+		p.hop = 0.0
+		if p.def.has_method("on_dash_end"): p.def.on_dash_end(self, p)
+
+func _dash_setup(p: Player) -> void:
+	var dd: Dictionary = p.def.get("dash") if p.def.get("dash") is Dictionary else {}
+	p.dash_kind = dd.get("kind", "charge")
+	p.dash_time = dd.get("time", C.DASH_KIND.get(p.dash_kind, C.DASH.time))
+	p.dash_t = p.dash_time
+
 func _start_dash(p: Player, dir: Vector2) -> void:
 	if dir == Vector2.ZERO: dir = Vector2.UP     # 방향 입력이 없으면 위로
 	dir = dir.normalized()
-	p.dash_t = C.DASH.time
+	_dash_setup(p)
 	p.dodge_n = 0
 	p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
@@ -420,7 +452,7 @@ func _start_dash(p: Player, dir: Vector2) -> void:
 ## 다른 쪽에서 일어난 대시를 이쪽에도 반영한다.
 func remote_dash(idx: int, fx_: float, fy: float, tx: float, ty: float) -> void:
 	var p: Player = players[idx]
-	p.dash_t = C.DASH.time
+	_dash_setup(p)
 	p.dash_from = Vector2(fx_, fy)
 	p.dash_to = Vector2(tx, ty)
 	p.def.on_dash(self, p)
