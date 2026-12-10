@@ -823,7 +823,8 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 	dmg *= k
 	e.hp -= dmg
 	e.last_src = src
-	if owner >= 0: gain(players[owner], dmg * C.GAUGE.per_damage)
+	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)
+	if owner >= 0 and src != "burst": gain(players[owner], dmg * C.GAUGE.per_damage)
 	if e.hp <= 0.0: kill(e, owner)
 
 # ══ 적 상태 (호스트가 건다. 게스트에는 그림용으로 알린다)

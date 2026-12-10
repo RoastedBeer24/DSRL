@@ -21,6 +21,20 @@ var dash := {"kind": "charge"}
 const RUSH := {"dmg": 55.0, "hit_r": 12.0, "shield": 9.0, "clear_r": 13.0}
 # 방패가 막는 탄: 기체를 향해 오는 방향과 탄 진행 방향 사이 각이 이 값 안이어야 한다 (라디안, 임시값)
 const SHIELD_FRONT := 1.05
+# 강화 수치 (임시값)
+const BLADE := {"dmg": 4.0, "every": 0.12}
+const CRESC := {"dmg": 22.0, "every": [7, 5], "clear": 14.0}
+const ONEPT := {"dmg": 9.6, "sp": 1040.0, "pen": 3, "turn": 3.5}
+const FAN := {"n": 5, "dmg": 3.2, "spread": 0.5, "focus": 0.12}
+const REFLECT := {"dmg": 12.0}
+const PARRY := {"win": 0.35, "rest": 0.6, "dmg": 10.0, "boost": 3}
+const AEGIS := {"r": 18.0, "max": 2, "every": 4.0}
+const BASH := {"dps": 40.0, "pop_r": 40.0, "pop_dmg": 60.0}
+const SANCT := {"r": 48.0, "t": 5.0, "dps": 150.0}
+const TRIPLE := {"gap": 0.25, "k": 0.45, "tilt": 0.35}
+const OATH := {"t": 7.0, "extra_max": 4.0}
+const PATH := {"t": 1.2, "w": 10.0, "dps": 50.0}
+const DOUBLE := {"win": 0.6, "k": 1.5}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완수. ……조, 조금은 칭찬해도 됩니다.\"", "lose": "\"아직… 수련이 부족했습니다.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -38,106 +52,239 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "edge", "branch": "검기", "name": "벼린 날", "max": 3,
-			"desc": func(lv): return "검기 피해 +%d%%." % (20 * lv)},
-		{"id": "pierce", "branch": "검기", "name": "꿰뚫는 검", "max": 2,
-			"desc": func(lv): return "검기가 적을 %d명까지 꿰뚫는다." % (2 + lv)},
-		{"id": "rapid", "branch": "검기", "name": "연속 찌르기", "max": 2,
-			"desc": func(lv): return "검기를 %d%% 더 빨리 쏜다." % (15 * lv)},
-		{"id": "crescent", "branch": "검기", "name": "초승달 베기", "max": 2,
-			"desc": func(lv): return "%d번째 검기마다 넓은 초승달이 나가 지나는 적을 모두 벤다." % (7 - 2 * lv)},
-		{"id": "shield", "branch": "방패", "name": "두꺼운 방패", "max": 2,
-			"desc": func(lv): return "방패가 막는 투사체 %d발 (광선은 못 막는다)." % (3 + 2 * lv)},
-		{"id": "regen", "branch": "방패", "name": "짧은 기도", "max": 2,
-			"desc": func(lv): return "방패가 %.1f초마다 한 발씩 회복된다." % (3.0 - 0.8 * lv)},
-		{"id": "reflect", "branch": "방패", "name": "되받아치기", "max": 2,
-			"desc": func(lv): return "방패로 막은 탄이 빛의 화살이 되어 돌아간다. 피해 %d." % (12 * lv)},
-		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
-			"desc": func(lv): return "버스트 게이지가 %d%% 더 빨리 찬다." % (40 * lv),
-			"apply": func(_g, p, lv): p.mods.charge = 1.0 + 0.4 * lv},
-		{"id": "judg", "branch": "버스트", "name": "심판의 여운", "max": 1,
-			"desc": func(_lv): return "버스트를 쓴 뒤 7초 동안 검기 피해가 1.8배."},
-		{"id": "sanct", "branch": "버스트", "name": "성역", "max": 1,
-			"desc": func(_lv): return "버스트를 쓰면 방패가 가득 차고, 7초 동안 닳지 않는다."},
+		{"id": "crescent", "branch": "기본", "cat": "atk", "name": "초승달 베기", "max": 2,
+			"desc": func(lv): return ("%d번째 발사마다 초승달 검기(피해 %d, 꿰뚫음)." % [CRESC.every[lv - 1], CRESC.dmg]) + (" 지나는 길의 탄도 벤다." if lv >= 2 else "")},
+		{"id": "onepoint", "branch": "기본 · 변형", "cat": "atk", "name": "일점 찌르기", "max": 1, "excl": ["bladefan"],
+			"desc": func(_lv): return "검기 두 줄 대신 길고 빠른 찌르기 한 줄. 피해 2.4배, 적 3명을 꿰뚫고 날카롭게 꺾인다."},
+		{"id": "bladefan", "branch": "기본 · 변형", "cat": "atk", "name": "검기 부채", "max": 1, "excl": ["onepoint"],
+			"desc": func(_lv): return "검기가 다섯 갈래 부채꼴로. 저속 중에는 부채가 좁아져 한 적에게 몰린다."},
+		{"id": "reflect", "branch": "보조", "cat": "atk", "name": "되받아치기", "max": 2,
+			"desc": func(lv): return "방패로 막은 탄이 빛의 화살이 되어 적을 쫓는다(피해 %d)." % REFLECT.dmg + (" 화살이 두 적을 꿰뚫고, 막을 때 곁의 탄 하나도 지운다." if lv >= 2 else "")},
+		{"id": "parry", "branch": "보조 · 변형", "cat": "atk", "name": "완벽한 방어", "max": 1, "excl": ["aegis"],
+			"desc": func(_lv): return "저속을 막 시작한 0.35초 동안 막은 탄은 방패가 닳지 않고 적에게 튕겨 간다. 튕겨 내면 다음 검기 3번이 2배."},
+		{"id": "aegis", "branch": "보조 · 변형", "cat": "def", "name": "빛의 방벽", "max": 1, "excl": ["parry"],
+			"desc": func(_lv): return "저속 중 방패가 둥근 방벽이 되어 모든 방향의 탄을 막는다. 막는 수 2, 4초마다 회복."},
+		{"id": "shieldbash", "branch": "보조", "cat": "atk", "name": "방패 강타", "max": 2,
+			"desc": func(lv): return "저속 중 방패 앞의 적에게 초당 %d." % BASH.dps + (" 방패가 다 닳는 순간 터져 둘레의 탄을 지우고 %d 피해." % BASH.pop_dmg if lv >= 2 else "")},
+		{"id": "sanctum", "branch": "버스트 · 변형", "cat": "atk", "name": "성역", "max": 1, "excl": ["triple"],
+			"desc": func(_lv): return "일섬 대신 쓴 자리에 5초 동안 성역을 편다. 들어온 탄은 사라지고 안의 적은 초당 150 피해."},
+		{"id": "triple", "branch": "버스트 · 변형", "cat": "atk", "name": "삼연 일섬", "max": 1, "excl": ["sanctum"],
+			"desc": func(_lv): return "일섬이 가운데·왼쪽·오른쪽으로 세 번 나간다. 한 번의 위력은 0.45배."},
+		{"id": "oath", "branch": "버스트", "cat": "util", "name": "기사의 맹세", "max": 2,
+			"desc": func(lv): return "버스트를 쓰면 방패가 가득 차고 7초 동안 닳지 않는다." + (" 그동안 막을 때마다 검기 한 줄이 더 나간다." if lv >= 2 else "")},
+		{"id": "lightpath", "branch": "대시 · 변형", "cat": "atk", "name": "빛의 궤적", "max": 1,
+			"desc": func(_lv): return "돌진한 길에 빛의 띠가 1.2초 남아 닿은 탄을 지우고 적에게 초당 50."},
+		{"id": "doublecharge", "branch": "대시 · 변형", "cat": "atk", "name": "연속 돌진", "max": 1,
+			"desc": func(_lv): return "돌진이 끝나고 0.6초 안에 한 번 더 돌진할 수 있다. 두 번째 돌진의 피해 1.5배."},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0, "rush_hit": {}}
+	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0, "rush_hit": {},
+		"focus_t": 0.0, "rest": 0.0, "boost": 0, "extra": 0, "sanct": [], "paths": [], "chain": 0.0, "second": false, "trip": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	# 탄 그리기: pixelfx 로 구운 시트를 진행 방향으로 돌려 그린다
 	k.draw_blade = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y)
+	k.draw_point = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y, Color(1.3, 1.3, 1.5), 1.5)
 	k.draw_crescent = func(c, s): D.fx_rot(c, fxs["celes-crescent"], D.loop_frame(g, fxs["celes-crescent"]), s.ang, s.x, s.y)
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"]), s.ang, s.x, s.y)
 	# 버스트 '빛의 일섬': 큰 초승달 검기
-	k.draw_burst = func(c, s): D.fx_frame(c, fxs["celes-burst"], D.loop_frame(g, fxs["celes-burst"]), s.x, s.y - 42.0)
+	k.draw_burst = func(c, s): D.fx_rot(c, fxs["celes-burst"], D.loop_frame(g, fxs["celes-burst"]), s.ang + PI / 2.0, s.x + cos(s.ang) * 42.0, s.y + sin(s.ang) * 42.0, Color.WHITE, s.get("sc", 1.0))
 	k.draw_none = func(_c, _s): pass
 
 func _shield_max(p) -> int:
-	return 3 + 2 * p.up.shield
+	return AEGIS.max if p.up.aegis > 0 else 3
+
+func _shield_every(p) -> float:
+	return AEGIS.every if p.up.aegis > 0 else 3.0
 
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.emp = max(0.0, k.emp - dt)
 	k.sh_flash = max(0.0, k.sh_flash - dt)
-	# 메인 샷: 곧게 나가는 검기 두 줄
+	k.rest = max(0.0, k.rest - dt)
+	# 연속 돌진: 첫 돌진 뒤 잠깐 다시 돌진할 수 있다. 창이 지나면 평소 재사용 대기로 돌아간다
+	if k.chain > 0.0:
+		k.chain -= dt
+		if k.chain <= 0.0 and p.dash_t <= 0.0: p.dash_cd = C.DASH.cd * p.mods.dash_cd - DOUBLE.win
+	# 저속을 막 시작한 시간 (완벽한 방어의 받아치기 창)
+	if p.focus > 0.5:
+		if k.focus_t == 0.0 and k.rest > 0.0: k.focus_t = 99.0   # 저속을 너무 빨리 다시 쓰면 창이 열리지 않는다
+		k.focus_t += dt
+	else:
+		if k.focus_t > 0.0: k.rest = PARRY.rest
+		k.focus_t = 0.0
+	_update_zones(g, p, dt)
+	# 메인 샷: 곧게 나가는 검기 두 줄 (변형: 일점 찌르기 한 줄, 검기 부채 다섯 갈래)
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
-		k.fire_cd += 0.12 / (1.0 + 0.15 * p.up.rapid)
+		k.fire_cd += BLADE.every * p.mods.rate
 		k.volley += 1
-		var dmg: float = 4.0 * (1.0 + 0.2 * p.up.edge) * (1.8 if k.emp > 0.0 and p.up.judg > 0 else 1.0)
-		var off: float = 2.0 if p.focus_in else 9.0
-		for i in 2:
-			g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": dmg, "r": 5.0, "turn": 1.7, "range": 260.0, "pen": 1 + p.up.pierce, "seed": k.volley + i * 3, "owner": p.idx, "draw": k.draw_blade})
-		if p.up.crescent > 0 and k.volley % (7 - 2 * p.up.crescent) == 0:
-			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": 45.0 * (1.0 + 0.2 * p.up.edge), "r": 17.0, "pierce": true, "owner": p.idx, "draw": k.draw_crescent})
+		var mul := 1.0
+		if k.boost > 0:
+			mul = 2.0
+			k.boost -= 1
+		var extra: int = 0
+		if k.extra > 0:
+			extra = 1
+			k.extra -= 1
+		if p.up.onepoint > 0:
+			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": ONEPT.sp, "dmg": ONEPT.dmg * mul, "r": 4.0, "turn": ONEPT.turn, "range": 320.0, "pen": ONEPT.pen, "seed": k.volley, "owner": p.idx, "src": "main", "draw": k.draw_point})
+		elif p.up.bladefan > 0:
+			var spr: float = lerp(FAN.spread, FAN.focus, clamp(p.focus, 0.0, 1.0))
+			for i in FAN.n:
+				var a: float = UP + (i - (FAN.n - 1) / 2.0) * spr / ((FAN.n - 1) / 2.0)
+				g.add_shot({"x": p.x, "y": p.y - 16.0, "ang": a, "sp": 500.0, "dmg": FAN.dmg * mul, "r": 4.0, "turn": 1.0, "range": 240.0, "pen": 1, "seed": k.volley + i, "owner": p.idx, "src": "main", "draw": k.draw_blade})
+		else:
+			var off: float = 2.0 if p.focus_in else 9.0
+			for i in 2:
+				g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": BLADE.dmg * mul, "r": 5.0, "turn": 1.7, "range": 260.0, "pen": 1, "seed": k.volley + i * 3, "owner": p.idx, "src": "main", "draw": k.draw_blade})
+		for i in extra:
+			g.add_shot({"x": p.x, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": BLADE.dmg, "r": 5.0, "turn": 2.5, "range": 300.0, "pen": 1, "seed": k.volley + 7, "owner": p.idx, "src": "main", "draw": k.draw_blade})
+		var cl: int = p.up.crescent
+		if cl > 0 and k.volley % CRESC.every[cl - 1] == 0:
+			var cs := {"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": CRESC.dmg, "r": 17.0, "pen": 99, "owner": p.idx, "src": "main", "draw": k.draw_crescent}
+			if cl >= 2: cs.clear = CRESC.clear
+			g.add_shot(cs)
 	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.
 	var mx: int = _shield_max(p)
 	if k.sh < mx:
 		k.sh_cd += dt
-		var every: float = 3.0 - 0.8 * p.up.regen
+		var every: float = _shield_every(p)
 		if k.sh_cd >= every:
 			k.sh_cd -= every
 			k.sh = min(float(mx), k.sh + 1.0)
 	else: k.sh_cd = 0.0
-	if p.focus > 0.5 and p.dash_t <= 0.0 and k.sh >= 1.0:
-		var hold: bool = k.emp > 0.0 and p.up.sanct > 0
-		for b in g.bul:
-			if b.dead or abs(b.x - p.x) > 15.0 + b.b.r or b.y > p.y - 12.0 or b.y < p.y - 30.0 - b.b.r: continue
+	if p.focus > 0.5 and p.dash_t <= 0.0:
+		# 방패 강타: 방패 앞의 적을 친다
+		if p.up.shieldbash > 0 and k.sh >= 1.0:
+			for e in g.foes:
+				if e.dead: continue
+				if abs(e.x - p.x) < 15.0 + e.r and e.y < p.y - 8.0 and e.y > p.y - 34.0 - e.r: g.hurt(e, BASH.dps * dt, p.idx, "sub")
+		if k.sh >= 1.0: _block(g, p)
+
+## 방패로 막기. 완벽한 방어의 창 안이거나 맹세 중이면 닳지 않는다
+func _block(g, p) -> void:
+	var k: Dictionary = p.kit
+	var parry: bool = p.up.parry > 0 and k.focus_t < PARRY.win
+	var hold: bool = parry or (k.emp > 0.0 and p.up.oath > 0)
+	for b in g.bul:
+		if b.dead: continue
+		if p.up.aegis > 0:
+			if Vector2(b.x - p.x, b.y - p.y).length() > AEGIS.r + b.b.r: continue
+		else:
+			if abs(b.x - p.x) > 15.0 + b.b.r or b.y > p.y - 12.0 or b.y < p.y - 30.0 - b.b.r: continue
 			# 정면에서 방패 쪽(아래)으로 날아오는 탄만: 옆으로 흘러가거나 위로 가는 탄은 막지 않는다
 			if absf(angle_difference(b.ang, PI / 2.0)) > SHIELD_FRONT: continue
-			g.block_bullet(b)
-			g.add_fx("celes-shield-hit", b.x, b.y)
-			k.sh_flash = 0.12
-			if not hold: k.sh -= 1.0
-			if p.up.reflect > 0:
-				g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": 12.0 * p.up.reflect, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "draw": k.draw_bolt})
-			if k.sh < 1.0: break
+		g.block_bullet(b)
+		g.add_fx("celes-shield-hit", b.x, b.y)
+		k.sh_flash = 0.12
+		if parry:
+			k.boost = PARRY.boost * 2
+			g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 460.0, "dmg": PARRY.dmg, "r": 4.0, "turn": 6.0, "range": 360.0, "owner": p.idx, "src": "sub", "draw": k.draw_bolt})
+		if p.up.oath >= 2 and k.emp > 0.0: k.extra = min(OATH.extra_max, k.extra + 1)
+		if p.up.reflect > 0:
+			var rs := {"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": REFLECT.dmg, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "src": "sub", "draw": k.draw_bolt}
+			if p.up.reflect >= 2:
+				rs.pen = 2
+				var near_b = null
+				var nd := 16.0
+				for b2 in g.bul:
+					if b2.dead: continue
+					var d2 := Vector2(b2.x - b.x, b2.y - b.y).length()
+					if d2 < nd: nd = d2; near_b = b2
+				if near_b: g.block_bullet(near_b)
+			g.add_shot(rs)
+		if not hold:
+			k.sh -= 1.0
+			if k.sh < 1.0 and p.up.shieldbash >= 2: _pop(g, p)
+		if k.sh < 1.0: break
 
-## 버스트: 빛의 일섬. 거대한 초승달 검기가 위로 날아가며 탄을 지우고 벤다.
+## 방패 강타 2단계: 방패가 다 닳는 순간 터진다
+func _pop(g, p) -> void:
+	g.add_fx("burst", p.x, p.y - 10.0)
+	for b in g.bul:
+		if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < BASH.pop_r: g.block_bullet(b)
+	for e in g.foes:
+		if not e.dead and Vector2(e.x - p.x, e.y - p.y).length() < BASH.pop_r + e.r: g.hurt(e, BASH.pop_dmg, p.idx, "sub")
+
+## 성역과 빛의 띠
+func _update_zones(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	for z in k.sanct:
+		z.t -= dt
+		for b in g.bul:
+			if not b.dead and Vector2(b.x - z.x, b.y - z.y).length() < SANCT.r: g.block_bullet(b)
+		for e in g.foes:
+			if not e.dead and Vector2(e.x - z.x, e.y - z.y).length() < SANCT.r + e.r: g.hurt(e, SANCT.dps * dt, p.idx, "burst")
+		if Vector2(p.x - z.x, p.y - z.y).length() < SANCT.r: k.sh = float(_shield_max(p))
+	k.sanct = k.sanct.filter(func(z): return z.t > 0.0)
+	for z in k.paths:
+		z.t -= dt
+		var a: Vector2 = z.a
+		var b2: Vector2 = z.b
+		for b in g.bul:
+			if not b.dead and Geometry2D.get_closest_point_to_segment(Vector2(b.x, b.y), a, b2).distance_to(Vector2(b.x, b.y)) < PATH.w / 2.0 + b.b.r: g.block_bullet(b)
+		for e in g.foes:
+			if not e.dead and Geometry2D.get_closest_point_to_segment(Vector2(e.x, e.y), a, b2).distance_to(Vector2(e.x, e.y)) < PATH.w / 2.0 + e.r: g.hurt(e, PATH.dps * dt, p.idx, "dash")
+	k.paths = k.paths.filter(func(z): return z.t > 0.0)
+	# 삼연 일섬: 남은 일섬을 차례로
+	for t in k.trip:
+		t.t -= dt
+		if t.t <= 0.0: _slash(g, p, t.x, t.y, t.ang, TRIPLE.k)
+	k.trip = k.trip.filter(func(t): return t.t > 0.0)
+
+## 버스트: 빛의 일섬. 거대한 초승달 검기가 날아가며 탄을 지우고 벤다. (변형: 성역, 삼연 일섬)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	g.add_fx("burst", p.x, p.y)
 	g.clear_ring(p.x, p.y, 520.0, 0.5)
 	g.shake = 0.3
-	k.emp = 7.0
-	if p.up.sanct > 0: k.sh = float(_shield_max(p))
-	# 큰 초승달 검기 그림 하나(판정 없음)와, 초승달 호를 따라 늘어선 보이지 않는 판정 조각들이 같은 속도로 올라간다.
-	# 그림의 기준점은 앞날 꼭대기에서 18 아래, 호는 반지름 150 (fx/dsrl/celes-burst.js). 그림 칸은 기준점 아래로 66 까지라
-	# 그림용 탄은 42 아래에 두고 그린다: 탄이 화면 위로 나가 사라질 때 그림도 막 화면을 벗어난다.
-	var oy: float = p.y - 20.0
-	g.add_shot({"x": p.x, "y": oy + 42.0, "ang": UP, "sp": 330.0, "dmg": 0.0, "r": -999.0, "owner": -1, "draw": k.draw_burst})
+	k.emp = OATH.t
+	if p.up.oath > 0: k.sh = float(_shield_max(p))
+	if p.up.sanctum > 0:
+		k.sanct.append({"x": p.x, "y": p.y - 20.0, "t": SANCT.t * p.mods.bdur})
+		return
+	if p.up.triple > 0:
+		_slash(g, p, p.x, p.y, UP, TRIPLE.k)
+		k.trip.append({"t": TRIPLE.gap, "x": p.x, "y": p.y, "ang": UP - TRIPLE.tilt})
+		k.trip.append({"t": TRIPLE.gap * 2.0, "x": p.x, "y": p.y, "ang": UP + TRIPLE.tilt})
+		return
+	_slash(g, p, p.x, p.y, UP, 1.0)
+
+## 초승달 일섬 하나: 그림 하나(판정 없음)와, 초승달 호를 따라 늘어선 보이지 않는 판정 조각들이 같은 속도로 나아간다.
+## 그림의 기준점은 앞날 꼭대기에서 18 아래, 호는 반지름 150 (fx/dsrl/celes-burst.js).
+func _slash(g, p, x: float, y: float, ang: float, mul: float) -> void:
+	var k: Dictionary = p.kit
+	var fwd := Vector2(cos(ang), sin(ang))
+	var side := Vector2(-fwd.y, fwd.x)
+	var o := Vector2(x, y) + fwd * 20.0
+	# 그림용 탄은 42 뒤에 두고 42 앞에 그린다: 탄이 화면 밖으로 나가 사라질 때 그림도 막 화면을 벗어난다
+	g.add_shot({"x": o.x - fwd.x * 42.0, "y": o.y - fwd.y * 42.0, "ang": ang, "sp": 330.0, "dmg": 0.0, "r": -999.0, "owner": -1, "draw": k.draw_burst})
 	for i in 9:
 		var dx: float = (i - 4) * 26.0
-		var ay: float = -18.0 + 150.0 - sqrt(150.0 * 150.0 - dx * dx) + 9.0   # 호의 두꺼운 부분 가운데
-		g.add_shot({"x": p.x + dx, "y": oy + ay, "ang": UP, "sp": 330.0, "dmg": 520.0, "r": 18.0, "pierce": true, "clear": 22.0, "owner": -1, "draw": k.draw_none})
+		var ay: float = -18.0 + 150.0 - sqrt(150.0 * 150.0 - dx * dx) + 9.0   # 호의 두꺼운 부분 가운데 (앞쪽이 -)
+		var q: Vector2 = o + side * dx - fwd * ay
+		g.add_shot({"x": q.x, "y": q.y, "ang": ang, "sp": 330.0, "dmg": 520.0 * mul, "r": 18.0, "pierce": true, "clear": 22.0, "owner": p.idx, "src": "burst", "draw": k.draw_none})
 
 ## 대시: 방패를 앞세운 돌진. 방패 앞의 탄을 지우고, 몸에 닿은 적에게 대시 한 번에 한 번씩 피해를 준다.
 ## 양쪽 화면에서 불리고 위치는 출발·도착점으로 똑같이 계산한다. 피해는 g.hurt 가 호스트에서만 준다.
 func on_dash(g, p) -> void:
-	p.kit.rush_hit = {}
+	var k: Dictionary = p.kit
+	k.rush_hit = {}
+	# 연속 돌진: 창 안에서 쓴 두 번째 돌진
+	k.second = k.chain > 0.0
+	k.chain = 0.0
 	g.add_fx("celes-shield-hit", p.dash_from.x, p.dash_from.y)
+
+func on_dash_end(_g, p) -> void:
+	var k: Dictionary = p.kit
+	if p.up.lightpath > 0: k.paths.append({"a": p.dash_from, "b": p.dash_to, "t": PATH.t})
+	if p.up.doublecharge > 0 and not k.second:
+		k.chain = DOUBLE.win
+		p.dash_cd = 0.0
+	k.second = false
 
 func dash_tick(g, p, k: float) -> void:
 	var pos: Vector2 = g.dash_at(p, k)
@@ -152,12 +299,20 @@ func dash_tick(g, p, k: float) -> void:
 		if e.dead or p.kit.rush_hit.has(e.id): continue
 		if pos.distance_to(Vector2(e.x, e.y)) < RUSH.hit_r + e.r or front.distance_to(Vector2(e.x, e.y)) < RUSH.clear_r + e.r:
 			p.kit.rush_hit[e.id] = true
-			g.hurt(e, RUSH.dmg, p.idx)
+			g.hurt(e, RUSH.dmg * (DOUBLE.k if p.kit.second else 1.0), p.idx, "dash")
 			g.add_fx("celes-shield-hit", front.x, front.y)
 			g.shake = max(g.shake, 0.08)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	# 성역: 쓴 자리의 둥근 빛
+	for z in k.sanct:
+		var a: float = clamp(z.t, 0.0, 1.0)
+		D.ring(c, Vector2(z.x, z.y), SANCT.r, GOLD, 0.7 * a, 0.0, TAU, 2.0)
+		D.ring(c, Vector2(z.x, z.y), SANCT.r - 5.0 + sin(g.time * 6.0) * 2.0, WHITE, 0.35 * a, 0.0, TAU, 1.0)
+	# 빛의 궤적: 돌진한 길의 띠
+	for z in k.paths:
+		D.streak(c, z.a, z.b, GOLD, clamp(z.t / PATH.t, 0.0, 1.0), PATH.w * 0.6)
 	if p.dash_t > 0.0:
 		# 돌진: 지나온 길에 베인 빛 자국, 앞에는 진행 방향으로 돌린 방패
 		var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
@@ -170,9 +325,14 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		return
 	var n: int = int(k.sh)
 	if p.focus > 0.5 and n > 0:
-		# 방패: 앞쪽의 호. 방금 막았으면 밝게 번쩍인다
-		var sh: Dictionary = g.A.fx["celes-shield"]
-		D.fx_frame(c, sh, D.loop_frame(g, sh), p.x, p.y - 16.0, 1.0, Color(1.6, 1.6, 1.6) if k.sh_flash > 0.0 else Color.WHITE)
+		if p.up.aegis > 0:
+			# 빛의 방벽: 둘레를 감싸는 둥근 막
+			D.ring(c, Vector2(p.x, p.y), AEGIS.r, GOLD, 1.0 if k.sh_flash > 0.0 else 0.6, 0.0, TAU, 1.5)
+		else:
+			# 방패: 앞쪽의 호. 방금 막았으면 밝게 번쩍인다. 받아치기 창이면 더 밝다
+			var sh: Dictionary = g.A.fx["celes-shield"]
+			var br: bool = k.sh_flash > 0.0 or (p.up.parry > 0 and k.focus_t < PARRY.win)
+			D.fx_frame(c, sh, D.loop_frame(g, sh), p.x, p.y - 16.0, 1.0, Color(1.6, 1.6, 1.6) if br else Color.WHITE)
 	# 남은 방패 수: 발밑의 점
 	var mx: int = _shield_max(p)
 	for i in mx:
