@@ -28,7 +28,7 @@ scripts/run-test.sh "<단계;단계;…>" [창크기=540x960]
 | `flick:dx,dy` | 쓸기 (대시) |
 | `shot:경로.png` | 창 전체를 저장한다 |
 | `state` | 맨 위 장면의 상태를 `STATE {…}` 한 줄로 출력한다 |
-| `call:이름` | 장면의 시험용 기능. 플레이: `god` 무적, `boss` 웨이브를 건너뛰고 보스, `youkai`·`fantasy`·`scifi` 그 세계 보스로 바로, `hurtboss` 보스 체력 30% 깎기, `killboss`, `final` 최종 구역으로, `fill` 게이지 채우기, `allup` 모든 강화 1단계, `fixed` 같은 세계·같은 웨이브로 구역 다시 시작(캐릭터 비교용), `track` 기체가 보스(없으면 가까운 적) 아래를 따라감, `dash`, `die`. 로비: `host`, `browse`, `joinlocal`, `accept`, `reject`, `start` |
+| `call:이름` | 장면의 시험용 기능. 플레이: `god` 무적, `boss` 웨이브를 건너뛰고 보스, `youkai`·`fantasy`·`scifi` 그 세계 보스로 바로, `hurtboss` 보스 체력 30% 깎기, `killboss`, `final` 최종 구역으로, `fill` 게이지 채우기, `allup` 모든 강화 1단계, `fixed` 같은 세계·같은 웨이브로 구역 다시 시작(캐릭터 비교용), `beamhit`·`bullethit` 무적을 풀고 기체 위로 광선·탄 하나, `track` 기체가 보스(없으면 가까운 적) 아래를 따라감, `dash`, `die`. 로비: `host`, `browse`, `joinlocal`, `accept`, `reject`, `start` |
 | `quit` | 끝낸다 |
 
 예: 제목 → 시작 → 보스까지 가서 한 장 찍기

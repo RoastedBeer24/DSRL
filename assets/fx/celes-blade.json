@@ -5,42 +5,42 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   },
   {
    "filename": "celes-blade 1",
    "frame": {
-    "x": 28,
+    "x": 30,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   },
@@ -48,43 +48,43 @@
    "filename": "celes-blade 2",
    "frame": {
     "x": 0,
-    "y": 10,
-    "w": 28,
-    "h": 10
+    "y": 11,
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   },
   {
    "filename": "celes-blade 3",
    "frame": {
-    "x": 28,
-    "y": 10,
-    "w": 28,
-    "h": 10
+    "x": 30,
+    "y": 11,
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   },
@@ -92,43 +92,43 @@
    "filename": "celes-blade 4",
    "frame": {
     "x": 0,
-    "y": 20,
-    "w": 28,
-    "h": 10
+    "y": 22,
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   },
   {
    "filename": "celes-blade 5",
    "frame": {
-    "x": 28,
-    "y": 20,
-    "w": 28,
-    "h": 10
+    "x": 30,
+    "y": 22,
+    "w": 30,
+    "h": 11
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "sourceSize": {
-    "w": 28,
-    "h": 10
+    "w": 30,
+    "h": 11
    },
    "duration": 50
   }
@@ -139,8 +139,8 @@
   "image": "celes-blade.png",
   "format": "RGBA8888",
   "size": {
-   "w": 56,
-   "h": 30
+   "w": 60,
+   "h": 33
   },
   "scale": "1",
   "frameTags": [
@@ -158,11 +158,11 @@
    "loop": true,
    "frames": 6,
    "frameSize": [
-    28,
-    10
+    30,
+    11
    ],
    "pivot": [
-    20,
+    19,
     5
    ],
    "columns": 2

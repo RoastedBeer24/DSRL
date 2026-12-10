@@ -190,7 +190,10 @@ func draw_game(c: CanvasItem) -> void:
 	ui.c = c
 	ui.hires.clear()
 	c.draw_rect(Rect2(0, 0, C.W, C.H), C.COL_BG)
-	for s in scenes: s.draw(c)
+	for s in scenes:
+		ui.top = s == scenes[-1]
+		s.draw(c)
+	ui.top = true
 	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
 
 func push(s) -> void:

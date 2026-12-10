@@ -205,6 +205,12 @@ func test(cmd: String) -> void:
 	match cmd:
 		"god": g.god = true
 		"track": track = true
+		"beamhit":   # 무적을 풀고 기체 위로 세로 광선 하나 (방패가 광선을 못 막는지 확인용)
+			g.god = false
+			g.beam(g.me.x, -4.0, PI / 2.0, {"warn": 0.4, "life": 0.4, "width": 10.0})
+		"bullethit":   # 무적을 풀고 기체 위에서 탄 하나를 떨어뜨린다
+			g.god = false
+			g.shoot(g.me.x, g.me.y - 120.0, PI / 2.0, 200.0, "orb:cyan")
 		"boss":
 			g.queue.clear()
 			g.wave_t = -9.0

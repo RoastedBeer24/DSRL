@@ -49,6 +49,11 @@ func update(dt: float) -> void:
 	if inp.tapped(_arrow(-1)): turn = -1
 	elif inp.tapped(_arrow(1)): turn = 1
 	if turn != 0: _pick(turn)
+	# 초상화를 누르면 캐릭터 정보창
+	if inp.tapped(Rect2(71, 86, 128, 128)):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/charinfo.gd").new(app, ch))
+		return
 	var go := ""
 	if inp.confirm(): go = items[sel][1]
 	for i in items.size():
@@ -76,6 +81,9 @@ func draw(c: CanvasItem) -> void:
 	var por: Dictionary = app.assets.chars[ch.id].portraits
 	ui.portrait(por.get("smile", por.base), 71, 86, 128, Color.WHITE, ch.color)
 	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
+	# 초상화를 누를 수 있다는 표시
+	ui.panel(186, 87, 12, 12, ch.color, Color(0.06, 0.04, 0.1, 0.85))
+	ui.text("i", 192, 88, {"size": "s", "align": "center", "color": ch.color})
 	var bob: float = roundf(sin(t * 5.0))
 	ui.text("◀", 53 - bob, 142, {"align": "center", "color": ch.color})
 	ui.text("▶", 217 + bob, 142, {"align": "center", "color": ch.color})

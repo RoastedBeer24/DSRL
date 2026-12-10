@@ -16,6 +16,18 @@ var asset := "celes"
 var color := Color("ffd76a")
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완수. ……조, 조금은 칭찬해도 됩니다.\"", "lose": "\"아직… 수련이 부족했습니다.\""}
+# 제목 화면의 캐릭터 정보창에 나오는 글
+var info := {
+	"world": "마법 왕국의 하늘",
+	"intro": "마법 학원 기사단의 견습 성기사. 규칙과 예의를 중시하는 모범생으로, 학원을 뛰쳐나간 동기 노엘을 쫓고 있다.",
+	"trait": "방패로 앞에서 날아오는 투사체를 막는다. 광선은 막지 못한다.",
+	"skills": [
+		["메인 샷", "검기. 두 줄로 나가 가까운 적을 따라가며, 적을 꿰뚫는다."],
+		["서브웨폰", "방패. 저속 중에 앞을 막아 투사체를 지운다. 막는 수는 시간이 지나면 회복된다. 광선은 못 막는다."],
+		["버스트", "빛의 일섬. 화면을 가로지르는 칼날이 위로 쓸고 올라가며 탄을 지운다."],
+		["대시", "순간 이동. 대시 중에는 무적이다."],
+	],
+}
 
 func upgrades() -> Array:
 	return [
@@ -28,7 +40,7 @@ func upgrades() -> Array:
 		{"id": "crescent", "branch": "검기", "name": "초승달 베기", "max": 2,
 			"desc": func(lv): return "%d번째 검기마다 넓은 초승달이 나가 지나는 적을 모두 벤다." % (7 - 2 * lv)},
 		{"id": "shield", "branch": "방패", "name": "두꺼운 방패", "max": 2,
-			"desc": func(lv): return "방패가 막는 탄 %d발." % (3 + 2 * lv)},
+			"desc": func(lv): return "방패가 막는 투사체 %d발 (광선은 못 막는다)." % (3 + 2 * lv)},
 		{"id": "regen", "branch": "방패", "name": "짧은 기도", "max": 2,
 			"desc": func(lv): return "방패가 %.1f초마다 한 발씩 회복된다." % (3.0 - 0.8 * lv)},
 		{"id": "reflect", "branch": "방패", "name": "되받아치기", "max": 2,

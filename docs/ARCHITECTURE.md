@@ -51,6 +51,10 @@ main.gd (Control, 창 전체)
 
 보스 상태: `enter`(등장, 무적) → `fight` ⇄ `shift`(페이즈 전환, 무적) → `down`(쓰러짐. 격파 대화가 끝날 때까지 남는다) → `leave`(물러남).
 
+## 초상화 그리기
+
+초상화는 선명하게 보이도록 게임 화면과 따로 창 해상도로 그린다(`ui.hires` → `core/overlay.gd`). 단 맨 위 장면의 초상화만 그렇게 그리고, 아래 깔린 장면의 초상화는 게임 화면 안에 그린다(`ui.top`, `main.draw_game`). 그래야 일시정지·설정·정보창이 초상화를 덮는다.
+
 ## 코옵 (LAN)
 
 - `game/core/net.gd`: 방 알림(UDP 방송, 포트 47271), 연결(ENet, 포트 47270), 참여 요청·승인·거절 잠금, 메시지 전달.
@@ -85,7 +89,7 @@ main.gd (Control, 창 전체)
 |---|---|
 | 수치(체력, 대시, 코옵 배율 등) | `game/core/cfg.gd` |
 | 캐릭터의 공격·강화 | `game/content/kohaku.gd`, `celes.gd`, `fa01.gd` |
-| 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다 |
+| 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림, `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
 | 공용 강화 | `game/content/upgrades.gd` |

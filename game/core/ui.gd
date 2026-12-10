@@ -7,6 +7,7 @@ var font: Font            # Galmuri11 (12px, 24px)
 var font_s: Font          # Galmuri9 (10px)
 var hires: Array = []     # [tex, Rect2(게임 좌표), Color]
 var inp
+var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 장면마다 정한다)
 
 func load_fonts() -> void:
 	font = load("res://assets/ui/fonts/Galmuri11.ttf")
@@ -74,19 +75,18 @@ func panel(x: float, y: float, w: float, h: float, border := Color("5a4a7a"), fi
 	c.draw_rect(Rect2(x, y, w, h), fill)
 	c.draw_rect(Rect2(x + 0.5, y + 0.5, w - 1, h - 1), border, false, 1.0)
 
-## 화면 전체를 어둡게. 앞 장면이 쌓아 둔 초상화도 같이 어두워진다.
+## 화면 전체를 어둡게. 아래 장면의 초상화는 게임 화면 안에 그려져 있으므로 함께 어두워진다.
 func dim(a: float) -> void:
 	c.draw_rect(Rect2(0, 0, 270, 480), Color(0.03, 0.02, 0.06, a))
-	if a >= 0.9:
-		hires.clear()      # 거의 가리는 화면이면 앞 장면의 초상화는 아예 지운다
-		return
-	for h in hires: h[2] = Color(h[2].r * (1 - a), h[2].g * (1 - a), h[2].b * (1 - a), h[2].a)
 
-## 초상화. 틀은 게임 화면에, 그림은 화면 해상도로 그린다.
+## 초상화. 틀은 게임 화면에 그린다. 그림은 맨 위 장면이면 화면 해상도로 따로(선명하게) 그리고,
+## 아래 깔린 장면이면 게임 화면 안에 그린다: 위에 쌓인 메뉴·정보창 밑으로 들어가야 하기 때문이다.
 func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WHITE, border := Color("5a4a7a"), flip := false) -> void:
 	c.draw_rect(Rect2(x - 1, y - 1, size + 2, size + 2), Color(0.06, 0.04, 0.1, mod.a))
 	c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
-	if tex: hires.append([tex, Rect2(x, y, size, size), mod, flip])
+	if tex == null: return
+	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip])
+	else: c.draw_texture_rect(tex, Rect2(x, y, size, size), false, mod)
 
 func tex(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
 	c.draw_texture(t, Vector2(roundf(x), roundf(y)), mod)
