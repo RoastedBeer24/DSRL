@@ -18,6 +18,8 @@ var under = null          # 코옵: 설정을 보는 동안에도 돌려야 하�
 var msg := ""
 var tabs := ["소리", "조작", "화면", "대사", "기타"]
 var confirm := ""         # 한 번 더 눌러야 실행되는 action 의 id
+var build_taps := 0       # 빌드 글자를 연달아 누른 수 (다섯 번이면 콘솔)
+var build_t := 0.0
 
 func _init(a) -> void:
 	app = a
@@ -34,7 +36,7 @@ func _items() -> Array:
 		]
 		1:
 			var out: Array = []
-			for a in [["up", "위"], ["down", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["focus", "저속(집중)"], ["dash", "대시"], ["burst", "버스트"], ["pause", "일시정지"], ["mute", "음소거"]]:
+			for a in [["up", "위"], ["down", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["focus", "저속(집중)"], ["dash", "대시"], ["burst", "버스트"], ["pause", "일시정지"], ["mute", "음소거"], ["console", "콘솔"]]:
 				out.append({"t": "key", "label": a[1], "k": a[0]})
 			out.append({"t": "action", "label": "키 설정 기본값으로", "id": "keys"})
 			out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
@@ -57,13 +59,14 @@ func _items() -> Array:
 		]
 	return [
 		{"t": "text", "label": "이름 (같이 하기)", "d": d, "k": "name"},
-		{"t": "action", "label": "진행 초기화 (차원석·기록)", "id": "progress"},
+		{"t": "action", "label": "진행 초기화 (차원석·해금·기록)", "id": "progress"},
 		{"t": "action", "label": "설정까지 전부 초기화", "id": "all"},
-		{"t": "info", "label": "빌드 %d · Godot %s" % [app.build, Engine.get_version_info().string.split(" ")[0]]},
+		{"t": "info", "id": "build", "label": "빌드 %d · Godot %s" % [app.build, Engine.get_version_info().string.split(" ")[0]]},
 	]
 
 func _row(i: int) -> Rect2:
-	return Rect2(8, Y0 + i * ROW_H, C.W - 16, ROW_H - 2)
+	var h := 22.0 if tab == 1 else ROW_H      # 조작 탭은 줄이 많아 조금 좁게
+	return Rect2(8, Y0 + i * h, C.W - 16, h - 2)
 
 func _tab_rect(i: int) -> Rect2:
 	var w := (C.W - 16.0) / tabs.size()
@@ -138,6 +141,8 @@ func _activate(it: Dictionary) -> void:
 			app.queue_redraw()
 
 func update(_dt: float) -> void:
+	build_t = max(0.0, build_t - _dt)
+	if build_t <= 0.0: build_taps = 0
 	if under:
 		under.call(_dt)
 		app.buttons_on = false
@@ -186,6 +191,15 @@ func update(_dt: float) -> void:
 		for tp in inp.taps:
 			if r.has_point(tp): tx = tp.x
 		match it3.t:
+			"info":
+				# 빌드 글자를 빠르게 다섯 번 누르면 콘솔 (휴대폰에는 콘솔 키가 없다)
+				if it3.get("id") == "build":
+					build_taps += 1
+					build_t = 1.5
+					if build_taps >= 5:
+						build_taps = 0
+						app.open_console()
+						return
 			"slider": _adjust(it3, -1 if tx < 180 else 1)
 			"key":
 				slot = 0 if tx < 205 else 1

@@ -9,6 +9,9 @@ func _draw() -> void:
 	# 초상화: 256 원본을 게임 속 128 자리에 그린다. 2배 화면이면 1:1 로 찍힌다.
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_equal_approx(fmod(px, 2.0), 0.0) else CanvasItem.TEXTURE_FILTER_LINEAR
 	for h in app.ui.hires:
+		if h is Callable:
+			h.call(self, o, px)      # 초상화 위에 얹는 것 (잠김 표시 등)
+			continue
 		var r: Rect2 = h[1]
 		draw_texture_rect(h[0], Rect2(o + r.position * px, r.size * px), false, h[2])
 	if not (app.buttons_on and app.inp.touch_seen): return

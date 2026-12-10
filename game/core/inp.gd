@@ -167,6 +167,6 @@ func controls() -> Dictionary:
 
 static func key_name(k: int) -> String:
 	if k == 0: return "—"
-	var names := {KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_SPACE: "Space", KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_ESCAPE: "Esc", KEY_ENTER: "Enter", KEY_TAB: "Tab"}
+	var names := {KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_SPACE: "Space", KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_ESCAPE: "Esc", KEY_ENTER: "Enter", KEY_TAB: "Tab", KEY_QUOTELEFT: "`"}
 	if names.has(k): return names[k]
 	return OS.get_keycode_string(k)

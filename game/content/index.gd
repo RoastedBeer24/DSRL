@@ -13,6 +13,7 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/fa01.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
+const C = preload("res://game/core/cfg.gd")
 
 static var _worlds: Array = []
 static var _chars: Array = []
@@ -46,6 +47,21 @@ static func characters() -> Array:
 static func character(id: String):
 	for c in characters():
 		if c.id == id: return c
+
+## 해금이 필요한 캐릭터인가 (캐릭터 스크립트에 unlock := true). 기본 캐릭터는 처음부터 쓸 수 있다.
+static func locked(save_d: Dictionary, c) -> bool:
+	return c.get("unlock") == true and not save_d.unlocked.has(c.id)
+
+static func price(c) -> int:
+	var p = c.get("price")
+	return int(p) if p != null else C.UNLOCK_PRICE
+
+## 해금할 수 있는 모든 것의 id (콘솔의 /unlock all).
+static func lockables() -> Array:
+	var out: Array = []
+	for c in characters():
+		if c.get("unlock") == true: out.append(c.id)
+	return out
 
 static func common_upgrades() -> Array:
 	return Common.list()

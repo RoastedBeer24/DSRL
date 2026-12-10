@@ -23,6 +23,8 @@ const HIT_CLEAR_RADIUS := 90.0
 const GRAZE_RADIUS := 14.0
 const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.5, "per_graze": 0.8, "on_hit": 12.0}
 const SCORE := {"graze": 20, "clear": 10}
+# 해금 가격 (차원석). 해금이 필요한 캐릭터의 기본값이다 (캐릭터 스크립트의 price 로 따로 정할 수 있다)
+const UNLOCK_PRICE := 100
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다.
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}

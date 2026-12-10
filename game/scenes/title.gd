@@ -12,6 +12,9 @@ var sel := 0
 var bg
 var ch
 var items: Array = []
+var msg := ""
+var msg_t := 0.0
+var buy := false          # 해금: 한 번 더 누르면 산다
 
 func _init(a) -> void:
 	app = a
@@ -38,9 +41,41 @@ func _pick(dir: int) -> void:
 	app.save.d["char"] = ch.id
 	app.save.flush()
 	app.snd.play("select")
+	buy = false
+	msg = ""
+
+func _locked() -> bool:
+	return Content.locked(app.save.d, ch)
+
+func _say(s: String) -> void:
+	msg = s
+	msg_t = 2.5
+
+## 잠긴 캐릭터를 차원석으로 해금한다. 한 번 더 눌러야 산다.
+func _unlock() -> void:
+	var price: int = Content.price(ch)
+	if app.save.d.stones < price:
+		app.snd.play("select")
+		_say("차원석이 부족합니다 (%d / %d)" % [app.save.d.stones, price])
+		return
+	if not buy:
+		buy = true
+		app.snd.play("select")
+		_say("한 번 더 누르면 차원석 %d 개로 해금합니다" % price)
+		return
+	buy = false
+	app.save.d.stones -= price
+	app.save.d.unlocked.append(ch.id)
+	app.save.flush()
+	app.snd.play("powerup")
+	_say("%s 해금!" % ch.name)
 
 func update(dt: float) -> void:
 	t += dt
+	msg_t = max(0.0, msg_t - dt)
+	if msg_t <= 0.0:
+		msg = ""
+		buy = false
 	# 설정에서 초기화하고 돌아오면 저장된 캐릭터가 바뀌어 있을 수 있다
 	if ch.id != app.save.d["char"] and Content.character(app.save.d["char"]) != null: ch = Content.character(app.save.d["char"])
 	var inp = app.inp
@@ -60,6 +95,10 @@ func update(dt: float) -> void:
 		if inp.tapped(_row(i)):
 			sel = i
 			go = items[i][1]
+	if _locked() and go in ["solo", "coop"]:
+		if go == "solo": _unlock()
+		else: _say("먼저 해금해야 같이 할 수 있습니다")
+		return
 	match go:
 		"solo":
 			app.snd.play("select")
@@ -79,7 +118,31 @@ func draw(c: CanvasItem) -> void:
 	ui.text("DSRL", C.W / 2, 34, {"size": "l", "align": "center", "color": Color("ffe9a0")})
 	ui.text("차원을 꿰매는 탄막 로그라이트", C.W / 2, 64, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 	var por: Dictionary = app.assets.chars[ch.id].portraits
-	ui.portrait(por.get("smile", por.base), 71, 86, 128, Color.WHITE, ch.color)
+	var lk := _locked()
+	ui.portrait(por.get("smile", por.base), 71, 86, 128, Color(0.32, 0.3, 0.4) if lk else Color.WHITE, ch.color)
+	if lk:
+		# 잠김 표시는 초상화 위에 얹어야 한다. 맨 위 장면이면 초상화가 창 해상도 층에 그려지므로 그 층에 함께 그린다
+		var price: int = Content.price(ch)
+		var col: Color = ch.color
+		var stone: Texture2D = app.assets.icons.stone
+		var font: Font = ui.font
+		var font_s: Font = ui.font_s
+		if ui.top:
+			ui.hires.append(func(o2: CanvasItem, o: Vector2, px: float):
+				var r := Rect2(o + Vector2(95, 136) * px, Vector2(80, 30) * px)
+				o2.draw_rect(r, Color(0.06, 0.04, 0.1, 0.9))
+				o2.draw_rect(r, col, false, max(1.0, floorf(px)))
+				var k := maxf(1.0, floorf(px))
+				var s12 := int(12 * k)
+				var s10 := int(10 * k)
+				o2.draw_string(font, o + Vector2(95 * px, 139 * px + font.get_ascent(s12) * px / k), "잠김", HORIZONTAL_ALIGNMENT_CENTER, 80 * px, s12, Color("ffe9a0"))
+				o2.draw_texture_rect(stone, Rect2(o + Vector2(112, 153) * px, stone.get_size() * px), false)
+				o2.draw_string(font_s, o + Vector2(126 * px, 153 * px + font_s.get_ascent(s10) * px / k), "%d" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, s10, Color("7fe8ff")))
+		else:
+			ui.panel(95, 136, 80, 30, col, Color(0.06, 0.04, 0.1, 0.9))
+			ui.text("잠김", C.W / 2, 139, {"align": "center", "color": Color("ffe9a0")})
+			ui.tex(stone, 112, 153)
+			ui.text("%d" % price, 126, 153, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
 	# 초상화를 누를 수 있다는 표시
 	ui.panel(186, 87, 12, 12, ch.color, Color(0.06, 0.04, 0.1, 0.85))
@@ -90,12 +153,16 @@ func draw(c: CanvasItem) -> void:
 	ui.tex(app.assets.icons.stone, 88, 241)
 	ui.text("%d" % app.save.d.stones, 102, 242, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("최고 %07d" % app.save.d.best, 190, 242, {"size": "s", "align": "right", "color": Color("b8a8c8")})
-	for i in items.size(): ui.button(_row(i), items[i][0], i == sel)
+	for i in items.size():
+		var label: String = items[i][0]
+		if lk and items[i][1] == "solo": label = "해금하기 (차원석 %d)" % Content.price(ch)
+		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if lk and items[i][1] == "coop" else {})
 	var help: String
 	if app.inp.touch_seen: help = "끌어서 이동 · 빠르게 쓸어 대시\n두 번 눌러 버스트"
 	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · %s 버스트\n키는 설정에서 바꿀 수 있습니다" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
-	ui.text(help, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("8a7a9a")})
+	if msg != "": ui.text(msg, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("ffd24a")})
+	else: ui.text(help, C.W / 2, 262 + items.size() * 30 + 10, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 	ui.text("빌드 %d" % app.build, C.W - 4, C.H - 13, {"size": "s", "align": "right", "color": Color("5a4a6a")})
 
 func state() -> Dictionary:
-	return {"screen": "title", "sel": sel, "char": ch.id}
+	return {"screen": "title", "sel": sel, "char": ch.id, "locked": _locked(), "stones": app.save.d.stones, "msg": msg}

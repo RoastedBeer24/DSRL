@@ -24,6 +24,7 @@ scripts/run-test.sh "<단계;단계;…>" [창크기=540x960]
 | `wait:초` | 기다린다 |
 | `key:이름[:초]` | 키를 누른다 (Enter, Escape, Left, Shift, X …). 초를 주면 그동안 누르고 있는다 |
 | `tap:x,y` | 게임 좌표(270×480)를 누른다 |
+| `type:글자` | 글자를 입력한다 (콘솔·이름 입력. 콜론은 못 쓴다). 예: `key:QuoteLeft;type:/unlock all;key:Enter` |
 | `touch` | 터치 기기처럼 동작시킨다 (화면 버튼이 나온다) |
 | `flick:dx,dy` | 쓸기 (대시) |
 | `shot:경로.png` | 창 전체를 저장한다 |

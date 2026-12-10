@@ -111,5 +111,7 @@ main.gd (Control, 창 전체)
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
+| 해금 | 캐릭터 스크립트에 `var unlock := true` (가격은 `price`, 없으면 `cfg.UNLOCK_PRICE`). 저장은 `save.d.unlocked`, 판정은 `index.gd` 의 `locked()`, 제목 화면이 해금 버튼을 보인다 |
+| 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번) |
 | 소리 음량·파일 | `cfg.gd` 의 `SFX_VOL`, `assets/audio/` |
 | 묶음 나누는 기준 | `tools/build_packs.gd` 의 `GROUPS` |

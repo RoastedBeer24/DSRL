@@ -13,6 +13,7 @@ const Content = preload("res://game/content/index.gd")
 const Title = preload("res://game/scenes/title.gd")
 const Tester = preload("res://game/core/tester.gd")
 const D = preload("res://game/run/draw.gd")
+const Console = preload("res://game/scenes/console.gd")
 
 const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 c = fract(p) - 0.5;\n\tvec2 f = sign(c) * max(abs(c) - (0.5 - 0.5 / px), 0.0) * px + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
 
@@ -201,6 +202,7 @@ func _step() -> void:
 	var typing: bool = scenes.size() > 0 and scenes[-1].get("editing") == true
 	if typing: pass
 	elif inp.hit("mute"): snd.toggle_mute()
+	elif inp.hit("console"): open_console()
 	if not typing and inp.key_hit(KEY_F11) or (inp.key_hit(KEY_ENTER) and inp.down.has(KEY_ALT)):
 		save.d.display.fullscreen = not save.d.display.fullscreen
 		save.flush()
@@ -220,6 +222,12 @@ func draw_game(c: CanvasItem) -> void:
 		s.draw(c)
 	ui.top = true
 	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
+
+## 콘솔(테스트용 명령 창)을 연다. 같이 하기 중에는 상대 화면이 멈추지 않도록 열지 않는다.
+func open_console() -> void:
+	if scenes.size() > 0 and scenes[-1].get_script() == Console: return
+	if net.role != "": return
+	push(Console.new(self))
 
 func push(s) -> void:
 	scenes.append(s)

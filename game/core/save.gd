@@ -11,12 +11,13 @@ static func defaults() -> Dictionary:
 		"keys": {
 			"up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S], "left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D],
 			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
-			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0],
+			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
 		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "fps": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
+		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
 	}
 
 func _init() -> void:
@@ -49,7 +50,7 @@ func flush() -> void:
 	if f: f.store_string(JSON.stringify(d))
 
 func reset_progress() -> void:
-	d.stones = 0; d.best = 0; d.seen = {}
+	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []
 	flush()
 
 func reset_all() -> void:
