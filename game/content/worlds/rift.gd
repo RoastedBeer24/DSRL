@@ -1,9 +1,7 @@
-# 최종 구역: 균열의 근원 (임시). final 세계는 구역 무작위 뽑기에 들어가지 않고 마지막에만 나온다.
+# 최종 구역: 균열의 근원. final 세계는 구역 무작위 뽑기에 들어가지 않고 마지막에만 나온다.
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
-const Fantasy = preload("res://game/content/worlds/fantasy.gd")
-const Scifi = preload("res://game/content/worlds/scifi.gd")
 
 var id := "rift"
 var name := "균열의 근원"
@@ -23,58 +21,55 @@ static func crack(g, n: int, kind: String) -> void:
 		for s in [-1.0, 1.0]:
 			g.shoot(q.x, q.y, a + s * PI / 2, 5.0, kind, {"acc": 2.6, "max": 132.0})
 
+# 1페이즈 '들이쉼': 화면 가장자리에서 공허 구체가 니힐에게 빨려 들고, 잠시 뒤 하얀 조각으로 내쉰다
+static func inhale(g, e, n: int) -> void:
+	for i in n:
+		var a: float = float(i) / n * TAU + g.rng.randf() * 0.15
+		var x: float = e.x + cos(a) * 190.0
+		var y: float = e.y + sin(a) * 190.0
+		if y < -10.0: continue
+		g.shoot(x, y, a + PI, 26.0, "void:violet", {"acc": 1.1, "max": 104.0, "fuse": 2.3})
+	e.v.exhale = e.pt + 2.4
+
+## 열린 차원의 힘: 이 페이즈에 연 세계의 패턴. 세계 파일의 nihil.phase 를 부른다
+static func dim(g, e) -> void:
+	var w = g.dim_world(e)
+	if w and w.get("nihil"): w.nihil.phase.call(g, e)
+
 var boss := {
 	"id": "nihil", "name": "니힐", "title": "균열의 소녀", "color": "b47aff", "music": "boss-nihil",
 	"hp": 4600.0, "r": 20.0, "score": 30000,
-	"phase_names": ["균열", "공허", "섞이는 세계", "종막 · 조용한 하늘"],
+	# 2페이즈부터 페이즈마다 아직 안 연 세계 하나의 차원을 무작위로 연다 (페이즈가 바뀌는 무적 시간에 연출).
+	# 이름은 "열린 차원 · <세계의 nihil.name>". 3페이즈(종막 앞)부터 곡이 바뀐다
+	"dims": 3,
+	"music_phase": {2: "boss-nihil-2"},
+	"phase_names": ["균열", "열린 차원", "열린 차원", "종막"],
 	"phases": [
-		# 1) 하늘에 금이 가고 조각이 쏟아진다 + 느린 공허 고리
+		# 1) 균열: 하늘에 금이 가 조각이 갈라져 나가고, 공허를 들이쉬었다 하얀 조각으로 내쉰다
 		func(g, e):
-			if P.tick(g, e, "c", 1.5):
+			if P.tick(g, e, "c", 1.6):
 				g.boss_attack(e)
 				crack(g, 9, "shard:violet")
-			if P.tick(g, e, "r", 2.2): P.ring(g, e, 12, 52.0, e.t, "void:violet"),
-		# 2) 큰 공허 구체가 다가와 터진다 + 두 갈래 조각 나선
+			if P.tick(g, e, "i", 4.2): inhale(g, e, 20)
+			if e.v.has("exhale") and e.pt >= e.v.exhale:
+				e.v.erase("exhale")
+				P.ring(g, e, 22, 64.0, g.rng.randf() * TAU, "shard:white", {"acc": 0.6, "max": 120.0})
+			if P.tick(g, e, "r", 2.6): P.ring(g, e, 10, 46.0, e.t, "void:violet"),
+		# 2) 첫 번째 차원 + 느린 공허 고리
 		func(g, e):
-			if P.tick(g, e, "v", 2.1):
-				g.boss_attack(e)
-				g.shoot(e.x, e.y, P.aim(g, e), 58.0, "voidbig:violet", {"fuse": 1.9, "on_fuse": func(g2, b):
-					P.ring_at(g2, b.x, b.y, 14, 86.0, g2.rng.randf() * TAU, "void:violet")})
-			if P.tick(g, e, "s", 0.12):
-				e.v.a = e.v.get("a", 0.0) + 0.27
-				g.shoot(e.x, e.y, e.v.a, 84.0, "shard:white", {"av": 0.2})
-				g.shoot(e.x, e.y, e.v.a + PI, 84.0, "shard:violet", {"av": 0.2}),
-		# 3) 지나온 세계의 탄이 차례로 섞여 든다: 검은 부적 → 별과 물약 → 광선과 미사일
+			dim(g, e)
+			if P.tick(g, e, "v", 3.4): P.ring(g, e, 10, 44.0, e.t, "void:violet"),
+		# 3) 두 번째 차원 + 하늘의 균열
 		func(g, e):
-			var k: int = int(e.pt / 3.2) % 3
-			if k == 0:
-				if P.tick(g, e, "a", 0.34):
-					g.boss_attack(e)
-					P.fan(g, e, P.aim(g, e), 7, 1.2, 126.0, "ofuda:dark")
-				if P.tick(g, e, "a2", 1.6): P.ring(g, e, 10, 62.0, e.t, "flame:red")
-			elif k == 1:
-				if P.tick(g, e, "b", 0.9):
-					g.boss_attack(e)
-					P.ring(g, e, 14, 44.0, e.t, "star:gold", {"acc": 0.9, "max": 124.0})
-				if P.tick(g, e, "b2", 1.6): Fantasy.potion(g, e, 10)
-			else:
-				if P.tick(g, e, "c", 1.5):
-					g.boss_attack(e)
-					g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.8, "life": 0.45, "width": 9.0, "color": "b47aff"})
-				if P.tick(g, e, "c2", 1.6): Scifi.missiles(g, e, 2)
-			if P.tick(g, e, "v", 1.9): P.ring(g, e, 8, 50.0, e.t * 0.7, "void:violet"),
-		# 4) 서로 반대로 감기는 세 갈래 나선 + 균열 + 가로지르는 광선
+			dim(g, e)
+			if P.tick(g, e, "c", 3.0): crack(g, 7, "shard:white"),
+		# 4) 종막: 세 번째 차원 + 서로 반대로 감기는 조각 나선
 		func(g, e):
-			if P.tick(g, e, "s", 0.13):
-				e.v.a = e.v.get("a", 0.0) + 0.29
-				g.shoot(e.x, e.y, e.v.a, 86.0, "shard:violet", {"av": 0.2})
-				g.shoot(e.x, e.y, -e.v.a, 86.0, "shard:white", {"av": -0.2})
-				g.shoot(e.x, e.y, e.v.a + PI, 86.0, "void:violet", {"av": 0.2})
-			if P.tick(g, e, "c", 2.3):
-				g.boss_attack(e)
-				crack(g, 7, "shard:white")
-			if P.tick(g, e, "l", 3.4):
-				var y: float = 200.0 + g.rng.randf() * 220.0
-				g.beam(-4.0, y, 0.0, {"warn": 1.1, "life": 0.5, "width": 10.0, "color": "b47aff"}),
+			dim(g, e)
+			if P.tick(g, e, "s", 0.22):
+				e.v.a = e.v.get("a", 0.0) + 0.31
+				g.shoot(e.x, e.y, e.v.a, 78.0, "shard:violet", {"av": 0.2})
+				g.shoot(e.x, e.y, -e.v.a, 78.0, "shard:white", {"av": -0.2})
+			if P.tick(g, e, "c", 3.6): crack(g, 7, "shard:white"),
 	],
 }

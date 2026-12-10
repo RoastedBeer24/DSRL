@@ -57,3 +57,16 @@ var boss := {
 			if P.tick(g, e, "c", 2.9): scarab(g, e, P.aim(g, e), 120.0),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "태양의 사막",
+	"phase": func(g, e):
+		# 검은 태양: 니힐 둘레를 도는 광선 둘 + 갈라지는 스카라베
+		if P.tick(g, e, "d1", 2.6):
+			g.boss_attack(e)
+			var a0: float = g.rng.randf() * TAU
+			for k in 2: g.beam(e.x, e.y, a0 + k * PI, {"warn": 0.9, "life": 0.6, "width": 9.0, "color": "ffd24a"})
+		if P.tick(g, e, "d2", 0.9): scarab(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.8, 100.0)
+		if P.tick(g, e, "d3", 1.3): P.ring(g, e, 16, 62.0, e.t, "grain:gold", {"av": 0.3}),
+}

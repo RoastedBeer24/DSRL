@@ -58,3 +58,16 @@ var boss := {
 				P.ring(g, e, 18, 110.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tgt}),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "태엽 공중 도시",
+	"phase": func(g, e):
+		# 멈춘 시간: 톱니 고리가 퍼지다 한꺼번에 멈추고, 다시 흐를 때 기체를 노린다 + 반대로 도는 톱니 나선
+		if P.tick(g, e, "d1", 2.4):
+			g.boss_attack(e)
+			P.ring(g, e, 18, 90.0, e.t, "gear:gold", {"halt": 0.7, "hold": 0.9, "halt_aim": true})
+		if P.tick(g, e, "d2", 0.16):
+			e.v.dg = e.v.get("dg", 0.0) + 0.33
+			g.shoot(e.x, e.y, e.v.dg, 80.0, "gear:orange", {"av": -0.25}),
+}

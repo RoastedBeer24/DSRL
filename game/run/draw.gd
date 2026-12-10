@@ -70,6 +70,7 @@ static func loop_frame(g, s: Dictionary, off := 0) -> int:
 
 ## 전장 전체. 적 탄을 맨 위에 그려 항상 보이게 한다.
 static func field(c: CanvasItem, g) -> void:
+	_portal(c, g)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
 	_hearts(c, g)
@@ -102,6 +103,62 @@ static func _env(c: CanvasItem, g) -> void:
 		var ro: float = r0 + 36.0
 		var big := 700.0
 		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.84 * k2), big)
+
+## 최종보스가 차원을 여는 연출 (페이즈가 바뀌는 무적 시간). 0~0.3 하늘에 금이 가며 길어지고,
+## 0.3~0.8 렌즈 모양으로 벌어져 그 세계의 빛이 보이고, 0.8~1 크게 번지며 사라진다(배경에 스며든다).
+static func _portal(c: CanvasItem, g) -> void:
+	if g.portal <= 0.0 or g.boss == null: return
+	var w = preload("res://game/content/index.gd").world(g.portal_id)
+	if w == null: return
+	var k: float = g.portal
+	var cA := Color(w.bg[1])
+	var cB := Color(w.bg[2])
+	var cE := Color(w.bg[3])
+	var ctr := Vector2(g.boss.x, g.boss.y + 10.0)
+	var L: float = 150.0 * clamp(k / 0.3, 0.0, 1.0) + 120.0 * clamp((k - 0.8) / 0.2, 0.0, 1.0)
+	var wd: float = 46.0 * clamp((k - 0.3) / 0.5, 0.0, 1.0) + 200.0 * pow(clamp((k - 0.8) / 0.2, 0.0, 1.0), 2.0)
+	var fade: float = 1.0 - clamp((k - 0.85) / 0.15, 0.0, 1.0)
+	# 지그재그 균열선: 칸마다 정해진 흔들림 (시간에 따라 조금씩 떨린다)
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var n := 24
+	for i in n + 1:
+		var v: float = -1.0 + 2.0 * i / n
+		var jit: float = sin(i * 12.9898 + floorf(g.time * 14.0) * 0.7) * 4.0
+		var hw: float = wd * sqrt(max(0.0, 1.0 - v * v)) + 1.0
+		left.append(ctr + Vector2(-hw + jit, v * L))
+		right.append(ctr + Vector2(hw + jit, v * L))
+	var poly := left.duplicate()
+	for i in range(n, -1, -1): poly.append(right[i])
+	# 안쪽: 그 세계의 하늘빛 (가운데가 밝다)
+	if wd > 1.5:
+		c.draw_colored_polygon(poly, Color(cA, 0.95 * fade))
+		var inner := PackedVector2Array()
+		for q in poly: inner.append(ctr + (q - ctr) * Vector2(0.55, 0.9))
+		c.draw_colored_polygon(inner, Color(cB, 0.9 * fade))
+		for i in 10:
+			var a: float = i * 2.39 + g.time * 0.6
+			var q2: Vector2 = ctr + Vector2(cos(a) * wd * 0.5, sin(a * 1.7) * L * 0.6)
+			c.draw_rect(Rect2(q2.round(), Vector2(1, 1)), Color(cE, 0.8 * fade))
+	# 가장자리: 그 세계의 빛 + 흰 심지, 빛 번짐
+	c.draw_polyline(left, Color(cE, 0.9 * fade), 2.0)
+	c.draw_polyline(right, Color(cE, 0.9 * fade), 2.0)
+	c.draw_polyline(left, Color(1, 1, 1, 0.8 * fade), 1.0)
+	c.draw_polyline(right, Color(1, 1, 1, 0.8 * fade), 1.0)
+	var gl := Color(cE.r * 0.35 * fade, cE.g * 0.35 * fade, cE.b * 0.35 * fade)
+	var gp: Vector2 = off
+	glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(gp, 0.0, Vector2.ONE)
+		c2.draw_polyline(left, gl, 8.0)
+		c2.draw_polyline(right, gl, 8.0)
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	# 균열에서 튀어나가는 조각
+	for i in 14:
+		var a2: float = i * TAU / 14.0 + i * 0.37
+		var q3: float = fmod(k * 2.2 + i * 0.29, 1.0)
+		var dir := Vector2(cos(a2), sin(a2))
+		var p0: Vector2 = ctr + dir * (wd * 0.6 + 10.0 + q3 * 110.0)
+		streak(c, p0 - dir * 8.0, p0, cE, sin(q3 * PI) * fade, 1.0)
 
 ## 떨어진 하트: 은은한 빛 위에 하트 아이콘, 살짝 위아래로 흔들린다
 static func _hearts(c: CanvasItem, g) -> void:

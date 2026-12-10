@@ -64,6 +64,7 @@ class Foe:
 	var move := ""
 	var flash := 0.0
 	var phase := 0
+	var dims: Array = []           # 최종보스: 페이즈 2부터 차례로 여는 세계 id
 	var state := "fight"       # 보스: enter → fight ⇄ shift → down → leave
 	var st := 0.0
 	var anim := "idle"
@@ -137,6 +138,9 @@ var shake := 0.0
 var flash := 0.0
 var dark := 0.0                # 어둠(시야가 좁아짐) 세기 0~1. 보스의 dark 페이즈에서 차오른다
 var sand := 0.0                # 모래 폭풍 세기 0~1. 보스의 sand 페이즈
+var portal := 0.0              # 최종보스가 차원을 여는 연출의 진행 0~1 (페이즈가 바뀌는 무적 시간 동안)
+var portal_id := ""            # 여는 중인 세계 id
+var dim_id := ""               # 지금 열려 있는 세계 id (배경에 스며든다)
 var boss: Foe
 var world
 var seen_worlds := {}        # 이번 런에 이미 나온 세계 id
@@ -205,6 +209,15 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	var bf: bool = boss != null and boss.state == "fight"
 	dark = move_toward(dark, 1.0 if bf and boss.def.get("dark", []).has(boss.phase) else 0.0, dt * 1.2)
 	sand = move_toward(sand, 1.0 if bf and boss.def.get("sand", []).has(boss.phase) else 0.0, dt * 1.2)
+	# 차원 열기: 페이즈가 바뀌는 무적 시간 동안 균열이 열리고, 다 열리면 그 세계가 배경에 스며든다
+	portal = 0.0
+	if boss and not boss.dims.is_empty() and boss.phase >= 1 and boss.phase - 1 < boss.dims.size():
+		var did: String = boss.dims[boss.phase - 1]
+		if boss.state == "shift":
+			portal = clamp(boss.st / C.BOSS.shift, 0.0, 1.0)
+			portal_id = did
+			if portal > 0.55: dim_id = did
+		elif boss.state == "fight": dim_id = did
 	if auth: _update_director()
 	else: pt += dt
 	if ended != "": return
@@ -503,10 +516,18 @@ func spawn_boss() -> void:
 	e.mx = e.hp
 	e.r = def.r
 	e.state = "enter"
+	# 최종보스: 페이즈 2부터 열 차원을 미리 무작위로 고른다 (같은 세계는 한 번만)
+	if def.has("dims"):
+		var ws: Array = Content.worlds().map(func(w): return w.id)
+		for i in range(ws.size() - 1, 0, -1):
+			var j := rng.randi() % (i + 1)
+			var t = ws[i]; ws[i] = ws[j]; ws[j] = t
+		e.dims = ws.slice(0, def.dims)
+	dim_id = ""
 	foes.append(e)
 	_foe_by_id[e.id] = e
 	boss = e
-	out.append(["B", e.id, world.id, e.mx])
+	out.append(["B", e.id, world.id, e.mx, e.dims])
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -591,6 +612,19 @@ func boss_attack(e: Foe) -> void:
 	e.atk_cd = C.BOSS.attack_anim_gap
 	e.anim = "attack"; e.anim_t = 0.0
 	out.append(["ba"])
+
+## 최종보스가 지금 페이즈에 연 세계 (없으면 null)
+func dim_world(e: Foe):
+	if e.phase < 1 or e.phase - 1 >= e.dims.size(): return null
+	return Content.world(e.dims[e.phase - 1])
+
+## 보스 페이즈 이름. 최종보스는 연 차원의 이름을 붙인다
+func phase_name(e: Foe) -> String:
+	var names: Array = e.def.get("phase_names", [])
+	var nm: String = names[e.phase] if e.phase < names.size() else ""
+	var w = dim_world(e)
+	if w and w.get("nihil"): nm = (nm + " · " if nm != "열린 차원" else "열린 차원 · ") + w.nihil.name
+	return nm
 
 func boss_invuln(e: Foe) -> bool:
 	return e.state != "fight"
@@ -1094,6 +1128,8 @@ func apply_event(e: Array) -> void:
 			f2.mx = e[3] if e.size() > 3 else -1.0
 			f2.hp = f2.mx if f2.mx > 0.0 else 1e9
 			f2.state = "enter"
+			if e.size() > 4: f2.dims = e[4]
+			dim_id = ""
 			foes.append(f2)
 			_foe_by_id[f2.id] = f2
 			boss = f2

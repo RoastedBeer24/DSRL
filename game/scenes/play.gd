@@ -12,6 +12,11 @@ const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": f
 var app
 var g
 var bg
+var dim_bg = null          # 최종보스가 연 차원의 배경 (원래 배경 위에 스며든다)
+var dim_bg_id := ""
+var dim_old = null         # 바로 앞에 열렸던 차원 (사라지는 중)
+var dim_a := 0.0
+var dim_old_a := 0.0
 var t := 0.0
 var coop := false
 var story_q = null        # 곧 띄울 대화 { t, lines, done }
@@ -37,6 +42,9 @@ func _init(a, run) -> void:
 		_queue_story(e, "meet", Callable()))
 	g.on("bossShift", func(e, idx):
 		snd.play("shift")
+		# 페이즈에 따라 곡이 바뀌는 보스 (니힐: 3페이즈부터)
+		var mp: Dictionary = e.def.get("music_phase", {})
+		if mp.has(idx): snd.music(mp[idx])
 		if app.save.d.display.flash: g.flash = 0.2
 		g.shake = 0.4
 		g.add_fx("burst", e.x, e.y)
@@ -64,6 +72,17 @@ func _init(a, run) -> void:
 	g.on("heal", func(_p, _b): snd.play("powerup"))
 	if g.world: _on_zone(g.world)
 	if coop: app.net.lost.connect(_on_lost)
+
+## 최종보스가 연 차원이 바뀌면 그 세계의 배경을 새로 만들어 서서히 덮는다
+func _dim_bg() -> void:
+	var dt: float = 1.0 / 60.0
+	if g.dim_id != dim_bg_id:
+		dim_old = dim_bg; dim_old_a = dim_a
+		dim_bg_id = g.dim_id
+		dim_bg = Bg.new(preload("res://game/content/index.gd").world(dim_bg_id), 7) if dim_bg_id != "" else null
+		dim_a = 0.0
+	dim_a = move_toward(dim_a, 0.85, dt * 0.9)
+	dim_old_a = move_toward(dim_old_a, 0.0, dt * 1.2)
 
 func _on_zone(w) -> void:
 	bg = Bg.new(w, g.zone + 1)
@@ -198,9 +217,16 @@ func draw(c: CanvasItem) -> void:
 	if g.shake > 0.0 and app.save.d.display.shake: sh = Vector2(randi_range(-2, 2), randi_range(-2, 2))
 	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
 	var bgt: float = t
+	_dim_bg()
+	var db = dim_bg; var da := dim_a; var dob = dim_old; var doa := dim_old_a
 	app.ui.under.append(func(c2: CanvasItem):
 		c2.draw_set_transform(sh, 0.0, Vector2.ONE)
 		bg.draw(c2, bgt)
+		if dob and doa > 0.0: dob.draw(c2, bgt, doa)
+		if db and da > 0.0:
+			db.draw(c2, bgt, da)
+			# 균열의 보랏빛이 옅게 남는다
+			c2.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.42, 0.18, 0.62, 0.12 * da))
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	D.off = sh
 	c.draw_set_transform(sh, 0.0, Vector2.ONE)
@@ -211,6 +237,9 @@ func draw(c: CanvasItem) -> void:
 	Hud.draw(app, g, self)
 
 func test(cmd: String) -> void:
+	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
+		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
+		return
 	match cmd:
 		"god": g.god = true
 		"track": track = true
@@ -224,6 +253,10 @@ func test(cmd: String) -> void:
 			g.queue.clear()
 			g.wave_t = -9.0
 			for e in g.foes: e.dead = true
+		"ph1", "ph2", "ph3":   # 보스 체력을 그 페이즈가 막 시작되는 곳으로 (페이즈 패턴 확인용)
+			if g.boss:
+				var pn: int = g.boss.def.phases.size()
+				g.boss.hp = g.boss.mx * (1.0 - (int(cmd.substr(2)) + 0.02) / pn)
 		"hurtboss":
 			if g.boss: g.hurt(g.boss, g.boss.mx * 0.3)
 		"killboss":

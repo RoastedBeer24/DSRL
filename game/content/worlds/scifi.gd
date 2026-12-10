@@ -68,3 +68,17 @@ var boss := {
 			if P.tick(g, e, "m", 4.2): missiles(g, e, 2),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "강철 도시",
+	"phase": func(g, e):
+		# 공허 포격: 화면 위 아무 데서나 기체를 노린 광선 + 따라오는 미사일
+		if P.tick(g, e, "d1", 1.35):
+			g.boss_attack(e)
+			var tp = g.target_for(e.x, e.y)
+			var x0: float = 20.0 + g.rng.randf() * (g.W - 40.0)
+			g.beam(x0, -4.0, atan2(tp.y + 4.0, tp.x - x0), {"warn": 0.85, "life": 0.4, "width": 8.0, "color": "5ff0ff"})
+		if P.tick(g, e, "d2", 2.2): missiles(g, e, 2)
+		if P.tick(g, e, "d3", 0.5): P.fan(g, e, P.aim(g, e), 3, 0.3, 140.0, "bolt:cyan"),
+}

@@ -107,6 +107,8 @@ main.gd (Control, 창 전체)
 | 탄의 흔들림·멈춤·바람 | 탄 옵션 `wa`/`wf`(좌우 흔들림), `halt`/`hold`/`halt_aim`(멈췄다 다시 조준), `wx`(바람) — `run.gd` 의 `_update_bullets` |
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
+| 니힐이 여는 차원 | 세계 파일 끝의 `var nihil := {"name", "phase": func(g, e)}` — 그 세계의 힘을 빌린 니힐 패턴. 새 세계를 넣을 때 **반드시 같이 만든다.** 보스 정의 `"dims": n` 이면 등장 때 세계 n개를 무작위로 골라 `e.dims` 에 두고("B" 메시지로 게스트에게도), `run.gd` 의 `dim_world(e)`·`portal`(전환 중 0→1)·`dim_id` 로 연출한다. 그리기 `draw.gd` 의 `_portal`, 배경 섞기 `play.gd` 의 `_dim_bg`, 이름 `hud.gd` |
+| 페이즈별 브금 | 보스 정의 `"music_phase": {페이즈: "곡"}` → `play.gd` 의 bossShift |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
 | 공용 강화 | `game/content/upgrades.gd` |
 | 대사 | `game/content/story/*.json` |

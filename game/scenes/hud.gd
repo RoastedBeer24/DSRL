@@ -40,9 +40,9 @@ static func draw(app, g, play) -> void:
 		var pn: int = e.def.phases.size()
 		var inv: bool = g.boss_invuln(e)
 		ui.text("%s  %s" % [e.def.title, e.def.name], 10, 18, {"size": "s", "color": Color("ffe2b8")})
-		var names: Array = e.def.get("phase_names", [])
-		if e.phase < names.size() and e.state != "enter":
-			ui.text(names[e.phase], C.W - 10, 18, {"size": "s", "align": "right", "color": Color(e.def.color)})
+		var pn_s: String = g.phase_name(e)
+		if pn_s != "" and e.state != "enter":
+			ui.text(pn_s, C.W - 10, 18, {"size": "s", "align": "right", "color": Color(e.def.color)})
 		ui.rect(8, 30, bw + 4, 8, Color("8a6a32"))
 		ui.rect(9, 31, bw + 2, 6, Color("08060c"))
 		ui.rect(10, 32, bw, 4, Color("4a1a2a"))
@@ -53,6 +53,13 @@ static func draw(app, g, play) -> void:
 		ui.rect(10, 32, roundf(bw * hpk), 4, hc)
 		for i in range(1, pn): ui.rect(10 + roundf(bw * i / pn), 32, 1, 4, Color("08060c"))
 		if e.state == "shift": ui.text("무적", C.W / 2, 40, {"size": "s", "align": "center", "color": Color.WHITE, "alpha": 0.6 + 0.4 * sin(g.time * 10.0)})
+		# 차원이 열릴 때: 가운데에 연 세계의 이름
+		if g.portal > 0.35:
+			var dw = preload("res://game/content/index.gd").world(g.portal_id)
+			if dw and dw.get("nihil"):
+				var pa: float = clamp((g.portal - 0.35) / 0.2, 0.0, 1.0) * clamp((1.0 - g.portal) / 0.15 + 0.3, 0.0, 1.0)
+				ui.text("차원이 열린다", C.W / 2, 196, {"size": "s", "align": "center", "color": Color("d8c8e8"), "alpha": pa})
+				ui.text(dw.nihil.name, C.W / 2, 210, {"size": "l", "align": "center", "color": Color(dw.bg[3]), "alpha": pa})
 
 	if coop:
 		for q in g.players:

@@ -36,13 +36,14 @@ func _ell(im: Image, cx: float, cy: float, rx: float, ry: float, col: Color) -> 
 		var y := posmod(j, C.H)
 		for x in range(max(0, int(round(cx - hw))), min(C.W, int(round(cx + hw)))): im.set_pixel(x, y, col)
 
-func draw(c: CanvasItem, t: float) -> void:
-	c.draw_rect(Rect2(0, 0, C.W, C.H), cols[0])
+## a: 덮어 그릴 때의 불투명도 (최종보스가 연 차원이 배경에 스며들 때)
+func draw(c: CanvasItem, t: float, a := 1.0) -> void:
+	c.draw_rect(Rect2(0, 0, C.W, C.H), Color(cols[0], a))
 	for l in [[far, 10.0], [near, 26.0]]:
 		var y := float(int(fmod(t * l[1], C.H)))
-		c.draw_texture(l[0], Vector2(0, y))
-		c.draw_texture(l[0], Vector2(0, y - C.H))
+		c.draw_texture(l[0], Vector2(0, y), Color(1, 1, 1, a))
+		c.draw_texture(l[0], Vector2(0, y - C.H), Color(1, 1, 1, a))
 	var mc: Color = cols[3]
-	mc.a = 0.55
+	mc.a = 0.55 * a
 	for m in motes:
 		c.draw_rect(Rect2(floor(fposmod(m.x + sin(t * 1.3 + m.w) * 8.0, C.W)), floor(fmod(m.y + t * m.sp, C.H)), m.s, m.s), mc)

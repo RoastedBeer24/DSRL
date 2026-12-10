@@ -55,3 +55,14 @@ var boss := {
 					g.shoot(e.x + (i - 2) * 14.0, e.y - 6.0, -PI / 2 + (i - 2) * 0.5, 120.0, "ofuda:dark", {"home": 3.2, "home_t": 1.1, "target": g.target_for(e.x, e.y).idx}),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "요괴의 밤",
+	"phase": func(g, e):
+		# 검은 부적이 부채꼴로 날아가다 허공에 멈추고, 다시 나를 노려 내리꽂힌다 + 보랏빛 여우불 고리
+		if P.tick(g, e, "d1", 1.2):
+			g.boss_attack(e)
+			P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 9, 1.8, 118.0, "ofuda:dark", {"halt": 0.55, "hold": 0.5, "halt_aim": true})
+		if P.tick(g, e, "d2", 1.7): P.ring(g, e, 14, 58.0, e.t * 0.8, "flame:violet", {"av": 0.35}),
+}

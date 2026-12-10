@@ -57,3 +57,16 @@ var boss := {
 			if P.tick(g, e, "s", 3.1): scythe(g, e, P.aim(g, e), 13, "soul:white"),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "저승 등불 거리",
+	"phase": func(g, e):
+		# 영혼을 거두는 낫: 조준한 낫의 호 + 천천히 따라오는 하얀 영혼
+		if P.tick(g, e, "d1", 1.5):
+			g.boss_attack(e)
+			scythe(g, e, P.aim(g, e), 13, "soul:white")
+		if P.tick(g, e, "d2", 1.1):
+			var a: float = g.rng.randf() * TAU
+			g.shoot(e.x + cos(a) * 20.0, e.y + sin(a) * 20.0, a, 40.0, "soul:blue", {"home": 1.4, "home_t": 1.8, "acc": 0.5, "max": 90.0, "target": g.target_for(e.x, e.y).idx}),
+}

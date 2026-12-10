@@ -61,3 +61,18 @@ var boss := {
 			if P.tick(g, e, "r", 2.6): P.ring(g, e, 12, 70.0, e.t, "paw:pink"),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "별사탕 숲",
+	"phase": func(g, e):
+		# 뒤집힌 별사탕: 빙글빙글 돌며 퍼지는 별 + 던진 물약이 공허 고리로 터진다
+		if P.tick(g, e, "d1", 0.95):
+			g.boss_attack(e)
+			e.v.ds = -e.v.get("ds", 1.0)
+			P.ring(g, e, 16, 46.0, e.t, "star:pink" if e.v.ds > 0 else "star:blue", {"acc": 0.8, "max": 118.0, "av": 0.5 * e.v.ds})
+		if P.tick(g, e, "d2", 1.5):
+			var a: float = P.aim(g, e) + (g.rng.randf() - 0.5) * 0.5
+			g.shoot(e.x, e.y, a, 120.0, "potion:green", {"fuse": 0.9, "on_fuse": func(g2, b):
+				P.ring_at(g2, b.x, b.y, 12, 72.0, g2.rng.randf() * TAU, "void:violet")}),
+}

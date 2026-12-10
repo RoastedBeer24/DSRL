@@ -63,3 +63,16 @@ var boss := {
 					P.ring_at(g2, b.x, b.y, 12, 80.0, g2.rng.randf() * TAU, "bubble:cyan")}),
 	],
 }
+
+# 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
+var nihil := {
+	"name": "가라앉은 신전",
+	"phase": func(g, e):
+		# 공허의 거품 감옥: 기체 둘레에 거품이 맺혀 조여 오다 터진다 + 물결치는 음표
+		if P.tick(g, e, "d1", 2.8):
+			g.boss_attack(e)
+			prison(g, e, 14, 80.0)
+		if P.tick(g, e, "d2", 0.2):
+			var a: float = P.DOWN + sin(e.pt * 1.2) * 1.0
+			g.shoot(e.x, e.y + 6.0, a, 98.0, "note:violet", {"wa": 0.3, "wf": 6.0}),
+}
