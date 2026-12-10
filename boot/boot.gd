@@ -79,10 +79,14 @@ func _on_manifest(result: int, code: int, _headers: PackedStringArray, body: Pac
 			continue
 		todo.append(p)
 		total += int(p.size)
-	# 더는 필요 없는 예전 묶음은 지운다
-	for n in state.packs:
-		if not keep.has(n): DirAccess.remove_absolute(state.packs[n].get("file", ""))
-	state.packs = keep
+	# 더는 필요 없는 예전 묶음은 지운다. 새로 받을 묶음의 예전 파일은 남겨 둔다:
+	# 받다가 끊기면 그것으로 시작해야 한다. 새 파일을 다 받은 뒤에 지운다(_on_pack).
+	var want := {}
+	for p in todo: want[p.name] = true
+	for n in state.packs.keys():
+		if keep.has(n) or want.has(n): continue
+		DirAccess.remove_absolute(state.packs[n].get("file", ""))
+		state.packs.erase(n)
 	state.build = int(j.build)
 	_next()
 
@@ -108,6 +112,8 @@ func _on_pack(result: int, code: int, _headers: PackedStringArray, _body: Packed
 		_launch()
 		return
 	DirAccess.rename_absolute(part, cur.file)
+	var prev: String = state.packs.get(cur.name, {}).get("file", "")
+	if prev != "" and prev != cur.file: DirAccess.remove_absolute(prev)
 	got += int(cur.size)
 	state.packs[cur.name] = {"build": int(cur.build), "file": cur.file}
 	_save_state()
