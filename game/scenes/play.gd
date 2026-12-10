@@ -150,6 +150,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	notice_t = max(0.0, notice_t - dt)
 	app.buttons_on = true
 	app.burst_fill = g.me.gauge / 100.0
+	app.burst_icon = "icon-burst-" + g.me.def.id
 	pump_in()
 	if g.world == null:
 		pump_out()

@@ -17,6 +17,7 @@ var editing := false      # 이름 입력 중
 var under = null          # 코옵: 설정을 보는 동안에도 돌려야 하는 것 (func(dt))
 var msg := ""
 var tabs := ["소리", "조작", "화면", "대사", "기타"]
+const TAB_ICONS := ["tab-sound", "tab-control", "tab-display", "tab-dialogue", "tab-etc"]
 var confirm := ""         # 한 번 더 눌러야 실행되는 action 의 id
 var build_taps := 0       # 빌드 글자를 연달아 누른 수 (다섯 번이면 콘솔)
 var build_t := 0.0
@@ -223,8 +224,13 @@ func _back_rect() -> Rect2:
 func draw(_c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.94)
-	ui.text("설정", C.W / 2, 12, {"size": "l", "align": "center"})
-	for i in tabs.size(): ui.button(_tab_rect(i), tabs[i], i == tab, {"size": "s"})
+	ui.text("설정 · %s" % tabs[tab], C.W / 2, 12, {"size": "l", "align": "center"})
+	# 탭은 아이콘으로 (그림이 없으면 글자)
+	var ic: Dictionary = app.assets.icons
+	for i in tabs.size():
+		var tn: String = TAB_ICONS[i]
+		if ic.has(tn): ui.button(_tab_rect(i), "", i == tab, {"icon": ic[tn]})
+		else: ui.button(_tab_rect(i), tabs[i], i == tab, {"size": "s"})
 	var items := _items()
 	var keys: Dictionary = app.save.d["keys"]
 	for i in items.size():
@@ -265,7 +271,7 @@ func draw(_c: CanvasItem) -> void:
 					ui.text("…" if hot and waiting else Inp.key_name(int(keys[it.k][s])), kr.position.x + kr.size.x / 2, kr.position.y + 4, {"size": "s", "align": "center", "color": Color("ffe9a0") if hot else Color("d8c8e8")})
 	if msg != "": ui.text(msg, C.W / 2, C.H - 52, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back_rect(), "돌아가기", sel >= items.size())
-	if not app.inp.touch_seen: ui.text("Q / E  탭 바꾸기", C.W - 8, 30, {"size": "s", "align": "right", "color": Color("6a5a7a")})
+	if not app.inp.touch_seen: ui.text("Q / E  탭 바꾸기", C.W / 2, C.H - 50, {"size": "s", "align": "center", "color": Color("6a5a7a")})
 
 func state() -> Dictionary:
 	return {"screen": "settings", "tab": tab, "sel": sel}

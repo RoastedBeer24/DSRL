@@ -111,6 +111,7 @@ main.gd (Control, 창 전체)
 | 공용 강화 | `game/content/upgrades.gd` |
 | 대사 | `game/content/story/*.json` |
 | HUD | `game/scenes/hud.gd` |
+| UI 틀·아이콘 | 틀은 `assets/ui/frame-*.png` 와 `frames.json`(9칸 분할 여백·늘림), 그리는 곳은 `ui.gd` 의 `nine`·`panel`·`button`. 아이콘은 `assets/ui/<이름>.png` 를 이름으로 불러 쓴다(`assets.icons`). 버스트 버튼 아이콘은 `icon-burst-<캐릭터 id>.png`, 설정 탭은 `tab-*.png` |
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |

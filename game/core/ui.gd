@@ -10,7 +10,7 @@ var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
 var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
 var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 장면마다 정한다)
-# 9칸 분할 틀 그림: assets/ui/frames.json 의 { 이름: { "file": "frame-panel.png", "margin": [왼, 위, 오른, 아래] } }.
+# 9칸 분할 틀 그림: assets/ui/frames.json 의 { 이름: { "file": "frame-panel.png", "margin": [왼, 위, 오른, 아래], "stretch": 늘림 여부 } }.
 # 있으면 panel·button 이 그 그림으로 그리고, 없으면 코드로 그린 사각형을 쓴다.
 var frames := {}
 
@@ -35,8 +35,10 @@ func load_frames() -> void:
 		sb.texture = load(file)
 		var m: Array = f.get("margin", [4, 4, 4, 4])
 		sb.texture_margin_left = m[0]; sb.texture_margin_top = m[1]; sb.texture_margin_right = m[2]; sb.texture_margin_bottom = m[3]
-		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		# stretch: 가운데를 늘린다(위아래로 색이 바뀌는 그림). 아니면 반복해 채운다
+		var mode := StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH if f.get("stretch", false) else StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		sb.axis_stretch_horizontal = mode
+		sb.axis_stretch_vertical = mode
 		frames[k] = sb
 
 ## 9칸 분할 틀을 그린다. 그 이름의 그림이 없으면 false.
@@ -102,7 +104,8 @@ func rect(x: float, y: float, w: float, h: float, col: Color) -> void:
 	c.draw_rect(Rect2(x, y, w, h), col)
 
 func panel(x: float, y: float, w: float, h: float, border := Color("5a4a7a"), fill := Color(0.06, 0.04, 0.1, 0.92)) -> void:
-	if border == Color("5a4a7a") and nine("panel", Rect2(x, y, w, h), Color(1, 1, 1, fill.a)): return
+	# 틀 그림이 있으면 그것으로. 금색(고른 것) 테두리는 밝은 틀. 너무 작은 상자는 코드로 그린다
+	if w >= 18.0 and h >= 18.0 and nine("panel-sel" if border == Color("ffd24a") else "panel", Rect2(x, y, w, h), Color(1, 1, 1, fill.a)): return
 	c.draw_rect(Rect2(x, y, w, h), fill)
 	c.draw_rect(Rect2(x + 0.5, y + 0.5, w - 1, h - 1), border, false, 1.0)
 
@@ -113,8 +116,10 @@ func dim(a: float) -> void:
 ## 초상화. 틀은 게임 화면에 그린다. 그림은 맨 위 장면이면 화면 해상도로 따로(선명하게) 그리고,
 ## 아래 깔린 장면이면 게임 화면 안에 그린다: 위에 쌓인 메뉴·정보창 밑으로 들어가야 하기 때문이다.
 func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WHITE, border := Color("5a4a7a"), flip := false) -> void:
-	c.draw_rect(Rect2(x - 1, y - 1, size + 2, size + 2), Color(0.06, 0.04, 0.1, mod.a))
-	c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
+	# 틀 그림이 있으면 그림 둘레로 3픽셀 크게 그린다 (안쪽은 초상화가 덮는다)
+	if not nine("panel", Rect2(x - 3, y - 3, size + 6, size + 6), Color(1, 1, 1, mod.a)):
+		c.draw_rect(Rect2(x - 1, y - 1, size + 2, size + 2), Color(0.06, 0.04, 0.1, mod.a))
+		c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
 	if tex == null: return
 	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip])
 	else: c.draw_texture_rect(tex, Rect2(x, y, size, size), false, mod)
@@ -125,9 +130,13 @@ func tex(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
 func tex_c(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
 	c.draw_texture(t, Vector2(roundf(x - t.get_width() / 2.0), roundf(y - t.get_height() / 2.0)), mod)
 
-## 메뉴 한 줄(버튼). 선택돼 있으면 밝게. 눌렸는지 돌려준다.
+## 메뉴 한 줄(버튼). 선택돼 있으면 밝게. 눌렸는지 돌려준다. o: size, color, icon(가운데 그림)
 func button(r: Rect2, label: String, sel: bool, o := {}) -> bool:
-	if not nine("button-sel" if sel else "button", r): panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if sel else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.95) if sel else Color(0.06, 0.04, 0.1, 0.9))
+	var fr: String = ("button-s" if r.size.y < 20.0 or r.size.x < 80.0 else "button") + ("-sel" if sel else "")
+	if not nine(fr, r): panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if sel else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.95) if sel else Color(0.06, 0.04, 0.1, 0.9))
+	if o.has("icon"):
+		# 아이콘만 있는 버튼 (설정 탭 등). 고르지 않은 것은 조금 어둡게
+		tex_c(o.icon, r.position.x + r.size.x / 2.0, r.position.y + r.size.y / 2.0, Color.WHITE if sel else Color(0.7, 0.66, 0.78))
 	var sz: String = o.get("size", "m")
 	var th := 12 if sz == "m" else 10
 	text(label, r.position.x + r.size.x / 2.0, r.position.y + (r.size.y - th) / 2.0 - 1, {"align": "center", "size": sz, "color": o.get("color", Color("ffe9a0") if sel else Color.WHITE)})

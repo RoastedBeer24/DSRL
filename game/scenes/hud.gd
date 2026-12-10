@@ -10,7 +10,7 @@ static func draw(app, g, play) -> void:
 	var touch: bool = app.inp.touch_seen
 	var ic: Dictionary = app.assets.icons
 	var coop: bool = g.players.size() > 1
-	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 12, 4)
+	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 15, 3)
 	ui.text("%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
 	ui.text("최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 
@@ -23,6 +23,7 @@ static func draw(app, g, play) -> void:
 		var x0: float = gx + (gw / n) * q.idx + (1 if q.idx > 0 else 0)
 		var w0: float = gw / n - (1 if n > 1 else 0)
 		var full: bool = q.gauge >= 100.0
+		ui.rect(x0 - 2, gy - 2, w0 + 4, 8, Color("8a6a32"))      # 금테 (UI 틀과 같은 색)
 		ui.rect(x0 - 1, gy - 1, w0 + 2, 6, Color("08060c"))
 		ui.rect(x0, gy, w0, 4, Color("2a2444"))
 		var col: Color = (Color.WHITE if int(g.time * 6.0) % 2 == 1 else Color("ff8ab8")) if full else (C.P_COLORS[q.idx] if coop else Color("5fb4ff"))
@@ -42,6 +43,7 @@ static func draw(app, g, play) -> void:
 		var names: Array = e.def.get("phase_names", [])
 		if e.phase < names.size() and e.state != "enter":
 			ui.text(names[e.phase], C.W - 10, 18, {"size": "s", "align": "right", "color": Color(e.def.color)})
+		ui.rect(8, 30, bw + 4, 8, Color("8a6a32"))
 		ui.rect(9, 31, bw + 2, 6, Color("08060c"))
 		ui.rect(10, 32, bw, 4, Color("4a1a2a"))
 		var hpk: float = clamp(e.hp / e.mx, 0.0, 1.0) if e.mx > 0.0 else 1.0

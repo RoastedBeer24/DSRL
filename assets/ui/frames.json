@@ -1,0 +1,62 @@
+{
+ "panel": {
+  "file": "frame-panel.png",
+  "margin": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "stretch": true
+ },
+ "button": {
+  "file": "frame-button.png",
+  "margin": [
+   12,
+   7,
+   12,
+   7
+  ],
+  "stretch": true
+ },
+ "button-sel": {
+  "file": "frame-button-sel.png",
+  "margin": [
+   12,
+   7,
+   12,
+   7
+  ],
+  "stretch": true
+ },
+ "button-s": {
+  "file": "frame-button-s.png",
+  "margin": [
+   5,
+   7,
+   5,
+   7
+  ],
+  "stretch": true
+ },
+ "button-s-sel": {
+  "file": "frame-button-s-sel.png",
+  "margin": [
+   5,
+   7,
+   5,
+   7
+  ],
+  "stretch": true
+ },
+ "panel-sel": {
+  "file": "frame-panel-sel.png",
+  "margin": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "stretch": true
+ }
+}

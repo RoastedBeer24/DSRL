@@ -125,24 +125,27 @@ func draw(c: CanvasItem) -> void:
 		var price: int = Content.price(ch)
 		var col: Color = ch.color
 		var stone: Texture2D = app.assets.icons.stone
+		var lock: Texture2D = app.assets.icons.get("lock")
 		var font: Font = ui.font
 		var font_s: Font = ui.font_s
 		if ui.top:
 			ui.hires.append(func(o2: CanvasItem, o: Vector2, px: float):
-				var r := Rect2(o + Vector2(95, 136) * px, Vector2(80, 30) * px)
+				var r := Rect2(o + Vector2(95, 136) * px, Vector2(80, 34) * px)
 				o2.draw_rect(r, Color(0.06, 0.04, 0.1, 0.9))
 				o2.draw_rect(r, col, false, max(1.0, floorf(px)))
 				var k := maxf(1.0, floorf(px))
 				var s12 := int(12 * k)
 				var s10 := int(10 * k)
-				o2.draw_string(font, o + Vector2(95 * px, 139 * px + font.get_ascent(s12) * px / k), "잠김", HORIZONTAL_ALIGNMENT_CENTER, 80 * px, s12, Color("ffe9a0"))
-				o2.draw_texture_rect(stone, Rect2(o + Vector2(112, 153) * px, stone.get_size() * px), false)
-				o2.draw_string(font_s, o + Vector2(126 * px, 153 * px + font_s.get_ascent(s10) * px / k), "%d" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, s10, Color("7fe8ff")))
+				o2.draw_string(font, o + Vector2(110 * px, 139 * px + font.get_ascent(s12) * px / k), "잠김", HORIZONTAL_ALIGNMENT_CENTER, 65 * px, s12, Color("ffe9a0"))
+				if lock: o2.draw_texture_rect(lock, Rect2(o + Vector2(100, 143) * px, lock.get_size() * px), false)
+				o2.draw_texture_rect(stone, Rect2(o + Vector2(114, 153) * px, stone.get_size() * px), false)
+				o2.draw_string(font_s, o + Vector2(127 * px, 155 * px + font_s.get_ascent(s10) * px / k), "%d" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, s10, Color("7fe8ff")))
 		else:
-			ui.panel(95, 136, 80, 30, col, Color(0.06, 0.04, 0.1, 0.9))
-			ui.text("잠김", C.W / 2, 139, {"align": "center", "color": Color("ffe9a0")})
-			ui.tex(stone, 112, 153)
-			ui.text("%d" % price, 126, 153, {"size": "s", "color": Color("7fe8ff")})
+			ui.panel(95, 136, 80, 34, col, Color(0.06, 0.04, 0.1, 0.9))
+			ui.text("잠김", 142, 139, {"align": "center", "color": Color("ffe9a0")})
+			if lock: ui.tex(lock, 100, 143)
+			ui.tex(stone, 114, 153)
+			ui.text("%d" % price, 127, 155, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
 	# 초상화를 누를 수 있다는 표시
 	ui.panel(186, 87, 12, 12, ch.color, Color(0.06, 0.04, 0.1, 0.85))

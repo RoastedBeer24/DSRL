@@ -20,6 +20,12 @@ func _draw() -> void:
 	for id in btn:
 		var b: Dictionary = btn[id]
 		var on: bool = app.inp.btn_held(id) or (id == "burst" and app.burst_fill >= 1.0)
+		var ic: Dictionary = app.assets.icons
+		if id == "pause" and ic.has("pause-big"):
+			var pt: Texture2D = ic["pause-big"]
+			var ps: float = b.r * 2.0
+			draw_texture_rect(pt, Rect2(b.pos - Vector2(ps, ps) / 2.0, Vector2(ps, ps)), false, Color(1, 1, 1, 0.8))
+			continue
 		if id == "pause":
 			var w: float = 3.0 * px
 			draw_rect(Rect2(b.pos.x - w * 1.5, b.pos.y - w * 1.5, w, w * 3.0), Color(1, 1, 1, 0.7))
@@ -43,6 +49,13 @@ func _draw() -> void:
 				pts.append(b.pos + Vector2(hw2, yy2))
 			if fill > 0.02 and pts.size() >= 3 and y0 < R - 1.0: draw_colored_polygon(pts, col)
 		draw_arc(b.pos, b.r, 0, TAU, 40, Color(1, 1, 1, 0.9 if on else 0.45), max(1.0, px * 0.75))
+		# 아이콘이 있으면 글자 대신 아이콘 (게임 화면 1배 크기의 정수배로)
+		var iname: String = "icon-focus" if id == "focus" else (app.burst_icon if id == "burst" else "")
+		if ic.has(iname):
+			var it: Texture2D = ic[iname]
+			var k: float = maxf(1.0, floorf(px))
+			draw_texture_rect(it, Rect2((b.pos - it.get_size() * k / 2.0).round(), it.get_size() * k), false, Color.WHITE if on else Color(1, 1, 1, 0.75))
+			continue
 		var lab: String = b.label
 		var tw := f.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 		draw_string(f, b.pos + Vector2(-tw / 2.0, sz * 0.35), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("ffe46a") if on else Color.WHITE)
