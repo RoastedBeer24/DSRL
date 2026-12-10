@@ -12,6 +12,10 @@ var title := "자칼 귀 도적"
 var asset := "saha"
 var color := Color("ffc24a")
 var unlock := true          # 차원석으로 해금
+# 단검 한 자루의 피해 (한 번에 1·2·3자루일 때). 자루가 늘면 한 자루는 조금 약해진다
+const DAGGER := [10.5, 9.5, 9.0]
+# 돌아오는 칼날 한 번 벨 때의 피해. 가까이 붙었을 때의 덤이라 멀리서 쏘는 단검보다 작게 잡는다 (scripts/balance-sim.gd 의 dps 로 맞춘다)
+const BLADE_DMG := 2.0
 var stats := {"speed": 166.0, "focus_speed": 76.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"보물은 내 거~ 아, 네페르 몫도 조금은 남겨 둘게.\"", "lose": "\"쳇, 오늘은 운이 없네. 다음엔 털어 간다?\""}
 var info := {
@@ -20,7 +24,7 @@ var info := {
 	"trait": "칼날이 가고 오며 두 번 벤다. 적과 사하 사이에 서면 왕복으로 갈아 낸다.",
 	"skills": [
 		["메인 샷", "돌아오는 칼날. 앞으로 날아갔다가 사하에게 돌아오며, 가고 올 때 모두 적을 꿰뚫는다."],
-		["서브웨폰", "던지는 금화. 일정 간격으로 금화가 튀어 가까운 적을 맞힌다."],
+		["서브웨폰", "던지는 단검. 쉬지 않고 날아가 멀리 있는 적까지 따라가 꽂힌다."],
 		["버스트", "모래 회오리. 거대한 회오리가 위로 나아가며 탄을 휘감아 지우고 적을 갈아 낸다."],
 		["대시", "순간 이동. 대시 중에는 무적이다."],
 	],
@@ -28,20 +32,20 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "blade", "branch": "칼날", "name": "칼날 한 자루 더", "max": 2,
+		{"id": "blade", "branch": "칼날", "name": "칼날 한 자루 더", "max": 1,
 			"desc": func(lv): return "한 번에 칼날 %d자루." % (2 + lv)},
 		{"id": "edge", "branch": "칼날", "name": "벼린 날", "max": 3,
-			"desc": func(lv): return "칼날 피해 +%d%%." % (20 * lv)},
+			"desc": func(lv): return "칼날 피해 +%d%%." % (10 * lv)},
 		{"id": "far", "branch": "칼날", "name": "긴 비행", "max": 2,
 			"desc": func(lv): return "칼날이 %d%% 더 멀리 날아간다." % (25 * lv)},
 		{"id": "big", "branch": "칼날", "name": "큰 칼날", "max": 1,
 			"desc": func(_lv): return "칼날이 커져 더 넓게 벤다."},
 		{"id": "catch", "branch": "칼날", "name": "받아치기", "max": 1,
-			"desc": func(_lv): return "돌아온 칼날을 받으면 바로 다시 던진다."},
-		{"id": "coin", "branch": "금화", "name": "금화 한 닢 더", "max": 3,
-			"desc": func(lv): return "한 번에 금화 %d닢." % (1 + lv)},
-		{"id": "luck", "branch": "금화", "name": "행운의 금화", "max": 2,
-			"desc": func(lv): return "금화로 적을 쓰러뜨리면 버스트 게이지 +%d." % (4 * lv)},
+			"desc": func(_lv): return "돌아온 칼날을 받으면 다음 칼날을 더 빨리 던진다."},
+		{"id": "coin", "branch": "단검", "name": "단검 한 자루 더", "max": 2,
+			"desc": func(lv): return "한 번에 단검 %d자루. 한 자루의 피해는 조금 줄어든다." % (1 + lv)},
+		{"id": "luck", "branch": "단검", "name": "행운의 단검", "max": 2,
+			"desc": func(lv): return "단검으로 적을 쓰러뜨리면 버스트 게이지 +%d." % (4 * lv)},
 		{"id": "graze", "branch": "스침", "name": "날렵한 몸놀림", "max": 2,
 			"desc": func(lv): return "탄에 스치면 다음 칼날이 %d%% 빨리 나간다." % (25 * lv)},
 		{"id": "charge", "branch": "버스트", "name": "빠른 충전", "max": 2,
@@ -54,14 +58,11 @@ func upgrades() -> Array:
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "coin_cd": 0.0, "n": 0, "blades": [], "storms": [], "haste": 0.0}
+	p.kit = {"fire_cd": 0.0, "since": 0.0, "coin_cd": 0.0, "n": 0, "blades": [], "storms": [], "haste": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_blade = func(c, s): D.fx_frame(c, fxs["saha-blade"], D.loop_frame(g, fxs["saha-blade"], s.seed), s.x, s.y, s.get("sc", 1.0))
-	k.draw_coin = func(c, s):
-		var w: float = abs(sin(s.t * 14.0)) * 2.0 + 0.6
-		c.draw_rect(Rect2(roundf(s.x - w / 2.0), roundf(s.y) - 2.0, max(1.0, roundf(w)), 4), Color("ffd76a"))
-		D.dot(c, Rect2(roundf(s.x), roundf(s.y) - 1.0, 1, 1), Color(1, 1, 0.85))
+	k.draw_dagger = func(c, s): D.fx_rot(c, fxs["saha-dagger"], D.loop_frame(g, fxs["saha-dagger"], s.seed), s.ang, s.x, s.y)
 	k.coin_kill = func(s, e):
 		if p.up.luck > 0 and e.hp - s.dmg <= 0.0 and not e.boss: g.gain(p, 4.0 * p.up.luck)
 	g.on("graze", func(q, _b):
@@ -72,7 +73,7 @@ func _throw(g, p, ang: float) -> void:
 	var k: Dictionary = p.kit
 	k.n += 1
 	var big: bool = p.up.big > 0
-	var s := {"x": p.x, "y": p.y - 10.0, "ang": ang, "sp": 380.0, "dmg": 10.0 * (1.0 + 0.2 * p.up.edge), "r": 8.0 if big else 5.5,
+	var s := {"x": p.x, "y": p.y - 10.0, "ang": ang, "sp": 380.0, "dmg": BLADE_DMG * (1.0 + 0.1 * p.up.edge), "r": 8.0 if big else 5.5,
 		"pen": 99, "sc": 1.4 if big else 1.0, "seed": k.n % 6, "owner": p.idx, "draw": k.draw_blade,
 		"out": 0.55 * (1.0 + 0.25 * p.up.far) * (1.3 if p.focus_in else 1.0), "back": false, "life": 3.0}
 	g.add_shot(s)
@@ -82,9 +83,11 @@ func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	# 메인 샷: 돌아오는 칼날
 	k.fire_cd -= dt * (1.0 + k.haste)
+	k.since += dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
 		k.fire_cd += 0.32
+		k.since = 0.0
 		k.haste = 0.0
 		var n: int = 2 + p.up.blade
 		var fan: float = 0.12 if p.focus_in else 0.42
@@ -105,16 +108,21 @@ func update(g, p, dt: float) -> void:
 			s.sp = min(520.0, s.sp + 900.0 * dt)
 			if Vector2(p.x - s.x, p.y - s.y).length() < 10.0:
 				s.dead = true
-				if p.up.catch > 0 and p.firing: _throw(g, p, UP)
+				# 받아치기: 받으면 다음 던지기가 당겨진다. 던지는 간격은 0.2초보다 짧아지지 않는다
+				# (받을 때마다 따로 던지면 칼날이 끝없이 불어난다)
+				if p.up.catch > 0 and p.firing: k.fire_cd = min(k.fire_cd, max(0.0, 0.2 - k.since))
 	k.blades = k.blades.filter(func(s): return not s.dead)
-	# 서브웨폰: 금화
+	# 서브웨폰: 던지는 단검. 기본 공격 몫의 유도형 장거리 탄이라 쉬지 않고 나간다
 	k.coin_cd -= dt
-	if p.firing and k.coin_cd <= 0.0:
-		k.coin_cd = 0.7
-		for i in 1 + p.up.coin:
-			var tgt = g.nearest(p.x, p.y, 320.0)
-			var a: float = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
-			g.add_shot({"x": p.x, "y": p.y - 6.0, "ang": a + (i - p.up.coin / 2.0) * 0.25, "sp": 300.0, "dmg": 9.0, "r": 3.5, "turn": 4.0, "range": 320.0, "owner": p.idx, "draw": k.draw_coin, "on_hit": k.coin_kill})
+	if not p.firing: k.coin_cd = max(k.coin_cd, 0.0)
+	elif k.coin_cd <= 0.0:
+		k.coin_cd += 0.16
+		var n: int = 1 + p.up.coin
+		for i in n:
+			k.n += 1
+			var o: float = i - (n - 1) / 2.0
+			g.add_shot({"x": p.x + o * 5.0, "y": p.y - 8.0, "ang": UP + o * 0.18, "sp": 420.0, "dmg": DAGGER[n - 1], "r": 3.5, "turn": 4.0, "range": 420.0,
+				"seed": k.n % 4, "owner": p.idx, "draw": k.draw_dagger, "on_hit": k.coin_kill})
 	# 버스트 모래 회오리
 	for st in k.storms:
 		st.t += dt

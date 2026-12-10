@@ -29,12 +29,12 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "orb", "branch": "혼불", "name": "혼불 하나 더", "max": 3,
+		{"id": "orb", "branch": "혼불", "name": "혼불 하나 더", "max": 2,
 			"desc": func(lv): return "한 번에 혼불 %d개." % (2 + lv)},
 		{"id": "chase", "branch": "혼불", "name": "따라붙는 혼", "max": 2,
 			"desc": func(lv): return "혼불이 %s 꺾이며 쫓아간다." % ("크게" if lv == 1 else "아주 크게")},
 		{"id": "heavy", "branch": "혼불", "name": "무거운 혼", "max": 2,
-			"desc": func(lv): return "혼불 피해 +%d%%." % (25 * lv)},
+			"desc": func(lv): return "혼불 피해 +%d%%." % (15 * lv)},
 		{"id": "graze", "branch": "혼", "name": "넓은 소매", "max": 2,
 			"desc": func(lv): return "스침 판정 반경 +%d." % (4 * lv),
 			"apply": func(_g, p, lv): p.mods.graze_r = 4.0 * lv},
@@ -74,14 +74,14 @@ func update(g, p, dt: float) -> void:
 	elif k.fire_cd <= 0.0:
 		k.fire_cd += 0.15
 		var n: int = 2 + p.up.orb
-		var mul: float = 1.0 + 0.25 * p.up.heavy
+		var mul: float = 1.0 + 0.15 * p.up.heavy
 		for i in n:
 			k.n += 1
 			var o: float = i - (n - 1) / 2.0
 			var s := {"x": p.x + o * 8.0, "y": p.y - 14.0, "ang": UP + o * (0.04 if p.focus_in else 0.13), "sp": 360.0,
 				"dmg": 4.6 * mul, "r": 4.0, "turn": 2.0 + 2.0 * p.up.chase, "range": 240.0, "seed": k.n % 5, "owner": p.idx, "draw": k.draw_orb}
 			if full:
-				s.sc = 1.6; s.r = 6.0; s.dmg = 4.2 * mul * 1.4; s.pen = 3
+				s.sc = 1.6; s.r = 6.0; s.dmg = 4.6 * mul * 1.4; s.pen = 3
 			g.add_shot(s)
 	# 떠도는 혼
 	var nw: int = 2 * p.up.wisp if full else 0

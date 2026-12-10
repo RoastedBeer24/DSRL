@@ -32,14 +32,14 @@ func upgrades() -> Array:
 			"desc": func(lv): return "리벳탄 %d줄." % (2 + lv)},
 		{"id": "press", "branch": "리벳", "name": "압착 리벳", "max": 2,
 			"desc": func(lv): return "리벳탄 피해 +%d%%." % (25 * lv)},
-		{"id": "count", "branch": "포탑", "name": "포탑 하나 더", "max": 3,
+		{"id": "count", "branch": "포탑", "name": "포탑 하나 더", "max": 2,
 			"desc": func(lv): return "포탑을 %d개까지 둔다." % (3 + lv)},
 		{"id": "spring", "branch": "포탑", "name": "단단한 태엽", "max": 2,
 			"desc": func(lv): return "포탑이 %.0f초 동안 남는다." % (5.0 + 2.5 * lv)},
 		{"id": "gun", "branch": "포탑", "name": "연사 장치", "max": 2,
-			"desc": func(lv): return "포탑이 %d%% 더 빨리 쏜다." % (30 * lv)},
+			"desc": func(lv): return "포탑이 %d%% 더 빨리 쏜다." % (20 * lv)},
 		{"id": "twin", "branch": "포탑", "name": "쌍포", "max": 1,
-			"desc": func(_lv): return "포탑이 두 발씩 쏜다."},
+			"desc": func(_lv): return "포탑이 두 발씩 쏜다. 한 발의 피해는 조금 줄어든다."},
 		{"id": "shield", "branch": "포탑", "name": "방호판", "max": 2,
 			"desc": func(lv): return "포탑이 닿은 탄을 지운다. 포탑 하나가 %d발까지." % lv},
 		{"id": "scrap", "branch": "포탑", "name": "자폭 회로", "max": 1,
@@ -87,7 +87,7 @@ func update(g, p, dt: float) -> void:
 		for i in n:
 			k.n += 1
 			var o: float = i - (n - 1) / 2.0
-			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "dmg": 5.0 * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "dmg": 5.8 * (1.0 + 0.25 * p.up.press), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 	# 포탑 설치: 저속이 아닐 때 움직인 거리가 쌓이면 지나간 자리에 놓는다
 	var here := Vector2(p.x, p.y)
 	if not p.focus_in and p.firing: k.walk += here.distance_to(k.last)
@@ -96,7 +96,7 @@ func update(g, p, dt: float) -> void:
 		k.walk = 0.0
 		_place(g, p, p.x, p.y + 6.0)
 	# 포탑: 가까운 적을 쏜다. 일제 사격 중에는 쉬지 않고 쏜다
-	var rate: float = (0.42 / (1.0 + 0.3 * p.up.gun)) * (0.35 if k.salvo > 0.0 else 1.0)
+	var rate: float = (0.42 / (1.0 + 0.2 * p.up.gun)) * (0.35 if k.salvo > 0.0 else 1.0)
 	for t in k.turrets:
 		t.t += dt
 		t.cd -= dt
@@ -106,7 +106,7 @@ func update(g, p, dt: float) -> void:
 			t.cd = rate
 			for j in (2 if p.up.twin > 0 else 1):
 				k.n += 1
-				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": 9.0, "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
+				g.add_shot({"x": t.x, "y": t.y - 4.0, "ang": a + (j - 0.5) * 0.12 * p.up.twin, "sp": 420.0, "dmg": 5.0 * (0.7 if p.up.twin > 0 else 1.0), "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot})
 		if t.guard > 0 and g.auth:
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - t.x, b.y - t.y).length() < b.b.r + 6.0:

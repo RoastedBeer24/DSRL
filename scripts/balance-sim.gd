@@ -30,8 +30,8 @@ func _init() -> void:
 	else: ids = Content.characters().map(func(c): return c.id)
 	var seeds: int = int(args[1]) if args.size() > 1 else 3
 	dash_farm = args.size() > 2 and args[2] == "dash"
-	if args.size() > 2 and args[2] == "dps":
-		for id in ids: _dps(id)
+	if args.size() > 2 and args[2].begins_with("dps"):
+		for id in ids: _dps(id, args[2] == "dpsmax")
 		quit()
 		return
 	for id in ids:
@@ -163,9 +163,9 @@ func _bot(g, p) -> Dictionary:
 	if p.gauge >= 100.0 and g.boss and g.boss.state == "fight": c.burst = true
 	return c
 
-# 순수 화력: 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110)에 서서 20초 동안 준 피해. 강화 없음.
+# 순수 화력 (dps: 강화 없음, dpsmax: 모든 강화 최대): 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110)에 서서 20초 동안 준 피해. 강화 없음.
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.
-func _dps(id: String) -> void:
+func _dps(id: String, maxed := false) -> void:
 	var ch = null
 	for c in Content.characters():
 		if c.id == id: ch = c
@@ -174,6 +174,9 @@ func _dps(id: String) -> void:
 		var g = Run.new(app, [ch], 1000)
 		g.god = true
 		var p = g.me
+		if maxed:
+			for u in p.upgrades:
+				for i in u.get("max", 1): g.apply_upgrade(p, u.id)
 		g.queue.clear()
 		g.phase = "waves"
 		g.wave_t = -9.0
