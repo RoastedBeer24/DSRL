@@ -138,4 +138,5 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	var mx: int = _shield_max(p)
 	for i in mx:
 		var px: float = roundf(p.x) - mx * 2 + i * 4 + 1
-		c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), GOLD if i < n else Color(0.3, 0.3, 0.4, 0.7))
+		if i < n: D.dot(c, Rect2(px, roundf(p.y) + 22, 2, 2), GOLD)
+		else: c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), Color(0.3, 0.3, 0.4, 0.7))

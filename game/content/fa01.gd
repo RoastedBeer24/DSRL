@@ -166,4 +166,4 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var x: float = roundf(p.x)
 		var y: float = roundf(p.y) + 22.0
 		c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))
-		c.draw_rect(Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER)
+		D.dot(c, Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER, 0.25)
