@@ -13,7 +13,7 @@ static func defaults() -> Dictionary:
 			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
-		"touch": {"drag": 1.0, "flick": 1.0, "double_tap": true, "flick_dash": true},
+		"touch": {"move": "stick", "stick": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "glow": 1, "fps": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",

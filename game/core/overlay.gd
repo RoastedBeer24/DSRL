@@ -1,7 +1,9 @@
 # 게임 화면 위, 창 해상도로 그리는 것들: 초상화(원본 해상도 그대로)와 터치 버튼.
 extends Control
+const C = preload("res://game/core/cfg.gd")
 var app
 var btn := {}
+var stick_home := Vector2(52, 428)   # 조이스틱을 쥐지 않았을 때 흐리게 보여 주는 자리 (게임 좌표)
 
 func _draw() -> void:
 	var px: float = app.px
@@ -15,6 +17,7 @@ func _draw() -> void:
 		var r: Rect2 = h[1]
 		draw_texture_rect(h[0], Rect2(o + r.position * px, r.size * px), false, h[2])
 	if not (app.buttons_on and app.inp.touch_seen): return
+	_draw_stick(o, px)
 	var f: Font = app.ui.font_s
 	var sz := int(10 * max(1.0, floor(px)))
 	for id in btn:
@@ -50,7 +53,7 @@ func _draw() -> void:
 			if fill > 0.02 and pts.size() >= 3 and y0 < R - 1.0: draw_colored_polygon(pts, col)
 		draw_arc(b.pos, b.r, 0, TAU, 40, Color(1, 1, 1, 0.9 if on else 0.45), max(1.0, px * 0.75))
 		# 아이콘이 있으면 글자 대신 아이콘 (게임 화면 1배 크기의 정수배로)
-		var iname: String = "icon-focus" if id == "focus" else (app.burst_icon if id == "burst" else "")
+		var iname: String = {"focus": "icon-focus", "dash": "icon-dash", "burst": app.burst_icon}.get(id, "")
 		if ic.has(iname):
 			var it: Texture2D = ic[iname]
 			var k: float = maxf(1.0, floorf(px))
@@ -59,3 +62,22 @@ func _draw() -> void:
 		var lab: String = b.label
 		var tw := f.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 		draw_string(f, b.pos + Vector2(-tw / 2.0, sz * 0.35), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("ffe46a") if on else Color.WHITE)
+
+## 떠오르는 조이스틱: 쥐고 있으면 받침과 손잡이, 아니면 자리만 흐리게
+func _draw_stick(o: Vector2, px: float) -> void:
+	if not app.inp.stick_on: return
+	var R: float = C.STICK.r * px
+	var w: float = max(1.0, px * 0.75)
+	var sd: Array = app.inp.stick_draw()
+	if sd.is_empty():
+		var h: Vector2 = o + stick_home * px
+		draw_arc(h, R, 0, TAU, 40, Color(1, 1, 1, 0.18), w)
+		draw_circle(h, R * 0.42, Color(1, 1, 1, 0.08))
+		return
+	var base: Vector2 = o + sd[0] * px
+	var knob: Vector2 = o + sd[1] * px
+	if knob.distance_to(base) > R: knob = base + (knob - base).normalized() * R
+	draw_circle(base, R, Color(0.1, 0.06, 0.18, 0.35))
+	draw_arc(base, R, 0, TAU, 40, Color(1.0, 0.86, 0.5, 0.6), w)
+	draw_circle(knob, R * 0.42, Color(1, 1, 1, 0.45))
+	draw_arc(knob, R * 0.42, 0, TAU, 24, Color(1.0, 0.86, 0.5, 0.9), w)

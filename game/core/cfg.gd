@@ -33,6 +33,8 @@ const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}
 # 그보다 오래 누르고 있다가 움직이면 홀드 이동으로 보고 대시하지 않는다 (임시값)
 const FLICK := {"speed": 620.0, "dist": 22.0, "window": 0.08, "start": 0.2}
 const DOUBLE_TAP := {"time": 0.3, "dist": 36.0}
+# 떠오르는 조이스틱: r 끝까지 기울이는 데 필요한 거리(게임 픽셀), dead 가운데 무시하는 비율 (임시값)
+const STICK := {"r": 22.0, "dead": 0.12}
 # 보스 연출 시간(초)
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
 const STORY_DELAY := 1.1

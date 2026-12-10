@@ -333,10 +333,10 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			p.x = pos.x; p.y = pos.y
 			if p.dash_t <= 0.0: p.inv = max(p.inv, C.DASH.inv_after)
 		else:
-			var ax: float = ctrl.ax
-			var ay: float = ctrl.ay
-			if ax != 0 and ay != 0:
-				ax *= 0.7071; ay *= 0.7071
+			# 키보드 대각선과 조이스틱: 길이가 1을 넘지 않게
+			var mv := Vector2(ctrl.ax, ctrl.ay).limit_length(1.0)
+			var ax: float = mv.x
+			var ay: float = mv.y
 			var sp: float = st.focus_speed if ctrl.focus else st.speed
 			# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
 			p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)

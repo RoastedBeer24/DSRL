@@ -40,7 +40,9 @@ func _items() -> Array:
 			for a in [["up", "위"], ["down", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["focus", "저속(집중)"], ["dash", "대시"], ["burst", "버스트"], ["pause", "일시정지"], ["mute", "음소거"], ["console", "콘솔"]]:
 				out.append({"t": "key", "label": a[1], "k": a[0]})
 			out.append({"t": "action", "label": "키 설정 기본값으로", "id": "keys"})
-			out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
+			out.append({"t": "choice", "label": "터치 이동", "d": d.touch, "k": "move", "vals": ["stick", "drag"], "names": ["조이스틱", "끌어서 이동"]})
+			if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 감도", "d": d.touch, "k": "stick", "min": 0.5, "max": 1.5})
+			else: out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
 			out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
 			out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
 			out.append({"t": "toggle", "label": "두 번 눌러 버스트", "d": d.touch, "k": "double_tap"})

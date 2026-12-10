@@ -170,15 +170,22 @@ func layout() -> void:
 	(view.material as ShaderMaterial).set_shader_parameter("px", px)
 	inp.view_pos = pos
 	inp.view_scale = px
-	# 화면 버튼: 아래에 빈 공간이 넉넉하면 게임 화면 밖에, 아니면 화면 아래쪽에 겹쳐 둔다
+	# 화면 버튼은 오른쪽 아래에 모은다: 버스트(크게, 구석), 그 왼쪽에 대시, 위에 저속.
+	# 아래에 빈 공간이 넉넉하면 게임 화면 밖에, 아니면 화면 아래쪽에 겹쳐 둔다. 왼쪽 아래는 조이스틱 자리
 	var r := 24.0 * px
+	var rs := 17.0 * px
 	var below: float = avail.end.y - view_rect.end.y
 	var by: float = view_rect.end.y + below / 2.0 if below >= r * 2.0 + 12.0 else view_rect.end.y - 34.0 * px
+	var bx: float = view_rect.end.x - 34.0 * px
 	overlay.btn = {
-		"focus": {"pos": Vector2(view_rect.position.x + 34.0 * px, by), "r": r, "label": "저속"},
-		"burst": {"pos": Vector2(view_rect.end.x - 34.0 * px, by), "r": r, "label": "버스트"},
+		"burst": {"pos": Vector2(bx, by), "r": r, "label": "버스트"},
+		"dash": {"pos": Vector2(bx - 58.0 * px, by + 8.0 * px), "r": rs, "label": "대시"},
+		"focus": {"pos": Vector2(bx + 4.0 * px, by - 52.0 * px), "r": rs, "label": "저속"},
 		"pause": {"pos": Vector2(view_rect.end.x - 14.0 * px, view_rect.position.y + 14.0 * px), "r": 11.0 * px, "label": ""},
 	}
+	# 조이스틱을 쥐지 않았을 때 자리를 알려 주는 흐린 표시 (게임 좌표)
+	overlay.stick_home = Vector2(52.0, C.H - 52.0) if below < r * 2.0 + 12.0 else (Vector2(view_rect.position.x + 52.0 * px, by) - view_rect.position) / px
+	inp.win_w = win.x
 	queue_redraw()
 
 func _input(ev: InputEvent) -> void:
@@ -189,6 +196,7 @@ func _input(ev: InputEvent) -> void:
 func _process(delta: float) -> void:
 	inp.now += delta
 	inp.buttons = overlay.btn if (buttons_on and inp.touch_seen) else {}
+	inp.stick_on = buttons_on and inp.touch_seen and save.d.touch.get("move", "stick") == "stick"
 	acc += min(delta, 0.1)
 	while acc >= C.STEP:
 		acc -= C.STEP

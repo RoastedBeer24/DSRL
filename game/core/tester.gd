@@ -52,6 +52,9 @@ func process(dt: float) -> void:
 			"press":
 				var a2 := s[1].split(",")
 				app.inp._ptr_down(int(a2[2]), _scr(Vector2(float(a2[0]), float(a2[1]))), false)
+			"move":   # move:x,y,id — 누르고 있는 손가락을 그 자리로 (게임 좌표)
+				var a3 := s[1].split(",")
+				app.inp._ptr_move(int(a3[2]), _scr(Vector2(float(a3[0]), float(a3[1]))))
 			"release":
 				var pid := int(s[1])
 				if app.inp.pointers.has(pid): app.inp._ptr_up(pid, app.inp.pointers[pid].spos)

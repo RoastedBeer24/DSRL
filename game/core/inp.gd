@@ -16,6 +16,9 @@ var flick := Vector2.ZERO # 이번 갱신에 감지된 쓸기 방향 (없으면 
 var double_tap := false
 var touch_seen := false
 var buttons := {}         # 화면 버튼: id → { pos(화면), r(화면) }. overlay 가 채운다
+var stick_on := false     # 조이스틱 이동을 쓰는 중 (플레이 화면 + 터치 + 설정이 조이스틱). main 이 정한다
+var win_w := 540.0        # 창 너비(화면 좌표). 조이스틱 영역(왼쪽 절반)을 가른다
+var stick := Vector2.ZERO # 조이스틱 기울기 (-1~1)
 var btn_hit := {}         # 이번 갱신에 눌린 화면 버튼
 var capture: Callable     # 키 설정 화면이 다음 키 입력을 가로챌 때
 var text_input := ""      # 이번 갱신에 들어온 글자 (이름·IP 입력용)
@@ -56,16 +59,25 @@ func handle(ev: InputEvent) -> void:
 		_ptr_move(-1, ev.position)
 
 func _ptr_down(id: int, sp: Vector2, mouse: bool) -> void:
+	# 손가락의 역할: 화면 버튼 / stick(왼쪽 절반, 떠오르는 조이스틱) / swipe(오른쪽 빈 곳, 쓸어서 대시) / drag(상대 드래그 방식)
 	var role := "drag"
 	for b in buttons:
 		if sp.distance_to(buttons[b].pos) <= buttons[b].r * 1.15:
 			role = b
 			btn_hit[b] = true
-	# fresh: 다른 손가락으로 화면을 누르고 있지 않을 때 새로 댄 손가락. 이런 손가락만 쓸기 대시를 할 수 있다
+	if role == "drag" and stick_on and not mouse:
+		role = "swipe"
+		if sp.x < win_w * 0.5:
+			var busy := false
+			for q in pointers.values():
+				if q.role == "stick": busy = true
+			if not busy: role = "stick"
+	# fresh: 쓸기 대시를 할 수 있는 손가락. 드래그 방식에서는 다른 손가락으로 화면을 끌고 있지 않을 때 새로 댄 손가락만.
+	# 조이스틱 방식에서는 조이스틱을 쥔 채로 오른쪽을 쓸어도 된다
 	var fresh := true
 	for q in pointers.values():
-		if q.role == "drag": fresh = false
-	pointers[id] = {"pos": to_game(sp), "spos": sp, "start": to_game(sp), "t0": now, "role": role, "moved": 0.0, "mouse": mouse, "samples": [], "flicked": false, "fresh": fresh, "applied": Vector2.ZERO}
+		if q.role == role and role != "stick": fresh = false
+	pointers[id] = {"pos": to_game(sp), "spos": sp, "start": to_game(sp), "base": to_game(sp), "t0": now, "role": role, "moved": 0.0, "mouse": mouse, "samples": [], "flicked": false, "fresh": fresh, "applied": Vector2.ZERO}
 
 func _ptr_move(id: int, sp: Vector2) -> void:
 	if not pointers.has(id): return
@@ -74,7 +86,12 @@ func _ptr_move(id: int, sp: Vector2) -> void:
 	var dv: Vector2 = g - p.pos
 	p.pos = g; p.spos = sp
 	p.moved += dv.length()
-	if p.role != "drag": return
+	if p.role == "stick":
+		# 손가락이 반지름 밖으로 나가면 받침이 따라온다 (방향을 바로 바꿀 수 있게)
+		var off: Vector2 = g - p.base
+		if off.length() > C.STICK.r: p.base = g - off.normalized() * C.STICK.r
+		return
+	if p.role != "drag" and p.role != "swipe": return
 	# 최근 window 초 동안의 이동 (쓸기 감지용)
 	var s: Array = p.samples
 	s.append([now, g])
@@ -87,9 +104,10 @@ func _ptr_move(id: int, sp: Vector2) -> void:
 	if p.flicked and not p.get("resumed", false):
 		if span > 0.03 and v.length() / span < C.FLICK.speed * k * 0.3: p.resumed = true
 		else: return
-	var dd: Vector2 = dv * float(save.d.touch.drag)
-	drag += dd
-	p.applied += dd
+	if p.role == "drag":
+		var dd: Vector2 = dv * float(save.d.touch.drag)
+		drag += dd
+		p.applied += dd
 	# 쓸기 대시는 화면을 누르고 있지 않던 상태에서 손가락을 대자마자 빠르게 쓸 때만. 홀드 이동 중에는 나가지 않는다
 	if p.mouse or not save.d.touch.flick_dash or not p.fresh or p.flicked: return
 	if now - p.t0 > C.FLICK.start:
@@ -109,13 +127,28 @@ func _ptr_up(id: int, sp: Vector2) -> void:
 	if now - p.t0 < 0.35 and p.moved < 10.0:
 		var g := to_game(sp)
 		taps.append(g)
-		if p.role == "drag" and not p.mouse:
+		if (p.role == "drag" or p.role == "swipe") and not p.mouse:
 			if now - _last_tap_t < C.DOUBLE_TAP.time and g.distance_to(_last_tap_pos) < C.DOUBLE_TAP.dist:
 				double_tap = true
 				_last_tap_t = -9.0
 			else:
 				_last_tap_t = now
 				_last_tap_pos = g
+
+## 조이스틱 기울기: 쥔 손가락이 없으면 ZERO. 가운데 조금은 무시한다
+func _stick() -> Vector2:
+	for p in pointers.values():
+		if p.role != "stick": continue
+		var v: Vector2 = (p.pos - p.base) / C.STICK.r
+		if v.length() < C.STICK.dead: return Vector2.ZERO
+		return v.limit_length(1.0) * float(save.d.touch.get("stick", 1.0))
+	return Vector2.ZERO
+
+## 지금 쥔 조이스틱의 받침과 손잡이 (화면 그리기용, 게임 좌표). 없으면 빈 배열
+func stick_draw() -> Array:
+	for p in pointers.values():
+		if p.role == "stick": return [p.base, p.pos]
+	return []
 
 func end_step() -> void:
 	hit_keys.clear(); taps.clear(); btn_hit.clear()
@@ -165,9 +198,14 @@ func any_tap() -> bool:
 
 ## 플레이 조작 상태. 장면이 이것만 보고 움직인다.
 func controls() -> Dictionary:
-	var ax := (1 if held("right") else 0) - (1 if held("left") else 0)
-	var ay := (1 if held("down") else 0) - (1 if held("up") else 0)
-	var dash := hit("dash")
+	var ax: float = (1 if held("right") else 0) - (1 if held("left") else 0)
+	var ay: float = (1 if held("down") else 0) - (1 if held("up") else 0)
+	stick = _stick() if stick_on else Vector2.ZERO
+	if stick != Vector2.ZERO:
+		ax = clamp(ax + stick.x, -1.0, 1.0)
+		ay = clamp(ay + stick.y, -1.0, 1.0)
+	# 대시 버튼은 조이스틱(없으면 키) 방향으로
+	var dash := hit("dash") or btn_hit.has("dash")
 	var dir := Vector2(ax, ay)
 	if flick != Vector2.ZERO:
 		dash = true
