@@ -1,0 +1,127 @@
+{
+ "frames": [
+  {
+   "filename": "neji-shot 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 6
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-shot 1",
+   "frame": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 6
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-shot 2",
+   "frame": {
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 6
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-shot 3",
+   "frame": {
+    "x": 12,
+    "y": 6,
+    "w": 12,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 6
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neji-shot.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 24,
+   "h": 12
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neji-shot",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neji-shot",
+   "name": "DSRL neji shot",
+   "fps": 20,
+   "loop": true,
+   "frames": 4,
+   "frameSize": [
+    12,
+    6
+   ],
+   "pivot": [
+    8,
+    3
+   ],
+   "columns": 2
+  }
+ }
+}

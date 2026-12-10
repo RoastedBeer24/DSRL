@@ -15,6 +15,10 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
 	preload("res://game/content/celes.gd"),
 	preload("res://game/content/fa01.gd"),
+	preload("res://game/content/marin.gd"),
+	preload("res://game/content/neji.gd"),
+	preload("res://game/content/lingling.gd"),
+	preload("res://game/content/saha.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")

@@ -86,7 +86,7 @@ func load_char(id: String, prefix: String) -> void:
 	if not ResourceLoader.exists("res://assets/characters/%s-sheet.png" % prefix):
 		# 그림이 아직 없는 캐릭터: 임시 실루엣 (개발 중에만 보인다)
 		var t := _blank(32, 48, Color(0.8, 0.8, 0.9))
-		chars[id] = {"sheet": {"tex": t, "meta": {"animations": {"idle": {"frames": [0], "fps": 1}, "leftIn": {"frames": [0], "fps": 1}, "left": {"frames": [0], "fps": 1}, "rightIn": {"frames": [0], "fps": 1}, "right": {"frames": [0], "fps": 1}}}}, "portraits": por}
+		chars[id] = {"sheet": {"tex": t, "meta": {"animations": {"idle": {"frames": [0], "fps": 1, "loop": true}, "leftIn": {"frames": [0], "fps": 1, "loop": true}, "left": {"frames": [0], "fps": 1, "loop": true}, "rightIn": {"frames": [0], "fps": 1, "loop": true}, "right": {"frames": [0], "fps": 1, "loop": true}}}}, "portraits": por}
 		if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
 		return
 	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))

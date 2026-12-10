@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "neji-turret 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 1",
+   "frame": {
+    "x": 14,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 2",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 3",
+   "frame": {
+    "x": 42,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 4",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 5",
+   "frame": {
+    "x": 14,
+    "y": 16,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 6",
+   "frame": {
+    "x": 28,
+    "y": 16,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 7",
+   "frame": {
+    "x": 42,
+    "y": 16,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 8",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 9",
+   "frame": {
+    "x": 14,
+    "y": 32,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 10",
+   "frame": {
+    "x": 28,
+    "y": 32,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neji-turret 11",
+   "frame": {
+    "x": 42,
+    "y": 32,
+    "w": 14,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 16
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neji-turret.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 56,
+   "h": 48
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neji-turret",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neji-turret",
+   "name": "DSRL neji turret",
+   "fps": 20,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    14,
+    16
+   ],
+   "pivot": [
+    7,
+    9
+   ],
+   "columns": 4
+  }
+ }
+}
