@@ -31,9 +31,9 @@ static func all_worlds() -> Array:
 	_load()
 	return _worlds
 
-## 구역에 무작위로 뽑히는 세계들.
+## 구역에 무작위로 뽑히는 세계들. 작업 중(wip)인 세계는 빠진다.
 static func worlds() -> Array:
-	return all_worlds().filter(func(w): return not w.final)
+	return all_worlds().filter(func(w): return not w.final and not w.get("wip"))
 
 ## 마지막 구역 전용 세계 (최종 보스).
 static func final_world():

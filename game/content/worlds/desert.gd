@@ -6,6 +6,7 @@ const P = preload("res://game/run/patterns.gd")
 var id := "desert"
 var name := "태양의 사막의 하늘"
 var final := false
+var wip := true   # 작업 중: 도트·대사·브금이 들어오기 전까지 무작위 구역에서 뺀다 (시험 명령으로는 들어갈 수 있다)
 var music := "world-desert"
 var bg := ["2a1608", "4a2a10", "6a4018", "ffe0a0"]
 var enemies := {
