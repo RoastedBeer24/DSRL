@@ -103,10 +103,29 @@ static func _beams(c: CanvasItem, g) -> void:
 		var a := Vector2(b.x, b.y)
 		var e: Vector2 = a + Vector2(cos(b.ang), sin(b.ang)) * 700.0
 		if b.t < b.warn:
-			# 예고선: 발사가 가까울수록 빨리 깜빡인다
+			# 예고: 광선이 실제로 지나갈 폭만큼의 띠. 발사가 가까울수록 진해지고 빨리 깜빡이며,
+			# 바깥에서 좁혀 오는 선이 띠에 닿는 순간 발사된다.
 			var k: float = b.t / b.warn
-			if int(b.t * (8.0 + k * 22.0)) % 2 == 0:
-				c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.35 + 0.4 * k), 1.0)
+			var hw: float = b.width / 2.0
+			var pulse: float = 0.5 + 0.5 * sin(b.t * (10.0 + k * 34.0))
+			var col := Color(b.col.r, b.col.g, b.col.b)
+			c.draw_set_transform(a, b.ang, Vector2.ONE)
+			c.draw_rect(Rect2(0, -hw, 700, b.width), Color(col, 0.12 + 0.2 * k + 0.1 * pulse))
+			var edge := Color(col.lerp(Color.WHITE, 0.35), 0.6 + 0.4 * k)
+			c.draw_rect(Rect2(0, -hw - 1, 700, 1), edge)
+			c.draw_rect(Rect2(0, hw, 700, 1), edge)
+			var gap: float = hw + 1.0 + (1.0 - k) * (hw * 1.5 + 6.0)
+			var closing := Color(col, 0.35 + 0.3 * k)
+			c.draw_rect(Rect2(0, -gap - 1, 700, 1), closing)
+			c.draw_rect(Rect2(0, gap, 700, 1), closing)
+			# 가운데 점선: 쏘는 방향으로 흐른다
+			var off: float = fmod(b.t * 90.0, 12.0)
+			var d: float = off - 12.0
+			while d < 700.0:
+				c.draw_rect(Rect2(max(d, 0.0), -0.5, 6.0 + min(d, 0.0), 1), Color(1, 1, 1, 0.55 + 0.4 * pulse))
+				d += 12.0
+			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, 700, b.width), Color(1, 1, 1, 0.45))
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			var k2: float = (b.t - b.warn) / b.life
 			var w: float = b.width * (1.0 - k2 * k2 * 0.7)
