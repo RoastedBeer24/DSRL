@@ -40,8 +40,8 @@ const SCORE := {"graze": 20, "clear": 10}
 # 해금 가격 (차원석). 해금이 필요한 캐릭터의 기본값이다 (캐릭터 스크립트의 price 로 따로 정할 수 있다)
 const UNLOCK_PRICE := 100
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
-# 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다.
-const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08}
+# 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).
+const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08, "contact_after": 0.6}
 # 대시 이동 방식별 걸리는 시간(초). 거리는 모두 DASH.dist 로 같다 (임시값).
 # teleport 그 자리에서 사라졌다가 도착점에 나타남, charge 그 거리를 빠르게 지나감, leap 뛰어올라 내려앉음
 const DASH_KIND := {"teleport": 0.16, "charge": 0.2, "leap": 0.26}

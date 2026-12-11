@@ -60,6 +60,65 @@ static func lattice(g, e, x0: float, y0: float, cols: int, rows: int, dx: float,
 			# 맺히는 동안(ghost)은 흐리고 맞지 않는다. 그 뒤에 굳는다
 			g.shoot(x, y, P.DOWN, 0.0, "crystal:cyan", {"tag": tag, "ghost": 0.7})
 
+## 서리 결계의 한 알. 맺히는 동안(ghost)은 흐리고, 기체 바로 곁·화면 밖에는 만들지 않는다
+static func _cr(g, tp, x: float, y: float, tag: String) -> void:
+	if x < 6.0 or x > g.W - 6.0 or y < 96.0 or y > g.H - 40.0: return
+	if Vector2(x - tp.x, y - tp.y).length() < 28.0: return
+	g.shoot(x, y, P.DOWN, 0.0, "crystal:cyan", {"tag": tag, "ghost": 0.7})
+
+## 서리 결계의 모양 다섯 가지. 모양마다 지나갈 수 있는 틈이 반드시 있다 (틈 폭 약 56px). 무작위는 g.rng 만 쓴다
+static func frost(g, e, shape: int, tag: String) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var W: float = g.W
+	match shape:
+		0:  # 가로 줄: 줄마다 빈 칸 하나, 빈 칸은 줄마다 옆으로 옮겨 간다
+			var gx: float = 50.0 + g.rng.randf() * (W - 100.0)
+			var y: float = 118.0 + g.rng.randf() * 24.0
+			for r in 4:
+				var x := 8.0
+				while x < W - 4.0:
+					if abs(x - gx) > 28.0: _cr(g, tp, x, y, tag)
+					x += 22.0
+				gx = clamp(gx + (1.0 if g.rng.randf() < 0.5 else -1.0) * (36.0 + g.rng.randf() * 30.0), 40.0, W - 40.0)
+				y += 54.0
+		1:  # 세로 기둥: 기둥마다 빈 높이가 달라서 좌우로 가로지르며 빠져나간다
+			var gy: float = 170.0 + g.rng.randf() * 160.0
+			var x0: float = 30.0 + g.rng.randf() * 14.0
+			for c in 5:
+				var x: float = x0 + c * 50.0
+				var y := 104.0
+				while y < g.H - 44.0:
+					if abs(y - gy) > 30.0: _cr(g, tp, x, y, tag)
+					y += 24.0
+				gy = clamp(gy + (1.0 if g.rng.randf() < 0.5 else -1.0) * (50.0 + g.rng.randf() * 40.0), 160.0, 360.0)
+		2:  # 사선 띠: 기울어진 띠 셋, 띠마다 틈 하나
+			var sgn: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+			for b in 3:
+				var gap: float = 40.0 + g.rng.randf() * (W - 140.0)
+				var oy: float = 112.0 + b * 84.0
+				var t := 0.0
+				while t <= W:
+					if t < gap or t > gap + 62.0:
+						_cr(g, tp, t if sgn > 0.0 else W - t, oy + t * 0.42, tag)
+					t += 22.0
+		3:  # 고리: 기체 쪽을 둘러싸고 마주 보는 틈 둘
+			var cx: float = clamp(tp.x, 76.0, W - 76.0)
+			var cy: float = clamp(tp.y - 60.0, 190.0, 300.0)
+			var ga: float = g.rng.randf() * TAU
+			for i in 18:
+				var a: float = TAU * i / 18.0
+				if abs(angle_difference(a, ga)) < 0.55 or abs(angle_difference(a, ga + PI)) < 0.55: continue
+				_cr(g, tp, cx + cos(a) * 64.0, cy + sin(a) * 64.0, tag)
+		_:  # 엇갈린 격자: 자리와 크기가 매번 다르다
+			var dx: float = 36.0 + g.rng.randf() * 6.0
+			var dy: float = 52.0 + g.rng.randf() * 6.0
+			var x0: float = 10.0 + g.rng.randf() * 30.0
+			var y0: float = 118.0 + g.rng.randf() * 30.0
+			for r in 5:
+				for c in 7:
+					_cr(g, tp, x0 + c * dx + (dx * 0.5 if r % 2 else 0.0), y0 + r * dy, tag)
+
 static func shatter(g, tag: String) -> void:
 	g.morph(tag, {"split": 2, "spread": PI, "kind": "shard:cyan", "sp": 50.0})
 
@@ -87,13 +146,15 @@ var boss := {
 				e.v.erase("sh")
 				lance_shards(g, e)
 			if P.tick(g, e, "f", 1.5): P.fan(g, e, P.aim(g, e), 5, 0.55, 112.0, "rice:cyan"),
-		# 2) 서리 결계 (얼음 바닥): 격자가 맺히고 깜빡인 뒤 깨진다. 미끄러지는 기체로 멈춘 수정 사이를 빠져나간다
+		# 2) 서리 결계 (얼음 바닥): 매번 다른 모양(가로 줄·기둥·사선·고리·격자)이 맺히고 깜빡인 뒤 깨진다. 미끄러지는 기체로 멈춘 수정 사이를 빠져나간다
 		func(g, e):
 			e.v.pos = Vector2(g.W / 2, 70.0)
 			if P.tick(g, e, "g", 4.2):
-				e.v.k = e.v.get("k", 0) + 1
-				var off: float = 18.0 if e.v.k % 2 else 0.0
-				lattice(g, e, 18.0 + off, 150.0, 7, 5, 38.0, 58.0, "lat")
+				# 직전과 다른 모양을 무작위로 고른다
+				var sh: int = g.rng.randi_range(0, 3)
+				if sh >= e.v.get("shape", -1): sh += 1
+				e.v.shape = sh
+				frost(g, e, sh, "lat")
 				e.v.bk = e.pt + 2.2
 				e.v.br = e.pt + 2.7
 			if e.v.has("bk") and e.pt >= e.v.bk:

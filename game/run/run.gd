@@ -123,6 +123,7 @@ class Player:
 	var graze_n := 0
 	var dodge_n := 0               # 이번 대시로 피한 탄 수 (게이지가 되는 수에 상한이 있다)
 	var vel := Vector2.ZERO        # 얼음 바닥에서 미끄러질 때의 속도
+	var contact_t := 0.0           # 대시가 끝난 뒤 적 몸에 닿아도 맞지 않는 남은 시간
 	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
 
@@ -401,6 +402,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 	var st: Dictionary = p.def.stats
 	var mvx := 0.0
 	p.inv = max(0.0, p.inv - dt)
+	p.contact_t = max(0.0, p.contact_t - dt)
 	p.dash_cd = max(0.0, p.dash_cd - dt)
 	if p.local and not dead:
 		var px := p.x
@@ -409,7 +411,9 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var pos := _dash_pos(p)
 			p.x = pos.x; p.y = pos.y
 			_dash_tick(p)
-			if p.dash_t <= 0.0: p.inv = max(p.inv, C.DASH.inv_after)
+			if p.dash_t <= 0.0:
+				p.inv = max(p.inv, C.DASH.inv_after)
+				p.contact_t = C.DASH.contact_after
 		else:
 			# 키보드 대각선과 조이스틱: 길이가 1을 넘지 않게
 			var mv := Vector2(ctrl.ax, ctrl.ay).limit_length(1.0)
@@ -807,7 +811,7 @@ func _update_foes() -> void:
 			e.y = lerp(e.y, e.ty, min(1.0, dt * 22.0))
 			e.st += dt
 		# 몸에 닿으면 피격 (자기 기체만 판정한다)
-		if not me.gone and not dead and (not e.boss or e.state == "fight"):
+		if not me.gone and not dead and me.contact_t <= 0.0 and (not e.boss or e.state == "fight"):
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
 	_shooter = null
 
