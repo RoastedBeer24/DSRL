@@ -34,6 +34,7 @@ class Bullet:
 	var src := 0               # 쏜 적 id (호스트. 0 이면 모른다)
 	var tag := ""             # 무리 이름: morph() 로 한꺼번에 둔갑시킬 때 쓴다
 	var blink := 0.0           # 둔갑 예고로 깜빡이는 남은 시간 (그리기만)
+	var ghost := 0.0           # 예고: 생긴 뒤 이 시간 동안은 흐리게 보이고 판정(맞음·스침)이 없다
 	var on_fuse: Callable
 	var grazed := false
 	var dead := false
@@ -979,6 +980,7 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.hold = o.get("hold", 0.0)
 	b.halt_aim = o.get("halt_aim", false)
 	b.wx = o.get("wx", 0.0)
+	b.ghost = o.get("ghost", 0.0)
 	b.tag = o.get("tag", "")
 	bul.append(b)
 	if mode != "solo": _bul_by_id[id] = b
@@ -1047,7 +1049,7 @@ func _update_bullets() -> void:
 		if b.x < -18.0 or b.x > W + 18.0 or b.y < -18.0 or b.y > H + 18.0:
 			_drop_bullet(b)
 			continue
-		if not can_hit: continue
+		if not can_hit or b.t < b.ghost: continue
 		var d := Vector2(b.x - p.x, b.y - p.y).length()
 		if p.dash_t > 0.0:
 			# 대시 중에는 맞지 않는다. 대시로 피한(기체를 스친) 탄은 버스트 게이지가 된다.

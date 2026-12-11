@@ -39,7 +39,7 @@ main.gd (Control, 창 전체)
 
 | 기능 | 설명 |
 |---|---|
-| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다) |
+| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다), `ghost` 초 — 생긴 뒤 그동안은 흐리고 판정(맞음·스침)이 없다. **가만히 생기는 탄(결정 격자 등)은 반드시 `ghost` 로 예고한다. 경고 없는 즉발 탄은 두지 않는다** (확정) |
 | `g.morph(tag, o)` | 이름이 붙은 탄을 한꺼번에 둔갑시킨다(게스트에도 알린다). o: `blink` 깜빡임만(예고), `kind`, `sp`, `aim`, `ang`, `dang`, `av`, `wa`, `acc`·`max`, `stop`, `ntag` 새 이름, `split`·`spread` 갈라지기 |
 | `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림. 게스트에도 알린다. **보스 패턴의 예고 글자(윷 결과, 계절 이름 등)로는 쓰지 않는다** (사용자 결정) |
 | `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |

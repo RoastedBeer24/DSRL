@@ -411,6 +411,10 @@ static func _bullets(c: CanvasItem, g) -> void:
 		c.draw_set_transform(pos, ang, Vector2.ONE)
 		var half := Vector2(t.get_width() / 2.0, t.get_height() / 2.0)
 		if ang == 0.0: half = half.round()
+		if b.t < b.ghost:
+			# 예고: 흐릿하게 (판정 없음). 켜지기 직전으로 갈수록 또렷해진다
+			c.draw_texture(t, -half, Color(1, 1, 1, 0.18 + 0.3 * b.t / b.ghost))
+			continue
 		if b.blink > 0.0 and int(b.blink * 16.0) % 2 == 0: c.draw_texture(t, -half, Color(2.2, 2.2, 2.2))
 		else: c.draw_texture(t, -half)
 		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])

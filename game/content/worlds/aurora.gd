@@ -57,8 +57,8 @@ static func lattice(g, e, x0: float, y0: float, cols: int, rows: int, dx: float,
 			if x < 6.0 or x > g.W - 6.0 or y > g.H - 10.0: continue
 			# 기체 바로 곁에는 맺히지 않는다 (나타나자마자 맞는 일이 없게)
 			if Vector2(x - tp.x, y - tp.y).length() < 24.0: continue
-			g.shoot(x, y, P.DOWN, 0.0, "crystal:cyan", {"tag": tag})
-	g.morph(tag, {"blink": 0.35})
+			# 맺히는 동안(ghost)은 흐리고 맞지 않는다. 그 뒤에 굳는다
+			g.shoot(x, y, P.DOWN, 0.0, "crystal:cyan", {"tag": tag, "ghost": 0.7})
 
 static func shatter(g, tag: String) -> void:
 	g.morph(tag, {"split": 2, "spread": PI, "kind": "shard:cyan", "sp": 50.0})
