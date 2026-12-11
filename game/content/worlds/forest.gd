@@ -62,12 +62,11 @@ static func vine_half(g, left: bool) -> void:
 static func root(g, x: float) -> void:
 	g.beam(x, g.H + 6.0, -P.DOWN, {"warn": 0.9, "life": 0.5, "width": 12.0, "len": 300.0, "color": COL, "style": "vine"})
 
-# ── 사계: 계절마다 4초씩. 계절 이름을 크게 알린다
+# ── 사계: 계절마다 4초씩 (화면 글자로 알리지 않는다)
 static func seasons(g, e) -> void:
 	var s: int = int(e.pt / 4.0) % 4
 	if s != e.v.get("sea", -1):
 		e.v.sea = s
-		g.announce(SEASONS[s].name, SEASONS[s].color, 0.9)
 		if s == 3:
 			# 겨울: 얼어붙은 고리가 멈췄다가 곧게 떨어진다
 			g.boss_attack(e)

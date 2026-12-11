@@ -77,10 +77,6 @@ var boss := {
 		func(g, e):
 			var low: bool = e.hp / e.mx < 0.12
 			e.v.pos = Vector2(g.W / 2, 92.0)
-			if low and not e.v.has("sigh"):
-				# 혼잣말 (루카 편 격파 대사가 이 문구를 그대로 인용한다)
-				e.v.sigh = true
-				g.announce("아무도 남지 않는구나", "ffb07a", 1.8)
 			if not low and P.tick(g, e, "w", 5.0):
 				g.boss_attack(e)
 				walls(g, 22.0, 3.0)

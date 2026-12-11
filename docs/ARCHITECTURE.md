@@ -41,7 +41,7 @@ main.gd (Control, 창 전체)
 |---|---|
 | `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다) |
 | `g.morph(tag, o)` | 이름이 붙은 탄을 한꺼번에 둔갑시킨다(게스트에도 알린다). o: `blink` 깜빡임만(예고), `kind`, `sp`, `aim`, `ang`, `dang`, `av`, `wa`, `acc`·`max`, `stop`, `ntag` 새 이름, `split`·`spread` 갈라지기 |
-| `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림 (윷 결과, 계절 이름 등). 게스트에도 알린다 |
+| `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림. 게스트에도 알린다. **보스 패턴의 예고 글자(윷 결과, 계절 이름 등)로는 쓰지 않는다** (사용자 결정) |
 | `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |
 | `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림) |
 | `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |

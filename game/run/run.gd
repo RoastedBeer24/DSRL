@@ -365,8 +365,9 @@ func _update_director() -> void:
 		"boss":
 			if boss == null:
 				phase = "clear"; pt = 0.0
+				lives = max_lives          # 보스를 쓰러뜨리면 체력을 최대까지 회복 (확정)
 				emit("zoneClear")
-				out.append(["c"])
+				out.append(["c", lives])
 		"clear":
 			if pt > 2.2: _end("won" if is_final else "zoneClear")
 		"dying":
@@ -1485,7 +1486,9 @@ func apply_event(e: Array) -> void:
 			if zone > 0: pick_n += 1
 			_enter_zone()
 		"w": emit("bossWarn")
-		"c": emit("zoneClear")
+		"c":
+			if e.size() > 1: lives = e[1]
+			emit("zoneClear")
 		"e":
 			ended = e[1]
 			score = e[2]

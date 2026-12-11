@@ -118,11 +118,10 @@ var boss := {
 	"phase_t": [20, 26, 30], "r": 15.0, "score": 5000,
 	"phase_names": ["윷놀이", "나와라 뚝딱", "둔갑 장터"],
 	"phases": [
-		# 1) 윷을 던지고(결과를 크게 알린다) 반 박자 뒤 그 결과대로 쏜다. 사이사이 느린 은 엽전 고리
+		# 1) 윷을 던지고 반 박자 뒤 그 결과대로 쏜다. 사이사이 느린 은 엽전 고리
 		func(g, e):
 			if P.tick(g, e, "y", 2.4):
 				var r: int = roll(g)
-				g.announce(YUT[r].name, YUT[r].color, 0.8)
 				e.v.yut = r
 				e.v.yt = e.pt + 0.55
 			if e.v.has("yt") and e.pt >= e.v.yt:
