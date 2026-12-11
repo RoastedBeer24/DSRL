@@ -285,6 +285,11 @@ static func _player(c: CanvasItem, g, p) -> void:
 		var m := tint
 		if p.dash_t > 0.0: m = Color(0.8, 0.95, 1.0, 0.85)
 		c.draw_texture_rect_region(sheet.tex, Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - p.hop - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H), src, m)
+	# 수호 결계: 남은 수만큼 옅은 금빛 고리
+	if p.ward > 0 and not hidden:
+		for i in p.ward:
+			var wa: float = 0.35 + 0.15 * sin(g.time * 4.0 + i * 1.7)
+			ring(c, Vector2(p.x, p.y - p.hop), 17.0 + i * 3.0, Color("ffe08a"), wa, 0.0, TAU, 1.0)
 
 ## 판정점. 저속 이동 중에만 보이고, 탄 위에 그린다.
 static func _hitbox(c: CanvasItem, g, p) -> void:

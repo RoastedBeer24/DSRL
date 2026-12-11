@@ -42,10 +42,10 @@ static func list() -> Array:
 			"apply": func(g, _p, _lv):
 				g.max_lives += 1
 				g.lives += 1},
-		{"id": "heal", "branch": "수비", "cat": "def", "name": "한숨 돌리기", "max": 99, "instant": true,
-			"desc": func(_lv): return "체력을 한 칸 회복한다.",
-			"available": func(g, _p): return g.lives < g.max_lives,
-			"apply": func(g, _p, _lv): g.lives = min(g.max_lives, g.lives + 1)},
+		{"id": "ward", "branch": "수비", "cat": "def", "name": "수호 결계", "max": 2,
+			"desc": func(lv): return "구역마다 처음 %d번 맞는 것을 결계가 막는다. 체력이 줄지 않고 주변 탄이 지워진다." % lv,
+			# 고른 그 구역에서도 바로 한 번 생긴다. 다음 구역부터는 구역 시작 때 단계만큼 채워진다 (run.gd 의 _enter_zone)
+			"apply": func(_g, p, _lv): p.ward += 1},
 		{"id": "tough", "branch": "수비", "cat": "def", "name": "단단한 마음", "max": 2,
 			"desc": func(lv): return "맞은 뒤 무적 시간 +%.1f초, 탄이 지워지는 범위 +%d." % [0.7 * lv, 30 * lv],
 			"apply": func(_g, p, lv):

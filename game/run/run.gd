@@ -103,6 +103,7 @@ class Player:
 	var firing := true         # 대시 중에는 false: 직접 쏘는 공격이 멈춘다
 	var dash_t := 0.0
 	var dash_cd := 0.0
+	var ward := 0               # 남은 수호 결계 (공용 강화 '수호 결계'). 구역마다 다시 채운다
 	var dash_from := Vector2.ZERO
 	var dash_to := Vector2.ZERO
 	var dash_kind := "charge"   # 캐릭터의 dash.kind: teleport·charge·leap
@@ -221,7 +222,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 	if auth: begin_zone()
 
 # ── 사건 (콘텐츠가 구독한다): kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
-#    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze
+#    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze, ward
 func on(ev_name: String, fn: Callable) -> void:
 	if not _handlers.has(ev_name): _handlers[ev_name] = []
 	_handlers[ev_name].append(fn)
@@ -317,6 +318,7 @@ func _enter_zone() -> void:
 	wave_t = 0.5
 	phase = "intro"
 	pt = 0.0
+	for p in players: p.ward = int(p.up.get("ward", 0))
 	emit("zoneStart", world)
 
 func _update_director() -> void:
@@ -1193,6 +1195,16 @@ func _local_hit(bullet_id: int) -> void:
 
 func hit_player(p: Player) -> void:
 	if dead: return
+	if p.ward > 0:
+		# 수호 결계가 대신 맞는다: 체력은 그대로, 무적과 탄 지우기는 똑같이
+		p.ward -= 1
+		p.inv = C.INV_TIME + p.mods.inv
+		_ward_fx(p)
+		var wr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
+		for b in bul:
+			if Vector2(b.x - p.x, b.y - p.y).length() < wr: clear_bullet(b)
+		out.append(["pw", p.idx, p.ward])
+		return
 	lives -= 1
 	p.inv = C.INV_TIME + p.mods.inv
 	_hit_fx(p)
@@ -1203,6 +1215,11 @@ func hit_player(p: Player) -> void:
 	emit("playerHit", p)
 	out.append(["ph", p.idx, lives])
 	if lives <= 0: _all_down()
+
+func _ward_fx(p: Player) -> void:
+	shake = 0.15
+	add_fx("celes-shield-hit", p.x, p.y)
+	emit("ward", p)
 
 func _hit_fx(p: Player) -> void:
 	shake = 0.35
@@ -1508,6 +1525,11 @@ func apply_event(e: Array) -> void:
 		"d":
 			if not players[e[1]].local: remote_dash(e[1], e[2], e[3], e[4], e[5])
 		"up": apply_upgrade(players[e[1]], e[2])
+		"pw":
+			var wp: Player = players[e[1]]
+			wp.ward = e[2]
+			wp.inv = C.INV_TIME + wp.mods.inv
+			_ward_fx(wp)
 		"m":
 			ended = ""
 			pick_n += 1

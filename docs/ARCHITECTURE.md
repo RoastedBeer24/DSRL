@@ -54,7 +54,7 @@ main.gd (Control, 창 전체)
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
 | `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때 |
 | `g.boss_attack(e)` | 보스 공격 모션 |
-| `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, burst, dash, upgrade, bulletCleared … |
+| `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, ward(수호 결계가 막음), burst, dash, upgrade, bulletCleared … |
 | `g.target_for(x, y)` | 가장 가까운 플레이어 |
 
 갱신 순서: 구역 진행 → 플레이어 → 탄 지우는 고리 → 적 → 플레이어 탄 → 적 탄 → 광선 → 이펙트.
@@ -81,7 +81,7 @@ main.gd (Control, 창 전체)
 - **호스트가 계산하는 것**(`g.auth`): 구역 진행, 적 움직임과 발사, 피해와 처치, 점수, 체력, 게이지.
 - **각자 계산하는 것**: 자기 기체의 이동·대시, 자기 기체의 피격·스침 판정(맞으면 호스트에 알린다), 탄의 이동(발사 순간의 값으로 양쪽이 똑같이 굴린다), 플레이어 탄의 모습(피해는 호스트만 준다).
 - 호스트 → 게스트
-  - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`.
+  - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`. 수호 결계가 막으면 `ph` 대신 `pw`(남은 결계 수).
   - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지·스침 횟수, 적 위치·체력.
 - 게스트 → 호스트: 요청 `g.req` (피격 `hit`, 버스트 `burst`, 대시 `dash`, 강화 `up`), 상태 `guest_state()` (위치, 저속, 스침 횟수).
 - **캐릭터**: 각자 제목 화면에서 고른 캐릭터 id 를 참여 요청에 실어 보내고, 호스트가 시작 신호에 두 사람의 id 를 넣는다. 캐릭터 스크립트의 `update()` 는 양쪽에서 모든 플레이어에 대해 돈다(모습은 각자, 피해는 호스트). 상대의 스침도 `graze` 사건으로 오므로 스침에 반응하는 능력(FA-01 충전)이 양쪽에서 맞는다. 캐릭터가 탄을 막을 때는 `g.block_bullet()` 을 쓴다(호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다).

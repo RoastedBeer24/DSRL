@@ -62,6 +62,7 @@ func _init(a, run) -> void:
 	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
 	g.on("zoneClear", func(_a, _b): snd.play("clear"))
 	g.on("playerHit", func(_p, _b): snd.play("hurt"))
+	g.on("ward", func(_p, _b): snd.play("powerup"))
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
