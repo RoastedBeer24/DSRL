@@ -68,10 +68,10 @@ static func dot(c: CanvasItem, r: Rect2, col: Color, k := 0.35) -> void:
 ## 보스 패턴 이펙트 (run.gd 의 efx). under 는 적 아래, over 는 광선 위, 나머지는 광선 아래. 탄은 언제나 맨 위
 static func _efx(c: CanvasItem, g, under: bool, over := false) -> void:
 	for f in g.fx:
-		if not f.has("b") or f.under != under or f.over != over: continue
+		if not f.has("b") or f.get("under", false) != under or f.get("over", false) != over: continue
 		var fr: int = int(f.t * f.s.fps)
 		if f.has("dur"): fr = fr % f.s.n
-		if f.flip:
+		if f.get("flip", false):
 			var i := clampi(fr, 0, f.s.n - 1)
 			var r: Rect2 = f.s.frames[i]
 			var scv := Vector2(-f.sc, f.sc)
