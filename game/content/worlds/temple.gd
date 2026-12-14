@@ -175,8 +175,8 @@ static func _gate(g, e, flat: bool) -> void:
 		g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw, "len": 520.0}))
 		P.later(g, e, 1.1, func(g2, _e2):
 			for y in [110.0, 230.0, 350.0]:
-				g2.efx("efx-temple-wave", lw, y, {"a": 0.8})
-				g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8}))
+				g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
+				g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
 	else:
 		var gy: float = clamp(tp.y + (g.rng.randf() - 0.5) * 80.0, 200.0, g.H - 50.0)
 		var gh := 44.0
@@ -186,8 +186,8 @@ static func _gate(g, e, flat: bool) -> void:
 		g.beam(-10.0, g.H - bot / 2.0, 0.0, o.merged({"width": bot, "len": 300.0}))
 		P.later(g, e, 1.1, func(g2, _e2):
 			for x in [50.0, 135.0, 220.0]:
-				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8})
-				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8}))
+				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
+				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
 
 var midbosses := [
 	{"id": "jellyfish", "name": "해파리 수인", "title": "깊은 물의 해파리", "color": "b090ff",

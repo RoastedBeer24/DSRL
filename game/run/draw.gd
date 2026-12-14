@@ -65,13 +65,21 @@ static func dot(c: CanvasItem, r: Rect2, col: Color, k := 0.35) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c2.draw_rect(gr, gc))
 
-## 보스 패턴 이펙트 (run.gd 의 efx). under 는 적 아래, 나머지는 탄·광선 아래
-static func _efx(c: CanvasItem, g, under: bool) -> void:
+## 보스 패턴 이펙트 (run.gd 의 efx). under 는 적 아래, over 는 광선 위, 나머지는 광선 아래. 탄은 언제나 맨 위
+static func _efx(c: CanvasItem, g, under: bool, over := false) -> void:
 	for f in g.fx:
-		if not f.has("b") or f.under != under: continue
+		if not f.has("b") or f.under != under or f.over != over: continue
 		var fr: int = int(f.t * f.s.fps)
 		if f.has("dur"): fr = fr % f.s.n
-		if f.rot != 0.0: fx_rot(c, f.s, fr, f.rot, f.x, f.y, f.mod, f.sc)
+		if f.flip:
+			var i := clampi(fr, 0, f.s.n - 1)
+			var r: Rect2 = f.s.frames[i]
+			var scv := Vector2(-f.sc, f.sc)
+			c.draw_set_transform(Vector2(f.x, f.y) + off, f.rot, scv)
+			c.draw_texture_rect_region(f.s.tex, Rect2(-f.s.pivot, r.size), r, f.mod)
+			c.draw_set_transform(off, 0.0, Vector2.ONE)
+			_glow(f.s, i, Rect2(-f.s.pivot, r.size), Transform2D(f.rot, scv, 0.0, Vector2(f.x, f.y) + off), f.mod)
+		elif f.rot != 0.0: fx_rot(c, f.s, fr, f.rot, f.x, f.y, f.mod, f.sc)
 		else: fx_frame(c, f.s, fr, f.x, f.y, f.sc, f.mod)
 
 static func loop_frame(g, s: Dictionary, off := 0) -> int:
@@ -89,6 +97,7 @@ static func field(c: CanvasItem, g) -> void:
 		if not f.has("b"): fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
 	_efx(c, g, false)
 	_beams(c, g)
+	_efx(c, g, false, true)
 	_bullets(c, g)
 	_env(c, g)
 	for p in g.players: _hitbox(c, g, p)
