@@ -7,6 +7,7 @@ var enemies := {}   # 이름 → { tex, white }
 var chars := {}     # id → { sheet: { tex, meta }, portraits: { 표정: tex } }
 var bosses := {}    # id → { sheet: { tex, white, meta }, portraits }
 var icons := {}
+var hd_on := false   # 2배 밀도 시험 그림(sheet.hd)을 쓸지. 콘솔 /hd (시험 중)
 const GLOW_PAD := 8   # 블룸 그림이 본 그림보다 사방으로 넓은 픽셀 수 (scripts/make-glow.py 의 PAD)
 
 # 탄 모양별 성질. 모양을 추가하려면 scripts/make-sprites.py 에 그림을, 여기에 한 줄을 넣는다.
@@ -93,6 +94,7 @@ func load_char(id: String, prefix: String) -> void:
 		return
 	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
 	chars[id] = {"sheet": {"tex": load("res://assets/characters/%s-sheet.png" % prefix), "meta": json("res://assets/characters/%s-sheet.json" % prefix)}, "portraits": por}
+	_hd(chars[id].sheet, "res://assets/characters/%s-hd.png" % prefix)
 
 func load_boss(id: String) -> void:
 	var por := {}
@@ -107,6 +109,14 @@ func load_boss(id: String) -> void:
 		return
 	var t: Texture2D = load("res://assets/bosses/%s-sheet.png" % id)
 	bosses[id] = {"sheet": {"tex": t, "white": whiten(t), "meta": json("res://assets/bosses/%s-sheet.json" % id)}, "portraits": por}
+	_hd(bosses[id].sheet, "res://assets/bosses/%s-hd.png" % id)
+
+## 2배 밀도 시험 그림(<이름>-hd.png, 기본 1장). 있으면 sheet.hd 에 둔다. 콘솔 /hd 로 켜고 끈다 (시험 중)
+func _hd(sheet: Dictionary, path: String) -> void:
+	if not ResourceLoader.exists(path): return
+	var t: Texture2D = load(path)
+	sheet["hd"] = t
+	sheet["hd_white"] = whiten(t)
 
 ## 임시 그림 (에셋이 아직 없을 때)
 static func _blank(w: int, h: int, col: Color, round_ := false) -> Texture2D:

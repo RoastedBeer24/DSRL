@@ -302,6 +302,7 @@ func test(cmd: String) -> void:
 		return
 	match cmd:
 		"god": g.god = true
+		"hd": g.A.hd_on = not g.A.hd_on   # 2배 밀도 시험 그림 켜고 끄기 (콘솔 /hd 와 같다)
 		"track": track = true
 		"beamhit":   # 무적을 풀고 기체 위로 세로 광선 하나 (방패가 광선을 못 막는지 확인용)
 			g.god = false

@@ -64,7 +64,7 @@ func _ready() -> void:
 	net.setup(self)
 
 	vp = SubViewport.new()
-	vp.size = Vector2i(C.W, C.H)
+	vp.size = Vector2i(C.W * C.DENSITY, C.H * C.DENSITY)
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -76,12 +76,14 @@ func _ready() -> void:
 	screen = Node2D.new()
 	screen.set_script(preload("res://game/core/screen.gd"))
 	screen.app = self
+	screen.scale = Vector2(C.DENSITY, C.DENSITY)
 	vp.add_child(screen)
 	under_layer = Node2D.new()
 	under_layer.set_script(preload("res://game/core/layer.gd"))
 	under_layer.app = self
 	under_layer.kind = "under"
 	under_layer.z_index = -2
+	under_layer.scale = Vector2(C.DENSITY, C.DENSITY)
 	vp.add_child(under_layer)
 	glow_layer = Node2D.new()
 	glow_layer.set_script(preload("res://game/core/layer.gd"))
@@ -91,6 +93,7 @@ func _ready() -> void:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	glow_layer.material = add
+	glow_layer.scale = Vector2(C.DENSITY, C.DENSITY)
 	vp.add_child(glow_layer)
 	D.glow = ui.glow
 	view = TextureRect.new()
@@ -103,6 +106,7 @@ func _ready() -> void:
 	sh.code = SHARP
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
+	mat.set_shader_parameter("tex_size", Vector2(C.W, C.H) * C.DENSITY)
 	view.material = mat
 	add_child(view)
 	overlay = Control.new()
@@ -169,7 +173,7 @@ func layout() -> void:
 	view_rect = Rect2(pos, size)
 	view.position = pos
 	view.size = size
-	(view.material as ShaderMaterial).set_shader_parameter("px", px)
+	(view.material as ShaderMaterial).set_shader_parameter("px", max(1.0, px / C.DENSITY))
 	inp.view_pos = pos
 	inp.view_scale = px
 	_place_field()

@@ -261,6 +261,18 @@ static func _foes(c: CanvasItem, g) -> void:
 					var dir := Vector2(cos(a), sin(a))
 					streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
 		var dst := Rect2(roundf(e.x - fw / 2.0), roundf(e.y - fh / 2.0 + oy), fw, fh)
+		if g.A.hd_on and B.has("hd"):
+			# 2배 밀도 시험 그림: 같은 자리에 절반 크기로 그린다 (모션 없이 1장)
+			var ht: Texture2D = B.hd
+			var hdst := Rect2(dst.get_center() - ht.get_size() / 4.0, ht.get_size() / 2.0)
+			var hsrc := Rect2(Vector2.ZERO, ht.get_size())
+			if e.def.has("rim"):
+				var rc2 := Color(e.def.rim, 0.85 * mod.a)
+				for q in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, -0.5), Vector2(0, 0.5)]:
+					c.draw_texture_rect_region(B.hd_white, Rect2(hdst.position + q, hdst.size), hsrc, rc2)
+			c.draw_texture_rect_region(ht, hdst, hsrc, mod)
+			if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.hd_white, hdst, hsrc, Color(1, 1, 1, 0.4))
+			continue
 		# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
 		if e.def.has("rim"):
 			var rc := Color(e.def.rim, 0.85 * mod.a)
@@ -310,7 +322,12 @@ static func _player(c: CanvasItem, g, p) -> void:
 	if not hidden and (p.dash_t > 0.0 or p.inv <= 0.0 or int(g.time * 15.0) % 2 == 1):
 		var m := tint
 		if p.dash_t > 0.0: m = Color(0.8, 0.95, 1.0, 0.85)
-		c.draw_texture_rect_region(sheet.tex, Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - p.hop - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H), src, m)
+		var pd := Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - p.hop - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H)
+		if g.A.hd_on and sheet.has("hd"):
+			# 2배 밀도 시험 그림 (모션 없이 1장): 64×96 을 32×48 자리에
+			c.draw_texture_rect(sheet.hd, pd, false, m)
+		else:
+			c.draw_texture_rect_region(sheet.tex, pd, src, m)
 	# 수호 결계: 남은 수만큼 옅은 금빛 고리
 	if p.ward > 0 and not hidden:
 		for i in p.ward:
