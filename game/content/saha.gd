@@ -407,11 +407,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 신기루 분신: 반투명 금빛 사하 (본체 그림을 빌려 쓴다)
 	if not k.decoys.is_empty():
 		var sheet: Dictionary = g.A.chars[p.def.id].sheet
-		var src := Rect2(g.player_frame(p) * C.SPRITE_W, 0, C.SPRITE_W, C.SPRITE_H)
+		var src: Rect2 = g.A.char_src(sheet, g.player_frame(p))
 		for dc in k.decoys:
 			var wob: float = roundf(sin(g.time * 9.0 + dc.x) * 1.0)
 			var a: float = 0.45 * clamp(k.mirage * 2.0, 0.0, 1.0)
-			c.draw_texture_rect_region(sheet.tex, Rect2(roundf(dc.x - C.SPRITE_W / 2.0) + wob, roundf(dc.y - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H), src, Color(1.0, 0.85, 0.45, a))
+			c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, dc.x + wob, dc.y), src, Color(1.0, 0.85, 0.45, a))
 	# 도둑의 손: 허리춤 금빛 점 / 그림자 밟기: 짙은 그림자
 	for i in k.held:
 		D.dot(c, Rect2(roundf(p.x) - 4.0 + i * 2.0, roundf(p.y) + 4.0, 1, 1), Color("ffd060"), 1.0)

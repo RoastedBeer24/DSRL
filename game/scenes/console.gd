@@ -7,7 +7,6 @@ const Content = preload("res://game/content/index.gd")
 
 const HELP := [
 	"/unlock all   모든 해금 요소를 푼다 (도감 전부 포함)",
-	"/hd           2배 밀도 시험 그림을 켜고 끈다 (코하쿠·쿠로하)",
 	"/lock all     해금을 모두 되돌린다",
 	"/stones 수    차원석을 그 수로 맞춘다",
 	"/help         명령 목록",
@@ -77,9 +76,6 @@ func run(cmd: String) -> void:
 			d.codex_all = true
 			app.save.flush()
 			_out("모두 해금했습니다 (새로 %d개)" % n, Color("9affc8"))
-		"/hd":
-			app.assets.hd_on = not app.assets.hd_on
-			_out("2배 밀도 시험 그림: " + ("켬" if app.assets.hd_on else "끔"), Color("9affc8"))
 		"/lock":
 			if w.size() < 2 or w[1] != "all":
 				_out("쓰는 법: /lock all", Color("ff8a7a"))

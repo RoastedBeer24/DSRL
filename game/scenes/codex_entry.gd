@@ -209,14 +209,19 @@ func _draw_stage(c: CanvasItem, w) -> void:
 	var m: Dictionary = B.meta
 	var fw: float = m.frame[0]
 	var fh: float = m.frame[1]
+	var sz: Vector2 = app.assets.boss_size(B)
+	# 대기 몇 초 → 공격. 페이즈별 공격 모션(attack2, attack3…)이 있으면 차례로 돌려 보여 준다
+	var atks: Array = []
+	for nm in ["attack", "attack2", "attack3", "attack4"]:
+		if m.animations.has(nm): atks.append(nm)
 	var cyc: float = fmod(t, 4.0)
-	var atk: bool = cyc > 2.8 and m.animations.has("attack")
-	var an: Dictionary = m.animations.attack if atk else m.animations.idle
+	var atk: bool = cyc > 2.8 and not atks.is_empty()
+	var an: Dictionary = m.animations[atks[int(t / 4.0) % atks.size()]] if atk else m.animations.idle
 	var at: float = cyc - 2.8 if atk else t
 	var fr: int = an.frames[mini(int(at * an.fps), an.frames.size() - 1) if atk else int(at * an.fps) % an.frames.size()]
-	var k: float = 1.0 if fh <= stage.size.y - 8.0 else (stage.size.y - 8.0) / fh
+	var k: float = 1.0 if sz.y <= stage.size.y - 8.0 else (stage.size.y - 8.0) / sz.y
 	var bob: float = roundf(sin(t * 2.0) * 2.0)
-	var dst := Rect2(roundf(stage.get_center().x - fw * k / 2.0), roundf(stage.get_center().y - fh * k / 2.0 + bob), fw * k, fh * k)
+	var dst := Rect2(roundf(stage.get_center().x - sz.x * k / 2.0), roundf(stage.get_center().y - sz.y * k / 2.0 + bob), sz.x * k, sz.y * k)
 	c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh))
 	ui.text("◀", prev_btn.get_center().x, prev_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
 	ui.text("▶", next_btn.get_center().x, next_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})

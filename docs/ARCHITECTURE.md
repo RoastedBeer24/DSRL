@@ -21,7 +21,7 @@ Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **27
 
 ```
 main.gd (Control, 창 전체)
- ├ SubViewport 270×480
+ ├ SubViewport 540×960 (cfg DENSITY 2: 아래 세 층을 2배로 키워 270×480 좌표 그대로 그린다)
  │   ├ under_layer (layer.gd, z -2)  바탕색 + ui.under (전장 배경)
  │   ├ glow_layer  (layer.gd, z -1)  ui.glow 를 더하기 합성으로: 빛 번짐(블룸)
  │   └ screen.gd   (z 0)  draw_game(): 장면 스택을 아래부터 차례로 draw(c)
@@ -32,6 +32,7 @@ main.gd (Control, 창 전체)
 - `main.layout()` 이 창 크기에 맞춰 배율과 위치를 정한다. PC 는 가운데, 모바일은 위쪽에 붙이고 남는 아래 공간에 터치 버튼을 둔다.
 - 초상화는 `ui.portrait()` 로 그린다. 틀은 게임 화면에, 그림은 `ui.hires` 에 쌓였다가 overlay 가 창 해상도로 그린다.
 - 고정 간격 갱신(1/60초): `main._process` → `_step()` → 맨 위 장면의 `update()`.
+- **2배 밀도 그림:** 게임 화면은 2배 밀도로 그려지므로 반 픽셀까지 보인다. 시트 `.json` 에 `"density": 2` 를 적으면 그 그림을 절반 크기로 그려 세부가 산다(같은 화면 크기, 두 배 해상도). 캐릭터는 `frameWidth/frameHeight` 칸을 가운데 맞춰 그리므로 칸이 32×48(×밀도)보다 커도 된다(기울임·버스트 여유). 그리는 자리·칸은 `assets.gd` 의 `char_src`·`char_dst`·`boss_size` 로만 구한다. 밀도가 없는 시트는 예전처럼 1배로 그린다.
 - 장면 스택은 아래부터 다 그린다. 화면을 다 덮는 장면은 `var opaque := true` 를 두면 그 아래 장면을 건너뛴다(도감 목록·패턴 미리보기).
 
 ## 런 (`game/run/run.gd`)
@@ -54,7 +55,7 @@ main.gd (Control, 창 전체)
 | `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
 | `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때 |
-| `g.boss_attack(e)` | 보스 공격 모션 |
+| `g.boss_attack(e)` | 보스 공격 모션. 시트에 `attack2`·`attack3`… 이 있으면 그 페이즈의 공격 모션을 쓴다. 또 `shift`(페이즈 전환 동안 반복), `down`(쓰러질 때 한 번, 물러날 때도 마지막 칸)이 있으면 자동으로 쓴다 (`run.gd` 의 `boss_anim`·`boss_frame`). 캐릭터 시트의 `burst` 는 버스트를 쓸 때 한 번 (`burst_anim`) |
 | `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, ward(수호 결계가 막음), burst, dash, upgrade, bulletCleared … |
 | `g.target_for(x, y)` | 가장 가까운 플레이어 |
 

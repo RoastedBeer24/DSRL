@@ -541,12 +541,19 @@ func do_burst(p: Player) -> void:
 	if p.gauge < 100.0 and not god: return
 	p.gauge = 0.0
 	p.inv = max(p.inv, 3.0)
+	burst_anim(p)
 	p.def.burst(self, p)
 	emit("burst", p)
 	out.append(["u", p.idx])
 
 func _animate(p: Player, mvx: float) -> void:
 	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
+	if p.anim == "burst":
+		# 버스트 모션은 끝까지 보여 준 뒤 대기로 (그동안 기울임은 쉰다)
+		p.anim_t += dt
+		if p.anim_t * an.burst.fps >= an.burst.frames.size():
+			p.anim = "idle"; p.anim_t = 0.0; p.dir = 0
+		return
 	var want := -1 if mvx < -18.0 else (1 if mvx > 18.0 else 0)
 	if want != 0:
 		p.dir = want
@@ -565,6 +572,34 @@ func _animate(p: Player, mvx: float) -> void:
 		if p.anim_t * a.fps >= a.frames.size():
 			p.anim = p.anim.replace("In", "") if p.anim.ends_with("In") else "idle"
 			p.anim_t = 0.0
+
+## 버스트 모션 (시트에 burst 가 있는 캐릭터만)
+func burst_anim(p: Player) -> void:
+	if A.chars[p.def.id].sheet.meta.animations.has("burst"):
+		p.anim = "burst"; p.anim_t = 0.0
+
+## 보스가 지금 보여 줄 모션 이름. 시트에 있으면 상태·페이즈에 맞는 모션을, 없으면 idle/attack 을 쓴다.
+##   shift: 페이즈 전환(무적) 동안 반복 / down: 쓰러질 때 한 번, 마지막 칸에서 멈춤 /
+##   attack2, attack3…: 그 페이즈(2, 3…)의 공격 모션. 1페이즈와 그 밖은 attack
+func boss_anim(e: Foe) -> String:
+	var an: Dictionary = A.bosses[e.def.id].sheet.meta.animations
+	if e.state == "shift" and an.has("shift"): return "shift"
+	if (e.state == "down" or e.state == "leave") and an.has("down"): return "down"
+	if e.anim == "attack":
+		var k := "attack%d" % (e.phase + 1)
+		return k if e.phase > 0 and an.has(k) else "attack"
+	return "idle"
+
+## 보스 시트에서 지금 그릴 칸
+func boss_frame(e: Foe) -> int:
+	var name := boss_anim(e)
+	var a: Dictionary = A.bosses[e.def.id].sheet.meta.animations[name]
+	var n: int = a.frames.size()
+	if name == "down" or name == "shift":
+		var i := int(e.st * a.fps)
+		if e.state == "leave": i = n - 1   # 물러날 때는 쓰러진 자세 그대로
+		return int(a.frames[mini(i, n - 1) if name == "down" else i % n])
+	return int(a.frames[int(e.anim_t * a.fps) % n])
 
 func player_frame(p: Player) -> int:
 	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
@@ -805,9 +840,10 @@ func _update_foes() -> void:
 		if e.boss:
 			e.anim_t += dt
 			e.atk_cd = max(0.0, e.atk_cd - dt)
-			var an: Dictionary = A.bosses[e.def.id].sheet.meta.animations
-			if e.anim == "attack" and e.anim_t * an.attack.fps >= an.attack.frames.size():
-				e.anim = "idle"; e.anim_t = 0.0
+			if e.anim == "attack":
+				var aa: Dictionary = A.bosses[e.def.id].sheet.meta.animations[boss_anim(e)]
+				if e.anim_t * aa.fps >= aa.frames.size():
+					e.anim = "idle"; e.anim_t = 0.0
 		if e.stun_t > 0.0: e.stun_t -= dt
 		if e.slow_t > 0.0: e.slow_t -= dt
 		if e.vuln_t > 0.0: e.vuln_t -= dt
@@ -1618,6 +1654,7 @@ func apply_event(e: Array) -> void:
 			var p2: Player = players[e[1]]
 			p2.gauge = 0.0
 			p2.inv = max(p2.inv, 3.0)
+			burst_anim(p2)
 			p2.def.burst(self, p2)
 			emit("burst", p2)
 		"d":

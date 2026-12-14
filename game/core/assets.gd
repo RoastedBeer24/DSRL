@@ -1,5 +1,6 @@
 # 그림 불러오기. 이름 규칙만 맞추면 자동으로 묶인다 (assets/ 폴더 구조는 CLAUDE.md 참고).
 extends RefCounted
+const C = preload("res://game/core/cfg.gd")
 
 var fx := {}        # 이름 → { tex, frames: [Rect2], fps, n, pivot }
 var bullets := {}   # "모양:색" → { tex, r 판정 반지름, rot 진행 방향으로 돌림, spin 초당 회전 }
@@ -7,7 +8,6 @@ var enemies := {}   # 이름 → { tex, white }
 var chars := {}     # id → { sheet: { tex, meta }, portraits: { 표정: tex } }
 var bosses := {}    # id → { sheet: { tex, white, meta }, portraits }
 var icons := {}
-var hd_on := false   # 2배 밀도 시험 그림(sheet.hd)을 쓸지. 콘솔 /hd (시험 중)
 const GLOW_PAD := 8   # 블룸 그림이 본 그림보다 사방으로 넓은 픽셀 수 (scripts/make-glow.py 의 PAD)
 
 # 탄 모양별 성질. 모양을 추가하려면 scripts/make-sprites.py 에 그림을, 여기에 한 줄을 넣는다.
@@ -94,7 +94,6 @@ func load_char(id: String, prefix: String) -> void:
 		return
 	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
 	chars[id] = {"sheet": {"tex": load("res://assets/characters/%s-sheet.png" % prefix), "meta": json("res://assets/characters/%s-sheet.json" % prefix)}, "portraits": por}
-	_hd(chars[id].sheet, "res://assets/characters/%s-hd.png" % prefix)
 
 func load_boss(id: String) -> void:
 	var por := {}
@@ -109,14 +108,29 @@ func load_boss(id: String) -> void:
 		return
 	var t: Texture2D = load("res://assets/bosses/%s-sheet.png" % id)
 	bosses[id] = {"sheet": {"tex": t, "white": whiten(t), "meta": json("res://assets/bosses/%s-sheet.json" % id)}, "portraits": por}
-	_hd(bosses[id].sheet, "res://assets/bosses/%s-hd.png" % id)
 
-## 2배 밀도 시험 그림(<이름>-hd.png, 기본 1장). 있으면 sheet.hd 에 둔다. 콘솔 /hd 로 켜고 끈다 (시험 중)
-func _hd(sheet: Dictionary, path: String) -> void:
-	if not ResourceLoader.exists(path): return
-	var t: Texture2D = load(path)
-	sheet["hd"] = t
-	sheet["hd_white"] = whiten(t)
+## 시트의 밀도. 2 면 그림이 화면 자리의 두 배 해상도로 그려져 있다 (게임 화면이 2배 밀도로 그려지므로 세부까지 보인다)
+static func density(sheet: Dictionary) -> float:
+	return float(sheet.meta.get("density", 1))
+
+## 캐릭터 시트 한 칸의 크기 (그림 픽셀). 기울임·버스트 모션이 32×48 밖으로 나갈 여유를 두려고 칸이 더 클 수 있다
+static func char_frame(sheet: Dictionary) -> Vector2:
+	var d := density(sheet)
+	return Vector2(sheet.meta.get("frameWidth", C.SPRITE_W * d), sheet.meta.get("frameHeight", C.SPRITE_H * d))
+
+## 캐릭터 시트의 fr 번째 칸
+static func char_src(sheet: Dictionary, fr: int) -> Rect2:
+	var f := char_frame(sheet)
+	return Rect2(fr * f.x, 0, f.x, f.y)
+
+## (x, y)를 가운데로 캐릭터 그림을 그릴 자리 (게임 좌표). 몸은 늘 32×48 이고 칸이 크면 둘레가 넓어진다
+static func char_dst(sheet: Dictionary, x: float, y: float) -> Rect2:
+	var s := char_frame(sheet) / density(sheet)
+	return Rect2(roundf(x - s.x / 2.0), roundf(y - s.y / 2.0), s.x, s.y)
+
+## 보스 시트 한 칸이 화면에서 차지하는 크기 (게임 좌표)
+static func boss_size(sheet: Dictionary) -> Vector2:
+	return Vector2(sheet.meta.frame[0], sheet.meta.frame[1]) / density(sheet)
 
 ## 임시 그림 (에셋이 아직 없을 때)
 static func _blank(w: int, h: int, col: Color, round_ := false) -> Texture2D:

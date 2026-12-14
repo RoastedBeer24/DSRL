@@ -231,8 +231,9 @@ static func _foes(c: CanvasItem, g) -> void:
 		var m: Dictionary = B.meta
 		var fw: float = m.frame[0]
 		var fh: float = m.frame[1]
-		var an: Dictionary = m.animations.get(e.anim, m.animations.idle)
-		var fr: int = an.frames[int(e.anim_t * an.fps) % an.frames.size()]
+		var fr: int = g.boss_frame(e)
+		var ds: Vector2 = g.A.boss_size(B)
+		var px1: float = 1.0 / g.A.density(B)   # 그림 한 픽셀 (2배 밀도면 0.5)
 		var col: Color = Color(e.def.color)
 		var mod := Color.WHITE
 		var oy := 0.0
@@ -260,24 +261,12 @@ static func _foes(c: CanvasItem, g) -> void:
 					var d0: float = lerp(100.0, rr, q)
 					var dir := Vector2(cos(a), sin(a))
 					streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
-		var dst := Rect2(roundf(e.x - fw / 2.0), roundf(e.y - fh / 2.0 + oy), fw, fh)
-		if g.A.hd_on and B.has("hd"):
-			# 2배 밀도 시험 그림: 같은 자리에 절반 크기로 그린다 (모션 없이 1장)
-			var ht: Texture2D = B.hd
-			var hdst := Rect2(dst.get_center() - ht.get_size() / 4.0, ht.get_size() / 2.0)
-			var hsrc := Rect2(Vector2.ZERO, ht.get_size())
-			if e.def.has("rim"):
-				var rc2 := Color(e.def.rim, 0.85 * mod.a)
-				for q in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, -0.5), Vector2(0, 0.5)]:
-					c.draw_texture_rect_region(B.hd_white, Rect2(hdst.position + q, hdst.size), hsrc, rc2)
-			c.draw_texture_rect_region(ht, hdst, hsrc, mod)
-			if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.hd_white, hdst, hsrc, Color(1, 1, 1, 0.4))
-			continue
+		var dst := Rect2(roundf(e.x - ds.x / 2.0), roundf(e.y - ds.y / 2.0 + oy), ds.x, ds.y)
 		# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
 		if e.def.has("rim"):
 			var rc := Color(e.def.rim, 0.85 * mod.a)
 			for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-				c.draw_texture_rect_region(B.white, Rect2(dst.position + q, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
+				c.draw_texture_rect_region(B.white, Rect2(dst.position + q * px1, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
 		c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
 		# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
 		if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
@@ -303,7 +292,7 @@ static func _player(c: CanvasItem, g, p) -> void:
 	var sheet: Dictionary = g.A.chars[p.def.id].sheet
 	var tint := Color.WHITE if p.idx == 0 else Color(0.82, 0.92, 1.0)
 	var fr: int = g.player_frame(p)
-	var src := Rect2(fr * C.SPRITE_W, 0, C.SPRITE_W, C.SPRITE_H)
+	var src: Rect2 = g.A.char_src(sheet, fr)
 	if g.players.size() > 1:
 		# 코옵: 발밑 표시로 누가 누구인지 구분한다
 		var pc: Color = C.P_COLORS[p.idx]
@@ -312,7 +301,7 @@ static func _player(c: CanvasItem, g, p) -> void:
 	# 대시 잔상: 빛으로 된 그림자. 번짐 층에 더해 그려 빛나 보인다
 	for i in p.trail.size():
 		var q: Vector2 = p.trail[i]
-		var tr := Rect2(roundf(q.x - C.SPRITE_W / 2.0), roundf(q.y - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H)
+		var tr: Rect2 = g.A.char_dst(sheet, q.x, q.y)
 		var ka: float = 0.45 - i * 0.06
 		c.draw_texture_rect_region(sheet.tex, tr, src, Color(0.6, 0.85, 1.0, ka * 0.6))
 		glow.append([sheet.tex, src, tr, Transform2D(0.0, off), Color(0.35 * ka * 2.0, 0.6 * ka * 2.0, 1.0 * ka * 2.0)])
@@ -322,12 +311,7 @@ static func _player(c: CanvasItem, g, p) -> void:
 	if not hidden and (p.dash_t > 0.0 or p.inv <= 0.0 or int(g.time * 15.0) % 2 == 1):
 		var m := tint
 		if p.dash_t > 0.0: m = Color(0.8, 0.95, 1.0, 0.85)
-		var pd := Rect2(roundf(p.x - C.SPRITE_W / 2.0), roundf(p.y - p.hop - C.SPRITE_H / 2.0), C.SPRITE_W, C.SPRITE_H)
-		if g.A.hd_on and sheet.has("hd"):
-			# 2배 밀도 시험 그림 (모션 없이 1장): 64×96 을 32×48 자리에
-			c.draw_texture_rect(sheet.hd, pd, false, m)
-		else:
-			c.draw_texture_rect_region(sheet.tex, pd, src, m)
+		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, p.x, p.y - p.hop), src, m)
 	# 수호 결계: 남은 수만큼 옅은 금빛 고리
 	if p.ward > 0 and not hidden:
 		for i in p.ward:
