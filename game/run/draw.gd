@@ -65,17 +65,29 @@ static func dot(c: CanvasItem, r: Rect2, col: Color, k := 0.35) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c2.draw_rect(gr, gc))
 
+## 보스 패턴 이펙트 (run.gd 의 efx). under 는 적 아래, 나머지는 탄·광선 아래
+static func _efx(c: CanvasItem, g, under: bool) -> void:
+	for f in g.fx:
+		if not f.has("b") or f.under != under: continue
+		var fr: int = int(f.t * f.s.fps)
+		if f.has("dur"): fr = fr % f.s.n
+		if f.rot != 0.0: fx_rot(c, f.s, fr, f.rot, f.x, f.y, f.mod, f.sc)
+		else: fx_frame(c, f.s, fr, f.x, f.y, f.sc, f.mod)
+
 static func loop_frame(g, s: Dictionary, off := 0) -> int:
 	return (int(g.time * s.fps) + off) % s.n
 
 ## 전장 전체. 적 탄을 맨 위에 그려 항상 보이게 한다.
 static func field(c: CanvasItem, g) -> void:
 	_portal(c, g)
+	_efx(c, g, true)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
 	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
-	for f in g.fx: fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
+	for f in g.fx:
+		if not f.has("b"): fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
+	_efx(c, g, false)
 	_beams(c, g)
 	_bullets(c, g)
 	_env(c, g)

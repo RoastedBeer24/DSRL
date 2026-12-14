@@ -57,13 +57,21 @@ static func warn_line(g, x: float, y: float, ang: float, t: float, w := 6.0, col
 	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": w, "color": col, "len": ln})
 
 ## 예고 표식: (x, y)에 흐린 탄이 t 초 맺혔다가(맞지 않음) 사라지며 then(g, x, y) 를 부른다
-static func mark(g, x: float, y: float, t: float, kind: String, then: Callable) -> void:
-	g.shoot(x, y, DOWN, 0.0, kind, {"ghost": t + 0.05, "fuse": t, "on_fuse": func(g2, b): then.call(g2, b.x, b.y)})
+## 맺힐 때 그 탄 색으로 빛이 모이고(efx-gather-색), 터질 때 퍼진다(efx-pop-색). 세계 파일에서 더 맞는 이펙트를 따로 붙여도 된다
+## fx false 면 기본 이펙트를 붙이지 않는다 (세계 파일이 고유 이펙트를 직접 붙일 때)
+static func mark(g, x: float, y: float, t: float, kind: String, then: Callable, fx := true) -> void:
+	var cn: String = g.efx_col(kind)
+	if fx: g.efx("efx-gather-" + cn, x, y, {"sp": clampf(0.5 / max(t, 0.1), 0.4, 2.0)})
+	g.shoot(x, y, DOWN, 0.0, kind, {"ghost": t + 0.05, "fuse": t, "on_fuse": func(g2, b):
+		if fx: g2.efx("efx-pop-" + cn, b.x, b.y)
+		then.call(g2, b.x, b.y)})
 
 ## 모아 쏘기: 탄이 제자리에서 t 초 흐리게 맺혔다가(맞지 않음) 날아간다. o 에 다른 탄 설정을 더할 수 있다
 static func charged(g, x: float, y: float, a: float, sp: float, kind: String, t: float, o := {}) -> void:
 	var oo := o.duplicate()
 	oo["halt"] = 0.001; oo["hold"] = t; oo["ghost"] = t
+	if not o.get("no_fx", false): g.efx("efx-gather-" + g.efx_col(kind), x, y, {"sp": clampf(0.5 / max(t, 0.1), 0.4, 2.0)})
+	oo.erase("no_fx")
 	g.shoot(x, y, a, sp, kind, oo)
 
 static func charged_fan(g, e, a: float, n: int, spread: float, sp: float, kind: String, t: float, o := {}) -> void:

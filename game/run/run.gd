@@ -280,8 +280,14 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	_update_beams()
 	_update_hearts()
 	for f in fx:
-		f.t += dt
-		if f.t * f.s.fps >= f.s.n: f.dead = true
+		f.t += dt * f.get("sp", 1.0)
+		if f.has("follow"):
+			var ff: Foe = _foe_by_id.get(f.follow)
+			if ff and not ff.dead:
+				f.x = ff.x + f.ox; f.y = ff.y + f.oy
+		if f.has("dur"):
+			if f.t >= f.dur: f.dead = true
+		elif f.t * f.s.fps >= f.s.n: f.dead = true
 	if not _cleared.is_empty():
 		out.append(["x", _cleared.duplicate()])
 		_cleared.clear()
@@ -1126,6 +1132,12 @@ func _update_beams() -> void:
 		if b.t > b.warn + b.life:
 			b.dead = true
 			continue
+		# 광선이 나가는 순간: 출발점이 번쩍인다 (보기용이라 양쪽에서 각자)
+		if b.life > 0.0 and b.t >= b.warn and b.t - dt < b.warn and fx.size() < C.EFX.max:
+			var fs = A.fx.get("efx-flash-" + efx_col(b.col))
+			if fs:
+				var ox: float = clampf(b.x, 0.0, W); var oy: float = clampf(b.y, 0.0, H)
+				fx.append({"s": fs, "x": ox, "y": oy, "t": 0.0, "dead": false, "b": true, "sc": clampf(b.width / 12.0, 0.8, 2.5), "rot": b.ang, "under": false, "mod": Color(1, 1, 1, C.EFX.a), "sp": 1.0})
 		if b.t < b.warn or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
 		# 광선과 판정점 사이 거리
 		var dx: float = p.x - b.x
@@ -1326,6 +1338,58 @@ func _update_shots() -> void:
 func add_fx(fx_name: String, x: float, y: float) -> void:
 	if A.fx.has(fx_name): fx.append({"s": A.fx[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
 
+## 보스 패턴 이펙트 (보기용, 판정 없음). 호스트가 부르면 게스트에게도 알린다(코옵에서 같은 장면).
+## o: sc 크기, rot 방향(라디안, 시트는 오른쪽을 보고 그린다), a 불투명도(기본 C.EFX.a), col 색 곱하기("ffffff"),
+##    under true 면 적 아래에, sp 재생 속도 배율, dur 반복 시트를 이 초만큼(없으면 한 바퀴), follow 따라갈 적 id(x, y 는 그 적에서 떨어진 거리)
+## 이름이 "-%c" 로 끝나면 %c 를 탄 색 이름으로 바꾼다 (efx_col 참고)
+func efx(fx_name: String, x: float, y: float, o := {}) -> void:
+	if not auth: return
+	if _efx_local(fx_name, x, y, o) and mode == "host": out.append(["F", fx_name, x, y, o])
+
+func _efx_local(fx_name: String, x: float, y: float, o: Dictionary) -> bool:
+	var s = A.fx.get(fx_name)
+	if s == null or fx.size() >= C.EFX.max: return false
+	var fol: int = o.get("follow", 0)
+	for f in fx:
+		if f.s == s and f.t < C.EFX.same_t and absf(f.get("ox", f.x) - x) < C.EFX.same_r and absf(f.get("oy", f.y) - y) < C.EFX.same_r and f.get("follow", 0) == fol: return false
+	var e := {"s": s, "x": x, "y": y, "t": 0.0, "dead": false, "b": true,
+		"sc": float(o.get("sc", 1.0)), "rot": float(o.get("rot", 0.0)), "under": bool(o.get("under", false)),
+		"mod": Color(String(o.get("col", "ffffff")), float(o.get("a", C.EFX.a))), "sp": float(o.get("sp", 1.0))}
+	if o.has("dur"): e.dur = float(o.dur)
+	if fol != 0:
+		var ff: Foe = _foe_by_id.get(fol)
+		e.follow = fol; e.ox = x; e.oy = y
+		if ff: e.x = ff.x + x; e.y = ff.y + y
+	fx.append(e)
+	return true
+
+const EFX_COLS := ["red", "orange", "gold", "green", "cyan", "blue", "violet", "pink", "white", "dark"]
+const EFX_HEX := ["ff4a5a", "ff9a3a", "ffd24a", "6aef7a", "5ff0ff", "5a8aff", "b46aff", "ff7ad8", "f0f0ff", "6a3a9a"]
+
+## 탄 이름("모양:색")이나 색("ff8800", Color)에서 공용 이펙트 색 이름(EFX_COLS)을 고른다
+static func efx_col(c) -> String:
+	if c is String and c.contains(":"):
+		var cn: String = c.split(":")[1]
+		match cn:
+			"silver", "glow": return "white"
+			"violet", "dark", "red", "orange", "gold", "green", "cyan", "blue", "pink", "white": return cn
+			"purple": return "violet"
+			"yellow": return "gold"
+		return "white"
+	var col: Color = c if c is Color else Color(String(c))
+	if col.s < 0.2: return "white" if col.v > 0.5 else "dark"
+	var best := "white"
+	var bd := 9.0
+	for i in EFX_COLS.size():
+		if EFX_COLS[i] == "white" or EFX_COLS[i] == "dark": continue
+		var h: Color = Color(EFX_HEX[i])
+		var dh: float = absf(h.h - col.h)
+		dh = minf(dh, 1.0 - dh)
+		if dh < bd:
+			bd = dh
+			best = EFX_COLS[i]
+	return best
+
 # ══ 강화
 ## 지금 고를 수 있는 강화인가: 최대 단계 전이고, 조건(available)이 맞고, 이미 고른 카드와 부딪치지 않는다(excl).
 func can_pick(p: Player, u: Dictionary) -> bool:
@@ -1458,6 +1522,7 @@ func apply_event(e: Array) -> void:
 		"b": _mk_bullet(e[1], e[2], e[3], e[4], e[5], e[6], e[7])
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
 		"mo": _apply_morph(e[1], e[2])
+		"F": _efx_local(e[1], e[2], e[3], e[4])
 		"an": announce(e[1], e[2], e[3])
 		"x":
 			for id in e[1]:

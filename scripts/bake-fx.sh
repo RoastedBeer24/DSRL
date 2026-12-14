@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # fx/dsrl/ 의 pixelfx 이펙트를 스프라이트 시트로 구워 assets/fx/ 에 넣는다.
 # 사용: scripts/bake-fx.sh [이름...]   (이름을 생략하면 전부)
+# 색 변형: fx/dsrl/variants.json (또는 variants-<무엇>.json, 모두 합쳐 읽는다) 에 {"새 이름": {"from": "원본 이름", "opts": {"palette": [...]}}} 를 적으면
+#          원본을 그 설정으로 구워 새 이름으로 넣는다. 이름으로 원본을 주면 그 변형도 함께 굽는다.
+# 여러 작업이 동시에 구워도 섞이지 않게 한 번에 하나씩 돈다 (잠금 파일)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec 9>"${TMPDIR:-/tmp}/dsrl-bake-fx.lock"
+flock 9
 PFX="$ROOT/.pixelfx"
 [ -f "$PFX/tools/render.mjs" ] || "$ROOT/scripts/setup-pixelfx.sh"
 mkdir -p "$PFX/src/fx/dsrl" "$ROOT/assets/fx"
@@ -11,9 +16,34 @@ cd "$PFX"
 names=("$@")
 [ ${#names[@]} -gt 0 ] || names=($(cd "$ROOT/fx/dsrl" && ls *.js | sed 's/\.js$//'))
 for n in "${names[@]}"; do
-  node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
-  cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
-  echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
+  if [ -f "$ROOT/fx/dsrl/$n.js" ]; then
+    node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
+    cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
+    echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
+  fi
 done
+# 색 변형: 이름으로 준 원본의 변형, 또는 이름으로 준 변형 자체
+VJ="$ROOT/fx/dsrl"
+if ls "$VJ"/variants*.json >/dev/null 2>&1; then
+  python3 - "$VJ" "${names[@]}" <<'PY' | while IFS=$'\t' read -r v from opts; do
+import json, sys, glob
+vs = {}
+for f in sorted(glob.glob(sys.argv[1] + "/variants*.json")): vs.update(json.load(open(f)))
+want = set(sys.argv[2:])
+for v, d in vs.items():
+    if v.startswith("_"): continue
+    if v in want or d["from"] in want:
+        print(v, d["from"], json.dumps(d.get("opts", {})), sep="\t")
+PY
+    od="$PFX/records/variants/$v"
+    rm -rf "$od"; mkdir -p "$od"
+    node tools/render.mjs "dsrl/$from" --sheet --all --zoom 3 --opts "$opts" --out "$od" >/dev/null
+    cp "$od/dsrl/$from/$from.png" "$ROOT/assets/fx/$v.png"
+    cp "$od/dsrl/$from/$from.json" "$ROOT/assets/fx/$v.json"
+    echo "구움(변형): $v ← $from  (확인용 시트: $od/dsrl/$from/contact.png)"
+  done
+fi
 # 빛 번짐(블룸) 그림도 다시 만든다
 python3 "$ROOT/scripts/make-glow.py"
+# Godot 가져오기 (새 그림의 .import). 잠금 안에서 돌려 동시에 두 번 가져오지 않는다
+"${GODOT:-/opt/godot/godot}" --headless --path "$ROOT" --import >/dev/null 2>&1 || true

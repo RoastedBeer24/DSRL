@@ -1,0 +1,363 @@
+{
+ "_doc": "색 변형: 이름 → {from 원본 이펙트, opts 렌더 설정}. scripts/bake-fx.sh 가 원본과 함께 굽는다. 공용 efx-*-<색> 은 run.gd 의 EFX_COLS 와 같은 10색",
+ "efx-gather-red": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#2a0a14",
+    "#8a1a2a",
+    "#ff4a5a",
+    "#ffa0a8",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-orange": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#2a140a",
+    "#8a3a10",
+    "#ff8a2a",
+    "#ffc890",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-gold": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#2a1e06",
+    "#8a6210",
+    "#ffd24a",
+    "#fff0a0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-green": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#0a2a10",
+    "#1a7a2a",
+    "#5ae86a",
+    "#b8ffc0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-cyan": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#06222a",
+    "#107a8a",
+    "#4ae8ff",
+    "#b0f8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-blue": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#0a1430",
+    "#1f3f9a",
+    "#4a7aff",
+    "#a8c4ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-violet": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#180a2e",
+    "#52209a",
+    "#a65aff",
+    "#dcb8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-pink": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#2a0a22",
+    "#8a1f6a",
+    "#ff6ad0",
+    "#ffc0ec",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-white": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#1a1a2a",
+    "#6a6a8a",
+    "#c8c8e8",
+    "#f0f0ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-gather-dark": {
+  "from": "efx-gather",
+  "opts": {
+   "palette": [
+    "#0a0612",
+    "#2a1240",
+    "#6a3a9a",
+    "#b48ae0",
+    "#f0e0ff"
+   ]
+  }
+ },
+ "efx-pop-red": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#2a0a14",
+    "#8a1a2a",
+    "#ff4a5a",
+    "#ffa0a8",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-orange": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#2a140a",
+    "#8a3a10",
+    "#ff8a2a",
+    "#ffc890",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-gold": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#2a1e06",
+    "#8a6210",
+    "#ffd24a",
+    "#fff0a0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-green": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#0a2a10",
+    "#1a7a2a",
+    "#5ae86a",
+    "#b8ffc0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-cyan": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#06222a",
+    "#107a8a",
+    "#4ae8ff",
+    "#b0f8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-blue": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#0a1430",
+    "#1f3f9a",
+    "#4a7aff",
+    "#a8c4ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-violet": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#180a2e",
+    "#52209a",
+    "#a65aff",
+    "#dcb8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-pink": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#2a0a22",
+    "#8a1f6a",
+    "#ff6ad0",
+    "#ffc0ec",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-white": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#1a1a2a",
+    "#6a6a8a",
+    "#c8c8e8",
+    "#f0f0ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-pop-dark": {
+  "from": "efx-pop",
+  "opts": {
+   "palette": [
+    "#0a0612",
+    "#2a1240",
+    "#6a3a9a",
+    "#b48ae0",
+    "#f0e0ff"
+   ]
+  }
+ },
+ "efx-flash-red": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#2a0a14",
+    "#8a1a2a",
+    "#ff4a5a",
+    "#ffa0a8",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-orange": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#2a140a",
+    "#8a3a10",
+    "#ff8a2a",
+    "#ffc890",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-gold": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#2a1e06",
+    "#8a6210",
+    "#ffd24a",
+    "#fff0a0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-green": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#0a2a10",
+    "#1a7a2a",
+    "#5ae86a",
+    "#b8ffc0",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-cyan": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#06222a",
+    "#107a8a",
+    "#4ae8ff",
+    "#b0f8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-blue": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#0a1430",
+    "#1f3f9a",
+    "#4a7aff",
+    "#a8c4ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-violet": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#180a2e",
+    "#52209a",
+    "#a65aff",
+    "#dcb8ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-pink": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#2a0a22",
+    "#8a1f6a",
+    "#ff6ad0",
+    "#ffc0ec",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-white": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#1a1a2a",
+    "#6a6a8a",
+    "#c8c8e8",
+    "#f0f0ff",
+    "#ffffff"
+   ]
+  }
+ },
+ "efx-flash-dark": {
+  "from": "efx-flash",
+  "opts": {
+   "palette": [
+    "#0a0612",
+    "#2a1240",
+    "#6a3a9a",
+    "#b48ae0",
+    "#f0e0ff"
+   ]
+  }
+ }
+}
