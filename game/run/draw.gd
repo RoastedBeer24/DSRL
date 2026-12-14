@@ -123,14 +123,14 @@ static func _env(c: CanvasItem, g) -> void:
 	if g.dark > 0.0 and not g.me.gone:
 		var k2: float = g.dark
 		var ctr := Vector2(g.me.x, g.me.y)
-		var r0: float = lerp(400.0, 74.0, k2)
+		var r0: float = lerp(400.0, 88.0, k2)
 		# 가장자리가 부드러운 구멍: 안쪽부터 점점 진해지는 고리 몇 겹 + 바깥 전체
 		for j in 6:
 			var r: float = r0 + j * 6.0
 			c.draw_arc(ctr, r + 3.0, 0, TAU, 48, Color(0.01, 0.0, 0.03, 0.14 * k2), 6.0)
 		var ro: float = r0 + 36.0
 		var big := 700.0
-		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.84 * k2), big)
+		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.74 * k2), big)
 
 ## 최종보스가 차원을 여는 연출 (페이즈가 바뀌는 무적 시간). 0~0.3 하늘에 금이 가며 길어지고,
 ## 0.3~0.8 렌즈 모양으로 벌어져 그 세계의 빛이 보이고, 0.8~1 크게 번지며 사라진다(배경에 스며든다).
@@ -240,6 +240,11 @@ static func _foes(c: CanvasItem, g) -> void:
 					var dir := Vector2(cos(a), sin(a))
 					streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
 		var dst := Rect2(roundf(e.x - fw / 2.0), roundf(e.y - fh / 2.0 + oy), fw, fh)
+		# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
+		if e.def.has("rim"):
+			var rc := Color(e.def.rim, 0.85 * mod.a)
+			for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+				c.draw_texture_rect_region(B.white, Rect2(dst.position + q, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
 		c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
 		# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
 		if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
@@ -321,8 +326,12 @@ static func _beams(c: CanvasItem, g) -> void:
 			var hw: float = b.width / 2.0
 			var pulse: float = 0.5 + 0.5 * sin(b.t * (10.0 + k * 34.0))
 			var col := Color(b.col.r, b.col.g, b.col.b)
+			# 넓은 띠(문·벽처럼 화면을 크게 막는 광선)는 속을 아주 옅게 칠해, 그 안의 탄과 기체가 가려지지 않게 한다.
+			# 속은 옅고 테두리만 또렷하게: 실제 광선(흰 심지가 꽉 찬 띠)과 한눈에 구분되도록 한다
+			var wide: bool = b.width > 30.0
 			c.draw_set_transform(a + off, b.ang, Vector2.ONE)
-			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, 0.12 + 0.2 * k + 0.1 * pulse))
+			var fill: float = (0.03 + 0.07 * k + 0.03 * pulse) if wide else (0.06 + 0.14 * k + 0.06 * pulse)
+			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, fill))
 			var edge := Color(col.lerp(Color.WHITE, 0.35), 0.6 + 0.4 * k)
 			c.draw_line(Vector2(0, -hw - 0.5), Vector2(L, -hw - 0.5), edge, 1.2, true)
 			c.draw_line(Vector2(0, hw + 0.5), Vector2(L, hw + 0.5), edge, 1.2, true)
@@ -336,10 +345,10 @@ static func _beams(c: CanvasItem, g) -> void:
 			while d < L:
 				c.draw_line(Vector2(max(d, 0.0), 0), Vector2(min(d + 6.0, L), 0), Color(1, 1, 1, 0.55 + 0.4 * pulse), 1.2, true)
 				d += 12.0
-			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.45))
+			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.18 if wide else 0.4))
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
 			# 예고 띠도 은은하게 빛난다
-			var gk: float = 0.12 + 0.18 * k
+			var gk: float = (0.03 + 0.05 * k) if wide else (0.08 + 0.12 * k)
 			var gcol := Color(col.r * gk, col.g * gk, col.b * gk)
 			var ga := a + off
 			var gang: float = b.ang
@@ -415,6 +424,10 @@ static func _bullets(c: CanvasItem, g) -> void:
 			# 예고: 흐릿하게 (판정 없음). 켜지기 직전으로 갈수록 또렷해진다
 			c.draw_texture(t, -half, Color(1, 1, 1, 0.18 + 0.3 * b.t / b.ghost))
 			continue
+		# 어두운 테두리: 밝은 배경(사막·용암 등)에서도 탄 윤곽이 보이게, 조금 크게 그린 검은 그림자를 먼저 깐다
+		c.draw_set_transform(pos, ang, Vector2(C.BULLET_RIM, C.BULLET_RIM))
+		c.draw_texture(t, -half, Color(0, 0, 0, C.BULLET_RIM_A))
+		c.draw_set_transform(pos, ang, Vector2.ONE)
 		if b.blink > 0.0 and int(b.blink * 16.0) % 2 == 0: c.draw_texture(t, -half, Color(2.2, 2.2, 2.2))
 		else: c.draw_texture(t, -half)
 		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])

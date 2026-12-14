@@ -51,7 +51,7 @@ static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
 		# 0.8초에 자리를 잡고, 광선이 끝나면 작게 흩어진다
-		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0,
+		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
 			"fuse": warn + 0.55, "on_fuse": func(g2, b): P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet")})
 	var n: int = pts.size()
 	for i in (n if loop else n - 1):

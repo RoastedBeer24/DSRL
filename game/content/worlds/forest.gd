@@ -92,7 +92,7 @@ var boss := {
 	"phases": [
 		# 1) 꽃바람: 퍼졌다가 흩날리며 떨어지는 꽃잎 고리 + 조준한 금빛 꽃잎
 		func(g, e):
-			if P.tick(g, e, "r", 1.3):
+			if P.tick(g, e, "r", 1.6):
 				e.v.k = e.v.get("k", 0) + 1
 				petal_ring(g, e, 16, "petal:pink")
 			petal_fall(g, e)

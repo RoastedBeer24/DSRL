@@ -39,11 +39,11 @@ main.gd (Control, 창 전체)
 
 | 기능 | 설명 |
 |---|---|
-| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다), `ghost` 초 — 생긴 뒤 그동안은 흐리고 판정(맞음·스침)이 없다. **가만히 생기는 탄(결정 격자 등)은 반드시 `ghost` 로 예고한다. 경고 없는 즉발 탄은 두지 않는다** (확정) |
+| `g.shoot(x, y, ang, sp, "모양:색", o)` | 적 탄. o: `av` 휘기, `acc`·`max` 가속, `home`·`home_t` 유도, `bounce` 튕김, `fuse`·`on_fuse` 터짐, `tag` 이름(아래 `morph` 로 한꺼번에 바꾼다), `ghost` 초 — 생긴 뒤 그동안은 흐리고 판정(맞음·스침)이 없다. **가만히 생기는 탄(결정 격자 등)은 반드시 `ghost` 로 예고한다. 경고 없는 즉발 탄은 두지 않는다** (확정). 안전장치: `ghost` 를 정하지 않은 탄이 기체 `C.SPAWN_SAFE` 안에 생기면 `C.SPAWN_GHOST` 초 동안 저절로 흐리게 맺힌다. 날아가 자리를 잡는 탄(주머니·별자리 별)도 이동하는 동안은 `ghost` 로 둔다 |
 | `g.morph(tag, o)` | 이름이 붙은 탄을 한꺼번에 둔갑시킨다(게스트에도 알린다). o: `blink` 깜빡임만(예고), `kind`, `sp`, `aim`, `ang`, `dang`, `av`, `wa`, `acc`·`max`, `stop`, `ntag` 새 이름, `split`·`spread` 갈라지기 |
 | `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림. 게스트에도 알린다. **보스 패턴의 예고 글자(윷 결과, 계절 이름 등)로는 쓰지 않는다** (사용자 결정) |
 | `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |
-| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림) |
+| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림). 예고 띠는 속을 옅게, 테두리를 또렷하게 그려 실제 광선(흰 심지)과 구분한다. 폭 30 넘는 띠(문·벽)는 속을 더 옅게 해 안의 탄과 기체를 가리지 않는다 |
 | `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |
 | `g.hurt(e, dmg, owner, src)` / `g.nearest(x, y)` | 적에게 피해(호스트만. `src` 는 `"main"`·`"sub"`·`"burst"`·`"dash"`, 공용 강화가 갈래를 가린다) / 가장 가까운 적 |
 | `g.stun(e, t)`, `g.slow(e, t, k)`, `g.vuln(e, t, k)` | 적 상태(호스트만, 게스트에 `fs` 로 알림): 묶음(멈추고 공격 안 함. 보스는 안 묶임), 느림(보스는 `C.FOE_ST.boss_slow` 까지), 취약(받는 피해 +k) |
@@ -69,6 +69,7 @@ main.gd (Control, 창 전체)
 - 이펙트·적 탄의 번짐 그림은 `scripts/make-glow.py` 가 굽는다 (`assets/fx/glow/`, `assets/bullets/glow/`, 둘레 여백 8 = `assets.gd GLOW_PAD` = `draw.gd PAD`). `bake-fx.sh` 가 끝에 같이 돌린다. 탄 그림을 바꾸면 `make-sprites.py` 다음에 직접 돌린다.
 - `D.fx_frame`·`D.fx_rot`·적 탄은 번짐을 알아서 붙인다. 코드로 그리는 빛은 `D.ring`(고리·호), `D.streak`(빛줄기), `D.dot`(작은 표시)을 쓴다.
 - 화면 흔들림은 `D.off` 로 번짐에도 똑같이 준다.
+- 적 탄은 뒤에 조금 크게 그린 검은 그림자(`C.BULLET_RIM`·`C.BULLET_RIM_A`)를 깔아, 밝은 배경(사막·용암)에서도 윤곽이 보이게 한다. 몸이 어두워 배경에 묻히는 보스는 정의에 `"rim": "<색>"` 을 주면 1픽셀 윤곽을 두른다.
 - pixelfx 이펙트를 새로 만들 때: 반투명은 진짜 알파로 칠하고(`out.a<1`·알파 있는 `p.dot` 은 망점이 된다), `p.glow` 같은 바깥 번짐은 넣지 않는다.
 
 ## 초상화 그리기

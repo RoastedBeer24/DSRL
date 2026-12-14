@@ -25,6 +25,12 @@ const BOSS_HP_SCALE := 0.3
 const BOSS_REF_DPS := 85.0
 const DIFF_SCALE := 0.3
 const MAX_BULLETS := 700
+# 기체에서 이 거리 안에 생기는 탄은 SPAWN_GHOST 초 동안 흐리게 맺힌 채 판정이 없다 (임시값)
+const SPAWN_SAFE := 30.0
+const SPAWN_GHOST := 0.35
+# 적 탄 뒤에 까는 어두운 테두리: 크기 배율과 진하기 (임시값)
+const BULLET_RIM := 1.4
+const BULLET_RIM_A := 0.6
 const INV_TIME := 2.6
 const HIT_CLEAR_RADIUS := 90.0
 const GRAZE_RADIUS := 14.0

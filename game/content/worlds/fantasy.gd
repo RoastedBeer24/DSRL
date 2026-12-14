@@ -27,6 +27,20 @@ static func potion(g, e, n: int) -> void:
 	g.shoot(e.x, e.y, a, 120.0, "potion:green", {"fuse": 0.85 + g.rng.randf() * 0.3, "on_fuse": func(g2, b):
 		P.ring_at(g2, b.x, b.y, n, 82.0, g2.rng.randf() * TAU, "star:pink")})
 
+## 바닥(체력 12% 아래) · 대소동 피날레: 가운데에서 두 갈래 별 나선 + 물약병
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 92.0)
+	e.v.move_k = 1.5
+	if P.tick(g, e, "fs", 0.14):
+		e.v.fa = e.v.get("fa", 0.0) + 0.37
+		g.shoot(e.x, e.y, e.v.fa, 84.0, "star:gold")
+		g.shoot(e.x, e.y, -e.v.fa + PI, 84.0, "star:pink")
+	if P.tick(g, e, "fp", 1.7):
+		g.boss_attack(e)
+		potion(g, e, 8)
+	return true
+
 var boss := {
 	"id": "noel", "name": "노엘", "title": "장난꾸러기 고양이 마녀", "color": "8a9aff", "music": "boss-noel",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -51,6 +65,7 @@ var boss := {
 				potion(g, e, 12),
 		# 3) 빗자루를 타고 좌우로 내달리며 별을 흘리고, 물약병을 던진다
 		func(g, e):
+			if finale(g, e): return
 			e.v.side = e.v.get("side", 1.0)
 			e.v.pos = Vector2(g.W / 2 + e.v.side * 100.0, 70.0 + sin(e.pt * 3.0) * 10.0)
 			e.v.move_k = 2.6
@@ -114,12 +129,12 @@ static func starlancer_1(g, e) -> void:
 		var a: float = P.aim(g, e)
 		var ex: float = e.x
 		var ey: float = e.y
-		g.beam(ex, ey, a, {"warn": 0.7, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
+		g.beam(ex, ey, a, {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
 		# 찌른 끝(화면 가장자리 쪽)에서 별이 흩어진다
-		P.later(g, e, 0.75, func(g2, _e2):
+		P.later(g, e, 0.9, func(g2, _e2):
 			for i in 6:
 				var d: float = 80.0 + i * 45.0
-				P.ring_at(g2, ex + cos(a) * d, ey + sin(a) * d, 3, 40.0, i * 0.7, "star:gold"))
+				P.ring_at(g2, ex + cos(a) * d, ey + sin(a) * d, 3, 40.0, i * 0.7, "star:gold", {"ghost": 0.45}))
 	if P.tick(g, e, "r", 1.4): P.ring(g, e, 10, 60.0, e.t, "star:blue")
 
 static func starlancer_2(g, e) -> void:
@@ -128,12 +143,13 @@ static func starlancer_2(g, e) -> void:
 	if P.tick(g, e, "mv", 3.0): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 70.0 + g.rng.randf() * 30.0)
 	if P.tick(g, e, "l", 1.8):
 		g.boss_attack(e)
-		g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.65, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
+		g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
 	if P.tick(g, e, "m", 1.3):
 		var x: float = 14.0 + g.rng.randf() * (g.W - 28.0)
 		P.warn_line(g, x, -10.0, P.DOWN + 0.15, 0.7, 8.0, "ffe8a0")
 		P.later(g, e, 0.7, func(g2, _e2):
 			for j in 5: g2.shoot(x, -6.0 - j * 9.0, P.DOWN + 0.15, 170.0, "star:gold"))
+	if P.tick(g, e, "r", 1.6): P.ring(g, e, 10, 58.0, e.t, "star:blue")
 
 var midbosses := [
 	{"id": "runeknight", "name": "룬 검기사", "title": "룬을 새긴 검", "color": "6a9aff",

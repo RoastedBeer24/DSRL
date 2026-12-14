@@ -25,6 +25,17 @@ static func scythe(g, e, a: float, n: int, kind: String) -> void:
 		var o: float = float(i) / (n - 1) - 0.5
 		g.shoot(e.x, e.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), kind)
 
+## 바닥(체력 12% 아래) · 혼의 행렬: 양쪽으로 번갈아 휘두르는 낫 + 느린 혼불 고리
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 84.0)
+	if P.tick(g, e, "fs", 1.4):
+		g.boss_attack(e)
+		e.v.fk = e.v.get("fk", 0) + 1
+		scythe(g, e, P.aim(g, e) + (0.5 if e.v.fk % 2 else -0.5), 11, "soul:white")
+	if P.tick(g, e, "fr", 1.1): P.ring(g, e, 10, 55.0, e.t, "soul:blue", {"wa": 0.25, "wf": 3.0})
+	return true
+
 var boss := {
 	"id": "shiori", "name": "시오리", "title": "혼을 거두는 사신", "color": "e06a8a", "music": "boss-shiori",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -48,6 +59,7 @@ var boss := {
 			if P.tick(g, e, "f", 0.55): P.fan(g, e, P.aim(g, e), 3, 0.3, 130.0, "orb:red"),
 		# 3) 등불이 꺼진다: 시야가 좁아진 채 느린 혼불이 사방에서 모여든다
 		func(g, e):
+			if finale(g, e): return
 			if P.tick(g, e, "r", 0.85):
 				P.ring(g, e, 12, 62.0, e.t * 0.8, "soul:blue", {"wa": 0.25, "wf": 3.0})
 			if P.tick(g, e, "h", 2.0):

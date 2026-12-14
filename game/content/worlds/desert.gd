@@ -24,6 +24,21 @@ static func scarab(g, e, a: float, sp: float) -> void:
 	g.shoot(e.x, e.y, a, sp, "scarab:gold", {"fuse": 0.9, "on_fuse": func(g2, b):
 		for d in [-0.5, 0.0, 0.5]: g2.shoot(b.x, b.y, b.ang + d, sp * 0.9, "grain:orange")})
 
+## 바닥(체력 12% 아래) · 태양 강림: 도는 여섯 갈래 광선 + 모래 쌍나선 + 스카라베
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 96.0)
+	if P.tick(g, e, "fl", 2.1):
+		g.boss_attack(e)
+		e.v.fr = e.v.get("fr", 0.2) + 0.3
+		for i in 6: g.beam(e.x, e.y, e.v.fr + i * TAU / 6.0, {"warn": 1.0, "life": 0.45, "width": 10.0, "color": "ff9a3c"})
+	if P.tick(g, e, "fs", 0.13):
+		e.v.fa = e.v.get("fa", 0.0) + 0.29
+		g.shoot(e.x, e.y, e.v.fa, 86.0, "grain:gold")
+		g.shoot(e.x, e.y, -e.v.fa, 86.0, "grain:orange")
+	if P.tick(g, e, "fc", 3.4): scarab(g, e, P.aim(g, e), 110.0)
+	return true
+
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -47,6 +62,7 @@ var boss := {
 				for i in 3: scarab(g, e, P.aim(g, e) + (i - 1) * 0.45, 110.0),
 		# 3) 일식: 가운데 선 무녀를 축으로 네 갈래 광선이 돌아가고, 모래 나선과 스카라베
 		func(g, e):
+			if finale(g, e): return
 			e.v.pos = Vector2(g.W / 2, 96.0)
 			if P.tick(g, e, "l", 2.2):
 				g.boss_attack(e)
@@ -78,6 +94,8 @@ static func scorpion_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "s", 1.9): _sting(g, e)
 	if P.tick(g, e, "d", 5.0): _burrow(g, e)
+	# 꼬리로 흩뿌리는 모래 (바탕 탄)
+	if P.tick(g, e, "g", 0.9): P.fan(g, e, P.DOWN + sin(e.pt * 0.9) * 0.6, 4, 0.9, 64.0, "grain:gold")
 
 static func scorpion_2(g, e) -> void:
 	P.run_later(g, e)

@@ -68,8 +68,9 @@ static func pouch(g, e, gold: bool, tx: float, ty: float) -> void:
 			var a: float = atan2(p.y - b.y, p.x - b.x)
 			for k in 3: g2.shoot(b.x, b.y, a + (k - 1) * 0.16, 132.0, "coin:silver")
 	# 1.0초 동안 감속하며 날아가 자리에 멈춘다
+	# 날아가는 동안은 흐리고 맞지 않는다. 자리에 멈춘 뒤에야 굳는다
 	g.shoot(e.x, e.y, d.angle(), d.length() * 1.7, "big:gold" if gold else "big:blue",
-		{"acc": -1.7, "max": 0.0, "tag": "pouch", "fuse": 1.7, "on_fuse": pop})
+		{"acc": -1.7, "max": 0.0, "tag": "pouch", "fuse": 1.7, "on_fuse": pop, "ghost": 0.9})
 
 ## 도깨비불이 기체 둘레에 맺혔다가 한꺼번에 덮쳐 온다 (둘레에 빈틈이 한 곳)
 static func wisps(g, e, n: int) -> void:
@@ -80,7 +81,9 @@ static func wisps(g, e, n: int) -> void:
 		var a: float = float(i) / n * TAU
 		var x: float = clamp(tp.x + cos(a) * 78.0, 6.0, g.W - 6.0)
 		var y: float = clamp(tp.y + sin(a) * 78.0, 6.0, g.H - 6.0)
-		g.shoot(x, y, a + PI, 92.0, "soul:blue", {"halt": 0.001, "hold": 1.15, "halt_aim": true})
+		if Vector2(x - tp.x, y - tp.y).length() < 55.0: continue
+		# 맺혀 있는 동안은 흐리고 맞지 않는다 (예고)
+		g.shoot(x, y, a + PI, 92.0, "soul:blue", {"halt": 0.001, "hold": 1.15, "halt_aim": true, "ghost": 0.9})
 
 # ── 둔갑 장터: 멈춘 엽전과 떠다니는 엽전이 장단에 맞춰 둔갑한다. 둔갑 반 박자 전에 깜빡인다
 static func market(g, e) -> void:
@@ -145,7 +148,8 @@ var boss := {
 		# 3) 둔갑 장터: 2.4초 장단. 1.9초에 깜빡이고 2.3초에 둔갑. 체력이 바닥나면 판돈 몰빵
 		func(g, e):
 			var low: bool = e.hp / e.mx < 0.12
-			if P.tick(g, e, "m", 2.4):
+			# 바닥에서는 큰 엽전이 끼어드니 장단을 조금 늦춘다
+			if P.tick(g, e, "m", 3.0 if low else 2.4):
 				market(g, e)
 				e.v.bk = e.pt + 1.9
 				e.v.mo = e.pt + 2.3
@@ -243,7 +247,7 @@ var midbosses := [
 	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["검은 깃 바람", "밤바람 소용돌이"],
 		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)]},
-	{"id": "gseundae", "name": "그슨대", "title": "자라나는 그림자", "color": "6a6a9a",
+	{"id": "gseundae", "name": "그슨대", "title": "자라나는 그림자", "color": "6a6a9a", "rim": "9a8ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뒤따르는 가시", "그림자 거인"],
 		"phases": [func(g, e): gseundae_1(g, e), func(g, e): gseundae_2(g, e)]},
 ]

@@ -30,6 +30,27 @@ static func missiles(g, e, n: int) -> void:
 		g.shoot(e.x + side * 16.0, e.y, -PI / 2 + side * (0.9 + 0.3 * (i / 2)), 80.0, "missile:red",
 			{"home": 2.6, "home_t": 1.5, "acc": 0.9, "max": 185.0, "target": g.target_for(e.x, e.y).idx})
 
+## 바닥(체력 12% 아래) · 전 화력 개방: 예고선이 레이더처럼 차례로 쓸고 지나간다(빗살 사이가 안전) + 미사일
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 70.0)
+	if P.tick(g, e, "fw", 0.24):
+		if not e.v.has("fs"):
+			e.v.fs = 0
+			e.v.fd = 1
+			e.v.fo = g.rng.randf() * 0.12
+		g.beam(e.x, e.y, PI * 0.2 + e.v.fo + e.v.fs * 0.125, {"warn": 1.0, "life": 0.3, "width": 8.0})
+		e.v.fs += e.v.fd
+		# 끝에 닿으면 방향을 바꾸고, 빗살 자리를 살짝 옮긴다
+		if e.v.fs >= 15 or e.v.fs < 0:
+			e.v.fd = -e.v.fd
+			e.v.fs += e.v.fd
+			e.v.fo = g.rng.randf() * 0.12
+			g.boss_attack(e)
+	if P.tick(g, e, "fm", 4.0): missiles(g, e, 2)
+	if P.tick(g, e, "fr", 1.3): P.ring(g, e, 16, 72.0, e.t, "rice:pink")
+	return true
+
 var boss := {
 	"id": "fa00", "name": "FA-00", "title": "군사용 안드로이드", "color": "5ff0ff", "music": "boss-fa00",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -40,8 +61,8 @@ var boss := {
 		func(g, e):
 			if P.tick(g, e, "s", 0.12):
 				var a: float = sin(e.pt * 1.5) * 0.95
-				g.shoot(e.x - 14.0, e.y + 10.0, P.DOWN + a, 150.0, "bolt:cyan")
-				g.shoot(e.x + 14.0, e.y + 10.0, P.DOWN - a, 150.0, "bolt:cyan")
+				g.shoot(e.x - 14.0, e.y + 10.0, P.DOWN + a, 150.0, "rice:pink")
+				g.shoot(e.x + 14.0, e.y + 10.0, P.DOWN - a, 150.0, "rice:pink")
 			if P.tick(g, e, "l", 2.6):
 				g.boss_attack(e)
 				g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.85, "life": 0.45, "width": 9.0}),
@@ -53,9 +74,11 @@ var boss := {
 			if P.tick(g, e, "g", 3.3):
 				e.v.k = e.v.get("k", 0) + 1
 				for i in 4: g.beam(34.0 + i * 67.0 + (33.0 if e.v.k % 2 else 0.0), -4.0, P.DOWN, {"warn": 1.0, "life": 0.5, "width": 12.0})
-			if P.tick(g, e, "c", 0.5): P.rain(g, 104.0, "orb:cyan"),
+			if P.tick(g, e, "c", 0.3): P.rain(g, 104.0, "orb:pink")
+			if P.tick(g, e, "q", 1.8): P.fan(g, e, P.aim(g, e), 5, 0.8, 120.0, "rice:pink"),
 		# 3) 포대 드론 호출 + 부채꼴 광선 + 고속 탄 고리
 		func(g, e):
+			if finale(g, e): return
 			if not e.v.has("bits"):
 				e.v.bits = true
 				for sx in [-1.0, 1.0]:
@@ -65,7 +88,7 @@ var boss := {
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
 				for i in 5: g.beam(e.x, e.y, a + (i - 2) * 0.34, {"warn": 0.8 + abs(i - 2) * 0.12, "life": 0.4, "width": 8.0})
-			if P.tick(g, e, "r", 1.5): P.ring(g, e, 18, 140.0, e.t, "bolt:cyan")
+			if P.tick(g, e, "r", 1.5): P.ring(g, e, 18, 140.0, e.t, "rice:pink")
 			if P.tick(g, e, "m", 4.2): missiles(g, e, 2),
 	],
 }
@@ -81,7 +104,7 @@ var nihil := {
 			var x0: float = 20.0 + g.rng.randf() * (g.W - 40.0)
 			g.beam(x0, -4.0, atan2(tp.y + 4.0, tp.x - x0), {"warn": 0.85, "life": 0.4, "width": 8.0, "color": "5ff0ff"})
 		if P.tick(g, e, "d2", 2.2): missiles(g, e, 2)
-		if P.tick(g, e, "d3", 0.5): P.fan(g, e, P.aim(g, e), 3, 0.3, 140.0, "bolt:cyan"),
+		if P.tick(g, e, "d3", 0.5): P.fan(g, e, P.aim(g, e), 3, 0.3, 140.0, "rice:pink"),
 }
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)

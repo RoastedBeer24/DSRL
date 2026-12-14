@@ -26,9 +26,30 @@ static func prison(g, e, n: int, rad: float) -> void:
 		var a: float = float(i) / n * TAU + g.rng.randf() * 0.2
 		var x: float = clamp(tp.x + cos(a) * rad, 6.0, g.W - 6.0)
 		var y: float = clamp(tp.y + sin(a) * rad, 6.0, g.H - 6.0)
-		g.shoot(x, y, a + PI, 46.0, "bubble:cyan", {"acc": -1.3, "max": 0.0, "fuse": 2.2 + (i % 2) * 0.15, "on_fuse": func(g2, b):
+		# 화면 끝에 밀려 기체에 너무 붙는 거품은 만들지 않는다 (그쪽이 빠져나갈 틈이 된다)
+		if Vector2(x - tp.x, y - tp.y).length() < rad * 0.7: continue
+		# 처음 0.6초는 흐리게 맺히기만 한다 (예고)
+		g.shoot(x, y, a + PI, 46.0, "bubble:cyan", {"ghost": 0.6, "acc": -1.3, "max": 0.0, "fuse": 2.2 + (i % 2) * 0.15, "on_fuse": func(g2, b):
 			g2.shoot(b.x, b.y, b.ang, 70.0, "orb:cyan")
 			g2.shoot(b.x, b.y, b.ang + PI, 70.0, "orb:cyan")})
+
+## 바닥(체력 12% 아래) · 커튼콜: 양옆에서 음표 줄기가 들어오고, 그 사이의 틈이 위아래로 굽이친다 + 거품 부채
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 76.0)
+	if P.tick(g, e, "fc", 0.7):
+		e.v.fk = e.v.get("fk", 0) + 1
+		var left: bool = e.v.fk % 2 == 0
+		var gy: float = 310.0 + sin(e.pt * 0.6) * 100.0
+		var y := 130.0
+		while y < g.H - 8.0:
+			if abs(y - gy) > 34.0:
+				g.shoot(-4.0 if left else g.W + 4.0, y, 0.0 if left else PI, 72.0, "note:pink" if left else "note:violet")
+			y += 24.0
+	if P.tick(g, e, "fb", 2.2):
+		g.boss_attack(e)
+		P.fan(g, e, P.aim(g, e), 5, 0.7, 90.0, "bubble:cyan")
+	return true
 
 var boss := {
 	"id": "lyra", "name": "리라", "title": "심해의 가희", "color": "7fe8ff", "music": "boss-lyra",
@@ -53,6 +74,7 @@ var boss := {
 				g.shoot(e.x, e.y + 6.0, a, 104.0, "note:pink", {"wa": 0.25, "wf": 7.0}),
 		# 3) 무대를 오가며 겹겹의 물결 고리, 큰 거품이 다가와 터진다
 		func(g, e):
+			if finale(g, e): return
 			e.v.pos = Vector2(g.W / 2 + sin(e.pt * 0.9) * 80.0, 76.0 + sin(e.pt * 1.8) * 8.0)
 			if P.tick(g, e, "r", 0.6):
 				e.v.k = e.v.get("k", 0) + 1

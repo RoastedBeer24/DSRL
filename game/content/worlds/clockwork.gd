@@ -23,6 +23,22 @@ var enemies := {
 		"death": func(g, e): P.ring(g, e, 8, 74.0, 0.3, "gear:orange")},
 }
 
+## 바닥(체력 12% 아래) · 자정의 종: 시계 눈금마다 광선(돌아가며 비껴 선다), 아래쪽 두 칸은 매번 다른 곳이 빈다 + 시간 정지 톱니
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 84.0)
+	if P.tick(g, e, "fb", 2.6):
+		g.boss_attack(e)
+		var n := 16
+		e.v.fo = 0.5 - e.v.get("fo", 0.0)     # 매번 반 칸씩 비껴 서서, 서 있던 자리가 다음 광선 자리가 된다
+		var skip: int = 2 + g.rng.randi() % 4     # 아래쪽 반원 가운데서 빈 칸
+		for i in n:
+			if i == skip or i == skip + 1: continue
+			g.beam(e.x, e.y, (float(i) + e.v.get("fo", 0.0)) / n * TAU, {"warn": 1.2, "life": 0.4, "width": 8.0, "color": "ffc860"})
+	if P.tick(g, e, "fg", 3.1):
+		P.ring(g, e, 14, 100.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": g.target_for(e.x, e.y).idx})
+	return true
+
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -49,6 +65,7 @@ var boss := {
 			if P.tick(g, e, "c", 1.7): P.ring(g, e, 12, 70.0, e.t, "orb:orange"),
 		# 3) 시간 정지: 고리로 퍼진 탄이 멈췄다가 일제히 플레이어를 노린다 + 시곗바늘처럼 도는 줄기
 		func(g, e):
+			if finale(g, e): return
 			e.v.h = e.v.get("h", 0.0) + g.dt * 0.8
 			if P.tick(g, e, "h", 0.09):
 				g.shoot(e.x, e.y, e.v.h, 120.0, "rice:gold")
@@ -108,6 +125,8 @@ static func gearwright_1(g, e) -> void:
 		# 렌치는 멈칫한 뒤 왔던 길로 되돌아온다
 		g.shoot(e.x, e.y, a, 150.0, "big:orange", {"acc": -1.8, "max": 20.0, "fuse": 1.1, "on_fuse": func(g2, b):
 			g2.shoot(b.x, b.y, a + PI, 40.0, "big:orange", {"acc": 2.0, "max": 160.0})})
+	# 작은 톱니가 느리게 흩어진다 (빈 화면을 채우는 바탕 탄)
+	if P.tick(g, e, "g", 1.3): P.ring(g, e, 9, 58.0, e.t * 0.7, "gear:orange", {"av": 0.3})
 
 static func gearwright_2(g, e) -> void:
 	P.run_later(g, e)

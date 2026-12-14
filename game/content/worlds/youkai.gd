@@ -23,6 +23,20 @@ var enemies := {
 
 # 구역 끝의 보스. 그림은 assets/bosses/<id>-*, 대화는 story/<캐릭터>.json 의 <id>.
 # phases 는 체력 구간마다 하나씩, 매 갱신마다 불리는 패턴이다. 구간이 바뀔 때 보스는 잠시 무적이 된다.
+## 바닥(체력 12% 아래) · 구미호의 여우불: 맺혔다 퍼지는 여우불 고리가 번갈아 돌고, 쫓아오는 부적이 섞인다
+static func finale(g, e) -> bool:
+	if e.hp / e.mx >= 0.12: return false
+	e.v.pos = Vector2(g.W / 2, 90.0)
+	if P.tick(g, e, "fz", 0.95):
+		g.boss_attack(e)
+		e.v.fk = e.v.get("fk", 0) + 1
+		var rot: float = TAU / 40.0 if e.v.fk % 2 else 0.0
+		P.charged_ring(g, e.x, e.y, 20, 92.0, rot, "flame:red", 0.6, {"av": 0.25 if e.v.fk % 2 else -0.25})
+	if P.tick(g, e, "fh", 2.6):
+		for i in 3:
+			g.shoot(e.x + (i - 1) * 16.0, e.y - 6.0, -PI / 2 + (i - 1) * 0.6, 110.0, "ofuda:dark", {"home": 3.0, "home_t": 1.0, "target": g.target_for(e.x, e.y).idx})
+	return true
+
 var boss := {
 	"id": "kuroha", "name": "쿠로하", "title": "검은 여우 무녀", "color": "ff6a7a", "music": "boss-kuroha",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -48,7 +62,8 @@ var boss := {
 				P.fan(g, e, P.aim(g, e), 3, 0.3, 150.0, "ofuda:dark"),
 		# 3) 아홉 꼬리: 아홉 갈래 불줄기가 좌우로 쓸고, 잠깐 쫓아오는 부적이 섞인다
 		func(g, e):
-			if P.tick(g, e, "s", 0.24):
+			if finale(g, e): return
+			if P.tick(g, e, "s", 0.28):
 				P.fan(g, e, P.DOWN + sin(e.pt * 0.8) * 0.45, 9, 2.5, 104.0, "flame:red")
 			if P.tick(g, e, "h", 2.4):
 				g.boss_attack(e)
@@ -105,6 +120,7 @@ static func raijuu_1(g, e) -> void:
 		_bolt(g, e, clamp(tp.x, 10.0, g.W - 10.0), tp.y)
 		_bolt(g, e, clamp(tp.x + (60.0 if g.rng.randf() < 0.5 else -60.0), 10.0, g.W - 10.0), tp.y)
 	if P.tick(g, e, "f", 1.2): P.fan(g, e, P.aim(g, e), 3, 0.35, 120.0, "bolt:cyan")
+	if P.tick(g, e, "r", 1.7): P.ring(g, e, 10, 54.0, e.t, "orb:cyan")
 
 static func raijuu_2(g, e) -> void:
 	P.run_later(g, e)
@@ -123,7 +139,7 @@ static func raijuu_2(g, e) -> void:
 static func _bolt(g, e, x: float, y: float) -> void:
 	g.beam(x, -10.0, P.DOWN, {"warn": 0.9, "life": 0.22, "width": 12.0, "color": "ffe04a", "len": 520.0})
 	P.later(g, e, 0.95, func(g2, _e2):
-		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2}))
+		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2, "ghost": 0.4}))
 
 var midbosses := [
 	{"id": "karakasa", "name": "가라카사 소녀", "title": "빗속의 우산 요괴", "color": "6ab0ff",

@@ -33,7 +33,8 @@ static func lance(g, e, warn: float) -> void:
 	g.beam(e.x, e.y + 8.0, P.DOWN, {"warn": warn, "life": 0.35, "width": 12.0, "color": COL})
 	e.v.lx = e.x
 	e.v.ly = e.y
-	e.v.sh = e.pt + warn + 0.3
+	# 조각은 광선이 다 사라진 뒤에 맺힌다
+	e.v.sh = e.pt + warn + 0.45
 
 ## 창이 지나간 줄에서 양옆으로 퍼지는 얼음 조각 (위아래로 엇갈려 틈이 생긴다)
 static func lance_shards(g, e) -> void:
@@ -41,8 +42,8 @@ static func lance_shards(g, e) -> void:
 	var k := 0
 	while y < g.H - 6.0:
 		var sx: float = 1.0 if k % 2 == 0 else -1.0
-		g.shoot(e.v.lx, y, 0.0 if sx > 0 else PI, 46.0, "shard:cyan", {"acc": 0.8, "max": 110.0})
-		g.shoot(e.v.lx, y + 12.0, PI if sx > 0 else 0.0, 46.0, "shard:cyan", {"acc": 0.8, "max": 110.0})
+		g.shoot(e.v.lx, y, 0.0 if sx > 0 else PI, 46.0, "shard:cyan", {"ghost": 0.35, "acc": 0.8, "max": 110.0})
+		g.shoot(e.v.lx, y + 12.0, PI if sx > 0 else 0.0, 46.0, "shard:cyan", {"ghost": 0.35, "acc": 0.8, "max": 110.0})
 		y += 30.0
 		k += 1
 
@@ -141,11 +142,11 @@ var boss := {
 			if not e.v.has("lock") or e.pt >= e.v.lock:
 				e.v.erase("lock")
 				lance_aim(g, e)
-			if P.tick(g, e, "l", 2.6): lance(g, e, 0.9)
+			if P.tick(g, e, "l", 2.6): lance(g, e, 1.0)
 			if e.v.has("sh") and e.pt >= e.v.sh:
 				e.v.erase("sh")
 				lance_shards(g, e)
-			if P.tick(g, e, "f", 1.5): P.fan(g, e, P.aim(g, e), 5, 0.55, 112.0, "rice:cyan"),
+			if P.tick(g, e, "f", 1.8): P.fan(g, e, P.aim(g, e), 5, 0.55, 112.0, "rice:cyan"),
 		# 2) 서리 결계 (얼음 바닥): 매번 다른 모양(가로 줄·기둥·사선·고리·격자)이 맺히고 깜빡인 뒤 깨진다. 미끄러지는 기체로 멈춘 수정 사이를 빠져나간다
 		func(g, e):
 			e.v.pos = Vector2(g.W / 2, 70.0)
@@ -178,7 +179,7 @@ var boss := {
 			if not e.v.has("lock") or e.pt >= e.v.lock:
 				e.v.erase("lock")
 				lance_aim(g, e)
-			if P.tick(g, e, "b", 0.85):
+			if P.tick(g, e, "b", 1.0):
 				e.v.k = e.v.get("k", 0) + 1
 				band(g, e, g.W / 2 + sin(e.pt * 0.55) * 92.0, 46.0, "orb:green" if e.v.k % 2 else "orb:cyan")
 			if P.tick(g, e, "l", 3.8): lance(g, e, 1.1)

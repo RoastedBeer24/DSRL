@@ -114,6 +114,7 @@ func _audit(id: String, only: String) -> void:
 		if w.final:
 			for i in n:
 				if i == 0 or i == n - 1: specs.append([w, -1, i, false, ""])
+			specs.append([w, -1, n - 1, true, ""])
 			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id])
 		else:
 			for i in n: specs.append([w, -1, i, false, ""])
