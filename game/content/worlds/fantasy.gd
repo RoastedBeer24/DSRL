@@ -77,3 +77,69 @@ var nihil := {
 			g.shoot(e.x, e.y, a, 120.0, "potion:green", {"fuse": 0.9, "on_fuse": func(g2, b):
 				P.ring_at(g2, b.x, b.y, 12, 72.0, g2.rng.randf() * TAU, "void:violet")}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 룬 검기사: 기체 둘레에 룬이 새겨졌다가 십자로 터진다
+static func runeknight_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "g", 2.3):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		for k in 3:
+			var a: float = g.rng.randf() * TAU
+			var x: float = clamp(tp.x + cos(a) * 54.0, 14.0, g.W - 14.0)
+			var y: float = clamp(tp.y + sin(a) * 54.0, 120.0, g.H - 14.0)
+			P.mark(g, x, y, 1.0, "glyph:blue", func(g2, mx, my): P.ring_at(g2, mx, my, 4, 70.0, PI / 4.0, "glyph:blue"))
+	# 검격: 조준한 호
+	if P.tick(g, e, "s", 1.5): P.fan(g, e, P.aim(g, e), 7, 1.1, 100.0, "rice:blue")
+
+static func runeknight_2(g, e) -> void:
+	P.run_later(g, e)
+	# 룬 감옥: 기체를 둘러싼 룬 고리가 맺힌 뒤 안쪽으로 천천히 조여 온다 (한쪽은 비어 있다)
+	if P.tick(g, e, "p", 3.4):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		var gap: float = g.rng.randf() * TAU
+		for i in 16:
+			var a: float = float(i) / 16.0 * TAU
+			if abs(angle_difference(a, gap)) < 0.45: continue
+			P.charged(g, tp.x + cos(a) * 78.0, tp.y + sin(a) * 78.0, a + PI, 42.0, "glyph:violet", 0.9)
+	if P.tick(g, e, "s", 1.7): P.fan(g, e, P.aim(g, e), 5, 0.8, 110.0, "rice:blue")
+
+# 별창 기사: 예고선을 따라 창을 찌르고, 별이 쏟아진다
+static func starlancer_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "l", 2.2):
+		g.boss_attack(e)
+		var a: float = P.aim(g, e)
+		var ex: float = e.x
+		var ey: float = e.y
+		g.beam(ex, ey, a, {"warn": 0.7, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
+		# 찌른 끝(화면 가장자리 쪽)에서 별이 흩어진다
+		P.later(g, e, 0.75, func(g2, _e2):
+			for i in 6:
+				var d: float = 80.0 + i * 45.0
+				P.ring_at(g2, ex + cos(a) * d, ey + sin(a) * d, 3, 40.0, i * 0.7, "star:gold"))
+	if P.tick(g, e, "r", 1.4): P.ring(g, e, 10, 60.0, e.t, "star:blue")
+
+static func starlancer_2(g, e) -> void:
+	P.run_later(g, e)
+	# 유성 돌격: 자리를 옮기며 찌르기 + 위에서 표식이 깜빡인 줄로 별똥별
+	if P.tick(g, e, "mv", 3.0): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 70.0 + g.rng.randf() * 30.0)
+	if P.tick(g, e, "l", 1.8):
+		g.boss_attack(e)
+		g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.65, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
+	if P.tick(g, e, "m", 1.3):
+		var x: float = 14.0 + g.rng.randf() * (g.W - 28.0)
+		P.warn_line(g, x, -10.0, P.DOWN + 0.15, 0.7, 8.0, "ffe8a0")
+		P.later(g, e, 0.7, func(g2, _e2):
+			for j in 5: g2.shoot(x, -6.0 - j * 9.0, P.DOWN + 0.15, 170.0, "star:gold"))
+
+var midbosses := [
+	{"id": "runeknight", "name": "룬 검기사", "title": "룬을 새긴 검", "color": "6a9aff",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["룬 새기기", "룬 감옥"],
+		"phases": [func(g, e): runeknight_1(g, e), func(g, e): runeknight_2(g, e)]},
+	{"id": "starlancer", "name": "별창 기사", "title": "별을 꿰는 창", "color": "ffd86a",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["별창 찌르기", "유성 돌격"],
+		"phases": [func(g, e): starlancer_1(g, e), func(g, e): starlancer_2(g, e)]},
+]

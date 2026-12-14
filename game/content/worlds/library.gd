@@ -125,3 +125,77 @@ var nihil := {
 			var gx: float = g.W / 2 + sin(e.v.ng * 0.9) * 90.0
 			text_row(g, [gx, fold_x(g, gx + g.W / 2.0)], 34.0, "glyph:violet", 74.0, 1.0),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 문어 수인: 둘레에 펼친 책마다 마법진이 맺히고, 책마다 다른 탄을 쏜다
+static func octopus_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "b", 2.4): _books(g, e, 3)
+	if P.tick(g, e, "i", 2.0): _ink(g, e)
+
+static func octopus_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "b", 2.2): _books(g, e, 5)
+	if P.tick(g, e, "i", 1.7): _ink(g, e)
+
+## 책 n 권: 보스 둘레 자리에 마법진(표식) → 책마다 부채꼴·고리·조준 중 하나
+static func _books(g, e, n: int) -> void:
+	g.boss_attack(e)
+	for i in n:
+		var a: float = PI + float(i + 1) / (n + 1) * PI
+		var x: float = e.x + cos(a) * 50.0
+		var y: float = e.y + 20.0 + sin(a) * 24.0
+		var kind: int = (i + e.v.get("bk", 0)) % 3
+		P.mark(g, x, y, 0.8, "glyph:violet", func(g2, mx, my): _book_fire(g2, mx, my, kind))
+	e.v.bk = e.v.get("bk", 0) + 1
+
+static func _book_fire(g, x: float, y: float, kind: int) -> void:
+	if kind == 0:
+		for j in 5: g.shoot(x, y, P.DOWN + (j - 2) * 0.22, 90.0, "glyph:violet")
+	elif kind == 1:
+		P.ring_at(g, x, y, 8, 60.0, 0.3, "glyph:gold")
+	else:
+		var tp = g.target_for(x, y)
+		for j in 3: g.shoot(x, y, atan2(tp.y - y, tp.x - x), 100.0 + j * 20.0, "glyph:blue")
+
+## 먹물: 느리게 퍼지는 커다란 먹 구름
+static func _ink(g, e) -> void:
+	P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 3, 1.0, 38.0, "voidbig:violet")
+
+# 뱀 수인: 나선 길(예고)을 따라 감기는 탄줄, 낮게 휩쓰는 꼬리
+static func serpent_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 0.14):
+		e.v.a = e.v.get("a", 0.0) + 0.28
+		for i in 2: g.shoot(e.x, e.y, e.v.a + i * PI, 74.0, "rice:green", {"av": 0.5})
+	if P.tick(g, e, "t", 3.0): _tail(g, e)
+
+static func serpent_2(g, e) -> void:
+	P.run_later(g, e)
+	# 엇갈린 나선
+	if P.tick(g, e, "s", 0.16):
+		e.v.a = e.v.get("a", 0.0) + 0.3
+		g.shoot(e.x, e.y, e.v.a, 72.0, "rice:green", {"av": 0.5})
+		g.shoot(e.x, e.y, -e.v.a, 72.0, "rice:gold", {"av": -0.5})
+	if P.tick(g, e, "t", 3.4): _tail(g, e)
+
+## 꼬리 휩쓸기: 아래쪽 가로 띠(예고) → 한쪽에서 낮게 쓸고 지나가는 물결 탄줄
+static func _tail(g, e) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y, 200.0, g.H - 20.0)
+	var left: bool = g.rng.randf() < 0.5
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 26.0, "60c080", 300.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		for j in 8: g2.shoot(x, y - 12.0 + j * 3.4, a, 110.0 - j * 4.0, "rice:green", {"wa": 0.25, "wf": 5.0}))
+
+var midbosses := [
+	{"id": "octopus", "name": "문어 수인", "title": "책을 펼친 문어", "color": "d06aa0",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["펼친 마법서", "서가 전부"],
+		"phases": [func(g, e): octopus_1(g, e), func(g, e): octopus_2(g, e)]},
+	{"id": "serpent", "name": "뱀 수인", "title": "서고를 감는 뱀", "color": "60c080",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["감기는 나선", "엇갈린 나선"],
+		"phases": [func(g, e): serpent_1(g, e), func(g, e): serpent_2(g, e)]},
+]

@@ -101,6 +101,21 @@ static func draw(app, g, play) -> void:
 		var sc: float = 1.0 + max(0.0, 0.12 - at) * 3.0
 		ui.text(g.ann.text, C.W / 2, 214 - 6.0 * (sc - 1.0) * 10.0, {"size": "l", "align": "center", "color": g.ann.color, "alpha": aa})
 
+	# 중간보스 이름표: 왼쪽에서 미끄러져 들어와 잠시 머문다
+	var mc = play.mid_card
+	if mc:
+		var ct: float = mc.t
+		var ca: float = clamp(min(ct / 0.25, (C.MIDBOSS.card - ct) / 0.4), 0.0, 1.0)
+		var ox: float = -40.0 * pow(1.0 - clamp(ct / 0.3, 0.0, 1.0), 2.0)
+		var md: Dictionary = mc.def
+		var mcol := Color(md.color)
+		var mpor: Dictionary = app.assets.bosses[md.id].portraits
+		ui.panel(ox + 60, 152, C.W - 76, 50, Color(mcol, ca), Color(0.06, 0.04, 0.1, 0.88 * ca))
+		ui.portrait(mpor.base, ox + 10, 140, 64, Color(1, 1, 1, ca), mcol)
+		ui.text("중간보스", ox + 82, 156, {"size": "s", "color": Color("ffe2b8"), "alpha": ca})
+		ui.text(md.title, ox + 82, 169, {"size": "s", "color": mcol, "alpha": ca})
+		ui.text(md.name, ox + 82, 182, {"size": "m", "alpha": ca})
+
 	# 페이즈가 바뀔 때 보스의 한마디
 	var b = play.banner
 	if b:

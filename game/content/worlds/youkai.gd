@@ -67,3 +67,69 @@ var nihil := {
 			P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 9, 1.8, 118.0, "ofuda:dark", {"halt": 0.55, "hold": 0.5, "halt_aim": true})
 		if P.tick(g, e, "d2", 1.7): P.ring(g, e, 14, 58.0, e.t * 0.8, "flame:violet", {"av": 0.35}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 가라카사 소녀: 우산이 도는 쪽으로 빗방울을 털고, 내려앉은 자리에서 물결이 퍼진다
+static func karakasa_1(g, e) -> void:
+	P.run_later(g, e)
+	_umbrella(g, e, e.x, e.y, 1.9)
+	if P.tick(g, e, "w", 2.6): _ripple(g, e)
+
+static func karakasa_2(g, e) -> void:
+	P.run_later(g, e)
+	# 두 우산: 양옆 두 곳에서 번갈아 빗방울
+	e.v.pos = Vector2(g.W / 2, 80.0)
+	_umbrella(g, e, e.x - 44.0, e.y + 6.0, 2.2, "a")
+	_umbrella(g, e, e.x + 44.0, e.y + 6.0, 2.2, "b", 1.1)
+	if P.tick(g, e, "w", 3.2): _ripple(g, e)
+
+## 빗방울: 우산이 가리키는 방향이 천천히 돌고, 그쪽으로 맺혔다 날아가는 부채꼴
+static func _umbrella(g, e, x: float, y: float, iv: float, k := "u", off := 0.0) -> void:
+	if not e.cd.has(k): e.cd[k] = iv * 0.6 + off
+	if not P.tick(g, e, k, iv): return
+	g.boss_attack(e)
+	var a: float = P.DOWN + sin(e.pt * 0.8 + off) * 0.7
+	for i in 9: P.charged(g, x, y, a + (float(i) / 8.0 - 0.5) * 1.2, 80.0 + (i % 3) * 16.0, "rice:blue", 0.5)
+
+## 물결: 기체가 있던 자리에 표식 → 느린 물방울 고리
+static func _ripple(g, e) -> void:
+	var tp = g.target_for(e.x, e.y)
+	P.mark(g, tp.x, tp.y, 1.0, "bubble:cyan", func(g2, x, y): P.ring_at(g2, x, y, 12, 40.0, 0.0, "bubble:cyan"))
+
+# 뇌수 수인: 깜빡이는 표식 위로 번개가 떨어진다
+static func raijuu_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "b", 1.8):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		_bolt(g, e, clamp(tp.x, 10.0, g.W - 10.0), tp.y)
+		_bolt(g, e, clamp(tp.x + (60.0 if g.rng.randf() < 0.5 else -60.0), 10.0, g.W - 10.0), tp.y)
+	if P.tick(g, e, "f", 1.2): P.fan(g, e, P.aim(g, e), 3, 0.35, 120.0, "bolt:cyan")
+
+static func raijuu_2(g, e) -> void:
+	P.run_later(g, e)
+	# 번개 격자: 세로 세 줄 + 가로 한 줄. 사이의 칸이 안전하다
+	if P.tick(g, e, "g", 3.0):
+		g.boss_attack(e)
+		var x0: float = 30.0 + g.rng.randf() * 50.0
+		for i in 3:
+			g.beam(x0 + i * 90.0, -10.0, P.DOWN, {"warn": 1.1, "life": 0.3, "width": 12.0, "color": "ffe04a", "len": 520.0})
+		var tp = g.target_for(e.x, e.y)
+		var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 80.0, 160.0, g.H - 30.0)
+		g.beam(-10.0, y, 0.0, {"warn": 1.1, "life": 0.3, "width": 12.0, "color": "ffe04a", "len": 300.0})
+	if P.tick(g, e, "r", 1.5): P.ring(g, e, 12, 64.0, e.t, "bolt:cyan")
+
+## 번개 하나: 세로 예고 띠 → 낙뢰. 떨어진 높이에 불꽃이 남는다
+static func _bolt(g, e, x: float, y: float) -> void:
+	g.beam(x, -10.0, P.DOWN, {"warn": 0.9, "life": 0.22, "width": 12.0, "color": "ffe04a", "len": 520.0})
+	P.later(g, e, 0.95, func(g2, _e2):
+		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2}))
+
+var midbosses := [
+	{"id": "karakasa", "name": "가라카사 소녀", "title": "빗속의 우산 요괴", "color": "6ab0ff",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["우산 빗방울", "두 우산"],
+		"phases": [func(g, e): karakasa_1(g, e), func(g, e): karakasa_2(g, e)]},
+	{"id": "raijuu", "name": "뇌수 수인", "title": "번개를 타는 짐승", "color": "ffe04a",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["낙뢰", "번개 격자"],
+		"phases": [func(g, e): raijuu_1(g, e), func(g, e): raijuu_2(g, e)]},
+]

@@ -72,3 +72,69 @@ var nihil := {
 			e.v.dg = e.v.get("dg", 0.0) + 0.33
 			g.shoot(e.x, e.y, e.v.dg, 80.0, "gear:orange", {"av": -0.25}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 종지기 소녀: 종이 흔들려(맺힘) 울리면 고리가 퍼진다. 시곗바늘 탄줄이 돈다
+static func bellringer_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "b", 2.0):
+		g.boss_attack(e)
+		P.charged_ring(g, e.x, e.y, 18, 62.0, g.rng.randf() * TAU, "note:pink", 0.5)
+	_hand(g, e, 0.45, 1)
+
+static func bellringer_2(g, e) -> void:
+	P.run_later(g, e)
+	# 겹종: 빠르기가 다른 두 고리 + 바늘 두 개
+	if P.tick(g, e, "b", 2.4):
+		g.boss_attack(e)
+		var off: float = g.rng.randf() * TAU
+		P.charged_ring(g, e.x, e.y, 16, 54.0, off, "note:pink", 0.5)
+		P.charged_ring(g, e.x, e.y, 16, 78.0, off + PI / 16.0, "note:violet", 0.5)
+	_hand(g, e, 0.55, 2)
+
+## 시곗바늘: 천천히 도는 방향으로 짧은 간격의 탄줄 (n 개면 반대편에도)
+static func _hand(g, e, sp: float, n: int) -> void:
+	if not P.tick(g, e, "h", 0.12): return
+	e.v.ha = e.v.get("ha", P.DOWN) + sp * 0.12
+	for i in n: g.shoot(e.x, e.y, e.v.ha + i * PI, 96.0, "rice:gold")
+
+# 톱니 기관사: 깜빡이는 궤도를 따라 톱니가 굴러오고, 던진 렌치가 되돌아온다
+static func gearwright_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "t", 2.4): _track(g, e)
+	if P.tick(g, e, "w", 2.0):
+		g.boss_attack(e)
+		var a: float = P.aim(g, e)
+		# 렌치는 멈칫한 뒤 왔던 길로 되돌아온다
+		g.shoot(e.x, e.y, a, 150.0, "big:orange", {"acc": -1.8, "max": 20.0, "fuse": 1.1, "on_fuse": func(g2, b):
+			g2.shoot(b.x, b.y, a + PI, 40.0, "big:orange", {"acc": 2.0, "max": 160.0})})
+
+static func gearwright_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "t", 3.0): _track(g, e)
+	# 회전 톱니: 휘어 도는 톱니 고리
+	if P.tick(g, e, "r", 1.5):
+		g.boss_attack(e)
+		e.v.k = e.v.get("k", 0) + 1
+		P.ring(g, e, 10, 64.0, e.t, "gear:gold", {"av": 0.9 if e.v.k % 2 else -0.9})
+
+## 궤도: 가로 예고선 → 한쪽 끝에서 톱니가 줄지어 굴러온다 (속도가 달라 사이가 벌어진다)
+static func _track(g, e) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 60.0, 150.0, g.H - 20.0)
+	var left: bool = g.rng.randf() < 0.5
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 12.0, "d08040", 300.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		for j in 5: g2.shoot(x, y, a, 70.0 + j * 18.0, "gear:orange"))
+
+var midbosses := [
+	{"id": "bellringer", "name": "종지기 소녀", "title": "시계탑의 종지기", "color": "f0c060",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["종소리", "겹종"],
+		"phases": [func(g, e): bellringer_1(g, e), func(g, e): bellringer_2(g, e)]},
+	{"id": "gearwright", "name": "톱니 기관사", "title": "태엽 공방의 기관사", "color": "d88a40",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["톱니 궤도", "회전 톱니"],
+		"phases": [func(g, e): gearwright_1(g, e), func(g, e): gearwright_2(g, e)]},
+]

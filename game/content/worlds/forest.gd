@@ -130,3 +130,76 @@ var nihil := {
 		if P.tick(g, e, "d2", 0.22):
 			g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 56.0, "petal:pink", {"wa": 0.6, "wf": 2.4}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 갑충 기사: 곧은 예고선을 따라 돌진하며 잎을 흩뿌리고, 날개가 떨린다
+static func beetle_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "c", 4.0): _charge(g, e, false)
+	if P.tick(g, e, "w", 1.4): P.ring(g, e, 12, 56.0, e.t, "spore:gold", {"wa": 0.3, "wf": 8.0})
+
+static func beetle_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "c", 4.2): _charge(g, e, true)
+	if P.tick(g, e, "w", 1.2): P.ring(g, e, 14, 58.0, e.t, "spore:gold", {"wa": 0.3, "wf": 8.0})
+
+## 돌진: 예고선 0.9초 → 그 끝으로 빠르게 돌진하며 잎을 남기고 → 제자리로. turn 이면 한 번 꺾는다
+static func _charge(g, e, turn: bool) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var p0 := Vector2(e.x, e.y)
+	var p1 := Vector2(clamp(tp.x, 30.0, g.W - 30.0), clamp(tp.y - 40.0, 150.0, 300.0))
+	P.warn_line(g, p0.x, p0.y, (p1 - p0).angle(), 0.9, 22.0, "6fc46a", (p1 - p0).length())
+	var p2 := Vector2(g.W - p1.x, p1.y - 70.0)
+	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, 22.0, "6fc46a", (p2 - p1).length())
+	P.later(g, e, 0.9, func(_g2, e2):
+		e2.v.pos = p1
+		e2.v.move_k = 6.0)
+	for k in 5:
+		P.later(g, e, 0.95 + k * 0.1, func(g2, e2):
+			for s in [-1.0, 1.0]: g2.shoot(e2.x, e2.y, (p1 - p0).angle() + s * PI / 2.0, 30.0, "leaf:green", {"halt": 0.5, "hold": 0.6, "halt_aim": true}))
+	var back: float = 1.6
+	if turn:
+		P.later(g, e, 1.4, func(_g2, e2): e2.v.pos = p2)
+		back = 2.2
+	P.later(g, e, back, func(_g2, e2):
+		e2.v.erase("pos")
+		e2.v.move_k = 3.0)
+
+# 버섯 지휘자 소녀: 박자 표식에 맞춰 포자가 터지고, 작은 버섯이 자라 터진다
+static func mushroom_1(g, e) -> void:
+	P.run_later(g, e)
+	_beat(g, e, 0.8)
+	if P.tick(g, e, "m", 2.6): _sprout(g, e, 3)
+
+static func mushroom_2(g, e) -> void:
+	P.run_later(g, e)
+	_beat(g, e, 0.6)
+	if P.tick(g, e, "m", 2.2): _sprout(g, e, 4)
+
+## 박자: 지휘봉을 휘두를 때마다 한 박 뒤에 터질 자리를 보여 주고, 그 박에 터진다
+static func _beat(g, e, iv: float) -> void:
+	if not P.tick(g, e, "b", iv): return
+	e.v.n = e.v.get("n", 0) + 1
+	if e.v.n % 4 == 0: g.boss_attack(e)
+	var x: float = 20.0 + g.rng.randf() * (g.W - 40.0)
+	var y: float = 120.0 + g.rng.randf() * 160.0
+	P.mark(g, x, y, iv, "note:pink", func(g2, mx, my): P.ring_at(g2, mx, my, 6, 50.0, g2.rng.randf(), "spore:violet"))
+
+## 작은 버섯: 기체 둘레에 자라났다가(맺힘) 터진다
+static func _sprout(g, e, n: int) -> void:
+	var tp = g.target_for(e.x, e.y)
+	for i in n:
+		var a: float = g.rng.randf() * TAU
+		var x: float = clamp(tp.x + cos(a) * 60.0, 12.0, g.W - 12.0)
+		var y: float = clamp(tp.y + sin(a) * 60.0, 120.0, g.H - 12.0)
+		P.mark(g, x, y, 1.3, "spore:gold", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 46.0, 0.0, "spore:gold"))
+
+var midbosses := [
+	{"id": "beetle", "name": "갑충 기사", "title": "뿔을 세운 갑충", "color": "6aa86a",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뿔 돌진", "꺾어 돌진"],
+		"phases": [func(g, e): beetle_1(g, e), func(g, e): beetle_2(g, e)]},
+	{"id": "mushroom", "name": "버섯 지휘자 소녀", "title": "포자의 지휘자", "color": "e07ab0",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["포자 박자", "빠른 박자"],
+		"phases": [func(g, e): mushroom_1(g, e), func(g, e): mushroom_2(g, e)]},
+]

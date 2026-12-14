@@ -56,6 +56,10 @@ const STICK := {"r": 32.0, "dead": 0.12}   # r: 기본 반지름(게임 좌표).
 # 보스 연출 시간(초)
 # 얼음 바닥(보스의 ice 페이즈): 원하는 속도를 따라가는 빠르기. 낮을수록 더 미끄럽다 (임시값)
 const ICE := {"grip": 3.2, "grip_focus": 9.0}
+# 중간보스: 구역마다 mid_after 번째 웨이브가 끝나 화면이 비면 그 세계의 둘 중 하나가 나온다 (최종 구역은 없음).
+# hp_k 구역 보스와 같은 식(phase_t × 기준 화력 × 구역 배율)에 곱하는 값, warn 나오기 전 경고 시간(초),
+# card 나올 때 이름표(초상화·이름)가 떠 있는 시간(초) (임시값)
+const MIDBOSS := {"hp_k": 0.8, "warn": 1.4, "card": 2.8}
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
 const STORY_DELAY := 1.1
 # 코옵 (LAN, 2인)

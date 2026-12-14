@@ -53,7 +53,8 @@ func _ready() -> void:
 	assets = Assets.new()
 	assets.load_all()
 	for ch in Content.characters(): assets.load_char(ch.id, ch.asset)
-	for w in Content.all_worlds(): assets.load_boss(w.boss.id)
+	for w in Content.all_worlds():
+		for bid in Content.boss_ids(w): assets.load_boss(bid)
 	snd = Sound.new()
 	add_child(snd)
 	snd.setup(save)

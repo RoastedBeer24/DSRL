@@ -203,3 +203,75 @@ var nihil := {
 			e.v.erase("ns")
 			shatter(g, "nlat"),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 설인 소녀: 굴러갈 길(예고선)을 따라 눈덩이가 굴러와 부서진다. 느린 눈보라
+static func yeti_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 2.2): _snowball(g, e, P.aim(g, e))
+	if P.tick(g, e, "z", 0.35): _flake(g, e)
+
+static func yeti_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 2.8): _snowball(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.5)
+	if P.tick(g, e, "z", 0.45): _flake(g, e)
+	# 고드름: 위쪽에 맺힌 고드름이 떨어진다
+	if P.tick(g, e, "i", 1.6):
+		var tp = g.target_for(e.x, e.y)
+		for k in 4:
+			var x: float = clamp(tp.x + (k - 1.5) * 34.0 + (g.rng.randf() - 0.5) * 10.0, 10.0, g.W - 10.0)
+			P.charged(g, x, 20.0 + g.rng.randf() * 20.0, P.DOWN, 40.0, "crystal:cyan", 0.9, {"acc": 2.0, "max": 220.0})
+
+## 눈덩이: 굴러갈 띠 → 큰 눈덩이가 굴러와 정해진 자리에서 부서진다
+static func _snowball(g, e, a: float) -> void:
+	g.boss_attack(e)
+	var ex: float = e.x
+	var ey: float = e.y
+	P.warn_line(g, ex, ey, a, 0.7, 16.0, "d8f0ff", 260.0)
+	P.later(g, e, 0.7, func(g2, _e2):
+		g2.shoot(ex, ey, a, 130.0, "big:cyan", {"fuse": 1.9, "on_fuse": func(g3, b):
+			P.ring_at(g3, b.x, b.y, 10, 58.0, g3.rng.randf() * TAU, "shard:white")}))
+
+## 눈송이: 위에서 천천히 흩날린다
+static func _flake(g, e) -> void:
+	g.shoot(10.0 + g.rng.randf() * (g.W - 20.0), -4.0, P.DOWN, 34.0 + g.rng.randf() * 14.0, "shard:white", {"wa": 0.4, "wf": 1.5 + g.rng.randf()})
+
+# 빙하 고래 수인: 물보라(맺힘) 뒤 물결, 표식 자리에서 물기둥
+static func whale_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "w", 1.8):
+		g.boss_attack(e)
+		var a: float = P.aim(g, e)
+		for i in 11: P.charged(g, e.x, e.y, a + (float(i) / 10.0 - 0.5) * 1.6, 70.0 + sin(i * 0.9) * 14.0, "bubble:cyan", 0.5)
+	if P.tick(g, e, "c", 2.6): _column(g, e)
+
+static func whale_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "c", 2.2): _column(g, e)
+	# 양쪽 파도: 양옆에서 틈을 둔 물방울 기둥이 안쪽으로 밀려온다
+	if P.tick(g, e, "s", 2.6):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		var gy: float = clamp(tp.y + (g.rng.randf() - 0.5) * 80.0, 180.0, g.H - 40.0)
+		for sx in [-1.0, 1.0]:
+			var x: float = -6.0 if sx < 0 else g.W + 6.0
+			for j in 12:
+				var y: float = 140.0 + j * 28.0
+				if abs(y - gy) < 30.0: continue
+				P.charged(g, x - sx * 8.0, y, 0.0 if sx < 0 else PI, 46.0, "bubble:cyan", 0.6)
+
+## 물기둥: 기체 아래쪽에서 솟는 세로 광선 (예고 띠가 표식)
+static func _column(g, e) -> void:
+	var tp = g.target_for(e.x, e.y)
+	for dx in [0.0, 70.0 if g.rng.randf() < 0.5 else -70.0]:
+		var x: float = clamp(tp.x + dx, 10.0, g.W - 10.0)
+		g.beam(x, g.H + 6.0, -P.DOWN, {"warn": 0.9, "life": 0.4, "width": 14.0, "color": "5aa0e0", "len": 360.0})
+
+var midbosses := [
+	{"id": "yeti", "name": "설인 소녀", "title": "눈보라 속의 설인", "color": "d8f0ff",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["눈덩이", "고드름"],
+		"phases": [func(g, e): yeti_1(g, e), func(g, e): yeti_2(g, e)]},
+	{"id": "whale", "name": "빙하 고래 수인", "title": "얼음 바다의 고래", "color": "5aa0e0",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["물보라", "양쪽 파도"],
+		"phases": [func(g, e): whale_1(g, e), func(g, e): whale_2(g, e)]},
+]

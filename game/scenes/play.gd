@@ -21,6 +21,7 @@ var t := 0.0
 var coop := false
 var story_q = null        # 곧 띄울 대화 { t, lines, done }
 var banner = null         # 페이즈가 바뀔 때의 한마디 { line, t, boss }
+var mid_card = null       # 중간보스가 나올 때 이름표 { def, t }
 var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
 var notice_t := 0.0
 var handled_end := false
@@ -37,7 +38,12 @@ func _init(a, run) -> void:
 	g.on("bossWarn", func(_a, _b):
 		snd.music("")
 		snd.play("warn"))
+	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
+		# 중간보스: 이야기도 전용 곡도 없다. 세계 곡을 그대로 두고 이름표만 띄운다
+		if e.def.get("mid", false):
+			mid_card = {"def": e.def, "t": 0.0}
+			return
 		snd.music(e.def.get("music", "boss-" + e.def.id))
 		_queue_story(e, "meet", Callable()))
 	g.on("bossShift", func(e, idx):
@@ -56,6 +62,7 @@ func _init(a, run) -> void:
 			app.save.d.seen[ls[0].id] = true)
 	g.on("bossDown", func(e, _b):
 		snd.play("boom")
+		if e.def.get("mid", false): return
 		snd.music("")
 		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
 	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
@@ -93,6 +100,7 @@ func _on_zone(w) -> void:
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
 	load("res://assets/audio/music-%s.ogg" % w.boss.get("music", "boss-" + w.boss.id))
 	banner = null
+	mid_card = null
 	handled_end = false
 
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
@@ -184,6 +192,9 @@ func tick(dt: float, c: Dictionary) -> void:
 	if banner:
 		banner.t += dt
 		if banner.t > 3.2: banner = null
+	if mid_card:
+		mid_card.t += dt
+		if mid_card.t > C.MIDBOSS.card: mid_card = null
 	if story_q:
 		story_q.t -= dt
 		if story_q.t <= 0.0:
@@ -241,6 +252,21 @@ func draw(c: CanvasItem) -> void:
 func test(cmd: String) -> void:
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
+		return
+	if cmd.begins_with("mid-"):   # 그 중간보스를 바로 부른다 (예: mid-yaksha)
+		for w in preload("res://game/content/index.gd").worlds():
+			var ms = w.get("midbosses")
+			if ms == null: continue
+			for i in ms.size():
+				if ms[i].id != cmd.substr(4): continue
+				g.world = w
+				g.queue.clear()
+				g.mid_done = true
+				for e in g.foes: e.dead = true
+				g.boss = null
+				g.clear_all()
+				g.spawn_boss(i)
+				g.phase = "mid"
 		return
 	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
 		g.apply_upgrade(g.me, cmd.substr(3))

@@ -71,3 +71,67 @@ var nihil := {
 			var a: float = g.rng.randf() * TAU
 			g.shoot(e.x + cos(a) * 20.0, e.y + sin(a) * 20.0, a, 40.0, "soul:blue", {"home": 1.4, "home_t": 1.8, "acc": 0.5, "max": 90.0, "target": g.target_for(e.x, e.y).idx}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 야차: 철퇴를 내려친다. 예고 띠가 깜빡인 뒤 그 줄로 충격이 지나간다
+static func yaksha_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 2.4): _smash(g, e, P.aim(g, e))
+	if P.tick(g, e, "f", 1.3): P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.4, 5, 0.9, 92.0, "orb:red")
+
+static func yaksha_2(g, e) -> void:
+	P.run_later(g, e)
+	# 야차 난무: 좌우로 벌어진 두 번의 내려치기 + 느린 고리
+	if P.tick(g, e, "s", 2.6):
+		var a: float = P.aim(g, e)
+		_smash(g, e, a - 0.45)
+		P.later(g, e, 0.5, func(g2, e2): _smash(g2, e2, a + 0.45))
+	if P.tick(g, e, "r", 1.2): P.ring(g, e, 14, 56.0, e.t, "rice:gold")
+
+## 내려치기: 0.8초 예고 띠 → 충격 광선 + 그 줄을 따라 흩어지는 파편
+static func _smash(g, e, a: float) -> void:
+	g.boss_attack(e)
+	var ex: float = e.x
+	var ey: float = e.y
+	g.beam(ex, ey, a, {"warn": 0.8, "life": 0.25, "width": 16.0, "color": "e0a040", "len": 520.0})
+	P.later(g, e, 0.85, func(g2, _e2):
+		for i in 5:
+			var d: float = 60.0 + i * 60.0
+			var x: float = ex + cos(a) * d
+			var y: float = ey + sin(a) * d
+			g2.shoot(x, y, a + PI / 2.0, 46.0, "rice:gold")
+			g2.shoot(x, y, a - PI / 2.0, 46.0, "rice:gold"))
+
+# 나찰: 붉은 손톱 자국이 맺혔다가 날아가고, 피의 연꽃이 핀다
+static func rakshasa_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "c", 1.9):
+		g.boss_attack(e)
+		var a: float = P.aim(g, e)
+		for k in 3:
+			for j in 4: P.charged(g, e.x, e.y, a + (k - 1) * 0.28, 90.0 + j * 18.0, "rice:red", 0.5)
+	if P.tick(g, e, "h", 2.4):
+		var tgt: int = g.target_for(e.x, e.y).idx
+		for sx in [-1.0, 1.0]: g.shoot(e.x, e.y, P.DOWN + sx * 1.0, 70.0, "soul:white", {"home": 1.4, "home_t": 1.6, "target": tgt})
+
+static func rakshasa_2(g, e) -> void:
+	P.run_later(g, e)
+	# 피의 연꽃: 엇갈려 도는 꽃잎 고리 + 기체 곁에 표식이 맺힌 뒤 피어나는 꽃
+	if P.tick(g, e, "r", 1.0):
+		e.v.k = e.v.get("k", 0) + 1
+		P.ring(g, e, 12, 62.0, e.t * (0.6 if e.v.k % 2 else -0.6), "petal:pink", {"av": 0.6 if e.v.k % 2 else -0.6})
+	if P.tick(g, e, "m", 2.2):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		var x: float = clamp(tp.x + (g.rng.randf() - 0.5) * 60.0, 16.0, g.W - 16.0)
+		var y: float = clamp(tp.y - 30.0 - g.rng.randf() * 40.0, 140.0, g.H - 40.0)
+		P.mark(g, x, y, 1.0, "petal:pink", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red"))
+
+var midbosses := [
+	{"id": "yaksha", "name": "야차", "title": "철퇴를 든 귀녀", "color": "d8a838",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["철퇴 내려치기", "야차 난무"],
+		"phases": [func(g, e): yaksha_1(g, e), func(g, e): yaksha_2(g, e)]},
+	{"id": "rakshasa", "name": "나찰", "title": "붉은 손톱의 귀녀", "color": "d8405a",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["붉은 손톱", "피의 연꽃"],
+		"phases": [func(g, e): rakshasa_1(g, e), func(g, e): rakshasa_2(g, e)]},
+]

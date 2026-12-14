@@ -175,3 +175,75 @@ var nihil := {
 			e.v.erase("nm")
 			g.morph("nm", {"aim": true, "sp": 82.0, "kind": "coin:red", "ntag": ""}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 그슨새: 밤바람을 타는 검은 새. 깃털이 맺혔다가 날아간다
+static func gseusae_1(g, e) -> void:
+	P.run_later(g, e)
+	# 검은 깃 바람: 조준한 부채꼴 깃털이 몸 앞에 맺혔다가 날아간다
+	if P.tick(g, e, "f", 2.0):
+		g.boss_attack(e)
+		P.charged_fan(g, e, P.aim(g, e), 7, 0.9, 112.0, "rice:violet", 0.55)
+	if P.tick(g, e, "r", 1.5): P.ring(g, e, 10, 52.0, e.t * 0.7, "soul:blue")
+
+static func gseusae_2(g, e) -> void:
+	P.run_later(g, e)
+	# 밤바람 소용돌이: 반대로 도는 두 줄기 + 위에서 표식이 맺힌 자리로 내리꽂는 깃털
+	if P.tick(g, e, "s", 0.16):
+		e.v.a = e.v.get("a", 0.0) + 0.33
+		g.shoot(e.x, e.y, e.v.a, 70.0, "rice:violet")
+		g.shoot(e.x, e.y, -e.v.a + PI, 70.0, "rice:blue")
+	if P.tick(g, e, "d", 2.6):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		for k in 3:
+			var x: float = clamp(tp.x + (k - 1) * 46.0 + (g.rng.randf() - 0.5) * 16.0, 14.0, g.W - 14.0)
+			P.warn_line(g, x, -10.0, P.DOWN, 0.8, 10.0, "a88aff")
+			P.later(g, e, 0.8, func(g2, _e2):
+				for j in 4: g2.shoot(x, -6.0 - j * 10.0, P.DOWN, 190.0, "rice:violet"))
+
+# 그슨대: 볼 때마다 자라는 그림자. 지나온 자리에서 가시가 늦게 솟는다
+static func gseundae_1(g, e) -> void:
+	P.run_later(g, e)
+	_trail(g, e)
+	if P.tick(g, e, "t", 1.4): _thorn(g, e, 5)
+	if P.tick(g, e, "f", 1.6):
+		g.boss_attack(e)
+		P.fan(g, e, P.aim(g, e), 3, 0.5, 96.0, "orb:violet")
+
+static func gseundae_2(g, e) -> void:
+	P.run_later(g, e)
+	_trail(g, e)
+	# 그림자 거인: 커다란 그림자 덩어리가 내려오다 멈춰 맺힌 뒤 갈라진다 + 가시가 더 자주
+	if P.tick(g, e, "t", 1.0): _thorn(g, e, 6)
+	if P.tick(g, e, "b", 2.8):
+		g.boss_attack(e)
+		for sx in [-1.0, 1.0]:
+			g.shoot(e.x + sx * 30.0, e.y, P.DOWN + sx * 0.35, 70.0, "voidbig:violet", {"fuse": 1.6, "on_fuse": func(g2, b):
+				P.ring_at(g2, b.x, b.y, 10, 60.0, g2.rng.randf() * TAU, "void:violet")})
+
+## 플레이어가 지나온 자리를 적어 둔다 (0.25초마다, 최근 8곳)
+static func _trail(g, e) -> void:
+	if not P.tick(g, e, "tr", 0.25): return
+	var tp = g.target_for(e.x, e.y)
+	var tr: Array = e.v.get("tr", [])
+	tr.append(Vector2(tp.x, tp.y))
+	if tr.size() > 8: tr.pop_front()
+	e.v.tr = tr
+
+## 2초 전에 지나간 자리에 그림자 가시: 표식이 맺힌 뒤 위로 솟는 탄
+static func _thorn(g, e, n: int) -> void:
+	var tr: Array = e.v.get("tr", [])
+	if tr.is_empty(): return
+	var p: Vector2 = tr[0]
+	P.mark(g, p.x, p.y, 0.9, "void:violet", func(g2, x, y):
+		for i in n: g2.shoot(x, y, -P.DOWN + (float(i) / (n - 1) - 0.5) * 1.6, 74.0, "void:violet"))
+
+var midbosses := [
+	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["검은 깃 바람", "밤바람 소용돌이"],
+		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)]},
+	{"id": "gseundae", "name": "그슨대", "title": "자라나는 그림자", "color": "6a6a9a",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뒤따르는 가시", "그림자 거인"],
+		"phases": [func(g, e): gseundae_1(g, e), func(g, e): gseundae_2(g, e)]},
+]

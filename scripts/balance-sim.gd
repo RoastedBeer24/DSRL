@@ -3,6 +3,7 @@
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
+#   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
 
@@ -24,7 +25,8 @@ func _init() -> void:
 	app.assets = Assets.new()
 	app.assets.load_all()
 	for ch in Content.characters(): app.assets.load_char(ch.id, ch.asset)
-	for w in Content.all_worlds(): app.assets.load_boss(w.boss.id)
+	for w in Content.all_worlds():
+		for bid in Content.boss_ids(w): app.assets.load_boss(bid)
 	for i in 8: dirs.append(Vector2.from_angle(i * TAU / 8.0))
 	dirs.append(Vector2.ZERO)
 	var args := OS.get_cmdline_user_args()
@@ -33,6 +35,10 @@ func _init() -> void:
 	else: ids = Content.characters().map(func(c): return c.id)
 	var seeds: int = int(args[1]) if args.size() > 1 else 3
 	dash_farm = args.size() > 2 and args[2] == "dash"
+	if args.size() > 2 and args[2] == "mid":
+		for id in ids: _mid(id, args[3] if args.size() > 3 else "")
+		quit()
+		return
 	if args.size() > 2 and args[2].begins_with("dps"):
 		for id in ids:
 			if args[2] == "dps6": _dps6(id, seeds)
@@ -77,7 +83,7 @@ func _run(id: String, seed_: int) -> void:
 		if g.dead:
 			g.dead = false
 			g.lives = g.max_lives
-			g.phase = "boss" if g.boss else "waves"
+			if g.phase == "dying": g.phase = ("mid" if g.boss.def.get("mid", false) else "boss") if g.boss else "waves"
 		var ctrl := _bot(g, p)
 		g.update(C.STEP, ctrl)
 		if p.dodge_n > last_n and not S.cur.is_empty(): S.cur.dodge += p.dodge_n - last_n
@@ -91,6 +97,36 @@ func _run(id: String, seed_: int) -> void:
 	print(res)
 	for b in S.log:
 		print("   %-8s 구역%d  %5.1f초  맞음 %2d  버스트 %d  대시회피 %3d" % [b.boss, b.zone, b.get("time", -1.0), b.hits, b.bursts, b.dodge])
+
+## 중간보스만: 세계마다 둘을 첫 구역 조건(강화 없음)으로 하나씩 상대한다. only 가 있으면 그 id 만
+func _mid(id: String, only: String) -> void:
+	var ch = null
+	for c in Content.characters():
+		if c.id == id: ch = c
+	for w in Content.worlds():
+		var ms = w.get("midbosses")
+		if ms == null: continue
+		for i in ms.size():
+			if only != "" and ms[i].id != only: continue
+			var g = Run.new(app, [ch], 77 + i)
+			var p = g.me
+			g.world = w
+			g.queue = []
+			g.mid_done = true
+			g.spawn_boss(i)
+			g.phase = "mid"
+			var S := {"hits": 0, "t": 0.0, "max": 0}
+			g.on("playerHit", func(_a, _b): S.hits += 1)
+			while g.boss != null and S.t < 240.0:
+				if g.dead:
+					g.dead = false
+					g.lives = g.max_lives
+					g.phase = "mid"
+				g.update(C.STEP, _bot(g, p))
+				g.out.clear()
+				S.t += C.STEP
+				S.max = max(S.max, g.bul.size())
+			print("%-8s %-10s %-11s %5.1f초  맞음 %2d  최대 탄 %d" % [id, w.id, ms[i].id, S.t, S.hits, S.max])
 
 # 다음 0.3초 동안 기체가 그 방향으로 움직인다고 보고, 가까이 올 탄의 위험을 더한다
 func _danger(g, pos: Vector2, hr: float) -> float:

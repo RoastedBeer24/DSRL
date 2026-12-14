@@ -83,3 +83,73 @@ var nihil := {
 		if P.tick(g, e, "d2", 2.2): missiles(g, e, 2)
 		if P.tick(g, e, "d3", 0.5): P.fan(g, e, P.aim(g, e), 3, 0.3, 140.0, "bolt:cyan"),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 순찰 안드로이드: 탐조등이 훑고 지나간 자리로 탄이 쏟아진다. 진압봉 벽에는 틈이 있다
+static func patrolbot_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "l", 3.2): _search(g, e)
+	if P.tick(g, e, "w", 2.4):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 80.0, 30.0, g.W - 30.0)
+		P.row_gap(g, e.y + 12.0, P.DOWN, 64.0, 18, gx, 46.0, "orb:cyan")
+
+static func patrolbot_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "l", 3.6): _search(g, e)
+	# 드론: 양옆에 드론 자리가 맺힌 뒤 기체를 향해 세 발씩
+	if P.tick(g, e, "d", 2.0):
+		g.boss_attack(e)
+		for sx in [-1.0, 1.0]:
+			var x: float = g.W / 2 + sx * (80.0 + g.rng.randf() * 30.0)
+			var y: float = 110.0 + g.rng.randf() * 60.0
+			P.mark(g, x, y, 0.8, "missile:red", func(g2, mx, my):
+				var tp = g2.target_for(mx, my)
+				var a: float = atan2(tp.y - my, tp.x - mx)
+				for j in 3: g2.shoot(mx, my, a + (j - 1) * 0.15, 120.0, "orb:red"))
+
+## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다
+static func _search(g, e) -> void:
+	g.boss_attack(e)
+	var sx: float = -1.0 if g.rng.randf() < 0.5 else 1.0
+	var x0: float = g.W / 2 - sx * 110.0
+	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": "5ff0ff", "len": 520.0, "vx": sx * 130.0})
+	for k in 7:
+		P.later(g, e, 0.3 + k * 0.22, func(g2, _e2):
+			var x: float = x0 + sx * 130.0 * (k * 0.22)
+			g2.shoot(x, 30.0, P.DOWN, 60.0, "rice:cyan", {"halt": 0.5, "hold": 0.5, "halt_aim": true}))
+
+# 와이어 개조병: 느슨한 줄(예고선)이 팽팽해지면 그 줄을 따라 탄이 흐른다
+static func wirewalker_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "w", 1.6):
+		g.boss_attack(e)
+		_wire(g, e, e.x, e.y, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.3, 8)
+	if P.tick(g, e, "r", 1.8): P.ring(g, e, 10, 58.0, e.t * 0.5, "orb:cyan")
+
+static func wirewalker_2(g, e) -> void:
+	P.run_later(g, e)
+	# 교차 와이어: 화면 위 두 모서리에서 기체 쪽으로 엇갈린 줄
+	if P.tick(g, e, "x", 2.4):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		for sx in [-1.0, 1.0]:
+			var x: float = 0.0 if sx < 0 else g.W
+			_wire(g, e, x, 30.0, atan2(tp.y - 30.0, tp.x - x) + sx * 0.12, 10)
+	if P.tick(g, e, "f", 1.4): P.fan(g, e, P.aim(g, e), 4, 0.7, 96.0, "rice:cyan")
+
+## 줄 하나: 예고선 0.7초 → 같은 방향으로 속도가 다른 탄 n 발이 줄지어 흐른다
+static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
+	P.warn_line(g, x, y, a, 0.7, 4.0, "c0c8d8")
+	P.later(g, e, 0.7, func(g2, _e2):
+		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
+
+var midbosses := [
+	{"id": "patrolbot", "name": "순찰 안드로이드", "title": "폐허의 순찰기", "color": "5ff0ff",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["탐조등", "드론 호출"],
+		"phases": [func(g, e): patrolbot_1(g, e), func(g, e): patrolbot_2(g, e)]},
+	{"id": "wirewalker", "name": "와이어 개조병", "title": "줄 위의 개조병", "color": "c0c8d8",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["팽팽한 줄", "교차 와이어"],
+		"phases": [func(g, e): wirewalker_1(g, e), func(g, e): wirewalker_2(g, e)]},
+]

@@ -99,3 +99,67 @@ var nihil := {
 			var tp = g.target_for(e.x, e.y)
 			meteor(g, clamp(tp.x + (g.rng.randf() - 0.5) * 120.0, 20.0, g.W - 20.0), clamp(tp.y - 40.0 - g.rng.randf() * 60.0, 130.0, 400.0), 9),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 화산 거북 수인: 연기 표식 자리로 용암이 떨어지고, 몸을 말아 굴러간다
+static func turtle_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "m", 1.7):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		for k in 2:
+			meteor(g, clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 20.0, g.W - 20.0), clamp(tp.y - 30.0 - g.rng.randf() * 50.0, 140.0, g.H - 40.0), 8)
+	if P.tick(g, e, "r", 5.5): _roll(g, e)
+
+static func turtle_2(g, e) -> void:
+	P.run_later(g, e)
+	# 연쇄 분화: 기체 쪽으로 한 칸씩 다가오는 분화 표식
+	if P.tick(g, e, "c", 3.2):
+		g.boss_attack(e)
+		var tp = g.target_for(e.x, e.y)
+		var a: float = atan2(tp.y - e.y, tp.x - e.x)
+		for k in 5:
+			var d: float = 70.0 + k * 50.0
+			var x: float = clamp(e.x + cos(a) * d, 12.0, g.W - 12.0)
+			var y: float = clamp(e.y + sin(a) * d, 100.0, g.H - 12.0)
+			P.later(g, e, k * 0.3, func(g2, _e2):
+				P.mark(g2, x, y, 0.8, "flame:orange", func(g3, mx, my): P.ring_at(g3, mx, my, 8, 56.0, k * 0.4, "flame:orange")))
+	if P.tick(g, e, "r", 6.0): _roll(g, e)
+	if P.tick(g, e, "f", 1.6): P.fan(g, e, P.aim(g, e), 3, 0.4, 100.0, "big:orange")
+
+## 구르기: 반대쪽 끝으로 굴러가며 뒤에 느린 바위를 남긴다 (다음 자리가 표식)
+static func _roll(g, e) -> void:
+	var x: float = 40.0 if e.x > g.W / 2 else g.W - 40.0
+	P.mark(g, x, e.y, 0.8, "big:orange", func(_g2, _x, _y): pass)
+	P.later(g, e, 0.8, func(_g2, e2):
+		e2.v.pos = Vector2(x, e2.y)
+		e2.v.move_k = 2.5)
+	for k in 6:
+		P.later(g, e, 0.9 + k * 0.22, func(g2, e2): g2.shoot(e2.x, e2.y + 8.0, P.DOWN + (g2.rng.randf() - 0.5) * 0.6, 44.0, "big:orange"))
+
+# 불사조 수인: 빛나는 깃털이 맺혔다가 부채로, 다시 타오르는 고리
+static func phoenix_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "f", 1.8):
+		g.boss_attack(e)
+		P.charged_fan(g, e, P.aim(g, e), 9, 1.3, 104.0, "flame:gold", 0.5)
+	# 재생의 고리: 퍼지다 멈춰 맺힌 뒤 기체를 향해 다시 출발
+	if P.tick(g, e, "r", 2.6): P.ring(g, e, 12, 80.0, e.t, "flame:orange", {"halt": 0.7, "hold": 0.6, "halt_aim": true})
+
+static func phoenix_2(g, e) -> void:
+	P.run_later(g, e)
+	# 불꽃 자취: 날아다니며 지나간 자리에 불씨를 남긴다 (잠시 멈췄다 기체를 노린다)
+	if P.tick(g, e, "mv", 2.2): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 60.0 + g.rng.randf() * 60.0)
+	if P.tick(g, e, "t", 0.18): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3})
+	if P.tick(g, e, "f", 2.2):
+		g.boss_attack(e)
+		P.charged_fan(g, e, P.aim(g, e), 7, 1.0, 110.0, "flame:gold", 0.5)
+
+var midbosses := [
+	{"id": "turtle", "name": "화산 거북 수인", "title": "등에 화산을 진 거북", "color": "d86a30",
+		"phase_t": [20, 24], "r": 13.0, "score": 2000, "phase_names": ["화산탄", "연쇄 분화"],
+		"phases": [func(g, e): turtle_1(g, e), func(g, e): turtle_2(g, e)]},
+	{"id": "phoenix", "name": "불사조 수인", "title": "다시 타오르는 날개", "color": "ff8a40",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["타오르는 깃털", "불꽃 자취"],
+		"phases": [func(g, e): phoenix_1(g, e), func(g, e): phoenix_2(g, e)]},
+]

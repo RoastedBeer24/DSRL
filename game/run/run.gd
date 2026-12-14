@@ -223,7 +223,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 	for p in players: p.def.init(self, p)
 	if auth: begin_zone()
 
-# ── 사건 (콘텐츠가 구독한다): kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
+# ── 사건 (콘텐츠가 구독한다): kill, midWarn, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
 #    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze, ward
 func on(ev_name: String, fn: Callable) -> void:
 	if not _handlers.has(ev_name): _handlers[ev_name] = []
@@ -353,7 +353,14 @@ func _update_director() -> void:
 				if not mid_done and queue.size() <= C.WAVES_PER_ZONE - C.PICK.mid_after and foes.is_empty() and wave_t < 3.4:
 					mid_done = true
 					clear_all()
-					_end("midPick")
+					# 중간보스가 있는 세계면 먼저 중간보스, 쓰러뜨린 뒤에 강화를 고른다
+					var mids = world.get("midbosses")
+					if mids != null and not mids.is_empty():
+						phase = "midwarn"; pt = 0.0
+						emit("midWarn")
+						out.append(["mw"])
+					else:
+						_end("midPick")
 					return
 				if wave_t <= 0.0 or (foes.is_empty() and wave_t < 3.4):
 					if queue.size() > 0:
@@ -362,6 +369,16 @@ func _update_director() -> void:
 						phase = "warn"; pt = 0.0
 						emit("bossWarn")
 						out.append(["w"])
+		"midwarn":
+			if pt > C.MIDBOSS.warn:
+				var mids: Array = world.midbosses
+				spawn_boss(rng.randi() % mids.size())
+				phase = "mid"; pt = 0.0
+		"mid":
+			if boss == null:
+				phase = "waves"; pt = 0.0
+				clear_all()
+				_end("midPick")
 		"warn":
 			if pt > 1.8:
 				spawn_boss()
@@ -624,8 +641,9 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	if tell: announce_enemy(e)
 	return e
 
-func spawn_boss() -> void:
-	var def: Dictionary = world.boss
+## 구역 보스를 부른다. mid 가 0 이상이면 그 세계의 중간보스(world.midbosses[mid])
+func spawn_boss(mid := -1) -> void:
+	var def: Dictionary = world.midbosses[mid] if mid >= 0 else world.boss
 	var e := Foe.new()
 	_fid += 1
 	e.id = _fid
@@ -633,7 +651,7 @@ func spawn_boss() -> void:
 	e.boss = true
 	e.x = W / 2; e.y = -40.0
 	var base: float = def.hp if def.has("hp") else Array(def.phase_t).reduce(func(a, b): return a + b, 0.0) * C.BOSS_REF_DPS
-	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0)
+	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0) * (C.MIDBOSS.hp_k if mid >= 0 else 1.0)
 	e.mx = e.hp
 	e.r = def.r
 	e.state = "enter"
@@ -648,7 +666,7 @@ func spawn_boss() -> void:
 	foes.append(e)
 	_foe_by_id[e.id] = e
 	boss = e
-	out.append(["B", e.id, world.id, e.mx, e.dims])
+	out.append(["B", e.id, world.id, e.mx, e.dims, mid])
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -1453,7 +1471,8 @@ func apply_event(e: Array) -> void:
 		"B":
 			var w2 = Content.world(e[2])
 			var f2 := Foe.new()
-			f2.id = e[1]; f2.def = w2.boss; f2.boss = true
+			var mi: int = e[5] if e.size() > 5 else -1
+			f2.id = e[1]; f2.def = w2.midbosses[mi] if mi >= 0 else w2.boss; f2.boss = true
 			f2.x = W / 2; f2.y = -40.0; f2.tx = f2.x; f2.ty = f2.y
 			f2.r = f2.def.r
 			f2.mx = e[3] if e.size() > 3 else -1.0
@@ -1509,6 +1528,7 @@ func apply_event(e: Array) -> void:
 			if zone > 0: pick_n += 1
 			_enter_zone()
 		"w": emit("bossWarn")
+		"mw": emit("midWarn")
 		"c":
 			if e.size() > 1: lives = e[1]
 			emit("zoneClear")

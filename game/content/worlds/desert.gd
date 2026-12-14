@@ -71,3 +71,83 @@ var nihil := {
 		if P.tick(g, e, "d2", 0.9): scarab(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.8, 100.0)
 		if P.tick(g, e, "d3", 1.3): P.ring(g, e, 16, 62.0, e.t, "grain:gold", {"av": 0.3}),
 }
+
+# ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+# 전갈 수인 전사: 붉은 조준선 뒤 독침 연사. 모래에 숨었다가 표식 자리에서 솟는다
+static func scorpion_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 1.9): _sting(g, e)
+	if P.tick(g, e, "d", 5.0): _burrow(g, e)
+
+static func scorpion_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "s", 1.7): _sting(g, e)
+	# 독 웅덩이: 표식 자리에 잠시 머무는 독 방울
+	if P.tick(g, e, "p", 2.2):
+		var tp = g.target_for(e.x, e.y)
+		var x: float = clamp(tp.x + (g.rng.randf() - 0.5) * 100.0, 16.0, g.W - 16.0)
+		var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 60.0, 170.0, g.H - 20.0)
+		P.mark(g, x, y, 0.9, "potion:green", func(g2, mx, my):
+			for i in 6:
+				var a: float = float(i) / 6.0 * TAU
+				g2.shoot(mx + cos(a) * 10.0, my + sin(a) * 10.0, a, 8.0, "potion:green", {"fuse": 2.6}))
+	if P.tick(g, e, "r", 1.6): P.ring(g, e, 10, 58.0, e.t, "scarab:gold")
+
+## 독침: 조준선 0.6초 → 그 줄로 빠른 독침 셋
+static func _sting(g, e) -> void:
+	g.boss_attack(e)
+	var a: float = P.aim(g, e)
+	var ex: float = e.x
+	var ey: float = e.y
+	P.warn_line(g, ex, ey, a, 0.6, 5.0, "ff5040")
+	P.later(g, e, 0.6, func(g2, _e2):
+		for j in 3: g2.shoot(ex, ey, a + (j - 1) * 0.06, 170.0, "rice:red"))
+
+## 잠행: 다음 자리에 표식 → 그곳으로 옮겨 솟으며 모래 고리
+static func _burrow(g, e) -> void:
+	var x: float = 40.0 + g.rng.randf() * (g.W - 80.0)
+	var y: float = 70.0 + g.rng.randf() * 50.0
+	P.mark(g, x, y, 1.0, "grain:orange", func(g2, mx, my): P.ring_at(g2, mx, my, 14, 60.0, 0.0, "grain:orange"))
+	P.later(g, e, 0.6, func(_g2, e2):
+		e2.v.pos = Vector2(x, y)
+		e2.v.move_k = 7.0)
+
+# 모래 정령 소녀: 모래 흐름(예고선)을 따라 회오리가 가로지르며 느린 모래알을 남긴다
+static func sandspirit_1(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "w", 2.8): _whirl(g, e)
+	# 도는 모래 구슬
+	if P.tick(g, e, "o", 1.2):
+		e.v.k = e.v.get("k", 0) + 1
+		P.ring(g, e, 8, 56.0, e.t, "grain:gold", {"av": 1.2 if e.v.k % 2 else -1.2})
+
+static func sandspirit_2(g, e) -> void:
+	P.run_later(g, e)
+	if P.tick(g, e, "w", 2.6):
+		_whirl(g, e)
+		P.later(g, e, 0.9, func(g2, e2): _whirl(g2, e2))
+	if P.tick(g, e, "f", 1.4): P.fan(g, e, P.aim(g, e), 5, 0.8, 88.0, "grain:gold")
+
+## 회오리 하나: 가로 예고선 → 물결치며 가로지르는 모래, 지나가며 멈춰 서는 모래알
+static func _whirl(g, e) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 100.0, 150.0, g.H - 30.0)
+	var left: bool = g.rng.randf() < 0.5
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 20.0, "f0d090", 300.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		for j in 10:
+			g2.shoot(x, y + (j % 2) * 8.0 - 4.0, a, 80.0 + j * 4.0, "grain:orange", {"wa": 0.35, "wf": 6.0})
+		for j in 6:
+			g2.shoot(x, y, a, 60.0 + j * 30.0, "grain:gold", {"halt": 1.0 + j * 0.15, "hold": 1.2, "halt_aim": true}))
+
+var midbosses := [
+	{"id": "scorpion", "name": "전갈 수인 전사", "title": "모래 속의 독침", "color": "e8a040",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["독침", "독 웅덩이"],
+		"phases": [func(g, e): scorpion_1(g, e), func(g, e): scorpion_2(g, e)]},
+	{"id": "sandspirit", "name": "모래 정령 소녀", "title": "흩날리는 모래", "color": "f0d090",
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["모래 회오리", "쌍둥이 회오리"],
+		"phases": [func(g, e): sandspirit_1(g, e), func(g, e): sandspirit_2(g, e)]},
+]

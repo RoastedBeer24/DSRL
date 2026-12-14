@@ -81,7 +81,7 @@ main.gd (Control, 창 전체)
 - **호스트가 계산하는 것**(`g.auth`): 구역 진행, 적 움직임과 발사, 피해와 처치, 점수, 체력, 게이지.
 - **각자 계산하는 것**: 자기 기체의 이동·대시, 자기 기체의 피격·스침 판정(맞으면 호스트에 알린다), 탄의 이동(발사 순간의 값으로 양쪽이 똑같이 굴린다), 플레이어 탄의 모습(피해는 호스트만 준다).
 - 호스트 → 게스트
-  - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`. 수호 결계가 막으면 `ph` 대신 `pw`(남은 결계 수).
+  - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`mw`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`. 처리는 `apply_event()`. 수호 결계가 막으면 `ph` 대신 `pw`(남은 결계 수).
   - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지·스침 횟수, 적 위치·체력.
 - 게스트 → 호스트: 요청 `g.req` (피격 `hit`, 버스트 `burst`, 대시 `dash`, 강화 `up`), 상태 `guest_state()` (위치, 저속, 스침 횟수).
 - **캐릭터**: 각자 제목 화면에서 고른 캐릭터 id 를 참여 요청에 실어 보내고, 호스트가 시작 신호에 두 사람의 id 를 넣는다. 캐릭터 스크립트의 `update()` 는 양쪽에서 모든 플레이어에 대해 돈다(모습은 각자, 피해는 호스트). 상대의 스침도 `graze` 사건으로 오므로 스침에 반응하는 능력(FA-01 충전)이 양쪽에서 맞는다. 캐릭터가 탄을 막을 때는 `g.block_bullet()` 을 쓴다(호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다).
@@ -119,7 +119,9 @@ main.gd (Control, 창 전체)
 | 플레이어 탄의 피해 | `pierce` 는 적과 겹친 동안 **초당** `dmg`, `pen` 은 적마다 한 번씩 `dmg` (꿰뚫는 수). 빠르게 지나가는 꿰뚫는 탄은 `pen` 을 쓴다 |
 | 페이즈별 브금 | 보스 정의 `"music_phase": {페이즈: "곡"}` → `play.gd` 의 bossShift |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
-| 강화 흐름 | 구역마다 두 번: 웨이브 `C.PICK.mid_after` 개 뒤 화면이 비면 `_end("midPick")`(구역 중간), 보스 뒤 구역 끝. 제시는 `run.gd` 의 `roll_upgrades`(고유 `PICK.uniq` + 공용 `PICK.common`, 공격 1장 이상, 수비 `PICK.def_max` 장까지), 적용은 `apply_upgrade`. 코옵에서 둘 다 골랐는지는 `pick_n` 으로 센다 |
+| 중간보스 | 세계 파일의 `var midbosses := [보스 정의, …]`(정의 형식은 구역 보스와 같고 `index.gd` 가 `"mid": true` 를 붙인다). `run.gd` 진행: 웨이브 `C.PICK.mid_after` 개 뒤 화면이 비면 `midwarn`(경고음, 게스트에 `mw`) → `spawn_boss(i)`(i 는 `g.rng`, 게스트에 `B` 의 6번째 값) → `mid` → 물러나면 `_end("midPick")`. 체력은 `C.MIDBOSS.hp_k` 배. `play.gd` 가 `mid` 보스는 이야기·곡 바꾸기를 건너뛰고 이름표(`mid_card`, 그리기 `hud.gd`)를 띄운다. 시험 명령 `mid-<id>`, 측정 `balance-sim.gd -- <캐릭터> 1 mid [id]` |
+| 예고 도구 | `patterns.gd`: `later`/`run_later`(t 초 뒤 실행, 페이즈 맨 앞에서 `run_later` 를 부른다), `warn_line`(맞지 않는 예고 띠), `mark`(흐리게 맺혔다 사라지며 콜백), `charged`·`charged_fan`·`charged_ring`(맺혔다 날아가는 탄), `row_gap`(틈 있는 탄 줄) |
+| 강화 흐름 | 구역마다 두 번: 웨이브 `C.PICK.mid_after` 개 뒤 화면이 비면 (중간보스를 쓰러뜨린 뒤) `_end("midPick")`(구역 중간), 보스 뒤 구역 끝. 제시는 `run.gd` 의 `roll_upgrades`(고유 `PICK.uniq` + 공용 `PICK.common`, 공격 1장 이상, 수비 `PICK.def_max` 장까지), 적용은 `apply_upgrade`. 코옵에서 둘 다 골랐는지는 `pick_n` 으로 센다 |
 | 강화 카드 형식 | `{"id", "branch": "기본·보조·버스트·대시·특성"(변형은 " · 변형"), "cat": "atk\|def\|util", "name", "max", "excl": [함께 못 고르는 id], "desc": func(lv), "apply"?: func(g, p, lv)}`. 캐릭터 고유는 캐릭터 파일의 `upgrades`, 공용 12종은 `game/content/upgrades.gd`. 단계는 `p.up[id]`, 공통 배율은 `p.mods` (`rate` 기본 공격 간격, `bdur` 버스트 지속, `dash_cd` 등) |
 | 플레이어 탄 옵션 (강화용) | `lock`(그 적만 따라감), `pen`·`skip`(꿰뚫기·이미 맞힌 적 건너뜀), `pierce`(초당 피해), `clear`(탄 지움), `life`, `turn`(유도 회전), `range`, `on_hit` |
 | 누가 쏜 탄인가 | 적 탄의 `b.src` 는 쏜 적의 id, 적의 `shot_t` 는 마지막으로 쏜 시각 (`_update_foes` 가 패턴을 돌리는 동안 `_shooter` 로 잡는다). 되받아치기·'쏜 적에게' 류 강화가 쓴다 |

@@ -38,7 +38,13 @@ static var _chars: Array = []
 
 static func _load() -> void:
 	if not _worlds.is_empty(): return
-	for s in WORLD_SCRIPTS: _worlds.append(s.new())
+	for s in WORLD_SCRIPTS:
+		var w = s.new()
+		# 중간보스 표시: 장면이 이것으로 이야기·브금을 건너뛴다
+		var ms = w.get("midbosses")
+		if ms != null:
+			for m in ms: m["mid"] = true
+		_worlds.append(w)
 	for s in CHAR_SCRIPTS: _chars.append(s.new())
 
 static func all_worlds() -> Array:
@@ -53,6 +59,14 @@ static func worlds() -> Array:
 static func final_world():
 	for w in all_worlds():
 		if w.final: return w
+
+## 세계의 보스 전부 (구역 보스 + 중간보스). 그림을 미리 불러 둘 때 쓴다
+static func boss_ids(w) -> Array:
+	var r: Array = [w.boss.id]
+	var ms = w.get("midbosses")
+	if ms != null:
+		for m in ms: r.append(m.id)
+	return r
 
 static func world(id: String):
 	for w in all_worlds():
