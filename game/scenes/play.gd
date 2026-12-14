@@ -26,6 +26,7 @@ var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
 var notice_t := 0.0
 var handled_end := false
 var snap_t := 0
+var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
 
 func _init(a, run) -> void:
@@ -105,7 +106,7 @@ func _on_zone(w) -> void:
 
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:
-	if coop: return false
+	if coop or no_story: return false
 	var ls: Array = Story.lines(g.me.def.id, e.def.id, kind)
 	if ls.is_empty(): return false
 	if app.save.d.dialogue.skip_seen and ls.all(func(l): return app.save.d.seen.has(l.id)): return false
@@ -250,6 +251,9 @@ func draw(c: CanvasItem) -> void:
 	Hud.draw(app, g, self)
 
 func test(cmd: String) -> void:
+	if cmd == "nostory":
+		no_story = true
+		return
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
 		return
@@ -267,6 +271,17 @@ func test(cmd: String) -> void:
 				g.clear_all()
 				g.spawn_boss(i)
 				g.phase = "mid"
+		return
+	if cmd.begins_with("zone-"):   # 그 세계로 구역을 웨이브부터 다시 시작 (예: zone-desert)
+		var wz = preload("res://game/content/index.gd").world(cmd.substr(5))
+		if wz:
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g.world = wz
+			g.queue = preload("res://game/content/index.gd").pick_waves(g.rng, g.zone, C.WAVES_PER_ZONE)
+			g.mid_done = false
+			g._enter_zone()
 		return
 	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
 		g.apply_upgrade(g.me, cmd.substr(3))

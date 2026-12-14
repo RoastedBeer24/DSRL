@@ -3,6 +3,7 @@
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
+#   audit: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
 #   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
@@ -35,6 +36,10 @@ func _init() -> void:
 	else: ids = Content.characters().map(func(c): return c.id)
 	var seeds: int = int(args[1]) if args.size() > 1 else 3
 	dash_farm = args.size() > 2 and args[2] == "dash"
+	if args.size() > 2 and args[2] == "audit":
+		_audit(ids[0], args[3] if args.size() > 3 else "")
+		quit()
+		return
 	if args.size() > 2 and args[2] == "mid":
 		for id in ids: _mid(id, args[3] if args.size() > 3 else "")
 		quit()
@@ -97,6 +102,97 @@ func _run(id: String, seed_: int) -> void:
 	print(res)
 	for b in S.log:
 		print("   %-8s 구역%d  %5.1f초  맞음 %2d  버스트 %d  대시회피 %3d" % [b.boss, b.zone, b.get("time", -1.0), b.hits, b.bursts, b.dodge])
+
+## 패턴 점검. 표의 항목: 맞음(봇, 대시 씀) / 대시없이 맞음 / 궁지(어디로 가도 위험한 시간 %) / 기습(기체 36px 안에 예고 없이 생긴 탄) /
+## 평균·최대 탄 / 최고 탄속 / 가장 짧은 광선 예고(초). only 는 보스 id 일부
+func _audit(id: String, only: String) -> void:
+	var ch = _char(id)
+	var specs: Array = []
+	for w in Content.all_worlds():
+		var bdef: Dictionary = w.boss
+		var n: int = bdef.phases.size()
+		if w.final:
+			for i in n:
+				if i == 0 or i == n - 1: specs.append([w, -1, i, false, ""])
+			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id])
+		else:
+			for i in n: specs.append([w, -1, i, false, ""])
+			specs.append([w, -1, n - 1, true, ""])
+			var ms = w.get("midbosses")
+			if ms != null:
+				for mi in ms.size():
+					for i in ms[mi].phases.size(): specs.append([w, mi, i, false, ""])
+	print("%-22s %4s %4s %5s %4s %5s %4s %5s %5s" % ["패턴", "맞음", "무대시", "궁지%", "기습", "평균탄", "최대", "탄속", "광선예고"])
+	for sp in specs:
+		var w = sp[0]
+		var def: Dictionary = w.midbosses[sp[1]] if sp[1] >= 0 else w.boss
+		var tag: String = "%s-%d%s%s" % [def.id, sp[2] + 1, "L" if sp[3] else "", ("·" + sp[4]) if sp[4] != "" else ""]
+		if only != "" and tag.find(only) < 0: continue
+		var r1 := _audit_one(ch, w, sp, true)
+		var r2 := _audit_one(ch, w, sp, false)
+		print("%-22s %4d %4d %5.0f %4d %5.0f %4d %5.0f %5s" % [tag, r1.hits, r2.hits, r1.cramp * 100.0, r1.surprise, r1.avg, r1.max, r1.vmax, ("%.2f" % r1.warn) if r1.warn < 99.0 else "-"])
+
+func _audit_one(ch, w, sp: Array, use_dash: bool) -> Dictionary:
+	var g = Run.new(app, [ch], 4242)
+	var p = g.me
+	g.world = w
+	g.queue = []
+	g.mid_done = true
+	g.zone = 1
+	g.diff = 1.0 + g.zone * C.DIFF_SCALE
+	g.spawn_boss(sp[1])
+	g.phase = "mid" if sp[1] >= 0 else "boss"
+	var e = g.boss
+	if sp[4] != "": e.dims = [sp[4], sp[4], sp[4]]
+	var mk: Array = g.phase_marks(e.def)
+	var R := {"hits": 0, "cramp": 0.0, "surprise": 0, "avg": 0.0, "max": 0, "vmax": 0.0, "warn": 99.0}
+	g.on("playerHit", func(_a, _b): R.hits += 1)
+	# 그 페이즈까지 넘긴다 (전환 연출 동안은 재지 않는다)
+	var guard := 0
+	while (e.state != "fight" or e.phase != sp[2]) and guard < 1200:
+		if e.state == "fight" and e.phase < sp[2]: e.hp = e.mx * (1.0 - mk[sp[2]] - 0.002)
+		g.update(C.STEP, {"ax": 0.0, "ay": 0.0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.UP, "burst": false, "pause": false})
+		g.out.clear()
+		guard += 1
+	if sp[3]: e.hp = e.mx * 0.08
+	g.boss_hold = true
+	g.god = false
+	R.hits = 0
+	var seen := {}
+	var steps := int(24.0 / C.STEP)
+	var cramped := 0
+	for k in steps:
+		if g.dead:
+			g.dead = false
+			g.lives = g.max_lives
+			g.phase = "mid" if sp[1] >= 0 else "boss"
+		if not use_dash: p.dash_cd = 9.0
+		var c := _bot(g, p)
+		# 궁지: 지금 자리와 둘레 모든 칸이 위험
+		var hr: float = p.def.stats.hit_r
+		var worst := 1e18
+		for dv in dirs:
+			var np: Vector2 = Vector2(p.x, p.y) + dv * p.def.stats.speed * 0.15
+			np.x = clamp(np.x, 8.0, C.W - 8.0); np.y = clamp(np.y, 20.0, C.H - 14.0)
+			worst = min(worst, _danger(g, np, hr))
+		if worst >= 100.0: cramped += 1
+		g.update(C.STEP, c)
+		g.out.clear()
+		var n := 0
+		for b in g.bul:
+			if b.dead: continue
+			n += 1
+			R.vmax = max(R.vmax, b.sp)
+			if not seen.has(b):
+				seen[b] = true
+				if b.ghost <= 0.0 and Vector2(b.x - p.x, b.y - p.y).length() < 36.0: R.surprise += 1
+		R.avg += n
+		R.max = max(R.max, n)
+		for bm in g.beams:
+			if bm.t < C.STEP * 1.5 and bm.life > 0.0: R.warn = min(R.warn, bm.warn)
+	R.avg /= steps
+	R.cramp = float(cramped) / steps
+	return R
 
 ## 중간보스만: 세계마다 둘을 첫 구역 조건(강화 없음)으로 하나씩 상대한다. only 가 있으면 그 id 만
 func _mid(id: String, only: String) -> void:
