@@ -1,0 +1,223 @@
+# 보스 도감: 한 보스의 상세. 초상화·이름·칭호·세계·전적, 도트 모션, 소개·페이즈·바닥 패턴 설명.
+# 페이즈 줄을 누르면 그 페이즈부터 패턴 미리보기(codex_preview.gd). 좌우 키나 도트 양옆 화살표로 앞뒤 보스
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const Content = preload("res://game/content/index.gd")
+const LH := 13.0
+const PAD := 10.0
+
+var app
+var book                   # 목록 장면 (codex.gd): 항목과 '아는 보스' 판단을 빌린다
+var idx := 0
+var it: Dictionary
+var def: Dictionary
+var col := Color.WHITE
+var box := Rect2(6, 6, C.W - 12, C.H - 12)
+var stage := Rect2(14, 122, C.W - 28, 100)
+var view := Rect2()
+var prev_btn := Rect2(14, 122, 26, 100)
+var next_btn := Rect2(C.W - 40, 122, 26, 100)
+var pv_btn := Rect2(14, 442, 150, 24)
+var close_btn := Rect2(170, 442, 86, 24)
+var body: Array = []       # [글, x, 영역 안 y, 색]
+var hits: Array = []       # [영역 안 y0, y1, 페이즈 번호] 누르면 그 페이즈 미리보기
+var body_h := 0.0
+var scroll := 0.0
+var t := 0.0
+var _ptr := {}
+
+func _init(a, list_scene, i: int) -> void:
+	app = a
+	book = list_scene
+	_pick(i)
+
+func _pick(i: int) -> void:
+	idx = i
+	it = book.list[i]
+	def = it.def
+	col = Color(def.color)
+	body.clear(); hits.clear()
+	scroll = 0.0
+	t = 0.0
+	_layout()
+
+func _layout() -> void:
+	var ui = app.ui
+	var tx: Dictionary = Content.codex_text().get(def.id, {})
+	view = Rect2(box.position.x + 4.0, 230.0, box.size.x - 8.0, pv_btn.position.y - 236.0)
+	var bx: float = box.position.x + PAD
+	var bw: float = box.size.x - PAD * 2.0 - 6.0
+	var y := 0.0
+	y = _para(tx.get("intro", ""), bx, y, bw, Color("e8dcf0")) + 8.0
+	body.append(["패턴  (누르면 미리보기)", bx, y, Color("8a7a9a")])
+	y += LH + 2.0
+	var names: Array = def.get("phase_names", [])
+	var ph: Array = tx.get("phases", [])
+	for p in def.phases.size():
+		var y0 := y
+		var nm: String = names[p] if p < names.size() else "페이즈 %d" % (p + 1)
+		body.append(["%d  %s" % [p + 1, nm], bx, y, col])
+		y += LH
+		if p < ph.size(): y = _para(ph[p], bx + 8.0, y, bw - 8.0, Color.WHITE)
+		hits.append([y0, y, p])
+		y += 5.0
+	if tx.has("low"):
+		var lo: String = tx.low
+		var k: int = lo.find(":")
+		var y0 := y
+		body.append(["바닥  " + (lo.substr(0, k) if k > 0 else ""), bx, y, Color("ffd24a")])
+		y += LH
+		y = _para("체력이 거의 다 깎이면. " + (lo.substr(k + 1).strip_edges() if k > 0 else lo), bx + 8.0, y, bw - 8.0, Color.WHITE)
+		hits.append([y0, y, def.phases.size()])
+		y += 5.0
+	# 최종보스: 열 수 있는 차원
+	if def.has("dims"):
+		y += 3.0
+		body.append(["열리는 차원  (페이즈 2~4에 하나씩)", bx, y, Color("8a7a9a")])
+		y += LH + 2.0
+		var dt: Dictionary = Content.codex_text().get("_dims", {})
+		for w in Content.worlds():
+			body.append([w.name, bx, y, Color(w.bg[3])])
+			y += LH
+			y = _para(dt.get(w.id, ""), bx + 8.0, y, bw - 8.0, Color("d8d0e0")) + 4.0
+	body_h = y
+
+func _para(s: String, x: float, y: float, w: float, c: Color) -> float:
+	if s == "": return y
+	for ln in app.ui.wrap(s, w, "s").split("\n"):
+		body.append([ln, x, y, c])
+		y += LH
+	return y
+
+func _max_scroll() -> float:
+	return max(0.0, body_h - view.size.y)
+
+## 앞뒤의 아는 보스로 넘긴다
+func _step(d: int) -> void:
+	var n: int = book.list.size()
+	var j := idx
+	for k in n:
+		j = posmod(j + d, n)
+		if book.known(book.list[j].def.id):
+			if j != idx:
+				app.snd.play("select")
+				_pick(j)
+				book.sel = j
+				book._show_sel()
+			return
+
+func _preview(ph: int) -> void:
+	app.snd.play("select")
+	app.push(load("res://game/scenes/codex_preview.gd").new(app, it, ph))
+
+func update(dt: float) -> void:
+	t += dt
+	var inp = app.inp
+	for id in inp.pointers:
+		var p: Dictionary = inp.pointers[id]
+		if not _ptr.has(id):
+			if view.has_point(p.start): _ptr[id] = p.pos.y
+			continue
+		scroll -= p.pos.y - _ptr[id]
+		_ptr[id] = p.pos.y
+	for id in _ptr.keys():
+		if not inp.pointers.has(id): _ptr.erase(id)
+	scroll += inp.wheel * LH * 2.0
+	if inp.held("up"): scroll -= 160.0 * dt
+	if inp.held("down"): scroll += 160.0 * dt
+	scroll = clamp(scroll, 0.0, _max_scroll())
+	var nv: Vector2i = inp.nav()
+	if nv.x != 0: _step(nv.x)
+	if inp.tapped(prev_btn): _step(-1)
+	if inp.tapped(next_btn): _step(1)
+	if inp.back() or inp.tapped(close_btn):
+		app.snd.play("select")
+		app.pop()
+		return
+	if inp.confirm() or inp.tapped(pv_btn):
+		_preview(0)
+		return
+	for tp in inp.taps:
+		if not view.has_point(tp): continue
+		var yy: float = tp.y - view.position.y + scroll
+		for h in hits:
+			if yy >= h[0] - 2.0 and yy < h[1] + 2.0:
+				_preview(h[2])
+				return
+
+func draw(c: CanvasItem) -> void:
+	var ui = app.ui
+	ui.dim(0.85)
+	ui.panel(box.position.x, box.position.y, box.size.x, box.size.y, col, Color(0.06, 0.04, 0.1, 0.97))
+	var por: Dictionary = app.assets.bosses[def.id].portraits
+	ui.portrait(por.get("base"), 16, 18, 96, Color.WHITE, col)
+	var x := 120.0
+	var w = it.world
+	ui.text({"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind], x, 18, {"size": "s", "color": Color("8a7a9a")})
+	ui.text(def.title, x, 31, {"size": "s", "color": Color("d8c8e8")})
+	ui.text(def.name, x, 43, {"size": "l", "color": col})
+	ui.text(w.name, x, 70, {"size": "s", "color": Color(w.bg[3])})
+	var rec: Dictionary = app.save.d.codex.get(def.id, {})
+	ui.text("만남 %d · 격파 %d" % [int(rec.get("met", 0)), int(rec.get("down", 0))], x, 84, {"size": "s", "color": Color("b8a8c8")})
+	# 쓰러뜨린 캐릭터: 버스트 아이콘을 작게
+	var by: Array = rec.get("by", [])
+	var ix := x
+	for cid in by:
+		var ic: Texture2D = app.assets.icons.get("icon-burst-" + cid)
+		if ic == null: continue
+		c.draw_texture_rect(ic, Rect2(ix, 98, 13, 13), false)
+		ix += 15.0
+		if ix > box.end.x - 18.0: break
+	_draw_stage(c, w)
+	# 본문
+	var hl := -1
+	if not hits.is_empty():
+		for tp in app.inp.pointers.values():
+			if view.has_point(tp.pos):
+				var yy: float = tp.pos.y - view.position.y + scroll
+				for h in hits:
+					if yy >= h[0] and yy < h[1]: hl = h[2]
+	for h in hits:
+		if h[2] != hl: continue
+		var ry: float = view.position.y + h[0] - scroll
+		c.draw_rect(Rect2(view.position.x, ry - 1, view.size.x - 6, h[1] - h[0] + 2), Color(col, 0.15))
+	for b in body:
+		var y: float = view.position.y + b[2] - scroll
+		if y < view.position.y - 1.0 or y + LH > view.end.y + 1.0: continue
+		ui.text(b[0], b[1], y, {"size": "s", "color": b[3]})
+	var ms := _max_scroll()
+	if ms > 0.0:
+		var tx: float = box.end.x - 7.0
+		c.draw_rect(Rect2(tx, view.position.y, 2, view.size.y), Color(0.25, 0.2, 0.35))
+		var th: float = max(16.0, view.size.y * view.size.y / body_h)
+		c.draw_rect(Rect2(tx, view.position.y + (view.size.y - th) * scroll / ms, 2, th), col)
+	ui.button(pv_btn, "패턴 미리보기", true, {"size": "s"})
+	ui.button(close_btn, "닫기", false, {"size": "s"})
+
+## 도트 무대: 그 세계 하늘색 위에서 대기 모션, 몇 초마다 공격 모션
+func _draw_stage(c: CanvasItem, w) -> void:
+	var ui = app.ui
+	var top := Color(w.bg[0]); var bot := Color(w.bg[2])
+	var n := 10
+	for i in n:
+		c.draw_rect(Rect2(stage.position.x, stage.position.y + stage.size.y * i / n, stage.size.x, ceilf(stage.size.y / n)), top.lerp(bot, float(i) / (n - 1)))
+	c.draw_rect(stage, Color(col, 0.5), false, 1.0)
+	var B: Dictionary = app.assets.bosses[def.id].sheet
+	var m: Dictionary = B.meta
+	var fw: float = m.frame[0]
+	var fh: float = m.frame[1]
+	var cyc: float = fmod(t, 4.0)
+	var atk: bool = cyc > 2.8 and m.animations.has("attack")
+	var an: Dictionary = m.animations.attack if atk else m.animations.idle
+	var at: float = cyc - 2.8 if atk else t
+	var fr: int = an.frames[mini(int(at * an.fps), an.frames.size() - 1) if atk else int(at * an.fps) % an.frames.size()]
+	var k: float = 1.0 if fh <= stage.size.y - 8.0 else (stage.size.y - 8.0) / fh
+	var bob: float = roundf(sin(t * 2.0) * 2.0)
+	var dst := Rect2(roundf(stage.get_center().x - fw * k / 2.0), roundf(stage.get_center().y - fh * k / 2.0 + bob), fw * k, fh * k)
+	c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh))
+	ui.text("◀", prev_btn.get_center().x, prev_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
+	ui.text("▶", next_btn.get_center().x, next_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
+
+func state() -> Dictionary:
+	return {"screen": "codex_entry", "id": def.id, "scroll": scroll, "body_h": body_h}

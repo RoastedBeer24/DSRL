@@ -232,7 +232,14 @@ func draw_game(c: CanvasItem) -> void:
 	ui.glow.clear()
 	ui.under.clear()
 	D.off = Vector2.ZERO
-	for s in scenes:
+	# 화면을 다 덮는 장면(opaque := true)이 있으면 그 아래 장면은 그리지 않는다
+	var first := 0
+	for i in range(scenes.size() - 1, -1, -1):
+		if scenes[i].get("opaque") == true:
+			first = i
+			break
+	for i in range(first, scenes.size()):
+		var s = scenes[i]
 		ui.top = s == scenes[-1]
 		s.draw(c)
 	ui.top = true

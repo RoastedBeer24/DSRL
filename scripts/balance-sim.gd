@@ -12,14 +12,13 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Assets = preload("res://game/core/assets.gd")
 const Run = preload("res://game/run/run.gd")
+const Bot = preload("res://game/run/bot.gd")
 
 class FakeApp:
 	var assets
 
 var app := FakeApp.new()
 var dash_farm := false     # 세 번째 인자 dash: 대시가 준비되면 탄 사이로 적극적으로 대시한다 (게이지 측정용)
-const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 30.0},
-	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}}
 var dirs: Array = []
 
 func _init() -> void:
@@ -225,84 +224,11 @@ func _mid(id: String, only: String) -> void:
 				S.max = max(S.max, g.bul.size())
 			print("%-8s %-10s %-11s %5.1f초  맞음 %2d  최대 탄 %d" % [id, w.id, ms[i].id, S.t, S.hits, S.max])
 
-# 다음 0.3초 동안 기체가 그 방향으로 움직인다고 보고, 가까이 올 탄의 위험을 더한다
 func _danger(g, pos: Vector2, hr: float) -> float:
-	var d := 0.0
-	for b in g.bul:
-		if b.dead: continue
-		var v: Vector2 = Vector2.from_angle(b.ang) * (0.0 if (b.halt > 0.0 and b.t >= b.halt) else b.sp)
-		var bp: Vector2 = Vector2(b.x, b.y)
-		var rel: Vector2 = bp - pos
-		if rel.length() > 90.0: continue
-		var rr: float = b.b.r + hr + 3.0
-		for k in [0.0, 0.08, 0.16, 0.28]:
-			var q: Vector2 = rel + v * k
-			var dist: float = q.length()
-			if dist < rr: d += 100.0 / (1.0 + k * 6.0)
-			elif dist < rr + 10.0: d += 4.0
-	for bm in g.beams:
-		var dir: Vector2 = Vector2.from_angle(bm.ang)
-		var rel2: Vector2 = pos - Vector2(bm.x, bm.y)
-		var along: float = rel2.dot(dir)
-		var side: float = abs(rel2.cross(dir))
-		if along > 0.0 and side < bm.width / 2.0 + hr + 6.0: d += 300.0 if bm.t > bm.warn - 0.35 else 40.0
-	return d
+	return Bot.danger(g, pos, hr)
 
 func _bot(g, p) -> Dictionary:
-	var c := {"ax": 0.0, "ay": 0.0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.UP, "burst": false, "pause": false}
-	if p.dash_t > 0.0: return c
-	var st: Dictionary = p.def.stats
-	var hr: float = st.hit_r
-	var tgt = g.boss if g.boss else g.nearest(p.x, p.y)
-	# 캐릭터마다 사람이 할 법한 자리: 마린·루카는 사거리가 짧은 보조 무기를 쓰려고 보스에게 붙고, 페이지는 글자 덫이 닿게 다가가고,
-	# 네지는 포탑을 깔려고, 토비는 기세를 올리려고 좌우로 움직인다
-	var want := Vector2(tgt.x if tgt else C.W / 2.0, 400.0)
-	var style: Dictionary = STYLE.get(p.def.id, {})
-	if tgt and style.has("dy"): want.y = clamp(tgt.y + style.dy, 200.0, 420.0)
-	if style.has("sway"): want.x = clamp(want.x + style.sway * sin(g.time * 1.3), 12.0, C.W - 12.0)
-	var best := 1e18
-	var pick := Vector2.ZERO
-	var pick_focus := false
-	var here := _danger(g, Vector2(p.x, p.y), hr)
-	for f in [false, true]:
-		var sp: float = st.focus_speed if f else st.speed
-		for dv in dirs:
-			var np: Vector2 = Vector2(p.x, p.y) + dv * sp * 0.15
-			np.x = clamp(np.x, 8.0, C.W - 8.0); np.y = clamp(np.y, 20.0, C.H - 14.0)
-			var score: float = _danger(g, np, hr) + np.distance_to(want) * 0.15 + (0.5 if f else 0.0)
-			if score < best:
-				best = score; pick = dv; pick_focus = f
-	c.ax = pick.x; c.ay = pick.y; c.focus = pick_focus
-	# 피할 곳이 없으면 대시 (위험이 가장 낮은 쪽으로)
-	if best >= 100.0 and here >= 100.0 and p.dash_cd <= 0.0:
-		var bd := Vector2.UP
-		var bs := 1e18
-		for dv in dirs:
-			if dv == Vector2.ZERO: continue
-			var np: Vector2 = Vector2(p.x, p.y) + dv * C.DASH.dist
-			if np.x < 8 or np.x > C.W - 8 or np.y < 20 or np.y > C.H - 14: continue
-			var s2: float = _danger(g, np, hr)
-			if s2 < bs: bs = s2; bd = dv
-		c.dash = true; c.dash_dir = bd
-	# 적극적인 대시: 지나가는 길에 탄이 둘 이상 있고 내릴 자리가 안전하면 뚫고 지나간다
-	if dash_farm and not c.dash and p.dash_cd <= 0.0 and g.boss:
-		var bd2 := Vector2.ZERO
-		var bn := 1
-		for dv in dirs:
-			if dv == Vector2.ZERO: continue
-			var a0 := Vector2(p.x, p.y)
-			var a1: Vector2 = a0 + dv * C.DASH.dist
-			if a1.x < 8 or a1.x > C.W - 8 or a1.y < 120 or a1.y > C.H - 14: continue
-			if _danger(g, a1, hr) >= 100.0: continue
-			var n := 0
-			for b in g.bul:
-				if b.dead: continue
-				var q: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(b.x, b.y), a0, a1)
-				if q.distance_to(Vector2(b.x, b.y)) < b.b.r + C.DODGE.r: n += 1
-			if n > bn: bn = n; bd2 = dv
-		if bd2 != Vector2.ZERO: c.dash = true; c.dash_dir = bd2
-	if p.gauge >= 100.0 and g.boss and g.boss.state == "fight": c.burst = true
-	return c
+	return Bot.decide(g, p, {"dash_farm": dash_farm})
 
 # 순수 화력 (dps: 강화 없음, dpsmax: 모든 강화 최대): 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110)에 서서 20초 동안 준 피해. 강화 없음.
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.

@@ -6,7 +6,7 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 
 const HELP := [
-	"/unlock all   모든 해금 요소를 푼다",
+	"/unlock all   모든 해금 요소를 푼다 (도감 전부 포함)",
 	"/lock all     해금을 모두 되돌린다",
 	"/stones 수    차원석을 그 수로 맞춘다",
 	"/help         명령 목록",
@@ -73,6 +73,7 @@ func run(cmd: String) -> void:
 				if not d.unlocked.has(id):
 					d.unlocked.append(id)
 					n += 1
+			d.codex_all = true
 			app.save.flush()
 			_out("모두 해금했습니다 (새로 %d개)" % n, Color("9affc8"))
 		"/lock":
@@ -80,6 +81,7 @@ func run(cmd: String) -> void:
 				_out("쓰는 법: /lock all", Color("ff8a7a"))
 				return
 			d.unlocked = []
+			d.codex_all = false
 			app.save.flush()
 			_out("해금을 모두 되돌렸습니다", Color("9affc8"))
 		"/stones":

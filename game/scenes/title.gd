@@ -21,7 +21,7 @@ func _init(a) -> void:
 	ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
 	bg = Bg.new(Content.final_world(), 3)
-	items = [["혼자 하기", "solo"], ["같이 하기 (LAN)", "coop"], ["설정", "settings"]]
+	items = [["혼자 하기", "solo"], ["같이 하기 (LAN)", "coop"], ["보스 도감", "codex"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
 	app.snd.music("title")
 	app.snd.duck(false)
@@ -107,6 +107,9 @@ func update(dt: float) -> void:
 		"coop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/lobby.gd").new(app))
+		"codex":
+			app.snd.play("select")
+			app.push(load("res://game/scenes/codex.gd").new(app))
 		"settings":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/settings.gd").new(app))

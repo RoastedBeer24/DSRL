@@ -10,7 +10,7 @@ Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **27
 | 뼈대 | `game/main.gd`, `game/core/` | 화면 배치, 입력, 소리, 저장, 그리기 도구, 통신. 게임 내용을 모른다 |
 | 규칙 | `game/run/` | 런 한 판: 구역 진행, 플레이어, 적, 탄, 피격, 강화, 코옵 동기화 |
 | 내용 | `game/content/` | 캐릭터, 세계(적·보스 패턴), 강화, 대사. `g`(런)의 기능만 쓴다 |
-| 화면 | `game/scenes/` | 제목, 플레이·HUD, 대화, 강화, 결과, 일시정지, 설정, 로비 |
+| 화면 | `game/scenes/` | 제목, 플레이·HUD, 대화, 강화, 결과, 일시정지, 설정, 로비, 보스 도감 |
 
 규칙:
 - `class_name` 과 autoload 를 쓰지 않는다. 스크립트는 `const X = preload("res://…")` 로 잇는다 (업데이트 묶음으로 스크립트를 바꿔 끼우기 위해서다).
@@ -32,6 +32,7 @@ main.gd (Control, 창 전체)
 - `main.layout()` 이 창 크기에 맞춰 배율과 위치를 정한다. PC 는 가운데, 모바일은 위쪽에 붙이고 남는 아래 공간에 터치 버튼을 둔다.
 - 초상화는 `ui.portrait()` 로 그린다. 틀은 게임 화면에, 그림은 `ui.hires` 에 쌓였다가 overlay 가 창 해상도로 그린다.
 - 고정 간격 갱신(1/60초): `main._process` → `_step()` → 맨 위 장면의 `update()`.
+- 장면 스택은 아래부터 다 그린다. 화면을 다 덮는 장면은 `var opaque := true` 를 두면 그 아래 장면을 건너뛴다(도감 목록·패턴 미리보기).
 
 ## 런 (`game/run/run.gd`)
 
@@ -116,7 +117,7 @@ main.gd (Control, 창 전체)
 | 캐릭터 추가 | `game/content/` 에 스크립트를 만들고 `index.gd` 의 `CHAR_SCRIPTS` 에 한 줄. 그림은 `assets/characters/<asset>-sheet.png/.json` 과 `-portrait*.png`, 대사는 `story/<id>.json`. 제목 화면의 선택과 코옵은 목록을 그대로 쓴다. 정보창(초상화를 누르면 뜸) 글은 캐릭터 스크립트의 `info` |
 | 세계·적·보스 패턴 | `game/content/worlds/*.gd` (추가하면 `index.gd` 의 `WORLD_SCRIPTS` 에 한 줄) |
 | 니힐이 여는 차원 | 세계 파일 끝의 `var nihil := {"name", "phase": func(g, e)}` — 그 세계의 힘을 빌린 니힐 패턴. 새 세계를 넣을 때 **반드시 같이 만든다.** 보스 정의 `"dims": n` 이면 등장 때 세계 n개를 무작위로 골라 `e.dims` 에 두고("B" 메시지로 게스트에게도), `run.gd` 의 `dim_world(e)`·`portal`(전환 중 0→1)·`dim_id` 로 연출한다. 그리기 `draw.gd` 의 `_portal`, 배경 섞기 `play.gd` 의 `_dim_bg`, 이름 `hud.gd` |
-| 밸런스 측정 | `scripts/balance-sim.gd` — 화면 없이 런을 끝까지 돌린다 (탄을 피하는 봇, 무작위 강화). `godot --headless --path . -s scripts/balance-sim.gd -- <캐릭터 id,… 또는 all> <시드 수> [dash\|dps\|dpsmax\|dps6\|dps1]`. 인자가 없으면 런을 끝까지 돌려 보스별 시간을 찍는다. `dash` 는 대시로 탄을 뚫고 다녀 게이지를 재고, `dps` 는 강화 없이 보스 밑에서 20초 화력을 잰다(멀리·가까이·좌우로 흔들며). `dpsmax` 는 강화를 다 모은 상태로, `dps6` 은 무작위 6장(한 런 분량)을 고른 상태로, `dps1` 은 공격 카드 하나씩 최대 단계로 기본과 비교한다. 마무리·기세·대시·저속 카드는 이 측정에 잡히지 않는다. 캐릭터마다 사람이 할 법한 자리는 맨 위 `STYLE` |
+| 밸런스 측정 | `scripts/balance-sim.gd` — 화면 없이 런을 끝까지 돌린다 (탄을 피하는 봇, 무작위 강화). `godot --headless --path . -s scripts/balance-sim.gd -- <캐릭터 id,… 또는 all> <시드 수> [dash\|dps\|dpsmax\|dps6\|dps1]`. 인자가 없으면 런을 끝까지 돌려 보스별 시간을 찍는다. `dash` 는 대시로 탄을 뚫고 다녀 게이지를 재고, `dps` 는 강화 없이 보스 밑에서 20초 화력을 잰다(멀리·가까이·좌우로 흔들며). `dpsmax` 는 강화를 다 모은 상태로, `dps6` 은 무작위 6장(한 런 분량)을 고른 상태로, `dps1` 은 공격 카드 하나씩 최대 단계로 기본과 비교한다. 마무리·기세·대시·저속 카드는 이 측정에 잡히지 않는다. 캐릭터마다 사람이 할 법한 자리는 `game/run/bot.gd` 의 `STYLE`. `audit` 는 보스 페이즈마다 회피 봇이 맞은 수·궁지·기습·탄 수를 찍는다 |
 | 플레이어 탄의 피해 | `pierce` 는 적과 겹친 동안 **초당** `dmg`, `pen` 은 적마다 한 번씩 `dmg` (꿰뚫는 수). 빠르게 지나가는 꿰뚫는 탄은 `pen` 을 쓴다 |
 | 페이즈별 브금 | 보스 정의 `"music_phase": {페이즈: "곡"}` → `play.gd` 의 bossShift |
 | 탄 모양 추가 | `scripts/make-sprites.py` 에 그림(그 뒤 `scripts/make-glow.py`), `game/core/assets.gd` 의 `BULLET_SHAPES` 에 성질 |
@@ -141,4 +142,7 @@ main.gd (Control, 창 전체)
 | 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번) |
 | 소리 음량·파일 | `cfg.gd` 의 `SFX_VOL`, `assets/audio/` |
 | 브금 반복 지점 | `assets/audio/loops.json` (곡마다 [시작, 끝] 초). 원본 `assets/audio/src/music-*.mp3` 에서 `scripts/bake-music-loop.py` 가 `music-*.ogg` 를 굽는다(끝을 자르고 이음매를 겹쳐 두고, 가져오기 설정의 `loop_offset` 에 시작 지점). 새 곡을 넣으면 원본을 src 에 두고 지점을 고른 뒤 굽는다 |
+| 보스 도감 | 목록 `game/scenes/codex.gd`(항목은 `index.gd` 의 `codex_entries()`: 세계 순서로 구역 보스, 중간보스, 맨 끝 최종보스. `wip` 세계는 빠진다), 상세 `codex_entry.gd`, 패턴 미리보기 `codex_preview.gd`. 글(소개·페이즈 설명·바닥 패턴 `"low": "이름: 설명"`, 니힐 차원 `_dims`)은 `game/content/codex.json` — 보스를 추가하거나 패턴을 바꾸면 같이 고친다. 페이즈 이름은 보스 정의의 `phase_names` |
+| 도감 기록 | `save.d.codex[보스 id] = {met, down, by:[캐릭터 id]}` 를 `play.gd` 의 `_codex()` 가 bossSpawn·bossDown 때 적는다(코옵 게스트도 자기 기기에). `save.d.codex_all` 이면 전부 보인다(콘솔 `/unlock all`, `/lock all` 이 끈다). 설정의 진행 초기화가 둘 다 지운다 |
+| 회피 봇 | `game/run/bot.gd` 의 `decide(g, p, {style, dash_farm, burst})` — 둘레 여덟 방향을 0.3초 앞까지 내다보고 덜 위험한 쪽으로. 밸런스 측정(`balance-sim.gd`)과 패턴 미리보기가 같이 쓴다. 캐릭터마다 서는 자리는 `STYLE` |
 | 묶음 나누는 기준 | `tools/build_packs.gd` 의 `GROUPS` |

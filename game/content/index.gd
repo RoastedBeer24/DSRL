@@ -68,6 +68,31 @@ static func boss_ids(w) -> Array:
 		for m in ms: r.append(m.id)
 	return r
 
+## 도감에 싣는 보스 차례: [{def, world, kind("zone"·"mid"·"final")}, …]. 세계 차례대로 구역 보스 → 중간보스 둘, 맨 끝에 최종보스
+static func codex_entries() -> Array:
+	var out: Array = []
+	var fin = null
+	for w in all_worlds():
+		if w.get("wip"): continue
+		if w.final:
+			fin = w
+			continue
+		out.append({"def": w.boss, "world": w, "kind": "zone"})
+		var ms = w.get("midbosses")
+		if ms != null:
+			for m in ms: out.append({"def": m, "world": w, "kind": "mid"})
+	if fin: out.append({"def": fin.boss, "world": fin, "kind": "final"})
+	return out
+
+static var _codex_text = null
+
+## 도감 글 (game/content/codex.json): 보스 id → {intro, phases[], low?}, "_dims" → 세계 id → 니힐이 그 차원을 열었을 때
+static func codex_text() -> Dictionary:
+	if _codex_text == null:
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://game/content/codex.json"))
+		_codex_text = j if j is Dictionary else {}
+	return _codex_text
+
 static func world(id: String):
 	for w in all_worlds():
 		if w.id == id: return w

@@ -41,6 +41,7 @@ func _init(a, run) -> void:
 		snd.play("warn"))
 	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
+		_codex(e.def.id, "met")
 		# 중간보스: 이야기도 전용 곡도 없다. 세계 곡을 그대로 두고 이름표만 띄운다
 		if e.def.get("mid", false):
 			mid_card = {"def": e.def, "t": 0.0}
@@ -62,6 +63,7 @@ func _init(a, run) -> void:
 			snd.voice(ls[0].voice)
 			app.save.d.seen[ls[0].id] = true)
 	g.on("bossDown", func(e, _b):
+		_codex(e.def.id, "down")
 		snd.play("boom")
 		if e.def.get("mid", false): return
 		snd.music("")
@@ -103,6 +105,18 @@ func _on_zone(w) -> void:
 	banner = null
 	mid_card = null
 	handled_end = false
+
+## 도감 기록: 보스를 만났다(met) / 쓰러뜨렸다(down, 쓰러뜨린 내 캐릭터도 적는다). 코옵에서도 각자 자기 기기에 적는다
+func _codex(id: String, kind: String) -> void:
+	var cx: Dictionary = app.save.d.codex
+	if not cx.has(id): cx[id] = {"met": 0, "down": 0, "by": []}
+	var r: Dictionary = cx[id]
+	r[kind] = int(r.get(kind, 0)) + 1
+	if kind == "down":
+		var by: Array = r.get("by", [])
+		if not by.has(g.me.def.id): by.append(g.me.def.id)
+		r.by = by
+	app.save.flush()
 
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:

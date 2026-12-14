@@ -18,6 +18,8 @@ static func defaults() -> Dictionary:
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
+		# 도감: 보스 id → { met 만난 횟수, down 쓰러뜨린 횟수, by 쓰러뜨린 캐릭터 id 목록 }. codex_all 이면 만나지 않아도 전부 보인다 (/unlock all)
+		"codex": {}, "codex_all": false,
 	}
 
 func _init() -> void:
@@ -50,7 +52,7 @@ func flush() -> void:
 	if f: f.store_string(JSON.stringify(d))
 
 func reset_progress() -> void:
-	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []
+	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
 	flush()
 
 func reset_all() -> void:
