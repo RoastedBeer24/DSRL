@@ -32,6 +32,7 @@ static func petal_ring(g, e, n: int, kind: String) -> void:
 	e.v.pr = e.v.get("pr", 0) + 1
 	var tag: String = "pr%d" % (e.v.pr % 4)
 	P.ring(g, e, n, 62.0, e.t * 0.7, kind, {"acc": -1.2, "max": 0.0, "wf": 2.6, "tag": tag})
+	g.efx("efx-forest-petals", e.x, e.y, {"sc": 1.3})   # 이펙트: 꽃잎 회오리
 	e.v["fall_" + tag] = e.pt + 1.2
 
 static func petal_fall(g, e) -> void:
@@ -49,6 +50,7 @@ static func spores(g, e) -> void:
 	for i in 5:
 		g.shoot(e.x, e.y, a + (i - 2) * 0.42, 74.0 + (i % 2) * 18.0, "spore:violet", {"halt": 0.9, "hold": 9.0,
 			"tag": "spore", "fuse": 2.3, "on_fuse": func(g2, b):
+				g2.efx("efx-forest-spore", b.x, b.y)   # 이펙트: 포자가 퐁 터진다
 				P.ring_at(g2, b.x, b.y, 8, 58.0, g2.rng.randf() * TAU, "spore:gold")})
 	e.v.sw = e.pt + 1.6
 
@@ -56,6 +58,8 @@ static func spores(g, e) -> void:
 static func vine_half(g, left: bool) -> void:
 	var w: float = g.W / 2.0 - 14.0
 	var x: float = w / 2.0 if left else g.W - w / 2.0
+	# 이펙트: 막힐 쪽 위에서 뿌리가 뚫고 내려온다 (예고를 돕는다)
+	for k in 3: g.efx("efx-forest-roots", x + (k - 1) * w * 0.32, 26.0, {"rot": PI, "sc": 1.2})
 	g.beam(x, -10.0, P.DOWN, {"warn": 1.2, "life": 1.8, "width": w, "len": 520.0, "color": COL, "style": "vine"})
 
 ## 뿌리: 아래에서 솟는 덩굴 광선
@@ -67,6 +71,8 @@ static func seasons(g, e) -> void:
 	var s: int = int(e.pt / 4.0) % 4
 	if s != e.v.get("sea", -1):
 		e.v.sea = s
+		# 이펙트: 계절이 바뀌면 그 계절 빛깔의 회오리 (봄 꽃잎·여름 잎·가을 단풍·겨울 서리)
+		g.efx(["efx-forest-petals", "efx-forest-leaves", "efx-forest-maple", "efx-forest-frost"][s], e.x, e.y, {"sc": 1.6})
 		if s == 3:
 			# 겨울: 얼어붙은 고리가 멈췄다가 곧게 떨어진다
 			g.boss_attack(e)
@@ -114,7 +120,12 @@ var boss := {
 			petal_fall(g, e)
 			if e.hp / e.mx < 0.12 and P.tick(g, e, "R", 1.5):
 				var tp = g.target_for(e.x, e.y)
-				root(g, clamp(tp.x, 8.0, g.W - 8.0)),
+				root(g, clamp(tp.x, 8.0, g.W - 8.0))
+				e.v.rt = e.pt + 0.9      # 이펙트: 뿌리가 솟는 순간
+				e.v.rx = clamp(tp.x, 8.0, g.W - 8.0)
+			if e.v.has("rt") and e.pt >= e.v.rt:
+				e.v.erase("rt")
+				g.efx("efx-forest-roots", e.v.rx, g.H - 2.0, {"sc": 1.3}),
 	],
 }
 
@@ -126,6 +137,7 @@ var nihil := {
 		if P.tick(g, e, "d1", 4.8):
 			g.boss_attack(e)
 			for sx in [-1.0, 1.0]:
+				g.efx("efx-forest-roots", 10.0 if sx < 0 else g.W - 10.0, 26.0, {"rot": PI, "sc": 1.2})   # 이펙트: 위에서 덩굴 뿌리가 뚫고 내려온다
 				g.beam(6.0 if sx < 0 else g.W - 6.0, -10.0, P.DOWN, {"warn": 0.9, "life": 2.8, "width": 16.0, "len": 520.0, "vx": -sx * 24.0, "color": COL, "style": "vine"})
 		if P.tick(g, e, "d2", 0.22):
 			g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 56.0, "petal:pink", {"wa": 0.6, "wf": 2.4}),
@@ -152,7 +164,8 @@ static func _charge(g, e, turn: bool) -> void:
 	P.warn_line(g, p0.x, p0.y, (p1 - p0).angle(), 0.9, 22.0, "6fc46a", (p1 - p0).length())
 	var p2 := Vector2(g.W - p1.x, p1.y - 70.0)
 	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, 22.0, "6fc46a", (p2 - p1).length())
-	P.later(g, e, 0.9, func(_g2, e2):
+	P.later(g, e, 0.9, func(g2, e2):
+		g2.efx("efx-forest-leaves", e2.x, e2.y)   # 이펙트: 돌진하며 잎이 흩날린다
 		e2.v.pos = p1
 		e2.v.move_k = 6.0)
 	for k in 5:
@@ -184,7 +197,11 @@ static func _beat(g, e, iv: float) -> void:
 	if e.v.n % 4 == 0: g.boss_attack(e)
 	var x: float = 20.0 + g.rng.randf() * (g.W - 40.0)
 	var y: float = 120.0 + g.rng.randf() * 160.0
-	P.mark(g, x, y, iv, "note:pink", func(g2, mx, my): P.ring_at(g2, mx, my, 6, 50.0, g2.rng.randf(), "spore:violet"))
+	# 이펙트: 박자 표식은 기본 모임 빛, 터질 때는 보랏빛 포자
+	g.efx("efx-gather-pink", x, y, {"sp": clampf(0.5 / iv, 0.4, 2.0)})
+	P.mark(g, x, y, iv, "note:pink", func(g2, mx, my):
+		g2.efx("efx-forest-spore-violet", mx, my)
+		P.ring_at(g2, mx, my, 6, 50.0, g2.rng.randf(), "spore:violet"), false)
 
 ## 작은 버섯: 기체 둘레에 자라났다가(맺힘) 터진다
 static func _sprout(g, e, n: int) -> void:
@@ -193,7 +210,9 @@ static func _sprout(g, e, n: int) -> void:
 		var a: float = g.rng.randf() * TAU
 		var x: float = clamp(tp.x + cos(a) * 60.0, 12.0, g.W - 12.0)
 		var y: float = clamp(tp.y + sin(a) * 60.0, 120.0, g.H - 12.0)
-		P.mark(g, x, y, 1.3, "spore:gold", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 46.0, 0.0, "spore:gold"))
+		# 이펙트: 작은 버섯이 자라났다가 1.3초에 퐁 터진다 (기본 모임·터짐 대신)
+		g.efx("efx-forest-sprout", x, y + 8.0)
+		P.mark(g, x, y, 1.3, "spore:gold", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 46.0, 0.0, "spore:gold"), false)
 
 var midbosses := [
 	{"id": "beetle", "name": "갑충 기사", "title": "뿔을 세운 갑충", "color": "6aa86a",

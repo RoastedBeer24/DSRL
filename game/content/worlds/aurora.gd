@@ -295,7 +295,7 @@ static func _column(g, e) -> void:
 		var x: float = clamp(tp.x + dx, 10.0, g.W - 10.0)
 		g.beam(x, g.H + 6.0, -P.DOWN, {"warn": 0.9, "life": 0.4, "width": 14.0, "color": "5aa0e0", "len": 360.0})
 		# 이펙트: 물기둥이 솟는 순간 바닥에서 물보라
-		P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-aurora-splash", x, g2.H - 2.0, {"sc": 1.3}))
+		P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-aurora-splash", x, g2.H - 16.0, {"sc": 1.3}))
 
 var midbosses := [
 	{"id": "yeti", "name": "설인 소녀", "title": "눈보라 속의 설인", "color": "d8f0ff",

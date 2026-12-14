@@ -6,7 +6,7 @@ import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
 export const meta = {
   name: "DSRL dokkaebi feathers", desc: "A wingbeat of black feathers: dark violet feathers scatter in a forward cone, tumbling and drifting, two wind streaks curl past. Faces right.",
   tags: ["dsrl", "dokkaebi", "wind", "one-shot"],
-  size: [80, 64], origin: [14, 32], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [80, 72], origin: [14, 36], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#120a22", "#3a2468", "#8a6ad8", "#d0c0ff", "#ffffff"], seed: 3 },
 };
 

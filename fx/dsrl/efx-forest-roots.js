@@ -19,7 +19,7 @@ export function draw(p, t, o) {
   if (t < 0.07) { p.disc(0, -2, 6, C[3], 0.7); p.glow(0, -4, 16, C[2], 0.5); }
   // 뿌리 세 가닥: 아래가 굵고 끝이 말린다
   for (let i = 0; i < 3; i++) {
-    const bx = (i - 1) * 7, lean = (i - 1) * 1.3, H = (i === 1 ? 32 : 22) * grow, curl = (i === 1 ? 0.8 : (i - 1)) * 1.2;
+    const bx = (i - 1) * 7, lean = (i - 1) * 1.3, H = (i === 1 ? 32 : 22) * grow, curl = (i === 1 ? 0.8 : -(i - 1)) * 1.2;
     let x = bx, y = 0, a = -Math.PI / 2 + lean * 0.4;
     for (let j = 0; j <= H; j += 0.5) {
       const q = j / Math.max(H, 1), w = 2.6 * (1 - q * 0.8);

@@ -97,5 +97,57 @@
    ],
    "seed": 5
   }
+ },
+ "efx-forest-leaves": {
+  "from": "efx-forest-petals",
+  "opts": {
+   "palette": [
+    "#0c1a0e",
+    "#2a7a30",
+    "#7cd060",
+    "#d0ffa0",
+    "#ffffff"
+   ],
+   "seed": 6
+  }
+ },
+ "efx-forest-maple": {
+  "from": "efx-forest-petals",
+  "opts": {
+   "palette": [
+    "#2a0e04",
+    "#b04a14",
+    "#ff9a3a",
+    "#ffd890",
+    "#ffffff"
+   ],
+   "seed": 8
+  }
+ },
+ "efx-forest-frost": {
+  "from": "efx-forest-petals",
+  "opts": {
+   "palette": [
+    "#0c2a4a",
+    "#4a8ac0",
+    "#a8e0ff",
+    "#e8f8ff",
+    "#ffffff"
+   ],
+   "seed": 9
+  }
+ },
+ "efx-forest-spore-violet": {
+  "from": "efx-forest-spore",
+  "opts": {
+   "palette": [
+    "#1a0a2a",
+    "#6a3a9a",
+    "#c080e0",
+    "#f0d0ff",
+    "#ffffff"
+   ],
+   "seed": 5
+  }
  }
 }

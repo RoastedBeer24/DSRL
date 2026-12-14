@@ -26,7 +26,7 @@ var enemies := {
 ## 시간 정지 시계판: 탄이 퍼진 뒤 멈추는 순간과 다시 흐르는 순간에 맞춰 보스 둘레에 시계판이 서고 바늘이 멈췄다가 흩어진다.
 ## 시트는 멈춤 0.55초 + 정지 0.8초(합 1.35초)에 맞춰 그렸고, 다른 길이면 재생 속도로 맞춘다
 static func _dial(g, e, halt: float, hold: float, fx := "efx-clockwork-dial", sc := 1.25) -> void:
-	g.efx(fx, 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (halt + hold), "sc": sc, "a": 0.8})
+	g.efx(fx, 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (halt + hold), "sc": sc, "a": 1.0})
 
 ## 바닥(체력 12% 아래) · 자정의 종: 시계 눈금마다 광선(돌아가며 비껴 선다), 아래쪽 두 칸은 매번 다른 곳이 빈다 + 시간 정지 톱니
 ## 광선이 나가는 순간 자정의 종이 울린다(efx-clockwork-bell)
