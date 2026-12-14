@@ -111,9 +111,12 @@ jobs:
           test -s build/android/DSRL.apk
           cp build/android/DSRL.apk build/DSRL.apk
 
+      # 실행 기록에 붙여 두는 사본. 배포본은 Releases 에 있으므로 저장 용량이 차서 실패해도 배포는 계속한다
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: dsrl-build-${{ env.BUILD }}
+          retention-days: 3
           path: |
             build/DSRL-windows.zip
             build/DSRL.apk
