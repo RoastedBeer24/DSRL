@@ -6,8 +6,8 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const ROW := 96.0         # 한 줄 높이 (세계 이름 + 카드)
-const CW := 80.0          # 카드 폭
-const CG := 6.0           # 카드 사이
+const CW := 82.0          # 카드 폭
+const CG := 4.0           # 카드 사이
 const POR := 48.0         # 카드 초상화 크기
 
 var app
@@ -140,17 +140,20 @@ func _draw_card(c: CanvasItem, it: Dictionary) -> void:
 	var kn := known(def.id)
 	var is_sel: bool = it.i == sel
 	ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if is_sel else (col.darkened(0.3) if kn else Color("3a2a4a")), Color(0.08, 0.05, 0.12, 0.92))
-	var kind: String = {"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind]
-	ui.text(kind, r.get_center().x, r.position.y + 2, {"size": "s", "align": "center", "color": Color("8a7a9a")})
+	# 카드 폭에 안 들어가는 이름은 두 줄로 쓰고, 그 자리를 위해 위의 종류 글자를 생략한다
+	var two: bool = kn and ui.width(def.name, "s") > CW - 10.0 and def.name.contains(" ")
+	if not two:
+		var kind: String = {"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind]
+		ui.text(kind, r.get_center().x, r.position.y + 2, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 	var px: float = r.get_center().x - POR / 2.0
-	var py: float = r.position.y + 16.0
+	var py: float = r.position.y + (5.0 if two else 16.0)
 	if kn:
 		var por: Dictionary = app.assets.bosses[def.id].portraits
 		ui.portrait(por.get("base"), px, py, POR, Color.WHITE, col)
-		# 카드보다 긴 이름은 띄어쓰기를 뺀다
-		var nm: String = def.name
-		if ui.width(nm, "s") > CW - 6.0: nm = nm.replace(" ", "")
-		ui.text(nm, r.get_center().x, r.end.y - 13, {"size": "s", "align": "center", "color": col})
+		if two:
+			ui.text(ui.wrap(def.name, CW - 10.0, "s"), r.get_center().x, r.end.y - 26, {"size": "s", "align": "center", "color": col, "lh": 12})
+		else:
+			ui.text(def.name, r.get_center().x, r.end.y - 13, {"size": "s", "align": "center", "color": col})
 		var rec: Dictionary = app.save.d.codex.get(def.id, {})
 		if int(rec.get("down", 0)) > 0: ui.text("★", r.end.x - 4, r.position.y + 2, {"size": "s", "align": "right", "color": Color("ffd24a")})
 	else:

@@ -77,7 +77,8 @@ static func draw(app, g, play) -> void:
 			var w = g.world
 			var a: float = clamp(min(g.pt / 0.3, (C.INTRO_TIME - g.pt) / 0.3), 0.0, 1.0)
 			ui.text("최종 구역" if g.is_final else "구역 %d" % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
-			ui.text(w.name, C.W / 2, 64, {"size": "l", "align": "center", "alpha": a})
+			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
+			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
 			if not coop:
 				# 초상화와 한마디
 				var por: Dictionary = app.assets.chars[p.def.id].portraits

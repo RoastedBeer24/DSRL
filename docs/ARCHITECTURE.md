@@ -144,5 +144,6 @@ main.gd (Control, 창 전체)
 | 브금 반복 지점 | `assets/audio/loops.json` (곡마다 [시작, 끝] 초). 원본 `assets/audio/src/music-*.mp3` 에서 `scripts/bake-music-loop.py` 가 `music-*.ogg` 를 굽는다(끝을 자르고 이음매를 겹쳐 두고, 가져오기 설정의 `loop_offset` 에 시작 지점). 새 곡을 넣으면 원본을 src 에 두고 지점을 고른 뒤 굽는다 |
 | 보스 도감 | 목록 `game/scenes/codex.gd`(항목은 `index.gd` 의 `codex_entries()`: 세계 순서로 구역 보스, 중간보스, 맨 끝 최종보스. `wip` 세계는 빠진다), 상세 `codex_entry.gd`, 패턴 미리보기 `codex_preview.gd`. 글(소개·페이즈 설명·바닥 패턴 `"low": "이름: 설명"`, 니힐 차원 `_dims`)은 `game/content/codex.json` — 보스를 추가하거나 패턴을 바꾸면 같이 고친다. 페이즈 이름은 보스 정의의 `phase_names` |
 | 도감 기록 | `save.d.codex[보스 id] = {met, down, by:[캐릭터 id]}` 를 `play.gd` 의 `_codex()` 가 bossSpawn·bossDown 때 적는다(코옵 게스트도 자기 기기에). `save.d.codex_all` 이면 전부 보인다(콘솔 `/unlock all`, `/lock all` 이 끈다). 설정의 진행 초기화가 둘 다 지운다 |
+| 글자 넘침 | 칸에 맞는 크기 고르기는 `ui.fit(글, 폭, ["l","m","s"])`, 줄바꿈은 `ui.wrap`. 보스·세계·캐릭터·강화를 추가하거나 화면 배치를 바꾸면 `godot --headless --path . -s scripts/check-text-fit.gd` 로 넘치는 글자를 찾는다(칸 폭은 스크립트에 옮겨 적었으니 배치를 바꾸면 같이 고친다) |
 | 회피 봇 | `game/run/bot.gd` 의 `decide(g, p, {style, dash_farm, burst})` — 둘레 여덟 방향을 0.3초 앞까지 내다보고 덜 위험한 쪽으로. 밸런스 측정(`balance-sim.gd`)과 패턴 미리보기가 같이 쓴다. 캐릭터마다 서는 자리는 `STYLE` |
 | 묶음 나누는 기준 | `tools/build_packs.gd` 의 `GROUPS` |

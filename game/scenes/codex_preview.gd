@@ -29,7 +29,7 @@ var bar := Rect2(0, C.H - 30, C.W, 30)
 var b_prev := Rect2(4, C.H - 27, 26, 24)
 var b_next := Rect2(34, C.H - 27, 26, 24)
 var b_zone := Rect2(64, C.H - 27, 52, 24)
-var b_dim := Rect2(120, C.H - 27, 62, 24)
+var b_dim := Rect2(64, C.H - 27, 118, 24)    # 최종보스만: 구역 버튼 자리까지 쓴다
 var b_again := Rect2(186, C.H - 27, 36, 24)
 var b_close := Rect2(226, C.H - 27, 40, 24)
 
@@ -87,11 +87,22 @@ func _build() -> void:
 	hits = 0
 	t = 0.0
 	dim_bg = Bg.new(Content.world(dim), 7) if dim != "" and target > 0 else null
+	app.snd.music(_music())
+
+## 실제 전투와 같은 곡: 보스 전용 곡(페이즈에 따라 바뀌면 그 곡), 중간보스는 그 세계 곡
+func _music() -> String:
+	if it.kind == "mid": return it.world.music
+	var m: String = def.get("music", "boss-" + def.id)
+	var mp: Dictionary = def.get("music_phase", {})
+	for k in mp:
+		if mini(ph, def.phases.size() - 1) >= int(k): m = mp[k]
+	return m
 
 func update(dt: float) -> void:
 	var inp = app.inp
 	if inp.back() or inp.tapped(b_close):
 		app.snd.play("select")
+		app.snd.music("title")
 		app.pop()
 		return
 	var nv: Vector2i = inp.nav()
@@ -152,9 +163,9 @@ func draw(c: CanvasItem) -> void:
 	c.draw_rect(bar, Color(0.04, 0.02, 0.08, 0.7))
 	ui.button(b_prev, "◀", false, {"size": "s"})
 	ui.button(b_next, "▶", false, {"size": "s"})
-	ui.button(b_zone, "최종" if it.kind == "final" else "구역 %d" % (zone + 1), false, {"size": "s", "color": Color("8a7a9a") if it.kind == "final" else Color.WHITE})
+	if it.kind != "final": ui.button(b_zone, "구역 %d" % (zone + 1), false, {"size": "s"})
 	if dim != "":
-		ui.button(b_dim, Content.world(dim).name.left(6), false, {"size": "s", "color": Color(Content.world(dim).bg[3])})
+		ui.button(b_dim, "차원 · " + Content.world(dim).nihil.name, false, {"size": "s", "color": Color(Content.world(dim).bg[3])})
 	ui.button(b_again, "다시", false, {"size": "s"})
 	ui.button(b_close, "닫기", false, {"size": "s"})
 

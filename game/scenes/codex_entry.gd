@@ -156,7 +156,9 @@ func draw(c: CanvasItem) -> void:
 	var w = it.world
 	ui.text({"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind], x, 18, {"size": "s", "color": Color("8a7a9a")})
 	ui.text(def.title, x, 31, {"size": "s", "color": Color("d8c8e8")})
-	ui.text(def.name, x, 43, {"size": "l", "color": col})
+	# 긴 이름은 한 단계 작은 글씨로 (칸 안에서 세로 가운데)
+	var nsz: String = ui.fit(def.name, box.end.x - 6.0 - x, ["l", "m"])
+	ui.text(def.name, x, 43 if nsz == "l" else 49, {"size": nsz, "color": col})
 	ui.text(w.name, x, 70, {"size": "s", "color": Color(w.bg[3])})
 	var rec: Dictionary = app.save.d.codex.get(def.id, {})
 	ui.text("만남 %d · 격파 %d" % [int(rec.get("met", 0)), int(rec.get("down", 0))], x, 84, {"size": "s", "color": Color("b8a8c8")})

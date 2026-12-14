@@ -80,6 +80,12 @@ func width(s: String, size := "m") -> float:
 	var fs := _f(size)
 	return fs[0].get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs[1]).x
 
+## 너비 w 안에 들어가는 가장 큰 글자 크기 (sizes 순서대로 본다. 다 넘치면 마지막 크기)
+func fit(s: String, w: float, sizes := ["l", "m", "s"]) -> String:
+	for sz in sizes:
+		if width(s, sz) <= w: return sz
+	return sizes[-1]
+
 ## 너비 w 에 맞춰 줄바꿈한 문자열. 띄어쓰기에서 먼저 끊고, 한 단어가 너무 길면 글자에서 끊는다.
 func wrap(s: String, w: float, size := "m") -> String:
 	var out: Array = []
