@@ -1,0 +1,853 @@
+{
+ "frames": [
+  {
+   "filename": "efx-aurora-veil 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 1",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 2",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 3",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 4",
+   "frame": {
+    "x": 1088,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 5",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 6",
+   "frame": {
+    "x": 272,
+    "y": 128,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 7",
+   "frame": {
+    "x": 544,
+    "y": 128,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 8",
+   "frame": {
+    "x": 816,
+    "y": 128,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 9",
+   "frame": {
+    "x": 1088,
+    "y": 128,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 10",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 11",
+   "frame": {
+    "x": 272,
+    "y": 256,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 12",
+   "frame": {
+    "x": 544,
+    "y": 256,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 13",
+   "frame": {
+    "x": 816,
+    "y": 256,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 14",
+   "frame": {
+    "x": 1088,
+    "y": 256,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 15",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 16",
+   "frame": {
+    "x": 272,
+    "y": 384,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 17",
+   "frame": {
+    "x": 544,
+    "y": 384,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 18",
+   "frame": {
+    "x": 816,
+    "y": 384,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 19",
+   "frame": {
+    "x": 1088,
+    "y": 384,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 20",
+   "frame": {
+    "x": 0,
+    "y": 512,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 21",
+   "frame": {
+    "x": 272,
+    "y": 512,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 22",
+   "frame": {
+    "x": 544,
+    "y": 512,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 23",
+   "frame": {
+    "x": 816,
+    "y": 512,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 24",
+   "frame": {
+    "x": 1088,
+    "y": 512,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 25",
+   "frame": {
+    "x": 0,
+    "y": 640,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 26",
+   "frame": {
+    "x": 272,
+    "y": 640,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 27",
+   "frame": {
+    "x": 544,
+    "y": 640,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 28",
+   "frame": {
+    "x": 816,
+    "y": 640,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 29",
+   "frame": {
+    "x": 1088,
+    "y": 640,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 30",
+   "frame": {
+    "x": 0,
+    "y": 768,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 31",
+   "frame": {
+    "x": 272,
+    "y": 768,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 32",
+   "frame": {
+    "x": 544,
+    "y": 768,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 33",
+   "frame": {
+    "x": 816,
+    "y": 768,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 34",
+   "frame": {
+    "x": 1088,
+    "y": 768,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 35",
+   "frame": {
+    "x": 0,
+    "y": 896,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-aurora-veil 36",
+   "frame": {
+    "x": 272,
+    "y": 896,
+    "w": 272,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 128
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-aurora-veil.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1360,
+   "h": 1024
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-aurora-veil",
+    "from": 0,
+    "to": 36,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-aurora-veil",
+   "name": "DSRL aurora veil",
+   "fps": 20,
+   "loop": false,
+   "frames": 37,
+   "frameSize": [
+    272,
+    128
+   ],
+   "pivot": [
+    136,
+    0
+   ],
+   "columns": 5
+  }
+ }
+}

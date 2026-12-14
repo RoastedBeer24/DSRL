@@ -1,0 +1,853 @@
+{
+ "frames": [
+  {
+   "filename": "efx-dokkaebi-fire 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 1",
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 2",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 3",
+   "frame": {
+    "x": 108,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 4",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 5",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 6",
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 7",
+   "frame": {
+    "x": 252,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 8",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 9",
+   "frame": {
+    "x": 36,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 10",
+   "frame": {
+    "x": 72,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 11",
+   "frame": {
+    "x": 108,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 12",
+   "frame": {
+    "x": 144,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 13",
+   "frame": {
+    "x": 180,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 14",
+   "frame": {
+    "x": 216,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 15",
+   "frame": {
+    "x": 252,
+    "y": 48,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 16",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 17",
+   "frame": {
+    "x": 36,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 18",
+   "frame": {
+    "x": 72,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 19",
+   "frame": {
+    "x": 108,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 20",
+   "frame": {
+    "x": 144,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 21",
+   "frame": {
+    "x": 180,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 22",
+   "frame": {
+    "x": 216,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 23",
+   "frame": {
+    "x": 252,
+    "y": 96,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 24",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 25",
+   "frame": {
+    "x": 36,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 26",
+   "frame": {
+    "x": 72,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 27",
+   "frame": {
+    "x": 108,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 28",
+   "frame": {
+    "x": 144,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 29",
+   "frame": {
+    "x": 180,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 30",
+   "frame": {
+    "x": 216,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 31",
+   "frame": {
+    "x": 252,
+    "y": 144,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 32",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 33",
+   "frame": {
+    "x": 36,
+    "y": 192,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 34",
+   "frame": {
+    "x": 72,
+    "y": 192,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 35",
+   "frame": {
+    "x": 108,
+    "y": 192,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-fire 36",
+   "frame": {
+    "x": 144,
+    "y": 192,
+    "w": 36,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 48
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-dokkaebi-fire.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 288,
+   "h": 240
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-dokkaebi-fire",
+    "from": 0,
+    "to": 36,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-dokkaebi-fire",
+   "name": "DSRL dokkaebi fire",
+   "fps": 30,
+   "loop": false,
+   "frames": 37,
+   "frameSize": [
+    36,
+    48
+   ],
+   "pivot": [
+    18,
+    32
+   ],
+   "columns": 8
+  }
+ }
+}

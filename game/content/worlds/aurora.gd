@@ -35,6 +35,24 @@ static func lance(g, e, warn: float) -> void:
 	e.v.ly = e.y
 	# 조각은 광선이 다 사라진 뒤에 맺힌다
 	e.v.sh = e.pt + warn + 0.45
+	e.v.lf = e.pt + warn      # 이펙트: 창을 내지르는 순간
+
+## 이펙트: 창을 내지르는 순간 얼음 창날 섬광 (보기용, 두 페이즈가 매 걸음 부른다)
+static func lance_fx(g, e) -> void:
+	if e.v.has("lf") and e.pt >= e.v.lf:
+		e.v.erase("lf")
+		g.efx("efx-aurora-lance", e.v.lx, e.v.ly + 8.0, {"rot": P.DOWN, "a": 0.95})
+
+## 이펙트: 이름(tag)이 붙은 탄 자리마다 이펙트 (보기용). 많으면 n 개까지만 고르게 (g.vrng)
+static func _fx_tagged(g, tag: String, fx_name: String, n: int, o := {}) -> void:
+	var bs := []
+	for b in g.bul:
+		if not b.dead and b.tag == tag: bs.append(b)
+	var skip: float = float(bs.size()) / n if bs.size() > n else 1.0
+	var i: float = g.vrng.randf() * skip
+	while int(i) < bs.size():
+		g.efx(fx_name, bs[int(i)].x, bs[int(i)].y, o)
+		i += skip
 
 ## 창이 지나간 줄에서 양옆으로 퍼지는 얼음 조각 (위아래로 엇갈려 틈이 생긴다)
 static func lance_shards(g, e) -> void:
@@ -44,6 +62,7 @@ static func lance_shards(g, e) -> void:
 		var sx: float = 1.0 if k % 2 == 0 else -1.0
 		g.shoot(e.v.lx, y, 0.0 if sx > 0 else PI, 46.0, "shard:cyan", {"ghost": 0.35, "acc": 0.8, "max": 110.0})
 		g.shoot(e.v.lx, y + 12.0, PI if sx > 0 else 0.0, 46.0, "shard:cyan", {"ghost": 0.35, "acc": 0.8, "max": 110.0})
+		g.efx("efx-aurora-shatter", e.v.lx, y + 6.0, {"a": 0.8})   # 이펙트: 창이 지나간 얼음이 깨져 조각이 튄다
 		y += 30.0
 		k += 1
 
@@ -121,6 +140,7 @@ static func frost(g, e, shape: int, tag: String) -> void:
 					_cr(g, tp, x0 + c * dx + (dx * 0.5 if r % 2 else 0.0), y0 + r * dy, tag)
 
 static func shatter(g, tag: String) -> void:
+	_fx_tagged(g, tag, "efx-aurora-shatter", 18)   # 이펙트: 수정이 깨진다
 	g.morph(tag, {"split": 2, "spread": PI, "kind": "shard:cyan", "sp": 50.0})
 
 # ── 오로라 띠: 화면 위에서 한 줄씩 내려오는 빛의 띠. 띠마다 빈 자리가 있고, 그 자리가 물결처럼 옮겨 다닌다
@@ -143,6 +163,7 @@ var boss := {
 				e.v.erase("lock")
 				lance_aim(g, e)
 			if P.tick(g, e, "l", 2.6): lance(g, e, 1.0)
+			lance_fx(g, e)
 			if e.v.has("sh") and e.pt >= e.v.sh:
 				e.v.erase("sh")
 				lance_shards(g, e)
@@ -156,6 +177,7 @@ var boss := {
 				if sh >= e.v.get("shape", -1): sh += 1
 				e.v.shape = sh
 				frost(g, e, sh, "lat")
+				_fx_tagged(g, "lat", "efx-aurora-frost", 18)   # 이펙트: 수정 자리에 서리꽃이 자란다
 				e.v.bk = e.pt + 2.2
 				e.v.br = e.pt + 2.7
 			if e.v.has("bk") and e.pt >= e.v.bk:
@@ -182,7 +204,10 @@ var boss := {
 			if P.tick(g, e, "b", 1.0):
 				e.v.k = e.v.get("k", 0) + 1
 				band(g, e, g.W / 2 + sin(e.pt * 0.55) * 92.0, 46.0, "orb:green" if e.v.k % 2 else "orb:cyan")
+				# 이펙트: 화면 위쪽에 오로라 커튼이 일렁인다 (띠마다 겹쳐 끊기지 않게)
+				g.efx("efx-aurora-veil", g.W / 2, 0.0, {"under": true, "a": 0.7})
 			if P.tick(g, e, "l", 3.8): lance(g, e, 1.1)
+			lance_fx(g, e)
 			if e.v.has("sh") and e.pt >= e.v.sh: e.v.erase("sh"),
 	],
 }
@@ -195,6 +220,7 @@ var nihil := {
 		if P.tick(g, e, "d1", 3.6):
 			var tp = g.target_for(e.x, e.y)
 			lattice(g, e, clamp(tp.x, 70.0, g.W - 70.0) - 60.0, clamp(tp.y - 90.0, 130.0, 260.0), 4, 4, 40.0, 46.0, "nlat")
+			_fx_tagged(g, "nlat", "efx-aurora-frost", 16)   # 이펙트: 서리꽃
 			e.v.nb = e.pt + 2.0
 			e.v.ns = e.pt + 2.5
 		if e.v.has("nb") and e.pt >= e.v.nb:
@@ -231,6 +257,7 @@ static func _snowball(g, e, a: float) -> void:
 	P.warn_line(g, ex, ey, a, 0.7, 16.0, "d8f0ff", 260.0)
 	P.later(g, e, 0.7, func(g2, _e2):
 		g2.shoot(ex, ey, a, 130.0, "big:cyan", {"fuse": 1.9, "on_fuse": func(g3, b):
+			g3.efx("efx-aurora-snow", b.x, b.y, {"sc": 1.5})   # 이펙트: 눈덩이가 부서진다
 			P.ring_at(g3, b.x, b.y, 10, 58.0, g3.rng.randf() * TAU, "shard:white")}))
 
 ## 눈송이: 위에서 천천히 흩날린다
@@ -267,6 +294,8 @@ static func _column(g, e) -> void:
 	for dx in [0.0, 70.0 if g.rng.randf() < 0.5 else -70.0]:
 		var x: float = clamp(tp.x + dx, 10.0, g.W - 10.0)
 		g.beam(x, g.H + 6.0, -P.DOWN, {"warn": 0.9, "life": 0.4, "width": 14.0, "color": "5aa0e0", "len": 360.0})
+		# 이펙트: 물기둥이 솟는 순간 바닥에서 물보라
+		P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-aurora-splash", x, g2.H - 2.0, {"sc": 1.3}))
 
 var midbosses := [
 	{"id": "yeti", "name": "설인 소녀", "title": "눈보라 속의 설인", "color": "d8f0ff",

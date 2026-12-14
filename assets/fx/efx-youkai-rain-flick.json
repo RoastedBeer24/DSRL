@@ -1,0 +1,347 @@
+{
+ "frames": [
+  {
+   "filename": "efx-youkai-rain-flick 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 3",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 4",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 5",
+   "frame": {
+    "x": 52,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 6",
+   "frame": {
+    "x": 104,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 7",
+   "frame": {
+    "x": 156,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 8",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 9",
+   "frame": {
+    "x": 52,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 10",
+   "frame": {
+    "x": 104,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 11",
+   "frame": {
+    "x": 156,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 12",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-rain-flick 13",
+   "frame": {
+    "x": 52,
+    "y": 156,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-youkai-rain-flick.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 208,
+   "h": 208
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-youkai-rain-flick",
+    "from": 0,
+    "to": 13,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-youkai-rain-flick",
+   "name": "DSRL youkai rain flick",
+   "fps": 30,
+   "loop": false,
+   "frames": 14,
+   "frameSize": [
+    52,
+    52
+   ],
+   "pivot": [
+    10,
+    26
+   ],
+   "columns": 4
+  }
+ }
+}

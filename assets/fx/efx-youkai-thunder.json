@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "efx-youkai-thunder 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 4",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 5",
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 6",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 7",
+   "frame": {
+    "x": 0,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 8",
+   "frame": {
+    "x": 56,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 9",
+   "frame": {
+    "x": 112,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 10",
+   "frame": {
+    "x": 168,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 11",
+   "frame": {
+    "x": 224,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 12",
+   "frame": {
+    "x": 280,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 13",
+   "frame": {
+    "x": 336,
+    "y": 164,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 14",
+   "frame": {
+    "x": 0,
+    "y": 328,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-thunder 15",
+   "frame": {
+    "x": 56,
+    "y": 328,
+    "w": 56,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 164
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-youkai-thunder.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 392,
+   "h": 492
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-youkai-thunder",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-youkai-thunder",
+   "name": "DSRL youkai thunder",
+   "fps": 30,
+   "loop": false,
+   "frames": 16,
+   "frameSize": [
+    56,
+    164
+   ],
+   "pivot": [
+    28,
+    140
+   ],
+   "columns": 7
+  }
+ }
+}

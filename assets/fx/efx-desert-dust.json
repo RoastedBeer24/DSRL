@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "efx-desert-dust 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 1",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 2",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 3",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 4",
+   "frame": {
+    "x": 352,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 5",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 6",
+   "frame": {
+    "x": 88,
+    "y": 64,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 7",
+   "frame": {
+    "x": 176,
+    "y": 64,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 8",
+   "frame": {
+    "x": 264,
+    "y": 64,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 9",
+   "frame": {
+    "x": 352,
+    "y": 64,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 10",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 11",
+   "frame": {
+    "x": 88,
+    "y": 128,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 12",
+   "frame": {
+    "x": 176,
+    "y": 128,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 13",
+   "frame": {
+    "x": 264,
+    "y": 128,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 14",
+   "frame": {
+    "x": 352,
+    "y": 128,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 15",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 16",
+   "frame": {
+    "x": 88,
+    "y": 192,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 17",
+   "frame": {
+    "x": 176,
+    "y": 192,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 18",
+   "frame": {
+    "x": 264,
+    "y": 192,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 19",
+   "frame": {
+    "x": 352,
+    "y": 192,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 20",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 21",
+   "frame": {
+    "x": 88,
+    "y": 256,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 22",
+   "frame": {
+    "x": 176,
+    "y": 256,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 23",
+   "frame": {
+    "x": 264,
+    "y": 256,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-dust 24",
+   "frame": {
+    "x": 352,
+    "y": 256,
+    "w": 88,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 64
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-desert-dust.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 440,
+   "h": 320
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-desert-dust",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-desert-dust",
+   "name": "DSRL desert dust",
+   "fps": 30,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    88,
+    64
+   ],
+   "pivot": [
+    44,
+    30
+   ],
+   "columns": 5
+  }
+ }
+}

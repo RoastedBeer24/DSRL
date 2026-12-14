@@ -25,6 +25,8 @@ var enemies := {
 }
 
 static func missiles(g, e, n: int) -> void:
+	# 이펙트: 양쪽 발사관에서 화염과 배기 연기 (같은 자리는 한 번만 그려진다)
+	for sd in [-1.0, 1.0]: g.efx("efx-scifi-launch", e.x + sd * 16.0, e.y, {"rot": -PI / 2 + sd * 0.9})
 	for i in n:
 		var side: float = -1.0 if i % 2 == 0 else 1.0
 		g.shoot(e.x + side * 16.0, e.y, -PI / 2 + side * (0.9 + 0.3 * (i / 2)), 80.0, "missile:red",
@@ -47,8 +49,11 @@ static func finale(g, e) -> bool:
 			e.v.fs += e.v.fd
 			e.v.fo = g.rng.randf() * 0.12
 			g.boss_attack(e)
+			g.efx("efx-scifi-pulse", e.x, e.y)   # 이펙트: 레이더가 방향을 바꿀 때 육각 충격파
 	if P.tick(g, e, "fm", 4.0): missiles(g, e, 2)
-	if P.tick(g, e, "fr", 1.3): P.ring(g, e, 16, 72.0, e.t, "rice:pink")
+	if P.tick(g, e, "fr", 1.3):
+		P.ring(g, e, 16, 72.0, e.t, "rice:pink")
+		g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.7, "a": 0.7})
 	return true
 
 var boss := {
@@ -65,7 +70,8 @@ var boss := {
 				g.shoot(e.x + 14.0, e.y + 10.0, P.DOWN - a, 150.0, "rice:pink")
 			if P.tick(g, e, "l", 2.6):
 				g.boss_attack(e)
-				g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.85, "life": 0.45, "width": 9.0}),
+				g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.85, "life": 0.45, "width": 9.0})
+				_lock(g, e),
 		# 2) 유도 미사일 일제 발사 + 세로 광선 격자
 		func(g, e):
 			if P.tick(g, e, "m", 2.7):
@@ -75,7 +81,10 @@ var boss := {
 				e.v.k = e.v.get("k", 0) + 1
 				for i in 4: g.beam(34.0 + i * 67.0 + (33.0 if e.v.k % 2 else 0.0), -4.0, P.DOWN, {"warn": 1.0, "life": 0.5, "width": 12.0})
 			if P.tick(g, e, "c", 0.3): P.rain(g, 104.0, "orb:pink")
-			if P.tick(g, e, "q", 1.8): P.fan(g, e, P.aim(g, e), 5, 0.8, 120.0, "rice:pink"),
+			if P.tick(g, e, "q", 1.8):
+				var a: float = P.aim(g, e)
+				P.fan(g, e, a, 5, 0.8, 120.0, "rice:pink")
+				g.efx("efx-scifi-muzzle-red", e.x, e.y, {"rot": a}),   # 이펙트: 총구 섬광
 		# 3) 포대 드론 호출 + 부채꼴 광선 + 고속 탄 고리
 		func(g, e):
 			if finale(g, e): return
@@ -84,11 +93,15 @@ var boss := {
 				for sx in [-1.0, 1.0]:
 					var f = g.spawn_enemy("bit", g.W / 2 + sx * 96.0, 150.0, "hold", "scifi")
 					f.v = {"by": 150.0, "life": 26.0}
+					g.efx("efx-scifi-warp", g.W / 2 + sx * 96.0, 150.0, {"sp": 1.6})   # 이펙트: 포대 드론이 전송되어 나타난다
 			if P.tick(g, e, "l", 3.0):
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
 				for i in 5: g.beam(e.x, e.y, a + (i - 2) * 0.34, {"warn": 0.8 + abs(i - 2) * 0.12, "life": 0.4, "width": 8.0})
-			if P.tick(g, e, "r", 1.5): P.ring(g, e, 18, 140.0, e.t, "rice:pink")
+				_lock(g, e, 0.8)
+			if P.tick(g, e, "r", 1.5):
+				P.ring(g, e, 18, 140.0, e.t, "rice:pink")
+				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.8})   # 이펙트: 고속 탄 고리와 함께 육각 충격파
 			if P.tick(g, e, "m", 4.2): missiles(g, e, 2),
 	],
 }
@@ -103,9 +116,17 @@ var nihil := {
 			var tp = g.target_for(e.x, e.y)
 			var x0: float = 20.0 + g.rng.randf() * (g.W - 40.0)
 			g.beam(x0, -4.0, atan2(tp.y + 4.0, tp.x - x0), {"warn": 0.85, "life": 0.4, "width": 8.0, "color": "5ff0ff"})
+			# 이펙트: 하늘 끝에 포대가 전송되고, 노리는 자리에 조준 고정
+			g.efx("efx-scifi-warp", x0, 12.0, {"sc": 0.8, "sp": 0.8 / 0.85})
+			g.efx("efx-scifi-lockon-cyan", tp.x, tp.y)
 		if P.tick(g, e, "d2", 2.2): missiles(g, e, 2)
 		if P.tick(g, e, "d3", 0.5): P.fan(g, e, P.aim(g, e), 3, 0.3, 140.0, "rice:pink"),
 }
+
+## 이펙트: 노리는 기체 자리에 조준 고정 표시 (광선 예고 시간 t 에 맞춰 조여 든다)
+static func _lock(g, e, t := 0.85) -> void:
+	var tp = g.target_for(e.x, e.y)
+	g.efx("efx-scifi-lockon", tp.x, tp.y, {"sp": 0.85 / t})
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
 # 순찰 안드로이드: 탐조등이 훑고 지나간 자리로 탄이 쏟아진다. 진압봉 벽에는 틈이 있다
@@ -117,6 +138,7 @@ static func patrolbot_1(g, e) -> void:
 		var tp = g.target_for(e.x, e.y)
 		var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 80.0, 30.0, g.W - 30.0)
 		P.row_gap(g, e.y + 12.0, P.DOWN, 64.0, 18, gx, 46.0, "orb:cyan")
+		g.efx("efx-scifi-pulse", e.x, e.y + 12.0, {"sc": 0.8})   # 이펙트: 진압봉 벽을 내리는 충격파
 
 static func patrolbot_2(g, e) -> void:
 	P.run_later(g, e)
@@ -127,10 +149,13 @@ static func patrolbot_2(g, e) -> void:
 		for sx in [-1.0, 1.0]:
 			var x: float = g.W / 2 + sx * (80.0 + g.rng.randf() * 30.0)
 			var y: float = 110.0 + g.rng.randf() * 60.0
+			# 이펙트: 드론 자리가 홀로그램으로 전송되고(efx-scifi-warp), 쏘는 순간 총구 섬광
+			g.efx("efx-scifi-warp", x, y)
 			P.mark(g, x, y, 0.8, "missile:red", func(g2, mx, my):
 				var tp = g2.target_for(mx, my)
 				var a: float = atan2(tp.y - my, tp.x - mx)
-				for j in 3: g2.shoot(mx, my, a + (j - 1) * 0.15, 120.0, "orb:red"))
+				g2.efx("efx-scifi-muzzle-red", mx, my, {"rot": a})
+				for j in 3: g2.shoot(mx, my, a + (j - 1) * 0.15, 120.0, "orb:red"), false)
 
 ## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다
 static func _search(g, e) -> void:
@@ -138,6 +163,7 @@ static func _search(g, e) -> void:
 	var sx: float = -1.0 if g.rng.randf() < 0.5 else 1.0
 	var x0: float = g.W / 2 - sx * 110.0
 	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": "5ff0ff", "len": 520.0, "vx": sx * 130.0})
+	g.efx("efx-flash-cyan", x0, 2.0, {"rot": P.DOWN})   # 이펙트: 탐조등이 켜지는 섬광
 	for k in 7:
 		P.later(g, e, 0.3 + k * 0.22, func(g2, _e2):
 			var x: float = x0 + sx * 130.0 * (k * 0.22)
@@ -160,12 +186,16 @@ static func wirewalker_2(g, e) -> void:
 		for sx in [-1.0, 1.0]:
 			var x: float = 0.0 if sx < 0 else g.W
 			_wire(g, e, x, 30.0, atan2(tp.y - 30.0, tp.x - x) + sx * 0.12, 10)
-	if P.tick(g, e, "f", 1.4): P.fan(g, e, P.aim(g, e), 4, 0.7, 96.0, "rice:cyan")
+	if P.tick(g, e, "f", 1.4):
+		var a: float = P.aim(g, e)
+		P.fan(g, e, a, 4, 0.7, 96.0, "rice:cyan")
+		g.efx("efx-scifi-muzzle", e.x, e.y, {"rot": a})   # 이펙트: 총구 섬광
 
 ## 줄 하나: 예고선 0.7초 → 같은 방향으로 속도가 다른 탄 n 발이 줄지어 흐른다
 static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
 	P.warn_line(g, x, y, a, 0.7, 4.0, "c0c8d8")
 	P.later(g, e, 0.7, func(g2, _e2):
+		g2.efx("efx-scifi-wire-snap", x, y, {"rot": a, "a": 0.95})   # 이펙트: 줄이 '팅' 하고 팽팽해진다
 		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
 
 var midbosses := [

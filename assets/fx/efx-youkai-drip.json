@@ -1,0 +1,721 @@
+{
+ "frames": [
+  {
+   "filename": "efx-youkai-drip 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 1",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 2",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 3",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 4",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 5",
+   "frame": {
+    "x": 220,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 6",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 7",
+   "frame": {
+    "x": 308,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 8",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 9",
+   "frame": {
+    "x": 44,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 10",
+   "frame": {
+    "x": 88,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 11",
+   "frame": {
+    "x": 132,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 12",
+   "frame": {
+    "x": 176,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 13",
+   "frame": {
+    "x": 220,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 14",
+   "frame": {
+    "x": 264,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 15",
+   "frame": {
+    "x": 308,
+    "y": 72,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 16",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 17",
+   "frame": {
+    "x": 44,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 18",
+   "frame": {
+    "x": 88,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 19",
+   "frame": {
+    "x": 132,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 20",
+   "frame": {
+    "x": 176,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 21",
+   "frame": {
+    "x": 220,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 22",
+   "frame": {
+    "x": 264,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 23",
+   "frame": {
+    "x": 308,
+    "y": 144,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 24",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 25",
+   "frame": {
+    "x": 44,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 26",
+   "frame": {
+    "x": 88,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 27",
+   "frame": {
+    "x": 132,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 28",
+   "frame": {
+    "x": 176,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 29",
+   "frame": {
+    "x": 220,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-youkai-drip 30",
+   "frame": {
+    "x": 264,
+    "y": 216,
+    "w": 44,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-youkai-drip.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 352,
+   "h": 288
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-youkai-drip",
+    "from": 0,
+    "to": 30,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-youkai-drip",
+   "name": "DSRL youkai drip",
+   "fps": 30,
+   "loop": false,
+   "frames": 31,
+   "frameSize": [
+    44,
+    72
+   ],
+   "pivot": [
+    22,
+    50
+   ],
+   "columns": 8
+  }
+ }
+}

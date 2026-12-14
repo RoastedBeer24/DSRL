@@ -27,7 +27,10 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 	var k: int = int(e.pt / cyc)
 	var t: float = fmod(e.pt, cyc)
 	if t > dur: return
-	if t < g.dt * 1.5: g.boss_attack(e)
+	if t < g.dt * 1.5:
+		g.boss_attack(e)
+		# 이펙트: 내뿜는 동안 입가에서 불길이 일렁인다 (보스를 따라간다)
+		g.efx("efx-dragon-maw", 0.0, 6.0, {"follow": e.id, "dur": dur, "a": 0.9, "sc": 1.3})
 	if P.tick(g, e, "br", iv):
 		var s: float = -1.0 if k % 2 == 0 else 1.0
 		var a: float = P.DOWN + s * arc * (1.0 - 2.0 * t / dur)
@@ -37,6 +40,7 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 static func meteor(g, tx: float, ty: float, n: int) -> void:
 	var t := 1.3
 	g.shoot(tx, -6.0, P.DOWN, (ty + 6.0) / t, "big:orange", {"fuse": t, "on_fuse": func(g2, b):
+		g2.efx("efx-dragon-blast", b.x, b.y)   # 이펙트: 운석이 터진다
 		P.ring_at(g2, b.x, b.y, n, 64.0, g2.rng.randf() * TAU, "flame:orange")})
 
 ## 용암에서 솟는 불기둥 (용암 수면에서 위로)
@@ -70,8 +74,15 @@ var boss := {
 				meteor(g, tx, clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 130.0, g.floor_y() - 40.0), 10)
 			if P.tick(g, e, "p", 2.3):
 				var tp2 = g.target_for(e.x, e.y)
-				pillar(g, clamp(tp2.x, 10.0, g.W - 10.0))
-				pillar(g, clamp(tp2.x + (70.0 if g.rng.randf() < 0.5 else -70.0), 10.0, g.W - 10.0))
+				var x1: float = clamp(tp2.x, 10.0, g.W - 10.0)
+				var x2: float = clamp(tp2.x + (70.0 if g.rng.randf() < 0.5 else -70.0), 10.0, g.W - 10.0)
+				pillar(g, x1)
+				pillar(g, x2)
+				e.v.pe = e.pt + 0.85      # 이펙트: 불기둥이 솟는 순간 용암이 분출한다
+				e.v.px = [x1, x2]
+			if e.v.has("pe") and e.pt >= e.v.pe:
+				e.v.erase("pe")
+				for x in e.v.px: g.efx("efx-dragon-erupt", x, g.floor_y() - 4.0, {"sc": 1.4})
 			if P.tick(g, e, "r", 1.3): P.ring(g, e, 12, 54.0, e.t, "flame:gold"),
 		# 3) 외로운 불꽃: 양옆 불의 벽이 조여 오는 동안 도는 불꽃 나선. 체력이 바닥나면 두 갈래 나선 + 운석
 		func(g, e):
@@ -123,7 +134,11 @@ static func turtle_2(g, e) -> void:
 			var x: float = clamp(e.x + cos(a) * d, 12.0, g.W - 12.0)
 			var y: float = clamp(e.y + sin(a) * d, 100.0, g.H - 12.0)
 			P.later(g, e, k * 0.3, func(g2, _e2):
-				P.mark(g2, x, y, 0.8, "flame:orange", func(g3, mx, my): P.ring_at(g3, mx, my, 8, 56.0, k * 0.4, "flame:orange")))
+				# 이펙트: 빛이 모였다가 그 자리에서 용암이 분출한다 (기본 터짐 대신)
+				g2.efx("efx-gather-orange", x, y, {"sp": 0.5 / 0.8})
+				P.mark(g2, x, y, 0.8, "flame:orange", func(g3, mx, my):
+					g3.efx("efx-dragon-erupt", mx, my + 6.0, {"sc": 0.8})
+					P.ring_at(g3, mx, my, 8, 56.0, k * 0.4, "flame:orange"), false))
 	if P.tick(g, e, "r", 6.0): _roll(g, e)
 	if P.tick(g, e, "f", 1.6): P.fan(g, e, P.aim(g, e), 3, 0.4, 100.0, "big:orange")
 
@@ -135,14 +150,17 @@ static func _roll(g, e) -> void:
 		e2.v.pos = Vector2(x, e2.y)
 		e2.v.move_k = 2.5)
 	for k in 6:
-		P.later(g, e, 0.9 + k * 0.22, func(g2, e2): g2.shoot(e2.x, e2.y + 8.0, P.DOWN + (g2.rng.randf() - 0.5) * 0.6, 44.0, "big:orange"))
+		P.later(g, e, 0.9 + k * 0.22, func(g2, e2):
+			g2.efx("efx-dragon-ash", e2.x, e2.y + 10.0, {"a": 0.7})   # 이펙트: 구르며 화산재가 인다
+			g2.shoot(e2.x, e2.y + 8.0, P.DOWN + (g2.rng.randf() - 0.5) * 0.6, 44.0, "big:orange"))
 
 # 불사조 수인: 빛나는 깃털이 맺혔다가 부채로, 다시 타오르는 고리
 static func phoenix_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "f", 1.8):
 		g.boss_attack(e)
-		P.charged_fan(g, e, P.aim(g, e), 9, 1.3, 104.0, "flame:gold", 0.5)
+		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개를 펼친다 (기본 모임 빛 대신)
+		P.charged_fan(g, e, P.aim(g, e), 9, 1.3, 104.0, "flame:gold", 0.5, {"no_fx": true})
 	# 재생의 고리: 퍼지다 멈춰 맺힌 뒤 기체를 향해 다시 출발
 	if P.tick(g, e, "r", 2.6): P.ring(g, e, 12, 80.0, e.t, "flame:orange", {"halt": 0.7, "hold": 0.6, "halt_aim": true})
 
@@ -153,7 +171,8 @@ static func phoenix_2(g, e) -> void:
 	if P.tick(g, e, "t", 0.18): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3})
 	if P.tick(g, e, "f", 2.2):
 		g.boss_attack(e)
-		P.charged_fan(g, e, P.aim(g, e), 7, 1.0, 110.0, "flame:gold", 0.5)
+		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개
+		P.charged_fan(g, e, P.aim(g, e), 7, 1.0, 110.0, "flame:gold", 0.5, {"no_fx": true})
 
 var midbosses := [
 	{"id": "turtle", "name": "화산 거북 수인", "title": "등에 화산을 진 거북", "color": "d86a30",

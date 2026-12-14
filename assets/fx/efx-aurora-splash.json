@@ -1,0 +1,523 @@
+{
+ "frames": [
+  {
+   "filename": "efx-aurora-splash 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 1",
+   "frame": {
+    "x": 76,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 2",
+   "frame": {
+    "x": 152,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 3",
+   "frame": {
+    "x": 228,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 4",
+   "frame": {
+    "x": 304,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 5",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 6",
+   "frame": {
+    "x": 76,
+    "y": 64,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 7",
+   "frame": {
+    "x": 152,
+    "y": 64,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 8",
+   "frame": {
+    "x": 228,
+    "y": 64,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 9",
+   "frame": {
+    "x": 304,
+    "y": 64,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 10",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 11",
+   "frame": {
+    "x": 76,
+    "y": 128,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 12",
+   "frame": {
+    "x": 152,
+    "y": 128,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 13",
+   "frame": {
+    "x": 228,
+    "y": 128,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 14",
+   "frame": {
+    "x": 304,
+    "y": 128,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 15",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 16",
+   "frame": {
+    "x": 76,
+    "y": 192,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 17",
+   "frame": {
+    "x": 152,
+    "y": 192,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 18",
+   "frame": {
+    "x": 228,
+    "y": 192,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 19",
+   "frame": {
+    "x": 304,
+    "y": 192,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 20",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-aurora-splash 21",
+   "frame": {
+    "x": 76,
+    "y": 256,
+    "w": 76,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 64
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-aurora-splash.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 380,
+   "h": 320
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-aurora-splash",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-aurora-splash",
+   "name": "DSRL aurora splash",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    76,
+    64
+   ],
+   "pivot": [
+    38,
+    52
+   ],
+   "columns": 5
+  }
+ }
+}

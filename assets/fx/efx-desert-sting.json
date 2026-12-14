@@ -1,0 +1,281 @@
+{
+ "frames": [
+  {
+   "filename": "efx-desert-sting 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 1",
+   "frame": {
+    "x": 68,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 2",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 3",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 4",
+   "frame": {
+    "x": 68,
+    "y": 32,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 5",
+   "frame": {
+    "x": 136,
+    "y": 32,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 6",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 7",
+   "frame": {
+    "x": 68,
+    "y": 64,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 8",
+   "frame": {
+    "x": 136,
+    "y": 64,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 9",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-desert-sting 10",
+   "frame": {
+    "x": 68,
+    "y": 96,
+    "w": 68,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 32
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-desert-sting.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 204,
+   "h": 128
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-desert-sting",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-desert-sting",
+   "name": "DSRL desert sting",
+   "fps": 30,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    68,
+    32
+   ],
+   "pivot": [
+    10,
+    16
+   ],
+   "columns": 3
+  }
+ }
+}

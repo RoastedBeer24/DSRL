@@ -14,6 +14,7 @@ var enemies := {}
 static func crack(g, n: int, kind: String) -> void:
 	var o := Vector2(30.0 + g.rng.randf() * (g.W - 60.0), 40.0 + g.rng.randf() * 150.0)
 	var a: float = g.rng.randf() * PI
+	g.efx("efx-rift-tear", o.x, o.y, {"rot": a, "sc": n / 9.0, "sp": 1.6, "a": 0.95})   # 이펙트: 하늘에 금이 가 벌어진다
 	for i in n:
 		var d: float = (i - (n - 1) / 2.0) * 13.0
 		var q := o + Vector2(cos(a), sin(a)) * d
@@ -30,11 +31,17 @@ static func inhale(g, e, n: int) -> void:
 		if y < -10.0: continue
 		g.shoot(x, y, a + PI, 26.0, "void:violet", {"acc": 1.1, "max": 104.0, "fuse": 2.3})
 	e.v.exhale = e.pt + 2.4
+	g.efx("efx-rift-inhale", 0.0, 0.0, {"follow": e.id, "under": true, "a": 0.95})   # 이펙트: 공허를 들이쉬는 소용돌이
 
 ## 열린 차원의 힘: 이 페이즈에 연 세계의 패턴. 세계 파일의 nihil.phase 를 부른다
 static func dim(g, e) -> void:
 	var w = g.dim_world(e)
-	if w and w.get("nihil"): w.nihil.phase.call(g, e)
+	if w and w.get("nihil"):
+		# 이펙트: 차원이 열린 직후 한 번, 그 세계의 빛깔로 공허의 꽃이 핀다
+		if not e.v.has("dim_fx"):
+			e.v.dim_fx = true
+			g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.3, "col": w.bg[3]})
+		w.nihil.phase.call(g, e)
 
 # 1페이즈 '찢김': 기체 근처를 지나는 비스듬한 금이 하늘을 가로질러 벌어진다 (예고 띠 → 공허의 광선)
 static func tear(g, e) -> void:
@@ -45,11 +52,16 @@ static func tear(g, e) -> void:
 	var d := Vector2(cos(a), sin(a))
 	var s0: Vector2 = q - d * 600.0
 	g.beam(s0.x, s0.y, a, {"warn": 1.1, "life": 0.35, "width": 9.0, "color": "b47aff", "len": 1200.0})
+	# 이펙트: 예고 띠 한가운데에서 하늘이 찢어져 벌어지다가, 광선이 지나간 뒤 닫힌다 (가장 넓을 때가 광선이 나갈 때)
+	g.efx("efx-rift-tear", q.x, q.y, {"rot": a, "sc": 1.4, "sp": 0.6})
 
 # 종막의 바닥(체력 12% 아래) · 공허 개화: 세 갈래 공허 나선 + 하늘의 균열 + 기체를 감싸는 조각 고리(한 곳이 빈다)
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
 	e.v.pos = Vector2(g.W / 2, 100.0)
+	if not e.v.has("bloom_fx"):   # 이펙트: 바닥에 들어서는 순간 공허의 꽃이 크게 핀다
+		e.v.bloom_fx = true
+		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.6})
 	if P.tick(g, e, "fs", 0.2):
 		e.v.fa = e.v.get("fa", 0.0) + 0.21
 		for k in 3: g.shoot(e.x, e.y, e.v.fa + k * TAU / 3.0, 78.0, "void:violet")
@@ -59,13 +71,16 @@ static func finale(g, e) -> bool:
 		g.boss_attack(e)
 		var tp = g.target_for(e.x, e.y)
 		var gap: float = g.rng.randf() * TAU
+		# 이펙트: 기체를 감싼 공허 고리(빈자리 쪽이 열려 깜빡인다) + 니힐 밑에 공허의 꽃
+		g.efx("efx-rift-cage", tp.x, tp.y, {"rot": gap, "a": 0.9})
+		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true})
 		for i in 22:
 			var a: float = float(i) / 22.0 * TAU
 			if abs(angle_difference(a, gap)) < 0.5: continue
 			var x: float = tp.x + cos(a) * 88.0
 			var y: float = tp.y + sin(a) * 88.0
 			if x < 4.0 or x > g.W - 4.0 or y < 4.0 or y > g.H - 4.0: continue
-			P.charged(g, x, y, a + PI, 46.0, "shard:violet", 1.0)
+			P.charged(g, x, y, a + PI, 46.0, "shard:violet", 1.0, {"no_fx": true})
 	return true
 
 var boss := {
@@ -87,6 +102,7 @@ var boss := {
 			if e.v.has("exhale") and e.pt >= e.v.exhale:
 				e.v.erase("exhale")
 				P.ring(g, e, 22, 64.0, g.rng.randf() * TAU, "shard:white", {"acc": 0.6, "max": 120.0})
+				g.efx("efx-rift-exhale", e.x, e.y)   # 이펙트: 하얀 조각으로 내쉰다
 			if P.tick(g, e, "r", 2.6): P.ring(g, e, 10, 46.0, e.t, "void:violet")
 			if P.tick(g, e, "t", 3.6): tear(g, e),
 		# 2) 첫 번째 차원 + 느린 공허 고리

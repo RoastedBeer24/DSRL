@@ -1,0 +1,101 @@
+{
+ "_설명": "c조(도깨비·오로라·용암·도서관·숲) 보스 패턴 이펙트의 색·모양 변형",
+ "efx-dokkaebi-hole": {
+  "from": "efx-dokkaebi-bigcoin",
+  "opts": {
+   "shape": "hole"
+  }
+ },
+ "efx-dokkaebi-poof-gold": {
+  "from": "efx-dokkaebi-poof",
+  "opts": {
+   "palette": [
+    "#3a2208",
+    "#8a5a1a",
+    "#e0b050",
+    "#fff0b0",
+    "#ffffff"
+   ],
+   "spark": "#ffffff"
+  }
+ },
+ "efx-dokkaebi-poof-blue": {
+  "from": "efx-dokkaebi-poof",
+  "opts": {
+   "palette": [
+    "#14203a",
+    "#3a5a8a",
+    "#90b8e0",
+    "#e0f0ff",
+    "#ffffff"
+   ],
+   "spark": "#a8fff4"
+  }
+ },
+ "efx-dokkaebi-poof-dark": {
+  "from": "efx-dokkaebi-poof",
+  "opts": {
+   "palette": [
+    "#06040c",
+    "#1a1030",
+    "#3a2468",
+    "#7a5ab8",
+    "#c0a8ff"
+   ],
+   "spark": "#b48aff"
+  }
+ },
+ "efx-aurora-snow": {
+  "from": "efx-aurora-shatter",
+  "opts": {
+   "palette": [
+    "#3a4a6a",
+    "#8aa8c8",
+    "#d8e8f8",
+    "#f4faff",
+    "#ffffff"
+   ],
+   "seed": 5
+  }
+ },
+ "efx-dragon-ash": {
+  "from": "efx-dokkaebi-poof",
+  "opts": {
+   "palette": [
+    "#140a0a",
+    "#3a2626",
+    "#6a4a44",
+    "#a8806a",
+    "#ffd8a0"
+   ],
+   "spark": "#ff8a3a",
+   "seed": 7
+  }
+ },
+ "efx-library-quill-gold": {
+  "from": "efx-library-quill",
+  "opts": {
+   "palette": [
+    "#2a1a08",
+    "#8a6a1a",
+    "#ffd24a",
+    "#fff0b0",
+    "#ffffff"
+   ],
+   "seed": 8
+  }
+ },
+ "efx-library-scales": {
+  "from": "efx-library-quill",
+  "opts": {
+   "palette": [
+    "#08200e",
+    "#2a7a3a",
+    "#60c080",
+    "#c8ffd0",
+    "#ffffff"
+   ],
+   "seed": 5
+  }
+ }
+}

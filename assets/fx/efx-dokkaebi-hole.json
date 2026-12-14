@@ -1,0 +1,919 @@
+{
+ "frames": [
+  {
+   "filename": "efx-dokkaebi-bigcoin 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 1",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 2",
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 3",
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 4",
+   "frame": {
+    "x": 560,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 5",
+   "frame": {
+    "x": 700,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 6",
+   "frame": {
+    "x": 840,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 7",
+   "frame": {
+    "x": 0,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 8",
+   "frame": {
+    "x": 140,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 9",
+   "frame": {
+    "x": 280,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 10",
+   "frame": {
+    "x": 420,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 11",
+   "frame": {
+    "x": 560,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 12",
+   "frame": {
+    "x": 700,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 13",
+   "frame": {
+    "x": 840,
+    "y": 140,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 14",
+   "frame": {
+    "x": 0,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 15",
+   "frame": {
+    "x": 140,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 16",
+   "frame": {
+    "x": 280,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 17",
+   "frame": {
+    "x": 420,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 18",
+   "frame": {
+    "x": 560,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 19",
+   "frame": {
+    "x": 700,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 20",
+   "frame": {
+    "x": 840,
+    "y": 280,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 21",
+   "frame": {
+    "x": 0,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 22",
+   "frame": {
+    "x": 140,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 23",
+   "frame": {
+    "x": 280,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 24",
+   "frame": {
+    "x": 420,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 25",
+   "frame": {
+    "x": 560,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 26",
+   "frame": {
+    "x": 700,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 27",
+   "frame": {
+    "x": 840,
+    "y": 420,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 28",
+   "frame": {
+    "x": 0,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 29",
+   "frame": {
+    "x": 140,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 30",
+   "frame": {
+    "x": 280,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 31",
+   "frame": {
+    "x": 420,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 32",
+   "frame": {
+    "x": 560,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 33",
+   "frame": {
+    "x": 700,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 34",
+   "frame": {
+    "x": 840,
+    "y": 560,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 35",
+   "frame": {
+    "x": 0,
+    "y": 700,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 36",
+   "frame": {
+    "x": 140,
+    "y": 700,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 37",
+   "frame": {
+    "x": 280,
+    "y": 700,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 38",
+   "frame": {
+    "x": 420,
+    "y": 700,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dokkaebi-bigcoin 39",
+   "frame": {
+    "x": 560,
+    "y": 700,
+    "w": 140,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 140
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-dokkaebi-bigcoin.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 980,
+   "h": 840
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-dokkaebi-bigcoin",
+    "from": 0,
+    "to": 39,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-dokkaebi-bigcoin",
+   "name": "DSRL dokkaebi big coin",
+   "fps": 30,
+   "loop": false,
+   "frames": 40,
+   "frameSize": [
+    140,
+    140
+   ],
+   "pivot": [
+    70,
+    70
+   ],
+   "columns": 7
+  }
+ }
+}

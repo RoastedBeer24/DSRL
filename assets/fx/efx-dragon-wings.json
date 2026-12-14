@@ -1,0 +1,523 @@
+{
+ "frames": [
+  {
+   "filename": "efx-dragon-wings 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 1",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 2",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 3",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 4",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 5",
+   "frame": {
+    "x": 112,
+    "y": 72,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 6",
+   "frame": {
+    "x": 224,
+    "y": 72,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 7",
+   "frame": {
+    "x": 336,
+    "y": 72,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 8",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 9",
+   "frame": {
+    "x": 112,
+    "y": 144,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 10",
+   "frame": {
+    "x": 224,
+    "y": 144,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 11",
+   "frame": {
+    "x": 336,
+    "y": 144,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 12",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 13",
+   "frame": {
+    "x": 112,
+    "y": 216,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 14",
+   "frame": {
+    "x": 224,
+    "y": 216,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 15",
+   "frame": {
+    "x": 336,
+    "y": 216,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 16",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 17",
+   "frame": {
+    "x": 112,
+    "y": 288,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 18",
+   "frame": {
+    "x": 224,
+    "y": 288,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 19",
+   "frame": {
+    "x": 336,
+    "y": 288,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 20",
+   "frame": {
+    "x": 0,
+    "y": 360,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-dragon-wings 21",
+   "frame": {
+    "x": 112,
+    "y": 360,
+    "w": 112,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-dragon-wings.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 448,
+   "h": 432
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-dragon-wings",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-dragon-wings",
+   "name": "DSRL dragon wings",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    112,
+    72
+   ],
+   "pivot": [
+    56,
+    40
+   ],
+   "columns": 4
+  }
+ }
+}

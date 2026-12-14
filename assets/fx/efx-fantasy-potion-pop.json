@@ -1,0 +1,501 @@
+{
+ "frames": [
+  {
+   "filename": "efx-fantasy-potion-pop 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 4",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 5",
+   "frame": {
+    "x": 0,
+    "y": 66,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 6",
+   "frame": {
+    "x": 56,
+    "y": 66,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 7",
+   "frame": {
+    "x": 112,
+    "y": 66,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 8",
+   "frame": {
+    "x": 168,
+    "y": 66,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 9",
+   "frame": {
+    "x": 224,
+    "y": 66,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 10",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 11",
+   "frame": {
+    "x": 56,
+    "y": 132,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 12",
+   "frame": {
+    "x": 112,
+    "y": 132,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 13",
+   "frame": {
+    "x": 168,
+    "y": 132,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 14",
+   "frame": {
+    "x": 224,
+    "y": 132,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 15",
+   "frame": {
+    "x": 0,
+    "y": 198,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 16",
+   "frame": {
+    "x": 56,
+    "y": 198,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 17",
+   "frame": {
+    "x": 112,
+    "y": 198,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 18",
+   "frame": {
+    "x": 168,
+    "y": 198,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 19",
+   "frame": {
+    "x": 224,
+    "y": 198,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-fantasy-potion-pop 20",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 56,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 66
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-fantasy-potion-pop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 280,
+   "h": 330
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-fantasy-potion-pop",
+    "from": 0,
+    "to": 20,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-fantasy-potion-pop",
+   "name": "DSRL fantasy potion pop",
+   "fps": 30,
+   "loop": false,
+   "frames": 21,
+   "frameSize": [
+    56,
+    66
+   ],
+   "pivot": [
+    28,
+    30
+   ],
+   "columns": 5
+  }
+ }
+}

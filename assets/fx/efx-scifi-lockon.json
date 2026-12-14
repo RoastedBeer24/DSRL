@@ -1,0 +1,633 @@
+{
+ "frames": [
+  {
+   "filename": "efx-scifi-lockon 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 1",
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 2",
+   "frame": {
+    "x": 116,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 3",
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 4",
+   "frame": {
+    "x": 232,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 5",
+   "frame": {
+    "x": 290,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 6",
+   "frame": {
+    "x": 0,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 7",
+   "frame": {
+    "x": 58,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 8",
+   "frame": {
+    "x": 116,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 9",
+   "frame": {
+    "x": 174,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 10",
+   "frame": {
+    "x": 232,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 11",
+   "frame": {
+    "x": 290,
+    "y": 58,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 12",
+   "frame": {
+    "x": 0,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 13",
+   "frame": {
+    "x": 58,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 14",
+   "frame": {
+    "x": 116,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 15",
+   "frame": {
+    "x": 174,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 16",
+   "frame": {
+    "x": 232,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 17",
+   "frame": {
+    "x": 290,
+    "y": 116,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 18",
+   "frame": {
+    "x": 0,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 19",
+   "frame": {
+    "x": 58,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 20",
+   "frame": {
+    "x": 116,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 21",
+   "frame": {
+    "x": 174,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 22",
+   "frame": {
+    "x": 232,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 23",
+   "frame": {
+    "x": 290,
+    "y": 174,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 24",
+   "frame": {
+    "x": 0,
+    "y": 232,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 25",
+   "frame": {
+    "x": 58,
+    "y": 232,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-scifi-lockon 26",
+   "frame": {
+    "x": 116,
+    "y": 232,
+    "w": 58,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 58
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-scifi-lockon.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 348,
+   "h": 290
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-scifi-lockon",
+    "from": 0,
+    "to": 26,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-scifi-lockon",
+   "name": "DSRL scifi lockon",
+   "fps": 30,
+   "loop": false,
+   "frames": 27,
+   "frameSize": [
+    58,
+    58
+   ],
+   "pivot": [
+    29,
+    29
+   ],
+   "columns": 6
+  }
+ }
+}

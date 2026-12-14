@@ -1,0 +1,11 @@
+{
+ "_doc": "b조(가라앉은 신전·태엽 공중 도시·저승 등불 거리·태양의 사막) 보스 패턴 이펙트의 색 변형. dim 은 니힐이 그 차원을 열었을 때(공허의 보라)",
+ "efx-temple-song-violet": {"from": "efx-temple-song", "opts": {"palette": ["#1a0a30", "#5a2aa0", "#b090ff", "#e0d0ff", "#ffffff"]}},
+ "efx-temple-dim-whirl": {"from": "efx-temple-whirl", "opts": {"palette": ["#140a28", "#4a2a8a", "#9a6aff", "#d8c0ff", "#ffffff"]}},
+ "efx-temple-dim-splash": {"from": "efx-temple-splash", "opts": {"palette": ["#140a28", "#4a2a8a", "#9a6aff", "#d8c0ff", "#ffffff"]}},
+ "efx-clockwork-dim-dial": {"from": "efx-clockwork-dial", "opts": {"palette": ["#1a0a2a", "#5a2a8a", "#b46aff", "#ffe0a0", "#ffffff"], "stop": 0.4375, "go": 0.97}},
+ "efx-underworld-dim-scythe": {"from": "efx-underworld-scythe", "opts": {"palette": ["#120820", "#4a1a7a", "#9a5aff", "#d8c0ff", "#ffffff"]}},
+ "efx-desert-eclipse": {"from": "efx-desert-sun", "opts": {"eclipse": true, "palette": ["#2a1206", "#8a3a10", "#ff8a2a", "#ffe090", "#ffffff"]}},
+ "efx-desert-dim-sun": {"from": "efx-desert-sun", "opts": {"eclipse": true, "core": "#060208", "palette": ["#1a0a2a", "#5a2a8a", "#c08aff", "#ffe0a0", "#ffffff"]}},
+ "efx-desert-venom": {"from": "efx-temple-splash", "opts": {"palette": ["#0a2a0a", "#2a7a1a", "#6aef5a", "#c8ffb0", "#ffffff"]}}
+}

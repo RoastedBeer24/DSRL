@@ -20,10 +20,16 @@ var enemies := {
 }
 
 # 낫의 호: 조준한 방향으로 초승달 모양 탄 줄. 가운데가 빠르고 끝이 느려 휜 날처럼 퍼진다
-static func scythe(g, e, a: float, n: int, kind: String) -> void:
+# 휘두르는 순간 보스 앞에 초승달 낫자국(efx-underworld-scythe). fx 로 니힐 차원의 보라 낫을 고른다
+static func scythe(g, e, a: float, n: int, kind: String, fx := "efx-underworld-scythe") -> void:
+	g.efx(fx, e.x + cos(a) * 6.0, e.y + sin(a) * 6.0, {"rot": a, "sc": 1.2, "a": 0.9})
 	for i in n:
 		var o: float = float(i) / (n - 1) - 0.5
 		g.shoot(e.x, e.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), kind)
+
+## 혼불: (x, y)에서 푸른 도깨비불이 피어올랐다 흩어진다 (이펙트만)
+static func soulfire(g, x: float, y: float, sc := 1.0) -> void:
+	g.efx("efx-underworld-soulfire", x, y + 6.0 * sc, {"sc": sc, "a": 0.85})
 
 ## 바닥(체력 12% 아래) · 혼의 행렬: 양쪽으로 번갈아 휘두르는 낫 + 느린 혼불 고리
 static func finale(g, e) -> bool:
@@ -48,6 +54,10 @@ var boss := {
 			if P.tick(g, e, "h", 1.4):
 				g.boss_attack(e)
 				var tgt: int = g.target_for(e.x, e.y).idx
+				# 거둔 혼 여섯이 보스 둘레에서 혼불로 피어난 뒤 날아간다
+				for i in 6:
+					var ha: float = e.t + float(i) / 6.0 * TAU
+					soulfire(g, e.x + cos(ha) * 18.0, e.y + sin(ha) * 18.0, 0.7)
 				P.ring(g, e, 6, 90.0, e.t, "soul:blue", {"home": 1.9, "home_t": 1.3, "acc": 0.3, "max": 130.0, "target": tgt})
 			if P.tick(g, e, "r", 0.7): P.ring(g, e, 10, 58.0, -e.t * 0.5, "orb:blue"),
 		# 2) 낫이 그리는 초승달 + 좌우에서 겹쳐 오는 반대 방향 호
@@ -66,6 +76,7 @@ var boss := {
 				g.boss_attack(e)
 				var tgt2: int = g.target_for(e.x, e.y).idx
 				for sx in [-1.0, 1.0]:
+					soulfire(g, g.W / 2 + sx * 122.0, 40.0, 1.4)
 					g.shoot(g.W / 2 + sx * 130.0, 40.0, P.DOWN, 60.0, "big:blue", {"home": 1.3, "home_t": 2.5, "target": tgt2})
 			if P.tick(g, e, "s", 3.1): scythe(g, e, P.aim(g, e), 13, "soul:white"),
 	],
@@ -78,9 +89,10 @@ var nihil := {
 		# 영혼을 거두는 낫: 조준한 낫의 호 + 천천히 따라오는 하얀 영혼
 		if P.tick(g, e, "d1", 1.5):
 			g.boss_attack(e)
-			scythe(g, e, P.aim(g, e), 13, "soul:white")
+			scythe(g, e, P.aim(g, e), 13, "soul:white", "efx-underworld-dim-scythe")
 		if P.tick(g, e, "d2", 1.1):
 			var a: float = g.rng.randf() * TAU
+			soulfire(g, e.x + cos(a) * 20.0, e.y + sin(a) * 20.0, 0.8)
 			g.shoot(e.x + cos(a) * 20.0, e.y + sin(a) * 20.0, a, 40.0, "soul:blue", {"home": 1.4, "home_t": 1.8, "acc": 0.5, "max": 90.0, "target": g.target_for(e.x, e.y).idx}),
 }
 
@@ -101,16 +113,19 @@ static func yaksha_2(g, e) -> void:
 	if P.tick(g, e, "r", 1.2): P.ring(g, e, 14, 56.0, e.t, "rice:gold")
 
 ## 내려치기: 0.8초 예고 띠 → 충격 광선 + 그 줄을 따라 흩어지는 파편
+## 내려치는 순간 보스 앞이 쩍 갈라지고(efx-underworld-quake), 파편이 튀는 자리마다 작은 균열
 static func _smash(g, e, a: float) -> void:
 	g.boss_attack(e)
 	var ex: float = e.x
 	var ey: float = e.y
 	g.beam(ex, ey, a, {"warn": 0.8, "life": 0.25, "width": 16.0, "color": "e0a040", "len": 520.0})
+	P.later(g, e, 0.8, func(g2, _e2): g2.efx("efx-underworld-quake", ex + cos(a) * 16.0, ey + sin(a) * 16.0, {"sc": 1.3, "a": 0.9}))
 	P.later(g, e, 0.85, func(g2, _e2):
 		for i in 5:
 			var d: float = 60.0 + i * 60.0
 			var x: float = ex + cos(a) * d
 			var y: float = ey + sin(a) * d
+			if x > -10.0 and x < g2.W + 10.0 and y > -10.0 and y < g2.H + 10.0: g2.efx("efx-underworld-quake", x, y, {"sc": 0.6, "a": 0.75})
 			g2.shoot(x, y, a + PI / 2.0, 46.0, "rice:gold")
 			g2.shoot(x, y, a - PI / 2.0, 46.0, "rice:gold"))
 
@@ -120,11 +135,15 @@ static func rakshasa_1(g, e) -> void:
 	if P.tick(g, e, "c", 1.9):
 		g.boss_attack(e)
 		var a: float = P.aim(g, e)
+		# 손톱 자국이 그어지고 그 자리에서 탄이 맺혀 날아간다
+		g.efx("efx-underworld-claw", e.x + cos(a) * 4.0, e.y + sin(a) * 4.0, {"rot": a, "a": 0.95})
 		for k in 3:
-			for j in 4: P.charged(g, e.x, e.y, a + (k - 1) * 0.28, 90.0 + j * 18.0, "rice:red", 0.5)
+			for j in 4: P.charged(g, e.x, e.y, a + (k - 1) * 0.28, 90.0 + j * 18.0, "rice:red", 0.5, {"no_fx": true})
 	if P.tick(g, e, "h", 2.4):
 		var tgt: int = g.target_for(e.x, e.y).idx
-		for sx in [-1.0, 1.0]: g.shoot(e.x, e.y, P.DOWN + sx * 1.0, 70.0, "soul:white", {"home": 1.4, "home_t": 1.6, "target": tgt})
+		for sx in [-1.0, 1.0]:
+			soulfire(g, e.x + sx * 10.0, e.y + 6.0, 0.7)
+			g.shoot(e.x, e.y, P.DOWN + sx * 1.0, 70.0, "soul:white", {"home": 1.4, "home_t": 1.6, "target": tgt})
 
 static func rakshasa_2(g, e) -> void:
 	P.run_later(g, e)
@@ -137,7 +156,11 @@ static func rakshasa_2(g, e) -> void:
 		var tp = g.target_for(e.x, e.y)
 		var x: float = clamp(tp.x + (g.rng.randf() - 0.5) * 60.0, 16.0, g.W - 16.0)
 		var y: float = clamp(tp.y - 30.0 - g.rng.randf() * 40.0, 140.0, g.H - 40.0)
-		P.mark(g, x, y, 1.0, "petal:pink", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red"))
+		# 꽃봉오리에 빛이 모였다가(공용 gather) 피의 연꽃이 핀다(efx-underworld-lotus)
+		g.efx("efx-gather-pink", x, y, {"sp": 0.5})
+		P.mark(g, x, y, 1.0, "petal:pink", func(g2, mx, my):
+			g2.efx("efx-underworld-lotus", mx, my, {"sc": 1.1, "a": 0.9})
+			P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red"), false)
 
 var midbosses := [
 	{"id": "yaksha", "name": "야차", "title": "철퇴를 든 귀녀", "color": "d8a838",

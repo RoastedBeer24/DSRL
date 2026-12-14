@@ -31,6 +31,8 @@ static func text_row(g, gaps: Array, gap_w: float, kind: String, sp: float, paus
 			if abs(x - gx) < gap_w / 2.0: open = true
 		if not open: g.shoot(x, -4.0, P.DOWN, sp, kind, {"halt": pause, "hold": 0.4})
 		x += 15.0
+	# 이펙트: 보이지 않는 깃펜이 화면 위를 그으며 글자 획을 남긴다 (낭독)
+	g.efx("efx-library-quill", 0.0, 34.0, {"a": 0.75})
 
 ## 빈칸 위치를 화면 안에서 접는다 (오른쪽 끝을 넘으면 왼쪽부터)
 static func fold_x(g, x: float) -> float:
@@ -43,6 +45,8 @@ static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
 		var k: float = clamp(t / dur, 0.0, 1.0)
 		var px: float = 0.0 if from_left else g.W
 		var a: float = (0.15 + k * 1.3) if from_left else (PI - 0.15 - k * 1.3)
+		# 이펙트: 책장이 넘어가는 자리를 따라 금빛 글자 획이 쓸려 나간다 (넘기기 처음과 중간에 한 번씩)
+		if t < 0.11 or absf(t - dur * 0.5) < 0.055: g.efx("efx-library-quill-gold", px, 2.0, {"rot": a, "a": 0.8})
 		for i in 4: g.shoot(px, 2.0, a, 54.0 + i * 24.0, "glyph:gold")
 
 # ── 별자리: 별이 자리를 잡는 동안 별과 별 사이에 점선 예고 → 선분 광선
@@ -51,8 +55,12 @@ static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
 		# 0.8초에 자리를 잡고, 광선이 끝나면 작게 흩어진다
+		# 이펙트: 별이 박힐 자리에 별빛이 맺혔다가 0.8초에 번쩍인다
+		g.efx("efx-library-star", p.x, p.y)
 		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
-			"fuse": warn + 0.55, "on_fuse": func(g2, b): P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet")})
+			"fuse": warn + 0.55, "on_fuse": func(g2, b):
+				g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 별이 흩어진다
+				P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet")})
 	var n: int = pts.size()
 	for i in (n if loop else n - 1):
 		var a: Vector2 = pts[i]
@@ -110,6 +118,7 @@ var boss := {
 				text_row(g, [e.v.gx, fold_x(g, e.v.gx + g.W / 2.0)], 34.0, "glyph:violet", 64.0, 1.4)
 			if low and P.tick(g, e, "g", 2.6):
 				g.boss_attack(e)
+				g.efx("efx-library-sigil", 0.0, 0.0, {"follow": e.id, "sc": 1.6, "sp": 1.3})   # 이펙트: 금서의 마법진
 				# 고리로 퍼졌다 멈추고, 다시 출발할 때 기체를 노린다
 				P.ring(g, e, 22, 90.0, e.t, "glyph:gold", {"halt": 0.6, "hold": 0.8, "halt_aim": true}),
 	],
@@ -146,7 +155,9 @@ static func _books(g, e, n: int) -> void:
 		var x: float = e.x + cos(a) * 50.0
 		var y: float = e.y + 20.0 + sin(a) * 24.0
 		var kind: int = (i + e.v.get("bk", 0)) % 3
-		P.mark(g, x, y, 0.8, "glyph:violet", func(g2, mx, my): _book_fire(g2, mx, my, kind))
+		# 이펙트: 책마다 마법진이 그려졌다가 0.8초에 터진다 (기본 모임·터짐 대신)
+		g.efx("efx-library-sigil", x, y)
+		P.mark(g, x, y, 0.8, "glyph:violet", func(g2, mx, my): _book_fire(g2, mx, my, kind), false)
 	e.v.bk = e.v.get("bk", 0) + 1
 
 static func _book_fire(g, x: float, y: float, kind: int) -> void:
@@ -160,6 +171,7 @@ static func _book_fire(g, x: float, y: float, kind: int) -> void:
 
 ## 먹물: 느리게 퍼지는 커다란 먹 구름
 static func _ink(g, e) -> void:
+	g.efx("efx-library-ink", e.x, e.y + 6.0, {"rot": P.aim(g, e)})   # 이펙트: 먹물을 뿜는다
 	P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 3, 1.0, 38.0, "voidbig:violet")
 
 # 뱀 수인: 나선 길(예고)을 따라 감기는 탄줄, 낮게 휩쓰는 꼬리
@@ -189,6 +201,7 @@ static func _tail(g, e) -> void:
 	var a: float = 0.0 if left else PI
 	P.warn_line(g, x, y, a, 0.9, 26.0, "60c080", 300.0)
 	P.later(g, e, 0.9, func(g2, _e2):
+		g2.efx("efx-library-scales", x, y, {"rot": a, "a": 0.8})   # 이펙트: 꼬리가 쓸고 간 자리에 비늘 빛
 		for j in 8: g2.shoot(x, y - 12.0 + j * 3.4, a, 110.0 - j * 4.0, "rice:green", {"wa": 0.25, "wf": 5.0}))
 
 var midbosses := [

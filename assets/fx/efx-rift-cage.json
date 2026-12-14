@@ -1,0 +1,501 @@
+{
+ "frames": [
+  {
+   "filename": "efx-rift-cage 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 1",
+   "frame": {
+    "x": 196,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 2",
+   "frame": {
+    "x": 392,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 3",
+   "frame": {
+    "x": 588,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 4",
+   "frame": {
+    "x": 784,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 5",
+   "frame": {
+    "x": 0,
+    "y": 196,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 6",
+   "frame": {
+    "x": 196,
+    "y": 196,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 7",
+   "frame": {
+    "x": 392,
+    "y": 196,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 8",
+   "frame": {
+    "x": 588,
+    "y": 196,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 9",
+   "frame": {
+    "x": 784,
+    "y": 196,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 10",
+   "frame": {
+    "x": 0,
+    "y": 392,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 11",
+   "frame": {
+    "x": 196,
+    "y": 392,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 12",
+   "frame": {
+    "x": 392,
+    "y": 392,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 13",
+   "frame": {
+    "x": 588,
+    "y": 392,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 14",
+   "frame": {
+    "x": 784,
+    "y": 392,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 15",
+   "frame": {
+    "x": 0,
+    "y": 588,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 16",
+   "frame": {
+    "x": 196,
+    "y": 588,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 17",
+   "frame": {
+    "x": 392,
+    "y": 588,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 18",
+   "frame": {
+    "x": 588,
+    "y": 588,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 19",
+   "frame": {
+    "x": 784,
+    "y": 588,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-rift-cage 20",
+   "frame": {
+    "x": 0,
+    "y": 784,
+    "w": 196,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 196
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-rift-cage.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 980,
+   "h": 980
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-rift-cage",
+    "from": 0,
+    "to": 20,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-rift-cage",
+   "name": "DSRL rift cage",
+   "fps": 20,
+   "loop": false,
+   "frames": 21,
+   "frameSize": [
+    196,
+    196
+   ],
+   "pivot": [
+    98,
+    98
+   ],
+   "columns": 5
+  }
+ }
+}

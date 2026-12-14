@@ -1,0 +1,13 @@
+{
+ "_doc": "보조 a 조(요괴·마법 왕국·폐허 도시·균열)의 보스 패턴 이펙트 색 변형. scripts/bake-fx.sh 가 원본과 함께 굽는다",
+ "efx-youkai-foxfire-ring-violet": {"from": "efx-youkai-foxfire-ring", "opts": {"palette": ["#1a0830", "#5a1a9a", "#b05aff", "#e0b8ff", "#ffffff"]}},
+ "efx-fantasy-star-burst-blue": {"from": "efx-fantasy-star-burst", "opts": {"palette": ["#0a1430", "#1f3f9a", "#5a8aff", "#b8ccff", "#ffffff"]}},
+ "efx-fantasy-star-burst-pink": {"from": "efx-fantasy-star-burst", "opts": {"palette": ["#2a0a22", "#8a1f6a", "#ff6ad0", "#ffc0ec", "#ffffff"]}},
+ "efx-fantasy-magic-circle-blue": {"from": "efx-fantasy-magic-circle", "opts": {"palette": ["#0a1430", "#1f3f9a", "#5a8aff", "#b8ccff", "#ffffff"]}},
+ "efx-fantasy-magic-circle-gold": {"from": "efx-fantasy-magic-circle", "opts": {"palette": ["#2a1e06", "#8a6210", "#ffd24a", "#fff0a0", "#ffffff"]}},
+ "efx-fantasy-magic-circle-violet": {"from": "efx-fantasy-magic-circle", "opts": {"palette": ["#180a2e", "#52209a", "#a65aff", "#dcb8ff", "#ffffff"]}},
+ "efx-fantasy-potion-pop-void": {"from": "efx-fantasy-potion-pop", "opts": {"palette": ["#08000e", "#3a1470", "#b47aff", "#e6ccff", "#ffffff"]}},
+ "efx-scifi-muzzle-red": {"from": "efx-scifi-muzzle", "opts": {"palette": ["#2a0a14", "#8a1a2a", "#ff4a5a", "#ffa0a8", "#ffffff"]}},
+ "efx-scifi-lockon-cyan": {"from": "efx-scifi-lockon", "opts": {"palette": ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"]}},
+ "efx-rift-bloom-white": {"from": "efx-rift-bloom", "opts": {"palette": ["#0a0a10", "#5a5a6a", "#c8c8d8", "#eeeef6", "#ffffff"]}}
+}
