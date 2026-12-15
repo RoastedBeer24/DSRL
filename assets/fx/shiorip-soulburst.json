@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "shiorip-soulburst 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 4",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 5",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 6",
+   "frame": {
+    "x": 56,
+    "y": 60,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 7",
+   "frame": {
+    "x": 112,
+    "y": 60,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 8",
+   "frame": {
+    "x": 168,
+    "y": 60,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 9",
+   "frame": {
+    "x": 224,
+    "y": 60,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 10",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 11",
+   "frame": {
+    "x": 56,
+    "y": 120,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 12",
+   "frame": {
+    "x": 112,
+    "y": 120,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 13",
+   "frame": {
+    "x": 168,
+    "y": 120,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 14",
+   "frame": {
+    "x": 224,
+    "y": 120,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "shiorip-soulburst 15",
+   "frame": {
+    "x": 0,
+    "y": 180,
+    "w": 56,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 60
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shiorip-soulburst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 280,
+   "h": 240
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shiorip-soulburst",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/shiorip-soulburst",
+   "name": "DSRL shiori soul bloom",
+   "fps": 30,
+   "loop": false,
+   "frames": 16,
+   "frameSize": [
+    56,
+    60
+   ],
+   "pivot": [
+    28,
+    32
+   ],
+   "columns": 5
+  }
+ }
+}

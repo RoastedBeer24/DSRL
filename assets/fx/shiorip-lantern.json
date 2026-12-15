@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "shiorip-lantern 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 1",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 2",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 3",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 4",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 5",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 6",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 7",
+   "frame": {
+    "x": 28,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 8",
+   "frame": {
+    "x": 56,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 9",
+   "frame": {
+    "x": 84,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 10",
+   "frame": {
+    "x": 112,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 11",
+   "frame": {
+    "x": 140,
+    "y": 48,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 12",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 13",
+   "frame": {
+    "x": 28,
+    "y": 96,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 14",
+   "frame": {
+    "x": 56,
+    "y": 96,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-lantern 15",
+   "frame": {
+    "x": 84,
+    "y": 96,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shiorip-lantern.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 168,
+   "h": 144
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shiorip-lantern",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/shiorip-lantern",
+   "name": "DSRL shiori lantern",
+   "fps": 20,
+   "loop": true,
+   "frames": 16,
+   "frameSize": [
+    28,
+    48
+   ],
+   "pivot": [
+    14,
+    20
+   ],
+   "columns": 6
+  }
+ }
+}

@@ -39,7 +39,7 @@ export function draw(p, t, o) {
     let c = q > 0.86 ? WHITE : q > 0.66 ? C[3] : q > 0.3 ? (streak ? C[3] : C[2]) : C[1];
     if (Math.abs(d - (Ro - 7)) < 0.6 && u > 0.12 && u < 0.88 && age < 0.6) c = hex(o.red);
     const tl = clamp((g - tail) / 0.5);                         // 꼬리 끝은 옅게 녹아든다
-    const al = fade * (q > 0.86 ? 1 : 0.5 + 0.45 * q) * (1 - 0.5 * Math.min(1, age * 1.4)) * (0.35 + 0.65 * tl);
+    const al = fade * (q > 0.86 ? 1 : 0.5 + 0.45 * q) * (1 - 0.5 * Math.min(1, age * 1.4)) * Math.pow(tl, 0.6);
     p.blendPx(sx, sy, c, al);
   });
   // 날 끝: 지나가는 동안 흰 섬광과 짧은 꼬리

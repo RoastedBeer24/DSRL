@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "shiorip-wisp 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 1",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 2",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 3",
+   "frame": {
+    "x": 34,
+    "y": 16,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 4",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 5",
+   "frame": {
+    "x": 34,
+    "y": 32,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 6",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "shiorip-wisp 7",
+   "frame": {
+    "x": 34,
+    "y": 48,
+    "w": 34,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 16
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shiorip-wisp.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 68,
+   "h": 64
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shiorip-wisp",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/shiorip-wisp",
+   "name": "DSRL shiori wisp",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    34,
+    16
+   ],
+   "pivot": [
+    24,
+    8
+   ],
+   "columns": 2
+  }
+ }
+}

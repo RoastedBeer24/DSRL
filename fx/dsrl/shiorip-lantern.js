@@ -20,7 +20,7 @@ export function draw(p, t, o) {
   p.each(-rx - 1, -ry - 1, rx + 1, ry + 1, (x, y, sx, sy) => {
     const q = Math.hypot(x / rx, y / ry);
     if (q > 1) return;
-    const rib = Math.abs(Math.sin((y / ry) * Math.PI * 2.5)) < 0.2;
+    const rib = ((Math.floor(y) % 4) + 4) % 4 === 1 && Math.abs(y) < ry - 1;
     // 속 불빛: 가운데(조금 아래)가 차가운 흰빛, 바깥으로 갈수록 등롱 빛
     const lc = Math.hypot(x / rx, (y - 2) / ry) / (0.75 + 0.15 * flick);
     let c;
@@ -28,8 +28,9 @@ export function draw(p, t, o) {
     else if (lc < 0.55) c = C[3];
     else if (lc < 0.8) c = W[3];
     else c = W[2];
-    if (q > 0.88) c = W[1];
-    if (rib) c = q > 0.7 ? W[0] : mix(c, hex(o.dark), 0.45);
+    if (q > 0.8) c = W[1];
+    if (q > 0.93) c = W[0];
+    if (rib) c = q > 0.7 ? W[0] : mix(c, W[1], 0.55);
     // 왼쪽 위가 밝다
     if (x < -rx * 0.4 && y < -ry * 0.3 && !rib && q > 0.6) c = W[4];
     p.blendPx(sx, sy, c, 1);
@@ -40,9 +41,11 @@ export function draw(p, t, o) {
     p.blend(xx, yy, j < 3 ? WHITE : C[3], 0.5 * (1 - j / 7));
   }
   // 위·아래 검은 테
-  p.rect(-4, -ry - 2, 8, 2, hex(o.dark), 1);
-  p.rect(-4, ry, 8, 2, hex(o.dark), 1);
-  p.line(-3, -ry - 2, 3, -ry - 2, W[1], 1);
+  p.rect(-5, -ry - 2, 10, 3, hex(o.dark), 1);
+  p.rect(-5, ry - 1, 10, 3, hex(o.dark), 1);
+  p.line(-4, -ry - 2, 3, -ry - 2, W[1], 1);
+  p.line(-4, ry + 1, 3, ry + 1, W[0], 1);
+  p.disc(0, ry + 3, 1, hex(o.red), 1);
   // 붉은 술
   const sw = Math.sin(ph) * 1.2;
   p.line(0, ry + 2, sw * 0.4, ry + 5, hex(o.red), 1);
