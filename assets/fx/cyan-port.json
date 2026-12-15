@@ -6,7 +6,7 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -14,11 +14,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -28,7 +28,7 @@
     "x": 36,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -36,11 +36,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -50,7 +50,7 @@
     "x": 72,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -58,11 +58,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -72,7 +72,7 @@
     "x": 108,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -80,11 +80,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -94,7 +94,7 @@
     "x": 144,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -102,11 +102,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -116,7 +116,7 @@
     "x": 180,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -124,11 +124,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -138,7 +138,7 @@
     "x": 216,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -146,11 +146,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -160,7 +160,7 @@
     "x": 252,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -168,11 +168,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -180,9 +180,9 @@
    "filename": "cyan-port 8",
    "frame": {
     "x": 0,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -190,11 +190,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -202,9 +202,9 @@
    "filename": "cyan-port 9",
    "frame": {
     "x": 36,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -212,11 +212,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -224,9 +224,9 @@
    "filename": "cyan-port 10",
    "frame": {
     "x": 72,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -234,11 +234,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -246,9 +246,9 @@
    "filename": "cyan-port 11",
    "frame": {
     "x": 108,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -256,11 +256,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -268,9 +268,9 @@
    "filename": "cyan-port 12",
    "frame": {
     "x": 144,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -278,11 +278,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -290,9 +290,9 @@
    "filename": "cyan-port 13",
    "frame": {
     "x": 180,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -300,11 +300,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -312,9 +312,9 @@
    "filename": "cyan-port 14",
    "frame": {
     "x": 216,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -322,11 +322,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -334,9 +334,9 @@
    "filename": "cyan-port 15",
    "frame": {
     "x": 252,
-    "y": 68,
+    "y": 72,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -344,11 +344,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -356,9 +356,9 @@
    "filename": "cyan-port 16",
    "frame": {
     "x": 0,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -366,11 +366,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -378,9 +378,9 @@
    "filename": "cyan-port 17",
    "frame": {
     "x": 36,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -388,11 +388,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -400,9 +400,9 @@
    "filename": "cyan-port 18",
    "frame": {
     "x": 72,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -410,11 +410,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -422,9 +422,9 @@
    "filename": "cyan-port 19",
    "frame": {
     "x": 108,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -432,11 +432,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -444,9 +444,9 @@
    "filename": "cyan-port 20",
    "frame": {
     "x": 144,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -454,11 +454,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -466,9 +466,9 @@
    "filename": "cyan-port 21",
    "frame": {
     "x": 180,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -476,11 +476,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -488,9 +488,9 @@
    "filename": "cyan-port 22",
    "frame": {
     "x": 216,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -498,11 +498,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -510,9 +510,9 @@
    "filename": "cyan-port 23",
    "frame": {
     "x": 252,
-    "y": 136,
+    "y": 144,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -520,11 +520,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -532,9 +532,9 @@
    "filename": "cyan-port 24",
    "frame": {
     "x": 0,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -542,11 +542,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -554,9 +554,9 @@
    "filename": "cyan-port 25",
    "frame": {
     "x": 36,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -564,11 +564,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -576,9 +576,9 @@
    "filename": "cyan-port 26",
    "frame": {
     "x": 72,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -586,11 +586,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -598,9 +598,9 @@
    "filename": "cyan-port 27",
    "frame": {
     "x": 108,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -608,11 +608,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -620,9 +620,9 @@
    "filename": "cyan-port 28",
    "frame": {
     "x": 144,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -630,11 +630,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -642,9 +642,9 @@
    "filename": "cyan-port 29",
    "frame": {
     "x": 180,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -652,11 +652,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   },
@@ -664,9 +664,9 @@
    "filename": "cyan-port 30",
    "frame": {
     "x": 216,
-    "y": 204,
+    "y": 216,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "rotated": false,
    "trimmed": false,
@@ -674,11 +674,11 @@
     "x": 0,
     "y": 0,
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "sourceSize": {
     "w": 36,
-    "h": 68
+    "h": 72
    },
    "duration": 33
   }
@@ -690,7 +690,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 288,
-   "h": 272
+   "h": 288
   },
   "scale": "1",
   "frameTags": [
@@ -709,11 +709,11 @@
    "frames": 31,
    "frameSize": [
     36,
-    68
+    72
    ],
    "pivot": [
     18,
-    34
+    36
    ],
    "columns": 8
   }

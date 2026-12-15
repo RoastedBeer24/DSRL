@@ -13,18 +13,18 @@ const K := {
 	# 1) 패킷 전송: 창 둘이 열리고(w_open) 번갈아 '조준 줄기'와 '쏟아붓기'. 보스는 맺혔다 퍼지는 데이터 고리
 	"w_iv": 3.4, "w_first": 1.0, "w_open": 0.6,
 	"st_n": 11, "st_gap": 0.085, "st_sp": 150.0, "st_wave": 0.09,
-	"dp_rows": 7, "dp_gap": 0.13, "dp_sp": 96.0, "dp_cols": 3, "dp_dx": 11.0,
+	"dp_rows": 6, "dp_gap": 0.13, "dp_sp": 96.0, "dp_cols": 3, "dp_dx": 11.0,
 	"r1_iv": 2.6, "r1_n": 10, "r1_sp": 70.0, "r1_t": 0.45,
 	# 2) 글리치: 부채가 옆으로 건너뛰고(gf_jump), 고리가 앞으로 건너뛰거나 뒤로 되감긴다(lr_skip). 예고(표식) warn 초
 	"gf_iv": 3.0, "gf_n": 7, "gf_spread": 0.95, "gf_sp": 80.0, "gf_fly": 0.9, "gf_warn": 0.55, "gf_jump": 46.0,
 	"lr_iv": 3.6, "lr_first": 1.6, "lr_n": 14, "lr_sp": 56.0, "lr_fly": 1.3, "lr_warn": 0.55, "lr_skip": 42.0,
 	# 3) 방화벽: 화면 끝에 포트가 표시된 벽 예고(fw_warn) → 벽이 가로질러 온다. 두 겹 벽은 fw_gap 만큼 떨어져 포트 높이가 fw_step 다르다
-	"fw_iv": 5.6, "fw_first": 0.8, "fw_warn": 1.0, "fw_sp": 64.0, "fw_h": 19.0, "fw_gap": 64.0, "fw_step": 46.0, "fw_w": 6.0,
+	"fw_iv": 5.6, "fw_first": 0.8, "fw_warn": 1.0, "fw_sp": 64.0, "fw_h": 22.0, "fw_gap": 76.0, "fw_step": 42.0, "fw_w": 6.0,
 	"cu_iv": 2.8, "cu_first": 2.0, "cu_t": 0.5, "cu_sp": 66.0, "cu_home": 1.5, "cu_home_t": 2.4,
-	"r3_iv": 3.4, "r3_n": 10, "r3_sp": 54.0,
+	"r3_iv": 3.0, "r3_n": 12, "r3_sp": 54.0,
 	# 바닥(12% 아래) 시스템 다운: 바둑판 자리에 번갈아 열리는 오류 창 + 틈이 굽이치는 진행 막대 줄
 	"er_iv": 2.6, "er_open": 0.7, "er_n": 7, "er_sp": 56.0,
-	"bar_iv": 2.6, "bar_sp": 70.0, "bar_gap": 58.0, "bar_dx": 17.0,
+	"bar_iv": 2.8, "bar_sp": 70.0, "bar_gap": 58.0, "bar_dx": 17.0,
 	# 겹 1 팝업 광고(2구역부터), 겹 2 선택 영역(3구역)
 	"L1_iv": 5.4, "L1_first": 2.2, "L1_open": 0.75, "L1_n": 8, "L1_sp": 46.0, "L1_lag": 0.55, "L1_dx": 90.0,
 	"L2_iv": 6.8, "L2_first": 4.0, "L2_t": 1.15, "L2_w": 36.0, "L2_h": 30.0, "L2_sp": 62.0,
@@ -72,7 +72,7 @@ static func phase1(g, e) -> void:
 # ══ 2) 글리치
 ## 글리치: 이름(tag)이 붙은 탄이 warn 초 뒤 사라지고, 그 순간 있을 자리에서 shift 만큼 옮긴(또는 진행 방향으로 skip 만큼 건너뛴) 곳에서
 ## 같은 방향·속도로 이어 간다. 지금 원래 탄이 깜빡이고, 나타날 자리에는 흐린 탄(맞지 않음)과 색 분리 표식(cyan-glitch)이 먼저 맺힌다.
-## 원래 탄은 쏠 때 정한 fuse 로 그 순간 사라진다. 건너뛴 탄은 색이 바뀐다(kind)
+## 원래 탄은 쏠 때 정한 fuse 로 그 순간 사라진다(nopop: 기본 터짐 그림 없이). 건너뛴 탄은 색이 바뀐다(kind)
 static func _glitch(g, tag: String, shift: Vector2, skip: float, kind: String, warn: float) -> void:
 	g.morph(tag, {"blink": warn})
 	var n := 0
@@ -97,7 +97,7 @@ static func _glitch_fan(g, e) -> void:
 	e.v.gk = e.v.get("gk", 0) + 1
 	var tag := "Cgf%d" % e.v.gk
 	var sd: float = 1.0 if e.v.gk % 2 else -1.0
-	P.charged_fan(g, e, P.aim(g, e), K.gf_n, K.gf_spread, K.gf_sp, "packet:cyan", 0.35, {"tag": tag, "fuse": 0.35 + K.gf_fly})
+	P.charged_fan(g, e, P.aim(g, e), K.gf_n, K.gf_spread, K.gf_sp, "packet:cyan", 0.35, {"tag": tag, "fuse": 0.35 + K.gf_fly, "nopop": true})
 	P.later(g, e, 0.35 + K.gf_fly - K.gf_warn, func(g2, e2):
 		_glitch(g2, tag, Vector2(sd * K.gf_jump, 0.0), 0.0, "packet:pink", K.gf_warn)
 		P.later(g2, e2, K.gf_warn, func(g3, e3):
@@ -116,7 +116,7 @@ static func _lag_ring(g, e) -> void:
 	e.v.lk = e.v.get("lk", 0) + 1
 	var tag := "Clr%d" % e.v.lk
 	var skip: float = K.lr_skip if e.v.lk % 2 == 1 else -K.lr_skip * 0.7
-	P.charged_ring(g, e.x, e.y, K.lr_n, K.lr_sp, g.rng.randf() * TAU, "packet:pink", 0.4, {"tag": tag, "fuse": 0.4 + K.lr_fly})
+	P.charged_ring(g, e.x, e.y, K.lr_n, K.lr_sp, g.rng.randf() * TAU, "packet:pink", 0.4, {"tag": tag, "fuse": 0.4 + K.lr_fly, "nopop": true})
 	P.later(g, e, 0.4 + K.lr_fly - K.lr_warn, func(g2, _e2): _glitch(g2, tag, Vector2.ZERO, skip, "packet:cyan", K.lr_warn))
 
 static func phase2(g, e) -> void:
@@ -133,7 +133,7 @@ static func _wall(g, e, sd: float, py: float, delay: float) -> void:
 		var x0: float = 3.0 if sd > 0 else g2.W - 3.0
 		var segs := [[-4.0, py - K.fw_h], [py + K.fw_h, g2.H + 4.0]]
 		for s in segs: P.warn_line(g2, x0, s[0], P.DOWN, K.fw_warn, K.fw_w, COL, s[1] - s[0])
-		g2.efx("cyan-port", x0 + sd * 10.0, py, {"sp": 1.0 / K.fw_warn, "flip": sd < 0, "over": true})
+		g2.efx("cyan-port", x0 + sd * 16.0, py, {"sp": 1.0 / K.fw_warn, "flip": sd < 0, "over": true})
 		P.later(g2, e2, K.fw_warn, func(g3, _e3):
 			# 화면 밖에서 짧게 예고(0.25초)하며 들어와 끝선에 닿는 순간 켜진다 (예고선과 같은 자리)
 			var t0 := 0.25
@@ -216,7 +216,7 @@ static func finale(g, e) -> bool:
 		e.v.down = true
 		g.boss_attack(e)
 		# 이펙트: 'SYSTEM DOWN' 경고 판이 펼쳐졌다 부서지고, 화면 여러 띠가 찢어진다. 첫 공격은 연출 뒤에
-		g.efx("cyan-crash", e.x, e.y + 6.0, {"over": true})
+		g.efx("cyan-crash", e.x, e.y + 40.0, {"over": true, "a": 1.0})
 		for i in 3: g.efx("cyan-band", g.W / 2, 120.0 + i * 110.0 + g.vrng.randf() * 30.0)
 		e.cd["fe"] = 1.3
 		e.cd["fb"] = 2.0

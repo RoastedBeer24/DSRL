@@ -24,6 +24,7 @@ class Bullet:
 	var target := 0
 	var bounce := 0            # 벽에서 튕기는 횟수
 	var fuse := 0.0            # 이 시간이 지나면 터진다 (on_fuse)
+	var nopop := false         # 터질 때 기본 터짐 그림(pop)을 붙이지 않는다 (글리치로 사라지는 탄 등, 콘텐츠가 고유 이펙트를 붙일 때)
 	var wa := 0.0              # 물결: 진행 방향이 ±wa 라디안으로 흔들린다
 	var wf := 0.0              # 물결 빠르기 (rad/s)
 	var ang0 := 0.0
@@ -1088,6 +1089,7 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.halt_aim = o.get("halt_aim", false)
 	b.wx = o.get("wx", 0.0)
 	b.ghost = o.get("ghost", 0.0)
+	b.nopop = o.get("nopop", false)
 	b.tag = o.get("tag", "")
 	bul.append(b)
 	if mode != "solo": _bul_by_id[id] = b
@@ -1151,7 +1153,7 @@ func _update_bullets() -> void:
 				b.bounce -= 1
 		if b.fuse > 0.0 and b.t >= b.fuse:
 			_drop_bullet(b)
-			add_fx("pop", b.x, b.y)
+			if not b.nopop: add_fx("pop", b.x, b.y)
 			if auth and b.on_fuse.is_valid(): b.on_fuse.call(self, b)
 			continue
 		if b.x < -18.0 or b.x > W + 18.0 or b.y < -18.0 or b.y > H + 18.0:

@@ -7,10 +7,10 @@ import { fit, ease, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL cyan firewall port", desc: "A firewall port opening: two clamped gate bars snap apart to the gap height, chevrons stream through toward the sweep direction, a white blink as the wall moves.",
   tags: ["dsrl", "scifi", "ui", "one-shot"],
-  size: [36, 68], origin: [18, 34], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [36, 72], origin: [18, 36], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"],
-    accent: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], h: 20, seed: 1,
+    accent: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], h: 22, seed: 1,
   },
 };
 

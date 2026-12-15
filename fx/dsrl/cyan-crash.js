@@ -37,7 +37,7 @@ export function draw(p, t, o) {
       const head = y < -hh + 5;
       const edge = Math.abs(y) === Math.round(hh);
       const base = head ? R[2] : C[0];
-      hl(p, -hw + off, hw + off, y, edge ? C[3] : base, edge ? 0.95 : head ? 0.85 : 0.75);
+      hl(p, -hw + off, hw + off, y, edge ? C[3] : base, edge ? 0.95 : head ? 0.92 : 0.88);
       if (off) { hl(p, -hw + off - 2, -hw + off + 6, y, A[2], 0.5); hl(p, hw + off - 6, hw + off + 2, y, C[2], 0.5); }
     }
     vl(p, -Math.round(hw), -hh, hh, C[3], 0.95); vl(p, Math.round(hw), -hh, hh, C[3], 0.95);
