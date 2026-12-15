@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/music-boss-maite.ogg-87fec211b0d97ce86c2b20ef
 [params]
 
 loop=true
-loop_offset=6.3390
+loop_offset=6.339
 bpm=0
 beat_count=0
 bar_beats=4
