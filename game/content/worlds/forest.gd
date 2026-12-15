@@ -218,7 +218,7 @@ static func _sprout(g, e, n: int) -> void:
 
 # ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
 # 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
-const LY := {"dandelion": 5.2, "rings": 6.6, "thorn": 4.6, "mycel": 5.0}   # 겹 주기(초, 임시값)
+const LY := {"dandelion": 6.4, "rings": 7.8, "thorn": 4.6, "mycel": 5.0}   # 겹 주기(초, 임시값)
 
 ## 실바 겹 1 · 민들레 홀씨: 흐린 솜털 공이 기체 위쪽 자리로 떠가 멈추고, 깜빡이다 터지며 홀씨가 흔들흔들 흩날려 내려온다
 static func silva_dandelion(g, e) -> void:
