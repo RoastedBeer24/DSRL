@@ -101,7 +101,8 @@ func _on_zone(w) -> void:
 	app.queue_redraw()
 	app.snd.music(w.music)
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
-	load("res://assets/audio/music-%s.ogg" % w.boss.get("music", "boss-" + w.boss.id))
+	var zb: Dictionary = g.zone_boss if not g.zone_boss.is_empty() else w.boss
+	load("res://assets/audio/music-%s.ogg" % zb.get("music", "boss-" + zb.id))
 	banner = null
 	mid_card = null
 	handled_end = false
@@ -296,6 +297,20 @@ func test(cmd: String) -> void:
 			g.queue = preload("res://game/content/index.gd").pick_waves(g.rng, g.zone, C.WAVES_PER_ZONE)
 			g.mid_done = false
 			g._enter_zone()
+		return
+	if cmd.begins_with("layers"):   # 보스 패턴 겹 수를 정한다 (예: layers2). layers- 는 구역대로
+		g.layer_force = int(cmd.substr(6)) if cmd.length() > 6 and cmd.substr(6) != "-" else -1
+		return
+	if cmd.begins_with("zb-"):   # 그 구역 보스로 바로 (예: zb-tsuzura). 세계는 그 보스의 세계
+		for w in preload("res://game/content/index.gd").worlds() + [preload("res://game/content/index.gd").final_world()]:
+			for d in preload("res://game/content/index.gd").zone_bosses(w):
+				if d.id != cmd.substr(3): continue
+				g.world = w
+				g.zone_boss = d
+				g.queue.clear()
+				g.wave_t = -9.0
+				g.mid_done = true
+				for e in g.foes: e.dead = true
 		return
 	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
 		g.apply_upgrade(g.me, cmd.substr(3))

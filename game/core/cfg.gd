@@ -50,6 +50,8 @@ const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.5, "per_graze
 const SCORE := {"graze": 20, "clear": 10}
 # 해금 가격 (차원석). 해금이 필요한 캐릭터의 기본값이다 (캐릭터 스크립트의 price 로 따로 정할 수 있다)
 const UNLOCK_PRICE := 100
+# 보스였던 캐릭터(쿠로하·노엘·FA-00)의 해금 가격: 다른 캐릭터의 3배 (확정). 그 보스를 한 번 쓰러뜨려야 살 수 있다
+const BOSS_UNLOCK_PRICE := 300
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08, "contact_after": 0.6}
@@ -71,6 +73,8 @@ const ICE := {"grip": 3.2, "grip_focus": 9.0}
 # hp_k 구역 보스와 같은 식(phase_t × 기준 화력 × 구역 배율)에 곱하는 값, warn 나오기 전 경고 시간(초),
 # card 나올 때 이름표(초상화·이름)가 떠 있는 시간(초) (임시값)
 const MIDBOSS := {"hp_k": 0.8, "warn": 1.4, "card": 2.8}
+# 구역에 따라 보스 패턴에 더하는 겹 (보스 정의의 "layers"). 구역 보스는 구역 1·2·3 에서 0·1·2 겹, 중간보스는 3구역에서만 1겹 (확정)
+const LAYERS := {"zone": [0, 1, 2], "mid": [0, 0, 1]}
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
 const STORY_DELAY := 1.1
 # 코옵 (LAN, 2인)

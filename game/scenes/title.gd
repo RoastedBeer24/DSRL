@@ -47,6 +47,11 @@ func _pick(dir: int) -> void:
 func _locked() -> bool:
 	return Content.locked(app.save.d, ch)
 
+## 해금 전에 쓰러뜨려야 하는 보스 이름
+func _need_boss() -> String:
+	var d = Content.find_boss(str(ch.get("unlock_boss")))
+	return d.name if d != null else str(ch.get("unlock_boss"))
+
 func _say(s: String) -> void:
 	msg = s
 	msg_t = 2.5
@@ -54,6 +59,10 @@ func _say(s: String) -> void:
 ## 잠긴 캐릭터를 차원석으로 해금한다. 한 번 더 눌러야 산다.
 func _unlock() -> void:
 	var price: int = Content.price(ch)
+	if not Content.unlock_ready(app.save.d, ch):
+		app.snd.play("select")
+		_say("%s 을(를) 한 번 쓰러뜨리면 해금할 수 있습니다" % _need_boss())
+		return
 	if app.save.d.stones < price:
 		app.snd.play("select")
 		_say("차원석이 부족합니다 (%d / %d)" % [app.save.d.stones, price])
@@ -161,7 +170,8 @@ func draw(c: CanvasItem) -> void:
 	ui.text("최고 %07d" % app.save.d.best, 190, 242, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	for i in items.size():
 		var label: String = items[i][0]
-		if lk and items[i][1] == "solo": label = "해금하기 (차원석 %d)" % Content.price(ch)
+		if lk and items[i][1] == "solo":
+			label = "해금하기 (차원석 %d)" % Content.price(ch) if Content.unlock_ready(app.save.d, ch) else "%s 격파 후 해금" % _need_boss()
 		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if lk and items[i][1] == "coop" else {})
 	var help: String
 	if app.inp.touch_seen: help = "조이스틱으로 이동 · 빈 곳을 쓸거나 대시 버튼으로 대시\n버스트 버튼으로 버스트"

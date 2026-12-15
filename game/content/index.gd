@@ -60,9 +60,26 @@ static func final_world():
 	for w in all_worlds():
 		if w.final: return w
 
+## 세계의 구역 보스들. 세계 파일의 boss 와 more_bosses(있으면). 구역마다 이 중 하나가 무작위로 나온다
+static func zone_bosses(w) -> Array:
+	var r: Array = [w.boss]
+	var mb = w.get("more_bosses")
+	if mb != null: r.append_array(mb)
+	return r
+
+## 세계에서 id 로 보스 정의 찾기 (구역 보스·중간보스). 없으면 첫 구역 보스
+static func boss_def(w, id: String) -> Dictionary:
+	for d in zone_bosses(w):
+		if d.id == id: return d
+	var ms = w.get("midbosses")
+	if ms != null:
+		for m in ms:
+			if m.id == id: return m
+	return w.boss
+
 ## 세계의 보스 전부 (구역 보스 + 중간보스). 그림을 미리 불러 둘 때 쓴다
 static func boss_ids(w) -> Array:
-	var r: Array = [w.boss.id]
+	var r: Array = zone_bosses(w).map(func(d): return d.id)
 	var ms = w.get("midbosses")
 	if ms != null:
 		for m in ms: r.append(m.id)
@@ -77,7 +94,7 @@ static func codex_entries() -> Array:
 		if w.final:
 			fin = w
 			continue
-		out.append({"def": w.boss, "world": w, "kind": "zone"})
+		for d in zone_bosses(w): out.append({"def": d, "world": w, "kind": "zone"})
 		var ms = w.get("midbosses")
 		if ms != null:
 			for m in ms: out.append({"def": m, "world": w, "kind": "mid"})
@@ -105,13 +122,31 @@ static func character(id: String):
 	for c in characters():
 		if c.id == id: return c
 
+## 보스였던 캐릭터: 그 보스를 한 번이라도 쓰러뜨려야(아무 캐릭터로, 코옵도 인정) 차원석으로 살 수 있다 (캐릭터 스크립트의 unlock_boss)
+static func unlock_ready(save_d: Dictionary, c) -> bool:
+	var b = c.get("unlock_boss")
+	if b == null or b == "": return true
+	return int(save_d.get("codex", {}).get(b, {}).get("down", 0)) > 0
+
+## 모든 세계에서 id 로 보스 정의 찾기 (없으면 null)
+static func find_boss(id: String):
+	for w in all_worlds():
+		for d in zone_bosses(w):
+			if d.id == id: return d
+		var ms = w.get("midbosses")
+		if ms != null:
+			for m in ms:
+				if m.id == id: return m
+	return null
+
 ## 해금이 필요한 캐릭터인가 (캐릭터 스크립트에 unlock := true). 기본 캐릭터는 처음부터 쓸 수 있다.
 static func locked(save_d: Dictionary, c) -> bool:
 	return c.get("unlock") == true and not save_d.unlocked.has(c.id)
 
 static func price(c) -> int:
 	var p = c.get("price")
-	return int(p) if p != null else C.UNLOCK_PRICE
+	if p != null: return int(p)
+	return C.BOSS_UNLOCK_PRICE if c.get("unlock_boss") else C.UNLOCK_PRICE
 
 ## 해금할 수 있는 모든 것의 id (콘솔의 /unlock all).
 static func lockables() -> Array:

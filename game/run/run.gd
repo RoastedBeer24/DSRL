@@ -168,6 +168,8 @@ var portal_id := ""            # 여는 중인 세계 id
 var dim_id := ""               # 지금 열려 있는 세계 id (배경에 스며든다)
 var boss: Foe
 var world
+var zone_boss: Dictionary = {}  # 이번 구역에 나올 구역 보스 정의 (세계에 보스가 여럿이면 무작위, pick_zone_boss)
+var layer_force := -1           # 시험용: 보스 패턴 겹 수를 이 값으로 (play.gd 의 layers0~2, 도감 미리보기)
 var seen_worlds := {}        # 이번 런에 이미 나온 세계 id
 var phase := "intro"
 var pt := 0.0
@@ -316,10 +318,32 @@ func begin_zone() -> void:
 			ws = Content.worlds()
 		world = ws[rng.randi() % ws.size()]
 		seen_worlds[world.id] = true
+	pick_zone_boss()
 	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
 	mid_done = is_final
 	_enter_zone()
-	out.append(["z", zone, world.id])
+	out.append(["z", zone, world.id, zone_boss.id])
+
+## 이번 구역의 보스를 고른다. 세계에 구역 보스가 여럿이면 무작위 (확정). 혼자 할 때는 내 캐릭터였던 보스(캐릭터의 boss_of)는 빠진다. 코옵에서는 빠지지 않는다
+func pick_zone_boss() -> void:
+	var cands: Array = Content.zone_bosses(world)
+	if players.size() == 1:
+		var mine = players[0].def.get("boss_of")
+		if mine != null and mine != "":
+			var left: Array = cands.filter(func(d): return d.id != mine)
+			if not left.is_empty(): cands = left
+	zone_boss = cands[0] if cands.size() == 1 else cands[rng.randi() % cands.size()]
+
+## 이 보스에 지금 더할 패턴 겹 수 (구역이 깊을수록 늘어난다. cfg LAYERS)
+func layer_n(e: Foe) -> int:
+	var ls = e.def.get("layers")
+	if ls == null or ls.is_empty() or e.def.has("dims"): return 0
+	var n: int
+	if layer_force >= 0: n = layer_force
+	else:
+		var tbl: Array = C.LAYERS.mid if e.def.get("mid", false) else C.LAYERS.zone
+		n = tbl[clampi(zone, 0, tbl.size() - 1)]
+	return mini(n, ls.size())
 
 func _enter_zone() -> void:
 	spawner = null
@@ -683,8 +707,12 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	return e
 
 ## 구역 보스를 부른다. mid 가 0 이상이면 그 세계의 중간보스(world.midbosses[mid])
-func spawn_boss(mid := -1) -> void:
-	var def: Dictionary = world.midbosses[mid] if mid >= 0 else world.boss
+## 보스를 부른다. mid >= 0 이면 그 번호의 중간보스, 아니면 이번 구역 보스(zdef 를 주면 그 정의)
+func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
+	if mid < 0 and zdef.is_empty():
+		if zone_boss.is_empty() or not Content.zone_bosses(world).has(zone_boss): pick_zone_boss()
+		zdef = zone_boss
+	var def: Dictionary = world.midbosses[mid] if mid >= 0 else zdef
 	var e := Foe.new()
 	_fid += 1
 	e.id = _fid
@@ -707,7 +735,7 @@ func spawn_boss(mid := -1) -> void:
 	foes.append(e)
 	_foe_by_id[e.id] = e
 	boss = e
-	out.append(["B", e.id, world.id, e.mx, e.dims, mid])
+	out.append(["B", e.id, world.id, e.mx, e.dims, mid, def.id])
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -760,6 +788,9 @@ func _update_boss(e: Foe) -> void:
 			elif not dead:
 				e.pt += dt
 				e.def.phases[e.phase].call(self, e)
+				# 구역이 깊으면 더하는 패턴 겹 (보스 정의 "layers"). 겹은 자기 타이머 이름(e.cd)을 따로 쓰고 e.v.pos 는 건드리지 않는다
+				var ln := layer_n(e)
+				for li in ln: e.def.layers[li].call(self, e)
 		"shift":
 			e.x = lerp(e.x, W / 2, min(1.0, dt * 3.0))
 			e.y = lerp(e.y, 84.0, min(1.0, dt * 3.0))
@@ -1580,7 +1611,9 @@ func apply_event(e: Array) -> void:
 			var w2 = Content.world(e[2])
 			var f2 := Foe.new()
 			var mi: int = e[5] if e.size() > 5 else -1
-			f2.id = e[1]; f2.def = w2.midbosses[mi] if mi >= 0 else w2.boss; f2.boss = true
+			f2.id = e[1]; f2.boss = true
+			if mi >= 0: f2.def = w2.midbosses[mi]
+			else: f2.def = Content.boss_def(w2, e[6]) if e.size() > 6 else w2.boss
 			f2.x = W / 2; f2.y = -40.0; f2.tx = f2.x; f2.ty = f2.y
 			f2.r = f2.def.r
 			f2.mx = e[3] if e.size() > 3 else -1.0
@@ -1631,6 +1664,7 @@ func apply_event(e: Array) -> void:
 			zone = e[1]
 			is_final = zone >= C.ZONES
 			world = Content.world(e[2])
+			zone_boss = Content.boss_def(world, e[3]) if e.size() > 3 else world.boss
 			bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 			ended = ""
 			if zone > 0: pick_n += 1

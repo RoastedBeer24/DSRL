@@ -62,7 +62,7 @@ func _build() -> void:
 	g.diff = 1.0 + g.zone * C.DIFF_SCALE
 	var mid := -1
 	if it.kind == "mid": mid = it.world.midbosses.find(def)
-	g.spawn_boss(mid)
+	g.spawn_boss(mid, def if mid < 0 else {})
 	g.phase = "mid" if mid >= 0 else "boss"
 	var e = g.boss
 	if def.has("dims"): e.dims = [dim, dim, dim]
