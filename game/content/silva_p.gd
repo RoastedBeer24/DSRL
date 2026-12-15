@@ -63,11 +63,11 @@ const WT := {"grow": 0.55, "wave": 0.9, "R": 600.0, "wave_dmg": 90.0, "bind": 2.
 
 # ── 고유 강화 수치 (임시값)
 const PUFF := {"k": 0.65, "n": 3, "dmg": 1.0, "sp": 170.0, "free": 0.25}                         # 민들레 홀씨
-const GOLD := {"gap": 0.4, "dmg": 21.0, "pen": 2, "sp": 300.0, "turn": 3.0}      # 황금 꽃잎
+const GOLD := {"gap": 0.4, "dmg": 19.0, "pen": 2, "sp": 300.0, "turn": 3.0}      # 황금 꽃잎
 const SPORE := {"need": [12, 12], "dmg": [12.0, 14.0], "r": 20.0, "keep": 3.0, "swell": 0.35, "bind": 0.8}   # 포자 씨앗
 const THORN := {"dmg": 1.2, "pen": 1, "bind_k": 1.5, "vuln": 0.08}               # 가시 덩굴
 const WALL := {"w": 4.0, "hp": 6, "regrow": 2.0, "dps": 20.0, "head": 34.0}       # 덩굴 장막
-const TRAP := {"gap": 1.0, "r": 320.0, "dmg": 10.0, "bind": 0.8, "reach": 0.16, "far_gap": 1.3}  # 식충 꽃 (멀면 가시 간격 far_gap 배)
+const TRAP := {"gap": 1.0, "r": 320.0, "dmg": 11.0, "bind": 0.8, "reach": 0.16, "far_gap": 1.3}  # 식충 꽃 (r 밖의 적에게는 가시를 far_gap 배 간격으로)
 const SPRAWL := {"n": 1, "every": 0.7, "life": 2.0}                               # 번식
 const SEASON := {"k": 1.3}                                                         # 사계의 순환 (꽃잎 비 대신, 합친 피해가 k 배)
 const RING := {"gap": 0.5, "R": 90.0, "t": 0.5, "dmg": 16.0}                     # 나이테
@@ -104,7 +104,7 @@ func upgrades() -> Array:
 		{"id": "vinewall", "branch": "보조 · 변형", "name": "덩굴 장막", "max": 1, "cat": "atk", "excl": ["flytrap"],
 			"desc": func(_lv): return "덩굴 포탑끼리 실바의 머리 위로 덩굴을 이어 장막을 친다. 닿은 적 탄을 막고(%d개 막으면 %d초 동안 다시 자람), 닿은 적에게 초당 %d." % [WALL.hp, WALL.regrow, WALL.dps]},
 		{"id": "flytrap", "branch": "보조 · 변형", "name": "식충 꽃", "max": 1, "cat": "atk", "excl": ["vinewall"],
-			"desc": func(_lv): return "덩굴 포탑이 식충 꽃이 된다. %d 안의 적은 %.1f초마다 덩굴을 뻗어 문다(피해 %d, 언제나 묶음). 멀리는 가시를 드문드문 쏜다." % [TRAP.r, TRAP.gap, TRAP.dmg]},
+			"desc": func(_lv): return "덩굴 포탑이 식충 꽃이 된다. 가시 대신 %.1f초마다 덩굴을 길게 뻗어 적을 문다(피해 %d, 언제나 묶음)." % [TRAP.gap, TRAP.dmg]},
 		{"id": "sprawl", "branch": "보조", "name": "번식", "max": 2, "cat": "atk",
 			"desc": func(lv): return "덩굴 포탑을 %d개 더 둘 수 있다." % SPRAWL.n if lv == 1 \
 				else "덩굴 포탑이 %d%% 더 빨리 돋고, %d초 더 오래 간다." % [roundi((1.0 / SPRAWL.every - 1.0) * 100.0), SPRAWL.life]},
