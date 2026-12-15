@@ -251,11 +251,12 @@ static func mirabel_l2(g, e) -> void:
 		var hit := Vector2(xw, y0 + sin(a) * dist)
 		g.efx("efx-mirabel-glint", x0, y0, {"sc": 0.7})
 		if hit.y < g.H:
-			P.warn_line(g, x0, y0, a, MB.b_t, 2.0, SILVER, dist)
-			P.warn_line(g, hit.x, hit.y, PI - a, MB.b_t, 2.0, SILVER, 420.0)
+			# 겹 예고는 연보라·가늘게, 꺾인 뒤는 짧게: 1페이즈 반사 예고(은색)와 겹쳐도 격자처럼 엉키지 않게
+			P.warn_line(g, x0, y0, a, MB.b_t, 1.5, "b9a6ff", dist)
+			P.warn_line(g, hit.x, hit.y, PI - a, MB.b_t, 1.5, "b9a6ff", 150.0)
 			P.later(g, e, MB.b_t + dist / MB.b_sp, func(g2, _e2): g2.efx("efx-mirabel-glint", hit.x, hit.y, {"sc": 0.6}))   # 이펙트: 벽(거울)에 튕기는 반짝임
 		else:
-			P.warn_line(g, x0, y0, a, MB.b_t, 3.0, SILVER, 520.0)
+			P.warn_line(g, x0, y0, a, MB.b_t, 1.5, "b9a6ff", 520.0)
 		P.charged(g, x0, y0, a, MB.b_sp, "mirror:silver", MB.b_t, {"bounce": 1, "no_fx": true})
 
 # ══ 그리기 (보기용, 판정 없음. 양쪽에서 각자): 2페이즈 분신, 3페이즈 둘레의 거울 여섯

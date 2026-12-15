@@ -278,7 +278,6 @@ func _throw(g, p, x: float, y: float, e, delay := 0.0, kinds: Array = []) -> voi
 
 func _add_pot(p, x: float, y: float, e, delay: float, kinds: Array) -> void:
 	var k: Dictionary = p.kit
-	print("POTDBG ", p.idx, " ", kinds)
 	k.pots.append({"x0": x, "y0": y, "x": x, "y": y, "e": e, "tx": e.x if e else x, "ty": e.y if e else y - 120.0, "t": -delay, "kinds": kinds, "seed": k.pot_n})
 
 func _update_pots(g, p, dt: float) -> void:

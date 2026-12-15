@@ -21,10 +21,10 @@ const K := {
 	# 새끼 거미: 실을 타고 내려와 매달렸다가 조준 실탄 다섯 갈래
 	"spd_iv": 3.4, "spd_first": 2.6, "spd_sp": 92.0, "spd_hang": 0.6, "spd_n": 5, "spd_spread": 0.55, "spd_shot": 98.0,
 	# 3페이즈 실 감옥: 반지름, 말뚝 수, 빈 말뚝 수(틈), 맺힘, 조이는 속도, 사라지는 반지름, 실 다시 긋는 간격
-	"cg_iv": 5.4, "cg_first": 1.0, "cg_r": 80.0, "cg_n": 56, "cg_gap": 7, "cg_form": 0.9, "cg_sp": 28.0, "cg_end": 12.0, "cg_redraw": 0.3,
+	"cg_iv": 5.4, "cg_first": 1.0, "cg_r": 80.0, "cg_n": 56, "cg_gap": 8, "cg_form": 0.9, "cg_sp": 28.0, "cg_end": 12.0, "cg_redraw": 0.3,
 	"cg_thread_at": 2.6, "p3_pin_iv": 2.2,
 	# 바닥 천 갈래 실: 실 수, 벌어짐(반), 이슬 간격, 튕기는 간격, 쓸려 가는 속도
-	"ko_iv": 5.0, "ko_first": 0.6, "ko_n": 9, "ko_half": 1.04, "ko_len": 430.0, "ko_step": 24.0, "ko_r0": 36.0,
+	"ko_iv": 5.0, "ko_first": 0.6, "ko_n": 9, "ko_half": 1.04, "ko_len": 430.0, "ko_step": 30.0, "ko_r0": 36.0,
 	"ko_pluck": 1.1, "ko_dt": 0.16, "ko_sp": 40.0, "ko_ghost": 0.9,
 }
 
@@ -267,7 +267,7 @@ static func tsuzura_l2(g, e) -> void:
 			P.charged(g, e.x + cos(a) * r, e.y + 4.0 + sin(a) * r, a, r * KL.fa_k, "dew:gold", KL.fa_t + i * 0.03, {"no_fx": true})
 
 var boss := {
-	"id": "tsuzura", "name": "츠즈라", "title": "거미 요괴 아가씨", "color": "c070ff", "music": "boss-tsuzura",
+	"id": "tsuzura", "name": "츠즈라", "title": "거미 요괴 아가씨", "color": "c070ff", "music": "boss-tsuzura", "rim": "b890d8",
 	# 페이즈별 체력: 같은 자리(요괴 구역 보스)의 쿠로하와 같게 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["은실 걸기", "거미집", "실 감옥"],
