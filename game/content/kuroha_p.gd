@@ -30,7 +30,7 @@ const TAL := {"gap": 0.14, "n": 2, "dmg": 2.9, "sp": 420.0, "turn": 1.8, "range"
 # 저주 표식: 한 적에게 need 장이 맞으면 터진다(dmg). keep 초 동안 안 맞으면 사라진다 (임시값)
 const CURSE := {"need": 6, "dmg": 10.0, "keep": 3.0}
 # ── 보조: 먹물 부채. gap 초마다 방울 n 개를 앞쪽 ±spread(저속 ±focus)로. 날아간 거리에 따라 피해가 near → far 로 준다 (임시값)
-const FAN := {"gap": 0.62, "n": 7, "spread": 0.42, "focus": 0.15, "sp": 320.0, "life": 0.42, "near": 6.6, "far": 2.0}
+const FAN := {"gap": 0.62, "n": 7, "spread": 0.42, "focus": 0.15, "sp": 320.0, "life": 0.42, "near": 6.0, "far": 2.0}
 # ── 대시: 떠난 자리의 여우불. t 초 뒤 반지름 r 로 터져 dmg (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
 const WISP := {"t": 0.55, "r": 30.0, "dmg": 45.0}
 # ── 버스트 흑월: 달의 높이 y, 떠오르는 rise 초, 빨아들이는 반경이 suck_t 초에 걸쳐 suck_r 까지, brk 초에 깨진다.
@@ -42,8 +42,8 @@ const GREAT := {"gap": 0.42, "dmg": 30.0, "marks": 3}     # 큰 흑부: 간격, 
 const DEEP := {"need": 4, "vuln_t": 3.0, "vuln": 0.2, "spread_r": 36.0, "spread_n": 2}
 const SPREAD := {"slow_t": 1.5, "slow": 0.3, "dot_t": 3.0, "dot": 2.0}
 const CLOUD := {"t": 1.2, "r": 13.0, "dps": 9.0}
-const WAVE := {"dmg": 15.0, "sp": 260.0, "life": 0.75, "pen": 3, "clear": 9.0}
-const MORE := {"gap_k": 0.85, "extra": 2}
+const WAVE := {"dmg": 11.0, "sp": 260.0, "life": 0.75, "pen": 3, "clear": 9.0}
+const MORE := {"gap_k": 0.85, "extra": 1}
 const ECLIPSE := {"more": 3.0}
 const BLOOD := {"marks": 2, "cap": 80}
 const CRESC := {"t": 10.0, "gap": 0.45, "dmg": 7.0}

@@ -116,7 +116,7 @@ static func p2(g, e) -> void:
 	var c := clone_pos(g, e)
 	if not e.v.has("cin"):
 		e.v.cin = true
-		_mirror(g, c.x, c.y, PI / 2.0, MB.cl_in + 0.2, 1.9)   # 이펙트: 거울이 열리고 분신이 걸어 나온다
+		_mirror(g, c.x, c.y, PI / 2.0, MB.cl_in + 0.2, 1.25)   # 이펙트: 거울이 열리고 분신이 걸어 나온다
 		g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true})
 	if e.pt < MB.cl_in: return
 	# 분신의 곧은 줄기: 늘 분신 바로 아래로 (기체가 가운데에 서면 머리 위로 떨어진다)

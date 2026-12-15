@@ -37,10 +37,10 @@ const STAR := {"gap": 0.15, "n": 2, "dmg": 4.85, "sp": 360.0, "turn": 2.4, "rang
 const POT := {"gap": 1.3, "range": 175.0, "fly": 0.5, "h": 30.0}
 # 물약 종류별 효과 (임시값): r 범위, dmg 피해. 불꽃 / 얼음(느림) / 독(웅덩이) / 번개(연쇄) / 저주(취약)
 const KINDS := ["fire", "ice", "poison", "bolt", "hex"]
-const FIRE := {"r": 26.0, "dmg": 22.0}
+const FIRE := {"r": 26.0, "dmg": 20.0}
 const ICE := {"r": 30.0, "dmg": 9.0, "slow_t": 2.5, "slow": 0.45}
-const POISON := {"r": 22.0, "t": 3.0, "dps": 7.5}
-const BOLT := {"dmg": 13.0, "chain": 3, "chain_r": 80.0, "chain_dmg": 9.0}
+const POISON := {"r": 22.0, "t": 3.0, "dps": 7.0}
+const BOLT := {"dmg": 12.0, "chain": 3, "chain_r": 80.0, "chain_dmg": 8.0}
 const HEX := {"r": 24.0, "dmg": 7.0, "t": 4.0, "k": 0.2}
 # ── 대시: 지나간 길에 every 마다 별. hold 초 반짝이다가 적에게 날아간다(dmg)
 const DSTAR := {"every": 10.0, "hold": 0.35, "dmg": 9.0, "sp": 300.0}
@@ -54,8 +54,8 @@ const TWIN := {"n": 3, "k": 0.72}
 const BOUNCE := {"all": 0.3, "k": 0.5, "max": 2, "every": 3}
 const BREW := {"gap_k": 0.85}
 const FLASK := {"r_k": 1.5, "k": 1.25, "gap_k": 1.3}
-const MIX := {"k": 0.5}
-const SPECIAL := {"k": 1.1, "bits": 3}
+const MIX := {"k": 0.45}
+const SPECIAL := {"k": 1.1, "bits": 2}
 const AFTER := {"more": 1.4, "vuln_t": 4.0, "vuln": 0.2}
 const FAMILIAR := {"t": 12.0, "gap": 0.3, "dmg": 5.0}
 const RAIN := {"n": 8}
