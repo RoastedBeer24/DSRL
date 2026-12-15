@@ -8,6 +8,7 @@ extends RefCounted
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const RV = preload("res://game/content/worlds/rivetta.gd")
+const ASM = preload("res://game/content/worlds/asmo.gd")
 # 세계 목록(index.gd)은 이 파일을 미리 불러오므로, 여기서는 쓸 때 불러온다 (서로 미리 부르면 순환)
 const INDEX := "res://game/content/index.gd"
 
@@ -38,7 +39,7 @@ const SRC := {
 	"dokkaebi": ["meari", "hongran", "gseusae"],
 	"aurora": ["skadi", "sigri", "yeti"],
 	"dragon": ["turtle", "igna", "phoenix"],
-	"library": ["serpent", "astrea", "octopus"],
+	"library": ["asmo", "astrea", "octopus"],
 	"forest": ["mushroom", "silva", "beetle"],
 }
 
@@ -216,6 +217,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"serpent": _x_serpent(g, e, at)
 		"astrea": _x_astrea(g, e, at)
 		"octopus": _x_octopus(g, e, at)
+		"asmo": _x_asmo(g, e, at)
 		"mushroom": _x_mushroom(g, e, at)
 		"silva": _x_silva(g, e, at)
 		"beetle": _x_beetle(g, e, at)
@@ -807,6 +809,16 @@ static func _x_octopus(g, e, at: Vector2) -> void:
 		var f = g.spawn_enemy("book", at.x, at.y + 6.0, "hold", "library")
 		f.v = {"by": at.y + 6.0, "life": NX_SUM.life, "to": q, "slot": i, "kind": i}
 		f.cd["f"] = 0.9 + i * 0.25
+
+## 아스모 · 번식하는 잉크: 균열 너머 사슬 마도서가 펼쳐지며 보랏빛 잉크 방울 셋이 맺혔다가 기체 쪽으로 퍼져 날아가 멈춘다.
+## 멈춘 방울마다 갈라질 두 방향에 예고선(0.75초) → 둘로 갈라지고, 새끼가 조금 달려 한 번 더 둘로 갈라져 흘러간다 (asmo.gd 의 잉크 번식, 수 제한 그대로)
+static func _x_asmo(g, e, at: Vector2) -> void:
+	g.efx("asmo-tome", at.x, at.y + 4.0, {"col": "c8a0ff", "a": 0.95})
+	var a: float = _aim_from(g, at)
+	var gens := [[0.55, 64.0, 0.5], [0.95, 44.0, 0.0]]
+	for i in 3:
+		ASM.ink(g, at.x, at.y + 6.0, a + (i - 1) * 0.5, 112.0, 0.5 + 0.6, gens, "blot:violet", "drop:violet",
+			{"halt": 0.001, "hold": 0.5, "ghost": 0.5})
 
 # ── 세계수의 숲
 ## 버섯 지휘자 소녀 · 꼬마 버섯: 균열 너머 지휘봉이 박자를 짚으면 기체 둘레 세 곳에 꼬마 버섯(숲의 졸개 그대로)이 돋는다.
