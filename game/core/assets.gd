@@ -5,7 +5,7 @@ const C = preload("res://game/core/cfg.gd")
 var fx := {}        # 이름 → { tex, frames: [Rect2], fps, n, pivot }
 var bullets := {}   # "모양:색" → { tex, r 판정 반지름, rot 진행 방향으로 돌림, spin 초당 회전 }
 var enemies := {}   # 이름 → { tex, white }
-var chars := {}     # id → { sheet: { tex, meta }, portraits: { 표정: tex } }
+var chars := {}     # 모습 id → { sheet: { tex, meta }, portraits: { 표정: tex }, cutin: {…} 또는 {} }. 모습 id 는 캐릭터 id 또는 스킨 id (스킨은 base: 캐릭터 id 도 둔다)
 var bosses := {}    # id → { sheet: { tex, white, meta }, portraits }
 var icons := {}
 const GLOW_PAD := 8   # 블룸 그림이 본 그림보다 사방으로 넓은 픽셀 수 (scripts/make-glow.py 의 PAD)
@@ -110,11 +110,63 @@ func load_char(id: String, prefix: String, alias: Dictionary = {}) -> void:
 	if not ResourceLoader.exists("res://assets/characters/%s-sheet.png" % prefix):
 		# 그림이 아직 없는 캐릭터: 임시 실루엣 (개발 중에만 보인다)
 		var t := _blank(32, 48, Color(0.8, 0.8, 0.9))
-		chars[id] = {"sheet": {"tex": t, "meta": {"animations": {"idle": {"frames": [0], "fps": 1, "loop": true}, "leftIn": {"frames": [0], "fps": 1, "loop": true}, "left": {"frames": [0], "fps": 1, "loop": true}, "rightIn": {"frames": [0], "fps": 1, "loop": true}, "right": {"frames": [0], "fps": 1, "loop": true}}}}, "portraits": por}
+		chars[id] = {"sheet": {"tex": t, "meta": {"animations": {"idle": {"frames": [0], "fps": 1, "loop": true}, "leftIn": {"frames": [0], "fps": 1, "loop": true}, "left": {"frames": [0], "fps": 1, "loop": true}, "rightIn": {"frames": [0], "fps": 1, "loop": true}, "right": {"frames": [0], "fps": 1, "loop": true}}}}, "portraits": por,
+			"cutin": load_cutin("res://assets/characters/" + prefix)}
 		if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
 		return
 	if not por.has("base"): por["base"] = _blank(256, 256, Color(0.5, 0.45, 0.6))
-	chars[id] = {"sheet": {"tex": load("res://assets/characters/%s-sheet.png" % prefix), "meta": json("res://assets/characters/%s-sheet.json" % prefix)}, "portraits": por}
+	chars[id] = {"sheet": {"tex": load("res://assets/characters/%s-sheet.png" % prefix), "meta": json("res://assets/characters/%s-sheet.json" % prefix)}, "portraits": por,
+		"cutin": load_cutin("res://assets/characters/" + prefix)}
+
+## 스킨 그림 (캐릭터 id base 를 load_char 로 먼저 불러 둔 뒤 부른다). dir 폴더의 <prefix>-sheet.png/.json, -portrait-<표정>.png, -cutin.png 를 쓴다.
+## 그림이 없는 것은 기본 모습을 그대로 쓴다: 시트가 없으면 기본 시트, 초상화가 하나도 없으면 기본 초상화, 컷인이 없으면 기본 컷인(있으면).
+## 일부 표정만 있으면 alias(캐릭터의 face_alias)로 잇고, 그래도 없는 표정은 그 스킨의 base 로 (옷이 바뀌어 보이지 않게)
+func load_skin(id: String, base: String, dir: String, prefix: String, alias: Dictionary = {}) -> void:
+	var b: Dictionary = chars[base]
+	var por := {}
+	for f in list(dir):
+		if not f.begins_with(prefix + "-portrait") or not f.ends_with(".png"): continue
+		var face: String = f.trim_suffix(".png").trim_prefix(prefix + "-portrait").trim_prefix("-")
+		por[face if face != "" else "base"] = load(dir + "/" + f)
+	if por.is_empty(): por = b.portraits
+	else:
+		for k in alias:
+			if not por.has(k) and por.has(alias[k]): por[k] = por[alias[k]]
+		if not por.has("base"): por["base"] = por.values()[0]
+		for k in b.portraits:
+			if not por.has(k): por[k] = por.base
+	var sheet: Dictionary = b.sheet
+	if ResourceLoader.exists("%s/%s-sheet.png" % [dir, prefix]) and FileAccess.file_exists("%s/%s-sheet.json" % [dir, prefix]):
+		var meta = json("%s/%s-sheet.json" % [dir, prefix])
+		if meta is Dictionary and meta.has("animations"): sheet = {"tex": load("%s/%s-sheet.png" % [dir, prefix]), "meta": meta}
+	var cut: Dictionary = load_cutin(dir + "/" + prefix)
+	if cut.is_empty(): cut = b.get("cutin", {})
+	chars[id] = {"sheet": sheet, "portraits": por, "cutin": cut, "base": base}
+
+## 버스트 컷인 그림: <path>-cutin.png (+ 선택 -cutin.json {density, frameWidth, frameHeight, fps, frames, eye, cols}).
+## frames 가 있으면 가로로 이어 붙인 칸들(반복 재생, cols 가 있으면 그 칸마다 줄을 바꾼다), 없으면 한 장.
+## eye: 그림 안 눈 사이 위치(그림 픽셀). 없으면 가운데·위에서 1/3. 그림이 없으면 {}
+func load_cutin(path: String) -> Dictionary:
+	if not ResourceLoader.exists(path + "-cutin.png"): return {}
+	var tex: Texture2D = load(path + "-cutin.png")
+	var m := {}
+	if FileAccess.file_exists(path + "-cutin.json"):
+		var j = json(path + "-cutin.json")
+		if j is Dictionary: m = j
+	var n: int = maxi(1, int(m.get("frames", 1)))
+	var cols: int = int(m.get("cols", 0))
+	var fw: float = float(m.get("frameWidth", tex.get_width() / (cols if cols > 0 else n)))
+	var fh: float = float(m.get("frameHeight", tex.get_height()))
+	var eye: Array = m.get("eye", [fw / 2.0, fh / 3.0])
+	return {"tex": tex, "n": n, "cols": cols, "fw": fw, "fh": fh, "fps": float(m.get("fps", 12)), "density": float(m.get("density", 2)),
+		"eye": Vector2(float(eye[0]), float(eye[1]))}
+
+## 컷인 i 번째 칸 (그림 픽셀)
+static func cutin_src(cut: Dictionary, i: int) -> Rect2:
+	i = posmod(i, int(cut.n))
+	var cols: int = int(cut.cols)
+	if cols <= 0: return Rect2(i * cut.fw, 0, cut.fw, cut.fh)
+	return Rect2((i % cols) * cut.fw, (i / cols) * cut.fh, cut.fw, cut.fh)
 
 func load_boss(id: String) -> void:
 	var por := {}

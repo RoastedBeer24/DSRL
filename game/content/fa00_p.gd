@@ -643,7 +643,7 @@ func _silhouette(g, sheet: Dictionary) -> Texture2D:
 func _draw_ghosts(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	if k.ghosts.is_empty() and p.dash_t <= 0.0: return
-	var sheet: Dictionary = g.A.chars[id].sheet
+	var sheet: Dictionary = g.A.chars[p.look].sheet
 	var wt: Texture2D = _silhouette(g, sheet)
 	for gh in k.ghosts:
 		var u: float = gh.t / SANDE.life

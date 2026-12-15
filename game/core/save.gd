@@ -14,12 +14,14 @@ static func defaults() -> Dictionary:
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
 		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true},
-		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "glow": 1, "fps": false},
+		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "glow": 1, "fps": false, "cutin": true},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
 		# 도감: 보스 id → { met 만난 횟수, down 쓰러뜨린 횟수, by 쓰러뜨린 캐릭터 id 목록 }. codex_all 이면 만나지 않아도 전부 보인다 (/unlock all)
 		"codex": {}, "codex_all": false,
+		# 상점: 산 상품 id (스킨 등. 세트는 묶은 상품들로 풀어서 적는다), 캐릭터 id → 장착한 스킨 id (없으면 기본 모습)
+		"owned": [], "skin": {},
 	}
 
 func _init() -> void:
@@ -53,6 +55,7 @@ func flush() -> void:
 
 func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
+	d.owned = []; d.skin = {}
 	flush()
 
 func reset_all() -> void:

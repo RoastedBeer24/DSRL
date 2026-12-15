@@ -406,7 +406,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			D.dot(c, Rect2(roundf(e.x) - 3.0 + j * 3.0, roundf(e.y - e.r) - 5.0, 2, 2), Color("ffd060"), 1.0)
 	# 신기루 분신: 반투명 금빛 사하 (본체 그림을 빌려 쓴다)
 	if not k.decoys.is_empty():
-		var sheet: Dictionary = g.A.chars[p.def.id].sheet
+		var sheet: Dictionary = g.A.chars[p.look].sheet
 		var src: Rect2 = g.A.char_src(sheet, g.player_frame(p))
 		for dc in k.decoys:
 			var wob: float = roundf(sin(g.time * 9.0 + dc.x) * 1.0)

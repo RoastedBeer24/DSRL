@@ -81,7 +81,7 @@ static func draw(app, g, play) -> void:
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
 			if not coop:
 				# 초상화와 한마디
-				var por: Dictionary = app.assets.chars[p.def.id].portraits
+				var por: Dictionary = app.assets.chars[p.look].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
 				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
 				# 상자 높이는 줄 수에 맞춘다 (이름 22 + 줄마다 15 + 아래 여백). 3줄보다 낮아지지는 않는다

@@ -54,6 +54,7 @@ func _items() -> Array:
 			out2.append({"t": "choice", "label": "화면 맞춤", "d": d.display, "k": "fit", "vals": ["auto", "integer", "fit"], "names": ["자동", "정수 배율", "꽉 채우기"]})
 			out2.append({"t": "toggle", "label": "화면 흔들림", "d": d.display, "k": "shake"})
 			out2.append({"t": "toggle", "label": "번쩍임 효과", "d": d.display, "k": "flash"})
+			out2.append({"t": "toggle", "label": "버스트 컷인", "d": d.display, "k": "cutin"})
 			out2.append({"t": "choice", "label": "빛 번짐", "d": d.display, "k": "glow", "vals": [0, 1, 2], "names": ["약하게", "보통", "강하게"]})
 			out2.append({"t": "toggle", "label": "초당 프레임 표시", "d": d.display, "k": "fps"})
 			return out2
@@ -64,7 +65,7 @@ func _items() -> Array:
 		]
 	return [
 		{"t": "text", "label": "이름 (같이 하기)", "d": d, "k": "name"},
-		{"t": "action", "label": "진행 초기화 (차원석·해금·기록)", "id": "progress"},
+		{"t": "action", "label": "진행 초기화 (차원석·해금·스킨·기록)", "id": "progress"},
 		{"t": "action", "label": "설정까지 전부 초기화", "id": "all"},
 		{"t": "info", "id": "build", "label": "빌드 %d · Godot %s" % [app.build, Engine.get_version_info().string.split(" ")[0]]},
 	]

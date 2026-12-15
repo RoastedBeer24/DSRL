@@ -6,6 +6,7 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Run = preload("res://game/run/run.gd")
 const Net = preload("res://game/core/net.gd")
+const Shop = preload("res://game/content/shop.gd")
 
 var app
 var net
@@ -24,6 +25,7 @@ func _init(a) -> void:
 	net.refused.connect(_on_refused)
 	net.lost.connect(_on_lost)
 	net.message.connect(_on_message)
+	net.my_look = Shop.look(app.save.d, str(app.save.d["char"]))
 
 func _leave() -> void:
 	for pair in [[net.join_request, _on_request], [net.joined, _on_joined], [net.refused, _on_refused], [net.lost, _on_lost], [net.message, _on_message]]:
@@ -58,20 +60,26 @@ func _on_lost() -> void:
 
 func _on_message(kind: String, data) -> void:
 	if kind == "cancel": req = {}
-	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars)
+	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []))
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
 func _chars() -> Array:
 	return [app.save.d["char"], net.partner_char]
 
-func _start(seed_: int, names: Array, me: int, char_ids: Array) -> void:
+## 시작 신호에 실어 보낼 두 사람의 모습 id (장착한 스킨, 없으면 캐릭터 id). 받는 쪽은 Shop.valid_look 으로 확인하고, 그림이 없으면 기본 그림
+func _looks() -> Array:
+	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char]
+
+func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = []) -> void:
 	_leave()
 	var chs: Array = []
 	for cid in char_ids:
 		var ch = Content.character(str(cid))
 		chs.append(ch if ch else Content.characters()[0])
 	var Play = load("res://game/scenes/play.gd")
-	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names)))
+	# 모습 id 는 캐릭터 순서와 같다. 받은 값이 이상하면(옛 버전·모르는 스킨) Run 이 캐릭터 기본 모습으로 되돌린다
+	var lk: Array = looks.slice(0, chs.size()) if looks.size() >= chs.size() else []
+	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk)))
 
 func _btn(i: int) -> Rect2:
 	return Rect2(45, 150 + i * 32, 180, 26)
@@ -164,8 +172,8 @@ func update(dt: float) -> void:
 			if net.role == "host" and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
-				net.send("start", {"seed": seed_, "names": names, "chars": _chars()})
-				_start(seed_, names, 0, _chars())
+				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks()})
+				_start(seed_, names, 0, _chars(), _looks())
 			elif back:
 				net.close()
 				mode = "menu"
@@ -250,5 +258,5 @@ func test(cmd: String) -> void:
 		"start":
 			var seed_ := 1234
 			var names := [app.save.d["name"], net.partner_name]
-			net.send("start", {"seed": seed_, "names": names, "chars": _chars()})
-			_start(seed_, names, 0, _chars())
+			net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks()})
+			_start(seed_, names, 0, _chars(), _looks())

@@ -71,7 +71,7 @@ func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.9)
 	ui.text("숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
-	var por: Dictionary = app.assets.chars[p.def.id].portraits
+	var por: Dictionary = app.assets.chars[p.look].portraits
 	ui.portrait(por.get("smile", por.base), 8, 50, 96, Color.WHITE, p.def.color)
 	ui.panel(110, 60, C.W - 118, 76, p.def.color)
 	ui.text(p.def.name, 116, 66, {"size": "s", "color": p.def.color})

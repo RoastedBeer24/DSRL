@@ -368,7 +368,7 @@ static func _draw_pane(c: CanvasItem, g, q: Vector2, rot: float, shine: float, a
 ## 분신: 기체 그림을 좌우·위아래로 뒤집어(거울 나라에 거꾸로 선 나) 연보라로 물들이고, 타원 거울 틀 안에 그린다
 static func _draw_clone(c: CanvasItem, g, e, tm: float) -> void:
 	var tp = g.target_for(e.x, e.y)
-	if tp == null or not g.A.chars.has(tp.def.id): return
+	if tp == null or not g.A.chars.has(tp.look): return
 	var q := clone_pos(g, e)
 	var k: float = clampf(tm / MB.cl_in, 0.0, 1.0)
 	# 거울 틀: 은 테두리 타원과 옅은 유리 (분신이 걸어 나오는 동안 열린다)
@@ -385,7 +385,7 @@ static func _draw_clone(c: CanvasItem, g, e, tm: float) -> void:
 		var sx: float = lerp(-rx, rx, sw)
 		c.draw_line(q + Vector2(sx - 4.0, ry * 0.6), q + Vector2(sx + 4.0, -ry * 0.6), Color(1, 1, 1, 0.35 * (1.0 - absf(sw - 0.5) * 2.0)), 2.0)
 	# 거꾸로 선 나
-	var sheet: Dictionary = g.A.chars[tp.def.id].sheet
+	var sheet: Dictionary = g.A.chars[tp.look].sheet
 	var src: Rect2 = g.A.char_src(sheet, g.player_frame(tp))
 	var dst: Rect2 = g.A.char_dst(sheet, 0.0, 0.0)
 	var tint := Color(0.86, 0.74, 1.0, 0.85 * k)

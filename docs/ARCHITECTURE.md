@@ -10,7 +10,7 @@ Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **27
 | 뼈대 | `game/main.gd`, `game/core/` | 화면 배치, 입력, 소리, 저장, 그리기 도구, 통신. 게임 내용을 모른다 |
 | 규칙 | `game/run/` | 런 한 판: 구역 진행, 플레이어, 적, 탄, 피격, 강화, 코옵 동기화 |
 | 내용 | `game/content/` | 캐릭터, 세계(적·보스 패턴), 강화, 대사. `g`(런)의 기능만 쓴다 |
-| 화면 | `game/scenes/` | 제목, 플레이·HUD, 대화, 강화, 결과, 일시정지, 설정, 로비, 보스 도감 |
+| 화면 | `game/scenes/` | 제목, 플레이·HUD, 대화, 강화, 결과, 일시정지, 설정, 로비, 보스 도감, 상점, 버스트 컷인 |
 
 규칙:
 - `class_name` 과 autoload 를 쓰지 않는다. 스크립트는 `const X = preload("res://…")` 로 잇는다 (업데이트 묶음으로 스크립트를 바꿔 끼우기 위해서다).
@@ -79,6 +79,16 @@ main.gd (Control, 창 전체)
 
 초상화는 선명하게 보이도록 게임 화면과 따로 창 해상도로 그린다(`ui.hires` → `core/overlay.gd`). 단 맨 위 장면의 초상화만 그렇게 그리고, 아래 깔린 장면의 초상화는 게임 화면 안에 그린다(`ui.top`, `main.draw_game`). 그래야 일시정지·설정·정보창이 초상화를 덮는다.
 
+## 스킨·상점·컷인
+
+- **상품 목록:** `game/content/shop.gd` 의 `ITEMS`. 종류 `skin`(캐릭터 `char`, 그림 앞부분 `asset`), `bundle`(묶은 상품 `items`, 할인율 `off`, 배너 `art`). 가격·소유·살 수 없는 까닭·사기·장착은 모두 이 파일의 함수(`price`·`cost`·`owned`·`reason`·`buy`·`grant`·`equip`·`look`)로 한다. 스킨 가격 `C.SKIN_PRICE`, 세트 할인 `C.BUNDLE_OFF`. 세트를 일부 가졌으면 '세트 가격 − 가진 것의 정가'만 낸다(`cost`).
+- **저장:** `save.d.owned`(산 상품 id. 세트는 묶은 상품으로 풀어 적는다), `save.d.skin`(캐릭터 id → 장착한 스킨 id). 진행 초기화가 둘 다 지운다. 장착은 가진 스킨일 때만 통한다(`Shop.equipped`).
+- **모습(look):** 그림은 `assets.chars[모습 id]` 에서 꺼낸다. 모습 id 는 캐릭터 id 이거나 스킨 id. `main.gd` 가 캐릭터 그림을 부른 뒤 `Shop.load_art` → `assets.load_skin()` 으로 스킨마다 `chars[스킨 id]` 를 만든다. **스킨 그림이 없으면 그 자리는 기본 그림**(시트가 없으면 기본 시트, 초상화가 하나도 없으면 기본 초상화, 컷인이 없으면 기본 컷인)이라 그림이 늦게 들어와도 게임이 돈다. 표정은 기본과 이름이 같고, 캐릭터의 `face_alias` 가 스킨에도 그대로 통한다(그래도 없는 표정은 스킨의 base).
+- **런:** 플레이어마다 `p.look`(`Run.new` 의 `looks`, 없으면 이 기기의 장착 스킨). 캐릭터 그림을 쓰는 곳은 모두 `A.chars[p.look]` 을 쓴다 — 기체(`draw.gd _player`), 모션(`run.gd`), 분신·잔상(코하쿠·사하·FA-00·시오리·엘리제), 미라벨 거울 분신, HUD·강화·대화·결과의 초상화. 런 밖(제목·정보창)은 `Shop.look(save.d, 캐릭터 id)`. **캐릭터 그림을 새로 쓰는 코드는 `A.chars[p.def.id]` 가 아니라 `A.chars[p.look]` 을 쓴다.**
+- **코옵:** 게스트는 참여 요청(`net._ask` 의 `pchar` 에 `캐릭터 id|모습 id`, 옛 빌드와 인자 수가 어긋나지 않게 한 칸에)에 자기 모습 id 를 싣고, 호스트는 시작 신호 `start` 에 두 사람의 `looks` 를 넣는다. 받은 값은 `Shop.valid_look` 으로 그 캐릭터의 스킨인지 보고 아니면 캐릭터 id 로 되돌린다. 상대 기기에 그 스킨 그림이 없으면 위의 대체 규칙대로 기본 그림.
+- **상점 화면:** `game/scenes/shop.gd`. 세트는 맨 위 큰 배너(`assets/ui/shop/<art>.png` + `.json {density}`, 없으면 묶은 스킨들의 대기 모습), 그 아래 상품 카드(초상화 + 뒷모습 대기 모션 + 이름·소개·가격·단추). 카드가 늘면 스크롤(도감처럼 카드가 통째로 보이게 맞춘다). 구매는 두 번 눌러 확정, 산 스킨은 '장착'/'장착 중'(누르면 해제).
+- **버스트 컷인:** `game/scenes/cutin.gd`. `play.gd` 가 `burst` 사건에서 **`p.local` 일 때만** `Cutin.make` 로 만들고(코옵: 자기 화면에서 자기 버스트만), 시간은 `tick` 이 세고 그릴 때 `app.acc`(고정 간격의 남은 조각)를 더해 화면 주사율로 부드럽게 움직인다. 게임은 멈추지 않는다. HUD 위에 그린다(시간 정지 중에는 `ui.post`). 그림은 `assets.chars[look].cutin`: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`, 선택 `.json` `{density, frameWidth, frameHeight, fps, frames, eye:[x,y], cols}` (`assets.load_cutin`·`cutin_src`). 그림이 없으면 컷인 없이 버스트만. 띠 색은 스킨 데이터의 `cutin`(없으면 캐릭터 색), 버스트 이름은 캐릭터 스크립트의 `burst_name`(없으면 정보창 '버스트' 설명의 첫 마디). 그림은 띠(평행사변형)와 겹치는 부분만 UV 를 맞춰 잘라 세운 채 그린다(`_art`). 수치 `C.CUTIN`, 설정 `save.d.display.cutin`, 소리 `assets/audio/cutin.mp3`.
+
 ## 코옵 (LAN)
 
 - `game/core/net.gd`: 방 알림(UDP 방송, 포트 47271), 연결(ENet, 포트 47270), 참여 요청·승인·거절 잠금, 메시지 전달.
@@ -88,7 +98,7 @@ main.gd (Control, 창 전체)
   - 사건 `g.out` (순서 보장): 탄 발사 `b`, 광선 `l`, 탄 지움 `x`, 적 등장 `f`·`B`, 처치 `k`, 보스 상태 `bs`·`bp`·`ba`·`bd`·`bg`, 구역 `z`·`w`·`mw`·`c`·`e`, 피격 `ph`, 버스트 `u`, 대시 `d`, 강화 `up`, 패턴 효과음 `S`(`g.sfx` 의 `net` 참). 처리는 `apply_event()`. 수호 결계가 막으면 `ph` 대신 `pw`(남은 결계 수).
   - 상태 `snapshot()` (초당 30회): 점수, 체력, 진행 단계, 플레이어 위치·게이지·스침 횟수, 적 위치·체력.
 - 게스트 → 호스트: 요청 `g.req` (피격 `hit`, 버스트 `burst`, 대시 `dash`, 강화 `up`), 상태 `guest_state()` (위치, 저속, 스침 횟수).
-- **캐릭터**: 각자 제목 화면에서 고른 캐릭터 id 를 참여 요청에 실어 보내고, 호스트가 시작 신호에 두 사람의 id 를 넣는다. 캐릭터 스크립트의 `update()` 는 양쪽에서 모든 플레이어에 대해 돈다(모습은 각자, 피해는 호스트). 상대의 스침도 `graze` 사건으로 오므로 스침에 반응하는 능력(FA-01 충전)이 양쪽에서 맞는다. 캐릭터가 탄을 막을 때는 `g.block_bullet()` 을 쓴다(호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다).
+- **캐릭터**: 각자 제목 화면에서 고른 캐릭터 id(와 장착한 스킨의 모습 id)를 참여 요청에 실어 보내고, 호스트가 시작 신호에 두 사람의 id(`chars`)와 모습(`looks`)을 넣는다(위 '스킨·상점·컷인'). 캐릭터 스크립트의 `update()` 는 양쪽에서 모든 플레이어에 대해 돈다(모습은 각자, 피해는 호스트). 상대의 스침도 `graze` 사건으로 오므로 스침에 반응하는 능력(FA-01 충전)이 양쪽에서 맞는다. 캐릭터가 탄을 막을 때는 `g.block_bullet()` 을 쓴다(호스트는 지우고 알리고, 게스트는 자기 화면에서 먼저 치운다).
 - **끊김과 종료**: `net.lost` 는 다음 프레임에 알린다(멀티플레이 신호를 처리하는 도중에 peer 를 닫으면 엔진이 죽는다). 런이 끝나면 호스트는 `net.close_later()` 로 조금 뒤에 닫아 종료 사건 `e` 가 게스트에게 닿게 한다. 플레이 장면을 떠날 때는 `play.leave()` 로 신호와 런의 사건 연결을 끊는다.
 - **적 등장 알림**: 위치를 다 정한 뒤 `announce_enemy()` 로 보낸다. 보스 등장 `B` 에는 최대 체력이 실린다(게스트의 체력 막대용).
 - **상대가 나간 뒤**: 새로 나오는 적과 보스의 체력은 혼자 할 때 기준이다(`_present()`).
@@ -156,8 +166,11 @@ main.gd (Control, 창 전체)
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
+| 스킨 추가 | `game/content/shop.gd` 의 `ITEMS` 에 `{"id", "kind": "skin", "char", "name"(풀네임), "asset", "color", "cutin": [어두운, 중간, 밝은], "desc"}` 한 줄. 그림은 `assets/characters/skins/<asset>-sheet.png/.json`(기본 시트와 같은 칸 구성), `-portrait-<표정>.png`(기본과 같은 표정 이름), `-cutin.png`(+ `.json`). 그림이 없어도 기본 그림으로 돈다. 상점·콘솔·장착·코옵은 목록을 그대로 쓴다 |
+| 세트·다른 상품 추가 | 세트는 `ITEMS` 에 `{"id", "kind": "bundle", "name", "items": [상품 id…], "off", "art", "color", "desc"}` (배너 `assets/ui/shop/<art>.png` + `.json {"density": 2}`). 새 종류(수집품 등)는 `shop.gd` 의 `owned`·`reason`·`grant` 에 그 종류의 규칙을, `scenes/shop.gd` 의 카드에 미리보기를 더한다 |
+| 버스트 컷인 | 그림만 넣으면 된다: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`. 연출은 `game/scenes/cutin.gd`, 수치 `cfg.gd` 의 `CUTIN`. 버스트 이름을 정보창 글과 다르게 하려면 캐릭터 스크립트에 `var burst_name := "…"` |
 | 해금 | 캐릭터 스크립트에 `var unlock := true` (가격은 `price`, 없으면 `cfg.UNLOCK_PRICE`). 저장은 `save.d.unlocked`, 판정은 `index.gd` 의 `locked()`, 제목 화면이 해금 버튼을 보인다 |
-| 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번) |
+| 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번). `/unlock`·`/lock` 은 `all`·`1`(캐릭터)·`2`(스킨)·풀네임(`_targets()`: 캐릭터 '칭호 이름'과 상점 상품 이름. 띄어쓰기 무시, 일부만 맞으면 후보, 없으면 편집 거리로 '혹시') |
 | 소리 음량·파일 | `cfg.gd` 의 `SFX_VOL`, `assets/audio/` |
 | 브금 반복 지점 | `assets/audio/loops.json` (곡마다 [시작, 끝] 초). 원본 `assets/audio/src/music-*.mp3` 에서 `scripts/bake-music-loop.py` 가 `music-*.ogg` 를 굽는다(끝을 자르고 이음매를 겹쳐 두고, 가져오기 설정의 `loop_offset` 에 시작 지점). 새 곡을 넣으면 원본을 src 에 두고 지점을 고른 뒤 굽는다 |
 | 보스 도감 | 목록 `game/scenes/codex.gd`(항목은 `index.gd` 의 `codex_entries()`: 세계 순서로 구역 보스, 중간보스, 맨 끝 최종보스. `wip` 세계는 빠진다. 세계마다 이름 줄과 카드 줄을 두고, 한 줄 카드 수 `COLS`(화면 폭으로 계산)를 넘으면 구역 보스·중간보스로 나눈 뒤 다시 `COLS` 씩 끊는다. 스크롤은 세계 머리줄에 맞춘다 — 세계·보스가 늘어도 그대로 된다), 상세 `codex_entry.gd`, 패턴 미리보기 `codex_preview.gd`. 글(소개·페이즈 설명·바닥 패턴 `"low": "이름: 설명"`, 니힐 차원 `_dims`, 구역 겹 `layers` — 보스 정의의 `layers` 순서, 상세에 '몇 구역부터'가 붙는다)은 `game/content/codex.json` — 보스를 추가하거나 패턴을 바꾸면 같이 고친다. 페이즈 이름은 보스 정의의 `phase_names` |

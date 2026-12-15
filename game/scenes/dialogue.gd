@@ -8,6 +8,7 @@ const CPS := [22.0, 38.0, 70.0, 9999.0]     # 글자 속도 (설정: 느리게 /
 
 var app
 var me
+var look := ""            # 내 캐릭터의 모습 id (장착한 스킨). 초상화는 assets.chars[look]
 var boss: Dictionary
 var lines: Array
 var done: Callable
@@ -19,9 +20,10 @@ var has_voice := false
 var skip_rect := Rect2(C.W - 62, 44, 56, 18)
 var auto_rect := Rect2(C.W - 122, 44, 56, 18)
 
-func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable) -> void:
+func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable, look_ := "") -> void:
 	app = a
 	me = me_def
+	look = look_ if app.assets.chars.has(look_) else me.id
 	boss = boss_def
 	lines = lines_
 	done = done_
@@ -74,7 +76,7 @@ func draw(c: CanvasItem) -> void:
 	ui.dim(0.45)
 	var l: Dictionary = lines[i]
 	var mine: bool = l.who == "me"
-	var mp: Dictionary = app.assets.chars[me.id].portraits
+	var mp: Dictionary = app.assets.chars[look].portraits
 	var bp: Dictionary = app.assets.bosses[boss.id].portraits
 	var bc := Color(boss.color)
 	# 지금 말하는 쪽 표정만 바뀐다. 듣는 쪽은 직전 표정을 유지한 채 어두워진다.

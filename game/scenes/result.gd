@@ -26,7 +26,7 @@ func draw(c: CanvasItem) -> void:
 	ui.dim(0.93)
 	var ch = r.char
 	ui.text("균열을 꿰맸다!" if r.won else "쓰러졌다…", C.W / 2, 22, {"size": "l", "align": "center", "color": Color("ffe46a") if r.won else Color("ff8a7a")})
-	var por: Dictionary = app.assets.chars[ch.id].portraits
+	var por: Dictionary = app.assets.chars[r.get("look", ch.id)].portraits
 	ui.portrait(por.get("laugh" if r.won else "sad", por.base), 71, 60, 128, Color.WHITE, ch.color)
 	ui.text(ch.quotes.win if r.won else ch.quotes.lose, C.W / 2, 196, {"size": "s", "align": "center", "color": ch.color})
 	# 표: 왼쪽 이름, 오른쪽 값

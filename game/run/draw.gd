@@ -323,7 +323,7 @@ static func _foe_status(c: CanvasItem, g, e) -> void:
 
 static func _player(c: CanvasItem, g, p) -> void:
 	if p.gone or g.dead: return
-	var sheet: Dictionary = g.A.chars[p.def.id].sheet
+	var sheet: Dictionary = g.A.chars[p.look].sheet
 	var tint := Color.WHITE if p.idx == 0 else Color(0.82, 0.92, 1.0)
 	var fr: int = g.player_frame(p)
 	var src: Rect2 = g.A.char_src(sheet, fr)

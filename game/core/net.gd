@@ -18,6 +18,8 @@ var peer: ENetMultiplayerPeer
 var partner := 0            # 연결된 상대의 peer id (없으면 0)
 var partner_name := ""
 var partner_char := ""        # 호스트: 게스트가 고른 캐릭터 id
+var partner_look := ""        # 호스트: 게스트가 장착한 스킨 id (없으면 캐릭터 id). 시작 신호에 실어 양쪽이 같은 모습으로 그린다
+var my_look := ""             # 게스트: 참여 요청에 실을 내 모습 id (로비가 정한다)
 var pending := {}           # 호스트: 승인 대기 중인 요청 { peer, name, device }
 var hosts := {}             # 게스트: 찾은 방. id → { name, ip, port, build, t }
 var locks := {}             # 게스트: 거절당한 방 id → 다시 요청할 수 있는 시각(초)
@@ -88,6 +90,7 @@ func answer(ok: bool) -> void:
 		partner = p.peer
 		partner_name = p.name
 		partner_char = p.char
+		partner_look = p.get("look", p.char)
 		_reply.rpc_id(p.peer, "ok", 0.0, app.save.d["name"])
 		joined.emit(p)
 	else:
@@ -100,6 +103,7 @@ func _kick_later(id: int) -> void:
 	if peer and role == "host" and id != partner: peer.disconnect_peer(id)
 
 @rpc("any_peer", "call_remote", "reliable")
+## pchar: "캐릭터 id|모습 id" (모습은 장착한 스킨). 인자 수를 바꾸면 옛 빌드와 버전 확인 전에 호출이 어긋나므로 한 칸에 싣는다
 func _ask(pname: String, pbuild: int, device: String, pchar: String) -> void:
 	if role != "host": return
 	var id := multiplayer.get_remote_sender_id()
@@ -114,7 +118,8 @@ func _ask(pname: String, pbuild: int, device: String, pchar: String) -> void:
 		_reply.rpc_id(id, why, wait, "")
 		_kick_later(id)
 		return
-	pending = {"peer": id, "name": pname.substr(0, 12), "device": device, "char": pchar.substr(0, 16)}
+	var cl := pchar.split("|")
+	pending = {"peer": id, "name": pname.substr(0, 12), "device": device, "char": cl[0].substr(0, 16), "look": (cl[1] if cl.size() > 1 else cl[0]).substr(0, 32)}
 	join_request.emit(pending)
 
 # ── 게스트
@@ -137,7 +142,7 @@ func join(ip: String, host_id := "") -> void:
 	multiplayer.multiplayer_peer = peer
 
 func _on_connected() -> void:
-	_ask.rpc_id(1, app.save.d["name"], app.build, app.save.d.device, app.save.d["char"])
+	_ask.rpc_id(1, app.save.d["name"], app.build, app.save.d.device, "%s|%s" % [app.save.d["char"], my_look if my_look != "" else str(app.save.d["char"])])
 
 @rpc("authority", "call_remote", "reliable")
 func _reply(result: String, wait: float, host_name: String) -> void:

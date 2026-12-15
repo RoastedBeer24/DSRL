@@ -720,7 +720,7 @@ static var _white := {}
 func _draw_ghosts(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	if k.ghosts.is_empty(): return
-	var sheet: Dictionary = g.A.chars[id].sheet
+	var sheet: Dictionary = g.A.chars[p.look].sheet
 	if sheet.tex == null: return
 	if not _white.has(sheet.tex): _white[sheet.tex] = AS.whiten(sheet.tex)
 	var wt: Texture2D = _white[sheet.tex]

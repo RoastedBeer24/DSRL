@@ -437,7 +437,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 여우 분신: 떠난 자리에 푸르스름한 반투명 모습
 	var cl: Dictionary = k.clone
 	if cl.get("t", 0.0) > 0.0:
-		var sheet: Dictionary = g.A.chars[id].sheet
+		var sheet: Dictionary = g.A.chars[p.look].sheet
 		var a: float = clamp(cl.t / 0.4, 0.0, 1.0) * 0.55
 		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, cl.x, cl.y),
 			g.A.char_src(sheet, 0), Color(0.75, 0.85, 1.3, a))

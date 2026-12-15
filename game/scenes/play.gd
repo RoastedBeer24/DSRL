@@ -6,6 +6,7 @@ const Bg = preload("res://game/run/bg.gd")
 const D = preload("res://game/run/draw.gd")
 const Story = preload("res://game/core/story.gd")
 const Hud = preload("res://game/scenes/hud.gd")
+const Cutin = preload("res://game/scenes/cutin.gd")
 
 const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
 
@@ -30,6 +31,7 @@ var handled_end := false
 var snap_t := 0
 var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
+var cutin := {}           # 버스트 컷인 (cutin.gd). 내 버스트일 때만, 비어 있으면 없음. t 는 tick 이 센다
 
 func _init(a, run) -> void:
 	app = a
@@ -78,7 +80,12 @@ func _init(a, run) -> void:
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
-	g.on("burst", func(_p, _b): snd.play("burst"))
+	g.on("burst", func(p, _b):
+		snd.play("burst")
+		# 컷인은 내 화면에서 내 버스트에만 (코옵의 상대 버스트는 소리만)
+		if p.local:
+			cutin = Cutin.make(app, p)
+			if not cutin.is_empty(): snd.play("cutin"))
 	g.on("dash", func(p, _b): if p.local: snd.play("dash"))
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
@@ -202,6 +209,9 @@ func update(dt: float) -> void:
 func tick(dt: float, c: Dictionary) -> void:
 	t += dt
 	notice_t = max(0.0, notice_t - dt)
+	if not cutin.is_empty():
+		cutin.t += dt
+		if cutin.t >= C.CUTIN.time: cutin = {}
 	app.buttons_on = true
 	app.burst_fill = g.me.gauge / 100.0
 	app.burst_icon = "icon-burst-" + g.me.def.id
@@ -226,7 +236,7 @@ func tick(dt: float, c: Dictionary) -> void:
 		if story_q.t <= 0.0:
 			var q: Dictionary = story_q
 			story_q = null
-			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, q.boss, q.lines, q.done))
+			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, q.boss, q.lines, q.done, g.me.look))
 	if g.ended != "" and not handled_end:
 		handled_end = true
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
@@ -265,7 +275,7 @@ func _finish() -> void:
 		if g.mode == "host": app.net.close_later()
 		else: app.net.close()
 	leave()
-	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "picked": g.me.picked, "coop": coop}))
+	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop}))
 
 func draw(c: CanvasItem) -> void:
 	if bg == null:
@@ -305,9 +315,16 @@ func draw(c: CanvasItem) -> void:
 			var oc = app.ui.c
 			app.ui.c = c2
 			Hud.draw(app, g, self)
+			_draw_cutin(c2)
 			app.ui.c = oc)
 		return
 	Hud.draw(app, g, self)
+	_draw_cutin(c)
+
+## 컷인은 HUD 위에. 고정 간격 시간에 남은 조각(app.acc)을 더해 화면 주사율로 부드럽게 (맨 위 장면일 때만: 일시정지 중에는 선다)
+func _draw_cutin(c: CanvasItem) -> void:
+	if cutin.is_empty(): return
+	Cutin.draw(c, app, cutin, cutin.t + (app.acc if app.ui.top else 0.0))
 
 func test(cmd: String) -> void:
 	if cmd == "nostory":

@@ -1,0 +1,154 @@
+# 상점 상품 목록과 규칙. 제목 화면의 '상점'(scenes/shop.gd)과 콘솔(/unlock)이 이 목록을 그대로 쓴다.
+# 상품을 늘리려면 ITEMS 에 한 줄을 넣는다 (스킨은 그림을 assets/characters/skins/<asset>-* 로 넣기만 하면 된다).
+#
+# 종류(kind):
+#   skin   — 캐릭터 한 명의 다른 모습. char 캐릭터 id, asset 그림 이름 앞부분(assets/characters/skins/<asset>-sheet·-portrait-<표정>·-cutin).
+#            그 캐릭터를 쓸 수 있어야(해금) 살 수 있다. 산 뒤 상점에서 바로 장착한다. 순수 수집용(능력 차이 없음, 확정)
+#   bundle — 여러 상품을 묶어 싸게 판다. items 묶은 상품 id, off 할인율, art 배너 그림(assets/ui/shop/<art>.png + .json {density}).
+#            가격은 묶은 상품 정가 합 × (1 - off). 일부를 이미 가졌으면 '세트 가격 - 가진 것의 정가'만 낸다
+#            (다 모았을 때 낸 돈의 합이 세트 가격과 같다). 묶은 것 중 하나라도 살 수 없으면(캐릭터 잠김) 세트도 못 산다
+# 다른 종류(수집품 등)를 넣을 때는 owned·reason·buy 에 그 종류의 규칙을, 상점 화면(scenes/shop.gd)의 미리보기에 그림을 더한다.
+# 필드: id(영문 소문자·-), kind, name(상점·콘솔에 쓰는 풀네임), price(없으면 종류 기본값), color(상점 강조색), desc(한 줄 소개),
+#       cutin(컷인 띠 색 [어두운, 중간, 밝은]. 스킨만), order(상점 목록 순서, 작을수록 위. 세트는 늘 맨 위 배너)
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const Content = preload("res://game/content/index.gd")
+
+const SKIN_DIR := "res://assets/characters/skins"
+const ART_DIR := "res://assets/ui/shop"
+
+const ITEMS := [
+	{"id": "oiran-set", "kind": "bundle", "name": "금실 오이란 세트", "items": ["kohaku-oiran", "kuroha-oiran"], "off": C.BUNDLE_OFF,
+		"art": "oiran-set", "color": "ffd27a", "desc": "코하쿠·쿠로하 두 벌을 함께"},
+	{"id": "kohaku-oiran", "kind": "skin", "char": "kohaku", "name": "금실 오이란 코하쿠", "asset": "kohaku-oiran",
+		"color": "ffcf6a", "cutin": ["5a1020", "c8303e", "ffd77a"], "desc": "금실 거미줄 무늬 기모노에 금 비녀. 다정한 오이란"},
+	{"id": "kuroha-oiran", "kind": "skin", "char": "kuroha", "name": "금실 오이란 쿠로하", "asset": "kuroha-oiran",
+		"color": "d8a0ff", "cutin": ["2a0f3e", "7a3cb0", "ffd27a"], "desc": "검은 기모노와 거미줄 부채. 요염한 오이란"},
+]
+
+static func all() -> Array:
+	return ITEMS
+
+static func item(id: String) -> Dictionary:
+	for it in ITEMS:
+		if it.id == id: return it
+	return {}
+
+static func skins() -> Array:
+	return ITEMS.filter(func(it): return it.kind == "skin")
+
+## 그 캐릭터의 스킨들
+static func skins_of(char_id: String) -> Array:
+	return ITEMS.filter(func(it): return it.kind == "skin" and it.char == char_id)
+
+## 정가 (세트는 묶은 상품 정가 합에서 할인한 값)
+static func price(it: Dictionary) -> int:
+	if it.has("price"): return int(it.price)
+	match it.kind:
+		"skin": return C.SKIN_PRICE
+		"bundle": return int(round(full_price(it) * (1.0 - float(it.get("off", 0.0)))))
+	return 0
+
+## 세트의 할인 전 가격 (묶은 상품 정가 합). 세트가 아니면 정가
+static func full_price(it: Dictionary) -> int:
+	if it.kind != "bundle": return price(it)
+	var s := 0
+	for id in it.items: s += price(item(id))
+	return s
+
+static func owned(d: Dictionary, it: Dictionary) -> bool:
+	if it.is_empty(): return false
+	if it.kind == "bundle":
+		for id in it.items:
+			if not owned(d, item(id)): return false
+		return true
+	return d.get("owned", []).has(it.id)
+
+## 지금 내야 하는 값. 세트는 가진 것의 정가를 뺀다 (0 아래로는 안 내려간다)
+static func cost(d: Dictionary, it: Dictionary) -> int:
+	if it.kind != "bundle": return price(it)
+	var p := price(it)
+	for id in it.items:
+		if owned(d, item(id)): p -= price(item(id))
+	return maxi(0, p)
+
+## 세트에서 아직 없는 상품들
+static func missing(d: Dictionary, it: Dictionary) -> Array:
+	if it.kind != "bundle": return [] if owned(d, it) else [it.id]
+	return it.items.filter(func(id): return not owned(d, item(id)))
+
+## 살 수 없는 까닭 (살 수 있으면 ""). 차원석 부족은 따로 본다
+static func reason(d: Dictionary, it: Dictionary) -> String:
+	match it.kind:
+		"skin":
+			var ch = Content.character(it.char)
+			if ch == null: return "알 수 없는 캐릭터"
+			if Content.locked(d, ch): return "%s%s 먼저 해금하세요" % [ch.name, josa(ch.name, "을", "를")]
+		"bundle":
+			for id in missing(d, it):
+				var r := reason(d, item(id))
+				if r != "": return r
+	return ""
+
+## 산다 (차원석·조건은 부른 쪽이 먼저 본다). 세트는 묶은 상품을 하나씩 가진 것으로 적는다
+static func buy(d: Dictionary, it: Dictionary) -> void:
+	d.stones = int(d.stones) - cost(d, it)
+	grant(d, it)
+
+## 값을 받지 않고 준다 (콘솔 /unlock)
+static func grant(d: Dictionary, it: Dictionary) -> void:
+	if it.kind == "bundle":
+		for id in it.items: grant(d, item(id))
+		return
+	if not d.owned.has(it.id): d.owned.append(it.id)
+
+## 장착한 스킨 id (없으면 "")
+static func equipped(d: Dictionary, char_id: String) -> String:
+	var s: String = str(d.get("skin", {}).get(char_id, ""))
+	var it := item(s)
+	if it.is_empty() or it.kind != "skin" or it.char != char_id or not owned(d, it): return ""
+	return s
+
+static func equip(d: Dictionary, it: Dictionary, on: bool) -> void:
+	if on: d.skin[it.char] = it.id
+	else: d.skin.erase(it.char)
+
+## 그 캐릭터를 그릴 모습 id (assets.chars 의 키): 장착한 스킨이 있으면 스킨 id, 아니면 캐릭터 id
+static func look(d: Dictionary, char_id: String) -> String:
+	var s := equipped(d, char_id)
+	return s if s != "" else char_id
+
+## 다른 기기에서 받은 모습 id 가 그 캐릭터의 것인지 (아니면 캐릭터 id 로 되돌린다). 그림을 못 읽은 스킨은 기본 그림으로 불려 있다
+static func valid_look(char_id: String, look_id: String) -> String:
+	var it := item(look_id)
+	return look_id if not it.is_empty() and it.kind == "skin" and it.char == char_id else char_id
+
+## 모든 스킨 그림을 불러 둔다 (main.gd). 캐릭터 그림을 먼저 불러야 한다
+static func load_art(assets) -> void:
+	for it in skins():
+		var ch = Content.character(it.char)
+		if ch == null or not assets.chars.has(it.char): continue
+		assets.load_skin(it.id, it.char, SKIN_DIR, it.asset, ch.get("face_alias") if ch.get("face_alias") != null else {})
+
+## 컷인 띠 색 [어두운, 중간, 밝은]. 스킨 데이터에 없으면 캐릭터 색에서 만든다
+static func cutin_colors(look_id: String, ch) -> Array:
+	var it := item(look_id)
+	if it.has("cutin"): return it.cutin.map(func(h): return Color(h))
+	var c: Color = ch.color
+	return [c.darkened(0.75), c.darkened(0.2), c.lightened(0.45)]
+
+## 버스트 이름: 캐릭터 스크립트의 burst_name, 없으면 정보창 '버스트' 설명의 첫 마디 ("구미. 아홉 갈래…" → "구미")
+static func burst_name(ch) -> String:
+	var b = ch.get("burst_name")
+	if b != null: return str(b)
+	for sk in ch.info.get("skills", []):
+		if sk[0] == "버스트": return str(sk[1]).split(".")[0]
+	return "버스트"
+
+## 받침에 맞는 조사 ("쿠로하" + 을/를 → "를"). 한글이 아니면 b
+static func josa(s: String, a: String, b: String) -> String:
+	if s.is_empty(): return b
+	var u: int = s.unicode_at(s.length() - 1)
+	if u < 0xAC00 or u > 0xD7A3: return b
+	return a if (u - 0xAC00) % 28 != 0 else b

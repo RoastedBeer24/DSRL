@@ -7,6 +7,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Pat = preload("res://game/run/patterns.gd")
+const Shop = preload("res://game/content/shop.gd")
 
 class Bullet:
 	var id := 0
@@ -97,6 +98,7 @@ class Foe:
 class Player:
 	var idx := 0
 	var def                    # 캐릭터 스크립트
+	var look := ""             # 그릴 모습: assets.chars 의 키 (캐릭터 id 또는 장착한 스킨 id). 그림은 A.chars[p.look]
 	var local := true
 	var gone := false
 	var x := 0.0
@@ -204,7 +206,8 @@ var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으�
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
 
-func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := []) -> void:
+## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
+func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := []) -> void:
 	app = app_
 	A = app.assets
 	mode = mode_
@@ -215,6 +218,10 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		var p := Player.new()
 		p.idx = i
 		p.def = chars[i]
+		var sv = app.get("save")   # 밸런스 측정(scripts/balance-sim.gd)의 가짜 앱에는 저장이 없다
+		if i < looks.size(): p.look = Shop.valid_look(p.def.id, str(looks[i]))
+		else: p.look = Shop.look(sv.d, p.def.id) if sv != null else p.def.id
+		if not A.chars.has(p.look): p.look = p.def.id
 		p.local = i == me_idx
 		p.x = W / 2 + (0 if chars.size() == 1 else (i * 2 - 1) * 36)
 		p.y = H - 80
@@ -594,7 +601,7 @@ func do_burst(p: Player) -> void:
 	out.append(["u", p.idx])
 
 func _animate(p: Player, mvx: float) -> void:
-	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
+	var an: Dictionary = A.chars[p.look].sheet.meta.animations
 	if p.anim == "burst":
 		# 버스트 모션은 끝까지 보여 준 뒤 대기로 (그동안 기울임은 쉰다)
 		p.anim_t += dt
@@ -622,7 +629,7 @@ func _animate(p: Player, mvx: float) -> void:
 
 ## 버스트 모션 (시트에 burst 가 있는 캐릭터만)
 func burst_anim(p: Player) -> void:
-	if A.chars[p.def.id].sheet.meta.animations.has("burst"):
+	if A.chars[p.look].sheet.meta.animations.has("burst"):
 		p.anim = "burst"; p.anim_t = 0.0
 
 ## 보스가 지금 보여 줄 모션 이름. 시트에 있으면 상태·페이즈에 맞는 모션을, 없으면 idle/attack 을 쓴다.
@@ -650,7 +657,7 @@ func boss_frame(e: Foe) -> int:
 	return int(a.frames[int(e.anim_t * a.fps) % n])
 
 func player_frame(p: Player) -> int:
-	var an: Dictionary = A.chars[p.def.id].sheet.meta.animations
+	var an: Dictionary = A.chars[p.look].sheet.meta.animations
 	var rev: bool = p.anim.ends_with("Out")
 	var a: Dictionary = an[p.anim.replace("Out", "In") if rev else p.anim]
 	var n: int = a.frames.size()

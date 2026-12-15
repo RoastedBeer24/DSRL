@@ -3,6 +3,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Shop = preload("res://game/content/shop.gd")
 const LH := 13.0          # 작은 글자 한 줄 높이
 const PAD := 10.0         # 상자 안쪽 여백
 
@@ -88,7 +89,7 @@ func draw(_c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.8)
 	ui.panel(box.position.x, box.position.y, box.size.x, box.size.y, ch.color, Color(0.06, 0.04, 0.1, 0.97))
-	var por: Dictionary = app.assets.chars[ch.id].portraits
+	var por: Dictionary = app.assets.chars[Shop.look(app.save.d, ch.id)].portraits
 	ui.portrait(por.base, 18, 32, 96, Color.WHITE, ch.color)
 	var x := 122.0
 	ui.text(ch.title, x, 34, {"size": "s", "color": Color("d8c8e8")})

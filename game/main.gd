@@ -14,6 +14,7 @@ const Title = preload("res://game/scenes/title.gd")
 const Tester = preload("res://game/core/tester.gd")
 const D = preload("res://game/run/draw.gd")
 const Console = preload("res://game/scenes/console.gd")
+const Shop = preload("res://game/content/shop.gd")
 
 ## 시간 정지 화면: 물결(반지름 r, 게임 좌표) 안쪽은 차가운 잿빛, 물결 띠는 색이 뒤집힌다
 const GRAY := "shader_type canvas_item;\nuniform sampler2D scr : hint_screen_texture, filter_nearest;\nuniform vec2 ctr = vec2(135.0, 84.0);\nuniform float rad = 0.0;\nuniform float band = 14.0;\nvoid fragment() {\n\tvec3 c = texture(scr, SCREEN_UV).rgb;\n\tvec2 p = SCREEN_UV * vec2(270.0, 480.0);\n\tfloat d = distance(p, ctr);\n\tfloat l = dot(c, vec3(0.3, 0.59, 0.11));\n\tvec3 g = vec3(l * 0.86, l * 0.92, l * 1.08);\n\tfloat inside = step(d, rad);\n\tfloat edge = (1.0 - smoothstep(0.0, band, abs(d - rad))) * step(1.0, rad);\n\tvec3 o = mix(c, g, inside);\n\to = mix(o, vec3(1.0) - c * vec3(0.9, 0.8, 0.6), edge * 0.85);\n\tCOLOR = vec4(o, 1.0);\n}\n"
@@ -57,6 +58,7 @@ func _ready() -> void:
 	assets = Assets.new()
 	assets.load_all()
 	for ch in Content.characters(): assets.load_char(ch.id, ch.asset, ch.get("face_alias") if ch.get("face_alias") != null else {})
+	Shop.load_art(assets)   # 스킨: 그림이 없는 것은 기본 모습으로 불린다
 	for w in Content.all_worlds():
 		for bid in Content.boss_ids(w): assets.load_boss(bid)
 	snd = Sound.new()

@@ -601,7 +601,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		c.draw_circle(Vector2(v.x, v.y), VEIL.r, Color(STEAM, 0.16 * a))
 	# 무적 깜빡임으로 몸이 숨는 순간에도 멈춘 시간 속 엘리제는 보이게 (조금 옅게)
 	if not k.bs.is_empty() and not k.bs.res and p.inv > 0.0 and p.dash_t <= 0.0 and int(g.time * 15.0) % 2 == 0 and not p.gone:
-		var sheet: Dictionary = g.A.chars[id].sheet
+		var sheet: Dictionary = g.A.chars[p.look].sheet
 		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, p.x, p.y - p.hop), g.A.char_src(sheet, g.player_frame(p)), Color(1, 1, 1, 0.75))
 
 ## 등에서 뻗는 팔: 구리 어깨 → 겹친 놋쇠 통 세 마디(피스톤) → 주먹. 늘어날수록 마디 사이가 벌어진다

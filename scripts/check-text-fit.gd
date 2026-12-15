@@ -7,6 +7,7 @@ extends SceneTree
 const C = preload("res://game/core/cfg.gd")
 const UI = preload("res://game/core/ui.gd")
 const Content = preload("res://game/content/index.gd")
+const Shop = preload("res://game/content/shop.gd")
 
 var ui
 var bad: Array = []
@@ -62,6 +63,26 @@ func _init() -> void:
 			if ui.width(u.branch, "s") + ui.width(tag, "s") + 8.0 > 238.0: bad.append("강화 갈래+단계: %s %s" % [u.id, u.branch])
 			var n: int = ui.wrap(u.desc.call(lv), 238.0, "s").count("\n") + 1
 			if 42 + (n - 1) * 13 + 10 > 84 - 3: bad.append("강화 설명 %s %d단계: %d줄" % [u.id, lv, n])
+	# 상점 (scenes/shop.gd): 카드 폭 254. 스킨 카드 글자 칸 130(이름은 보통, 넘치면 작은 글씨·소개는 세 줄까지),
+	# 세트 배너 이름 150, 소개 168(단추 왼쪽), 잠김 까닭 172, 아래 안내 줄 258
+	for it in Shop.all():
+		if it.kind == "bundle":
+			chk("상점 세트 이름", it.name, ui.fit(it.name, 150.0, ["m", "s"]), 150.0)
+			chk("상점 세트 소개", it.get("desc", ""), "s", 168.0)
+		else:
+			chk("상점 상품 이름", it.name, ui.fit(it.name, 130.0, ["m", "s"]), 130.0)
+			if ui.wrap(str(it.get("desc", "")), 130.0, "s").count("\n") > 2: bad.append("상점 상품 소개 네 줄 이상: " + it.id)
+			var ch = Content.character(str(it.get("char", "")))
+			if ch:
+				var why: String = "%s%s 먼저 해금하세요" % [ch.name, Shop.josa(ch.name, "을", "를")]
+				chk("상점 잠김 까닭", why, "s", 172.0)
+				chk("상점 안내 줄", "누르면 %s에게 입힙니다" % ch.name, "s", 258.0)
+		chk("상점 알림", "%s 구매! 장착했습니다" % it.name, "s", 258.0)
+		chk("상점 알림", "%s 장착!" % it.name, "s", 258.0)
+	# 버스트 컷인 (scenes/cutin.gd): 버스트 이름은 128 안(큰 글씨, 넘치면 보통)
+	for c in Content.characters():
+		var bn: String = Shop.burst_name(c)
+		chk("컷인 버스트 이름", bn, ui.fit(bn, 128.0, ["l", "m"]), 128.0)
 	for b in bad: print(b)
 	print("넘침 %d" % bad.size())
 	quit()

@@ -56,6 +56,9 @@ const SCORE := {"graze": 20, "clear": 10}
 const UNLOCK_PRICE := 100
 # 보스였던 캐릭터(쿠로하·노엘·FA-00)의 해금 가격: 다른 캐릭터의 3배 (확정). 그 보스를 한 번 쓰러뜨려야 살 수 있다
 const BOSS_UNLOCK_PRICE := 300
+# 상점 (game/content/shop.gd 가 상품 목록을 가진다). 스킨 한 벌 가격(확정 300)과 세트 할인율(확정 15%)
+const SKIN_PRICE := 300
+const BUNDLE_OFF := 0.15
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08, "contact_after": 0.6}
@@ -84,7 +87,11 @@ const STORY_DELAY := 1.1
 # 코옵 (LAN, 2인)
 const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
-const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45}
+const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45, "cutin": 0.6}
+
+# 버스트 컷인 (game/scenes/cutin.gd). 게임은 멈추지 않는다. time 전체 길이(초), open·close 띠가 열리고 닫히는 시간,
+# y 띠 가운데 높이(게임 좌표), h 띠 두께, tilt 기울기(라디안, 오른쪽이 올라간다), a 띠 바탕 불투명도, flash 시작 번쩍임 세기 (임시값)
+const CUTIN := {"time": 1.0, "open": 0.13, "close": 0.15, "y": 150.0, "h": 96.0, "tilt": -0.17, "a": 0.8, "flash": 0.55}
 
 const COL_BG := Color("0c0814")
 # 빛 번짐(블룸) 세기. 1 이 기본 (임시값)
