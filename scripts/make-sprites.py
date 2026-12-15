@@ -310,6 +310,80 @@ def spore_paint(dd, dmax):
 sdf_sprite('bullets/spore-violet.png', 11, 11, lambda u, v: math.hypot(u, v) - (4.0 + 0.6 * math.cos(6 * math.atan2(v, u))), spore_paint)
 sdf_sprite('bullets/spore-gold.png', 11, 11, lambda u, v: math.hypot(u, v) - (4.0 + 0.6 * math.cos(6 * math.atan2(v, u))), energy(COLORS['gold']))
 
+# 츠즈라: 이슬 구슬(실에 맺히는 탄, 왼쪽 위 반짝임), 새끼 거미(오른쪽이 앞), 금 비녀(오른쪽이 뾰족한 끝), 고치
+def dew_sprite(path, col):
+    sdf_sprite(path, 9, 9, circle(3.6), energy(col, 0.9))
+    im = Image.open(os.path.join(ROOT, path)); im.putpixel((3, 3), (255, 255, 255, 255)); im.save(os.path.join(ROOT, path))
+for cn, col in (('silver', SILVER), ('violet', COLORS['violet']), ('gold', COLORS['gold'])): dew_sprite(f'bullets/dew-{cn}.png', col)
+def spider_sdf(u, v):
+    body = min(ellipse(3.0, 2.5)(u + 1.6, v), circle(1.7)(u - 2.2, v))
+    legs = []
+    for s in (-1, 1):
+        for i, (ax, kx, ex) in enumerate(((1.6, 3.4, 5.4), (0.6, 1.4, 2.4), (-0.6, -1.2, -1.6), (-1.6, -3.6, -4.6))):
+            legs.append(seg_dist(u, v, ax, s * 1.2, kx, s * 3.6) - 0.5)
+            legs.append(seg_dist(u, v, kx, s * 3.6, ex, s * 5.6) - 0.45)
+    return min(body, min(legs))
+def thin(col, full=0.9):
+    """가는 획용: 깊이 full 이면 흰 심지 (모양 전체의 최대 깊이와 상관없이)."""
+    d, m, l = (rgba(c) for c in col); w = rgba('#ffffff')
+    def f(dd, dmax):
+        if dd < 0: return None
+        if dd < 0.25: return lerp(d, m, dd / 0.25)
+        t = min(1.0, (dd - 0.25) / (full - 0.25))
+        return lerp(m, l, t / 0.6) if t < 0.6 else lerp(l, w, (t - 0.6) / 0.4)
+    return f
+def spider_paint(dd, dmax):
+    return thin(['#5a2a9a', '#b47aff', '#ead8ff'], 1.6)(dd, dmax)
+sdf_sprite('bullets/spider-violet.png', 13, 13, spider_sdf, spider_paint)
+im = Image.open(os.path.join(ROOT, 'bullets/spider-violet.png'))
+for (x, y) in [(4, 6), (5, 6)]: im.putpixel((x, y), rgba('#ffd24a'))   # 등의 금 무늬
+im.putpixel((9, 6), rgba('#ff6a8a'))                                     # 붉은 눈
+im.save(os.path.join(ROOT, 'bullets/spider-violet.png'))
+def pin_sdf(u, v): return min(seg_dist(u, v, -4.5, 0, 6.8, 0) - 0.95 + 0.04 * (u + 4.5), circle(2.0)(u + 5.0, v))
+sdf_sprite('bullets/pin-gold.png', 16, 5, pin_sdf, thin(COLORS['gold'], 0.8))
+def cocoon_sdf(u, v): return ellipse(4.4, 6.4)(u, v)
+def cocoon_paint(dd, dmax):
+    return energy(['#3a2a5a', '#c8c0e8', '#ffffff'], 0.8)(dd, dmax)
+sdf_sprite('bullets/cocoon-silver.png', 11, 15, cocoon_sdf, cocoon_paint)
+im = Image.open(os.path.join(ROOT, 'bullets/cocoon-silver.png'))
+for (x, y) in [(3, 4), (4, 5), (6, 7), (7, 8), (3, 9), (4, 10), (6, 4), (7, 3), (5, 11), (6, 12)]:
+    if im.getpixel((x, y))[3] > 0: im.putpixel((x, y), rgba('#8a5ad8'))   # 감긴 실
+im.save(os.path.join(ROOT, 'bullets/cocoon-silver.png'))
+
+# 미라벨: 거울 조각 — 길쭉한 마름모 유리(오른쪽이 앞). 가운데 결을 경계로 윗면은 빛을 받아 밝고 아랫면은 어둡다
+def mirror_sprite(path, col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff')
+    sdf = poly([(-6.2, 0.6), (-1.0, -2.6), (6.4, 0), (-1.0, 2.6)])
+    def paint(u, v):
+        dd = -sdf(u, v)
+        if dd < 0: return None
+        if dd < 0.55: return d if v > 0 else m                      # 테두리: 아래는 진하게
+        if abs(v - u * 0.05) < 0.45 and u > -4: return wh            # 가운데 결 (흰 심지)
+        return lerp(l, wh, 0.55) if v < 0 else m                     # 윗면 밝게, 아랫면 본색
+    w, h = 14, 7
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for j in range(h):
+        for i in range(w):
+            acc = [0.0, 0.0, 0.0, 0.0]
+            for sj in range(SS):
+                for si in range(SS):
+                    c = paint(i + (si + .5) / SS - w / 2, j + (sj + .5) / SS - h / 2)
+                    if c is None: continue
+                    a = c[3] / 255
+                    acc[0] += c[0] * a; acc[1] += c[1] * a; acc[2] += c[2] * a; acc[3] += a
+            if acc[3] <= 0: continue
+            im.putpixel((i, j), (int(acc[0] / acc[3]), int(acc[1] / acc[3]), int(acc[2] / acc[3]), int(255 * acc[3] / (SS * SS))))
+    im.save(os.path.join(ROOT, path))
+for cn, col in (('violet', COLORS['violet']), ('silver', SILVER), ('lilac', ['#6a3aa0', '#d8b8ff', '#f6eeff'])):
+    mirror_sprite(f'bullets/mirror-{cn}.png', col)
+
+# 시안: 데이터 탄(모서리가 살짝 둥근 네모 + 가운데 흰 심지, 돌지 않는다), 커서 탄(화살표 커서, 끝이 오른쪽 = 앞)
+def rbox(h, r): return lambda u, v: math.hypot(max(abs(u) - h + r, 0), max(abs(v) - h + r, 0)) + min(max(abs(u) - h + r, abs(v) - h + r), 0) - r
+for cn in ('cyan', 'pink'): sdf_sprite(f'bullets/packet-{cn}.png', 10, 10, rbox(3.9, 1.1), energy(COLORS[cn]))
+def cursor_sdf(u, v):
+    return poly([(6.6, 0), (-5.6, -5.4), (-2.6, -0.2), (-6.2, 3.0), (-4.6, 4.8), (-1.2, 1.6)])(u, v)
+for cn in ('pink', 'cyan'): sdf_sprite(f'bullets/cursor-{cn}.png', 15, 12, cursor_sdf, bright(COLORS[cn]), cx=7.5, cy=5.5)
+
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
 make('ui/heart-empty.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#4a3040'), P.disc(8.5, 4.5, 2.6, '#4a3040'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#4a3040')))

@@ -345,7 +345,7 @@ static func sigri_calve(g, e) -> void:
 		P.warn_line(g, x, -10.0, P.DOWN, wt, 18.0, "d8f0ff", ty + 10.0)
 		g.efx("efx-aurora-frost", x, 14.0, {"sc": 1.2})   # 이펙트: 얼음덩이가 떨어져 나올 자리에 서리
 		P.later(g, e, wt, func(g2, _e2):
-			g2.shoot(x, -8.0, P.DOWN, (ty + 8.0) / 0.7, "big:cyan", {"fuse": 0.7, "on_fuse": func(g3, b):
+			g2.shoot(x, -8.0, P.DOWN, (ty + 8.0) / 1.15, "big:cyan", {"fuse": 1.15, "on_fuse": func(g3, b):
 				g3.efx("efx-aurora-shatter", b.x, b.y, {"sc": 1.4})   # 이펙트: 얼음덩이가 깨진다
 				for j in 3:
 					for side in [0.0, PI]:

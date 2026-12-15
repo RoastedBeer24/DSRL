@@ -39,7 +39,7 @@ const MSL := {"gap": 0.1, "dmg": 6.4, "sp0": 100.0, "acc": 1500.0, "max": 400.0,
 # 한 바퀴 약 1.07초에 한 줄 28 → 저속 중 화력 약 +26 (임시값)
 const SNIPE := {"aim": 0.42, "fire": 0.2, "cool": 0.45, "dps": 140.0, "w": 6.0, "cone": 0.62, "len": 560.0, "track": 7.0}
 # ── 대시: 잔상 간격(대시 진행도), 잔상이 남는 시간, 화면 색수차 섬광 시간
-const SANDE := {"step": 0.14, "life": 0.6, "flash": 0.2}
+const SANDE := {"step": 0.14, "life": 0.75, "flash": 0.2}
 # ── 버스트: 드론 편대 (임시값). 단계별 시간(초). beam·storm 은 버스트 지속 배율(bdur)을 받는다
 # 빔: 드론마다 초당 beam_dps, 폭 beam_w. 폭풍: 드론마다 msl_gap 초에 한 발(피해 msl_dmg). 고리 반지름 ring_r
 const DRONE := {"n": 6, "deploy": 0.5, "lock": 0.6, "beam": 0.5, "reform": 0.45, "storm": 0.8, "recall": 0.4,
@@ -64,7 +64,7 @@ var quotes := {"win": "\"임무 완료. 피해 경미. …다음 지시를 기�
 # 제목 화면의 캐릭터 정보창에 나오는 글
 var info := {
 	"world": "폐허 도시의 하늘",
-	"intro": "폐허 도시를 지키던 군사용 안드로이드. 감정이 옅고 말이 짧다. FA-01 이 언니라고 부르는 첫 번째 기체로, 패배한 뒤 '새 임무'를 스스로 정했다.",
+	"intro": "폐허 도시의 군사용 안드로이드. 감정이 옅고 말이 짧다. FA-01 이 '언니'라고 부르는 첫 번째 기체다.",
 	"trait": "미사일이 알아서 적을 쫓는다. 저속 중에는 예고선을 그은 뒤 정밀 빔으로 줄지은 적을 꿰뚫는다.",
 	"skills": [
 		["기본 공격", "소형 미사일. 어깨 발사관에서 좌우로 번갈아 튀어나와 점화한 뒤 적을 쫓는다."],
@@ -254,7 +254,7 @@ func _update_snipe(g, p, dt: float) -> void:
 				sn.t += dt
 				var dps: float = SNIPE.dps * (RAPID.k2 if two else 1.0)
 				if p.up.overcharge > 0: dps *= 1.0 + OVERC.k * max(0, k.oc - 1)
-				_ray_burn(g, p, o, sn.ang, _snipe_w(p) / 2.0, dps, "sub", true)
+				_ray_burn(g, p, o, sn.ang, _snipe_w(p) / 2.0, dps, "sub", sn)
 				if p.up.sweep > 0: _ray_clear(g, o, sn.ang, _snipe_w(p) / 2.0)
 				if sn.t >= tm[1]:
 					sn.st = "cool"
@@ -284,8 +284,8 @@ func _snipe_start(g, p, sn: Dictionary) -> void:
 			if m != null:
 				sn.tagk[e.id] = 1.0 + TAG.per * m.n
 				k.tags.erase(e.id)
-	# 호위 편대: 드론들도 같은 점을 향해 빔을 쏜다
-	if k.wing_t > 0.0:
+	# 호위 편대: 드론들도 같은 점을 향해 빔을 쏜다 (첫 줄에만)
+	if k.wing_t > 0.0 and sn == k.sn:
 		for i in 4:
 			var q: Vector2 = _wing_pos(g, p, i)
 			k.rays.append({"o": q, "ang": (sn.pt - q).angle(), "t": 0.0, "life": SNIPE.fire, "w": 3.0, "dps": WING.beam_dps, "src": "sub", "wing": i})
@@ -302,12 +302,13 @@ func _ray_foes(g, o: Vector2, ang: float, half: float) -> Array:
 		if absf(rel.cross(dir)) < half + e.r: out.append(e)
 	return out
 
-func _ray_burn(g, p, o: Vector2, ang: float, half: float, dps: float, src: String, snipe := false) -> void:
+## sn 을 주면 정밀 빔: 표지만큼 세지고, 잔열이면 맞은 적에 불을 붙인다
+func _ray_burn(g, p, o: Vector2, ang: float, half: float, dps: float, src: String, sn = null) -> void:
 	var k: Dictionary = p.kit
 	for e in _ray_foes(g, o, ang, half):
 		var mul := 1.0
-		if snipe:
-			mul = k.sn.get("tagk", {}).get(e.id, 1.0)
+		if sn != null:
+			mul = sn.get("tagk", {}).get(e.id, 1.0)
 			if p.up.afterburn > 0: k.burns[e.id] = {"e": e, "t": BURN.t}
 		g.hurt(e, dps * mul * g.dt, p.idx, src)
 

@@ -270,6 +270,8 @@ static func _foes(c: CanvasItem, g) -> void:
 		c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
 		# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
 		if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
+		# 보스가 직접 그리는 것 (보기용, 판정 없음): 정의의 "draw": func(c, g, e). 호스트·게스트 양쪽에서 각자 그린다 (미라벨의 분신·거울 등)
+		if e.def.has("draw"): e.def.draw.call(c, g, e)
 
 ## 강화가 건 적 상태 표시: 묶임(노란 별 셋이 돈다), 느려짐(푸른 고리), 취약(붉은 꺾쇠)
 static func _foe_status(c: CanvasItem, g, e) -> void:
@@ -335,6 +337,9 @@ static func _hitbox(c: CanvasItem, g, p) -> void:
 
 static func _beams(c: CanvasItem, g) -> void:
 	for b in g.beams:
+		if b.style == "silk":
+			_silk(c, g, b)
+			continue
 		if b.style != "":
 			_wall(c, g, b)
 			continue
@@ -393,6 +398,70 @@ static func _beams(c: CanvasItem, g) -> void:
 				c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				c2.draw_line(a2, e2, Color(bc.r * 0.25 * fade, bc.g * 0.25 * fade, bc.b * 0.25 * fade), w + 14.0)
 				c2.draw_line(a2, e2, Color(bc.r * 0.45 * fade, bc.g * 0.45 * fade, bc.b * 0.45 * fade), w + 6.0))
+
+## 은실 (츠즈라의 예고선, 판정 없음): 가늘게 빛나는 실. 예고(warn)가 길면 시작점에서 뿜어져 나와 팽팽해지고, 빛 한 점이 실을 타고 흐른다.
+## 끝나기 직전 떨리기 시작해, 튕기는 순간(warn 끝) 크게 떨며 life 동안 사라진다. 마디(wave 반파의 경계)마다 금 매듭이 맺힌다
+static func _silk(c: CanvasItem, g, b) -> void:
+	var L: float = b.len
+	var dir := Vector2(cos(b.ang), sin(b.ang))
+	var nrm := Vector2(-dir.y, dir.x)
+	var a0 := Vector2(b.x, b.y)
+	var spin: bool = b.warn >= 0.5
+	var reach: float = L * (1.0 - pow(1.0 - clampf(b.t / 0.24, 0.0, 1.0), 3.0) if spin else 1.0)
+	var amp := 0.0
+	var al := 0.85
+	var pluck := false
+	if b.t < b.warn:
+		var pl: float = minf(0.4, b.warn * 0.35)
+		if spin: al = 0.5 + 0.35 * b.t / b.warn
+		if spin and b.warn - b.t < pl: amp = 1.4 * (1.0 - (b.warn - b.t) / pl)
+	else:
+		var k2: float = clampf((b.t - b.warn) / maxf(b.life, 0.01), 0.0, 1.0)
+		amp = 4.5 * (1.0 - k2) * (1.0 - k2)
+		al = 1.0 - k2 * k2
+		pluck = true
+	var hw: int = maxi(1, b.wave)
+	var ph: float = sin(g.time * 64.0)
+	var n: int = maxi(2, int(reach / 4.0))
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var s: float = reach * i / n
+		pts.append(a0 + dir * s + nrm * (amp * sin(PI * hw * s / L) * ph))
+	var col: Color = b.col
+	var core: Color = col.lerp(Color.WHITE, 0.6 if not pluck else 0.85)
+	c.draw_polyline(pts, Color(col, 0.3 * al), 2.2, true)
+	c.draw_polyline(pts, Color(core, al), 0.9, true)
+	# 실을 타고 흐르는 빛 한 점 (예고 동안), 뿜어져 나오는 머리
+	var glints: Array = []
+	if not pluck:
+		var sg: float = fmod(b.t * 230.0 + absf(b.x * 7.0 + b.y * 3.0), L + 80.0) - 40.0
+		if sg > 0.0 and sg < reach: glints.append(a0 + dir * sg)
+		if spin and b.t < 0.24: glints.append(a0 + dir * reach)
+	for q in glints:
+		c.draw_circle(q, 1.2, Color(1, 1, 1, 0.9), true, -1.0, true)
+	# 금 매듭: 정상파의 마디 (튕겨도 움직이지 않는 자리)
+	var knots: Array = []
+	if b.wave >= 2:
+		for j in range(1, b.wave):
+			var s2: float = L * j / b.wave
+			if s2 < reach: knots.append(a0 + dir * s2)
+	var kc := Color("ffd86a")
+	var kb: float = 1.0 if pluck or int(g.time * 14.0) % 2 == 0 else 0.75
+	for q in knots:
+		var r := 2.3
+		c.draw_colored_polygon(PackedVector2Array([q + dir * r, q + nrm * r, q - dir * r, q - nrm * r]), Color(kc, al * kb))
+		c.draw_circle(q, 0.8, Color(1, 1, 1, al), true, -1.0, true)
+	# 빛 번짐
+	var gp := PackedVector2Array()
+	for q in pts: gp.append(q + off)
+	var gk: float = (0.32 if pluck else 0.2) * al
+	var gc := Color(col.r * gk, col.g * gk, col.b * gk)
+	var gq: Array = []
+	for q in glints + knots: gq.append(q + off)
+	glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c2.draw_polyline(gp, gc, 4.0, true)
+		for q in gq: c2.draw_circle(q, 3.5, Color(0.5, 0.42, 0.25), true, -1.0, true))
 
 ## 벽처럼 쓰는 넓은 광선: 덩굴(초록, 가시 마디) · 불벽(주황, 일렁임). 예고 동안은 가장자리에서 새싹·불씨가 돋는다
 static func _wall(c: CanvasItem, g, b) -> void:

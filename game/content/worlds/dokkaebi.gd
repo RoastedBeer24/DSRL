@@ -250,8 +250,8 @@ static func hongran_holjjak(g, e) -> void:
 		P.warn_line(g, x, -10.0, P.DOWN, 1.0, 12.0, "ffd24a", 520.0)
 		# 이펙트: 칸 꼭대기에서 엽전 주머니가 열린다 (보기용)
 		g.efx("efx-layer-hongran-purse", x, 10.0)
-		P.later(g, e, 1.0, func(g2, _e2):
-			for j in 6: g2.shoot(x, -6.0 - j * 17.0, P.DOWN, 150.0, "coin:red"))
+		for j in 6:
+			P.later(g, e, 1.0 + j * 0.11, func(g2, _e2): g2.shoot(x, -6.0, P.DOWN, 150.0, "coin:red"))
 
 ## 그슨새 겹 · 돌개바람: 기체에서 먼 쪽 벽에서 가로 바람길(예고 띠)이 깜빡인 뒤, 물결치며 가로지르는 깃털 다발
 static func gseusae_gust(g, e) -> void:

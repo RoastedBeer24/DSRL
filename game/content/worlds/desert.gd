@@ -210,7 +210,7 @@ static func scorpion_2(g, e) -> void:
 			g2.efx("efx-desert-venom", mx, my, {"sc": 1.2, "a": 0.85})
 			for i in 6:
 				var a: float = float(i) / 6.0 * TAU
-				g2.shoot(mx + cos(a) * 10.0, my + sin(a) * 10.0, a, 8.0, "potion:green", {"fuse": 2.6}), false)
+				g2.shoot(mx + cos(a) * 10.0, my + sin(a) * 10.0, a, 8.0, "potion:green", {"ghost": 0.15, "fuse": 2.6}), false)
 	if P.tick(g, e, "r", 1.6): P.ring(g, e, 10, 58.0, e.t, "scarab:gold")
 
 ## 독침: 조준선 0.6초 → 그 줄로 빠른 독침 셋. 쏘는 순간 꼬리 끝에서 독침이 찌르듯 뻗는다(efx-desert-sting)

@@ -190,7 +190,7 @@ static func igna_claw(g, e) -> void:
 	var dir := Vector2.from_angle(a)
 	var nrm := Vector2(-dir.y, dir.x)
 	var tp = g.target_for(e.x, e.y)
-	var c := Vector2(tp.x, tp.y) + nrm * (17.0 + (g.rng.randf() - 0.5) * 18.0) * (1.0 if g.rng.randf() < 0.5 else -1.0)
+	var c: Vector2 = Vector2(tp.x, tp.y) + nrm * (17.0 + (g.rng.randf() - 0.5) * 18.0) * (1.0 if g.rng.randf() < 0.5 else -1.0)
 	for k in 3:
 		var m: Vector2 = c + nrm * (k - 1) * 34.0
 		var s0: Vector2 = m - dir * 320.0

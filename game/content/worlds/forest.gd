@@ -95,6 +95,8 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 26, 32], "r": 15.0, "score": 5000,
 	"phase_names": ["꽃바람", "포자와 덩굴", "사계"],
+	# 구역 겹 (2구역 +1, 3구역 +2): 민들레 홀씨, 나이테
+	"layers": [func(g, e): silva_dandelion(g, e), func(g, e): silva_rings(g, e)],
 	"phases": [
 		# 1) 꽃바람: 퍼졌다가 흩날리며 떨어지는 꽃잎 고리 + 조준한 금빛 꽃잎
 		func(g, e):
@@ -214,11 +216,84 @@ static func _sprout(g, e, n: int) -> void:
 		g.efx("efx-forest-sprout", x, y + 8.0)
 		P.mark(g, x, y, 1.3, "spore:gold", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 46.0, 0.0, "spore:gold"), false)
 
+# ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
+# 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
+const LY := {"dandelion": 5.2, "rings": 6.6, "thorn": 4.6, "mycel": 5.0}   # 겹 주기(초, 임시값)
+
+## 실바 겹 1 · 민들레 홀씨: 흐린 솜털 공이 기체 위쪽 자리로 떠가 멈추고, 깜빡이다 터지며 홀씨가 흔들흔들 흩날려 내려온다
+static func silva_dandelion(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1d", LY.dandelion): return
+	var tp = g.target_for(e.x, e.y)
+	var tx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 30.0, g.W - 30.0)
+	var ty: float = clamp(tp.y - 130.0, 120.0, g.H - 160.0)
+	var d := Vector2(tx - e.x, ty - e.y)
+	# 1초 동안 감속하며 날아가 자리에 멈춘다. 날아가는 동안은 흐리고 맞지 않는다
+	g.shoot(e.x, e.y, d.angle(), d.length() * 1.7, "big:green", {"acc": -1.7, "max": 0.0, "ghost": 1.0, "tag": "L1d",
+		"fuse": 1.7, "on_fuse": func(g2, b):
+			g2.efx("efx-layer-silva-dandelion", b.x, b.y)   # 이펙트: 솜털 공이 터지며 홀씨가 퍼진다
+			for i in 9:
+				g2.shoot(b.x, b.y, P.DOWN + (float(i) / 8.0 - 0.5) * 2.4, 30.0 + (i % 3) * 6.0, "spore:gold", {"wa": 0.5, "wf": 1.8 + (i % 4) * 0.3})})
+	P.later(g, e, 1.2, func(g2, _e2): g2.morph("L1d", {"blink": 0.5}))
+
+## 실바 겹 2 · 나이테: 화면 위 한쪽 모서리에 빛이 모인 뒤 잎 고리 셋이 퍼지다 멈춰 나이테처럼 겹친다.
+## 고리마다 틈이 하나씩 있고 틈은 고리마다 조금씩 돌아 있다. 잠시 뒤 다시 퍼져 나간다
+static func silva_rings(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L2r", LY.rings): return
+	e.v.L2s = -e.v.get("L2s", 1.0)
+	var c := Vector2(g.W / 2.0 + e.v.L2s * 92.0, 110.0)
+	var tp = g.target_for(e.x, e.y)
+	var ga: float = atan2(tp.y - c.y, tp.x - c.x) + (g.rng.randf() - 0.5) * 0.6
+	var rot: float = 0.32 if g.rng.randf() < 0.5 else -0.32
+	g.efx("efx-gather-green", c.x, c.y, {"sp": 0.6})   # 이펙트: 나무의 기운이 모인다
+	P.later(g, e, 0.85, func(g2, _e2):
+		g2.efx("efx-layer-silva-rings", c.x, c.y, {"under": true})   # 이펙트: 나이테가 번진다
+		for r in 3:
+			var gap: float = ga + r * rot
+			for i in 16:
+				var a: float = float(i) / 16.0 * TAU + r * 0.2
+				if abs(angle_difference(a, gap)) < 0.36: continue
+				g2.shoot(c.x, c.y, a, 44.0 + r * 15.0, "leaf:green", {"halt": 1.1, "hold": 0.9}))
+
+## 갑충 기사 겹 · 가시덤불: 화면 아래 두 곳에서 뿌리가 꿈틀대고(표식) 1초 뒤 덤불이 솟아 위로 잎을 뿜는다
+static func beetle_thorn(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1t", LY.thorn): return
+	var tp = g.target_for(e.x, e.y)
+	for s in [-1.0, 1.0]:
+		var x: float = clamp(tp.x + s * (58.0 + g.rng.randf() * 30.0), 16.0, g.W - 16.0)
+		if abs(x - tp.x) < 40.0: continue
+		g.efx("efx-forest-sprout", x, g.H - 6.0, {"sc": 1.2})   # 이펙트: 덤불 싹이 돋는다
+		P.mark(g, x, g.H - 14.0, 1.0, "leaf:green", func(g2, mx, my):
+			g2.efx("efx-forest-roots", mx, g2.H - 2.0, {"sc": 1.1})   # 이펙트: 덤불이 솟는다
+			for j in 5: g2.shoot(mx, my, -P.DOWN + (j - 2) * 0.16, 100.0 - abs(j - 2) * 8.0, "leaf:green"), false)
+
+## 버섯 지휘자 소녀 겹 · 균사 줄: 기체를 사이에 둔 두 자리에 버섯이 돋고, 둘을 잇는 균사(예고선)가 1.1초 뒤 빛줄기가 된다. 끝의 버섯은 포자로 터진다
+static func mushroom_mycel(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1m", LY.mycel): return
+	var tp = g.target_for(e.x, e.y)
+	var a: float = g.rng.randf() * PI
+	var dv := Vector2.from_angle(a) * 72.0
+	var p1 := Vector2(clamp(tp.x + dv.x, 12.0, g.W - 12.0), clamp(tp.y + dv.y, 120.0, g.H - 12.0))
+	var p2 := Vector2(clamp(tp.x - dv.x, 12.0, g.W - 12.0), clamp(tp.y - dv.y, 120.0, g.H - 12.0))
+	g.beam(p1.x, p1.y, (p2 - p1).angle(), {"warn": 1.1, "life": 0.4, "width": 6.0, "len": (p2 - p1).length(), "color": "e07ab0"})
+	for q in [p1, p2]:
+		g.efx("efx-forest-sprout", q.x, q.y + 8.0)   # 이펙트: 버섯이 돋는다
+		P.mark(g, q.x, q.y, 1.1, "spore:violet", func(g2, mx, my): g2.efx("efx-forest-spore-violet", mx, my), false)
+
 var midbosses := [
 	{"id": "beetle", "name": "갑충 기사", "title": "뿔을 세운 갑충", "color": "6aa86a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뿔 돌진", "꺾어 돌진"],
+		"layers": [func(g, e): beetle_thorn(g, e)],
 		"phases": [func(g, e): beetle_1(g, e), func(g, e): beetle_2(g, e)]},
 	{"id": "mushroom", "name": "버섯 지휘자 소녀", "title": "포자의 지휘자", "color": "e07ab0",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["포자 박자", "빠른 박자"],
+		"layers": [func(g, e): mushroom_mycel(g, e)],
 		"phases": [func(g, e): mushroom_1(g, e), func(g, e): mushroom_2(g, e)]},
 ]

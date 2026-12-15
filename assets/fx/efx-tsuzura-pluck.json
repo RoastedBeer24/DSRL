@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "efx-tsuzura-pluck 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 1",
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 2",
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 3",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 4",
+   "frame": {
+    "x": 124,
+    "y": 32,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 5",
+   "frame": {
+    "x": 248,
+    "y": 32,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 6",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 7",
+   "frame": {
+    "x": 124,
+    "y": 64,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 8",
+   "frame": {
+    "x": 248,
+    "y": 64,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 9",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 10",
+   "frame": {
+    "x": 124,
+    "y": 96,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 11",
+   "frame": {
+    "x": 248,
+    "y": 96,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 12",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 13",
+   "frame": {
+    "x": 124,
+    "y": 128,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 14",
+   "frame": {
+    "x": 248,
+    "y": 128,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-tsuzura-pluck 15",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 124,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 32
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-tsuzura-pluck.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 372,
+   "h": 192
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-tsuzura-pluck",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-tsuzura-pluck",
+   "name": "DSRL tsuzura pluck",
+   "fps": 30,
+   "loop": false,
+   "frames": 16,
+   "frameSize": [
+    124,
+    32
+   ],
+   "pivot": [
+    62,
+    16
+   ],
+   "columns": 3
+  }
+ }
+}

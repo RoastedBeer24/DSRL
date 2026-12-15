@@ -208,7 +208,7 @@ static func rakshasa_2(g, e) -> void:
 		g.efx("efx-gather-pink", x, y, {"sp": 0.5})
 		P.mark(g, x, y, 1.0, "petal:pink", func(g2, mx, my):
 			g2.efx("efx-underworld-lotus", mx, my, {"sc": 1.1, "a": 0.9})
-			P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red"), false)
+			P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red", {"ghost": 0.15}), false)
 
 # ── 중간보스 겹 (3구역에서만)
 const YAKSHA_BEAT := [2.4, 2.6]

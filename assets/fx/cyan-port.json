@@ -1,0 +1,721 @@
+{
+ "frames": [
+  {
+   "filename": "cyan-port 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 1",
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 2",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 3",
+   "frame": {
+    "x": 108,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 4",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 5",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 6",
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 7",
+   "frame": {
+    "x": 252,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 8",
+   "frame": {
+    "x": 0,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 9",
+   "frame": {
+    "x": 36,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 10",
+   "frame": {
+    "x": 72,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 11",
+   "frame": {
+    "x": 108,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 12",
+   "frame": {
+    "x": 144,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 13",
+   "frame": {
+    "x": 180,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 14",
+   "frame": {
+    "x": 216,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 15",
+   "frame": {
+    "x": 252,
+    "y": 68,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 16",
+   "frame": {
+    "x": 0,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 17",
+   "frame": {
+    "x": 36,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 18",
+   "frame": {
+    "x": 72,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 19",
+   "frame": {
+    "x": 108,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 20",
+   "frame": {
+    "x": 144,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 21",
+   "frame": {
+    "x": 180,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 22",
+   "frame": {
+    "x": 216,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 23",
+   "frame": {
+    "x": 252,
+    "y": 136,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 24",
+   "frame": {
+    "x": 0,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 25",
+   "frame": {
+    "x": 36,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 26",
+   "frame": {
+    "x": 72,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 27",
+   "frame": {
+    "x": 108,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 28",
+   "frame": {
+    "x": 144,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 29",
+   "frame": {
+    "x": 180,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  },
+  {
+   "filename": "cyan-port 30",
+   "frame": {
+    "x": 216,
+    "y": 204,
+    "w": 36,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 68
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "cyan-port.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 288,
+   "h": 272
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "cyan-port",
+    "from": 0,
+    "to": 30,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/cyan-port",
+   "name": "DSRL cyan firewall port",
+   "fps": 30,
+   "loop": false,
+   "frames": 31,
+   "frameSize": [
+    36,
+    68
+   ],
+   "pivot": [
+    18,
+    34
+   ],
+   "columns": 8
+  }
+ }
+}

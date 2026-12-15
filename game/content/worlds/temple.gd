@@ -86,6 +86,10 @@ static func lyra_l1(g, e) -> void:
 	var tp = g.target_for(e.x, e.y)
 	var x: float = 12.0 if left else g.W - 12.0
 	var y: float = clamp(tp.y - 16.0, 170.0, g.H - 50.0)
+	# 예고가 벽 끝이라 잘 안 보여서, 맺히는 자리에 빛을 모으고 부채가 나갈 방향으로 짧은 예고선을 긋는다
+	g.efx("efx-gather-cyan", x, y, {"sp": 1.3, "sc": 1.1})
+	for i in [-2, 0, 2]:
+		P.warn_line(g, x, y, (0.0 if left else PI) + i * 0.2, 0.8, 3.0, "6ae0ff", 70.0)
 	P.mark(g, x, y, 0.8, "bubblebig:cyan", func(g2, mx, my):
 		g2.efx("efx-temple-song", mx, my, {"sc": 1.1, "a": 0.95})
 		var a0: float = 0.0 if left else PI

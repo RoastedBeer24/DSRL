@@ -49,7 +49,8 @@ class Beam:
 	var col := Color.CYAN
 	var len := 700.0           # 길이 (점과 점을 잇는 레이저는 짧다)
 	var vx := 0.0              # 시작점이 초당 가로로 움직이는 거리 (좁혀 오는 벽)
-	var style := ""            # 그림: "" 광선, "vine" 덩굴, "fire" 불벽
+	var style := ""            # 그림: "" 광선, "vine" 덩굴, "fire" 불벽, "silk" 은실(판정 없음. 예고선으로만 쓴다, 츠즈라)
+	var wave := 0              # 은실이 튕길 때의 정상파 반파 수 (마디마다 금 매듭). 0 이면 양끝만 고정
 	var t := 0.0
 	var dead := false
 
@@ -1104,6 +1105,7 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.len = o.get("len", 700.0)
 	b.vx = o.get("vx", 0.0)
 	b.style = o.get("style", "")
+	b.wave = o.get("wave", 0)
 	beams.append(b)
 
 func _update_bullets() -> void:
@@ -1200,12 +1202,12 @@ func _update_beams() -> void:
 			b.dead = true
 			continue
 		# 광선이 나가는 순간: 출발점이 번쩍인다 (보기용이라 양쪽에서 각자)
-		if b.life > 0.0 and b.t >= b.warn and b.t - dt < b.warn and fx.size() < C.EFX.max:
+		if b.life > 0.0 and b.style != "silk" and b.t >= b.warn and b.t - dt < b.warn and fx.size() < C.EFX.max:
 			var fs = A.fx.get("efx-flash-" + efx_col(b.col))
 			if fs:
 				var ox: float = clampf(b.x, 0.0, W); var oy: float = clampf(b.y, 0.0, H)
 				fx.append({"s": fs, "x": ox, "y": oy, "t": 0.0, "dead": false, "b": true, "sc": clampf(b.width / 12.0, 0.8, 2.5), "rot": b.ang, "under": false, "mod": Color(1, 1, 1, C.EFX.a), "sp": 1.0})
-		if b.t < b.warn or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
+		if b.t < b.warn or b.style == "silk" or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
 		# 광선과 판정점 사이 거리
 		var dx: float = p.x - b.x
 		var dy: float = p.y - b.y

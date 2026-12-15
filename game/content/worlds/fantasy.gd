@@ -48,8 +48,8 @@ static func finale(g, e) -> bool:
 # ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
 ## 노엘 겹: 1 별자리 긋기(2구역부터) · 2 반짝이 변신 주문(3구역)
 const NL := {
-	"cs_iv": 4.6, "cs_first": 1.8, "cs_n": 5, "cs_r": 84.0, "cs_t": 1.3, "cs_step": 0.16, "cs_burst": 4, "cs_sp": 48.0,
-	"tf_iv": 5.6, "tf_first": 3.4, "tf_n": 9, "tf_sp": 34.0, "tf_t": 1.4, "tf_blink": 0.5, "tf_spread": 1.1, "tf_sp2": 72.0,
+	"cs_iv": 4.6, "cs_first": 1.8, "cs_n": 5, "cs_r": 84.0, "cs_t": 1.3, "cs_step": 0.16, "cs_burst": 3, "cs_sp": 58.0,
+	"tf_iv": 5.6, "tf_first": 3.4, "tf_n": 7, "tf_sp": 30.0, "tf_t": 1.4, "tf_blink": 0.5, "tf_sp2": 34.0, "tf_acc": 1.4, "tf_max": 128.0,
 }
 
 static func _lrest(e) -> bool:
@@ -89,7 +89,7 @@ static func noel_l1(g, e) -> void:
 				g2.beam(q.x, q.y, atan2(b.y - q.y, b.x - q.x), {"warn": t - t0, "life": 0.22, "width": 5.0, "color": "ffe8a0", "len": q.distance_to(b)}))
 
 ## 겹 2 · 반짝이 변신 주문: 기체 위쪽에 보랏빛 반짝이가 가로 한 줄로 내려앉는다(흐림 → 느리게 내려옴).
-## 반짝이가 깜빡이면 하나하나 별 둘로 변해 비스듬히 갈라진다 — 엇갈린 별이 마름모 틈을 남긴다
+## 반짝이가 깜빡이면 하나하나 분홍 별로 변해 그 자리에서 기체를 노리고 점점 빨라진다. 거리가 달라 차례로 도착하니 옆으로 비키면 된다
 static func noel_l2(g, e) -> void:
 	if _lrest(e): return
 	P.run_later(g, e)
@@ -112,7 +112,7 @@ static func noel_l2(g, e) -> void:
 	P.later(g, e, t, func(g2, _e2):
 		for b in g2.bul:
 			if not b.dead and b.tag == tag: g2.efx("efx-fantasy-star-burst-pink", b.x, b.y, {"sc": 0.55, "a": 0.8})
-		g2.morph(tag, {"split": 2, "spread": NL.tf_spread, "sp": NL.tf_sp2, "kind": "star:pink"}))
+		g2.morph(tag, {"kind": "star:pink", "aim": true, "sp": NL.tf_sp2, "acc": NL.tf_acc, "max": NL.tf_max}))
 
 var boss := {
 	"id": "noel", "name": "노엘", "title": "장난꾸러기 고양이 마녀", "color": "8a9aff", "music": "boss-noel",
@@ -159,6 +159,9 @@ var boss := {
 	# 구역에 따른 겹: 2구역 별자리 긋기, 3구역 + 반짝이 변신 주문
 	"layers": [func(g, e): noel_l1(g, e), func(g, e): noel_l2(g, e)],
 }
+
+# 이 세계의 다른 구역 보스: 거울의 마녀 미라벨 (정의는 mirabel.gd). 구역마다 노엘과 둘 중 하나
+var more_bosses := [preload("res://game/content/worlds/mirabel.gd").new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {

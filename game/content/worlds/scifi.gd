@@ -255,10 +255,10 @@ static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
 		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
 
 # ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
-const ML := {"mn_iv": 4.4, "mn_first": 2.2, "mn_n": 3, "mn_fly": 0.6, "mn_life": 2.4, "mn_blink": 0.7, "mn_frag": 6,
-	"rc_iv": 3.8, "rc_first": 1.9, "rc_t": 0.9, "rc_n": 5, "rc_sp": 150.0}
+const ML := {"mn_iv": 4.6, "mn_first": 2.2, "mn_n": 3, "mn_r": 64.0, "mn_drop": 0.8, "mn_life": 2.3, "mn_blink": 0.7, "mn_frag": 5,
+	"rc_iv": 4.2, "rc_first": 1.9, "rc_t": 0.95, "rc_n": 4, "rc_sp": 130.0}
 
-## 순찰 안드로이드 겹 · 진압 지뢰: 기체 둘레 세 곳으로 지뢰를 던진다(날아가는 동안 흐림). 내려앉은 지뢰는 잠시 그 자리를 막고,
+## 순찰 안드로이드 겹 · 진압 지뢰: 기체 둘레 세 곳에 조준 표시가 뜨고 지뢰가 전송되어 흐리게 맺힌다. 내려앉은 지뢰는 잠시 그 자리를 막고,
 ## 깜빡인 뒤 작은 고리로 터진다
 static func patrolbot_l(g, e) -> void:
 	P.run_later(g, e)
@@ -270,17 +270,18 @@ static func patrolbot_l(g, e) -> void:
 	var a0: float = g.rng.randf() * TAU
 	for i in ML.mn_n:
 		var a: float = a0 + i * TAU / ML.mn_n
-		var q := Vector2(clamp(tp.x + cos(a) * 58.0, 14.0, g.W - 14.0), clamp(tp.y + sin(a) * 58.0, 130.0, g.H - 16.0))
-		var d: float = Vector2(e.x, e.y).distance_to(q)
-		g.shoot(e.x, e.y, atan2(q.y - e.y, q.x - e.x), d / ML.mn_fly, "big:red",
-			{"ghost": ML.mn_fly, "halt": ML.mn_fly, "hold": 99.0, "tag": tag, "fuse": ML.mn_fly + ML.mn_life, "on_fuse": func(g2, b):
+		var q := Vector2(clamp(tp.x + cos(a) * ML.mn_r, 14.0, g.W - 14.0), clamp(tp.y + sin(a) * ML.mn_r, 130.0, g.H - 16.0))
+		g.shoot(q.x, q.y, P.DOWN, 0.0, "big:red",
+			{"ghost": ML.mn_drop, "tag": tag, "fuse": ML.mn_drop + ML.mn_life, "on_fuse": func(g2, b):
 				g2.efx("efx-scifi-pulse", b.x, b.y, {"sc": 0.6})
 				P.ring_at(g2, b.x, b.y, ML.mn_frag, 58.0, g2.rng.randf() * TAU, "orb:red", {"ghost": 0.12})})
-		g.efx("efx-scifi-lockon", q.x, q.y, {"sp": 1.0 / ML.mn_fly, "col": "ffc0c0"})   # 이펙트: 지뢰가 떨어질 자리
+		# 이펙트: 지뢰가 떨어질 자리를 조준하고, 그 자리로 전송된다
+		g.efx("efx-scifi-lockon", q.x, q.y, {"sp": 0.85 / ML.mn_drop})
+		g.efx("efx-scifi-warp", q.x, q.y, {"sc": 0.55, "sp": 1.2})
 	g.efx("efx-scifi-launch", e.x, e.y, {"rot": -PI / 2, "sc": 0.7})
-	P.later(g, e, ML.mn_fly + ML.mn_life - ML.mn_blink, func(g2, _e2): g2.morph(tag, {"blink": ML.mn_blink}))
+	P.later(g, e, ML.mn_drop + ML.mn_life - ML.mn_blink, func(g2, _e2): g2.morph(tag, {"blink": ML.mn_blink}))
 
-## 와이어 개조병 겹 · 도탄 사격: 옆 벽을 맞고 꺾여 기체로 오는 길이 두 마디 예고선으로 먼저 보인다. 그 길로 탄 다섯이 줄지어 튕겨 온다
+## 와이어 개조병 겹 · 도탄 사격: 옆 벽을 맞고 꺾여 기체로 오는 길이 두 마디 예고선으로 먼저 보인다. 그 길로 탄 넷이 줄지어 튕겨 온다
 static func wirewalker_l(g, e) -> void:
 	P.run_later(g, e)
 	if not e.cd.has("L1_rc"): e.cd["L1_rc"] = ML.rc_first

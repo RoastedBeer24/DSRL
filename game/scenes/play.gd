@@ -312,6 +312,10 @@ func test(cmd: String) -> void:
 				g.mid_done = true
 				for e in g.foes: e.dead = true
 		return
+	if cmd.begins_with("burst-"):   # 버스트 시안을 고르는 캐릭터(노엘)의 시안 바꾸기 (예: burst-B)
+		for p in g.players:
+			if p.def.get("burst_variant") != null: p.def.burst_variant = cmd.substr(6).to_upper()
+		return
 	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
 		g.apply_upgrade(g.me, cmd.substr(3))
 		return

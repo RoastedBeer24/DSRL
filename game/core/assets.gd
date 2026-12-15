@@ -21,6 +21,8 @@ const BULLET_SHAPES := {
 	"soul": {"r": 2.6, "rot": true}, "scarab": {"r": 3.4, "rot": true}, "grain": {"r": 1.8},
 	"coin": {"r": 3.4, "spin": 6.0}, "crystal": {"r": 3.2, "spin": 2.0}, "glyph": {"r": 3.0},
 	"petal": {"r": 2.2, "rot": true}, "leaf": {"r": 2.2, "rot": true}, "spore": {"r": 3.0, "spin": 1.5},
+	"mirror": {"r": 2.0, "rot": true}, "dew": {"r": 2.2}, "spider": {"r": 2.8, "rot": true}, "pin": {"r": 1.6, "rot": true}, "cocoon": {"r": 4.4},
+	"packet": {"r": 2.8}, "cursor": {"r": 2.4, "rot": true},
 }
 
 ## 폴더의 파일 이름들. 내보낸 빌드에서는 원본 대신 .import / .remap 만 남으므로 그것까지 풀어서 돌려준다.

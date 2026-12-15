@@ -146,6 +146,9 @@ var boss := {
 	"layers": [func(g, e): kuroha_l1(g, e), func(g, e): kuroha_l2(g, e)],
 }
 
+# 요괴 세계의 다른 구역 보스: 츠즈라 (구역마다 쿠로하와 무작위로 고른다). 정의는 tsuzura.gd
+var more_bosses := [preload("res://game/content/worlds/tsuzura.gd").new().boss]
+
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
 	"name": "요괴",
@@ -237,7 +240,7 @@ static func _bolt(g, e, x: float, y: float) -> void:
 		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2, "ghost": 0.4}))
 
 # ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
-const ML := {"um_iv": 5.0, "um_first": 2.4, "um_t": 1.5, "um_gap": 50.0, "um_n": 22, "um_sp": 92.0,
+const ML := {"um_iv": 5.0, "um_first": 2.4, "um_t": 1.5, "um_gap": 60.0, "um_n": 15, "um_sp": 80.0,
 	"ch_iv": 4.6, "ch_first": 2.2, "ch_t": 1.0}
 
 ## 가라카사 겹 · 우산 그늘: 기체 곁에 우산이 펼쳐지고, 잠시 뒤 화면 가득 빗줄기가 한 줄로 쏟아진다. 우산 아래만 비가 비켜 간다
@@ -246,7 +249,7 @@ static func karakasa_l(g, e) -> void:
 	if not e.cd.has("L1_um"): e.cd["L1_um"] = ML.um_first
 	if not P.tick(g, e, "L1_um", ML.um_iv): return
 	var tp = g.target_for(e.x, e.y)
-	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 140.0, 30.0, g.W - 30.0)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 34.0, g.W - 34.0)
 	var uy: float = clamp(tp.y - 30.0, 160.0, g.H - 60.0)
 	var t: float = ML.um_t
 	# 예고: 우산이 펼쳐지는 자리(그 아래가 안전)와 빗줄기가 시작될 높이

@@ -77,7 +77,7 @@ static func elise_l1(g, e) -> void:
 	var off: float = g.rng.randf() * TAU
 	P.later(g, e, 0.6, func(g2, _e2):
 		g2.efx("efx-gather-gold", x, y, {"sp": 2.0, "sc": 0.8})
-		P.ring_at(g2, x, y, 12, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
+		P.ring_at(g2, x, y, 10, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
 	P.later(g, e, 1.9, func(g2, _e2):
 		g2.morph(tag, {"blink": 0.6})
 		g2.efx("efx-clockwork-rewind", x, y, {"sc": 1.3, "a": 0.9, "flip": true}))

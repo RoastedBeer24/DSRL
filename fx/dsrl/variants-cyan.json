@@ -1,0 +1,5 @@
+{
+ "_doc": "시안(폐허 도시의 해커 소녀) 보스 패턴 이펙트의 색·모양 변형. pink 는 팝업 광고 창(겹), err 는 시스템 다운의 오류 창",
+ "cyan-window-pink": {"from": "cyan-window", "opts": {"palette": ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], "accent": ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"]}},
+ "cyan-window-err": {"from": "cyan-window", "opts": {"palette": ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], "accent": ["#2a0408", "#8a1020", "#ff4a5a", "#ffb0b8", "#ffffff"], "mode": "error"}}
+}

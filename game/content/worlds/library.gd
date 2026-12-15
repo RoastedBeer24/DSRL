@@ -84,6 +84,8 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 26, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["낭독", "별자리 색인", "금서 개봉"],
+	# 구역 겹 (2구역 +1, 3구역 +2): 취소선, 반짝이는 각주
+	"layers": [func(g, e): astrea_strike(g, e), func(g, e): astrea_twinkle(g, e)],
 	"phases": [
 		# 1) 낭독: 빈칸이 옮겨 가는 글줄이 쉼표마다 멈춘다 + 책갈피 조준탄
 		func(g, e):
@@ -204,11 +206,83 @@ static func _tail(g, e) -> void:
 		g2.efx("efx-library-scales", x, y, {"rot": a, "a": 0.8})   # 이펙트: 꼬리가 쓸고 간 자리에 비늘 빛
 		for j in 8: g2.shoot(x, y - 12.0 + j * 3.4, a, 110.0 - j * 4.0, "rice:green", {"wa": 0.25, "wf": 5.0}))
 
+# ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
+# 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
+const LY := {"strike": 4.4, "twinkle": 5.2, "blot": 4.8, "shed": 5.6}   # 겹 주기(초, 임시값)
+
+## 아스트레아 겹 1 · 취소선: 기체 높이 근처를 가로지르는 예고선이 1초 깜빡인 뒤, 한쪽 끝에서 가는 보랏빛 광선이 그어진다
+static func astrea_strike(g, e) -> void:
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1s", LY.strike): return
+	e.v.L1d = -e.v.get("L1d", 1.0)
+	var ltr: bool = e.v.L1d > 0.0
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 30.0, 140.0, g.H - 16.0)
+	g.beam(-4.0 if ltr else g.W + 4.0, y, 0.0 if ltr else PI, {"warn": 1.0, "life": 0.35, "width": 6.0, "len": g.W + 8.0, "color": COL})
+	# 이펙트: 깃펜이 줄을 그어 지운다 (보기용, 광선이 나가는 순간에 맞춘 재생 속도)
+	g.efx("efx-layer-astrea-strike", g.W / 2.0, y, {"flip": not ltr})
+
+## 아스트레아 겹 2 · 반짝이는 각주: 기체 위쪽 호를 따라 별 다섯이 차례로 반짝이며 맺히고(판정 없음), 맺힘이 끝나는 차례대로 기체를 노려 글자를 쏜다
+static func astrea_twinkle(g, e) -> void:
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L2t", LY.twinkle): return
+	var tp = g.target_for(e.x, e.y)
+	var cx: float = clamp(tp.x, 80.0, g.W - 80.0)
+	var cy: float = tp.y
+	var rev: bool = g.rng.randf() < 0.5
+	for i in 5:
+		var k: int = 4 - i if rev else i
+		var th: float = -PI * 0.85 + k * PI * 0.175
+		var x: float = clamp(cx + cos(th) * 104.0, 10.0, g.W - 10.0)
+		var y: float = clamp(cy + sin(th) * 104.0, 104.0, g.H - 10.0)
+		var t: float = 0.9 + i * 0.2
+		g.efx("efx-library-star", x, y, {"sp": 0.8 / t})   # 이펙트: 별빛이 맺혔다가 번쩍인다
+		g.shoot(x, y, P.DOWN, 0.0, "star:pink", {"ghost": t, "fuse": t, "on_fuse": func(g2, b):
+			var p = g2.target_for(b.x, b.y)
+			g2.shoot(b.x, b.y, atan2(p.y - b.y, p.x - b.x), 150.0, "glyph:gold")})
+
+## 문어 수인 겹 · 먹물 얼룩: 기체 둘레 세 곳에 먹물이 번지고(흐린 맺힘) 큰 먹 얼룩이 잠시 머물다 작은 방울로 터진다
+static func octopus_blot(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1i", LY.blot): return
+	var tp = g.target_for(e.x, e.y)
+	var off: float = g.rng.randf() * TAU
+	for i in 3:
+		var a: float = off + float(i) / 3.0 * TAU
+		var x: float = clamp(tp.x + cos(a) * 58.0, 12.0, g.W - 12.0)
+		var y: float = clamp(tp.y + sin(a) * 58.0, 120.0, g.H - 12.0)
+		g.efx("efx-library-ink", x, y, {"rot": a, "sc": 0.8})   # 이펙트: 먹물이 번진다
+		g.shoot(x, y, P.DOWN, 0.0, "voidbig:violet", {"ghost": 0.9, "fuse": 3.0, "tag": "L1i", "on_fuse": func(g2, b):
+			g2.efx("efx-pop-violet", b.x, b.y)
+			# 깜빡인 얼룩에서 흐리게 번져 나온다 (곁에 붙어 있어도 바로 맞지 않게)
+			P.ring_at(g2, b.x, b.y, 6, 44.0, a, "void:violet", {"ghost": 0.25})})
+	P.later(g, e, 2.4, func(g2, _e2): g2.morph("L1i", {"blink": 0.6}))
+
+## 뱀 수인 겹 · 허물: 기체 위쪽에 물결 모양 허물(비늘 탄 줄)이 흐리게 맺혔다가 그대로 천천히 내려온다. 기체 근처에 틈 하나
+static func serpent_shed(g, e) -> void:
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1k", LY.shed): return
+	var tp = g.target_for(e.x, e.y)
+	var y0: float = clamp(tp.y - 120.0, 110.0, g.H - 200.0)
+	var ph: float = g.rng.randf() * TAU
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 100.0, 30.0, g.W - 30.0)
+	var x := 8.0
+	while x < g.W - 4.0:
+		var y: float = y0 + sin(x * 0.045 + ph) * 18.0
+		if abs(x - gx) > 27.0:
+			g.shoot(x, y, P.DOWN, 46.0, "rice:gold", {"halt": 0.001, "hold": 0.9, "ghost": 0.9})
+		x += 14.0
+	g.efx("efx-library-scales", 0.0, y0, {"a": 0.7})   # 이펙트: 허물이 벗겨지는 비늘 빛
+	g.efx("efx-gather-green", gx, y0, {"sp": 0.55})   # 이펙트: 틈 자리
+
 var midbosses := [
 	{"id": "octopus", "name": "문어 수인", "title": "책을 펼친 문어", "color": "d06aa0",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["펼친 마법서", "서가 전부"],
+		"layers": [func(g, e): octopus_blot(g, e)],
 		"phases": [func(g, e): octopus_1(g, e), func(g, e): octopus_2(g, e)]},
 	{"id": "serpent", "name": "뱀 수인", "title": "서고를 감는 뱀", "color": "60c080",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["감기는 나선", "엇갈린 나선"],
+		"layers": [func(g, e): serpent_shed(g, e)],
 		"phases": [func(g, e): serpent_1(g, e), func(g, e): serpent_2(g, e)]},
 ]

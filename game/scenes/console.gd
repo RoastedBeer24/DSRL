@@ -9,6 +9,7 @@ const HELP := [
 	"/unlock all   모든 해금 요소를 푼다 (도감 전부 포함)",
 	"/lock all     해금을 모두 되돌린다",
 	"/stones 수    차원석을 그 수로 맞춘다",
+	"/noelburst a|b  노엘 버스트 시안 (a 빗자루 대소동, b 유성 마법진)",
 	"/help         명령 목록",
 ]
 
@@ -91,6 +92,13 @@ func run(cmd: String) -> void:
 			d.stones = max(0, int(w[1]))
 			app.save.flush()
 			_out("차원석: %d" % d.stones, Color("9affc8"))
+		"/noelburst":
+			var ch = Content.character("noel")
+			if ch == null or w.size() < 2 or not (w[1] in ["a", "b"]):
+				_out("쓰는 법: /noelburst a|b", Color("ff8a7a"))
+				return
+			ch.burst_variant = w[1].to_upper()
+			_out("노엘 버스트: %s" % ("빗자루 대소동" if w[1] == "a" else "유성 마법진"), Color("9affc8"))
 		_:
 			_out("알 수 없는 명령입니다. /help 를 입력해 보세요.", Color("ff8a7a"))
 
