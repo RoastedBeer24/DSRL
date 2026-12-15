@@ -70,11 +70,43 @@ static func _lbeat(g, e, k: String, slot: int, mains: Array) -> bool:
 	e.cd[k] = n
 	return true
 
+## 시간 정지와 겹: 시간이 멈춘 동안(물결이 덮고 걷히는 사이 포함)과 다시 흐른 뒤 EL_LREST 초는 겹이 쉰다.
+## 겹이 멈춘 시간 속에서 예고·되감기를 깔아 두면 풀리는 순간 바늘과 한꺼번에 몰리기 때문
+const EL_LREST := 1.2   # 시간이 다시 흐른 뒤 겹이 더 쉬는 초 (바늘이 다 날아들고 숨 돌릴 틈)
+static func _ts_rest(g, e) -> bool:
+	return g.frozen or not g.tstop.is_empty() or e.v.get("lrest", 0.0) > 0.0
+
+## 겹 전용 예약: 겹 시계(e.v.lclk)는 겹이 쉬는 동안(멈춘 시간 + 풀린 뒤 EL_LREST 초) 서 있다. 그래서 되감기·예고선 같은
+## 겹의 다음 단계가 멈춘 시간 속에서 미리 일어나거나 풀리는 순간 바늘과 겹치지 않고, 쉼이 끝난 뒤 남은 만큼 이어진다
+static func _llater(e, t: float, fn: Callable) -> void:
+	if not e.v.has("_lq"): e.v["_lq"] = []
+	e.v["_lq"].append([e.v.get("lclk", 0.0) + t, fn])
+
+## 겹 쉼·시계를 돌리고 때가 된 겹 예약을 부른다. 겹 함수 둘이 같은 걸음에 부르므로 걸음마다 한 번만 간다
+static func _lrun(g, e) -> void:
+	if e.v.get("lstep", -1.0) == e.pt: return
+	e.v.lstep = e.pt
+	if g.frozen or not g.tstop.is_empty():
+		e.v.lrest = EL_LREST
+		return
+	if e.v.get("lrest", 0.0) > 0.0:
+		e.v.lrest -= g.dt
+		return
+	e.v.lclk = e.v.get("lclk", 0.0) + g.dt
+	var q = e.v.get("_lq")
+	if q == null: return
+	for i in range(q.size() - 1, -1, -1):
+		if e.v.lclk >= q[i][0]:
+			var f: Callable = q[i][1]
+			q.remove_at(i)
+			f.call(g, e)
+
 ## 겹 1 · 되감기: 기체 위쪽에 작은 시계판이 돌고(0.6초 맺힘) 톱니 고리가 퍼지다 멈춘다. 깜빡인 뒤 시간이 되감겨
 ## 왔던 길로 돌아와 중심을 지나 반대편으로 빨라지며 빠져나간다 (지나갈 길은 퍼질 때 이미 보였다)
 static func elise_l1(g, e) -> void:
-	P.run_later(g, e)
-	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L1", 0, ELISE_BEAT): return
+	_lrun(g, e)
+	var due: bool = _lbeat(g, e, "L1", 0, ELISE_BEAT)   # 쉬는 동안 지나간 박자는 버린다 (풀리자마자 밀린 박자가 한꺼번에 나오지 않게)
+	if _ts_rest(g, e) or e.hp / e.mx < 0.12 or not due: return
 	e.v.L1n = e.v.get("L1n", 0) + 1
 	var side: float = 1.0 if e.v.L1n % 2 else -1.0
 	var tp = g.target_for(e.x, e.y)
@@ -83,32 +115,46 @@ static func elise_l1(g, e) -> void:
 	var tag: String = "L1rw%d_%d" % [e.id, e.v.L1n]
 	g.efx("efx-clockwork-rewind", x, y, {"sc": 1.0, "a": 0.95})
 	var off: float = g.rng.randf() * TAU
-	P.later(g, e, 0.6, func(g2, _e2):
+	_llater(e, 0.6, func(g2, _e2):
 		g2.efx("efx-gather-gold", x, y, {"sp": 2.0, "sc": 0.8})
 		P.ring_at(g2, x, y, 10, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
-	P.later(g, e, 1.9, func(g2, _e2):
+	_llater(e, 1.9, func(g2, _e2):
 		g2.morph(tag, {"blink": 0.6})
 		g2.efx("efx-clockwork-rewind", x, y, {"sc": 1.3, "a": 0.9, "flip": true}))
-	P.later(g, e, 2.5, func(g2, _e2): g2.morph(tag, {"dang": PI, "sp": 22.0, "acc": 1.4, "max": 120.0}))
+	_llater(e, 2.5, func(g2, _e2): g2.morph(tag, {"dang": PI, "sp": 22.0, "acc": 1.4, "max": 120.0}))
 
 ## 겹 2 · 시한 태엽: 기체 곁에 작은 시계가 째깍이고(1.5초), 마지막 0.8초에 네 갈래 예고선이 비친 뒤
 ## 종이 울리며 그 줄로 탄이 뻗는다. 십자(+)와 엇십자(×)가 번갈아
 static func elise_l2(g, e) -> void:
-	P.run_later(g, e)
-	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L2", 1, ELISE_BEAT): return
+	_lrun(g, e)
+	var due: bool = _lbeat(g, e, "L2", 1, ELISE_BEAT)
+	if _ts_rest(g, e) or e.hp / e.mx < 0.12 or not due: return
 	e.v.L2n = e.v.get("L2n", 0) + 1
 	var diag: bool = e.v.L2n % 2 == 0
 	var tp = g.target_for(e.x, e.y)
 	var x: float = clamp(tp.x + (g.rng.randf() - 0.5) * 90.0, 30.0, g.W - 30.0)
 	var y: float = clamp(tp.y - 60.0 + (g.rng.randf() - 0.5) * 40.0, 150.0, g.H - 70.0)
 	var a0: float = PI / 4.0 if diag else 0.0
+	var tag: String = "L2mk%d_%d" % [e.id, e.v.L2n]
 	g.efx("efx-clockwork-dial", x, y, {"sc": 0.6, "sp": 1.35 / 1.5, "a": 0.95})
-	P.later(g, e, 0.7, func(g2, _e2):
-		for d in 4: P.warn_line(g2, x, y, a0 + d * PI / 2.0, 0.8, 5.0, "ffc860", 260.0))
-	P.mark(g, x, y, 1.5, "gear:gold", func(g2, mx, my):
-		g2.efx("efx-clockwork-bell", mx, my, {"sc": 0.9, "a": 0.95})
+	# 째깍이는 시계 자리 표시 (흐린 톱니, 맞지 않음). 겹 시계로 1.5초를 세므로 시간 정지·쉼 동안에는 터지지 않고 기다린다
+	g.efx("efx-gather-" + g.efx_col("gear:gold"), x, y, {"sp": 0.4})
+	g.shoot(x, y, P.DOWN, 0.0, "gear:gold", {"ghost": 999.0, "tag": tag})
+	_llater(e, 0.7, func(g2, e2): _l2_fire(g2, e2, x, y, a0, tag))
+
+## 시한 태엽 예고선(0.8초) → 터짐. 예고선이 뜬 사이 시간 정지로 쉬었다면(예고선이 이미 사라짐) 예고선을 다시 띄우고 0.8초 뒤 터진다
+static func _l2_fire(g, e, x: float, y: float, a0: float, tag: String) -> void:
+	for d in 4: P.warn_line(g, x, y, a0 + d * PI / 2.0, 0.8, 5.0, "ffc860", 260.0)
+	var tw: float = g.time
+	_llater(e, 0.8, func(g2, e2):
+		if g2.time - tw > 0.85:
+			_l2_fire(g2, e2, x, y, a0, tag)
+			return
+		g2.morph(tag, {"split": 0})   # 자리 표시 톱니를 거둔다 (split 0 = 새 탄 없이 지운다)
+		g2.efx("efx-pop-" + g2.efx_col("gear:gold"), x, y)
+		g2.efx("efx-clockwork-bell", x, y, {"sc": 0.9, "a": 0.95})
 		for d in 4:
-			for j in 3: g2.shoot(mx, my, a0 + d * PI / 2.0, 62.0 + j * 24.0, "rice:orange", {"ghost": 0.1}), false)
+			for j in 3: g2.shoot(x, y, a0 + d * PI / 2.0, 62.0 + j * 24.0, "rice:orange", {"ghost": 0.1}))
 
 # 시간 정지 (3페이즈). 수치는 임시값
 const EL := {
@@ -192,7 +238,7 @@ var boss := {
 				return
 			if not g.tstop.is_empty(): return   # 물결이 덮거나 걷히는 짧은 사이는 쉰다
 			e.v.h = e.v.get("h", 0.0) + g.dt * 0.8
-			if P.tick(g, e, "h", 0.09):
+			if P.tick(g, e, "h", 0.11):   # 두 갈래 나선 간격 (0.09 → 0.11: 3구역 겹과 겹칠 때 최대 탄을 줄인다)
 				g.shoot(e.x, e.y, e.v.h, 120.0, "rice:gold")
 				g.shoot(e.x, e.y, -e.v.h * 0.5 + PI, 100.0, "rice:orange")
 			if P.tick(g, e, "z", EL.ts_iv):
@@ -203,7 +249,8 @@ var boss := {
 			elif P.tick(g, e, "t", EL.ts_iv * 0.5) and e.cd.get("z", 0.0) > 1.2:
 				var tgt: int = g.target_for(e.x, e.y).idx
 				_dial(g, e, 0.55, 0.8)
-				P.ring(g, e, 18, 110.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tgt}),
+				# 멈췄다 노리는 톱니 고리 (18 → 14발: 3구역 겹이 붙을 때 최대 탄을 100 안팎으로)
+				P.ring(g, e, 14, 110.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tgt}),
 	],
 }
 
@@ -320,15 +367,24 @@ static func gearwright_1(g, e) -> void:
 	# 작은 톱니가 느리게 흩어진다 (빈 화면을 채우는 바탕 탄)
 	if P.tick(g, e, "g", 1.3): P.ring(g, e, 9, 58.0, e.t * 0.7, "gear:orange", {"av": 0.3})
 
+# 톱니 기관사 2페이즈 (임시값): 맞물린 톱니 고리(한 겹 탄 수, 맺힘, 빠르기, 휘는 정도), 궤도 간격, 두 줄 궤도의 위아래 간격
+const GW := {"mesh_n": 10, "mesh_t": 0.45, "mesh_sp": 62.0, "mesh_av": 0.9, "mesh_iv": 1.9, "trk_iv": 3.0, "trk_dy": 34.0}
+
 static func gearwright_2(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "t", 3.0): _track(g, e)
-	# 회전 톱니: 휘어 도는 톱니 고리
-	if P.tick(g, e, "r", 1.5):
+	# 궤도: 한 줄 ↔ 위아래 두 줄(반대 방향에서 동시에)을 번갈아
+	if P.tick(g, e, "t", GW.trk_iv):
+		e.v.tk = e.v.get("tk", 0) + 1
+		if e.v.tk % 2: _track(g, e)
+		else: _track2(g, e)
+	# 맞물린 톱니: 두 겹 톱니 고리가 보스 둘레에 맺혔다가(mesh_t) 서로 반대로 휘어 돌며 퍼진다.
+	# 두 겹은 반 칸 엇갈려 있어 퍼지는 동안 이가 맞물렸다 벌어진다 (벌어진 사이가 빈틈)
+	if P.tick(g, e, "r", GW.mesh_iv):
 		g.boss_attack(e)
-		e.v.k = e.v.get("k", 0) + 1
+		var off: float = e.t
 		g.efx("efx-clockwork-gear", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.6, "a": 0.8})
-		P.ring(g, e, 10, 64.0, e.t, "gear:gold", {"av": 0.9 if e.v.k % 2 else -0.9})
+		P.charged_ring(g, e.x, e.y, GW.mesh_n, GW.mesh_sp, off, "gear:gold", GW.mesh_t, {"av": GW.mesh_av})
+		P.charged_ring(g, e.x, e.y, GW.mesh_n, GW.mesh_sp, off + PI / GW.mesh_n, "gear:orange", GW.mesh_t, {"av": -GW.mesh_av, "no_fx": true})
 
 ## 톱니 기관사가 직접 그리는 것 (양쪽): 던진 렌치(탄 "wrench")가 빙글빙글 돌며 날아간다
 static func gear_draw(c, g, _e) -> void:
@@ -366,6 +422,25 @@ static func _track(g, e) -> void:
 		g2.efx("efx-clockwork-sparks", ex, y, {"rot": a, "sc": 1.2})
 		g2.efx("efx-clockwork-steam", ex, y, {"sc": 0.8, "a": 0.6})
 		for j in 5: g2.shoot(x, y, a, 70.0 + j * 18.0, "gear:orange"))
+
+## 두 줄 궤도: 기체 위아래(trk_dy)로 가로 예고선 두 줄 → 위 줄은 한쪽 끝에서, 아래 줄은 반대쪽 끝에서 톱니가 동시에 굴러온다.
+## 두 줄 사이에 머물면 맞지 않는다 (사이 폭 약 2·trk_dy - 톱니 크기)
+static func _track2(g, e) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var yc: float = clamp(tp.y + (g.rng.randf() - 0.5) * 30.0, 150.0 + GW.trk_dy, g.H - 20.0 - GW.trk_dy)
+	var left: bool = g.rng.randf() < 0.5
+	for k in 2:
+		var fl: bool = left if k == 0 else not left
+		var y: float = yc + (-GW.trk_dy if k == 0 else GW.trk_dy)
+		var x: float = -8.0 if fl else g.W + 8.0
+		var a: float = 0.0 if fl else PI
+		P.warn_line(g, x, y, a, 0.9, 12.0, "d08040", 300.0)
+		P.later(g, e, 0.9, func(g2, _e2):
+			var ex: float = 4.0 if fl else g2.W - 4.0
+			g2.efx("efx-clockwork-sparks", ex, y, {"rot": a, "sc": 1.2})
+			g2.efx("efx-clockwork-steam", ex, y, {"sc": 0.8, "a": 0.6})
+			for j in 4: g2.shoot(x, y, a, 70.0 + j * 18.0, "gear:orange"))
 
 # ── 중간보스 겹 (3구역에서만)
 const BELL_BEAT := [2.0, 2.4]

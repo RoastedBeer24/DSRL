@@ -5,7 +5,7 @@
 #   1 기총소사: 급강하 → 화면을 가로지르며 날개 기총 두 정이 끊어 쏜다(쏘고 쉬는 박자가 곧 빈틈). 두 번 왕복, 빈틈은 반 칸 어긋난다
 #   2 폭격: 높이 가로지르며 폭탄을 떨군다. 떨어질 자리마다 그림자 원이 커지다 터진다(불꽃 + 파편). 낙하산 병사
 #   3 공중전 루프: 화면 가운데서 크게 한 바퀴 돌며 날개 끝 비행운 두 줄을 남기고, 비행운이 굳어 바깥으로 번지는 탄 벽이 된다(엔진이 숨 고른 자리가 틈)
-#   바닥 정면 돌파: 기체가 선 세로줄로 정면 급강하. 날개 끝 소용돌이가 옆으로 번진다. 두 번 내리꽂고 한 번 숨 돌린다
+#   바닥 정면 돌파: 기체가 선 세로줄로 정면 급강하. 날개 끝 소용돌이가 옆으로 번진다. 두 번 내리꽂고 한 번 숨 돌린다(숨 돌리는 동안 프로펠러 톱니 고리 + 조준 연사)
 #   겹: 윙맨 드론(2구역부터), 난기류(3구역: 돌풍이 화면의 리베타 탄을 옆으로 민다)
 # 색은 빨강 + 놋쇠 금 + 흰 비행운. 이펙트는 fx/dsrl/rivetta-*.js (총구 섬광 muzzle, 비행운 puff, 폭탄 그림자 shadow, 폭발 boom,
 # 돌풍 gust, 격추 표시 별 star). 탄 모양 tracer(예광탄)·puff(비행운)·bomb(투하 폭탄). 수치는 전부 임시값
@@ -42,7 +42,10 @@ const K := {
 	"hover3": 2.6, "ng3_iv": 1.2, "pr3_iv": 2.2, "lp_r": 78.0, "lp_cy": 205.0, "lp_dx": 34.0, "lp_sp": 255.0, "lp_warn": 1.0,
 	"lp_step": 13.0, "lp_wing": 12.0, "lp_arcs": 12, "lp_hold": 0.55, "lp_sp0": 44.0,
 	# 바닥 정면 돌파: 예고, 빠르기, 소용돌이 간격·옆 빠르기, 두 번 내리꽂은 뒤 쉬는 시간
-	"fd_warn": 1.0, "fd_sp": 380.0, "fd_step": 34.0, "fd_vx": 26.0, "fd_max": 54.0, "fd_rest": 3.4,
+	# 김: 몸 띠 가장자리(body_w/2)에서 생겨 fd_ghost 초 흐리다가 fd_vx 로 천천히 출발해 fd_max 까지 빨라진다 (띠 옆 피신처 위에서 갑자기 생기지 않게)
+	"fd_warn": 1.0, "fd_sp": 380.0, "fd_step": 34.0, "fd_vx": 16.0, "fd_max": 54.0, "fd_ghost": 0.45, "fd_rest": 3.4,
+	# 숨 돌리는 동안(발악 볼거리): 프로펠러 톱니 고리 간격·고리 탄 수(맺힘이 예고. 떠 있을 때 14보다 성겨 겹쳐도 덜 막힌다), 조준 연사 간격(금빛 예고선)
+	"fd_pr_iv": 1.4, "fd_pr_n": 13, "fd_ng_iv": 0.95,
 	# 겹 1 윙맨 드론, 겹 2 난기류(미는 빠르기, 예고, 미는 시간)
 	# 윙맨: 편대(V자 넷), 자리(가운데에서 안쪽·바깥쪽), 교차 사격 각(아래에서 기울기), 예고, 한 줄 탄 수
 	"L1_iv": 9.0, "L1_first": 3.2, "L1_in": 48.0, "L1_out": 100.0, "L1_ang": 0.42, "L1_warn": 0.6, "L1_n": 6,
@@ -172,7 +175,8 @@ static func _nose(g, e) -> void:
 
 ## 프로펠러 톱니 고리: 기수 둘레에 놋쇠 톱니가 고리로 맺혔다가(pr_hold, 맞지 않음) 퍼진다. 겹마다 한 칸의 pr_turn 만큼 돌아
 ## 프로펠러가 도는 듯한 바람개비 결이 된다. 고리 칸 사이(약 26도)가 빈틈. 도는 방향은 고리마다 번갈아
-static func _prop(g, e) -> void:
+static func _prop(g, e, n0 := 0) -> void:
+	var n: int = n0 if n0 > 0 else K.pr_n   # 고리 하나의 탄 수 (0 이면 기본)
 	e.v.pk = e.v.get("pk", 0) + 1
 	var dr: float = 1.0 if e.v.pk % 2 else -1.0
 	var off0: float = g.rng.randf() * TAU
@@ -181,10 +185,10 @@ static func _prop(g, e) -> void:
 		P.later(g, e, w * K.pr_gap, func(g2, e2):
 			if e2.dead: return
 			var o: Vector2 = Vector2(e2.x, e2.y + 6.0)
-			var off: float = off0 + dr * w * K.pr_turn * TAU / K.pr_n
+			var off: float = off0 + dr * w * K.pr_turn * TAU / n
 			if w == 0: g2.efx("efx-gather-gold", o.x, o.y, {"sp": 1.0 / K.pr_hold})
-			for i in K.pr_n:
-				var a: float = off + i * TAU / K.pr_n
+			for i in n:
+				var a: float = off + i * TAU / n
 				P.charged(g2, o.x + cos(a) * 12.0, o.y + sin(a) * 12.0, a, K.pr_sp, "gear:gold", K.pr_hold, _o(e2, {"no_fx": true})))
 
 static func _hover_step(g, e, iv: float) -> bool:
@@ -487,7 +491,7 @@ static func _dive_trail(g, e) -> void:
 		fd.next += K.fd_step
 		if y < 20.0 or y > g.H - 20.0: continue
 		for sd in [-1.0, 1.0]:
-			g.shoot(fd.x + sd * (K.wing - 4.0), y, 0.0 if sd > 0 else PI, K.fd_vx, "puff:white", _o(e, {"ghost": 0.25, "acc": 0.6, "max": K.fd_max}))
+			g.shoot(fd.x + sd * K.body_w * 0.5, y, 0.0 if sd > 0 else PI, K.fd_vx, "puff:white", _o(e, {"ghost": K.fd_ghost, "acc": 0.6, "max": K.fd_max}))
 
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
@@ -506,7 +510,8 @@ static func finale(g, e) -> bool:
 		P.later(g, e, t + 0.3, func(g2, e2): _dive_cycle(g2, e2, 0))
 	if e.v.get("mode", "") == "hover":
 		_home(g, e)
-		if P.tick(g, e, "ng", 1.1): _nose(g, e)
+		if P.tick(g, e, "ng", K.fd_ng_iv): _nose(g, e)
+		if P.tick(g, e, "pr", K.fd_pr_iv): _prop(g, e, K.fd_pr_n)
 		if e.pt >= e.v.next:
 			e.v.mode = "fdwait"
 			var t2: float = _pull_up(g, e, 1.0 if e.x < g.W / 2 else -1.0)
@@ -524,7 +529,8 @@ static func _dive_cycle(g, e, n: int) -> void:
 			P.later(g2, e2, t3, func(_g3, e3):
 				e3.v.mode = "hover"
 				e3.v.next = e3.pt + K.fd_rest
-				e3.cd["ng"] = 0.5))
+				e3.cd["ng"] = 0.5
+				e3.cd["pr"] = 0.3))
 
 # ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
 static func _lrest(e) -> bool:
