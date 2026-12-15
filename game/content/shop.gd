@@ -19,11 +19,11 @@ const SKIN_DIR := "res://assets/characters/skins"
 const ART_DIR := "res://assets/ui/shop"
 
 const ITEMS := [
-	{"id": "oiran-set", "kind": "bundle", "name": "금실 오이란 세트", "items": ["kohaku-oiran", "kuroha-oiran"], "off": C.BUNDLE_OFF,
+	{"id": "oiran-set", "kind": "bundle", "name": "키츠네 오이란 세트", "items": ["kohaku-oiran", "kuroha-oiran"], "off": C.BUNDLE_OFF,
 		"art": "oiran-set", "color": "ffd27a"},
-	{"id": "kohaku-oiran", "kind": "skin", "char": "kohaku", "name": "금실 오이란 코하쿠", "asset": "kohaku-oiran",
+	{"id": "kohaku-oiran", "kind": "skin", "char": "kohaku", "name": "키츠네 오이란 코하쿠", "asset": "kohaku-oiran",
 		"color": "ffcf6a", "cutin": ["5a1020", "c8303e", "ffd77a"]},
-	{"id": "kuroha-oiran", "kind": "skin", "char": "kuroha", "name": "금실 오이란 쿠로하", "asset": "kuroha-oiran",
+	{"id": "kuroha-oiran", "kind": "skin", "char": "kuroha", "name": "키츠네 오이란 쿠로하", "asset": "kuroha-oiran",
 		"color": "d8a0ff", "cutin": ["2a0f3e", "7a3cb0", "ffd27a"]},
 ]
 
