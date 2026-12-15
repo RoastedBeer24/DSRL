@@ -52,7 +52,7 @@ func _ready() -> void:
 	ui.load_frames()
 	assets = Assets.new()
 	assets.load_all()
-	for ch in Content.characters(): assets.load_char(ch.id, ch.asset)
+	for ch in Content.characters(): assets.load_char(ch.id, ch.asset, ch.get("face_alias") if ch.get("face_alias") != null else {})
 	for w in Content.all_worlds():
 		for bid in Content.boss_ids(w): assets.load_boss(bid)
 	snd = Sound.new()

@@ -80,12 +80,20 @@ func load_all() -> void:
 		if f.ends_with(".png"): icons[f.trim_suffix(".png")] = load("res://assets/ui/" + f)
 
 ## 캐릭터 그림. prefix 는 assets/characters/ 안의 파일 이름 앞부분.
-func load_char(id: String, prefix: String) -> void:
+## alias: 없는 표정을 있는 표정으로 대신하기 ({"smile": "smirk"} 등, 캐릭터 스크립트의 face_alias)
+func load_char(id: String, prefix: String, alias: Dictionary = {}) -> void:
 	var por := {}
 	for f in list("res://assets/characters"):
 		if not f.begins_with(prefix + "-portrait") or not f.ends_with(".png"): continue
 		var face: String = f.trim_suffix(".png").trim_prefix(prefix + "-portrait").trim_prefix("-")
 		por[face if face != "" else "base"] = load("res://assets/characters/" + f)
+	# 보스였던 캐릭터: 초상화는 보스 것을 그대로 쓴다 (assets/bosses/<prefix>-portrait-<표정>.png)
+	if por.is_empty():
+		for f in list("res://assets/bosses"):
+			if f.begins_with(prefix + "-portrait-") and f.ends_with(".png"):
+				por[f.trim_suffix(".png").trim_prefix(prefix + "-portrait-")] = load("res://assets/bosses/" + f)
+	for k in alias:
+		if not por.has(k) and por.has(alias[k]): por[k] = por[alias[k]]
 	if not ResourceLoader.exists("res://assets/characters/%s-sheet.png" % prefix):
 		# 그림이 아직 없는 캐릭터: 임시 실루엣 (개발 중에만 보인다)
 		var t := _blank(32, 48, Color(0.8, 0.8, 0.9))

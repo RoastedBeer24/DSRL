@@ -3,7 +3,7 @@
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
-#   audit: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
+#   audit [보스 id 일부] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
 #   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
@@ -36,6 +36,7 @@ func _init() -> void:
 	var seeds: int = int(args[1]) if args.size() > 1 else 3
 	dash_farm = args.size() > 2 and args[2] == "dash"
 	if args.size() > 2 and args[2] == "audit":
+		audit_zone = int(args[4]) if args.size() > 4 else 1
 		_audit(ids[0], args[3] if args.size() > 3 else "")
 		quit()
 		return
@@ -104,6 +105,8 @@ func _run(id: String, seed_: int) -> void:
 
 ## 패턴 점검. 표의 항목: 맞음(봇, 대시 씀) / 대시없이 맞음 / 궁지(어디로 가도 위험한 시간 %) / 기습(기체 36px 안에 예고 없이 생긴 탄) /
 ## 평균·최대 탄 / 최고 탄속 / 가장 짧은 광선 예고(초). only 는 보스 id 일부
+var audit_zone := 1   # audit 의 구역 번호 0~2 (보스 패턴 겹 수가 따라 바뀐다). 다섯 번째 인자
+
 func _audit(id: String, only: String) -> void:
 	var ch = _char(id)
 	var specs: Array = []
@@ -112,12 +115,13 @@ func _audit(id: String, only: String) -> void:
 		var n: int = bdef.phases.size()
 		if w.final:
 			for i in n:
-				if i == 0 or i == n - 1: specs.append([w, -1, i, false, ""])
-			specs.append([w, -1, n - 1, true, ""])
-			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id])
+				if i == 0 or i == n - 1: specs.append([w, -1, i, false, "", bdef])
+			specs.append([w, -1, n - 1, true, "", bdef])
+			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id, bdef])
 		else:
-			for i in n: specs.append([w, -1, i, false, ""])
-			specs.append([w, -1, n - 1, true, ""])
+			for zd in Content.zone_bosses(w):
+				for i in zd.phases.size(): specs.append([w, -1, i, false, "", zd])
+				specs.append([w, -1, zd.phases.size() - 1, true, "", zd])
 			var ms = w.get("midbosses")
 			if ms != null:
 				for mi in ms.size():
@@ -125,7 +129,7 @@ func _audit(id: String, only: String) -> void:
 	print("%-22s %4s %4s %5s %4s %5s %4s %5s %5s" % ["패턴", "맞음", "무대시", "궁지%", "기습", "평균탄", "최대", "탄속", "광선예고"])
 	for sp in specs:
 		var w = sp[0]
-		var def: Dictionary = w.midbosses[sp[1]] if sp[1] >= 0 else w.boss
+		var def: Dictionary = w.midbosses[sp[1]] if sp[1] >= 0 else sp[5]
 		var tag: String = "%s-%d%s%s" % [def.id, sp[2] + 1, "L" if sp[3] else "", ("·" + sp[4]) if sp[4] != "" else ""]
 		if only != "" and tag.find(only) < 0: continue
 		var r1 := _audit_one(ch, w, sp, true)
@@ -138,9 +142,9 @@ func _audit_one(ch, w, sp: Array, use_dash: bool) -> Dictionary:
 	g.world = w
 	g.queue = []
 	g.mid_done = true
-	g.zone = 1
+	g.zone = audit_zone
 	g.diff = 1.0 + g.zone * C.DIFF_SCALE
-	g.spawn_boss(sp[1])
+	g.spawn_boss(sp[1], sp[5] if sp[1] < 0 and sp.size() > 5 else {})
 	g.phase = "mid" if sp[1] >= 0 else "boss"
 	var e = g.boss
 	if sp[4] != "": e.dims = [sp[4], sp[4], sp[4]]
