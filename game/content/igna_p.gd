@@ -96,7 +96,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return "숨결이 %d%% 멀리, %d%% 넓게 뻗는다." % [roundi((DEEPB.range - 1.0) * 100.0), roundi((DEEPB.half - 1.0) * 100.0)] if lv == 1 \
 				else "숨결을 %d%% 더 오래 뿜는다." % roundi((DEEPB.on / BREATH.on - 1.0) * 100.0)},
 		{"id": "blueflame", "branch": "보조 · 변형", "name": "청염", "max": 1, "cat": "atk", "excl": ["firesweep"],
-			"desc": func(_lv): return "숨결이 푸른 불꽃이 된다. 폭은 좁지만 %d%% 멀리 뻗고, 피해 +%d%%, 멀어도 덜 약해진다." % [roundi((BLUEF.range - 1.0) * 100.0), roundi((BLUEF.dmg - 1.0) * 100.0)]},
+			"desc": func(_lv): return "숨결이 푸른 불꽃이 된다. 폭은 좁지만 %d%% 멀리 뻗고, 멀어도 덜 약해진다(먼 곳 피해 %.1f배)." % [roundi((BLUEF.range - 1.0) * 100.0), BLUEF.far]},
 		{"id": "firesweep", "branch": "보조 · 변형", "name": "불길 휩쓸기", "max": 1, "cat": "atk", "excl": ["blueflame"],
 			"desc": func(_lv): return "고개를 좌우로 크게 돌리며 숨결로 앞을 휩쓴다(폭 %d%%, 피해 +%d%%)." % [roundi(SWEEP.half * 100.0), roundi((SWEEP.dmg - 1.0) * 100.0)]},
 		{"id": "melt", "branch": "보조", "name": "녹아내림", "max": 2, "cat": "atk",

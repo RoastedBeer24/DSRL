@@ -43,7 +43,7 @@ const GLY := {"gap": 0.11, "dmg": 7.1, "sp0": 110.0, "sp": 440.0, "acc": 1700.0,
 	"slots": 5, "w": 6.0, "y": 24.0, "spread": 0.32, "focus": 0.08, "range": 340.0, "life": 2.2}
 # ── 보조: 별자리 선. every 초마다 머리 위 초승달(O)에서 사거리 range 안의 가장 가까운 적, 그다음은 그 적에게서 가장 가까운 적… n 개를 고른다.
 #    warn 초 동안 별이 박히며 점선 예고 → 선분 광선(폭 w). 선에 닿은 적마다 한 번, 기체와의 거리 d0 까지 near, d1 에서 far (가까울수록 셈) (임시값)
-const LINK := {"every": 1.0, "warn": 0.22, "n": 3, "range": 200.0, "hop": 150.0, "near": 15.0, "far": 10.0, "d0": 60.0, "d1": 200.0, "w": 4.0, "life": 0.32}
+const LINK := {"every": 1.0, "warn": 0.22, "n": 3, "range": 200.0, "hop": 150.0, "near": 15.0, "far": 8.0, "d0": 60.0, "d1": 200.0, "w": 4.0, "life": 0.32}
 # ── 대시: 도착점에서 책장이 펼쳐지며 둘레 r 안 적에게 dmg (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
 const ARRIVE := {"r": 26.0, "dmg": 28.0}
 # ── 버스트 금서 개방 (임시값)
@@ -53,10 +53,10 @@ const ARRIVE := {"r": 26.0, "dmg": 28.0}
 const BOOK := {"open": 0.8, "pages": 3, "gap": 0.6, "flip": 0.75, "band": 14.0, "dmg": 70.0, "stars": 8, "star_dmg": 5.0, "seal": 0.9, "seal_hit": 0.6, "fin": 100.0}
 
 # ── 고유 강화 수치 (임시값)
-const RECITE := {"gap": 0.5, "n": 5, "dmg": 7.3, "w": 12.0}                         # 낭독: 한 줄을 한꺼번에
-const MARK := {"gap": 0.45, "dmg": 33.0, "pen": 2, "turn": 5.0, "t": 2.0, "vuln": 0.08}   # 책갈피
-const ENGRAVE := {"need": [12, 10], "dmg": [12.0, 14.0], "keep": 3.0, "ray": 40.0, "ray_dmg": 6.0}   # 별 새김
-const WIDE := {"n": 2, "range": 1.6, "every": 0.8}                                  # 넓은 하늘
+const RECITE := {"gap": 0.5, "n": 5, "dmg": 7.1, "w": 12.0}                         # 낭독: 한 줄을 한꺼번에
+const MARK := {"gap": 0.45, "dmg": 27.0, "pen": 2, "turn": 5.0, "t": 2.0, "vuln": 0.08}   # 책갈피
+const ENGRAVE := {"need": [12, 10], "dmg": [10.0, 12.0], "keep": 3.0, "ray": 40.0, "ray_dmg": 6.0}   # 별 새김
+const WIDE := {"n": 2, "range": 1.55, "every": 0.8}                                  # 넓은 하늘
 const NET := {"t": 1.0, "dps": 8.0}                                                # 천구 그물: 선이 남는다
 const PENTA := {"r": 24.0, "k": 0.26}                                                # 봉인 오망성: 한 선 k 배
 const BRAND := {"t": 2.5, "vuln": 0.08, "clear_r": 18.0}                             # 성좌 낙인
