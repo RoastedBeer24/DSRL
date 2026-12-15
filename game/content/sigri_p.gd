@@ -120,9 +120,9 @@ func init(g, p) -> void:
 	k.draw_feather = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
-		if tr.size() > 1: D.streak(c, tr[mini(tr.size() - 1, 2)], Vector2(s.x, s.y), PALE, 0.45, 1.0 * sc)
+		if tr.size() > 1: D.streak(c, tr[1], Vector2(s.x, s.y), PALE, 0.45, 1.0 * sc)
 		var sh: Dictionary = fxs["sigrip-feather"]
-		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), 0.62 * sc)
+		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), 0.72 * sc)
 	k.draw_spear = func(c, s):
 		var sh: Dictionary = fxs["sigrip-spear"]
 		var sc: float = s.get("sc", 1.0)

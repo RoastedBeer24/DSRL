@@ -43,9 +43,9 @@ const K := {
 	"L2_iv": 6.4, "L2_first": 3.8, "L2_lead": 0.8, "L2_t": 0.95, "L2_bn": 6,
 }
 
-## 활 자리 (보스 몸에서 조금 왼쪽 아래)
+## 활 자리 (보스 그림의 활 손잡이: 몸 왼쪽)
 static func _bow(e) -> Vector2:
-	return Vector2(e.x - 6.0, e.y + 6.0)
+	return Vector2(e.x - 13.0, e.y + 2.0)
 
 ## 그림 운반용 표시 광선: 맞지 않고 draw.gd 가 그리지 않는다("x-" 모양). 보스 그리기(draw_fx)가 이 표시를 보고 조준경을 그린다.
 ## 광선이라 게스트에게도 그대로 가고 버스트로 지워지지 않는다
@@ -370,7 +370,7 @@ static func _reticle(c, q: Vector2, r: float, spin: float, col: Color, k: float,
 		# 십자선: 가운데(기체)는 비우고 고리 바깥까지
 		for i in 4:
 			var d := Vector2(cos(i * PI / 2.0), sin(i * PI / 2.0))
-			D.streak(c, q + d * (r + 5.0 + 12.0 * cross), q + d * (r * 0.45), col, k * cross, 1.0)
+			D.streak(c, q + d * (r + 5.0 + 14.0 * cross), q + d * (r * 0.55), col, k * cross, 1.0)
 
 ## 따라오는 조준경: 기체 자리에서 고리가 크게 나타나 조여 들며 돈다. 활에서 표적까지 옅은 점선 조준선
 static func _draw_scope(c, g, e, b) -> void:
@@ -379,7 +379,7 @@ static func _draw_scope(c, g, e, b) -> void:
 	var q := Vector2(tp.x, tp.y)
 	var born: float = clampf(b.t / 0.18, 0.0, 1.0)
 	var ez: float = 1.0 - (1.0 - k) * (1.0 - k)
-	var r: float = lerpf(30.0, 12.0, ez)
+	var r: float = lerpf(36.0, 19.0, ez)
 	var bw := _bow(e)
 	c.draw_dashed_line(bw, q, Color(Color(COL), 0.18 + 0.22 * k), 1.0, 4.0)
 	_reticle(c, q, r, g.time * (2.6 - 1.8 * k), Color(COL), born * (0.55 + 0.45 * k), 0.0)
@@ -389,7 +389,7 @@ static func _draw_lock(c, g, b) -> void:
 	var q := Vector2(b.x, b.y)
 	var k: float = clampf(b.t / maxf(b.warn, 0.01), 0.0, 1.0)
 	var snap: float = clampf(b.t / 0.12, 0.0, 1.0)
-	var r: float = lerpf(15.0, 11.0, snap)
+	var r: float = lerpf(24.0, 19.0, snap)
 	var on: bool = sin(b.t * (14.0 + 40.0 * k)) > -0.3
 	var col := Color(1, 1, 1) if on else Color(COL)
 	_reticle(c, q, r, 0.0, col, 1.0, snap)
