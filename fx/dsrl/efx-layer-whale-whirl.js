@@ -19,14 +19,17 @@ export function draw(p, t, o) {
   const rot = t * 1.1 + 0.4 * t * t;                       // 돌아간 각도
   const rr = R0 + 10 * seg(t, 0.5, 1.4);                   // 풀리며 넓어진다
   for (let k = 0; k < 7; k++) {
-    const a0 = k / 7 * Math.PI * 2 + rot, len = 0.55 * born;
+    const a0 = k / 7 * Math.PI * 2 + rot, len = 1.15 * born;
     const band = (k % 2) * 5 - 2.5;
-    for (let s = 0; s <= 1; s += 0.02) {
+    for (let s = 0; s <= 1; s += 0.008) {
       const a = a0 - s * len, r = rr + band + s * 4;
       const x = Math.cos(a) * r, y = Math.sin(a) * r;
       const col = s < 0.08 ? WHITE : s < 0.3 ? C[3] : s < 0.7 ? C[2] : C[1];
-      p.blend(x, y, col, (1 - s * 0.7) * 0.85 * fade);
-      if (s < 0.5) p.blend(x - Math.sin(a) * 0.5, y + Math.cos(a) * 0.5, C[2], 0.4 * fade * (1 - s));
+      const w = 1.6 * (1 - s * 0.6);
+      for (let v = -w; v <= w; v += 0.5) {
+        const nx = Math.cos(a) * v, ny = Math.sin(a) * v;
+        p.blend(x + nx, y + ny, Math.abs(v) < w * 0.4 ? col : C[s < 0.3 ? 2 : 1], (1 - s * 0.7) * 0.9 * fade);
+      }
     }
   }
   // 안쪽의 옅은 물살 고리

@@ -34,11 +34,11 @@ var dash := {"kind": "charge"}
 # ── 기본: 별. gap 초마다 n 개를 ±spread 로 벌려 쏘고(저속 ±focus), 따라가며 옆·위 벽에 bounce 번 튕긴다 (임시값)
 const STAR := {"gap": 0.15, "n": 2, "dmg": 4.85, "sp": 360.0, "turn": 2.4, "range": 280.0, "spread": 0.32, "focus": 0.06, "bounce": 2}
 # ── 보조: 물약. gap 초마다 range 안의 가장 가까운 적에게. fly 초 동안 높이 h 의 포물선 (임시값)
-const POT := {"gap": 1.3, "range": 175.0, "fly": 0.5, "h": 30.0}
+const POT := {"gap": 1.45, "range": 175.0, "fly": 0.5, "h": 30.0}
 # 물약 종류별 효과 (임시값): r 범위, dmg 피해. 불꽃 / 얼음(느림) / 독(웅덩이) / 번개(연쇄) / 저주(취약)
 const KINDS := ["fire", "ice", "poison", "bolt", "hex"]
 const FIRE := {"r": 26.0, "dmg": 20.0}
-const ICE := {"r": 30.0, "dmg": 9.0, "slow_t": 2.5, "slow": 0.45}
+const ICE := {"r": 30.0, "dmg": 8.0, "slow_t": 2.5, "slow": 0.45}
 const POISON := {"r": 22.0, "t": 3.0, "dps": 7.0}
 const BOLT := {"dmg": 12.0, "chain": 3, "chain_r": 80.0, "chain_dmg": 8.0}
 const HEX := {"r": 24.0, "dmg": 7.0, "t": 4.0, "k": 0.2}
@@ -53,7 +53,7 @@ const BIG := {"gap": 0.34, "dmg": 30.0, "bounce": 3, "bits": 3, "bit_dmg": 4.0}
 const TWIN := {"n": 3, "k": 0.72}
 const BOUNCE := {"all": 0.3, "k": 0.5, "max": 2, "every": 3}
 const BREW := {"gap_k": 0.85}
-const FLASK := {"r_k": 1.5, "k": 1.25, "gap_k": 1.3}
+const FLASK := {"r_k": 1.5, "k": 1.15, "gap_k": 1.2}
 const MIX := {"k": 0.45}
 const SPECIAL := {"k": 1.1, "bits": 2}
 const AFTER := {"more": 1.4, "vuln_t": 4.0, "vuln": 0.2}

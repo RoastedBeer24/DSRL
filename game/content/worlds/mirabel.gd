@@ -251,8 +251,8 @@ static func mirabel_l2(g, e) -> void:
 		var hit := Vector2(xw, y0 + sin(a) * dist)
 		g.efx("efx-mirabel-glint", x0, y0, {"sc": 0.7})
 		if hit.y < g.H:
-			P.warn_line(g, x0, y0, a, MB.b_t, 3.0, SILVER, dist)
-			P.warn_line(g, hit.x, hit.y, PI - a, MB.b_t, 3.0, SILVER, 420.0)
+			P.warn_line(g, x0, y0, a, MB.b_t, 2.0, SILVER, dist)
+			P.warn_line(g, hit.x, hit.y, PI - a, MB.b_t, 2.0, SILVER, 420.0)
 			P.later(g, e, MB.b_t + dist / MB.b_sp, func(g2, _e2): g2.efx("efx-mirabel-glint", hit.x, hit.y, {"sc": 0.6}))   # 이펙트: 벽(거울)에 튕기는 반짝임
 		else:
 			P.warn_line(g, x0, y0, a, MB.b_t, 3.0, SILVER, 520.0)

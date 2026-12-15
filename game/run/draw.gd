@@ -450,9 +450,10 @@ static func _silk(c: CanvasItem, g, b) -> void:
 	var kc := Color("ffd86a")
 	var kb: float = 1.0 if pluck or int(g.time * 14.0) % 2 == 0 else 0.75
 	for q in knots:
-		var r := 2.3
+		var r := 3.0
+		c.draw_arc(q, 5.0, 0.0, TAU, 16, Color(kc, 0.45 * al * kb), 1.0, true)
 		c.draw_colored_polygon(PackedVector2Array([q + dir * r, q + nrm * r, q - dir * r, q - nrm * r]), Color(kc, al * kb))
-		c.draw_circle(q, 0.8, Color(1, 1, 1, al), true, -1.0, true)
+		c.draw_circle(q, 1.0, Color(1, 1, 1, al), true, -1.0, true)
 	# 빛 번짐
 	var gp := PackedVector2Array()
 	for q in pts: gp.append(q + off)

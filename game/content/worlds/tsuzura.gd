@@ -24,8 +24,8 @@ const K := {
 	"cg_iv": 5.4, "cg_first": 1.0, "cg_r": 80.0, "cg_n": 56, "cg_gap": 7, "cg_form": 0.9, "cg_sp": 28.0, "cg_end": 12.0, "cg_redraw": 0.3,
 	"cg_thread_at": 2.6, "p3_pin_iv": 2.2,
 	# 바닥 천 갈래 실: 실 수, 벌어짐(반), 이슬 간격, 튕기는 간격, 쓸려 가는 속도
-	"ko_iv": 4.6, "ko_first": 0.6, "ko_n": 9, "ko_half": 1.04, "ko_len": 430.0, "ko_step": 24.0, "ko_r0": 36.0,
-	"ko_pluck": 1.1, "ko_dt": 0.16, "ko_sp": 36.0, "ko_ghost": 0.9,
+	"ko_iv": 5.0, "ko_first": 0.6, "ko_n": 9, "ko_half": 1.04, "ko_len": 430.0, "ko_step": 24.0, "ko_r0": 36.0,
+	"ko_pluck": 1.1, "ko_dt": 0.16, "ko_sp": 40.0, "ko_ghost": 0.9,
 }
 
 static func _low(e) -> bool:
