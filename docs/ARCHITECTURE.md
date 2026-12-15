@@ -166,8 +166,8 @@ main.gd (Control, 창 전체)
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
-| 스킨 추가 | `game/content/shop.gd` 의 `ITEMS` 에 `{"id", "kind": "skin", "char", "name"(풀네임), "asset", "color", "cutin": [어두운, 중간, 밝은], "desc"}` 한 줄. 그림은 `assets/characters/skins/<asset>-sheet.png/.json`(기본 시트와 같은 칸 구성), `-portrait-<표정>.png`(기본과 같은 표정 이름), `-cutin.png`(+ `.json`). 그림이 없어도 기본 그림으로 돈다. 상점·콘솔·장착·코옵은 목록을 그대로 쓴다 |
-| 세트·다른 상품 추가 | 세트는 `ITEMS` 에 `{"id", "kind": "bundle", "name", "items": [상품 id…], "off", "art", "color", "desc"}` (배너 `assets/ui/shop/<art>.png` + `.json {"density": 2}`). 새 종류(수집품 등)는 `shop.gd` 의 `owned`·`reason`·`grant` 에 그 종류의 규칙을, `scenes/shop.gd` 의 카드에 미리보기를 더한다 |
+| 스킨 추가 | `game/content/shop.gd` 의 `ITEMS` 에 `{"id", "kind": "skin", "char", "name"(풀네임), "asset", "color", "cutin": [어두운, 중간, 밝은]}` 한 줄. 그림은 `assets/characters/skins/<asset>-sheet.png/.json`(기본 시트와 같은 칸 구성), `-portrait-<표정>.png`(기본과 같은 표정 이름), `-cutin.png`(+ `.json`). 그림이 없어도 기본 그림으로 돈다. 상점·콘솔·장착·코옵은 목록을 그대로 쓴다 |
+| 세트·다른 상품 추가 | 세트는 `ITEMS` 에 `{"id", "kind": "bundle", "name", "items": [상품 id…], "off", "art", "color"}` (배너 `assets/ui/shop/<art>.png` + `.json {"density": 2}`). 새 종류(수집품 등)는 `shop.gd` 의 `owned`·`reason`·`grant` 에 그 종류의 규칙을, `scenes/shop.gd` 의 카드에 미리보기를 더한다 |
 | 버스트 컷인 | 그림만 넣으면 된다: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`. 연출은 `game/scenes/cutin.gd`, 수치 `cfg.gd` 의 `CUTIN`. 버스트 이름을 정보창 글과 다르게 하려면 캐릭터 스크립트에 `var burst_name := "…"` |
 | 해금 | 캐릭터 스크립트에 `var unlock := true` (가격은 `price`, 없으면 `cfg.UNLOCK_PRICE`). 저장은 `save.d.unlocked`, 판정은 `index.gd` 의 `locked()`, 제목 화면이 해금 버튼을 보인다 |
 | 콘솔 명령 | `game/scenes/console.gd` 의 `run()`. 여는 곳은 `main.open_console()` (콘솔 키, 설정의 빌드 글자 다섯 번). `/unlock`·`/lock` 은 `all`·`1`(캐릭터)·`2`(스킨)·풀네임(`_targets()`: 캐릭터 '칭호 이름'과 상점 상품 이름. 띄어쓰기 무시, 일부만 맞으면 후보, 없으면 편집 거리로 '혹시') |

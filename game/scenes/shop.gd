@@ -282,7 +282,6 @@ func _draw_bundle(c: CanvasItem, i: int) -> void:
 		ui.text(tag, area.position.x + 3, area.position.y + 8 + bob, {"size": "s", "color": Color("fff4c0")})
 	var y: float = area.end.y + 4
 	ui.text(it.name, r.position.x + 8, y, {"size": ui.fit(it.name, 150.0, ["m", "s"]), "color": col})
-	ui.text(it.get("desc", ""), r.position.x + 8, y + 19, {"size": "s", "color": Color("b8a8c8")})
 	var bs: Array = _btn_state(it)
 	if not Shop.owned(d, it):
 		var miss: int = Shop.missing(d, it).size()
@@ -297,7 +296,7 @@ func _draw_bundle(c: CanvasItem, i: int) -> void:
 	else: ui.text("모두 보유", r.end.x - BW - 12, y + 2, {"size": "s", "align": "right", "color": Color("9affc8")})
 	ui.button(_btn(i), bs[0], bs[2], {"size": "s", "color": Color("ffe9a0") if bs[2] else (Color.WHITE if bs[1] else Color("6a5a7a"))})
 
-## 상품 카드 (스킨): 초상화, 뒷모습 대기 모션, 이름·캐릭터·소개, 가격·단추
+## 상품 카드 (스킨): 초상화, 뒷모습 대기 모션, 이름, 가격·단추
 func _draw_item(c: CanvasItem, i: int) -> void:
 	var ui = app.ui
 	var it: Dictionary = list[i].it
@@ -323,10 +322,6 @@ func _draw_item(c: CanvasItem, i: int) -> void:
 	var tx: float = x0 + POR + SPR_W + 10
 	var tw: float = r.end.x - 8 - tx
 	ui.text(it.name, tx, y0, {"size": ui.fit(it.name, tw, ["m", "s"]), "color": col})
-	ui.text("%s 스킨" % _char_name(it) if it.kind == "skin" else "", tx, y0 + 16, {"size": "s", "color": Color("8a7a9a")})
-	var desc: String = ui.wrap(str(it.get("desc", "")), tw, "s")
-	var dl: PackedStringArray = desc.split("\n")
-	ui.text("\n".join(dl.slice(0, 3)), tx, y0 + 30, {"size": "s", "color": Color("d8c8e8"), "lh": 12})
 	var by: float = _btn(i).position.y
 	if reason != "":
 		ui.text(reason, x0, by + 3, {"size": ui.fit(reason, r.end.x - BW - 12 - x0, ["s"]), "color": Color("ff9a7a")})

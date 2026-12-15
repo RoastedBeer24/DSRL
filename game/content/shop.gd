@@ -8,7 +8,7 @@
 #            가격은 묶은 상품 정가 합 × (1 - off). 일부를 이미 가졌으면 '세트 가격 - 가진 것의 정가'만 낸다
 #            (다 모았을 때 낸 돈의 합이 세트 가격과 같다). 묶은 것 중 하나라도 살 수 없으면(캐릭터 잠김) 세트도 못 산다
 # 다른 종류(수집품 등)를 넣을 때는 owned·reason·buy 에 그 종류의 규칙을, 상점 화면(scenes/shop.gd)의 미리보기에 그림을 더한다.
-# 필드: id(영문 소문자·-), kind, name(상점·콘솔에 쓰는 풀네임), price(없으면 종류 기본값), color(상점 강조색), desc(한 줄 소개),
+# 필드: id(영문 소문자·-), kind, name(상점·콘솔에 쓰는 풀네임), price(없으면 종류 기본값), color(상점 강조색),
 #       cutin(컷인 띠 색 [어두운, 중간, 밝은]. 스킨만), order(상점 목록 순서, 작을수록 위. 세트는 늘 맨 위 배너)
 extends RefCounted
 
@@ -20,11 +20,11 @@ const ART_DIR := "res://assets/ui/shop"
 
 const ITEMS := [
 	{"id": "oiran-set", "kind": "bundle", "name": "금실 오이란 세트", "items": ["kohaku-oiran", "kuroha-oiran"], "off": C.BUNDLE_OFF,
-		"art": "oiran-set", "color": "ffd27a", "desc": "코하쿠·쿠로하 두 벌을 함께"},
+		"art": "oiran-set", "color": "ffd27a"},
 	{"id": "kohaku-oiran", "kind": "skin", "char": "kohaku", "name": "금실 오이란 코하쿠", "asset": "kohaku-oiran",
-		"color": "ffcf6a", "cutin": ["5a1020", "c8303e", "ffd77a"], "desc": "금실 거미줄 무늬 기모노에 금 비녀. 다정한 오이란"},
+		"color": "ffcf6a", "cutin": ["5a1020", "c8303e", "ffd77a"]},
 	{"id": "kuroha-oiran", "kind": "skin", "char": "kuroha", "name": "금실 오이란 쿠로하", "asset": "kuroha-oiran",
-		"color": "d8a0ff", "cutin": ["2a0f3e", "7a3cb0", "ffd27a"], "desc": "검은 기모노와 거미줄 부채. 요염한 오이란"},
+		"color": "d8a0ff", "cutin": ["2a0f3e", "7a3cb0", "ffd27a"]},
 ]
 
 static func all() -> Array:
