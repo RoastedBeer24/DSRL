@@ -488,12 +488,12 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 				var grip: float = lerp(30.0, C.ICE.grip_focus if ctrl.focus else C.ICE.grip, ice)
 				p.vel = p.vel.lerp(want, min(1.0, dt * grip))
 				p.x = clamp(p.x + p.vel.x * dt, 8.0, W - 8.0)
-				p.y = clamp(p.y + p.vel.y * dt, 20.0, floor_y() - 10.0)
+				p.y = clamp(p.y + p.vel.y * dt, 20.0, floor_y() - C.SPRITE_H * 0.45)
 			else:
 				# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
 				p.vel = Vector2(ax, ay) * sp
 				p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)
-				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, floor_y() - 10.0)
+				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, floor_y() - C.SPRITE_H * 0.45)
 			if ctrl.dash and p.dash_cd <= 0.0: _start_dash(p, ctrl.dash_dir)
 		mvx = (p.x - px) / dt
 		p.focus_in = ctrl.focus and p.dash_t <= 0.0
@@ -556,11 +556,11 @@ func _start_dash(p: Player, dir: Vector2) -> void:
 	p.dodge_n = 0
 	p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
-	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - 10.0))
+	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - C.SPRITE_H * 0.45))
 	# 캐릭터가 도착점을 바꿀 수 있다 (강화). 바뀐 도착점은 상대에게도 그대로 간다
 	if p.def.has_method("dash_target"):
 		var t2: Vector2 = p.def.dash_target(self, p, p.dash_to)
-		p.dash_to = Vector2(clamp(t2.x, 8.0, W - 8.0), clamp(t2.y, 20.0, floor_y() - 10.0))
+		p.dash_to = Vector2(clamp(t2.x, 8.0, W - 8.0), clamp(t2.y, 20.0, floor_y() - C.SPRITE_H * 0.45))
 	if auth: out.append(["d", p.idx, p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	else: req.append(["dash", p.dash_from.x, p.dash_from.y, p.dash_to.x, p.dash_to.y])
 	p.def.on_dash(self, p)
@@ -988,7 +988,9 @@ func add_decoy(x: float, y: float, t: float) -> Dictionary:
 	return d
 
 func kill(e: Foe, owner := -1) -> void:
-	score += e.def.score
+	# 보스가 부른 졸개(move "hold")는 점수·하트·버스트 게이지를 주지 않는다 (보스를 오래 두고 불러내 쌓지 못하게)
+	var summon: bool = e.move == "hold"
+	if not summon: score += e.def.score
 	if e.boss:
 		# 보스는 바로 사라지지 않는다: 쓰러진 채 남았다가 대화 뒤에 물러난다
 		e.hp = 0.0
@@ -1009,12 +1011,12 @@ func kill(e: Foe, owner := -1) -> void:
 		return
 	e.dead = true
 	_foe_by_id.erase(e.id)
-	if owner >= 0: gain(players[owner], C.GAUGE.per_kill)
+	if owner >= 0 and not summon: gain(players[owner], C.GAUGE.per_kill)
 	add_fx("pop", e.x, e.y)
 	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
 	emit("kill", e, owner)
 	out.append(["k", e.id])
-	if rng.randf() < C.HEART.chance: _drop_heart(e.x, e.y)
+	if not summon and rng.randf() < C.HEART.chance: _drop_heart(e.x, e.y)
 
 # ══ 하트: 일반 적이 가끔 떨어뜨린다. 주우면 체력 1 회복, 가득이면 점수
 func _drop_heart(x: float, y: float) -> void:
@@ -1236,7 +1238,18 @@ func _update_beams() -> void:
 		var dy: float = p.y - b.y
 		var along: float = dx * cos(b.ang) + dy * sin(b.ang)
 		var side: float = abs(-dx * sin(b.ang) + dy * cos(b.ang))
-		if along > 0.0 and along < b.len and side < b.width / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+		if along > 0.0 and along < b.len and side < beam_w(b) / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+
+## 광선·벽의 지금 폭 (판정과 그림이 같이 쓴다). 광선은 끝으로 갈수록 가늘어지고, 불벽·덩굴벽은 켜질 때 벌어지고 꺼질 때 좁아진다.
+## 물의 문은 처음부터 끝까지 제 폭
+func beam_w(b) -> float:
+	if b.t < b.warn or b.life <= 0.0: return b.width
+	if b.style == "":
+		var k: float = (b.t - b.warn) / b.life
+		return b.width * (1.0 - k * k * 0.7)
+	if b.style == "fire" or b.style == "vine":
+		return b.width * clampf((b.t - b.warn) / 0.25, 0.0, 1.0) * clampf((b.warn + b.life - b.t) / 0.3, 0.0, 1.0)
+	return b.width
 
 ## 용암이 차오른 높이: 플레이어가 내려갈 수 있는 가장 아래 (용암이 없으면 화면 바닥)
 func floor_y() -> float:

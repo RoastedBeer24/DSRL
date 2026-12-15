@@ -209,7 +209,7 @@ static func _tentacle(g, e, n: int) -> void:
 static func crabgate_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "g", 3.0): _gate(g, e, false)
-	if P.tick(g, e, "b", 1.2): P.fan(g, e, P.aim(g, e), 5, 1.0, 82.0, "bubble:cyan")
+	if P.tick(g, e, "b", 1.2) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), 5, 1.0, 82.0, "bubble:cyan")
 
 static func crabgate_2(g, e) -> void:
 	P.run_later(g, e)
@@ -217,17 +217,18 @@ static func crabgate_2(g, e) -> void:
 	if P.tick(g, e, "g", 2.6):
 		e.v.k = e.v.get("k", 0) + 1
 		_gate(g, e, e.v.k % 2 == 0)
-	if P.tick(g, e, "b", 1.0): P.fan(g, e, P.aim(g, e), 6, 1.2, 86.0, "bubblebig:cyan" if e.v.get("k", 0) % 3 == 0 else "bubble:cyan")
+	if P.tick(g, e, "b", 1.0) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), 6, 1.2, 86.0, "bubblebig:cyan" if e.v.get("k", 0) % 3 == 0 else "bubble:cyan")
 
 ## 문: 깜빡이는 예고 뒤 틈을 남기고 양쪽이 닫힌다. flat 이면 가로 문(위·아래가 닫힘)
 ## 닫히는 순간 두 문의 안쪽 가장자리를 따라 물마루가 틈 쪽으로 부서진다(efx-temple-wave)
 static func _gate(g, e, flat: bool) -> void:
 	g.boss_attack(e)
+	e.v.gate_at = e.t
 	var tp = g.target_for(e.x, e.y)
 	var o := {"warn": 1.1, "life": 0.5, "color": "ff7a50", "style": "water"}   # 물의 문 그림 (draw.gd _wall)
 	if not flat:
 		var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 120.0, 40.0, g.W - 40.0)
-		var gw := 46.0
+		var gw: float = CRAB_GAP.x
 		var lw: float = gx - gw / 2.0
 		var rw: float = g.W - (gx + gw / 2.0)
 		g.beam(lw / 2.0, -10.0, P.DOWN, o.merged({"width": lw, "len": 520.0}))
@@ -238,7 +239,7 @@ static func _gate(g, e, flat: bool) -> void:
 				g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
 	else:
 		var gy: float = clamp(tp.y + (g.rng.randf() - 0.5) * 80.0, 200.0, g.H - 50.0)
-		var gh := 44.0
+		var gh: float = CRAB_GAP.y
 		var top: float = gy - gh / 2.0 - 150.0
 		var bot: float = g.H - (gy + gh / 2.0)
 		g.beam(-10.0, 150.0 + top / 2.0, 0.0, o.merged({"width": top, "len": 300.0}))
@@ -247,6 +248,14 @@ static func _gate(g, e, flat: bool) -> void:
 			for x in [50.0, 135.0, 220.0]:
 				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
 				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
+
+## 문이 닫히기 직전부터 닫혀 있는 동안(예고 끝 0.6초 전 ~ 닫힘 끝)은 노리는 거품을 쉰다: 틈으로 거품이 몰려 피할 길이 막히지 않게
+static func _gate_busy(g, e) -> bool:
+	var t0: float = e.v.get("gate_at", -99.0)
+	return e.t > t0 + 0.5 and e.t < t0 + 1.6
+
+## 문 틈 (세로 문의 가로 폭, 가로 문의 세로 폭). 임시값
+const CRAB_GAP := Vector2(54.0, 50.0)
 
 # ── 중간보스 겹 (3구역에서만)
 const JELLY_BEAT := [2.6, 2.4]

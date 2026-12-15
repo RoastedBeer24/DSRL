@@ -389,7 +389,7 @@ static func _beams(c: CanvasItem, g) -> void:
 				c2.draw_rect(Rect2(0, -hw - 3, L, b.width + 6), gcol))
 		else:
 			var k2: float = (b.t - b.warn) / b.life
-			var w: float = b.width * (1.0 - k2 * k2 * 0.7)
+			var w: float = g.beam_w(b)
 			# 본체: 색 테두리 → 흰 심지
 			c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.9), w, true)
 			c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.6), 1.0), max(1.0, w - 3.0), true)
@@ -493,11 +493,10 @@ static func _wall(c: CanvasItem, g, b) -> void:
 			y += 9.0
 	else:
 		var k2: float = clamp((b.t - b.warn) / 0.25, 0.0, 1.0) * clamp((b.warn + b.life - b.t) / 0.3, 0.0, 1.0)
-		var w: float = b.width * k2
+		var w: float = g.beam_w(b)
 		var wa := 0.92
-		if b.style == "water":   # 물의 문은 처음부터 판정 폭 그대로 쾅 닫히고, 짙기만 오르내린다
-			w = b.width
-			wa = 0.92 * minf(1.0, k2 * 1.6)
+		if b.style == "water":   # 물의 문은 처음부터 판정 폭 그대로 쾅 닫히고, 짙기만 오르내린다. 문 안쪽의 탄·기체가 비쳐 보이게 반투명
+			wa = 0.55 * minf(1.0, k2 * 1.6)
 		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, wa))
 		var y2 := fmod(g.time * (8.0 if vine else 40.0), 12.0) - 12.0
 		while y2 < b.len:

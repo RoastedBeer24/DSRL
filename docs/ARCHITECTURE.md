@@ -45,7 +45,7 @@ main.gd (Control, 창 전체)
 | `g.morph(tag, o)` | 이름이 붙은 탄을 한꺼번에 둔갑시킨다(게스트에도 알린다). o: `blink` 깜빡임만(예고), `kind`, `sp`, `aim`, `ang`, `dang`, `av`, `wa`, `acc`·`max`, `stop`, `ntag` 새 이름, `split`·`spread` 갈라지기 |
 | `g.announce(글, 색, 초)` | 화면 가운데 큰 글자 알림. 게스트에도 알린다. **보스 패턴의 예고 글자(윷 결과, 계절 이름 등)로는 쓰지 않는다** (사용자 결정) |
 | `g.floor_y()` | 플레이어가 내려갈 수 있는 가장 아래 (용암이 차오르면 올라간다) |
-| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림). 예고 띠는 속을 옅게, 테두리를 또렷하게 그려 실제 광선(흰 심지)과 구분한다. 폭 30 넘는 띠(문·벽)는 속을 더 옅게 해 안의 탄과 기체를 가리지 않는다 |
+| `g.beam(x, y, ang, o)` | 예고 뒤 나가는 광선. o: `warn`, `life`, `width`, `color`, `len` 길이(선분 광선), `vx` 옆으로 움직임(조여 오는 벽), `style` `"vine"`·`"fire"`(덩굴·불의 벽 그림). 예고 띠는 속을 옅게, 테두리를 또렷하게 그려 실제 광선(흰 심지)과 구분한다. 폭 30 넘는 띠(문·벽)는 속을 더 옅게 해 안의 탄과 기체를 가리지 않는다. 판정 폭과 그림 폭은 `g.beam_w(b)` 하나로 같이 구한다(광선은 끝으로 갈수록 가늘어지고, 불·덩굴벽은 켜질 때 벌어진다). `"water"` 물의 문은 반투명 |
 | `g.add_shot({...})` | 플레이어 탄. `owner`(플레이어 번호)와 `draw` 필수 |
 | `g.hurt(e, dmg, owner, src)` / `g.nearest(x, y)` | 적에게 피해(호스트만. `src` 는 `"main"`·`"sub"`·`"burst"`·`"dash"`, 공용 강화가 갈래를 가린다) / 가장 가까운 적 |
 | `g.stun(e, t)`, `g.slow(e, t, k)`, `g.vuln(e, t, k)` | 적 상태(호스트만, 게스트에 `fs` 로 알림): 묶음(멈추고 공격 안 함. 보스는 안 묶임), 느림(보스는 `C.FOE_ST.boss_slow` 까지), 취약(받는 피해 +k) |
@@ -54,7 +54,7 @@ main.gd (Control, 창 전체)
 | `g.block_bullet(b)` | 캐릭터가 탄을 막을 때 (양쪽에서 동작) |
 | `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
-| `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때. `move` "hold" 면 웨이브에 안 섞이고 보스가 쓰러질 때 같이 사라진다. 수 제한은 콘텐츠가 센다(순찰 안드로이드 드론, 츠즈라 새끼 거미, 홍란 주머니, 그슨대 분신, 문어 마법서, 불사조 새끼, 꼬마 버섯) |
+| `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때. `move` "hold" 면 웨이브에 안 섞이고 보스가 쓰러질 때 같이 사라진다. 점수·하트·처치 게이지를 주지 않는다(`kill`). 수 제한은 콘텐츠가 센다(순찰 안드로이드 드론, 츠즈라 새끼 거미, 홍란 주머니, 그슨대 분신, 문어 마법서, 불사조 새끼, 꼬마 버섯) |
 | `g.boss_attack(e, 모션)` | 보스 공격 모션. 모션 이름을 주면 페이즈와 상관없이 그 모션(패턴마다 다른 모션). 안 주면 시트에 `attack2`·`attack3`… 이 있으면 그 페이즈의 공격 모션을 쓴다. 또 `shift`(페이즈 전환 동안 반복), `down`(쓰러질 때 한 번, 물러날 때도 마지막 칸)이 있으면 자동으로 쓴다 (`run.gd` 의 `boss_anim`·`boss_frame`). 캐릭터 시트의 `burst` 는 버스트를 쓸 때 한 번 (`burst_anim`) |
 | `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, ward(수호 결계가 막음), burst, dash, upgrade, bulletCleared … |
 | `g.target_for(x, y)` | 가장 가까운 플레이어 |
