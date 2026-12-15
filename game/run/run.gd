@@ -172,7 +172,8 @@ var boss: Foe
 var world
 var zone_boss: Dictionary = {}  # 이번 구역에 나올 구역 보스 정의 (세계에 보스가 여럿이면 무작위, pick_zone_boss)
 var layer_force := -1           # 시험용: 보스 패턴 겹 수를 이 값으로 (play.gd 의 layers0~2, 도감 미리보기)
-var seen_worlds := {}        # 이번 런에 이미 나온 세계 id
+var seen_worlds := {}        # 이번 런에 이미 나온 세계 id (다 나오면 비우고 다시 고른다)
+var run_worlds := {}         # 이번 런에 나온 세계 id 전부 (비우지 않는다. 니힐은 이 세계의 차원을 열지 않는다)
 var phase := "intro"
 var pt := 0.0
 var queue: Array = []
@@ -324,6 +325,7 @@ func begin_zone() -> void:
 			ws = Content.worlds()
 		world = ws[rng.randi() % ws.size()]
 		seen_worlds[world.id] = true
+		run_worlds[world.id] = true
 	pick_zone_boss()
 	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
 	mid_done = is_final
@@ -730,9 +732,11 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 	e.mx = e.hp
 	e.r = def.r
 	e.state = "enter"
-	# 최종보스: 페이즈 2부터 열 차원을 미리 무작위로 고른다 (같은 세계는 한 번만)
+	# 최종보스: 페이즈 2부터 열 차원을 미리 무작위로 고른다 (같은 세계는 한 번만).
+	# 이번 판에 이미 지나온(격파한) 세계는 고르지 않는다. 코옵은 호스트가 골라 'B' 사건으로 보낸다
 	if def.has("dims"):
-		var ws: Array = Content.worlds().map(func(w): return w.id)
+		var ws: Array = Content.worlds().map(func(w): return w.id).filter(func(id): return not run_worlds.has(id))
+		if ws.size() < def.dims: ws = Content.worlds().map(func(w): return w.id)   # 세계가 모자라면 (시험 등) 전부에서
 		for i in range(ws.size() - 1, 0, -1):
 			var j := rng.randi() % (i + 1)
 			var t = ws[i]; ws[i] = ws[j]; ws[j] = t
