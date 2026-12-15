@@ -375,7 +375,7 @@ static func sandspirit_l1(g, e) -> void:
 	for i in 5: g.efx("efx-desert-dust", 27.0 + i * 54.0, 6.0, {"sc": 0.9, "a": 0.7, "rot": P.DOWN})
 	g.efx("efx-gather-gold", gx, 14.0, {"sp": 0.5 / 0.7})
 	P.later(g, e, 0.7, func(g2, _e2):
-		P.row_gap(g2, -4.0, P.DOWN, 50.0, 21, gx, 50.0, "grain:gold", {"ghost": 0.4, "acc": 0.35, "max": 92.0, "wa": 0.06, "wf": 3.0}))
+		P.row_gap(g2, -4.0, P.DOWN, 50.0, 21, gx, 62.0, "grain:gold", {"ghost": 0.4, "acc": 0.35, "max": 92.0, "wa": 0.06, "wf": 3.0}))
 
 var midbosses := [
 	{"id": "scorpion", "name": "전갈 수인 전사", "title": "모래 속의 독침", "color": "e8a040",

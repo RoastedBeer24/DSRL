@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "fantasy"
 var name := "마법 왕국의 하늘"
@@ -114,6 +115,51 @@ static func noel_l2(g, e) -> void:
 			if not b.dead and b.tag == tag: g2.efx("efx-fantasy-star-burst-pink", b.x, b.y, {"sc": 0.55, "a": 0.8})
 		g2.morph(tag, {"kind": "star:pink", "aim": true, "sp": NL.tf_sp2, "acc": NL.tf_acc, "max": NL.tf_max}))
 
+# ══ 노엘 연출 (보기용. 시각은 호스트 e.pt, 게스트 e.st)
+## 2페이즈 그림자 고양이: 산책 높이, 좌우 폭, 빠르기, 발자국이 찍혀 있는 시간(흐림)
+const NC := {"y": 50.0, "half": 112.0, "w": 1.6, "stamp": 0.45}
+
+static func cat_pos(g, tm: float) -> Vector2:
+	return Vector2(g.W / 2 + sin(tm * NC.w) * NC.half, NC.y + absf(sin(tm * 6.0)) * -2.0)
+
+## 그림자 고양이 (코드로 그린다): 보랏빛 실루엣이 가는 쪽을 보고 꼬리를 흔들며 걷는다. 눈은 금빛
+static func noel_draw(c: CanvasItem, g, e) -> void:
+	if e.phase != 1 or e.state != "fight": return
+	var tm: float = e.pt if g.auth else e.st
+	var k: float = clampf(tm / 0.6, 0.0, 1.0)
+	var q: Vector2 = cat_pos(g, tm) + D.off
+	var dir: float = 1.0 if cos(tm * NC.w) >= 0.0 else -1.0
+	var body := Color(0.24, 0.12, 0.38, 0.9 * k)
+	var rim := Color(0.75, 0.55, 1.0, 0.8 * k)
+	var step: float = sin(tm * 14.0)
+	# 꼬리
+	var tail := PackedVector2Array()
+	for i in 6:
+		var u: float = i / 5.0
+		tail.append(q + Vector2(-dir * (6.0 + u * 7.0), -2.0 - u * 6.0 + sin(tm * 5.0 + u * 2.0) * 2.0 * u))
+	c.draw_polyline(tail, rim, 3.0, true)
+	c.draw_polyline(tail, body, 1.6, true)
+	# 다리 (걷기)
+	for lx in [-4.0, 4.0]:
+		var sw: float = step * (1.0 if lx > 0 else -1.0) * 1.5
+		c.draw_line(q + Vector2(lx, 2.0), q + Vector2(lx + sw, 6.0), body, 1.6)
+	# 몸통·머리·귀
+	var h: Vector2 = q + Vector2(dir * 8.0, -5.0)
+	# 귀 (머리 뒤에 먼저: 테두리 → 속)
+	for pass_ in 2:
+		for ex in [-2.6, 2.6]:
+			var b0: Vector2 = h + Vector2(ex, -1.5)
+			var g0 := 1.0 if pass_ == 0 else 0.0
+			c.draw_colored_polygon(PackedVector2Array([b0 + Vector2(-2.4 - g0, 0.5), b0 + Vector2(2.4 + g0, 0.5), b0 + Vector2(ex * 0.25, -5.0 - g0)]), rim if pass_ == 0 else body)
+	for pass_ in 2:
+		var col: Color = rim if pass_ == 0 else body
+		var gr: float = 0.8 if pass_ == 0 else 0.0
+		c.draw_circle(q + Vector2(-3.0, 0.0), 4.6 + gr, col)
+		c.draw_circle(q + Vector2(3.0, -0.5), 4.6 + gr, col)
+		c.draw_circle(h, 4.0 + gr, col)
+	# 금빛 눈 (빛 번짐)
+	D.dot(c, Rect2(h.x - D.off.x + dir * 1.5 - 0.5, h.y - D.off.y - 0.5, 1, 1), Color("ffe46a"), 0.8 * k)
+
 var boss := {
 	"id": "noel", "name": "노엘", "title": "장난꾸러기 고양이 마녀", "color": "8a9aff", "music": "boss-noel",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -130,12 +176,14 @@ var boss := {
 				g.efx("efx-fantasy-star-burst" if e.v.s else "efx-fantasy-star-burst-blue", e.x, e.y)
 				if e.v.s: g.efx("efx-fantasy-magic-circle", 0.0, 0.0, {"follow": e.id, "under": true})
 			if P.tick(g, e, "b", 2.3): P.fan(g, e, P.aim(g, e), 3, 0.7, 134.0, "star:pink", {"bounce": 1}),
-		# 2) 좌우로 오가며 찍히는 발자국 줄 + 물약병
+		# 2) 발자국 산책: 노엘의 그림자 고양이가 화면 위를 좌우로 산책하며 발자국을 찍고(흐리게 찍혔다가), 발자국이 줄지어 떨어진다 + 물약병
 		func(g, e):
 			if P.tick(g, e, "p", 0.2):
 				e.v.n = e.v.get("n", 0) + 1
-				var x: float = g.W / 2 + sin(e.pt * 1.6) * 112.0 + (7.0 if e.v.n % 2 else -7.0)
-				g.shoot(x, -6.0, P.DOWN, 92.0, "paw:violet")
+				var q: Vector2 = cat_pos(g, e.pt)
+				var x: float = q.x + (7.0 if e.v.n % 2 else -7.0)
+				g.shoot(x, q.y + 6.0, P.DOWN, 92.0, "paw:violet", {"halt": 0.001, "hold": NC.stamp, "ghost": NC.stamp})
+				if e.v.n % 4 == 0: g.efx("efx-layer-noel-twinkle-violet", x, q.y + 6.0, {"sc": 0.5, "a": 0.7})
 			if P.tick(g, e, "t", 2.4):
 				g.boss_attack(e)
 				g.efx("efx-fantasy-magic-circle", 0.0, 0.0, {"follow": e.id, "under": true})   # 이펙트: 물약을 부르는 마법진
@@ -158,6 +206,8 @@ var boss := {
 	],
 	# 구역에 따른 겹: 2구역 별자리 긋기, 3구역 + 반짝이 변신 주문
 	"layers": [func(g, e): noel_l1(g, e), func(g, e): noel_l2(g, e)],
+	# 보기용: 2페이즈 그림자 고양이
+	"draw": func(c, g, e): noel_draw(c, g, e),
 }
 
 # 이 세계의 다른 구역 보스: 거울의 마녀 미라벨 (정의는 mirabel.gd). 구역마다 노엘과 둘 중 하나
