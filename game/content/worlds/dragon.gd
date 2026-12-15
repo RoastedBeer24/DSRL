@@ -266,8 +266,8 @@ static func phoenix_2(g, e) -> void:
 	if P.tick(g, e, "ch", CHICK.call): _chicks(g, e)
 	# 불꽃 자취: 날아다니며 지나간 자리에 불씨를 남긴다 (잠시 멈췄다 기체를 노린다)
 	if P.tick(g, e, "mv", 2.2): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 60.0 + g.rng.randf() * 60.0)
-	# 불씨는 멈춰 있는 동안 달아올라(acc) 다시 출발할 때는 60 으로 날아간다 (20 으로 기어 다니며 화면에 쌓이던 일을 막는다)
-	if P.tick(g, e, "t", 0.3): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3, "acc": 0.9, "max": 60.0})
+	# 불씨는 멈춰 있는 동안 달아올라(acc) 다시 출발할 때는 45 로 날아간다 (20 으로 기어 다니며 화면에 쌓이던 일을 막는다)
+	if P.tick(g, e, "t", 0.3): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3, "acc": 0.9, "max": 45.0})
 	if P.tick(g, e, "f", 2.2):
 		g.boss_attack(e)
 		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개

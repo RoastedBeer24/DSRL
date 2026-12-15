@@ -55,8 +55,9 @@ static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
 		for i in 3: g.shoot(px, 2.0, a, 78.0 + i * 24.0, "glyph:gold")
 
 # ── 별자리: 별이 자리를 잡는 동안 별과 별 사이에 점선 예고 → 선분 광선
-## burst: 별 하나가 흩어질 때 뿌리는 탄 수. 별 조각은 글줄(글자 탄)과 헷갈리지 않게 별 모양 금빛
-static func constellation(g, e, pts: Array, loop: bool, warn: float, burst := 5) -> void:
+## burst: 별 하나가 흩어질 때 뿌리는 탄 수, bk: 그 탄. 같은 페이즈의 다른 탄과 모양·색이 겹치지 않게 고른다
+##   (2페이즈는 금빛 책장 글자 사이라 보라 글자, 3페이즈는 보라 글줄 사이라 금빛 별)
+static func constellation(g, e, pts: Array, loop: bool, warn: float, burst := 5, bk := "glyph:violet") -> void:
 	g.boss_attack(e, "attack3")   # 모션: 두 책을 펼치고 별자리를 긋는다
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
@@ -66,7 +67,7 @@ static func constellation(g, e, pts: Array, loop: bool, warn: float, burst := 5)
 		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
 			"fuse": warn + 0.55, "on_fuse": func(g2, b):
 				g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 별이 흩어진다
-				P.ring_at(g2, b.x, b.y, burst, 56.0, g2.rng.randf() * TAU, "star:gold", {"ghost": 0.15})})
+				P.ring_at(g2, b.x, b.y, burst, 56.0, g2.rng.randf() * TAU, bk, {"ghost": 0.15})})
 	var n: int = pts.size()
 	for i in (n if loop else n - 1):
 		var a: Vector2 = pts[i]
@@ -83,7 +84,7 @@ static func net(g, e, n: int, rad: float, rot: float) -> void:
 	for i in n:
 		var a: float = rot + float(i) / n * TAU
 		pts.append(c + Vector2(cos(a), sin(a)) * rad)
-	constellation(g, e, pts, true, 1.3, AS.net_burst)
+	constellation(g, e, pts, true, 1.3, AS.net_burst, "star:gold")
 
 # 아스트레아 패턴 수치. 1페이즈 낭독은 1구역(강화 없음)에서도 평균 탄 50 안팎이 되게 잡았다 (임시값)
 const AS := {
