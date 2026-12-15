@@ -119,12 +119,13 @@ static func p2(g, e) -> void:
 		_mirror(g, c.x, c.y, PI / 2.0, MB.cl_in + 0.2, 1.25)   # 이펙트: 거울이 열리고 분신이 걸어 나온다
 		g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true})
 	if e.pt < MB.cl_in: return
-	# 분신의 곧은 줄기: 늘 분신 바로 아래로 (기체가 가운데에 서면 머리 위로 떨어진다)
-	if P.tick(g, e, "cs", MB.cl_stream): g.shoot(c.x, c.y + 10.0, P.DOWN, MB.cl_stream_sp, "mirror:lilac")
-	# 분신의 조준: 맺혔다 날아가는 세 갈래
+	# 분신은 비친 캐릭터의 공격을 흉내 낸다 (MIMIC). 곧은 줄기: 늘 분신 바로 아래로, 그 캐릭터의 탄으로
+	var mm: Dictionary = MIMIC.get(tp.def.id, {})
+	if P.tick(g, e, "cs", MB.cl_stream): g.shoot(c.x, c.y + 10.0, P.DOWN, MB.cl_stream_sp, mm.get("s", "mirror:lilac"))
+	# 분신의 큰 공격: 거울이 번쩍인 뒤 그 캐릭터의 기본 공격을 거꾸로 (없으면 맺혔다 날아가는 세 갈래)
 	if P.tick(g, e, "ca", MB.cl_fan_iv):
 		g.efx("efx-mirabel-glint", c.x, c.y, {"sc": 0.9})
-		for i in 3: P.charged(g, c.x, c.y, atan2(tp.y - c.y, tp.x - c.x) + (i - 1) * 0.3, MB.cl_fan_sp, "mirror:silver", MB.cl_fan_t, {"no_fx": true})
+		_mimic(g, e, c, tp, mm.get("sig", ""))
 	# 미라벨: 분신과 반 박자 엇갈려 맺혔다 날아가는 부채 → 두 방향에서 엇갈려 들어온다
 	if not e.cd.has("mf"): e.cd["mf"] = MB.cl_fan_iv * 0.6 + MB.cl_fan_iv / 2.0
 	if P.tick(g, e, "mf", MB.cl_fan_iv):
@@ -134,6 +135,86 @@ static func p2(g, e) -> void:
 	if P.tick(g, e, "mr", MB.mb_ring_iv):
 		e.v.rs = not e.v.get("rs", false)
 		P.ring(g, e, 14, 36.0, 0.0 if e.v.rs else PI / 14.0, "mirror:violet", {"acc": 0.8, "max": 100.0})
+
+## 거울 나라의 나: 분신이 흉내 내는 캐릭터별 공격. s 곧은 줄기의 탄, sig 큰 공격 (_mimic). 수치는 임시값
+## 캐릭터를 추가하면 여기에도 넣는다 (없으면 기본 세 갈래)
+const MIMIC := {
+	"kohaku": {"s": "ofuda:dark", "sig": "home"},       # 따라오는 부적
+	"celes": {"s": "shard:white", "sig": "blade"},      # 곧은 검기
+	"fa01": {"s": "bolt:cyan", "sig": "cannon"},        # 충전 빔 + 펄스탄
+	"marin": {"s": "shard:cyan", "sig": "harpoon"},     # 산탄 작살
+	"neji": {"s": "gear:gold", "sig": "turret"},        # 태엽 포탑
+	"lingling": {"s": "soul:blue", "sig": "soul"},      # 혼불 + 큰 혼불
+	"saha": {"s": "shard:white", "sig": "boomerang"},   # 돌아오는 단검
+	"ara": {"s": "flame:orange", "sig": "ember"},       # 불꽃 구슬
+	"tobi": {"s": "dew:silver", "sig": "letters"},      # 연달아 던지는 편지
+	"luka": {"s": "flame:orange", "sig": "lance"},      # 용의 유도 불꽃 + 창 찌르기
+	"page": {"s": "pin:gold", "sig": "quill"},          # 깃펜 + 글자 덫
+	"elly": {"s": "rice:green", "sig": "arrow"},        # 유도 화살 + 꿰뚫는 화살
+	"kuroha": {"s": "ofuda:dark", "sig": "ink"},        # 검은 부적 + 먹물 부채
+	"noel": {"s": "star:pink", "sig": "star"},          # 튕기는 별 + 물약
+	"fa00": {"s": "missile:red", "sig": "missile"},     # 유도 미사일
+}
+
+## 분신의 큰 공격. 모두 맺혔다(MB.cl_fan_t) 나가거나 예고선을 먼저 긋는다. 유도는 약하고 짧다
+static func _mimic(g, e, c: Vector2, tp, sig: String) -> void:
+	var a: float = atan2(tp.y - c.y, tp.x - c.x)
+	var t: float = MB.cl_fan_t
+	var hm := {"no_fx": true, "home": 1.3, "home_t": 1.0 + t, "target": tp.idx}   # 맺히는 동안에도 유도 시간이 흐른다
+	match sig:
+		"home":
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.5, 96.0, "ofuda:dark", t, hm)
+		"ink":
+			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.7, 92.0, "ofuda:dark", t, hm)
+			for i in 5: P.charged(g, c.x, c.y, a + (i - 2) * 0.16, 128.0, "dew:violet", t, {"no_fx": true})
+		"blade":
+			P.warn_line(g, c.x, c.y, a, 0.7, 4.0, SILVER)
+			g.beam(c.x, c.y, a, {"warn": 0.7, "life": 0.25, "width": 5.0, "color": "f0f0ff"})
+		"cannon":
+			g.beam(c.x, c.y, a, {"warn": 1.0, "life": 0.4, "width": 13.0, "color": "7af0ff"})
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.55, 110.0, "bolt:cyan", t, {"no_fx": true})
+		"harpoon":
+			for i in 7: P.charged(g, c.x, c.y, a + (i - 3) * 0.13, 132.0, "shard:cyan", t, {"no_fx": true})
+		"turret":
+			# 분신 양옆에 태엽 포탑(톱니)이 천천히 내려오다 멈춰, 기체를 노려 세 발
+			for sx in [-26.0, 26.0]:
+				g.shoot(c.x + sx, c.y, P.DOWN, 34.0, "gear:gold", {"ghost": 0.3, "fuse": 1.4, "on_fuse": func(g2, b):
+					var p2 = g2.target_for(b.x, b.y)
+					var a2: float = atan2(p2.y - b.y, p2.x - b.x)
+					for j in 3: g2.shoot(b.x, b.y, a2 + (j - 1) * 0.22, 118.0, "rice:gold")})
+		"soul":
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.35, 104.0, "soul:blue", t, {"no_fx": true})
+			P.charged(g, c.x, c.y, a, 70.0, "big:cyan", t + 0.3, {"no_fx": true})
+		"boomerang":
+			# 단검 둘이 바깥으로 휘어 나갔다가 돌아온다 (휘기 av)
+			for sd in [-1.0, 1.0]: g.shoot(c.x, c.y, a - sd * 0.9, 0.0, "shard:white", {"ghost": t, "fuse": t, "nopop": true, "on_fuse": func(g2, b):
+				g2.shoot(b.x, b.y, a - sd * 0.9, 150.0, "shard:white", {"av": sd * 2.6})})
+		"ember":
+			P.charged(g, c.x, c.y, a, 66.0, "big:orange", t, {"no_fx": true})
+			for i in 6: P.charged(g, c.x, c.y, a + PI / 6.0 + i * TAU / 6.0, 80.0, "flame:orange", t, {"no_fx": true})
+		"letters":
+			for i in 5: P.later(g, e, i * 0.09, func(g2, e2):
+				var c2 := clone_pos(g2, e2)
+				var p2 = g2.target_for(c2.x, c2.y)
+				g2.shoot(c2.x, c2.y, atan2(p2.y - c2.y, p2.x - c2.x) + (g2.rng.randf() - 0.5) * 0.2, 150.0, "dew:silver"))
+		"lance":
+			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.8, 90.0, "flame:orange", t, hm)
+			g.beam(c.x, c.y, a, {"warn": 0.75, "life": 0.25, "width": 7.0, "color": "ffb070", "len": 110.0})
+		"quill":
+			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.6, 100.0, "pin:gold", t, hm)
+			for sx in [-30.0, 30.0]: g.shoot(c.x + sx, c.y + 6.0, P.DOWN, 22.0, "glyph:gold", {"ghost": 0.4, "fuse": 3.0})
+		"arrow":
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.4, 112.0, "rice:green", t, hm)
+			P.warn_line(g, c.x, c.y, a, 0.8, 3.0, "9aff9a")
+			P.later(g, e, 0.8, func(g2, _e2): g2.shoot(c.x, c.y, a, 230.0, "shard:white"))
+		"star":
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.6, 108.0, "star:pink", t, {"no_fx": true, "bounce": 1})
+			g.shoot(c.x, c.y, a, 70.0, "potion:green", {"fuse": 1.1, "on_fuse": func(g2, b):
+				for j in 8: g2.shoot(b.x, b.y, j * TAU / 8.0, 70.0, "orb:green")})
+		"missile":
+			for i in 4: P.charged(g, c.x + (i - 1.5) * 8.0, c.y, -PI / 2.0 + (i - 1.5) * 0.5, 90.0, "missile:red", t, {"no_fx": true, "home": 2.4, "home_t": 1.3 + t, "target": tp.idx})
+		_:
+			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.3, MB.cl_fan_sp, "mirror:silver", t, {"no_fx": true})
 
 # ══ 3페이즈 · 만화경
 ## 둘레를 도는 거울 여섯의 자리 (k 번째). 호스트는 e.pt, 게스트는 e.st 로 돈다
