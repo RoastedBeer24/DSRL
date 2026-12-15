@@ -33,7 +33,7 @@ const SRC := {
 	"scifi": ["cyan", "fa00", "wirewalker"],
 	"temple": ["crabgate", "lyra", "jellyfish"],
 	"clockwork": ["rivetta", "elise", "bellringer"],
-	"underworld": ["yaksha", "shiori", "rakshasa"],
+	"underworld": ["enju", "shiori", "rakshasa"],
 	"desert": ["sandspirit", "nefer", "scorpion"],
 	"dokkaebi": ["gseundae", "hongran", "gseusae"],
 	"aurora": ["whale", "sigri", "yeti"],
@@ -194,6 +194,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"rivetta": _x_rivetta(g, e, at)
 		"bellringer": _x_bellringer(g, e, at)
 		"yaksha": _x_yaksha(g, e, at)
+		"enju": _x_enju(g, e, at)
 		"shiori": _x_shiori(g, e, at)
 		"rakshasa": _x_rakshasa(g, e, at)
 		"sandspirit": _x_sandspirit(g, e, at)
@@ -490,6 +491,22 @@ static func _x_shiori(g, e, at: Vector2) -> void:
 		for i in n:
 			var o: float = float(i) / (n - 1) - 0.5
 			g2.shoot(at.x, at.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), "soul:white"))
+
+## 엔쥬 · 판결: 균열에서 주묵이 튀고, 기체 자리에 '죄' 도장의 네모 그림자가 두 번 차례로 드리운 뒤 쾅 (찍힌 자리에서 도장 탄 고리)
+static func _x_enju(g, e, at: Vector2) -> void:
+	g.efx("enju-ink", at.x, at.y, {"sc": 1.2, "a": 0.95})
+	for k in 2:
+		P.later(g, e, k * 0.45, func(g2, e2):
+			var tp = g2.target_for(at.x, at.y)
+			var x: float = clamp(tp.x, 20.0, g2.W - 20.0)
+			var y: float = clamp(tp.y, 150.0, g2.H - 20.0)
+			g2.beam(x - 15.0, y, 0.0, {"warn": 0.9, "life": 0.12, "width": 30.0, "len": 30.0, "color": "f0403a"})
+			P.later(g2, e2, 0.9, func(g3, _e3):
+				g3.efx("enju-seal", x, y, {"sc": 1.1, "a": 1.0})
+				var off: float = g3.rng.randf() * TAU
+				for i in 10:
+					var a: float = off + i * TAU / 10.0
+					g3.shoot(x + cos(a) * 16.0, y + sin(a) * 16.0, a, 60.0, "seal:red", {"ghost": 0.12})))
 
 ## 나찰 · 피의 연꽃: 기체 양옆 위에 꽃봉오리 표식이 맺힌 뒤 피어나며 꽃잎 고리
 static func _x_rakshasa(g, e, at: Vector2) -> void:
