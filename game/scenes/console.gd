@@ -13,6 +13,7 @@ const HELP := [
 	"/unlock 이름  캐릭터·스킨 하나 (예: 여우귀 무녀 코하쿠)",
 	"/lock …       같은 방식으로 되돌린다",
 	"/stones 수    차원석을 그 수로 맞춘다",
+	"/tb 보스 [구역] 지금 고른 캐릭터로 그 보스와 테스트 전투 (예: /tb 메아리 2). 구역 1~3, 최종보스는 4",
 	"/help         명령 목록",
 ]
 
@@ -75,6 +76,17 @@ func run(cmd: String) -> void:
 				_out("쓰는 법: %s all · 1 · 2 · 이름" % w[0], Color("ff8a7a"))
 				return
 			_unlock(arg, on)
+		"/tb":
+			var parts: PackedStringArray = cmd.split(" ", false).slice(1)
+			var zn := 0
+			if parts.size() > 1 and parts[-1].is_valid_int():
+				zn = int(parts[-1])
+				parts = parts.slice(0, parts.size() - 1)
+			var q: String = " ".join(parts).strip_edges()
+			if q == "":
+				_out("쓰는 법: /tb 보스 이름 [구역 1~%d]" % (C.ZONES + 1), Color("ff8a7a"))
+				return
+			_test_battle(q, zn)
 		"/stones":
 			if w.size() < 2 or not w[1].is_valid_int():
 				_out("쓰는 법: /stones 수", Color("ff8a7a"))
@@ -84,6 +96,46 @@ func run(cmd: String) -> void:
 			_out("차원석: %d" % d.stones, Color("9affc8"))
 		_:
 			_out("알 수 없는 명령입니다. /help 를 입력해 보세요.", Color("ff8a7a"))
+
+## 싸울 수 있는 보스 전부: [{def, world, mid(중간보스 번호, 구역 보스는 -1), name}]
+func _bosses() -> Array:
+	var out: Array = []
+	for w in Content.all_worlds():
+		for d in Content.zone_bosses(w):
+			out.append({"def": d, "world": w, "mid": -1, "name": "%s %s" % [d.get("title", ""), d.name]})
+		var ms = w.get("midbosses")
+		if ms == null: continue
+		for i in ms.size():
+			out.append({"def": ms[i], "world": w, "mid": i, "name": "%s %s" % [ms[i].get("title", ""), ms[i].name]})
+	return out
+
+## 콘솔 /tb: 지금 고른 캐릭터로 그 보스와 바로 싸운다 (보상·도감 기록 없음)
+func _test_battle(arg: String, zn: int) -> void:
+	var q := _norm(arg)
+	var all: Array = _bosses()
+	var hit: Array = all.filter(func(b): return _norm(b.name) == q or _norm(b.def.name) == q or b.def.id == q)
+	if hit.is_empty(): hit = all.filter(func(b): return _norm(b.name).contains(q))
+	if hit.size() > 1:
+		_out("후보가 여럿입니다: " + ", ".join(hit.map(func(b): return b.def.name)), Color("ffd24a"))
+		return
+	if hit.is_empty():
+		var best: Array = []
+		for b in all:
+			var dist: int = mini(_dist(q, _norm(b.name)), _dist(q, _norm(b.def.name)))
+			if dist <= maxi(1, q.length() / 3): best.append([dist, b.def.name])
+		best.sort_custom(func(x, y): return x[0] < y[0])
+		if best.is_empty(): _out("그런 보스가 없습니다: %s" % arg, Color("ff8a7a"))
+		else: _out("그런 보스가 없습니다. 혹시: " + ", ".join(best.slice(0, 4).map(func(b): return b[1])), Color("ff8a7a"))
+		return
+	var b: Dictionary = hit[0]
+	if zn <= 0: zn = C.ZONES + 1 if b.world.final else 1
+	var ch = Content.character(app.save.d["char"])
+	if ch == null: ch = Content.characters()[0]
+	var Run = load("res://game/run/run.gd")
+	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]])
+	g.setup_test_battle(b.def, b.world, b.mid, zn)
+	app.field_close()
+	app.replace(load("res://game/scenes/play.gd").new(app, g))
 
 ## 이름 비교용: 띄어쓰기를 빼고 소문자로
 static func _norm(s: String) -> String:

@@ -1,6 +1,6 @@
 # 오로라 빙하 성채의 두 번째 구역 보스: 설원의 사냥꾼 스카디 (GDD 3.6). aurora.gd 의 more_bosses 로 이어진다.
-# 사냥: 조준경이 기체를 따라오다 잠기면 저격 화살이 그 자리에 꽂히고, 흰 늑대 둘이 양옆에서 몰아 길을 좁히며,
-# 미리 표시된 자리에 덫을 놓고, 하늘로 쏘아 올린 화살이 표시된 자리에 쏟아진다.
+# 사냥: 조준경이 기체를 따라오다 잠기면 저격 화살이 그 자리에 꽂히고, 흰 늑대 졸개들이 가장자리에서 예고한 길로 돌진하며,
+# 미리 표시된 자리에 덫(쏴서 부술 수 있다)을 놓고, 하늘로 쏘아 올린 화살이 표시된 자리에 쏟아진다.
 # 색은 흰색·남색·얼음 하늘색. 이펙트는 fx/dsrl/skadi-*.js
 #   늑대 skadi-wolf(달리는 옆모습, 그림은 보스 그리기가 늑대 졸개 자리에), 잠김 표적 skadi-lock(니힐 메아리 -nihil),
 #   얼음꽃 skadi-bloom(화살이 꽂힌 자리), 덫 skadi-trap(벌린 이빨), 덫이 닫힘 skadi-snap, 발자국 skadi-paw,
@@ -20,15 +20,17 @@ const K := {
 	#    잠긴 뒤 표적을 벗어나면 된다. 저격 사이 박자에 견제 사격 부채(fn_*). 스카디는 저격마다 자리를 옮긴다
 	"sc_iv": 2.5, "sc_first": 0.8, "sc_follow": 1.05, "sc_hold": 0.55, "sn_sp": 560.0, "bl_n": 8, "bl_sp": 50.0,
 	"fn_iv": 2.5, "fn_first": 3.0, "fn_n": 5, "fn_spread": 0.75, "fn_sp": 118.0, "fn_t": 0.4,
-	# 2) 늑대몰이: 양쪽 가장자리에서 울음·발자국·들어올 길 예고(dr_warn) → 흰 늑대 둘이 뛰어들어(dr_in) 기체를 양옆에서 끼고 따라오며
-	#    사이를 dr_w0 → dr_w1(반폭)으로 좁힌다(dr_t 초). 늑대는 번갈아 서리 입김(dr_b*), 스카디는 좁힌 길로 화살 줄(ca_*).
-	#    늑대는 쏴서 잡을 수 있다(aurora.gd 의 skadiwolf)
-	"dr_iv": 7.6, "dr_first": 0.6, "dr_warn": 1.0, "dr_t": 4.6, "dr_in": 0.55, "dr_w0": 64.0, "dr_w1": 44.0, "dr_vy": 62.0,
-	"dr_snarl": 2.0, "dr_bn": 3, "dr_bspread": 0.5, "dr_bsp": 66.0, "dr_bt": 0.6,
-	"ca_at": [1.4, 3.0], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0, "ca_hush": 0.7,
+	# 2) 늑대몰이: 울음·발자국·들어올 길 예고(dr_warn) → 흰 늑대 졸개 dr_n 마리가 가장자리 자리(양옆, 셋째는 위)로 뛰어든다(wd_in).
+	#    늑대마다 차례로(wd_gap) 기체 쪽 돌진로를 예고(wd_aim)하고 그 길로 곧게 돌진(wd_sp)한다. 화면 밖으로 나가면 나간 가장자리에서
+	#    잠깐 쉬고(wd_rest) 다시 예고 → 돌진, wd_runs 번까지. 몸에 닿으면 맞는다. 쏴서 잡을 수 있다(aurora.gd 의 skadiwolf).
+	#    스카디는 늑대가 달리는 사이 화살 줄(ca_*)
+	"dr_iv": 7.0, "dr_first": 0.6, "dr_warn": 0.9, "dr_n": 3, "wd_in": 0.55, "wd_gap": 0.55, "wd_aim": 0.85, "wd_sp": 300.0,
+	"wd_runs": 2, "wd_rest": 0.35, "wd_w": 18.0,
+	"ca_at": [2.4], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0,
 	"r2_iv": 3.0, "r2_n": 12, "r2_sp": 50.0,
 	# 3) 덫과 화살비: 기체 둘레 tr_dist 에 덫 자리가 표시되고(tr_mark) 덫이 떨어져 걸린다(tr_arm). 걸린 덫에 tr_r 안으로 다가가면
 	#    이빨이 닫히고 tr_snap 뒤 얼음 조각 고리. 덫은 tr_life 뒤 저절로 닫힌다(그 전 tr_warn 초 떨린다).
+	#    덫은 졸개(aurora.gd 의 skaditrap)라 쏴서 부술 수 있다. 부서진 덫은 닫히지 않는다(조각 고리 없음). 몸에 닿아도 맞지 않는다.
 	#    화살비: 하늘로 쏘아 올린 화살이 표시된 자리(기체 자리와 양옆) 셋에 ar_t 뒤 쏟아진다
 	"tr_iv": 5.6, "tr_first": 0.6, "tr_n": 4, "tr_mark": 0.8, "tr_arm": 0.45, "tr_life": 5.2, "tr_r": 19.0, "tr_dist": 60.0,
 	"tr_snap": 0.32, "tr_rn": 8, "tr_rsp": 48.0, "tr_warn": 0.75, "tr_step": 0.22,
@@ -103,37 +105,46 @@ static func phase1(g, e) -> void:
 			P.charged(g, bw.x, bw.y, a + (float(i) / (K.fn_n - 1) - 0.5) * K.fn_spread, K.fn_sp, "arrow:cyan", K.fn_t, {"no_fx": i > 0})
 
 # ══ 2) 늑대몰이
-## 몰이: 양쪽 가장자리(기체 높이)에서 늑대 울음과 들어올 길(흐린 띠·발자국) → 늑대 둘이 뛰어든다
+## 늑대 자리: 왼쪽·오른쪽 가장자리(기체 높이 근처), 셋째는 위 가장자리
+static func _wolf_spots(g, tp, n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		match i % 3:
+			0: out.append([Vector2(-20.0, clampf(tp.y - 30.0, 160.0, g.H - 40.0)), Vector2(18.0, clampf(tp.y - 30.0, 160.0, g.H - 40.0))])
+			1: out.append([Vector2(g.W + 20.0, clampf(tp.y + 30.0, 160.0, g.H - 40.0)), Vector2(g.W - 18.0, clampf(tp.y + 30.0, 160.0, g.H - 40.0))])
+			_:
+				var x: float = 40.0 + g.rng.randf() * (g.W - 80.0)
+				out.append([Vector2(x, -20.0), Vector2(x, 128.0)])
+	return out
+
+## 몰이: 늑대가 들어올 가장자리에서 울음과 발자국 → 늑대 졸개들이 뛰어들어 자리를 잡고 차례로 돌진한다
 static func _drive(g, e) -> void:
 	g.boss_attack(e)
 	e.v.dk = e.v.get("dk", 0) + 1
 	var tp = g.target_for(e.x, e.y)
-	var cx: float = clampf(tp.x, 76.0, g.W - 76.0)
-	var y0: float = clampf(tp.y, 190.0, g.H - 46.0)
-	e.v.dcx = cx
 	g.sfx("warn", 0.2, 0.5, true)
-	for sd in [-1.0, 1.0]:
-		var ex: float = -6.0 if sd < 0 else g.W + 6.0
-		var stop: float = cx + sd * K.dr_w0
-		var dir: float = -sd   # 들어오는 쪽 (왼쪽 늑대는 오른쪽으로)
-		g.efx("skadi-howl", ex + dir * 12.0, y0 - 4.0, {"flip": dir < 0.0, "a": 1.0, "over": true})
-		P.warn_line(g, ex, y0, 0.0 if dir > 0 else PI, K.dr_warn, 20.0, SNOW, absf(stop - ex) + 10.0)
-		var n: int = int(absf(stop - ex) / 15.0)
-		for i in n:
-			var px: float = ex + dir * (10.0 + i * 15.0)
-			var py: float = y0 + (4.0 if i % 2 == 0 else -4.0)
-			P.later(g, e, i * (K.dr_warn * 0.6 / maxf(n, 1)), func(g2, _e2):
-				g2.efx("skadi-paw", px, py, {"rot": 0.0 if dir > 0 else PI, "under": true, "a": 0.95}))
+	var spots: Array = _wolf_spots(g, tp, K.dr_n)
+	for i in spots.size():
+		var a0: Vector2 = spots[i][0]
+		var a1: Vector2 = spots[i][1]
+		var ang: float = (a1 - a0).angle()
+		g.efx("skadi-howl", a1.x, a1.y - 4.0, {"flip": cos(ang) < 0.0, "a": 1.0, "over": true})
+		var n: int = int(a0.distance_to(a1) / 14.0)
+		for j in n:
+			var q: Vector2 = a0.lerp(a1, float(j + 1) / (n + 1)) + Vector2(0, 3.0 if j % 2 == 0 else -3.0).rotated(ang)
+			P.later(g, e, j * (K.dr_warn * 0.6 / maxf(n, 1)), func(g2, _e2):
+				g2.efx("skadi-paw", q.x, q.y, {"rot": ang, "under": true, "a": 0.95}))
 	P.later(g, e, K.dr_warn, func(g2, e2):
-		for sd in [-1.0, 1.0]:
-			var f = g2.spawn_enemy("skadiwolf", -20.0 if sd < 0 else g2.W + 20.0, y0, "hold", "aurora")
-			f.v = {"by": y0, "life": 99.0, "sd": sd, "cx": cx, "ph": e2.phase, "dk": e2.v.dk}
-			f.cd["sn"] = K.dr_in + (0.2 if sd < 0 else 0.2 + K.dr_snarl / 2.0)
-		# 스카디는 좁힌 길 위로 옮겨 와 그 길로 화살 줄을 쏜다
+		for i in spots.size():
+			var a0: Vector2 = spots[i][0]
+			var a1: Vector2 = spots[i][1]
+			var f = g2.spawn_enemy("skadiwolf", a0.x, a0.y, "hold", "aurora")
+			f.v = {"by": a0.y, "life": 99.0, "st": "in", "s0": a0, "s1": a1, "wait": K.wd_in + i * K.wd_gap, "runs": 0,
+				"ph": e2.phase, "dk": e2.v.dk}
 		for at in K.ca_at:
 			P.later(g2, e2, at, func(g3, e3): _corridor_shot(g3, e3)))
 
-## 좁힌 길로 화살 줄: 활에서 기체까지 조준선(ca_t) → 얼음 화살 넷이 줄지어
+## 화살 줄: 활에서 기체까지 조준선(ca_t) → 얼음 화살 넷이 줄지어
 static func _corridor_shot(g, e) -> void:
 	if e.hp / e.mx < 0.12: return
 	g.boss_attack(e)
@@ -141,45 +152,66 @@ static func _corridor_shot(g, e) -> void:
 	var tp = g.target_for(bw.x, bw.y)
 	var a: float = atan2(tp.y - bw.y, tp.x - bw.x)
 	P.warn_line(g, bw.x, bw.y, a, K.ca_t, 3.0, COL, 600.0)
-	# 화살 줄이 나가는 동안 늑대는 입김을 참는다 (입김 부채와 겹치면 빠져나갈 틈이 없다)
-	for f in g.foes:
-		if not f.dead and f.key == "skadiwolf": f.cd["sn"] = maxf(f.cd.get("sn", 0.0), K.ca_t + K.ca_hush)
 	P.later(g, e, K.ca_t, func(g2, e2):
 		g2.efx("efx-flash-white", bw.x, bw.y, {"rot": a, "a": 0.8})
 		for i in K.ca_n:
 			P.later(g2, e2, i * K.ca_gap, func(g3, _e3): g3.shoot(bw.x, bw.y, a, K.ca_sp, "arrow:white")))
 
-## 늑대 졸개를 움직인다 (호스트, 모든 페이즈가 매 걸음 부른다): 뛰어들어 양옆에 서고, 기체 높이를 늦게 따라오며 사이를 좁힌다.
-## 몰이가 끝나거나 페이즈가 바뀌면 왔던 쪽으로 빠져나간다
+## 돌진 예고: 늑대가 기체 쪽을 노려 울고, 돌진로가 하얗게 (wd_aim 초 뒤 돌진)
+static func _wolf_aim(g, f) -> void:
+	var tp = g.target_for(f.x, f.y)
+	var a: float = atan2(tp.y - f.y, tp.x - f.x)
+	f.v.a = a
+	f.v.st = "aim"
+	f.v.at = f.t
+	g.efx("skadi-howl", f.x + cos(a) * 10.0, f.y - 2.0, {"flip": cos(a) < 0.0, "sc": 0.6, "a": 0.9})
+	P.warn_line(g, f.x, f.y, a, K.wd_aim, K.wd_w, SNOW, 640.0)
+
+## 늑대 졸개를 움직인다 (호스트, 모든 페이즈가 매 걸음 부른다): 뛰어들어 자리 잡기(in) → 예고(aim) → 돌진(run) →
+## 화면 밖이면 나간 가장자리 안쪽에서 잠깐 쉬고(rest) 다시 예고, wd_runs 번까지. 페이즈가 바뀌거나 바닥이면 빠져나간다(out)
 static func _wolf_step(g, e) -> void:
 	for f in g.foes:
 		if f.dead or f.boss or f.key != "skadiwolf": continue
-		var sd: float = f.v.get("sd", -1.0)
-		var leave: bool = f.t > K.dr_in + K.dr_t or f.v.get("ph", -1) != e.phase or e.hp / e.mx < 0.12 or f.v.get("dk", -1) != e.v.get("dk", -2)
-		if leave:
-			f.x += sd * 230.0 * g.dt
-			if f.x < -30.0 or f.x > g.W + 30.0: f.v.life = 0.0
-			continue
-		var k: float = clampf((f.t - K.dr_in) / K.dr_t, 0.0, 1.0)
-		var half: float = lerpf(K.dr_w0, K.dr_w1, k * k * (3.0 - 2.0 * k))
-		var tx: float = f.v.cx + sd * half
-		f.x = lerpf(f.x, tx, minf(1.0, g.dt * (7.0 if f.t < K.dr_in else 3.0)))
-		var tp = g.target_for(f.x, f.y)
-		var ty: float = clampf(tp.y, 150.0, g.H - 20.0)
-		f.v.by = move_toward(float(f.v.by), ty, K.dr_vy * g.dt)
-		# 서리 입김: 입가에 서리가 맺혔다가(dr_bt) 길 안쪽으로 부채
-		if f.t > K.dr_in and P.tick(g, f, "sn", K.dr_snarl):
-			var mx: float = f.x - sd * 14.0
-			var my: float = f.y - 2.0
-			var a: float = 0.0 if sd < 0 else PI
-			g.efx("skadi-howl", mx, my, {"flip": sd > 0, "sc": 0.6, "a": 0.9})
-			for i in K.dr_bn:
-				P.charged(g, mx, my, a + (float(i) / (K.dr_bn - 1) - 0.5) * K.dr_bspread, K.dr_bsp, "shard:white", K.dr_bt, {"no_fx": i > 0})
+		var st: String = f.v.get("st", "out")
+		if st != "run" and (f.v.get("ph", -1) != e.phase or e.hp / e.mx < 0.12 or f.v.get("dk", -1) != e.v.get("dk", -2)):
+			st = "out"
+			f.v.st = "out"
+		match st:
+			"in":
+				var k: float = clampf(f.t / K.wd_in, 0.0, 1.0)
+				var q: Vector2 = Vector2(f.v.s0).lerp(f.v.s1, 1.0 - (1.0 - k) * (1.0 - k))
+				f.x = q.x
+				f.v.by = q.y
+				if f.t >= f.v.wait: _wolf_aim(g, f)
+			"aim":
+				if f.t - f.v.at >= K.wd_aim:
+					f.v.st = "run"
+					g.sfx("dash", 0.1, 0.5, true)
+			"run":
+				f.x += cos(f.v.a) * K.wd_sp * g.dt
+				f.v.by += sin(f.v.a) * K.wd_sp * g.dt
+				if f.x < -24.0 or f.x > g.W + 24.0 or f.v.by < -24.0 or f.v.by > g.H + 24.0:
+					f.v.runs += 1
+					if f.v.runs >= K.wd_runs or f.v.get("ph", -1) != e.phase or e.hp / e.mx < 0.12:
+						f.v.life = 0.0
+						f.x = -999.0
+						continue
+					# 나간 가장자리 안쪽에 다시 선다
+					f.x = clampf(f.x, 18.0, g.W - 18.0)
+					f.v.by = clampf(f.v.by, 128.0, g.H - 30.0)
+					f.v.st = "rest"
+					f.v.at = f.t
+			"rest":
+				if f.t - f.v.at >= K.wd_rest: _wolf_aim(g, f)
+			_:
+				var sd: float = -1.0 if f.x < g.W / 2.0 else 1.0
+				f.x += sd * 230.0 * g.dt
+				if f.x < -30.0 or f.x > g.W + 30.0: f.v.life = 0.0
 
 static func phase2(g, e) -> void:
 	P.run_later(g, e)
 	_wolf_step(g, e)
-	e.v.pos = Vector2(clampf(e.v.get("dcx", g.W / 2.0), 70.0, g.W - 70.0), 70.0)
+	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.6) * 50.0, 70.0)
 	if not e.cd.has("d"): e.cd["d"] = K.dr_first
 	if P.tick(g, e, "d", K.dr_iv): _drive(g, e)
 	if P.tick(g, e, "r", K.r2_iv):
@@ -187,8 +219,8 @@ static func phase2(g, e) -> void:
 		P.charged_ring(g, e.x, e.y, K.r2_n, K.r2_sp, e.v.ro, "arrow:cyan", 0.45)
 
 # ══ 3) 덫과 화살비
-## 덫 놓기: 기체 둘레(tr_dist) 네 자리에 덫이 표시되고(보스 그리기가 덫 운반 탄 자리에 그린다) 떨어져 걸린다.
-## 덫 운반 탄(이름 Ktr…)은 맞지 않고(ghost), 수명이 끝나면 저절로 닫히며 조각 고리. 차례로 조금씩 늦게 닫힌다
+## 덫 놓기: 기체 둘레(tr_dist) 네 자리에 덫이 표시되고(보스 그리기가 덫 졸개 자리에 그린다) 떨어져 걸린다.
+## 덫은 졸개(skaditrap)라 쏴서 부술 수 있다. 수명(life)이 끝나면 저절로 닫히며 조각 고리. 차례로 조금씩 늦게 닫힌다
 static func _traps(g, e) -> void:
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
@@ -200,10 +232,10 @@ static func _traps(g, e) -> void:
 		var x: float = clampf(tp.x + cos(a) * r, 18.0, g.W - 18.0)
 		var y: float = clampf(tp.y + sin(a) * r, 150.0, g.H - 18.0)
 		if Vector2(x - tp.x, y - tp.y).length() < 36.0: continue
-		e.v.tk = e.v.get("tk", 0) + 1
-		var life: float = K.tr_mark + K.tr_arm + K.tr_life + placed * K.tr_step
-		g.shoot(x, y, P.DOWN, 0.0, "dew:silver", {"ghost": 99.0, "tag": "Ktr%d" % e.v.tk, "fuse": life, "nopop": true,
-			"on_fuse": func(g2, b): _snap(g2, b.x, b.y)})
+		var f = g.spawn_enemy("skaditrap", x, y, "hold", "aurora")
+		var fuse: float = K.tr_mark + K.tr_arm + K.tr_life + placed * K.tr_step
+		# life: 페이즈가 바뀌어 _trap_step 을 부르지 않아도 수명이 다하면 조용히 사라진다
+		f.v = {"by": y, "life": fuse + 0.1, "fuse": fuse}
 		placed += 1
 
 ## 덫이 닫힌다: 이빨이 닫히고 얼음 가시가 튀며, tr_snap 초 맺힌 조각 고리가 퍼진다
@@ -212,18 +244,19 @@ static func _snap(g, x: float, y: float) -> void:
 	g.sfx("pop", 0.06, 0.6, true)
 	P.charged_ring(g, x, y, K.tr_rn, K.tr_rsp, g.rng.randf() * TAU, "shard:cyan", K.tr_snap, {"no_fx": true})
 
-## 걸린 덫에 기체가 다가가면 닫힌다 (호스트, 덫이 남아 있는 페이즈가 매 걸음 부른다)
+## 덫 졸개 (호스트, 덫이 남아 있는 페이즈가 매 걸음 부른다): 걸린 덫에 기체가 다가가거나 수명(fuse)이 끝나면 닫힌다.
+## 닫힌 덫은 hold 수명(life)을 0 으로 해 다음 걸음에 사라진다 (게스트에게도 사라짐이 간다)
 static func _trap_step(g, e) -> void:
-	for b in g.bul:
-		if b.dead or not b.tag.begins_with("Ktr") or b.t < K.tr_mark + K.tr_arm: continue
-		for p in g.players:
-			if p.gone: continue
-			if Vector2(p.x - b.x, p.y - b.y).length() < K.tr_r:
-				var x: float = b.x
-				var y: float = b.y
-				g.clear_bullet(b)
-				_snap(g, x, y)
-				break
+	for f in g.foes:
+		if f.dead or f.boss or f.key != "skaditrap" or f.v.get("shut", false): continue
+		var close := false
+		if f.t >= K.tr_mark + K.tr_arm:
+			for p in g.players:
+				if not p.gone and Vector2(p.x - f.x, p.y - f.y).length() < K.tr_r: close = true
+		if close or f.t >= f.v.fuse:
+			f.v.shut = true
+			f.v.life = 0.0
+			_snap(g, f.x, f.y)
 
 ## 화살비: 스카디가 하늘로 화살을 쏘아 올리고, 떨어질 자리(기체 자리와 양옆) 셋에 표적과 세로 예고 → ar_t 뒤 화살 셋이 내리꽂힌다.
 ## 마지막 화살이 꽂힌 자리에서 조각 몇 개가 퍼진다
@@ -405,12 +438,12 @@ static func _draw_lock(c, g, b) -> void:
 	if b.t < 0.2: D.ring(c, q, r + 10.0 * (b.t / 0.2), Color(1, 1, 1), 1.0 - b.t / 0.2)
 
 ## 덫: 표시(tr_mark) 동안 놓일 자리에 점선 고리가 조여 들고 덫이 위에서 떨어진다 → 걸린 덫은 이빨을 벌리고 둘레에 닫힐 거리(tr_r)가 옅게.
-## 저절로 닫히기 tr_warn 초 전부터 떨며 하얗게 깜빡인다
+## 저절로 닫히기 tr_warn 초 전부터 떨며 하얗게 깜빡인다. 덫은 졸개(skaditrap)라 맞으면 하얗게. 그리는 자리는 흔들림 없는 by
 static func _draw_traps(c, g) -> void:
 	var s = g.A.fx.get("skadi-trap")
-	for b in g.bul:
-		if b.dead or not b.tag.begins_with("Ktr"): continue
-		var q := Vector2(b.x, b.y)
+	for b in g.foes:
+		if b.dead or b.boss or b.key != "skaditrap": continue
+		var q := Vector2(roundf(b.x), roundf(b.v.get("by", b.y)))
 		var tm: float = K.tr_mark
 		if b.t < tm:
 			var k: float = b.t / tm
@@ -424,7 +457,7 @@ static func _draw_traps(c, g) -> void:
 				D.fx_rot(c, s, 0, (1.0 - k) * 5.0, q.x, q.y + dy, Color(1, 1, 1, 0.3 + 0.7 * k), 0.8)
 			continue
 		var arm: float = clampf((b.t - tm) / K.tr_arm, 0.0, 1.0)
-		var left: float = b.fuse - b.t
+		var left: float = float(b.v.get("fuse", K.tr_mark + K.tr_arm + K.tr_life)) - b.t
 		var warn: float = clampf(1.0 - left / K.tr_warn, 0.0, 1.0)
 		var shake := Vector2(sin(b.t * 60.0) * 1.2 * warn, 0.0)
 		var pulse: float = 0.5 + 0.5 * sin(g.time * 4.0 + b.x)
@@ -432,7 +465,7 @@ static func _draw_traps(c, g) -> void:
 		if s != null:
 			var fr: int = D.loop_frame(g, s, int(b.x))
 			var blink: bool = warn > 0.0 and sin(b.t * (20.0 + 30.0 * warn)) > 0.0
-			D.fx_frame(c, s, fr, q.x + shake.x, q.y, 1.0, Color(1.6, 1.6, 1.8) if blink else Color.WHITE)
+			D.fx_frame(c, s, fr, q.x + shake.x, q.y, 1.0, Color(1.6, 1.6, 1.8) if blink or b.flash > 0.0 else Color.WHITE)
 		else:
 			c.draw_circle(q, 6.0, Color(Color(NAVY), 0.9))
 

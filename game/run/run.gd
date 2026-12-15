@@ -205,6 +205,8 @@ var _shooter: Foe = null      # 지금 패턴을 돌리는 적 (shoot 가 쏜 �
 var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으로 간다 (호스트만 쓴다)
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
+var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
+var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
 
 ## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
 func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := []) -> void:
@@ -391,6 +393,9 @@ func _update_director() -> void:
 		"intro":
 			if pt > C.INTRO_TIME:
 				if queue.size() > 0: phase = "waves"
+				elif test_mid >= 0:
+					spawn_boss(test_mid)
+					phase = "mid"
 				else:
 					spawn_boss()
 					phase = "boss"
@@ -435,7 +440,10 @@ func _update_director() -> void:
 				spawn_boss(rng.randi() % mids.size())
 				phase = "mid"; pt = 0.0
 		"mid":
-			if boss == null:
+			if boss == null and test_tb:
+				phase = "clear"; pt = 0.0
+				emit("zoneClear")
+			elif boss == null:
 				phase = "waves"; pt = 0.0
 				clear_all()
 				_end("midPick")
@@ -450,9 +458,36 @@ func _update_director() -> void:
 				emit("zoneClear")
 				out.append(["c", lives])
 		"clear":
-			if pt > 2.2: _end("won" if is_final else "zoneClear")
+			if pt > 2.2: _end("test" if test_tb else "won" if is_final else "zoneClear")
 		"dying":
 			if pt > 1.5: _end("lost")
+
+## 콘솔 /tb: 웨이브 없이 그 보스와 바로 싸운다. zone_n 은 1부터 (C.ZONES + 1 이면 최종 구역).
+## 그 구역의 보스 앞까지 골랐을 강화 수만큼 무작위로 골라 준다 (구역마다 두 번: 중간·끝. 구역 보스는 그 구역 중간 것까지)
+func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
+	test_tb = true
+	test_mid = mid_i
+	for e in foes: e.dead = true
+	foes.clear()
+	boss = null
+	clear_all()
+	zone = clampi(zone_n, 1, C.ZONES + 1) - 1
+	is_final = zone >= C.ZONES
+	diff = 1.0 + zone * C.DIFF_SCALE
+	world = w
+	seen_worlds = {w.id: true}
+	run_worlds = {w.id: true}
+	if mid_i < 0: zone_boss = def
+	var picks: int = zone * 2 + (1 if mid_i < 0 and not is_final else 0)
+	for k in picks:
+		for p in players:
+			var offer: Array = roll_upgrades(p, 3)
+			if not offer.is_empty(): apply_upgrade(p, offer[rng.randi() % offer.size()].id)
+		pick_n += 1
+	queue = []
+	spawner = null
+	mid_done = true
+	_enter_zone()
 
 func _end(result: String) -> void:
 	ended = result
@@ -955,7 +990,8 @@ func _update_foes() -> void:
 			e.bank = lerp(e.bank, clampf((e.x - e.bank_x) / dt * e.def.bank, -0.55, 0.55), min(1.0, dt * 7.0))
 			e.bank_x = e.x
 		# 몸에 닿으면 피격 (자기 기체만 판정한다)
-		if not me.gone and not dead and me.contact_t <= 0.0 and (not e.boss or e.state == "fight"):
+		# 몸이 없는 졸개(정의 "nocontact": 스카디의 덫처럼 바닥에 놓인 것)는 닿아도 맞지 않는다
+		if not me.gone and not dead and me.contact_t <= 0.0 and (not e.boss or e.state == "fight") and not e.def.get("nocontact", false):
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
 	_shooter = null
 

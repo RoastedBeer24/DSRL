@@ -125,6 +125,7 @@ func _on_zone(w) -> void:
 
 ## 도감 기록: 보스를 만났다(met) / 쓰러뜨렸다(down, 쓰러뜨린 내 캐릭터도 적는다). 코옵에서도 각자 자기 기기에 적는다
 func _codex(id: String, kind: String) -> void:
+	if g.test_tb: return   # 콘솔 테스트 전투는 도감·격파(해금 조건)에 적지 않는다
 	var cx: Dictionary = app.save.d.codex
 	if not cx.has(id): cx[id] = {"met": 0, "down": 0, "by": []}
 	var r: Dictionary = cx[id]
@@ -263,6 +264,12 @@ func _tstop_sound(dt: float) -> void:
 	else: app.snd.tempo(lerpf(C.TSTOP.pitch, 1.0, clampf((v.t - ti - hold) / C.TSTOP.out, 0.0, 1.0)))
 
 func _finish() -> void:
+	if g.test_tb:   # 콘솔 테스트 전투: 보상 없이 제목 화면으로
+		leave()
+		var tt = load("res://game/scenes/title.gd").new(app)
+		tt._say("테스트 전투 %s" % ("승리" if g.ended == "test" else "패배"))
+		app.replace(tt)
+		return
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
 	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))
