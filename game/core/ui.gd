@@ -130,7 +130,25 @@ func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WH
 		c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
 	if tex == null: return
 	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip])
-	else: c.draw_texture_rect(tex, Rect2(x, y, size, size), false, mod)
+	else: c.draw_texture_rect(fit_tex(tex, Vector2(size, size) * 2.0), Rect2(x, y, size, size), false, mod)   # 게임 화면은 2배 밀도
+
+var _small := {}   # [그림, 폭, 높이] → 미리 부드럽게 줄인 그림
+
+## 원본보다 작게 찍히는 그림(상점·도감 카드의 초상화 등)은 최근접으로 줄이면 픽셀이 빠져 깨져 보인다.
+## 찍힐 실제 픽셀 크기 px_size 로 한 번 부드럽게 줄인 그림을 만들어 두고 돌려준다. 거의 같은 크기 이상이면 원본
+func fit_tex(t: Texture2D, px_size: Vector2) -> Texture2D:
+	var w := int(round(px_size.x))
+	var h := int(round(px_size.y))
+	if w <= 0 or h <= 0 or w >= t.get_width() * 0.95: return t
+	var key := [t.get_rid(), w, h]
+	if not _small.has(key):
+		if _small.size() > 64: _small.clear()
+		var im: Image = t.get_image()
+		if im == null: return t
+		if im.is_compressed(): im.decompress()
+		im.resize(w, h, Image.INTERPOLATE_LANCZOS)
+		_small[key] = ImageTexture.create_from_image(im)
+	return _small[key]
 
 func tex(t: Texture2D, x: float, y: float, mod := Color.WHITE) -> void:
 	c.draw_texture(t, Vector2(roundf(x), roundf(y)), mod)

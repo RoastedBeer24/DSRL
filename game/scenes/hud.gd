@@ -10,6 +10,8 @@ static func draw(app, g, play) -> void:
 	var touch: bool = app.inp.touch_seen
 	var ic: Dictionary = app.assets.icons
 	var coop: bool = g.players.size() > 1
+	# 초상화는 화면 해상도 층(overlay)에 따로 그려져 컷인 띠보다 위에 온다: 컷인 동안은 감춘다
+	var pk: float = 0.0 if not play.cutin.is_empty() else 1.0
 	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 15, 3)
 	ui.text("%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
 	ui.text("최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
@@ -83,7 +85,7 @@ static func draw(app, g, play) -> void:
 				# 초상화와 한마디
 				var por: Dictionary = app.assets.chars[p.look].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
-				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a), p.def.color)
+				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a * pk), p.def.color)
 				# 상자 높이는 줄 수에 맞춘다 (이름 22 + 줄마다 15 + 아래 여백). 3줄보다 낮아지지는 않는다
 				var zt: String = ui.wrap(zl.get("text", ""), C.W - 160)
 				var zn: int = max(3, zt.count("\n") + 1)
@@ -112,7 +114,7 @@ static func draw(app, g, play) -> void:
 		var mcol := Color(md.color)
 		var mpor: Dictionary = app.assets.bosses[md.id].portraits
 		ui.panel(ox + 60, 152, C.W - 76, 50, Color(mcol, ca), Color(0.06, 0.04, 0.1, 0.88 * ca))
-		ui.portrait(mpor.base, ox + 10, 140, 64, Color(1, 1, 1, ca), mcol)
+		ui.portrait(mpor.base, ox + 10, 140, 64, Color(1, 1, 1, ca * pk), mcol)
 		ui.text("중간보스", ox + 82, 156, {"size": "s", "color": Color("ffe2b8"), "alpha": ca})
 		ui.text(md.title, ox + 82, 169, {"size": "s", "color": mcol, "alpha": ca})
 		ui.text(md.name, ox + 82, 182, {"size": "m", "alpha": ca})
@@ -123,7 +125,7 @@ static func draw(app, g, play) -> void:
 		var a2: float = clamp(min(b.t / 0.2, (3.2 - b.t) / 0.3), 0.0, 1.0)
 		var por2: Dictionary = app.assets.bosses[b.boss.id].portraits
 		var bc := Color(b.boss.color)
-		ui.portrait(por2.get(b.line.face, por2.base), 8, 126, 56, Color(1, 1, 1, a2), bc)
+		ui.portrait(por2.get(b.line.face, por2.base), 8, 126, 56, Color(1, 1, 1, a2 * pk), bc)
 		# 상자 높이는 줄 수에 맞춘다 (이름 16 + 줄마다 13 + 아래 여백). 2줄보다 낮아지지는 않는다
 		var bt: String = ui.wrap(b.line.text, C.W - 88, "s")
 		var bn: int = max(2, bt.count("\n") + 1)

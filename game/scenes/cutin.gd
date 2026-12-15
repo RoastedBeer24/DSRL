@@ -60,7 +60,7 @@ static func draw(c: CanvasItem, app, cut: Dictionary, t: float) -> void:
 	var band := PackedVector2Array()
 	for q in band_local: band.append(O + dv * q.x + nv * q.y)
 	# 화면 번쩍임 (설정 '번쩍임 효과'를 끄면 약하게)
-	var fl: float = pow(1.0 - _c01(t / 0.16), 2.0) * C.CUTIN.flash * (1.0 if cut.flash else 0.3)
+	var fl: float = pow(1.0 - _c01(t / 0.1), 2.0) * C.CUTIN.flash * (1.0 if cut.flash else 0.3)
 	if fl > 0.0: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, fl))
 	# 바깥 그림자 띠 (띠보다 조금 두껍고 늦게 닫힌다) — 띠를 배경에서 떼어 보이게
 	var sh := PackedVector2Array()

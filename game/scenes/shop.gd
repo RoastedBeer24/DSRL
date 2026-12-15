@@ -8,8 +8,8 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Shop = preload("res://game/content/shop.gd")
 const GAP := 4.0            # 카드 사이
-const BANNER_H := 146.0     # 세트 배너 카드 높이
-const CARD_H := 106.0       # 상품 카드 높이
+const BANNER_H := 172.0     # 세트 배너 카드 높이
+const CARD_H := 80.0       # 상품 카드 높이
 const POR := 64.0           # 카드 초상화 크기
 const BW := 64.0            # 단추 폭
 const SPR_W := 36.0         # 뒷모습 칸 폭
@@ -251,15 +251,15 @@ func _draw_bundle(c: CanvasItem, i: int) -> void:
 	var col := Color(it.get("color", "ffd27a"))
 	var r := _frame(i, col)
 	var d: Dictionary = app.save.d
-	var area := Rect2(r.position.x + 4, r.position.y + 4, r.size.x - 8, 92)
+	var area := Rect2(r.position.x + 4, r.position.y + 4, r.size.x - 8, 118)
 	var art: Dictionary = _banner(str(it.get("art", "")))
 	if not art.is_empty():
-		# 배너 칸을 꽉 채운다 (넘치는 쪽은 가운데를 잘라 쓴다)
+		# 배너 칸을 꽉 채운다 (넘치는 쪽은 잘라 쓴다. 가로는 가운데, 세로는 위쪽을 더 남긴다)
 		var tex: Texture2D = art.tex
 		var ds: Vector2 = tex.get_size() / art.density
 		var k: float = max(area.size.x / ds.x, area.size.y / ds.y)
 		var src_sz: Vector2 = area.size / k * art.density
-		var src := Rect2((tex.get_size() - src_sz) / 2.0, src_sz)
+		var src := Rect2((tex.get_size() - src_sz) * Vector2(0.5, 0.2), src_sz)   # 세로는 위쪽을 더 남긴다(얼굴)
 		c.draw_texture_rect_region(tex, area, src)
 	else:
 		# 그림이 아직 없으면: 색 띠 위에 묶은 스킨들의 대기 모습
@@ -324,7 +324,7 @@ func _draw_item(c: CanvasItem, i: int) -> void:
 	ui.text(it.name, tx, y0, {"size": ui.fit(it.name, tw, ["m", "s"]), "color": col})
 	var by: float = _btn(i).position.y
 	if reason != "":
-		ui.text(reason, x0, by + 3, {"size": ui.fit(reason, r.end.x - BW - 12 - x0, ["s"]), "color": Color("ff9a7a")})
+		ui.text(ui.wrap(reason, tw, "s"), tx, y0 + 20, {"size": "s", "color": Color("ff9a7a"), "lh": 12})
 	elif Shop.owned(d, it): ui.text("보유", tx, by + 3, {"size": "s", "color": Color("9affc8")})
 	else: _price(c, r.end.x - BW - 12, by + 3, Shop.cost(d, it))
 	var bs: Array = _btn_state(it)

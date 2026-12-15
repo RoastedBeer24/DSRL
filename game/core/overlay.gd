@@ -15,7 +15,8 @@ func _draw() -> void:
 			h.call(self, o, px)      # 초상화 위에 얹는 것 (잠김 표시 등)
 			continue
 		var r: Rect2 = h[1]
-		draw_texture_rect(h[0], Rect2(o + r.position * px, r.size * px), false, h[2])
+		var dst := Rect2(o + r.position * px, r.size * px)
+		draw_texture_rect(app.ui.fit_tex(h[0], dst.size), dst, false, h[2])
 	if not (app.buttons_on and app.inp.touch_seen): return
 	_draw_stick(o, px)
 	var f: Font = app.ui.font_s
