@@ -328,7 +328,7 @@ static func sigri_volley(g, e) -> void:
 		for j in 3:
 			P.later(g, e, 0.9 + j * 0.08, func(g2, _e2): g2.shoot(xs, ys, a, 215.0, "rice:cyan"))
 	# 이펙트: 위쪽에 오로라 빛이 일렁이며 화살이 시위를 떠난다 (보기용)
-	g.efx("efx-layer-sigri-volley", g.W / 2.0, 4.0, {"flip": e.v.L1s > 0.0})
+	g.efx("efx-aurora-veil", g.W / 2.0, 0.0, {"under": true, "a": 0.8})
 
 ## 시그리 겹 2 · 빙하 붕괴: 떨어질 길(위에서 깨질 높이까지 예고 띠) → 커다란 얼음덩이가 떨어져 그 높이에서 깨지며 양옆으로 조각
 static func sigri_calve(g, e) -> void:

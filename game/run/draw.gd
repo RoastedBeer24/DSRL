@@ -89,6 +89,8 @@ static func loop_frame(g, s: Dictionary, off := 0) -> int:
 static func field(c: CanvasItem, g) -> void:
 	_portal(c, g)
 	_efx(c, g, true)
+	for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
+		if not p.gone and p.def.has_method("draw_back"): p.def.draw_back(c, g, p)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
 	_hearts(c, g)

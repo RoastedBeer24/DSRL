@@ -1,0 +1,1095 @@
+{
+ "frames": [
+  {
+   "filename": "efx-mirabel-kaleido 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 1",
+   "frame": {
+    "x": 100,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 2",
+   "frame": {
+    "x": 200,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 3",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 4",
+   "frame": {
+    "x": 400,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 5",
+   "frame": {
+    "x": 500,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 6",
+   "frame": {
+    "x": 600,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 7",
+   "frame": {
+    "x": 0,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 8",
+   "frame": {
+    "x": 100,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 9",
+   "frame": {
+    "x": 200,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 10",
+   "frame": {
+    "x": 300,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 11",
+   "frame": {
+    "x": 400,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 12",
+   "frame": {
+    "x": 500,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 13",
+   "frame": {
+    "x": 600,
+    "y": 100,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 14",
+   "frame": {
+    "x": 0,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 15",
+   "frame": {
+    "x": 100,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 16",
+   "frame": {
+    "x": 200,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 17",
+   "frame": {
+    "x": 300,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 18",
+   "frame": {
+    "x": 400,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 19",
+   "frame": {
+    "x": 500,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 20",
+   "frame": {
+    "x": 600,
+    "y": 200,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 21",
+   "frame": {
+    "x": 0,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 22",
+   "frame": {
+    "x": 100,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 23",
+   "frame": {
+    "x": 200,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 24",
+   "frame": {
+    "x": 300,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 25",
+   "frame": {
+    "x": 400,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 26",
+   "frame": {
+    "x": 500,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 27",
+   "frame": {
+    "x": 600,
+    "y": 300,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 28",
+   "frame": {
+    "x": 0,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 29",
+   "frame": {
+    "x": 100,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 30",
+   "frame": {
+    "x": 200,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 31",
+   "frame": {
+    "x": 300,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 32",
+   "frame": {
+    "x": 400,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 33",
+   "frame": {
+    "x": 500,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 34",
+   "frame": {
+    "x": 600,
+    "y": 400,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 35",
+   "frame": {
+    "x": 0,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 36",
+   "frame": {
+    "x": 100,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 37",
+   "frame": {
+    "x": 200,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 38",
+   "frame": {
+    "x": 300,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 39",
+   "frame": {
+    "x": 400,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 40",
+   "frame": {
+    "x": 500,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 41",
+   "frame": {
+    "x": 600,
+    "y": 500,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 42",
+   "frame": {
+    "x": 0,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 43",
+   "frame": {
+    "x": 100,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 44",
+   "frame": {
+    "x": 200,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 45",
+   "frame": {
+    "x": 300,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 46",
+   "frame": {
+    "x": 400,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  },
+  {
+   "filename": "efx-mirabel-kaleido 47",
+   "frame": {
+    "x": 500,
+    "y": 600,
+    "w": 100,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 100
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-mirabel-kaleido.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 700,
+   "h": 700
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-mirabel-kaleido",
+    "from": 0,
+    "to": 47,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-mirabel-kaleido",
+   "name": "DSRL mirabel kaleido",
+   "fps": 20,
+   "loop": true,
+   "frames": 48,
+   "frameSize": [
+    100,
+    100
+   ],
+   "pivot": [
+    50,
+    50
+   ],
+   "columns": 7
+  }
+ }
+}

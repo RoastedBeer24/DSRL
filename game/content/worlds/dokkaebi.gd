@@ -231,7 +231,7 @@ static func hongran_whip(g, e) -> void:
 			g.shoot(e.x + cos(d) * r, e.y + sin(d) * r, d, 58.0 + i * 10.0, "coin:gold" if i % 2 == 0 else "coin:silver",
 				{"halt": 0.001, "hold": 0.75, "ghost": 0.75, "tag": tag})
 		# 이펙트: 꿰미를 잡아채는 손끝에서 금빛 (보기용)
-		g.efx("efx-layer-hongran-string", e.x, e.y, {"rot": d, "sp": 1.0})
+		g.efx("efx-gather-gold", e.x + cos(d) * 50.0, e.y + sin(d) * 50.0, {"sp": 0.67})
 	P.later(g, e, 0.75, func(g2, _e2):
 		g2.morph("L1wa", {"av": 0.62, "ntag": ""})
 		g2.morph("L1wb", {"av": -0.62, "ntag": ""}))
@@ -249,7 +249,7 @@ static func hongran_holjjak(g, e) -> void:
 		var x: float = cw * (c + 0.5)
 		P.warn_line(g, x, -10.0, P.DOWN, 1.0, 12.0, "ffd24a", 520.0)
 		# 이펙트: 칸 꼭대기에서 엽전 주머니가 열린다 (보기용)
-		g.efx("efx-layer-hongran-purse", x, 10.0)
+		g.efx("efx-dokkaebi-poof-gold", x, 10.0)
 		for j in 6:
 			P.later(g, e, 1.0 + j * 0.11, func(g2, _e2): g2.shoot(x, -6.0, P.DOWN, 150.0, "coin:red"))
 

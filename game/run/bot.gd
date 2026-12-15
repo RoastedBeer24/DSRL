@@ -26,10 +26,11 @@ static func danger(g, pos: Vector2, hr: float) -> float:
 			elif dist < rr + 10.0: d += 4.0
 	for bm in g.beams:
 		var dir: Vector2 = Vector2.from_angle(bm.ang)
-		var rel2: Vector2 = pos - Vector2(bm.x, bm.y)
+		# 옆으로 움직이는 광선(다가오는 벽)은 조금 앞 자리를 보고, 토막 광선은 길이 밖(벽의 틈)을 안전하게 본다
+		var rel2: Vector2 = pos - Vector2(bm.x + bm.vx * 0.15, bm.y)
 		var along: float = rel2.dot(dir)
 		var side: float = abs(rel2.cross(dir))
-		if along > 0.0 and side < bm.width / 2.0 + hr + 6.0: d += 300.0 if bm.t > bm.warn - 0.35 else 40.0
+		if along > 0.0 and along < bm.len + hr + 4.0 and side < bm.width / 2.0 + hr + 6.0: d += 300.0 if bm.t > bm.warn - 0.35 else 40.0
 	return d
 
 ## 한 걸음의 조작. o: style(STYLE 의 한 칸), dash_farm(탄 사이로 적극 대시), burst(게이지가 차면 버스트, 기본 true)

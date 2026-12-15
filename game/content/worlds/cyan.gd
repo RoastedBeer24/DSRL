@@ -13,8 +13,8 @@ const K := {
 	# 1) 패킷 전송: 창 둘이 열리고(w_open) 번갈아 '조준 줄기'와 '쏟아붓기'. 보스는 맺혔다 퍼지는 데이터 고리
 	"w_iv": 3.4, "w_first": 1.0, "w_open": 0.6,
 	"st_n": 11, "st_gap": 0.085, "st_sp": 150.0, "st_wave": 0.09,
-	"dp_rows": 8, "dp_gap": 0.13, "dp_sp": 96.0, "dp_cols": 4, "dp_dx": 10.0,
-	"r1_iv": 2.2, "r1_n": 12, "r1_sp": 64.0, "r1_t": 0.45,
+	"dp_rows": 7, "dp_gap": 0.13, "dp_sp": 96.0, "dp_cols": 3, "dp_dx": 11.0,
+	"r1_iv": 2.6, "r1_n": 10, "r1_sp": 70.0, "r1_t": 0.45,
 	# 2) 글리치: 부채가 옆으로 건너뛰고(gf_jump), 고리가 앞으로 건너뛰거나 뒤로 되감긴다(lr_skip). 예고(표식) warn 초
 	"gf_iv": 3.0, "gf_n": 7, "gf_spread": 0.95, "gf_sp": 80.0, "gf_fly": 0.9, "gf_warn": 0.55, "gf_jump": 46.0,
 	"lr_iv": 3.6, "lr_first": 1.6, "lr_n": 14, "lr_sp": 56.0, "lr_fly": 1.3, "lr_warn": 0.55, "lr_skip": 42.0,
@@ -23,8 +23,8 @@ const K := {
 	"cu_iv": 2.8, "cu_first": 2.0, "cu_t": 0.5, "cu_sp": 66.0, "cu_home": 1.5, "cu_home_t": 2.4,
 	"r3_iv": 3.4, "r3_n": 10, "r3_sp": 54.0,
 	# 바닥(12% 아래) 시스템 다운: 바둑판 자리에 번갈아 열리는 오류 창 + 틈이 굽이치는 진행 막대 줄
-	"er_iv": 2.6, "er_open": 0.7, "er_n": 9, "er_sp": 50.0,
-	"bar_iv": 2.1, "bar_sp": 62.0, "bar_gap": 58.0, "bar_dx": 15.0,
+	"er_iv": 2.6, "er_open": 0.7, "er_n": 7, "er_sp": 56.0,
+	"bar_iv": 2.6, "bar_sp": 70.0, "bar_gap": 58.0, "bar_dx": 17.0,
 	# 겹 1 팝업 광고(2구역부터), 겹 2 선택 영역(3구역)
 	"L1_iv": 5.4, "L1_first": 2.2, "L1_open": 0.75, "L1_n": 8, "L1_sp": 46.0, "L1_lag": 0.55, "L1_dx": 90.0,
 	"L2_iv": 6.8, "L2_first": 4.0, "L2_t": 1.15, "L2_w": 36.0, "L2_h": 30.0, "L2_sp": 62.0,
@@ -58,7 +58,7 @@ static func phase1(g, e) -> void:
 			var y: float = (104.0 if dump else 128.0) + g.rng.randf() * 36.0
 			_window(g, x, y, K.w_open)
 			if dump:
-				P.warn_line(g, x, y + 14.0, P.DOWN, K.w_open, 40.0, PINK)
+				P.warn_line(g, x, y + 14.0, P.DOWN, K.w_open, 34.0, PINK)
 				P.later(g, e, K.w_open, func(g2, e2): _dump(g2, e2, x, y))
 			else:
 				var tp = g.target_for(x, y)

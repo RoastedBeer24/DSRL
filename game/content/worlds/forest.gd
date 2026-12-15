@@ -250,7 +250,7 @@ static func silva_rings(g, e) -> void:
 	var rot: float = 0.32 if g.rng.randf() < 0.5 else -0.32
 	g.efx("efx-gather-green", c.x, c.y, {"sp": 0.6})   # 이펙트: 나무의 기운이 모인다
 	P.later(g, e, 0.85, func(g2, _e2):
-		g2.efx("efx-layer-silva-rings", c.x, c.y, {"under": true})   # 이펙트: 나이테가 번진다
+		g2.efx("efx-forest-leaves", c.x, c.y, {"sc": 1.4})   # 이펙트: 잎이 소용돌이친다
 		for r in 3:
 			var gap: float = ga + r * rot
 			for i in 16:

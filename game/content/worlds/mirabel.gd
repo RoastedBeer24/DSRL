@@ -11,6 +11,7 @@ const SILVER := "e6e8ff"   # 꺾이는 길 예고선 색
 
 # 수치 (전부 임시값)
 const MB := {
+	"mir_sc": 1.5,   # 거울 이펙트 크기
 	# 1 거울 반사: 거울 하나에 광선이 꺾여 들어오고(반사 광선), 반대쪽 거울에 쏜 조각 줄기가 꺾여 들어온다
 	"p1_iv": 3.6, "p1_mx": 100.0, "p1_warn": 1.0, "p1_life": 0.3, "p1_w": 8.0,
 	"p1_sh_at": 1.8, "p1_sh_n": 5, "p1_sh_gap": 0.11, "p1_sh_sp": 165.0, "p1_sh_out": 120.0,
@@ -36,7 +37,7 @@ static func _face(m: Vector2, a: Vector2, b: Vector2) -> float:
 
 ## 거울이 맺힌다 (보기용). life 초 동안 남는다 (이펙트 시트는 1.6초)
 static func _mirror(g, x: float, y: float, rot: float, life: float, sc := 1.0) -> void:
-	g.efx("efx-mirabel-mirror", x, y, {"rot": rot, "sp": clampf(1.6 / max(life, 0.3), 0.6, 3.0), "sc": sc})
+	g.efx("efx-mirabel-mirror", x, y, {"rot": rot, "sp": clampf(1.6 / max(life, 0.3), 0.6, 3.0), "sc": sc * MB.mir_sc})
 	g.efx("efx-mirabel-glint", x, y, {"sc": 0.7 * sc})
 
 static func _break(g, x: float, y: float, sc := 1.0) -> void:
@@ -90,11 +91,14 @@ static func _p1_shards(g, e) -> void:
 	# 꺾이는 길: 들어오는 마디와 나가는 마디 모두 예고선 (맞지 않음)
 	P.warn_line(g, b.x, b.y, ain, span, 3.0, SILVER, b.distance_to(m))
 	P.warn_line(g, m.x, m.y, aout, span + 0.15, 4.0, SILVER, 520.0)
+	# 조각마다 이름을 달아, 거울에 닿는 순간 꺾는다 (둔갑: 방향·속도·색을 바꾸고 잠깐 반짝인다)
+	e.v.mk = e.v.get("mk", 0) + 1
 	for i in MB.p1_sh_n:
-		P.later(g, e, i * MB.p1_sh_gap, func(g2, _e2):
-			g2.shoot(b.x, b.y, ain, MB.p1_sh_sp, "mirror:lilac", {"fuse": fly, "on_fuse": func(g3, _b):
-				g3.efx("efx-mirabel-glint", m.x, m.y, {"sc": 0.55})   # 이펙트: 조각이 거울에 튕기는 반짝임
-				g3.shoot(m.x, m.y, aout, MB.p1_sh_out, "mirror:silver")}))
+		var tag: String = "mbr%d_%d" % [e.v.mk, i]
+		P.later(g, e, i * MB.p1_sh_gap, func(g2, _e2): g2.shoot(b.x, b.y, ain, MB.p1_sh_sp, "mirror:lilac", {"tag": tag}))
+		P.later(g, e, i * MB.p1_sh_gap + fly, func(g2, _e2):
+			g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 0.55})   # 이펙트: 조각이 거울에 튕기는 반짝임
+			g2.morph(tag, {"ang": aout, "sp": MB.p1_sh_out, "kind": "mirror:silver", "ntag": ""}))
 	P.later(g, e, span + 0.2, func(g2, _e2): _break(g2, m.x, m.y, 0.8))
 
 # ══ 2페이즈 · 거울 나라의 나

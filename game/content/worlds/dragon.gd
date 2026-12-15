@@ -218,7 +218,6 @@ static func igna_flyover(g, e) -> void:
 		P.later(g, e, 1.0 + k * 0.07, func(g2, _e2):
 			if k % 3 == 0: g2.efx("efx-dragon-ash", x, y, {"a": 0.8})   # 이펙트: 지나간 자리에 재가 흩날린다
 			g2.shoot(x, y, P.DOWN, 34.0, "flame:red", {"acc": 1.6, "max": 150.0}))
-	g.efx("efx-layer-igna-shadow", -20.0 if ltr else g.W + 20.0, y, {"flip": not ltr})   # 이펙트: 날개 그림자가 줄을 따라 날아간다
 
 ## 화산 거북 수인 겹 · 튕기는 바위: 양옆 벽을 향한 굴러갈 길(예고 띠) → 벽에 두 번 튕기며 내려오는 바위 둘
 static func turtle_boulder(g, e) -> void:

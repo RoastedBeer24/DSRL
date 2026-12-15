@@ -235,6 +235,10 @@ func on(ev_name: String, fn: Callable) -> void:
 func emit(ev_name: String, a = null, b = null) -> void:
 	for fn in _handlers.get(ev_name, []): fn.call(a, b)
 
+## 캐릭터 고유 사건: 호스트가 정한 것(무작위 결과 등)을 게스트에 알린다. 게스트는 캐릭터 스크립트의 on_kit(g, p, data) 로 받는다
+func kit_event(p, data) -> void:
+	if auth: out.append(["kv", p.idx, data])
+
 # ══ 갱신 (순서가 곧 규칙이다)
 func update(dt_: float, ctrl: Dictionary) -> void:
 	dt = dt_
@@ -1696,6 +1700,9 @@ func apply_event(e: Array) -> void:
 		"d":
 			if not players[e[1]].local: remote_dash(e[1], e[2], e[3], e[4], e[5])
 		"up": apply_upgrade(players[e[1]], e[2])
+		"kv":   # 캐릭터 고유 사건 (kit_event)
+			var kp: Player = players[e[1]]
+			if kp.def.has_method("on_kit"): kp.def.on_kit(self, kp, e[2])
 		"pw":
 			var wp: Player = players[e[1]]
 			wp.ward = e[2]

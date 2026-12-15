@@ -37,11 +37,11 @@ const STAR := {"gap": 0.15, "n": 2, "dmg": 4.85, "sp": 360.0, "turn": 2.4, "rang
 const POT := {"gap": 1.3, "range": 175.0, "fly": 0.5, "h": 30.0}
 # 물약 종류별 효과 (임시값): r 범위, dmg 피해. 불꽃 / 얼음(느림) / 독(웅덩이) / 번개(연쇄) / 저주(취약)
 const KINDS := ["fire", "ice", "poison", "bolt", "hex"]
-const FIRE := {"r": 26.0, "dmg": 26.0}
-const ICE := {"r": 30.0, "dmg": 11.0, "slow_t": 2.5, "slow": 0.45}
-const POISON := {"r": 22.0, "t": 3.0, "dps": 9.0}
-const BOLT := {"dmg": 15.0, "chain": 3, "chain_r": 80.0, "chain_dmg": 11.0}
-const HEX := {"r": 24.0, "dmg": 8.0, "t": 4.0, "k": 0.2}
+const FIRE := {"r": 26.0, "dmg": 22.0}
+const ICE := {"r": 30.0, "dmg": 9.0, "slow_t": 2.5, "slow": 0.45}
+const POISON := {"r": 22.0, "t": 3.0, "dps": 7.5}
+const BOLT := {"dmg": 13.0, "chain": 3, "chain_r": 80.0, "chain_dmg": 9.0}
+const HEX := {"r": 24.0, "dmg": 7.0, "t": 4.0, "k": 0.2}
 # ── 대시: 지나간 길에 every 마다 별. hold 초 반짝이다가 적에게 날아간다(dmg)
 const DSTAR := {"every": 10.0, "hold": 0.35, "dmg": 9.0, "sp": 300.0}
 # ── 버스트 A 빗자루 대소동: 화면을 가로지르는 passes 번, 한 번에 t 초. 몸에 닿은 적 초당 dps, 둘레 clear_r 의 탄 지움, drop 마다 별(dmg)
@@ -54,8 +54,8 @@ const TWIN := {"n": 3, "k": 0.72}
 const BOUNCE := {"all": 0.3, "k": 0.5, "max": 2, "every": 3}
 const BREW := {"gap_k": 0.85}
 const FLASK := {"r_k": 1.5, "k": 1.25, "gap_k": 1.3}
-const MIX := {"k": 0.55}
-const SPECIAL := {"k": 1.15, "bits": 3}
+const MIX := {"k": 0.5}
+const SPECIAL := {"k": 1.1, "bits": 3}
 const AFTER := {"more": 1.4, "vuln_t": 4.0, "vuln": 0.2}
 const FAMILIAR := {"t": 12.0, "gap": 0.3, "dmg": 5.0}
 const RAIN := {"n": 8}
@@ -267,11 +267,17 @@ func _next_kind(p) -> String:
 	return k.bag.pop_back()
 
 ## 물약을 던진다: 적을 따라가는 포물선 (적이 사라지면 마지막 자리로)
+## 종류는 호스트가 정해 kit_event 로 알린다. 게스트는 스스로 던지지 않고 on_kit 으로 받아 던진다 (양쪽 화면이 같은 종류)
 func _throw(g, p, x: float, y: float, e, delay := 0.0, kinds: Array = []) -> void:
-	var k: Dictionary = p.kit
+	if not g.auth: return
 	if kinds.is_empty():
 		kinds = [_next_kind(p)]
 		if p.up.mixbrew > 0: kinds.append(_next_kind(p))
+	g.kit_event(p, ["pot", x, y, e.id if e else -1, delay, kinds])
+	_add_pot(p, x, y, e, delay, kinds)
+
+func _add_pot(p, x: float, y: float, e, delay: float, kinds: Array) -> void:
+	var k: Dictionary = p.kit
 	k.pots.append({"x0": x, "y0": y, "x": x, "y": y, "e": e, "tx": e.x if e else x, "ty": e.y if e else y - 120.0, "t": -delay, "kinds": kinds, "seed": k.pot_n})
 
 func _update_pots(g, p, dt: float) -> void:
@@ -364,7 +370,20 @@ func on_dash(g, p) -> void:
 	k.dash_d = 0.0
 	k.dash_last = p.dash_from
 	_vfx(g, p, "noel-star-hit", p.dash_from.x, p.dash_from.y, 0.0, 1.3)
-	if p.up.dashpotion > 0: _break(g, p, p.dash_from.x, p.dash_from.y, [_next_kind(p)])
+	if p.up.dashpotion > 0 and g.auth:
+		var kinds := [_next_kind(p)]
+		g.kit_event(p, ["brk", p.dash_from.x, p.dash_from.y, kinds])
+		_break(g, p, p.dash_from.x, p.dash_from.y, kinds)
+
+## 게스트: 호스트가 정한 물약을 받는다
+func on_kit(g, p, d: Array) -> void:
+	match d[0]:
+		"pot":
+			var e = null
+			for f in g.foes:
+				if f.id == d[3]: e = f
+			_add_pot(p, d[1], d[2], e, d[4], d[5])
+		"brk": _break(g, p, d[1], d[2], d[3])
 
 func dash_tick(g, p, kk: float) -> void:
 	var k: Dictionary = p.kit
@@ -509,6 +528,20 @@ func _burst_end(g, p) -> void:
 func _fam_pos(g, p) -> Vector2:
 	return Vector2(p.x - 18.0 + sin(g.time * 2.0) * 3.0, p.y + 4.0 + sin(g.time * 4.0) * 2.0)
 
+## 적 아래에 그린다: 마법진이 보스를 가리지 않게
+func draw_back(c: CanvasItem, g, p) -> void:
+	var k: Dictionary = p.kit
+	var fxs: Dictionary = g.A.fx
+	# 버스트 B: 하늘의 마법진
+	var m: Dictionary = k.met
+	if not m.is_empty():
+		var rise: float = clamp(m.t / METEOR.rise, 0.0, 1.0)
+		var fade: float = clamp((m.end - m.t) / 0.5, 0.0, 1.0)
+		var cf: Dictionary = fxs["noel-circle"]
+		var sc2: float = lerp(0.4, 1.25, 1.0 - pow(1.0 - rise, 3.0))
+		D.fx_frame(c, cf, D.loop_frame(g, cf), m.x, m.y, sc2, Color(1, 1, 1, 0.75 * rise * fade))
+		if rise < 1.0: D.ring(c, Vector2(m.x, m.y), 70.0 * rise, Color.WHITE, 1.0 - rise, 0.0, TAU, 2.0)
+
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
@@ -559,15 +592,6 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		c.draw_texture_rect_region(br.tex, Rect2(-br.pivot, r.size), r)
 		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 		D._glow(br, fr2, Rect2(-br.pivot, r.size), Transform2D(0.0, scv, 0.0, pos + D.off), Color.WHITE)
-	# 버스트 B: 하늘의 마법진
-	var m: Dictionary = k.met
-	if not m.is_empty():
-		var rise: float = clamp(m.t / METEOR.rise, 0.0, 1.0)
-		var fade: float = clamp((m.end - m.t) / 0.5, 0.0, 1.0)
-		var cf: Dictionary = fxs["noel-circle"]
-		var sc2: float = lerp(0.4, 1.25, 1.0 - pow(1.0 - rise, 3.0))
-		D.fx_frame(c, cf, D.loop_frame(g, cf), m.x, m.y, sc2, Color(1, 1, 1, 0.75 * rise * fade))
-		if rise < 1.0: D.ring(c, Vector2(m.x, m.y), 70.0 * rise, Color.WHITE, 1.0 - rise, 0.0, TAU, 2.0)
 	# 고양이 사역마: 작은 검은 고양이 (몸·귀·꼬리, 하늘빛 눈)
 	if k.fam_t > 0.0:
 		var fp: Vector2 = _fam_pos(g, p)

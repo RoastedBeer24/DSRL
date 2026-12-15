@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "efx-mirabel-shatter 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 1",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 2",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 3",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 4",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 5",
+   "frame": {
+    "x": 0,
+    "y": 66,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 6",
+   "frame": {
+    "x": 64,
+    "y": 66,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 7",
+   "frame": {
+    "x": 128,
+    "y": 66,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 8",
+   "frame": {
+    "x": 192,
+    "y": 66,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 9",
+   "frame": {
+    "x": 256,
+    "y": 66,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 10",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 11",
+   "frame": {
+    "x": 64,
+    "y": 132,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 12",
+   "frame": {
+    "x": 128,
+    "y": 132,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 13",
+   "frame": {
+    "x": 192,
+    "y": 132,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 14",
+   "frame": {
+    "x": 256,
+    "y": 132,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 15",
+   "frame": {
+    "x": 0,
+    "y": 198,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 16",
+   "frame": {
+    "x": 64,
+    "y": 198,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 17",
+   "frame": {
+    "x": 128,
+    "y": 198,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 18",
+   "frame": {
+    "x": 192,
+    "y": 198,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 19",
+   "frame": {
+    "x": 256,
+    "y": 198,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 20",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 21",
+   "frame": {
+    "x": 64,
+    "y": 264,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 22",
+   "frame": {
+    "x": 128,
+    "y": 264,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-mirabel-shatter 23",
+   "frame": {
+    "x": 192,
+    "y": 264,
+    "w": 64,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 66
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-mirabel-shatter.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 320,
+   "h": 330
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-mirabel-shatter",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-mirabel-shatter",
+   "name": "DSRL mirabel shatter",
+   "fps": 30,
+   "loop": false,
+   "frames": 24,
+   "frameSize": [
+    64,
+    66
+   ],
+   "pivot": [
+    32,
+    31
+   ],
+   "columns": 5
+  }
+ }
+}
