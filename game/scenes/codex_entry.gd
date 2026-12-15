@@ -71,6 +71,24 @@ func _layout() -> void:
 		y = _para("체력이 거의 다 깎이면. " + (lo.substr(k + 1).strip_edges() if k > 0 else lo), bx + 8.0, y, bw - 8.0, Color.WHITE)
 		hits.append([y0, y, def.phases.size()])
 		y += 5.0
+	# 깊은 구역에서 더해지는 패턴 겹 (cfg LAYERS: 겹 i 는 그 겹 수가 처음 i+1 이 되는 구역부터)
+	var ly: Array = tx.get("layers", [])
+	if not ly.is_empty() and not def.has("dims"):
+		y += 3.0
+		body.append(["깊은 구역에서 더해지는 패턴", bx, y, Color("8a7a9a")])
+		y += LH + 2.0
+		var tbl: Array = C.LAYERS.mid if def.get("mid", false) else C.LAYERS.zone
+		for i in ly.size():
+			var z := tbl.size()
+			for k in tbl.size():
+				if tbl[k] > i:
+					z = k + 1
+					break
+			var s: String = ly[i]
+			var k2: int = s.find(":")
+			body.append(["+%d  %s  (%d구역부터)" % [i + 1, s.substr(0, k2) if k2 > 0 else "", z], bx, y, Color("8fd8ff")])
+			y += LH
+			y = _para(s.substr(k2 + 1).strip_edges() if k2 > 0 else s, bx + 8.0, y, bw - 8.0, Color("d8d0e0")) + 4.0
 	# 최종보스: 열 수 있는 차원
 	if def.has("dims"):
 		y += 3.0
