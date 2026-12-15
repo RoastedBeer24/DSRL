@@ -26,9 +26,10 @@ var unlock := true
 var unlock_boss := "igna"      # 보스 이그나를 한 번 쓰러뜨려야 해금할 수 있다 (가격 cfg BOSS_UNLOCK_PRICE)
 var boss_of := "igna"          # 혼자 할 때 보스 이그나가 나오지 않는다 (용의 둥지에는 다른 구역 보스가 나온다)
 var burst_name := "용화"
-# 대화 표정: 보스 초상화는 base·angry·soft 셋뿐이라, 대본이 쓰는 다른 표정 이름을 이어 준다
-# (웃음·슬픔처럼 마음이 풀린 얼굴 → soft, 자신만만·진지·놀람 → base, 분노·결의·충격·아픔 → angry)
-var face_alias := {"smile": "soft", "laugh": "soft", "sad": "soft", "cry": "soft", "teary": "soft", "flustered": "soft", "lonely": "soft",
+# 대화 표정: 보스 초상화는 base·angry·sad 셋뿐이라, 대본이 쓰는 다른 표정 이름을 이어 준다
+# (슬픔·외로움·눈물 → sad, 웃음·자신만만·진지·놀람 → base, 분노·결의·충격·아픔 → angry)
+var face_alias := {"sad": "sad", "soft": "sad", "cry": "sad", "teary": "sad", "lonely": "sad",
+	"smile": "base", "laugh": "base", "flustered": "base",
 	"grin": "base", "smug": "base", "smirk": "base", "serious": "base", "surprised": "base", "proud": "base",
 	"shock": "angry", "resolute": "angry", "damaged": "angry", "pout": "angry"}
 # 대시: 불꽃 날개를 펼친 돌진 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
