@@ -5,7 +5,7 @@ import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
 export const meta = {
   name: "DSRL rivetta muzzle flash", desc: "A wing machine-gun muzzle flash: a white star pop, three tongues of flame that cool from gold to orange, a spinning brass casing and a few sparks.",
   tags: ["dsrl", "steampunk", "gun", "one-shot"],
-  size: [28, 20], origin: [5, 10], duration: 0.2, loop: false, fps: 30, bg: "dark",
+  size: [32, 22], origin: [8, 11], duration: 0.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1408", "#c83a1a", "#ff8a2a", "#ffd86a", "#ffffff"], brass: ["#5a3a10", "#b07a2a", "#e8b84a", "#fff0b0", "#ffffff"], seed: 2 },
 };
 
