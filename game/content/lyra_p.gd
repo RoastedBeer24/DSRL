@@ -384,6 +384,7 @@ func _update_concert(g, p, dt: float) -> void:
 		cn.done = true
 		var cx: float = C.W / 2.0
 		var cy := 190.0
+		# 같은 피날레를 두 크기로 겹친다: 작은 하트가 큰 하트 안에서 한 번 더 터져 보인다
 		g.add_fx("lyrap-finale", cx, cy)
 		_vfx(g, p, "lyrap-finale", cx, cy, 2.0)
 		g.shake = max(g.shake, 0.4)

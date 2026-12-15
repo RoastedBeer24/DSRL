@@ -39,7 +39,7 @@ const K := {
 	# 겹 1 지옥 수레바퀴(2구역부터): 기체 위쪽 줄에 불붙은 바퀴가 L1_ign 초 타오른 뒤 굴러 가며 바퀴살 끝에서 불을 흩뿌린다
 	"L1_iv": 7.6, "L1_first": 3.0, "L1_ign": 1.1, "L1_r": 20.0, "L1_v": 62.0, "L1_shot": 0.17, "L1_sp": 66.0,
 	# 겹 2 저승사자 호송(3구역): 저승사자 둘이 내려와 사이에 늘어진 사슬을 던진다(ch_warn 맺힘 → 떨어짐). 쏴서 잡을 수 있다
-	"L2_iv": 11.0, "L2_first": 5.0, "L2_dx": 56.0, "L2_y": 126.0, "L2_cast": 2.9, "L2_casts": 3, "ch_n": 11, "ch_sag": 26.0,
+	"L2_iv": 11.0, "L2_first": 5.0, "L2_dx": 56.0, "L2_y": 252.0, "L2_cast": 2.9, "L2_casts": 3, "ch_n": 11, "ch_sag": 26.0,
 	"ch_warn": 0.85, "ch_sp": 46.0, "ch_acc": 0.8, "ch_max": 120.0,
 }
 
@@ -349,15 +349,17 @@ static func enju_l2(g, e) -> void:
 	if sj.is_empty() and P.tick(g, e, "L2e", K.L2_iv):
 		var tp = g.target_for(e.x, e.y)
 		var cx: float = clamp(tp.x, K.L2_dx + 14.0, g.W - K.L2_dx - 14.0)
-		var life: float = 1.6 + K.L2_cast * K.L2_casts + 1.8
+		var life: float = 2.6 + K.L2_cast * K.L2_casts + 2.6
 		for sd in [-1.0, 1.0]:
 			g.efx("efx-underworld-soulfire", cx + sd * K.L2_dx, 14.0, {"sc": 1.3, "a": 0.9})
 			var f = g.spawn_enemy("saja", cx + sd * K.L2_dx, 10.0, "hold", "underworld")
 			f.v = {"by": 10.0, "ty": K.L2_y, "tx": cx + sd * K.L2_dx, "sd": sd, "life": life}
-		e.cd["L2c"] = 1.8
+		e.cd["L2c"] = 0.6
 		e.v.L2n = 0
 		return
 	if sj.size() < 2: return
+	for f in sj:
+		if absf(f.v.get("by", 0.0) - f.v.get("ty", K.L2_y)) > 4.0: return   # 자리를 잡은 뒤에 던진다
 	if not P.tick(g, e, "L2c", K.L2_cast): return
 	if e.v.get("L2n", 0) >= K.L2_casts: return
 	e.v.L2n = e.v.get("L2n", 0) + 1
@@ -388,10 +390,10 @@ static func _chain(g, e, a, b) -> void:
 
 ## 저승사자 한 명 (적의 fire, 호스트): 내려와 자리를 잡고 기체를 따라 옆으로 옮긴다. 수명이 다하면 위로 돌아간다
 static func saja(g, e) -> void:
-	if e.t > e.v.get("life", 12.0) - 1.6:
-		e.v.by = e.v.get("by", 0.0) - 90.0 * g.dt
+	if e.t > e.v.get("life", 12.0) - 2.4:
+		e.v.by = e.v.get("by", 0.0) - 130.0 * g.dt
 		return
-	e.v.by = move_toward(e.v.get("by", 10.0), e.v.get("ty", K.L2_y), 70.0 * g.dt)
+	e.v.by = move_toward(e.v.get("by", 10.0), e.v.get("ty", K.L2_y), 120.0 * g.dt)
 	e.x = lerp(e.x, float(e.v.get("tx", e.x)), minf(1.0, g.dt * 2.2))
 
 ## 저승사자가 쓰러지면: 혼이 흩어지고, 던지려고 맺히던 사슬이 끊어진다
