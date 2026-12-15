@@ -81,7 +81,7 @@ static func _broadside(g, e) -> void:
 		P.later(g, e, K.bs_fire + i * K.bs_step, func(g2, _e2):
 			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "a": 1.0, "over": true})
 			if i % 2 == 0: g2.sfx("boom", 0.12, 0.35)
-			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red"))
+			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red", {"ghost": 0.1}))   # 예고선 자리라 맺힘은 짧게
 
 ## 선장의 권총: 가는 조준 예고 → 빠른 탄 셋이 줄지어
 static func _pistol(g, e, sp: float = K.pi_sp, n: int = K.pi_n) -> void:
@@ -150,7 +150,7 @@ static func _whirl(g, e, x: float, y: float) -> void:
 		P.later(g, e, i * K.mw_gap, func(g2, _e2):
 			for k in K.mw_arms:
 				var a: float = a0 + sd * i * 0.42 + k * TAU / K.mw_arms
-				g2.shoot(x + cos(a) * 8.0, y + sin(a) * 8.0, a, K.mw_sp, "bubble:cyan", {"av": sd * K.mw_av}))
+				g2.shoot(x + cos(a) * 8.0, y + sin(a) * 8.0, a, K.mw_sp, "bubble:cyan", {"av": sd * K.mw_av, "ghost": 0.15}))
 
 ## 미믹 상자 부르기: 물보라와 함께 떠오른다 (살아 있는 수는 mm_cap 까지). 상자는 temple.gd 의 enemies "mimic"
 static func _mimics(g, e) -> void:
