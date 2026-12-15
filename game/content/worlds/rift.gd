@@ -38,9 +38,9 @@ const SRC := {
 	"desert": ["maite", "nefer", "scorpion"],
 	"dokkaebi": ["meari", "hongran", "gseusae"],
 	"aurora": ["skadi", "sigri", "yeti"],
-	"dragon": ["turtle", "igna", "phoenix"],
+	"dragon": ["aurelia", "igna", "phoenix"],
 	"library": ["asmo", "astrea", "octopus"],
-	"forest": ["mushroom", "silva", "beetle"],
+	"forest": ["melissa", "silva", "beetle"],
 }
 
 # 차원이 열릴 때 그 세계를 떠올리게 하는 것: 균열에서 쏟아져 나오는 그 세계의 탄 모양(그림만), 열린 순간 하늘에 피는 그 세계의 이펙트
@@ -212,6 +212,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"sigri": _x_sigri(g, e, at)
 		"yeti": _x_yeti(g, e, at)
 		"turtle": _x_turtle(g, e, at)
+		"aurelia": _x_aurelia(g, e, at)
 		"igna": _x_igna(g, e, at)
 		"phoenix": _x_phoenix(g, e, at)
 		"serpent": _x_serpent(g, e, at)
@@ -219,6 +220,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"octopus": _x_octopus(g, e, at)
 		"asmo": _x_asmo(g, e, at)
 		"mushroom": _x_mushroom(g, e, at)
+		"melissa": _x_melissa(g, e, at)
 		"silva": _x_silva(g, e, at)
 		"beetle": _x_beetle(g, e, at)
 
@@ -716,6 +718,23 @@ static func _x_yeti(g, e, at: Vector2) -> void:
 		x += 46.0
 
 # ── 용암 용의 둥지
+## 아우렐리아 · 거울 금화: 균열과 기체 사이에 보랏빛 거울 금화가 떠올라 돈다. 균열 → 금화 → 기체로 꺾이는 빛 길을 예고(0.95초)하고
+## 빛이 꺾여 나간다. 반 박자 뒤 반대쪽에 금화 하나 더 (그때의 기체 자리). 반사 뒤 금화는 보석 몇 알로 부서진다
+static func _x_aurelia(g, e, at: Vector2) -> void:
+	for i in 2:
+		P.later(g, e, i * 0.55, func(g2, e2):
+			var tp = g2.target_for(at.x, at.y)
+			var sd: float = (1.0 if tp.x < g2.W / 2.0 else -1.0) * (1.0 if i == 0 else -1.0)
+			var q := Vector2(clampf(tp.x + sd * 70.0, 20.0, g2.W - 20.0), clampf(tp.y - 90.0, 120.0, g2.H - 120.0))
+			var a_in: float = (q - at).angle()
+			var a_out: float = atan2(tp.y - q.y, tp.x - q.x)
+			g2.efx("aurelia-coin-nihil", q.x, q.y, {"dur": 1.1, "a": 1.0})
+			g2.beam(at.x, at.y, a_in, {"warn": 0.95, "life": 0.3, "width": 6.0, "len": at.distance_to(q), "color": "c8a0ff"})
+			g2.beam(q.x, q.y, a_out, {"warn": 0.95, "life": 0.3, "width": 6.0, "len": 600.0, "color": "e8d8ff"})
+			P.later(g2, e2, 0.95, func(g3, _e3):
+				g3.efx("aurelia-glint", q.x, q.y, {"col": "e0c8ff", "a": 1.0})
+				P.ring_at(g3, q.x, q.y, 5, 44.0, a_out + 0.6, "gem:white", {"ghost": 0.12})))
+
 ## 화산 거북 수인 · 연쇄 분화: 균열에서 기체 쪽으로 연기 표식이 차례로 맺히고, 맺힌 차례대로 분화한다
 static func _x_turtle(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
@@ -821,6 +840,11 @@ static func _x_asmo(g, e, at: Vector2) -> void:
 			{"halt": 0.001, "hold": 0.5, "ghost": 0.5})
 
 # ── 세계수의 숲
+## 멜리사 · 벌집판: 균열 너머에서 보랏빛 "오~호호호" 가 울리고, 기체 둘레 9 × 4 칸 벌집판에 웃음 박자마다 위 띠부터 보랏빛 꿀이
+## 흐리게 차오른다(1.45초에 굳어 맞기 시작, 0.5초 뒤 터짐). 빈 칸이 안전하고, 기체가 선 칸은 늘 찬다 (melissa.gd 의 echo)
+static func _x_melissa(g, e, at: Vector2) -> void:
+	load("res://game/content/worlds/melissa.gd").echo(g, e, at)
+
 ## 버섯 지휘자 소녀 · 꼬마 버섯: 균열 너머 지휘봉이 박자를 짚으면 기체 둘레 세 곳에 꼬마 버섯(숲의 졸개 그대로)이 돋는다.
 ## 네 박을 센 뒤 포자로 터지고, 그 전에 잡으면 터지지 않는다
 static func _x_mushroom(g, e, at: Vector2) -> void:

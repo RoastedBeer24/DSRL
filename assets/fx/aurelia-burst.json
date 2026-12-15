@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "aurelia-burst 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 1",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 2",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 3",
+   "frame": {
+    "x": 252,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 4",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 5",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 6",
+   "frame": {
+    "x": 84,
+    "y": 72,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 7",
+   "frame": {
+    "x": 168,
+    "y": 72,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 8",
+   "frame": {
+    "x": 252,
+    "y": 72,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 9",
+   "frame": {
+    "x": 336,
+    "y": 72,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 10",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 11",
+   "frame": {
+    "x": 84,
+    "y": 144,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 12",
+   "frame": {
+    "x": 168,
+    "y": 144,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 13",
+   "frame": {
+    "x": 252,
+    "y": 144,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 14",
+   "frame": {
+    "x": 336,
+    "y": 144,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 15",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 16",
+   "frame": {
+    "x": 84,
+    "y": 216,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 17",
+   "frame": {
+    "x": 168,
+    "y": 216,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 18",
+   "frame": {
+    "x": 252,
+    "y": 216,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 19",
+   "frame": {
+    "x": 336,
+    "y": 216,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 20",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 21",
+   "frame": {
+    "x": 84,
+    "y": 288,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 22",
+   "frame": {
+    "x": 168,
+    "y": 288,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "aurelia-burst 23",
+   "frame": {
+    "x": 252,
+    "y": 288,
+    "w": 84,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "aurelia-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 420,
+   "h": 360
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "aurelia-burst",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/aurelia-burst",
+   "name": "DSRL aurelia hoard collapse",
+   "fps": 30,
+   "loop": false,
+   "frames": 24,
+   "frameSize": [
+    84,
+    72
+   ],
+   "pivot": [
+    42,
+    40
+   ],
+   "columns": 5
+  }
+ }
+}

@@ -31,7 +31,7 @@ const K := {
 	#    금화는 반사 뒤 mr_rn 개 금화 고리로 부서진다. 기체와 mr_min 보다 가깝게는 놓지 않는다
 	"mr_iv": 3.4, "mr_first": 1.0, "mr_warn": 1.05, "mr_life": 0.32, "mr_w": 6.0, "mr_min": 72.0, "mr_rn": 6, "mr_rsp": 46.0,
 	#    포즈: 맺혔다 퍼지는 보석 고리 둘 (루비·에메랄드가 번갈아 / 다이아몬드), 윙크: 손끝에서 맺힌 다이아몬드 셋이 기체로
-	"po_iv": 3.4, "po_first": 2.6, "po_n": 14, "po_sp": 56.0, "po_sp2": 40.0, "po_t": 0.55,
+	"po_iv": 3.4, "po_first": 3.5, "po_n": 14, "po_sp": 56.0, "po_sp2": 40.0, "po_t": 0.55,
 	"wk_iv": 1.7, "wk_first": 1.6, "wk_n": 3, "wk_spread": 0.26, "wk_sp": 112.0, "wk_t": 0.38,
 	# 2) 보물 더미: 금화 소나기 cs_iv 마다 기둥 cs_cols 개(하나는 기체 자리). cs_warn 예고 → 금화 cs_n 개가 cs_gap 간격으로 쏟아진다
 	"cs_iv": 4.6, "cs_first": 0.8, "cs_cols": 3, "cs_warn": 0.95, "cs_w": 14.0, "cs_n": 9, "cs_gap": 0.085, "cs_sp": 190.0, "cs_sep": 48.0,
@@ -41,15 +41,17 @@ const K := {
 	"hd_fsp": 300.0, "hd_row": 0.14, "hd_hold": 0.55, "hd_blink": 0.5, "hd_bsp": 72.0, "hd_gem_sp": 104.0, "hd_gem_t": 0.3,
 	#    보석 잔: ch_iv 마다 잔이 기울며 보석 부채 (맺혔다 날아간다)
 	"ch_iv": 2.5, "ch_first": 1.4, "ch_n": 5, "ch_spread": 0.9, "ch_sp": 84.0, "ch_t": 0.5,
-	# 3) 황금 숨결: bt_iv 마다. 보석 bt_n 개를 부채꼴(bt_spread)로 흩뿌린다(빠르기 bt_sp0~bt_sp1, 점점 느려진다)
-	#    → bt_wait 뒤 숨결 자리 예고(bt_warn: 부채꼴 + 심지 띠) → 숨결: 심지 광선(bt_cw 폭) + 보석이 금 조각상으로 굳는다
+	# 3) 황금 숨결: bt_iv 마다. 보석 bt_n 개를 부채꼴(bt_spread)로 흩뿌린다(빠르기 bt_sp0~bt_sp1)
+	#    (멀리 가는 것과 가까이 머무는 것이 섞여 부채꼴에 흩어진다) → bt_wait 뒤 숨결 자리 예고(bt_warn: 부채꼴 + 심지 띠)
+	#    → 숨결: 심지 광선(bt_cw 폭) + 보석이 그 자리에 금 조각상으로 굳는다
 	#    → bt_stand 뒤 bt_blink 깜빡이고 금박 조각 bt_split 개로 부서진다(bt_fsp)
-	"bt_iv": 5.4, "bt_first": 1.0, "bt_n": 13, "bt_spread": 1.3, "bt_sp0": 58.0, "bt_sp1": 112.0, "bt_t": 0.42, "bt_end": 22.0,
+	"bt_iv": 5.4, "bt_first": 1.0, "bt_n": 13, "bt_spread": 1.3, "bt_sp0": 38.0, "bt_sp1": 92.0, "bt_t": 0.42,
 	"bt_wait": 0.75, "bt_warn": 0.95, "bt_half": 0.72, "bt_cw": 16.0, "bt_life": 0.45, "bt_stand": 1.15, "bt_blink": 0.45,
 	"bt_split": 3, "bt_fsp": 58.0,
 	"r3_iv": 2.9, "r3_first": 3.0, "r3_n": 12, "r3_sp": 46.0, "r3_t": 0.45,
-	# 바닥(12% 아래) 나만 봐: 거울 금화 셋(fm_iv, 기체 위 fm_r 거리) + 황금 숨결(fb_iv) + 느린 보석 두 줄 나선(fs_iv)
-	"fm_iv": 3.0, "fm_first": 1.3, "fm_r": 92.0, "fb_iv": 5.0, "fb_first": 2.6, "fb_n": 11, "fs_iv": 0.34, "fs_sp": 50.0, "fs_w": 0.33,
+	# 바닥(12% 아래) 나만 봐: 거울 금화 셋(fm_iv, 기체 위 fm_r 거리) + 황금 숨결(fb_iv) + 느린 보석 두 줄 나선(fs_iv).
+	#    숨결 예고가 반사광 예고와 겹치지 않게 박자를 맞췄다 (거울 1.3·4.3·7.3… 숨결 4.6·10.6… → 숨결 예고 5.8~6.7초)
+	"fm_iv": 3.0, "fm_first": 1.3, "fm_r": 92.0, "fb_iv": 6.0, "fb_first": 4.6, "fb_n": 11, "fs_iv": 0.42, "fs_sp": 50.0, "fs_w": 0.36,
 	# 겹 1 동전 던지기(2구역부터): 아우렐리아가 금화를 튕겨 올리고, 기체 자리에 떨어질 자리 표시(L1_t) → 금화가 떨어져 L1_n 개 고리.
 	#    L1_k 번, L1_gap 간격(그때의 기체 자리)
 	"L1_iv": 4.8, "L1_first": 2.2, "L1_t": 1.0, "L1_k": 2, "L1_gap": 0.5, "L1_n": 8, "L1_sp": 56.0,
@@ -237,7 +239,7 @@ static func _breath(g, e, n: int) -> void:
 	for i in n:
 		var u: float = float(i) / (n - 1) - 0.5
 		var sp: float = lerpf(K.bt_sp0, K.bt_sp1, float((i * 7) % n) / (n - 1))
-		P.charged(g, m.x, m.y + 6.0, a + u * K.bt_spread, sp, _gem(i), K.bt_t, {"no_fx": true, "acc": -0.75, "max": K.bt_end, "tag": tag})
+		P.charged(g, m.x, m.y + 6.0, a + u * K.bt_spread, sp, _gem(i), K.bt_t, {"no_fx": true, "tag": tag})
 	var t1: float = K.bt_t + K.bt_wait
 	P.later(g, e, t1, func(g2, e2):
 		var m2 := _mouth(e2)
@@ -249,7 +251,7 @@ static func _breath(g, e, n: int) -> void:
 		g2.boss_attack(e2)
 		g2.efx("aurelia-breath", m2.x, m2.y, {"rot": a, "sc": 1.6, "a": 1.0})
 		g2.beam(m2.x, m2.y, a, {"warn": 0.0, "life": K.bt_life, "width": K.bt_cw, "len": 600.0, "color": COL})
-		g2.morph(tag, {"kind": "gem:gold", "stop": true, "acc": 0.0})
+		g2.morph(tag, {"kind": "gem:gold", "stop": true})
 		g2.shake = maxf(g2.shake, 0.15)
 		g2.sfx("boom", 0.1, 0.3, true))
 	var t3: float = t1 + K.bt_warn + K.bt_stand
@@ -376,7 +378,7 @@ static func _draw_spot(c, g, e, low: bool) -> void:
 	var srcs: Array = [Vector2(-10.0, -12.0), Vector2(g.W + 10.0, -12.0)]
 	if low: srcs.append(Vector2(g.W / 2.0, -20.0))
 	var warm := Color(PALE)
-	for s in srcs:
+	for s: Vector2 in srcs:
 		var d: Vector2 = (tgt - s).normalized()
 		var n := Vector2(-d.y, d.x)
 		var far: Vector2 = tgt + d * 18.0

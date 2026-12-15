@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/music-boss-aurelia.ogg-1cb25bb1e71c418e5f3882
 [params]
 
 loop=true
-loop_offset=17.2990
+loop_offset=17.299
 bpm=0
 beat_count=0
 bar_beats=4

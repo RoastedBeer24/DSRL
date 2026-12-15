@@ -19,6 +19,9 @@ var enemies := {
 		"death": func(g, e): P.ring(g, e, 6, 70.0, 0.3, "petal:pink")},
 	# 버섯 지휘자가 박자에 맞춰 돋우는 꼬마 버섯 (졸개. 잡으면 터지지 않는다). 웨이브에는 나오지 않는다
 	"sprout": {"spr": "mushling", "hp": 20.0, "r": 6.0, "score": 100, "fire": func(g, e): sprout_tick(g, e)},
+	# 멜리사의 일벌 근위병 (졸개. 쏴서 잡을 수 있고 몸에 닿으면 맞는다). 움직임·돌격은 melissa.gd 의 _bee_step,
+	# 그림은 멜리사 그리기(melissa-bee). 적 그림 skadiwolf 는 투명한 자리표
+	"mlbee": {"spr": "skadiwolf", "hp": 28.0, "r": 7.0, "score": 100, "death": func(g, e): g.efx("melissa-beepop", e.x, e.y, {"a": 1.0})},
 }
 
 const COL := "6fc46a"
@@ -142,6 +145,9 @@ var boss := {
 				g.efx("efx-forest-roots", e.v.rx, g.H - 2.0, {"sc": 1.3}),
 	],
 }
+
+# 두 번째 구역 보스: 꿀벌 여왕 멜리사 (실바와 구역마다 무작위로 번갈아 나온다)
+var more_bosses := [preload("res://game/content/worlds/melissa.gd").new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {

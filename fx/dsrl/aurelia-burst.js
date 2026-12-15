@@ -39,10 +39,10 @@ export function draw(p, t, o) {
   for (let i = 0; i < 22; i++) {
     const R = rng(o.seed, i);
     const a = R.range(Math.PI * 1.08, Math.PI * 1.92) + (i % 5 === 0 ? R.range(-0.9, 0.9) : 0);
-    const sp = R.range(55, 110), st = R.range(0, 0.06), spin = R.range(10, 22), ph0 = R.range(0, 6.28);
+    const sp = R.range(80, 150), st = R.range(0, 0.06), spin = R.range(10, 22), ph0 = R.range(0, 6.28);
     if (t < st) continue;
     const tt = t - st;
-    const x = Math.cos(a) * sp * tt * 0.75, y = Math.sin(a) * sp * tt + 150 * tt * tt;
+    const x = Math.cos(a) * sp * tt * 0.9, y = Math.sin(a) * sp * tt + 240 * tt * tt;
     const al = 1 - ease.inQuad(clamp((tt - 0.38) / 0.3));
     if (al <= 0.02) continue;
     const w = Math.abs(Math.cos(ph0 + tt * spin));
@@ -60,13 +60,13 @@ export function draw(p, t, o) {
     const R = rng(o.seed, 100 + i);
     const a = R.range(0, Math.PI * 2), sp = R.range(30, 60), st = R.range(0.02, 0.1);
     if (t < st) continue;
-    const tt = t - st, q = ease.outCubic(clamp(tt / 0.5));
+    const tt = t - st, q = ease.outCubic(clamp(tt / 0.55));
     const x = Math.cos(a) * sp * q * 0.9, y = Math.sin(a) * sp * q * 0.7 - 6 * q + 30 * tt * tt;
-    const g = (i & 1) ? 0 : 2, al = (1 - q) * 1.0;
+    const g = (i & 1) ? 0 : 2, al = 1 - ease.inQuad(q);
     const tw = Math.sin(tt * 45 + i) > 0.3;
-    p.blend(x, y, tw ? WHITE : G[g + 1], al);
-    p.blend(x + 1, y, G[g], al * 0.9); p.blend(x, y + 1, G[g], al * 0.9);
-    p.blend(x - 1, y, G[g + 1], al * 0.8); p.blend(x, y - 1, G[g + 1], al * 0.8);
+    p.blend(x, y, tw ? WHITE : G[g + 1], al); p.blend(x + 1, y, G[g + 1], al);
+    p.blend(x, y + 1, G[g], al); p.blend(x + 1, y + 1, G[g], al);
+    p.blend(x - 1, y, G[g], al * 0.8); p.blend(x + 2, y, G[g], al * 0.8); p.blend(x, y - 1, G[g + 1], al * 0.8); p.blend(x + 1, y + 2, G[g], al * 0.8);
     p.light(x, y, G[g + 1], 0.3 * al);
   }
 }

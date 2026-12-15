@@ -30,7 +30,7 @@ export function draw(p, t, o) {
   const cs = Math.cos(ang), sn = Math.sin(ang);
   const A = inA * outA;
   // 잔 (기운 좌표로 그린다)
-  for (let y = -10; y <= 11; y++) for (let x = -8; x <= 8; x++) {
+  for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++) {
     // 화면 점 (x, y) 를 잔 좌표로
     const u = x * cs + y * sn, v = -x * sn + y * cs;
     const hw = halfw(Math.round(v));

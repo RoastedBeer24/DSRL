@@ -55,11 +55,11 @@ const BOOK := {"open": 0.8, "pages": 3, "gap": 0.6, "flip": 0.75, "band": 14.0, 
 # ── 고유 강화 수치 (임시값)
 const RECITE := {"gap": 0.5, "n": 5, "dmg": 6.8, "w": 12.0}                         # 낭독: 한 줄을 한꺼번에
 const MARK := {"gap": 0.45, "dmg": 30.0, "pen": 2, "turn": 5.0, "t": 2.0, "vuln": 0.08}   # 책갈피
-const ENGRAVE := {"need": [12, 10], "dmg": [12.0, 14.0], "keep": 3.0, "ray": 40.0, "ray_dmg": 6.0}   # 별 새김
+const ENGRAVE := {"need": [12, 10], "dmg": [10.0, 12.0], "keep": 3.0, "ray": 40.0, "ray_dmg": 6.0}   # 별 새김
 const WIDE := {"n": 2, "range": 1.3, "every": 0.8}                                  # 넓은 하늘
-const NET := {"t": 1.0, "dps": 22.0}                                                # 천구 그물: 선이 남는다
+const NET := {"t": 1.0, "dps": 13.0}                                                # 천구 그물: 선이 남는다
 const PENTA := {"r": 24.0, "k": 0.3}                                                # 봉인 오망성: 한 선 k 배
-const BRAND := {"t": 2.5, "vuln": 0.1, "clear_r": 18.0}                             # 성좌 낙인
+const BRAND := {"t": 2.5, "vuln": 0.08, "clear_r": 18.0}                             # 성좌 낙인
 const OBLIV := {"max": 24, "dmg": 4.0}                                              # 망각의 장
 const UNSEAL := {"n": 20, "dmg": 7.0}                                               # 봉인 해제
 const HUSH := {"t": 3.0, "k": 0.4, "after": 8.0, "rate": 0.8}                       # 정숙
@@ -123,9 +123,9 @@ func init(g, p) -> void:
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
 		var a: float = s.get("alpha", 1.0)
-		if tr.size() > 1 and s.sp > 0.0: D.streak(c, tr[tr.size() - 1], Vector2(s.x, s.y), VIOLET, 0.55 * a, 1.2 * sc)
+		if tr.size() > 1 and s.sp > 0.0: D.streak(c, tr[1], Vector2(s.x, s.y), VIOLET, 0.55 * a, 1.4 * sc)
 		var sh = fxs.get("astreap-glyph")
-		if sh: D.fx_frame(c, sh, D.loop_frame(g, sh, s.seed), s.x, s.y, 0.62 * sc, Color(1, 1, 1, a))
+		if sh: D.fx_frame(c, sh, D.loop_frame(g, sh, s.seed), s.x, s.y, 0.8 * sc, Color(1, 1, 1, a))
 		else: c.draw_circle(Vector2(s.x, s.y), 2.0 * sc, PGOLD)
 	k.draw_mark = func(c, s):
 		var sh = fxs.get("astreap-bookmark")
@@ -522,9 +522,9 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var y: float = pg.y
 		var fade: float = 1.0 if not pg.done else 0.0
 		if pg.done: continue
-		var curl: float = 5.0 + 3.0 * sin(clamp((t - pg.t0) / BOOK.flip, 0.0, 1.0) * PI)
+		var curl: float = 10.0 + 6.0 * sin(clamp((t - pg.t0) / BOOK.flip, 0.0, 1.0) * PI)
 		# 종이 면 (넘어온 곳)
-		c.draw_rect(Rect2(0, 0, C.W, max(0.0, y - curl)), Color(PAPER, 0.10 * fade))
+		c.draw_rect(Rect2(0, 0, C.W, max(0.0, y - curl)), Color(PAPER, 0.13 * fade))
 		# 글줄: 짧은 획들이 줄지어 있고 군데군데 빈칸
 		var ly := 14.0
 		while ly < y - curl - 4.0:
@@ -551,7 +551,13 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var r0 := Vector2(C.W + 4, y - curl - tilt)
 		var l1 := Vector2(-4, y + tilt)
 		var r1 := Vector2(C.W + 4, y - tilt)
-		c.draw_colored_polygon(PackedVector2Array([l0, r0, r1, l1]), Color(PAPER, 0.55))
+		# 말린 종이 띠: 위(종이 안쪽, 연보라)에서 아래(밝은 종이)로
+		c.draw_polygon(PackedVector2Array([l0, r0, r1, l1]), PackedColorArray([Color(LAV, 0.25), Color(LAV, 0.25), Color(PAPER, 0.7), Color(PAPER, 0.7)]))
+		# 가장자리를 따라 흐르는 글자 반짝임
+		for j in 9:
+			var gx: float = fposmod(j * 31.0 + g.time * 90.0 * pg.dir, C.W)
+			var gy: float = lerp(l1.y, r1.y, gx / C.W) - 2.0
+			c.draw_rect(Rect2(gx, gy, 2, 1), Color(PGOLD if j % 3 == 0 else VIOLET, 0.9))
 		c.draw_line(l1, r1, Color(1, 1, 1, 0.95), 1.5)
 		c.draw_line(l0, r0, Color(LAV, 0.8), 1.0)
 		c.draw_polygon(PackedVector2Array([l1, r1, r1 + Vector2(0, 10), l1 + Vector2(0, 10)]),
@@ -593,9 +599,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var v: float = bm.t / LINK.life
 		var kk: float = 1.0 - v * v
 		var w: float = LINK.w * (1.0 - 0.6 * v)
-		c.draw_line(bm.a, bm.b, Color(VIOLET, 0.35 * kk), w * 2.2, true)
-		c.draw_line(bm.a, bm.b, Color(LAV, 0.85 * kk), w, true)
-		c.draw_line(bm.a, bm.b, Color(1, 1, 1, kk), max(1.0, w * 0.35), true)
+		c.draw_line(bm.a, bm.b, Color(VIOLET, 0.35 * kk), w * 3.0, true)
+		c.draw_line(bm.a, bm.b, Color(LAV, 0.85 * kk), w * 1.4, true)
+		c.draw_line(bm.a, bm.b, Color(1, 1, 1, kk), max(1.0, w * 0.5), true)
 		D.streak(c, bm.a, bm.b, LAV, 0.7 * kk, w * 0.6)
 		for q in [bm.a, bm.b]:
 			var L: float = 5.0 * kk + 1.0
