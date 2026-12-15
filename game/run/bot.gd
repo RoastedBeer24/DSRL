@@ -31,6 +31,18 @@ static func danger(g, pos: Vector2, hr: float) -> float:
 		var along: float = rel2.dot(dir)
 		var side: float = abs(rel2.cross(dir))
 		if along > 0.0 and along < bm.len + hr + 4.0 and side < bm.width / 2.0 + hr + 6.0: d += 300.0 if bm.t > bm.warn - 0.35 else 40.0
+		# 다가오는 벽: 0.9초 안에 닿을 토막 앞이면, 빠져나갈 수 있는 토막 끝(틈)에서 멀수록 위험하게 본다 (틈 쪽으로 미리 옮겨 가게)
+		if bm.vx != 0.0 and bm.life > 0.0 and along > -4.0 and along < bm.len + 4.0:
+			var nrm := Vector2(-dir.y, dir.x)
+			var s: float = rel2.dot(nrm)
+			var ds: float = -bm.vx * nrm.x
+			if s * ds < 0.0 and abs(s) < abs(ds) * 0.9:
+				var esc := 60.0
+				var p0 := Vector2(bm.x, bm.y)
+				for k2 in [0.0, bm.len]:
+					var ep: Vector2 = p0 + dir * k2
+					if ep.x > 8.0 and ep.x < C.W - 8.0 and ep.y > 20.0 and ep.y < C.H - 14.0: esc = min(esc, abs(along - k2))
+				d += 60.0 + esc * 1.5
 	return d
 
 ## 한 걸음의 조작. o: style(STYLE 의 한 칸), dash_farm(탄 사이로 적극 대시), burst(게이지가 차면 버스트, 기본 true)

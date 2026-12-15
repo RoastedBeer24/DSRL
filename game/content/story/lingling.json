@@ -1011,5 +1011,216 @@
     "text": "그 애 만나면 나눠 줄게. 혼자 먹으면 맛없으니까."
    }
   ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 소매 긴 손님. 실에 걸린 모습이 꼭 만두 같구나."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "만두?! 어디 어디? 아니 그보다, 링링이야! 강시고!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "시끄러운 강시네. 언니 거미줄에서 실컷 놀다 가렴."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "놀 시간 없어. 균열 닫으러 가는 길이거든?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "후후, 그럼 끊고 가 봐. 다 끊으면 간식 하나 줄게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "실 사이로 잘도 빠지네. 그럼 집을 지어 줄까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "배고픈 강시는 얌전히 있으렴. 울타리를 조인다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……어머나, 실이 다 끊겼네. 먹보한테 지다니."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "약속! 간식! 다 끊었으니까 간식!"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "후후, 이 사탕이면 될까. 검은 여우 아이가 어릴 때 좋아하던 거야."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "검은 여우? 그럼 그 애 몫은 남겨 둘게. ……반만."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 이마에 붙은 종이가 삐뚤어졌군."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "종이 아니고 부적이야! 링링이야, 강시!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "자세도 뻣뻣하고 소매는 너무 길고. 각도가 엉망이야."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "소매 안에 간식 넣기 딱 좋은 길이거든~"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……완벽하지 않은 건 깨뜨려 주지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "의외로 날렵하군. 그럼 거울 속 너와 겨뤄 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "소매 속에서 뭘 꺼내 먹는 거냐! 여섯 겹으로 비추마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……금이 갔어. 과자 부스러기 흘리는 강시한테."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "언니도 하나 먹어! 단 거 먹으면 얼굴 좀 풀려!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……이런 걸 입에 넣다니. 학원 문제아도 늘 이랬지."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "문제아? 그 애도 과자 좋아해?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "훔쳐 먹는 걸 좋아했지. ……하나만 받아 두마."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "와~ 이마에 QR 코드? 아, 부적이구나~ 구식 개체네."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "구식 아니야! 강시 링링이야!"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "강시? 데이터에 없어~ 그럼 그냥 버그로 처리할게!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "버그? 벌레는 안 먹어! 근데 그 큐브, 젤리 같아 맛있어 보인다~"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "머, 먹지 마! 서버야, 그거! 허접 강시!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "탄 스치면서 웃는 거 뭐야~ 그럼 렉 걸어 줄게!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "더 다가오지 마! 큐브 노리는 거 다 보여! 방화벽!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 먹는 생각만 하는 애한테 졌어…"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "이겼으니까 큐브 한 입만~"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "안 된다니까! ……자, 대신 이거. 배급 영양 바."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "우와, 고마워! 근데 이거 몇 년 된 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "몰라~ FA들 보급품 남은 거야. 맛없어도 반품 안 돼!"
+   }
+  ]
  }
 }

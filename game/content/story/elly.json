@@ -1021,5 +1021,221 @@
     "text": "다녀올게요. 밥도 잘 챙겨 먹을게요. 실바 님이 또 걱정하실 테니까."
    }
   ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 엘프 아가씨. 활시위도 실이니 우린 친척이네?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엘리예요. 균열로 가는 길이에요. 실을 걷어 주세요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "걸린 건 다 내 것이란다. 그 고운 귀도."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "화살은 실 사이로도 지나가요. 겨눌게요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "후후, 그 눈빛 좋다. 어디 꿰어 보렴."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "마디만 골라 쏘는구나. 그럼 거미집은 어떨까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "눈 좋은 아가씨는 감옥이야. 울타리를 조인다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……어머나. 실이 다 끊겼어. 한 번도 안 흔들리더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "실이 튕길 때 금 매듭은 움직이지 않았어요. 거기만 봤어요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그걸 본 건 네가 두 번째야. 처음은 검은 여우 아이였지."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그분도 눈이 좋았나 봐요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋았지. 너무 멀리까지 봐서 탈이었지만. ……가렴."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 엘프로군. 활을 든 자세는 꽤 반듯하네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엘리예요. 균열로 가는 길이에요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "반듯하지만 완벽하진 않아. 시위가 0.5도 기울었어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그 0.5도로 바람을 읽어요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "변명이군. 거울 앞에서 증명해 봐라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "반사된 길까지 읽는군. 그럼 거울 속 너와 겨뤄 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 한 번도 안 흔들리지? 여섯 겹으로 비춰 주마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……금이 갔어. 0.5도 기운 화살에."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "완벽한 각도는 바람이 불면 틀려요. 그래서 조금 비워 둬요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……빈틈을 일부러 둔다라. 문제아가 그런 말을 했으면 혼냈을 텐데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그분은 아마 일부러가 아니었겠죠."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "정답이다. 가라, 엘프."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "와~ 활? 조준 보정도 없이 그걸로 맞혀? 원시 장비네~"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엘리예요. 조준은 제 눈으로 해요."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "눈으로? 푸흡, 허접~ 내 커서는 자동 추적이거든!"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "쫓아오는 건 피하면 돼요. 숨을 고르고요."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "그 숨, 끊어 줄게~ 패킷 맛 좀 봐!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "침착한 척은~ 그럼 건너뛰는 탄도 읽어 봐!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 안 흔들려?! 커서가 피해 다니잖아! 방화벽!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 화살 한 대에 서버가 뚫렸어…"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "글리치 직전에 표식이 먼저 떠요. 그걸 보고 있었어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……그거, FA들 때문에 넣은 거야. 아군 오사 막으려고."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 시안 씨는 다정한 관제사네요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "다, 다정은 무슨! 규정이야, 규정! 빨리 가!"
+   }
+  ]
  }
 }

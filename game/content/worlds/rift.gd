@@ -1,7 +1,14 @@
 # 최종 구역: 균열의 근원. final 세계는 구역 무작위 뽑기에 들어가지 않고 마지막에만 나온다.
+# 니힐은 2페이즈부터 차원을 하나씩 찢어 열고, 그 세계의 힘(세계 파일의 nihil.phase, '바탕')을 빌린다.
+# 차원이 열려 있는 동안에는 일정한 박자로 하늘 한쪽에 작은 균열이 벌어지고, 그 너머에 그 세계 보스(구역 보스·중간보스)의
+# 그림자가 비치며 그 기술을 균열풍으로 한 번 쓴다('메아리'). 메아리가 울리는 동안 바탕과 니힐 자신의 탄은 숨을 고른다.
+# 종막에서는 열었던 세 차원의 메아리가 차례로 돌아온다. 메아리 일정은 시간으로 정해져 있어 게스트도 같은 그림을 그린다.
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
+# 세계 목록(index.gd)은 이 파일을 미리 불러오므로, 여기서는 쓸 때 불러온다 (서로 미리 부르면 순환)
+const INDEX := "res://game/content/index.gd"
 
 var id := "rift"
 var name := "균열의 근원"
@@ -10,38 +17,53 @@ var music := "boss-nihil"     # 웨이브 없이 바로 보스라 처음부터 �
 var bg := ["14081c", "221030", "341848", "e0b0ff"]
 var enemies := {}
 
-# 균열: 선을 따라 조각이 맺혔다가 양옆으로 갈라져 나간다
-static func crack(g, n: int, kind: String) -> void:
+const VIO := "b47aff"
+
+# 메아리 수치 (전부 임시값)
+#   iv 메아리 간격(종막은 fin_iv), first 페이즈 시작 뒤 첫 메아리, open 균열이 벌어져 그림자가 비치는 예고 시간,
+#   rest 시전 뒤 바탕이 쉬는 시간, life 시전 뒤 균열이 닫히기까지, calm 차원이 열린 직후 바탕이 쉬는 시간,
+#   ax·ay 균열 자리(화면 가운데에서 좌우로 번갈아)
+const NX := {"iv": 5.4, "fin_iv": 5.0, "first": 2.4, "open": 0.8, "rest": 1.4, "life": 2.3, "calm": 1.1, "ax": 94.0, "ay": 64.0}
+
+# 차원마다 메아리로 불러내는 보스 (차례대로 돈다). 둘째가 그 세계의 대표 구역 보스다 (종막은 둘째부터 되돌아온다)
+const SRC := {
+	"youkai": ["tsuzura", "kuroha", "raijuu"],
+	"fantasy": ["mirabel", "noel", "runeknight"],
+	"scifi": ["cyan", "fa00", "wirewalker"],
+	"temple": ["crabgate", "lyra", "jellyfish"],
+	"clockwork": ["gearwright", "elise", "bellringer"],
+	"underworld": ["yaksha", "shiori", "rakshasa"],
+	"desert": ["sandspirit", "nefer", "scorpion"],
+	"dokkaebi": ["gseundae", "hongran", "gseusae"],
+	"aurora": ["whale", "sigri", "yeti"],
+	"dragon": ["turtle", "igna", "phoenix"],
+	"library": ["serpent", "astrea", "octopus"],
+	"forest": ["mushroom", "silva", "beetle"],
+}
+
+# 균열: 선을 따라 조각이 맺혔다가(흐림) 양옆으로 갈라져 나간다. col 은 하늘이 찢어지는 빛깔
+static func crack(g, n: int, kind: String, col := "ffffff") -> void:
 	var o := Vector2(30.0 + g.rng.randf() * (g.W - 60.0), 40.0 + g.rng.randf() * 150.0)
 	var a: float = g.rng.randf() * PI
-	g.efx("efx-rift-tear", o.x, o.y, {"rot": a, "sc": n / 9.0, "sp": 1.6, "a": 0.95})   # 이펙트: 하늘에 금이 가 벌어진다
+	g.efx("efx-rift-tear", o.x, o.y, {"rot": a, "sc": n / 9.0, "sp": 1.6, "a": 0.95, "col": col})   # 이펙트: 하늘에 금이 가 벌어진다
 	for i in n:
 		var d: float = (i - (n - 1) / 2.0) * 13.0
 		var q := o + Vector2(cos(a), sin(a)) * d
 		if q.x < 4.0 or q.x > g.W - 4.0 or q.y < 4.0: continue
 		for s in [-1.0, 1.0]:
-			g.shoot(q.x, q.y, a + s * PI / 2, 5.0, kind, {"acc": 2.6, "max": 132.0})
+			g.shoot(q.x, q.y, a + s * PI / 2, 5.0, kind, {"acc": 2.6, "max": 132.0, "ghost": 0.4})
 
 # 1페이즈 '들이쉼': 화면 가장자리에서 공허 구체가 니힐에게 빨려 들고, 잠시 뒤 하얀 조각으로 내쉰다
 static func inhale(g, e, n: int) -> void:
+	g.boss_attack(e)
 	for i in n:
 		var a: float = float(i) / n * TAU + g.rng.randf() * 0.15
 		var x: float = e.x + cos(a) * 190.0
 		var y: float = e.y + sin(a) * 190.0
 		if y < -10.0: continue
-		g.shoot(x, y, a + PI, 26.0, "void:violet", {"acc": 1.1, "max": 104.0, "fuse": 2.3})
+		g.shoot(x, y, a + PI, 26.0, "void:violet", {"acc": 1.1, "max": 104.0, "fuse": 2.3, "ghost": 0.35})
 	e.v.exhale = e.pt + 2.4
 	g.efx("efx-rift-inhale", 0.0, 0.0, {"follow": e.id, "under": true, "a": 0.95})   # 이펙트: 공허를 들이쉬는 소용돌이
-
-## 열린 차원의 힘: 이 페이즈에 연 세계의 패턴. 세계 파일의 nihil.phase 를 부른다
-static func dim(g, e) -> void:
-	var w = g.dim_world(e)
-	if w and w.get("nihil"):
-		# 이펙트: 차원이 열린 직후 한 번, 그 세계의 빛깔로 공허의 꽃이 핀다
-		if not e.v.has("dim_fx"):
-			e.v.dim_fx = true
-			g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.3, "col": w.bg[3]})
-		w.nihil.phase.call(g, e)
 
 # 1페이즈 '찢김': 기체 근처를 지나는 비스듬한 금이 하늘을 가로질러 벌어진다 (예고 띠 → 공허의 광선)
 static func tear(g, e) -> void:
@@ -51,23 +73,664 @@ static func tear(g, e) -> void:
 	var a: float = PI / 2 + (g.rng.randf() - 0.5) * 1.6
 	var d := Vector2(cos(a), sin(a))
 	var s0: Vector2 = q - d * 600.0
-	g.beam(s0.x, s0.y, a, {"warn": 1.1, "life": 0.35, "width": 9.0, "color": "b47aff", "len": 1200.0})
+	g.beam(s0.x, s0.y, a, {"warn": 1.1, "life": 0.35, "width": 9.0, "color": VIO, "len": 1200.0})
 	# 이펙트: 예고 띠 한가운데에서 하늘이 찢어져 벌어지다가, 광선이 지나간 뒤 닫힌다 (가장 넓을 때가 광선이 나갈 때)
 	g.efx("efx-rift-tear", q.x, q.y, {"rot": a, "sc": 1.4, "sp": 0.6})
 
-# 종막의 바닥(체력 12% 아래) · 공허 개화: 세 갈래 공허 나선 + 하늘의 균열 + 기체를 감싸는 조각 고리(한 곳이 빈다)
+# ══ 열린 차원과 메아리
+
+## 메아리 박자 (종막은 조금 빠르다)
+static func _iv(e) -> float:
+	return NX.fin_iv if e.phase >= 3 else NX.iv
+
+## tm 초에 보이는 메아리 번호와 그 시전 시각으로부터 지난 초 [k, u]. 없으면 k = -1
+static func echo_k(e, tm: float) -> Array:
+	var iv: float = _iv(e)
+	var k := int(floor((tm - NX.first + NX.open) / iv))
+	if k < 0: return [-1, 0.0]
+	var u: float = tm - (NX.first + k * iv)
+	return [k, u] if u >= -NX.open and u <= NX.life else [-1, 0.0]
+
+## 메아리가 울리는 동안(균열이 벌어질 때부터 시전 뒤 rest 초까지) 바탕과 니힐 자신의 패턴은 쉰다
+static func echo_busy(e, tm: float) -> bool:
+	var r: Array = echo_k(e, tm)
+	return r[0] >= 0 and r[1] <= NX.rest
+
+## k 번째 메아리가 불러내는 [세계 id, 보스 id]. 열린 차원 페이즈는 그 차원의 보스를 차례로,
+## 종막은 열었던 세 차원을 번갈아 (대표 구역 보스부터). 메아리를 정하지 않은 세계면 빈 배열
+static func echo_src(e, k: int) -> Array:
+	if e.dims.is_empty() or e.phase < 1: return []
+	var wid: String
+	var i: int
+	if e.phase >= 3:
+		wid = e.dims[k % e.dims.size()]
+		i = (k / e.dims.size() + 1) % 3
+	else:
+		wid = e.dims[min(e.phase - 1, e.dims.size() - 1)]
+		i = k % 3
+	var ids: Array = SRC.get(wid, [])
+	if ids.is_empty(): return []
+	return [wid, ids[i % ids.size()]]
+
+## k 번째 메아리의 균열 자리 (좌우 번갈아)
+static func echo_at(g, k: int) -> Vector2:
+	return Vector2(g.W / 2 + (NX.ax if k % 2 == 0 else -NX.ax), NX.ay)
+
+## 기체가 지나온 자리 (0.25초마다, 최근 12곳). 그슨대의 메아리가 쓴다
+static func _trail(g, e) -> void:
+	if not P.tick(g, e, "xtr", 0.25): return
+	var tp = g.target_for(e.x, e.y)
+	var tr: Array = e.v.get("xtr", [])
+	tr.append(Vector2(tp.x, tp.y))
+	if tr.size() > 12: tr.pop_front()
+	e.v.xtr = tr
+
+## 열린 차원 페이즈의 한 걸음. 차원이 열린 순간의 연출, 메아리, 그 세계의 힘(바탕).
+## 바탕을 돌린 걸음이면 true (니힐 자신의 탄도 이때만 쏜다)
+static func dim_step(g, e) -> bool:
+	P.run_later(g, e)
+	_trail(g, e)
+	var w = g.dim_world(e)
+	if w == null or not w.get("nihil"): return true
+	# 차원이 열린 직후: 그 세계의 빛깔로 공허의 꽃이 피고, 닫히는 균열의 잔상. 잠깐 고요하다
+	if not e.v.has("dim_fx"):
+		e.v.dim_fx = true
+		g.boss_attack(e)
+		g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.5, "col": w.bg[3]})
+		g.efx("efx-rift-tear", e.x, e.y + 10.0, {"rot": PI / 2, "sc": 2.4, "sp": 0.7, "col": w.bg[3]})
+	# 니힐은 가운데 가까이에 머문다 (양옆 위가 메아리 균열 자리)
+	e.v.pos = Vector2(g.W / 2 + sin(e.pt * 0.5) * 40.0, 84.0 + sin(e.pt * 0.9) * 6.0)
+	# 메아리
+	var k: int = e.v.get("ek", 0)
+	if e.pt >= NX.first + k * _iv(e):
+		e.v.ek = k + 1
+		var src: Array = echo_src(e, k)
+		if not src.is_empty():
+			var at := echo_at(g, k)
+			g.boss_attack(e)
+			var wc: String = load(INDEX).world(src[0]).bg[3]
+			g.efx("efx-rift-bloom-white", at.x, at.y, {"sc": 0.6, "col": wc, "a": 0.8})   # 이펙트: 균열 너머 그림자가 기술을 쓰는 순간
+			_cast(g, e, src[1], at)
+	if e.pt < NX.calm or echo_busy(e, e.pt): return false
+	w.nihil.phase.call(g, e)
+	return true
+
+static func _cast(g, e, bid: String, at: Vector2) -> void:
+	match bid:
+		"tsuzura": _x_tsuzura(g, e, at)
+		"kuroha": _x_kuroha(g, e, at)
+		"raijuu": _x_raijuu(g, e, at)
+		"mirabel": _x_mirabel(g, e, at)
+		"noel": _x_noel(g, e, at)
+		"runeknight": _x_runeknight(g, e, at)
+		"cyan": _x_cyan(g, e, at)
+		"fa00": _x_fa00(g, e, at)
+		"wirewalker": _x_wirewalker(g, e, at)
+		"crabgate": _x_crabgate(g, e, at)
+		"lyra": _x_lyra(g, e, at)
+		"jellyfish": _x_jellyfish(g, e, at)
+		"gearwright": _x_gearwright(g, e, at)
+		"elise": _x_elise(g, e, at)
+		"bellringer": _x_bellringer(g, e, at)
+		"yaksha": _x_yaksha(g, e, at)
+		"shiori": _x_shiori(g, e, at)
+		"rakshasa": _x_rakshasa(g, e, at)
+		"sandspirit": _x_sandspirit(g, e, at)
+		"nefer": _x_nefer(g, e, at)
+		"scorpion": _x_scorpion(g, e, at)
+		"gseundae": _x_gseundae(g, e, at)
+		"hongran": _x_hongran(g, e, at)
+		"gseusae": _x_gseusae(g, e, at)
+		"whale": _x_whale(g, e, at)
+		"sigri": _x_sigri(g, e, at)
+		"yeti": _x_yeti(g, e, at)
+		"turtle": _x_turtle(g, e, at)
+		"igna": _x_igna(g, e, at)
+		"phoenix": _x_phoenix(g, e, at)
+		"serpent": _x_serpent(g, e, at)
+		"astrea": _x_astrea(g, e, at)
+		"octopus": _x_octopus(g, e, at)
+		"mushroom": _x_mushroom(g, e, at)
+		"silva": _x_silva(g, e, at)
+		"beetle": _x_beetle(g, e, at)
+
+static func _aim_from(g, at: Vector2) -> float:
+	var tp = g.target_for(at.x, at.y)
+	return atan2(tp.y - at.y, tp.x - at.x)
+
+# ── 요괴
+## 츠즈라 · 은실 걸기: 기체 위쪽을 비스듬히 가로지르는 은실(예고)에 이슬이 맺혀 매달리고, 떨린 뒤 튕기면 실과 수직으로(기체 쪽) 튕겨 나간다.
+## 정상파라 배는 빠르고 마디 쪽은 느리며, 두 마디 자리는 비어 있다
+static func _x_tsuzura(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	e.v.xs = e.v.get("xs", 0) + 1
+	var tag := "nxs%d" % e.v.xs
+	var tilt: float = (0.14 + g.rng.randf() * 0.16) * (1.0 if e.v.xs % 2 else -1.0)
+	var L := 380.0
+	var d := Vector2(cos(tilt), sin(tilt))
+	var c := Vector2(g.W / 2 + (g.rng.randf() - 0.5) * 70.0, clamp(tp.y - 78.0 - g.rng.randf() * 30.0, 130.0, g.H - 150.0))
+	var st: Vector2 = c - d * L / 2.0
+	var nrm := Vector2(-d.y, d.x)
+	if nrm.dot(Vector2(tp.x - c.x, tp.y - c.y)) < 0.0: nrm = -nrm
+	var na: float = nrm.angle()
+	var T := 1.45
+	g.beam(st.x, st.y, tilt, {"warn": T, "life": 0.35, "width": 1.0, "color": "dcd8ff", "len": L, "style": "silk", "wave": 3})
+	P.later(g, e, 0.25, func(g2, _e2):
+		var s := 0.0
+		while s <= L:
+			var q: Vector2 = st + d * s
+			var near: float = minf(absf(s - L / 3.0), absf(s - L * 2.0 / 3.0))
+			if near > 14.0 and q.x > 4.0 and q.x < g2.W - 4.0:
+				var kind: String = "dew:violet" if int(s / 13.0) % 3 else "dew:silver"
+				g2.shoot(q.x, q.y, na, 30.0 + 44.0 * absf(sin(3.0 * PI * s / L)), kind, {"halt": 0.001, "hold": T - 0.25, "ghost": 0.6, "tag": tag})
+			s += 13.0)
+	P.later(g, e, T - 0.35, func(g2, _e2): g2.morph(tag, {"blink": 0.35}))
+	P.later(g, e, T, func(g2, _e2):
+		for j in 3:
+			var q: Vector2 = st + d * (L * (j + 0.5) / 3.0)
+			g2.efx("efx-tsuzura-pluck", q.x, q.y, {"rot": tilt})
+		g2.morph(tag, {"ntag": ""}))
+
+## 쿠로하 · 균열 꿰매기: 기체 곁에 니힐의 균열이 벌어지고, 쿠로하의 그림자가 검은 부적으로 그 균열을 꿰맨다(흐림).
+## 다 꽂히면 부적이 균열과 수직으로 번갈아 양쪽으로 튀어 나가고, 그림자 둘레에 보랏빛 여우불 고리가 핀다
+static func _x_kuroha(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	e.v.xk = -e.v.get("xk", 1.0)
+	var tilt: float = 0.32 * e.v.xk + (g.rng.randf() - 0.5) * 0.12
+	var c := Vector2(g.W / 2 + (g.rng.randf() - 0.5) * 50.0, clamp(tp.y + (g.rng.randf() - 0.5) * 60.0, 150.0, g.H - 60.0))
+	var d := Vector2(cos(tilt), sin(tilt))
+	var nrm := Vector2(-d.y, d.x)
+	var n := 7
+	var gap := 38.0
+	var half: float = (n - 1) / 2.0 * gap + 24.0
+	var t := 1.1
+	P.warn_line(g, c.x - d.x * half, c.y - d.y * half, tilt, t, 3.0, "ff4a6a", half * 2.0)
+	g.efx("efx-rift-tear", c.x, c.y, {"rot": tilt, "sc": 2.0, "sp": 0.9, "col": "ff8aa0"})   # 이펙트: 니힐의 균열이 벌어지고
+	g.efx("efx-layer-kuroha-stitch", c.x, c.y, {"rot": tilt, "sp": 1.0 / t})   # 쿠로하가 꿰맨다
+	g.efx("efx-youkai-ofuda-fan", at.x, at.y, {"rot": atan2(c.y - at.y, c.x - at.x), "sc": 0.9, "a": 0.7})
+	var flip: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+	for i in n:
+		var q: Vector2 = c + d * (i - (n - 1) / 2.0) * gap
+		if q.x < 6.0 or q.x > g.W - 6.0: continue
+		var s: float = flip if i % 2 == 0 else -flip
+		P.charged(g, q.x, q.y, atan2(nrm.y * s, nrm.x * s), 50.0, "ofuda:dark", t + i * 0.03, {"no_fx": true, "acc": 0.6, "max": 104.0})
+	g.efx("efx-youkai-seal", at.x, at.y, {"under": true, "sc": 0.8})
+	P.charged_ring(g, at.x, at.y, 10, 56.0, g.rng.randf() * TAU, "flame:violet", 0.7, {"av": 0.3 * e.v.xk, "no_fx": true})
+	P.later(g, e, 0.7, func(g2, _e2): g2.efx("efx-youkai-foxfire-ring-violet", at.x, at.y, {"sc": 0.9}))
+
+## 뇌수 수인 · 낙뢰: 기체 자리와 그 바깥쪽(벽 쪽)에 세로 예고 띠 → 차례로 낙뢰. 떨어진 높이에 불꽃이 남는다 (안쪽으로 비킨다)
+static func _x_raijuu(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var ty: float = tp.y
+	g.efx("efx-youkai-spark", at.x, at.y)
+	var sd: float = -1.0 if tp.x < g.W / 2 else 1.0
+	for i in 2:
+		var x: float = clamp(tp.x + i * sd * 70.0, 12.0, g.W - 12.0)
+		var wt: float = 1.0 + i * 0.3
+		g.beam(x, -10.0, P.DOWN, {"warn": wt, "life": 0.22, "width": 12.0, "color": "ffe04a", "len": 520.0})
+		P.later(g, e, wt, func(g2, _e2):
+			g2.efx("efx-youkai-thunder", x, ty)
+			for s in [-1.0, 1.0]: g2.shoot(x, ty, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2, "ghost": 0.4}))
+
+# ── 마법 왕국
+## 미라벨 · 거울 반사: 반대쪽에 거울이 맺히고, 균열 → 거울 → (지금 기체 자리)로 꺾이는 두 마디 광선이 예고 뒤 나간다. 빛을 받은 거울은 깨진다
+static func _x_mirabel(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var sd: float = 1.0 if at.x < g.W / 2 else -1.0
+	var m := Vector2(g.W / 2 + sd * 100.0, clamp(tp.y - 150.0, 190.0, 290.0))
+	var t := Vector2(tp.x, tp.y)
+	var f: Vector2 = (at - m).normalized() + (t - m).normalized()
+	if f.length() < 0.01: f = (at - m).normalized().orthogonal()
+	var w := 1.0
+	g.efx("efx-mirabel-mirror", m.x, m.y, {"rot": f.angle() + PI / 2.0, "sp": 1.6 / (w + 0.6), "sc": 1.5})
+	g.efx("efx-mirabel-glint", m.x, m.y, {"sc": 0.7})
+	var o := {"warn": w, "life": 0.3, "width": 7.0, "color": "d8c0ff"}
+	g.beam(at.x, at.y, (m - at).angle(), o.merged({"len": at.distance_to(m)}))
+	g.beam(m.x, m.y, (t - m).angle(), o.merged({"len": 560.0}))
+	P.later(g, e, w, func(g2, _e2): g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 1.3}))
+	P.later(g, e, w + 0.35, func(g2, _e2):
+		g2.efx("efx-mirabel-shatter", m.x, m.y)
+		P.ring_at(g2, m.x, m.y, 6, 38.0, g2.rng.randf() * TAU, "mirror:violet", {"ghost": 0.2, "acc": 0.6, "max": 80.0}))
+
+## 노엘 · 공허 물약: 기체 앞 세 자리(빛이 모여 표시)로 물약병이 포물선 없이 곧장 날아가, 닿는 순간 깨지며 별 고리가 된다
+static func _x_noel(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	g.efx("efx-fantasy-magic-circle-violet", at.x, at.y, {"sc": 0.8})
+	for i in 3:
+		var q := Vector2(clamp(tp.x + (i - 1) * 58.0, 16.0, g.W - 16.0), clamp(tp.y - 72.0 + absf(i - 1) * 26.0, 120.0, g.H - 60.0))
+		var dv: Vector2 = q - at
+		var ft: float = 0.95 + i * 0.12
+		g.efx("efx-gather-pink", q.x, q.y, {"sp": 0.5 / ft})
+		g.shoot(at.x, at.y, dv.angle(), dv.length() / ft, "potion:green", {"fuse": ft, "on_fuse": func(g2, b):
+			g2.efx("efx-fantasy-potion-pop-void", b.x, b.y)
+			g2.efx("efx-layer-noel-twinkle-violet", b.x, b.y)
+			P.ring_at(g2, b.x, b.y, 8, 58.0, i * 0.4, "star:pink" if i % 2 == 0 else "star:blue", {"ghost": 0.12})})
+
+## 룬 검기사 · 룬 감옥: 기체를 둘러싼 룬 고리가 새겨진 뒤 안쪽으로 조여 온다. 화면 안쪽을 향한 한쪽이 비어 있다
+static func _x_runeknight(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	g.efx("efx-fantasy-magic-circle-blue", at.x, at.y, {"sc": 0.8})
+	var gap: float = atan2(g.H * 0.55 - tp.y, g.W / 2 - tp.x) + (g.rng.randf() - 0.5) * 1.4
+	for i in 16:
+		var a: float = float(i) / 16.0 * TAU
+		if abs(angle_difference(a, gap)) < 0.45: continue
+		var x: float = tp.x + cos(a) * 78.0
+		var y: float = tp.y + sin(a) * 78.0
+		if x < 4.0 or x > g.W - 4.0 or y < 4.0 or y > g.H - 4.0: continue
+		P.charged(g, x, y, a + PI, 42.0, "glyph:violet", 0.9, {"no_fx": true})
+		if i % 2 == 0: g.efx("efx-fantasy-rune-mark", x, y, {"sc": 0.7, "sp": 1.0 / 0.9, "col": "e0c8ff"})
+
+# ── 폐허 도시
+## 시안 · 패킷 전송: 하늘 양쪽에 홀로그램 창이 열리는 동안 창에서 기체 쪽으로 예고선 → 물결치는 데이터 탄 줄기
+static func _x_cyan(g, e, at: Vector2) -> void:
+	for sd in [-1.0, 1.0]:
+		var x: float = clamp(g.W / 2 + sd * (66.0 + g.rng.randf() * 30.0), 34.0, g.W - 34.0)
+		var y: float = 120.0 + g.rng.randf() * 30.0
+		var cyan: bool = sd < 0.0
+		g.efx("cyan-window" if cyan else "cyan-window-pink", x, y, {"a": 0.95})
+		var tp = g.target_for(x, y)
+		var a: float = atan2(tp.y - y, tp.x - x)
+		P.warn_line(g, x, y, a, 0.6, 3.0, "4af0e8" if cyan else "ff5fc8")
+		for i in 9:
+			P.later(g, e, 0.6 + i * 0.085, func(g2, _e2): g2.shoot(x, y, a + sin(i * 0.9) * 0.09, 150.0, "packet:cyan" if cyan else "packet:pink"))
+	g.efx("cyan-band", g.W / 2, at.y + 40.0, {"a": 0.7})
+
+## FA-00 · 레이더: 균열에서 일곱 갈래 광선 예고가 한쪽 끝부터 차례로 켜지고 차례로 나간다 (갈래 사이가 안전)
+static func _x_fa00(g, e, at: Vector2) -> void:
+	g.efx("efx-scifi-pulse", at.x, at.y)
+	var a0: float = _aim_from(g, at)
+	e.v.xr = -e.v.get("xr", 1.0)
+	for i in 7:
+		var a: float = a0 + (i - 3) * 0.26 * e.v.xr
+		g.beam(at.x, at.y, a, {"warn": 0.9 + i * 0.13, "life": 0.25, "width": 7.0, "color": "5ff0ff"})
+
+## 와이어 개조병 · 교차 와이어: 화면 위 두 모서리에서 기체 쪽으로 엇갈린 줄(예고) → 줄을 따라 탄이 흐른다
+static func _x_wirewalker(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	for sx in [-1.0, 1.0]:
+		var x: float = 0.0 if sx < 0 else g.W
+		var a: float = atan2(tp.y - 30.0, tp.x - x) + sx * 0.12
+		P.warn_line(g, x, 30.0, a, 0.75, 4.0, "c0c8d8")
+		P.later(g, e, 0.75, func(g2, _e2):
+			g2.efx("efx-scifi-wire-snap", x, 30.0, {"rot": a, "a": 0.95})
+			for j in 8: g2.shoot(x, 30.0, a, 90.0 + j * 14.0, "rice:cyan"))
+
+# ── 가라앉은 신전
+## 수문 게 수인 · 수문: 기체 근처 틈 하나만 남기고 양쪽 문이 닫힌다 (깜빡이는 예고 뒤)
+static func _x_crabgate(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 40.0, g.W - 40.0)
+	var gw := 48.0
+	var lw: float = gx - gw / 2.0
+	var rw: float = g.W - (gx + gw / 2.0)
+	var o := {"warn": 1.15, "life": 0.45, "color": "ff7a50", "len": 520.0}
+	g.beam(lw / 2.0, -10.0, P.DOWN, o.merged({"width": lw}))
+	g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw}))
+	P.later(g, e, 1.15, func(g2, _e2):
+		for y in [130.0, 250.0, 370.0]:
+			g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
+			g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
+
+## 리라 · 음파: 균열 너머의 노래. 물결치는 음표 고리 둘이 반 박자 엇갈려 맺혔다 퍼진다 (두 고리는 반 칸 비껴 선다)
+static func _x_lyra(g, e, at: Vector2) -> void:
+	g.efx("efx-temple-song-violet", at.x, at.y, {"sc": 1.3})
+	P.charged_ring(g, at.x, at.y, 16, 60.0, 0.0, "note:violet", 0.6, {"wa": 0.3, "wf": 5.5, "no_fx": true})
+	P.later(g, e, 0.55, func(g2, _e2):
+		g2.efx("efx-temple-song", at.x, at.y, {"sc": 1.3})
+		P.charged_ring(g2, at.x, at.y, 16, 60.0, TAU / 32.0, "note:pink", 0.6, {"wa": -0.3, "wf": 5.5, "no_fx": true}))
+
+## 해파리 수인 · 촉수: 기체 쪽으로 세 갈래 반투명 띠(예고) → 그 자리를 휩쓴다
+static func _x_jellyfish(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	for i in [-1, 0, 1]:
+		g.beam(at.x, at.y, a + i * 0.55, {"warn": 1.0, "life": 0.55, "width": 10.0, "color": "c8a0ff", "len": 440.0})
+	P.later(g, e, 1.0, func(g2, _e2): g2.efx("efx-temple-zap", at.x, at.y, {"sc": 1.2, "a": 0.95}))
+
+# ── 태엽 공중 도시
+## 톱니 기관사 · 궤도: 기체 높이 근처에 가로 예고선 → 한쪽 끝에서 톱니가 속도를 달리해 굴러온다
+static func _x_gearwright(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 50.0, 160.0, g.H - 24.0)
+	var left: bool = at.x > g.W / 2
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 12.0, "d08040", 300.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		var ex: float = 4.0 if left else g2.W - 4.0
+		g2.efx("efx-clockwork-sparks", ex, y, {"rot": a, "sc": 1.2})
+		g2.efx("efx-clockwork-steam", ex, y, {"sc": 0.8, "a": 0.6})
+		for j in 5: g2.shoot(x, y, a, 70.0 + j * 18.0, "gear:orange"))
+
+## 엘리제 · 시간 정지: 균열 둘레에 시계판이 서고, 톱니 고리가 퍼지다 멈춘 뒤 다시 흐를 때 기체를 노린다
+static func _x_elise(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	g.efx("efx-clockwork-dim-dial", at.x, at.y, {"sp": 1.35 / 1.35, "sc": 1.1, "a": 1.0})
+	P.ring_at(g, at.x, at.y, 16, 92.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tp.idx, "ghost": 0.25})
+
+## 종지기 소녀 · 시곗바늘: 종이 울린 뒤 균열에서 서로 반대편을 가리키는 바늘 두 줄기가 돌며 지나간다
+static func _x_bellringer(g, e, at: Vector2) -> void:
+	g.efx("efx-clockwork-bell", at.x, at.y, {"sc": 1.1, "a": 0.9})
+	var a0: float = _aim_from(g, at) + PI / 2.0
+	var sg: float = 1.0 if at.x < g.W / 2 else -1.0
+	for k in 13:
+		P.later(g, e, 0.4 + k * 0.12, func(g2, _e2):
+			var a: float = a0 + sg * k * 0.13
+			for j in 2: g2.shoot(at.x, at.y, a + j * PI, 96.0, "rice:gold"))
+
+# ── 저승 등불 거리
+## 야차 · 내려치기: 기체 쪽으로 넓은 예고 띠 → 충격 광선, 그 줄을 따라 파편이 양옆으로 흩어진다
+static func _x_yaksha(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	g.beam(at.x, at.y, a, {"warn": 0.85, "life": 0.25, "width": 16.0, "color": "e0a040", "len": 560.0})
+	P.later(g, e, 0.85, func(g2, _e2): g2.efx("efx-underworld-quake", at.x + cos(a) * 16.0, at.y + sin(a) * 16.0, {"sc": 1.2, "a": 0.9}))
+	P.later(g, e, 0.9, func(g2, _e2):
+		for i in 5:
+			var dd: float = 70.0 + i * 64.0
+			var x: float = at.x + cos(a) * dd
+			var y: float = at.y + sin(a) * dd
+			if x < -10.0 or x > g2.W + 10.0 or y > g2.H + 10.0: continue
+			g2.efx("efx-underworld-quake", x, y, {"sc": 0.6, "a": 0.75})
+			for s in [-1.0, 1.0]: g2.shoot(x, y, a + s * PI / 2.0, 46.0, "shard:white", {"ghost": 0.15}))
+
+## 시오리 · 낫의 달: 균열 앞에 낫의 궤적이 비치고(예고선) 초승달 모양 혼불 줄이 휜 날처럼 퍼진다 (가운데가 빠르다)
+static func _x_shiori(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at) + (0.3 if at.x < g.W / 2 else -0.3)
+	P.warn_line(g, at.x, at.y, a, 0.6, 3.0, "e06a8a", 320.0)
+	g.efx("efx-underworld-soulfire", at.x, at.y + 6.0, {"a": 0.85})
+	P.later(g, e, 0.6, func(g2, _e2):
+		g2.efx("efx-underworld-dim-scythe", at.x + cos(a) * 6.0, at.y + sin(a) * 6.0, {"rot": a, "sc": 1.2, "a": 0.9})
+		var n := 15
+		for i in n:
+			var o: float = float(i) / (n - 1) - 0.5
+			g2.shoot(at.x, at.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), "soul:white"))
+
+## 나찰 · 피의 연꽃: 기체 양옆 위에 꽃봉오리 표식이 맺힌 뒤 피어나며 꽃잎 고리
+static func _x_rakshasa(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var a: float = _aim_from(g, at)
+	g.efx("efx-underworld-claw", at.x, at.y, {"rot": a, "a": 0.9})
+	for sx in [-1.0, 1.0]:
+		var x: float = clamp(tp.x + sx * 52.0, 16.0, g.W - 16.0)
+		var y: float = clamp(tp.y - 40.0 - g.rng.randf() * 30.0, 140.0, g.H - 40.0)
+		g.efx("efx-gather-pink", x, y, {"sp": 0.5})
+		P.mark(g, x, y, 1.0, "petal:pink", func(g2, mx, my):
+			g2.efx("efx-underworld-lotus", mx, my, {"sc": 1.0, "a": 0.9})
+			P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red", {"ghost": 0.15}), false)
+
+# ── 태양의 사막
+## 모래 정령 소녀 · 회오리: 기체 높이 근처에 모래 흐름(가로 예고선) → 물결치며 가로지르는 모래, 셋에 하나는 멈췄다 기체를 노린다
+static func _x_sandspirit(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 60.0, 170.0, g.H - 30.0)
+	var left: bool = g.rng.randf() < 0.5
+	var x: float = -6.0 if left else g.W + 6.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 16.0, "e8c070", 300.0)
+	P.later(g, e, 0.9, func(g2, e2):
+		g2.efx("efx-desert-dust", 6.0 if left else g2.W - 6.0, y, {"sc": 1.2})
+		for j in 14:
+			P.later(g2, e2, j * 0.05, func(g3, _e3):
+				var o := {"wa": 0.35, "wf": 5.0}
+				if j % 3 == 1: o = {"halt": 0.9 + j * 0.05, "hold": 0.6, "halt_aim": true}
+				g3.shoot(x, y + sin(j * 0.8) * 10.0, a, 120.0, "grain:gold", o)))
+
+## 네페르 · 일식: 균열 너머 검은 태양이 떠오르는 동안 네 갈래 광선 예고 → 광선 (기체 쪽은 가운데가 비어 있다) + 모래 고리
+static func _x_nefer(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	g.efx("efx-desert-eclipse", at.x, at.y, {"sc": 1.1, "sp": 0.82 / 1.0})
+	for off in [-1.05, -0.35, 0.35, 1.05]:
+		g.beam(at.x, at.y, a + off, {"warn": 1.0, "life": 0.5, "width": 9.0, "color": "ffd24a"})
+	P.later(g, e, 1.0, func(g2, _e2): P.ring_at(g2, at.x, at.y, 12, 58.0, g2.rng.randf() * TAU, "grain:gold", {"ghost": 0.15}))
+
+## 전갈 수인 · 독침: 붉은 조준선 → 그 줄로 빠른 독침 셋
+static func _x_scorpion(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	P.warn_line(g, at.x, at.y, a, 0.65, 3.0, "ff5a5a", 520.0)
+	P.later(g, e, 0.65, func(g2, e2):
+		g2.efx("efx-desert-sting", at.x, at.y, {"rot": a})
+		for j in 3: P.later(g2, e2, j * 0.09, func(g3, _e3): g3.shoot(at.x, at.y, a, 230.0, "pin:gold")))
+
+# ── 도깨비 달밤 장터
+## 그슨대 · 뒤따르는 가시: 2.5초·2초·1.5초 전에 지나간 자리에 그림자가 고였다가(표식) 가시가 위로 솟는다
+static func _x_gseundae(g, e, at: Vector2) -> void:
+	var tr: Array = e.v.get("xtr", [])
+	if tr.size() < 6: return
+	for i in 3:
+		var p: Vector2 = tr[maxi(0, tr.size() - 10 + i * 2)]
+		g.efx("efx-dokkaebi-shade", p.x, p.y + 6.0, {"under": true, "a": 0.95})
+		P.mark(g, p.x, p.y, 0.9 + i * 0.2, "void:violet", func(g2, x, y):
+			for j in 5: g2.shoot(x, y, -P.DOWN + (float(j) / 4.0 - 0.5) * 1.6, 74.0, "void:violet"), false)
+
+## 홍란 · 나와라 뚝딱: 금·은 주머니가 기체 앞 두 자리로 날아가 자리를 잡고(날아가는 동안 흐림) 깜빡이다 터진다.
+## 금은 느린 엽전 고리, 은은 기체를 노리는 엽전 셋
+static func _x_hongran(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var gl: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+	e.v.xh = e.v.get("xh", 0) + 1
+	var tag := "nxh%d" % e.v.xh
+	g.efx("efx-dokkaebi-club", at.x, at.y, {"a": 0.9})
+	for sd in [-1.0, 1.0]:
+		var gold: bool = sd == gl
+		var q := Vector2(clamp(tp.x + sd * 54.0, 16.0, g.W - 16.0), clamp(tp.y - 76.0, 120.0, g.H - 80.0))
+		var dv: Vector2 = q - at
+		var pop: Callable
+		if gold:
+			pop = func(g2, b):
+				g2.efx("efx-dokkaebi-poof-gold", b.x, b.y, {"sc": 1.2})
+				P.ring_at(g2, b.x, b.y, 12, 52.0, g2.rng.randf() * TAU, "coin:gold")
+		else:
+			pop = func(g2, b):
+				g2.efx("efx-dokkaebi-poof-blue", b.x, b.y, {"sc": 1.2})
+				var p = g2.target_for(b.x, b.y)
+				var a: float = atan2(p.y - b.y, p.x - b.x)
+				for k in 3: g2.shoot(b.x, b.y, a + (k - 1) * 0.16, 128.0, "coin:silver")
+		g.shoot(at.x, at.y, dv.angle(), dv.length() * 1.7, "big:gold" if gold else "big:blue",
+			{"acc": -1.7, "max": 0.0, "tag": tag, "fuse": 1.7, "on_fuse": pop, "ghost": 0.9})
+	P.later(g, e, 1.25, func(g2, _e2): g2.morph(tag, {"blink": 0.45}))
+
+## 그슨새 · 검은 깃 바람: 날갯짓과 함께 깃털 부채가 균열 앞에 맺혔다가 날아간다
+static func _x_gseusae(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	g.efx("efx-dokkaebi-feathers", at.x, at.y, {"rot": a})
+	for i in 7: P.charged(g, at.x, at.y, a + (float(i) / 6.0 - 0.5) * 0.9, 112.0, "rice:violet", 0.55 + absf(i - 3) * 0.04, {"no_fx": true})
+
+# ── 오로라 빙하 성채
+## 빙하 고래 수인 · 물기둥: 기체 자리 아래에서 위로 넓은 예고 띠 → 물기둥이 솟고, 물보라 방울이 둥글게 흩어진다
+static func _x_whale(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var x: float = clamp(tp.x, 14.0, g.W - 14.0)
+	var y: float = clamp(tp.y - 50.0, 150.0, g.H - 60.0)
+	g.efx("efx-aurora-splash", at.x, at.y, {"sc": 0.9})
+	g.efx("efx-layer-whale-whirl", x, g.H - 30.0, {"sc": 0.5, "a": 0.8, "under": true})
+	g.beam(x, g.H + 10.0, -P.DOWN, {"warn": 1.0, "life": 0.45, "width": 18.0, "color": "7ad0ff", "len": 560.0})
+	P.later(g, e, 1.0, func(g2, _e2):
+		g2.efx("efx-aurora-splash", x, y)
+		P.ring_at(g2, x, y, 8, 48.0, 0.0, "dew:silver", {"ghost": 0.2}))
+
+## 시그리 · 빙창: 기체 위로 세로 예고선 → 창 광선. 창이 지나간 줄에서 얼음 조각이 양옆으로 퍼진다 (위아래로 엇갈려 틈이 생긴다)
+static func _x_sigri(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var x: float = clamp(tp.x, 12.0, g.W - 12.0)
+	var ty: float = tp.y
+	g.beam(x, -10.0, P.DOWN, {"warn": 1.0, "life": 0.3, "width": 10.0, "color": "9ae8ff", "len": 520.0})
+	P.later(g, e, 1.0, func(g2, _e2):
+		g2.efx("efx-aurora-lance", x, clamp(ty - 120.0, 60.0, g2.H), {"rot": P.DOWN, "sc": 1.3})
+		for i in 8:
+			var y: float = 110.0 + i * 46.0
+			var s: float = 1.0 if i % 2 == 0 else -1.0
+			g2.shoot(x, y, (0.0 if s > 0 else PI) + 0.25 * s, 44.0, "crystal:cyan", {"ghost": 0.2})
+			g2.shoot(x, y + 23.0, (PI if s > 0 else 0.0) - 0.25 * s, 44.0, "crystal:cyan", {"ghost": 0.2}))
+
+## 설인 소녀 · 고드름: 하늘 위 한 줄에 고드름이 맺히고(흐림) 기체에서 먼 것부터 차례로 떨어진다
+static func _x_yeti(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	g.efx("efx-aurora-snow", at.x, at.y, {"a": 0.8})
+	var off: float = 10.0 + g.rng.randf() * 40.0
+	var x := off
+	while x < g.W - 6.0:
+		var t: float = 0.9 + (1.0 - absf(x - tp.x) / g.W) * 0.6
+		P.charged(g, x, 104.0, P.DOWN, 22.0, "crystal:blue", t, {"acc": 2.0, "max": 170.0, "no_fx": true})
+		x += 46.0
+
+# ── 용암 용의 둥지
+## 화산 거북 수인 · 연쇄 분화: 균열에서 기체 쪽으로 연기 표식이 차례로 맺히고, 맺힌 차례대로 분화한다
+static func _x_turtle(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	for i in 3:
+		var q: Vector2 = at.lerp(Vector2(tp.x, tp.y), 0.5 + i * 0.22)
+		q.y = clamp(q.y, 120.0, g.H - 30.0)
+		g.efx("efx-dragon-ash", q.x, q.y, {"a": 0.8})
+		P.mark(g, q.x, q.y, 0.8 + i * 0.35, "flame:red", func(g2, x, y):
+			g2.efx("efx-dragon-erupt", x, y, {"sc": 0.9})
+			P.ring_at(g2, x, y, 8, 60.0, i * 0.4, "flame:red", {"ghost": 0.1}), false)
+
+## 이그나 · 화염 숨결: 균열 앞에 불길이 일렁이며 첫 방향에 예고선 → 고개를 돌리듯 불길이 한쪽에서 반대쪽으로 쓸고 간다
+static func _x_igna(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	var s: float = 1.0 if at.x < g.W / 2 else -1.0
+	var arc := 0.85
+	g.efx("efx-dragon-maw", at.x, at.y + 4.0, {"dur": 1.7, "a": 0.9, "sc": 1.3})
+	P.warn_line(g, at.x, at.y, a + s * arc, 0.55, 4.0, "ff9a3a", 320.0)
+	var n := 16
+	for i in n:
+		P.later(g, e, 0.55 + i * 0.07, func(g2, _e2):
+			g2.shoot(at.x, at.y + 4.0, a + s * arc * (1.0 - 2.0 * i / (n - 1)), 112.0, "flame:orange"))
+
+## 불사조 수인 · 타오르는 깃털: 날개가 펼쳐지며 깃털 부채가 맺혔다 날아가고, 이어 멈췄다 노리는 불꽃 고리
+static func _x_phoenix(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var a: float = _aim_from(g, at)
+	g.efx("efx-dragon-wings", at.x, at.y, {"sc": 1.1})
+	for i in 7: P.charged(g, at.x, at.y, a + (float(i) / 6.0 - 0.5) * 1.0, 118.0, "flame:gold", 0.55, {"no_fx": true})
+	P.later(g, e, 0.9, func(g2, _e2):
+		P.ring_at(g2, at.x, at.y, 10, 80.0, g2.rng.randf() * TAU, "flame:orange", {"halt": 0.5, "hold": 0.5, "halt_aim": true, "target": tp.idx, "ghost": 0.2}))
+
+# ── 별의 도서관
+## 뱀 수인 · 꼬리 휩쓸기: 기체 높이에 넓은 가로 띠(예고) → 한쪽에서 낮게 쓸고 지나가는 물결 탄줄
+static func _x_serpent(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var y: float = clamp(tp.y, 200.0, g.H - 20.0)
+	var left: bool = at.x > g.W / 2
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	P.warn_line(g, x, y, a, 0.9, 26.0, "60c080", 300.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		g2.efx("efx-library-scales", x, y, {"rot": a, "a": 0.8})
+		for j in 8: g2.shoot(x, y - 12.0 + j * 3.4, a, 110.0 - j * 4.0, "rice:green", {"wa": 0.25, "wf": 5.0}))
+
+## 아스트레아 · 별자리 색인: 기체 둘레에 별 다섯이 차례로 반짝이며 자리 잡고, 별 사이에 점선 예고 → 선분 광선.
+## 별자리는 열린 고리라 한쪽으로 빠져나간다. 별은 다 그어진 뒤 작은 글자로 흩어진다
+static func _x_astrea(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var r := 74.0
+	var rot: float = g.rng.randf() * TAU
+	var pts: Array = []
+	for i in 5:
+		var a: float = rot + i * TAU * 0.8 / 4.0
+		pts.append(Vector2(clamp(tp.x + cos(a) * r, 8.0, g.W - 8.0), clamp(tp.y + sin(a) * r, 110.0, g.H - 8.0)))
+	var T := 1.15
+	for i in pts.size():
+		var p: Vector2 = pts[i]
+		g.efx("efx-library-star", p.x, p.y, {"sp": 0.9})
+		P.mark(g, p.x, p.y, T + 0.15, "star:gold", func(g2, x, y):
+			g2.efx("efx-layer-noel-twinkle-violet", x, y)
+			for j in 3: g2.shoot(x, y, rot + j * TAU / 3.0, 40.0, "glyph:violet", {"ghost": 0.1}), false)
+		if i > 0:
+			var q: Vector2 = pts[i - 1]
+			g.beam(q.x, q.y, (p - q).angle(), {"warn": T + i * 0.04, "life": 0.3, "width": 3.0, "color": "c8b0ff", "len": q.distance_to(p)})
+
+## 문어 수인 · 펼친 마법서: 균열 앞 세 권의 책에 마법진이 맺히고, 책마다 부채·고리·조준 중 하나를 쏜다
+static func _x_octopus(g, e, at: Vector2) -> void:
+	var offs := [Vector2(-34.0, 18.0), Vector2(0.0, 32.0), Vector2(34.0, 18.0)]
+	for i in 3:
+		var q: Vector2 = at + offs[i]
+		g.efx("efx-library-sigil", q.x, q.y, {"sp": 1.0 / 0.8, "a": 0.9})
+		P.mark(g, q.x, q.y, 0.8 + i * 0.12, "glyph:violet", func(g2, x, y):
+			var p = g2.target_for(x, y)
+			var a: float = atan2(p.y - y, p.x - x)
+			if i == 0:
+				for j in 5: g2.shoot(x, y, a + (j - 2) * 0.24, 96.0, "glyph:violet")
+			elif i == 1:
+				P.ring_at(g2, x, y, 10, 58.0, a, "glyph:blue")
+			else:
+				for j in 3: g2.shoot(x, y, a, 120.0 + j * 18.0, "glyph:gold"), false)
+
+# ── 세계수의 숲
+## 버섯 지휘자 소녀 · 박자: 기체 둘레 세 곳에 다음 박에 터질 버섯이 돋고(표식) 그 박에 포자로 터진다. 한 박 뒤 한 번 더
+static func _x_mushroom(g, e, at: Vector2) -> void:
+	g.efx("efx-forest-spore-violet", at.x, at.y, {"sc": 0.8, "a": 0.8})
+	for b in 2:
+		P.later(g, e, b * 0.8, func(g2, _e2):
+			var tp = g2.target_for(at.x, at.y)
+			var rot: float = g2.rng.randf() * TAU
+			for i in 3:
+				var a: float = rot + i * TAU / 3.0
+				var x: float = clamp(tp.x + cos(a) * 50.0, 10.0, g2.W - 10.0)
+				var y: float = clamp(tp.y + sin(a) * 50.0, 120.0, g2.H - 10.0)
+				g2.efx("efx-forest-sprout", x, y + 4.0, {"sp": 1.2, "a": 0.9})
+				P.mark(g2, x, y, 0.8, "spore:gold", func(g3, mx, my):
+					P.ring_at(g3, mx, my, 6, 50.0, rot, "spore:gold", {"ghost": 0.1}), false))
+
+## 실바 · 꽃바람: 균열에서 꽃잎 고리가 퍼졌다가 멈춰 깜빡이고, 아래로 흩날리며 떨어진다
+static func _x_silva(g, e, at: Vector2) -> void:
+	e.v.xv = e.v.get("xv", 0) + 1
+	var tag := "nxv%d" % e.v.xv
+	g.efx("efx-forest-petals", at.x, at.y, {"a": 0.9})
+	P.ring_at(g, at.x, at.y, 16, 90.0, g.rng.randf() * TAU, "petal:pink", {"acc": -1.6, "max": 0.0, "tag": tag, "ghost": 0.3})
+	P.later(g, e, 1.1, func(g2, _e2): g2.morph(tag, {"blink": 0.35}))
+	P.later(g, e, 1.45, func(g2, _e2): g2.morph(tag, {"ang": P.DOWN, "sp": 30.0, "acc": 0.5, "max": 70.0, "ntag": ""}))
+
+## 갑충 기사 · 돌진: 균열에서 기체 쪽으로 곧은 예고선 → 잎 줄기가 돌진하듯 그 줄을 꿰뚫고, 지나간 자리에 잎이 남아 옆으로 흩어진다
+static func _x_beetle(g, e, at: Vector2) -> void:
+	var a: float = _aim_from(g, at)
+	P.warn_line(g, at.x, at.y, a, 0.9, 10.0, "8ad060", 600.0)
+	P.later(g, e, 0.9, func(g2, _e2):
+		g2.efx("efx-forest-leaves", at.x, at.y, {"rot": a})
+		for j in 6: g2.shoot(at.x, at.y, a, 230.0 - j * 12.0, "leaf:green"))
+	for i in 6:
+		var dd: float = 60.0 + i * 56.0
+		var x: float = at.x + cos(a) * dd
+		var y: float = at.y + sin(a) * dd
+		if x < 4.0 or x > g.W - 4.0 or y > g.H - 4.0: break
+		var s: float = 1.0 if i % 2 == 0 else -1.0
+		P.later(g, e, 0.9 + dd / 230.0, func(g2, _e2): g2.shoot(x, y, a + s * PI / 2.0, 32.0, "leaf:orange", {"ghost": 0.25}))
+
+# ══ 종막의 바닥(체력 12% 아래) · 공허 개화
+# 들어서는 순간 공허의 꽃이 크게 피며 화면의 탄을 거두고 하늘이 거울처럼 깨진다(잠깐 고요).
+# 세 갈래 공허 나선이 꽃잎처럼 감겼다 멈추고 반대로 풀리기를 되풀이하고(멈출 때가 숨 돌릴 틈), 체력이 줄수록 조금 촘촘해진다.
+# 하늘의 균열은 열었던 차원의 빛깔로 차례로 찢어지고, 기체를 감싸는 조각 고리는 한 곳이 빈다
+const FL := {"calm": 1.6, "turn": 4.2, "still": 0.45, "sp_iv": [0.22, 0.18], "crack_iv": 3.0, "cage_iv": 4.2}
+
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
+	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2, 100.0)
-	if not e.v.has("bloom_fx"):   # 이펙트: 바닥에 들어서는 순간 공허의 꽃이 크게 핀다
+	if not e.v.has("bloom_fx"):
 		e.v.bloom_fx = true
-		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.6})
-	if P.tick(g, e, "fs", 0.2):
-		e.v.fa = e.v.get("fa", 0.0) + 0.21
+		e.v.fl0 = e.pt
+		g.boss_attack(e)
+		g.clear_ring(e.x, e.y, 320.0, 1.7)   # 공허가 피며 화면의 탄을 거둔다
+		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 2.0})
+		g.efx("efx-mirabel-crack", e.x, e.y, {"sc": 2.4, "col": "e0b0ff", "under": true})   # 이펙트: 하늘이 거울처럼 금 간다
+		g.efx("efx-rift-exhale", e.x, e.y, {"sc": 1.6})
+		e.cd["fc"] = FL.calm + 1.0
+		e.cd["fp"] = FL.calm + 2.0
+	var ft: float = e.pt - e.v.fl0
+	if ft < FL.calm: return true
+	var hk: float = clamp(1.0 - e.hp / e.mx / 0.12, 0.0, 1.0)
+	var cyc: float = fposmod(ft - FL.calm, FL.turn)
+	if cyc < FL.turn - FL.still and P.tick(g, e, "fs", lerp(FL.sp_iv[0], FL.sp_iv[1], hk)):
+		var dir: float = 1.0 if int((ft - FL.calm) / FL.turn) % 2 == 0 else -1.0
+		e.v.fa = e.v.get("fa", 0.0) + 0.21 * dir
 		for k in 3: g.shoot(e.x, e.y, e.v.fa + k * TAU / 3.0, 78.0, "void:violet")
-	if P.tick(g, e, "fc", 3.0):
-		crack(g, 7, "shard:white")
-	if P.tick(g, e, "fp", 4.2):
+	if P.tick(g, e, "fc", FL.crack_iv):
+		e.v.fci = e.v.get("fci", 0) + 1
+		var col := "ffffff"
+		if not e.dims.is_empty():
+			var w = load(INDEX).world(e.dims[e.v.fci % e.dims.size()])
+			if w: col = w.bg[3]
+		crack(g, 7, "shard:white", col)
+	if P.tick(g, e, "fp", FL.cage_iv):
 		g.boss_attack(e)
 		var tp = g.target_for(e.x, e.y)
 		var gap: float = g.rng.randf() * TAU
@@ -83,8 +746,115 @@ static func finale(g, e) -> bool:
 			P.charged(g, x, y, a + PI, 46.0, "shard:violet", 1.0, {"no_fx": true})
 	return true
 
+# ══ 그리기 (보기용, 판정 없음. 호스트·게스트 양쪽에서 각자. 메아리 일정이 시간으로 정해져 있어 같은 그림이 된다)
+static func draw_fx(c: CanvasItem, g, e) -> void:
+	if e.dead: return
+	if e.state == "shift":
+		_draw_portal_ghosts(c, g, e)
+		return
+	if e.state != "fight" or e.phase < 1: return
+	var tm: float = e.pt if g.auth else e.st
+	if e.phase >= 3 and e.hp / e.mx < 0.12:
+		_draw_floor(c, g, e)
+		return
+	var r: Array = echo_k(e, tm)
+	if r[0] < 0: return
+	var src: Array = echo_src(e, r[0])
+	if src.is_empty(): return
+	var w = load(INDEX).world(src[0])
+	if w == null: return
+	_draw_echo(c, g, w.bg, src[1], echo_at(g, r[0]), r[1])
+
+## 메아리 하나: 작은 균열이 세로로 벌어지고 그 너머에 보스의 그림자가 비쳐 공격 모션을 한 번 한다. u 는 시전 시각에서 지난 초
+static func _draw_echo(c: CanvasItem, g, bgc: Array, bid: String, q: Vector2, u: float) -> void:
+	var kl: float = clampf((u + NX.open) / 0.45, 0.0, 1.0) * clampf((NX.life - u) / 0.6, 0.0, 1.0)
+	var ka: float = clampf((u + NX.open - 0.15) / 0.5, 0.0, 1.0) * clampf((NX.life - 0.5 - u) / 0.8, 0.0, 1.0)
+	if kl <= 0.0: return
+	_lens(c, g, q + Vector2(0.0, 6.0), 38.0 * kl + 4.0, 15.0 * kl, bgc, kl)
+	if ka > 0.0: _ghost(c, g, bid, q, ka, Color(bgc[3]), u + 0.2, 1.0)
+
+## 세로로 벌어진 렌즈 모양 균열: 속은 그 세계의 하늘빛, 가장자리는 세계의 빛 + 흰 심지
+static func _lens(c: CanvasItem, g, ctr: Vector2, L: float, wd: float, bgc: Array, a: float) -> void:
+	var cE := Color(bgc[3])
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var n := 14
+	for i in n + 1:
+		var v: float = -1.0 + 2.0 * i / n
+		var jit: float = sin(i * 12.9898 + floorf(g.time * 12.0) * 0.7) * 1.5
+		var hw: float = wd * sqrt(max(0.0, 1.0 - v * v)) + 0.5
+		left.append(ctr + D.off + Vector2(-hw + jit, v * L))
+		right.append(ctr + D.off + Vector2(hw + jit, v * L))
+	if wd > 1.0:
+		var poly := left.duplicate()
+		for i in range(n, -1, -1): poly.append(right[i])
+		c.draw_colored_polygon(poly, Color(Color(bgc[1]), 0.92 * a))
+		var inner := PackedVector2Array()
+		for p in poly: inner.append(ctr + D.off + (p - ctr - D.off) * Vector2(0.5, 0.85))
+		c.draw_colored_polygon(inner, Color(Color(bgc[2]), 0.9 * a))
+	c.draw_polyline(left, Color(cE, 0.9 * a), 2.0)
+	c.draw_polyline(right, Color(cE, 0.9 * a), 2.0)
+	c.draw_polyline(left, Color(1, 1, 1, 0.8 * a), 1.0)
+	c.draw_polyline(right, Color(1, 1, 1, 0.8 * a), 1.0)
+	var gl := Color(cE.r * 0.4 * a, cE.g * 0.4 * a, cE.b * 0.4 * a)
+	D.glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c2.draw_polyline(left, gl, 6.0)
+		c2.draw_polyline(right, gl, 6.0))
+
+## 보스의 그림자: 그 세계의 빛으로 물든 윤곽 위에 본모습이 옅게 비친다. t 는 공격 모션을 시작한 뒤 지난 초 (음수면 대기)
+static func _ghost(c: CanvasItem, g, bid: String, q: Vector2, a: float, col: Color, t: float, sc: float) -> void:
+	if not g.A.bosses.has(bid): return
+	var B: Dictionary = g.A.bosses[bid].sheet
+	var an: Dictionary = B.meta.animations
+	var nm := "attack" if t >= 0.0 and an.has("attack") else "idle"
+	var fl: Array = an[nm].frames
+	var i: int = int((t if nm == "attack" else g.time) * float(an[nm].fps))
+	var fr: int = int(fl[mini(i, fl.size() - 1) if nm == "attack" else i % fl.size()])
+	var fw: float = B.meta.frame[0]
+	var fh: float = B.meta.frame[1]
+	var src := Rect2(fr * fw, 0, fw, fh)
+	var ds: Vector2 = g.A.boss_size(B) * sc
+	var dst := Rect2(-ds / 2.0, ds)
+	var bob: float = sin(g.time * 2.2) * 1.5
+	var at: Vector2 = (q + Vector2(0.0, bob)).round() + D.off
+	c.draw_set_transform(at, 0.0, Vector2.ONE)
+	c.draw_texture_rect_region(B.white, dst, src, Color(col, 0.5 * a))
+	c.draw_texture_rect_region(B.tex, dst, src, Color(col.lerp(Color.WHITE, 0.55), 0.55 * a))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	D.glow.append([B.white, src, dst, Transform2D(0.0, Vector2.ONE, 0.0, at), Color(col.r * 0.45 * a, col.g * 0.45 * a, col.b * 0.45 * a)])
+
+## 차원을 여는 동안(페이즈 전환): 벌어진 균열 속에 그 세계의 보스들 그림자가 비친다
+static func _draw_portal_ghosts(c: CanvasItem, g, e) -> void:
+	if g.portal <= 0.35 or g.boss != e: return
+	var ids: Array = SRC.get(g.portal_id, [])
+	if ids.is_empty(): return
+	var w = load(INDEX).world(g.portal_id)
+	if w == null: return
+	var k: float = g.portal
+	var pa: float = clampf((k - 0.35) / 0.25, 0.0, 1.0) * clampf((0.95 - k) / 0.15, 0.0, 1.0)
+	if pa <= 0.0: return
+	var ctr := Vector2(e.x, e.y + 10.0)
+	var spots := [Vector2(0.0, -102.0), Vector2(-2.0, 96.0), Vector2(2.0, 150.0)]
+	for i in mini(ids.size(), spots.size()):
+		_ghost(c, g, ids[i], ctr + spots[i], pa * (0.9 if i < 2 else 0.6), Color(w.bg[3]), -1.0, 0.85 if i < 2 else 0.7)
+
+## 바닥(공허 개화): 열었던 세 차원의 대표 보스 그림자가 니힐 둘레를 천천히 돈다 (옅게)
+static func _draw_floor(c: CanvasItem, g, e) -> void:
+	var n: int = e.dims.size()
+	for i in n:
+		var ids: Array = SRC.get(e.dims[i], [])
+		if ids.size() < 2: continue
+		var w = load(INDEX).world(e.dims[i])
+		if w == null: continue
+		var a: float = g.time * 0.35 + i * TAU / n
+		var q := Vector2(e.x + cos(a) * 92.0, e.y + 6.0 + sin(a) * 34.0)
+		var pa: float = 0.3 + 0.1 * sin(g.time * 2.0 + i)
+		_lens(c, g, q + Vector2(0.0, 6.0), 26.0, 9.0, w.bg, pa + 0.2)
+		_ghost(c, g, ids[1], q, pa, Color(w.bg[3]), -1.0, 0.75)
+
 var boss := {
-	"id": "nihil", "name": "니힐", "title": "균열의 소녀", "color": "b47aff", "music": "boss-nihil",
+	"id": "nihil", "name": "니힐", "title": "균열의 소녀", "color": VIO, "music": "boss-nihil",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 24, 28], "r": 20.0, "score": 30000,
 	# 2페이즈부터 페이즈마다 아직 안 연 세계 하나의 차원을 무작위로 연다 (페이즈가 바뀌는 무적 시간에 연출).
@@ -105,22 +875,24 @@ var boss := {
 				g.efx("efx-rift-exhale", e.x, e.y)   # 이펙트: 하얀 조각으로 내쉰다
 			if P.tick(g, e, "r", 2.6): P.ring(g, e, 10, 46.0, e.t, "void:violet")
 			if P.tick(g, e, "t", 3.6): tear(g, e),
-		# 2) 첫 번째 차원 + 느린 공허 고리
+		# 2) 첫 번째 차원(바탕) + 그 세계 보스들의 메아리 + 느린 공허 고리
 		func(g, e):
-			dim(g, e)
+			if not dim_step(g, e): return
 			if P.tick(g, e, "v", 3.4): P.ring(g, e, 10, 44.0, e.t, "void:violet"),
-		# 3) 두 번째 차원 + 하늘의 균열
+		# 3) 두 번째 차원(바탕) + 메아리 + 하늘의 균열
 		func(g, e):
-			dim(g, e)
+			if not dim_step(g, e): return
 			if P.tick(g, e, "c", 3.0): crack(g, 7, "shard:white"),
-		# 4) 종막: 세 번째 차원 + 서로 반대로 감기는 조각 나선. 체력이 바닥나면 공허 개화
+		# 4) 종막: 세 번째 차원(바탕) + 열었던 세 차원의 메아리가 차례로 돌아온다 + 서로 반대로 감기는 조각 나선.
+		#    체력이 바닥나면 공허 개화
 		func(g, e):
 			if finale(g, e): return
-			dim(g, e)
+			if not dim_step(g, e): return
 			if P.tick(g, e, "s", 0.22):
 				e.v.a = e.v.get("a", 0.0) + 0.31
 				g.shoot(e.x, e.y, e.v.a, 78.0, "shard:violet", {"av": 0.2})
 				g.shoot(e.x, e.y, -e.v.a, 78.0, "shard:white", {"av": -0.2})
 			if P.tick(g, e, "c", 3.6): crack(g, 7, "shard:white"),
 	],
+	"draw": func(c, g, e): draw_fx(c, g, e),
 }

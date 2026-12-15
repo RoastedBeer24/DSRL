@@ -1016,5 +1016,221 @@
     "text": "그래. 내가 키운 아이도 그렇게 웃으며 나갔지. 다녀오렴."
    }
   ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 도둑 강아지. 언니 비녀를 노리는 눈이구나."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "눈썰미 좋네~ 보물 사냥꾼 사하야. 그 금비녀, 진짜 금이지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "진짜지. 근데 이 산에선 훔치는 쪽이 걸리는 법이란다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "실에 걸려 줄 생각은 없어. 갈 길이 있거든."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "후후, 손이 빠르면 실도 빨리 끊겠지. 해 보렴."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "손버릇만큼 발도 빠르네. 그럼 집을 지어 볼까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "도둑은 감옥이 제격이지. 울타리를 조인다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……어머나, 실이 다 끊겼어. 비녀는 무사하고?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "무사해. 남의 소중한 건 안 훔치는 게 내 규칙이라서."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "도둑한테 규칙이라니. 후후, 마음에 들었어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "균열 쪽에서 검은 여우를 만나거든 훔쳐 오렴. 그 아이 속마음 말이야."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그건 좀 어렵겠는데. 해 볼게."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 거울에 손대지 마라. 지문이 남는다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "들켰네. 이 거울 액자, 팔면 꽤 나가겠는데?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "도둑인가. 손놀림이 빠른 만큼 각도는 엉망이군."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "각도는 몰라도 길은 알아. 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "도둑에게 비킬 길은 없다. 거울 속에 가둬 주지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "반사각을 훔쳐보는군. 그럼 거울 속 너와 겨뤄 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "감히 내 거울을! 여섯 겹으로 비춰 주마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……금이 갔다. 도둑의 단검 따위에게."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "거울 하나도 안 가져갔어. 비추는 얼굴이 너무 차가워서."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……무례한 감상이군. 학원 문제아도 같은 소리를 했지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 문제아한테 전할 말 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "거울 값 갚으라고 해라. ……그리고 몸 성히 다니라고."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "와~ 금화 주머니? 요즘 누가 현금 써~ 원시인이야?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "보물 사냥꾼 사하야. 금은 망가질 일이 없거든."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "망가질 일 없다고? 그럼 디지털 금고는 못 따겠네~ 허접~"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "금고는 따 봤는데, 꼬맹이 입은 못 막아 봤네."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "꼬, 꼬맹이?! 나 천재거든! 패킷으로 다 털어 주겠어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "손 빠른 척하더니 별거 없네~ 렉 걸어 줄게!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 계속 피해?! 방화벽 다 올려! 접근 금지!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 원시인한테 졌어…"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "금은 원래 안 망가진다니까. 자, 이거 하나 줄게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……금화? 이걸로 뭘 해."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "쥐고 있으면 든든해. 혼자 있는 애들한테 필요하거든."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "혼자 아니거든! FA들이… ……됐어. 받아는 둘게. 가!"
+   }
+  ]
  }
 }

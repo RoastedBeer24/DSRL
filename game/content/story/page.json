@@ -1031,5 +1031,221 @@
     "text": "……그래. 우리 엘리도 돌아오겠지. 가지는 남겨 둘게."
    }
   ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 날개 달린 책벌레. 실에 걸린 모습이 책갈피 같구나."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "채, 책갈피 아니에요! 페이지예요! 날개가 실에…!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이 산에 걸린 건 다 언니 것이란다. 너도, 그 안경도."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "『요괴 하늘 풍물기』에 나와요. 츠즈라, 은실의 터줏대감. ……맞죠?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 책에 내가 있었어? 후후, 그럼 다음 장을 써 볼까."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "책에 적힌 대로 피하네. 그럼 거미집은 어떨까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "책은 덮을 시간이란다. 울타리를 조인다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……어머나, 실이 다 끊겼네. 책벌레한테 지다니."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "책에 다 적혀 있었어요. 마디 쪽은 안 튕긴다고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 책, 검은 여우 아이가 어릴 때 자주 읽던 거야."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "쿠로하 씨요? 그분 이야기도 책에 있어요. 마지막 장은 비어 있지만…"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 네가 채워 주렴. 해피엔드로."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 안경이 삐뚤어졌군. 날개 각도도."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "죄, 죄송해요! ……아, 『학원 연감』에서 봤어요. 미라벨 선배님이죠?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "연감에 실렸지, 수석으로. 읽었다면 내 거울도 알겠군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "반사각이 늘 '완벽한 각도'라고 적혀 있었어요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그럼 외워 둔 대로 피해 봐라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "반사를 읽는군. 그럼 거울 속 너와 겨뤄 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "연감에 없는 거울이다! 여섯 겹으로 비춰 주마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……금이 갔어. 책벌레 요정한테."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "연감 다음 판에는 '금 간 거울도 아름답다'고 적어 둘게요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……쓸데없는 걸 쓰지 마라. 문제아 낙서가 실린 판만으로 충분해."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그 낙서, 노엘 씨였군요…!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그 애 말고 누가 있겠나. 가라, 책벌레."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "와~ 종이책 들고 다녀? 전자책 몰라? 구식 요정이네~"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "조, 종이는 넘기는 소리가 좋아요…"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "소리~? 푸흡, 감성 허접! 나는 1초에 백 권 읽거든?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "백 권이요? 그럼… 마지막 장 기분은 백 번 느끼겠네요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "기, 기분은 몰라! 데이터는 그냥 데이터야! 놀아 줄게!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "꼼꼼하게도 피하네~ 그럼 건너뛰는 탄은 어때!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 다 읽혀?! 내 패턴 읽지 마! 방화벽!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 종이책 요정한테 졌어…"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "시안 씨 탄, 문장처럼 규칙이 있었어요. 예뻤어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……예쁘다는 말은 처음 들었어. FA들은 '확인'만 했거든."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 이건 제 독후감이에요. '재밌었다'."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "독, 독후감 같은 거 안 받아! ……저장은 해 둘게. 가!"
+   }
+  ]
  }
 }

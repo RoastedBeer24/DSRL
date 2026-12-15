@@ -1006,5 +1006,221 @@
     "text": "보내 줘라. 돌아올 데가 있으면 돌아온다."
    }
   ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어머, 물로 된 다리. 실에 걸린 물고기는 처음이네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산호 신전의 기사, 마린이다. 실을 거둬 줘."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "걸린 건 다 내 것이란다. 하늘이 찢어진 뒤로 별난 것이 잘 걸려."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "난 물건이 아니다. 데리러 갈 사람이 있어."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "후후, 무뚝뚝해서 놀릴 맛이 나네. 끊고 가 보렴."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "작살로 실을 끊다니, 거친 손님이네. 그럼 집을 지을까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "장난은 끝. 울타리를 조여 줄 테니 숨을 참으렴."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……어머나. 무뚝뚝한 물고기한테 지다니."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "실, 많이 끊었다. 미안하다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "사과도 무뚝뚝하구나. ……데리러 간다는 그 사람, 기다리고 있니?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "노래하면서 기다리고 있을 거다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 서둘러. 기다리다 지친 아이는 검은 여우 하나로 충분하니까."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 물을 다리 삼아 걷다니, 각도가 엉망이군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산호 신전의 기사, 마린이다. 길을 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "비켜 달라는 말도 반듯하지 않아. 거울 앞에서 다시 해 봐."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……말은 이게 전부다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "무례하군. 완벽하게 깨뜨려 주지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "작살이 곧군. 그럼 거울 속 너도 곧을까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "감히 내 거울을 꿰뚫어? 여섯 겹으로 비춰 주마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……금이 갔다. 말 없는 기사 따위에게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "완벽하지 않아도 된다. 무대도 실수하면서 끝까지 간다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……무대? 노래라도 하는 사람을 아나 보군."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "노래는 그 녀석이 하고, 나는 맨 앞줄에 앉는다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "흥. 그 대답은 반듯하군. 가라."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "와~ 물 다리? 방수는 되는 거야? 전기 탄 맞으면 지지직~?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산호 신전의 기사, 마린이다. 길을 비켜 줘."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "비켜 달래~ 대사 너무 짧다? 로딩 중이야?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……원래 이렇다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "푸흡, 허접~ 말 대신 패킷으로 대화하자!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "작살로 창을 찍는다고? 구식이네~ 그럼 렉 걸어 줄게!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 하나도 안 흔들려?! 방화벽 다 올려!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼… 말 세 마디 하는 기사한테 졌다고?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "작살은 곧게 날아간다. 그뿐이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……칫. 우리 FA도 그렇게 말했어. '경로 최단'이래."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그 녀석들도 좋은 동료였겠군."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "동료 아니거든! ……관제 대상이었을 뿐이야. 가!"
+   }
+  ]
  }
 }
