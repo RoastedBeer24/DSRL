@@ -16,9 +16,10 @@ const TEAL := "4af0d8"    # 청록 유령불 (닻·선단 예고)
 const K := {
 	# 1) 일제 포격: 화면 가장자리에 갤리온이 붙고(bs_in) 포문 다섯이 이물부터 차례로(bs_step) 밝아진다(예고선) → 그 줄로 포탄 셋.
 	#    다음 배는 반대쪽에서. 포문 사이(bs_gap)가 비는 줄이다
-	"bs_iv": 3.6, "bs_first": 0.6, "bs_in": 0.45, "bs_lamp": 0.5, "bs_fire": 1.35, "bs_step": 0.14, "bs_out": 0.5,
-	"bs_sp": [150.0, 124.0, 100.0], "bs_x": 9.0,
-	"pi_iv": 2.6, "pi_first": 1.8, "pi_t": 0.45, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
+	"bs_iv": 3.3, "bs_first": 0.6, "bs_in": 0.45, "bs_lamp": 0.5, "bs_fire": 1.35, "bs_step": 0.14, "bs_out": 0.5,
+	"bs_sp": [150.0, 128.0, 106.0, 86.0], "bs_x": 9.0,
+	"pi_iv": 2.9, "pi_first": 1.8, "pi_t": 0.45, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
+	"r1_iv": 3.3, "r1_first": 2.3, "r1_n": 14, "r1_sp": 50.0, "r1_t": 0.4,
 	# 2) 닻과 소용돌이: 기체 줄에 세로 예고(an_warn) → 사슬 달린 닻이 떨어져 박히고(an_sp) 소용돌이(mw_*)가 일어난다.
 	#    사슬은 an_hold 초 벽이 되었다가 깜빡이고(an_blink) 감겨 올라간다
 	"an_iv": 3.4, "an_first": 0.8, "an_warn": 0.9, "an_sp": 460.0, "an_hold": 2.6, "an_blink": 0.4, "an_up": 320.0, "an_link": 9.0, "an_w": 16.0,
@@ -31,10 +32,11 @@ const K := {
 	"pr_iv": 3.7, "pr_first": 2.4, "pr_t": 1.2, "pr_r": 12.0, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
 	"r3_iv": 3.2, "r3_n": 10, "r3_sp": 48.0,
 	# 바닥(12% 아래) 망자의 함대: 뱃길 묶음 A·B 가 번갈아 (A 사이 = B 뱃길). 배마다 예고 fx_warn, 선장의 권총·해골 고리
-	"fx_iv": 2.5, "fx_warn": 0.9, "fx_sp": 200.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 1.7, "fx_ring": 3.0, "fx_rn": 12, "fx_rsp": 44.0,
-	# 겹 1 해적 깃발(2구역부터), 겹 2 화약통(3구역)
-	"L1_iv": 6.0, "L1_first": 2.5, "L1_eye": 0.55, "L1_t": 0.45, "L1_n": 7, "L1_spread": 0.8, "L1_sp": 64.0,
-	"L2_iv": 7.0, "L2_first": 4.0, "L2_dx": 54.0, "L2_boom": 1.12, "L2_n": 8, "L2_sp": 56.0,
+	"fx_iv": 2.6, "fx_warn": 1.0, "fx_sp": 175.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 2.2, "fx_pisp": 130.0, "fx_ring": 3.0, "fx_rn": 12, "fx_rsp": 44.0,
+	# 겹 1 앵무새 정찰(2구역부터): 앵무새가 기체 옆(L1_dx)에 화약통을 떨군다(L1_fly 뒤 떨어지기 시작, L1_boom 뒤 터짐).
+	# 겹 2 해적 깃발(3구역)
+	"L1_iv": 3.6, "L1_first": 2.5, "L1_dx": 54.0, "L1_fly": 0.45, "L1_boom": 1.12, "L1_n": 9, "L1_sp": 50.0,
+	"L2_iv": 6.0, "L2_first": 4.0, "L2_eye": 0.55, "L2_t": 0.45, "L2_n": 7, "L2_spread": 0.8, "L2_sp": 64.0,
 }
 
 const SHIP_L := 62.0      # 갤리온 반 길이 (scarlet-galleon 의 len)
@@ -82,7 +84,7 @@ static func _broadside(g, e) -> void:
 			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red"))
 
 ## 선장의 권총: 가는 조준 예고 → 빠른 탄 셋이 줄지어
-static func _pistol(g, e) -> void:
+static func _pistol(g, e, sp: float = K.pi_sp, n: int = K.pi_n) -> void:
 	var x: float = e.x + 12.0
 	var y: float = e.y + 2.0
 	var tp = g.target_for(x, y)
@@ -90,8 +92,8 @@ static func _pistol(g, e) -> void:
 	P.warn_line(g, x, y, a, K.pi_t, 3.0, RED, 520.0)
 	P.later(g, e, K.pi_t, func(g2, e2):
 		g2.efx("scarlet-muzzle", x, y, {"rot": a, "a": 0.9})
-		for i in K.pi_n:
-			P.later(g2, e2, i * K.pi_gap, func(g3, _e3): g3.shoot(x, y, a, K.pi_sp, "orb:red")))
+		for i in n:
+			P.later(g2, e2, i * K.pi_gap, func(g3, _e3): g3.shoot(x, y, a, sp, "orb:red")))
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
@@ -99,6 +101,11 @@ static func phase1(g, e) -> void:
 	if P.tick(g, e, "b", K.bs_iv): _broadside(g, e)
 	if not e.cd.has("p"): e.cd["p"] = K.pi_first
 	if P.tick(g, e, "p", K.pi_iv): _pistol(g, e)
+	# 칼을 휘두르면 진홍 해골 고리 (포격 사이 박자)
+	if not e.cd.has("r"): e.cd["r"] = K.r1_first
+	if P.tick(g, e, "r", K.r1_iv):
+		e.v.ro = e.v.get("ro", 0.0) + PI / K.r1_n
+		P.charged_ring(g, e.x, e.y, K.r1_n, K.r1_sp, e.v.ro, "skull:red", K.r1_t)
 
 # ══ 2) 닻과 소용돌이
 ## 닻 내리기: 기체 줄에 청록 세로 예고 → 닻이 떨어지며 사슬 고리가 뒤로 하나씩 멈춰 선다(사슬 벽).
@@ -282,7 +289,7 @@ static func finale(g, e) -> bool:
 			var y: float = K.fx_y0 + i * K.fx_dy + (K.fx_dy / 2.0 if b else 0.0)
 			var dir: float = (1.0 if i % 2 == 0 else -1.0) * (1.0 if e.v.fw % 4 < 2 else -1.0)
 			_sloop(g, e, y, dir, K.fx_warn + i * 0.06, K.fx_sp, false)
-	if P.tick(g, e, "fp", K.fx_pi): _pistol(g, e)
+	if P.tick(g, e, "fp", K.fx_pi): _pistol(g, e, K.fx_pisp, 2)
 	if P.tick(g, e, "fr", K.fx_ring):
 		P.charged_ring(g, e.x, e.y, K.fx_rn, K.fx_rsp, g.rng.randf() * TAU, "skull:cyan", 0.45)
 	return true
@@ -291,43 +298,45 @@ static func finale(g, e) -> bool:
 static func _lrest(e) -> bool:
 	return e.hp / e.mx < 0.12
 
-## 겹 1 · 해적 깃발: 기체 옆 위쪽에 해골 깃발이 오르고, 해골 눈에 청록 불이 차오르면(L1_eye) 깃발에서 흔들리는 유령 해골 부채
+## 겹 1 · 앵무새 정찰: 앵무새가 선장 어깨에서 날아가 기체 옆(좌우 번갈아)에 불붙은 화약통을 떨군다.
+## 심지가 타들어 가고 깜빡이다 터지며 포탄 고리
 static func scarlet_l1(g, e) -> void:
 	if _lrest(e): return
-	if not e.cd.has("L1f"): e.cd["L1f"] = K.L1_first
-	if not P.tick(g, e, "L1f", K.L1_iv): return
+	if not e.cd.has("L1k"): e.cd["L1k"] = K.L1_first
+	if not P.tick(g, e, "L1k", K.L1_iv): return
 	var tp = g.target_for(e.x, e.y)
 	e.v.L1s = -e.v.get("L1s", 1.0)
-	var x: float = tp.x + e.v.L1s * 80.0
-	if x < 30.0 or x > g.W - 30.0: x = tp.x - e.v.L1s * 80.0
+	var x: float = tp.x + e.v.L1s * K.L1_dx
+	if x < 16.0 or x > g.W - 16.0: x = tp.x - e.v.L1s * K.L1_dx
+	x = clamp(x, 16.0, g.W - 16.0)
+	var y: float = clamp(tp.y - 16.0, 170.0, g.H - 30.0)
+	_marker(g, x, y, 0.0, K.L1_fly + 0.45, "x-parrot")
+	var off: float = g.rng.randf() * TAU
+	P.later(g, e, K.L1_fly, func(g2, e2):
+		g2.efx("scarlet-keg", x, y, {"a": 1.0})
+		P.later(g2, e2, K.L1_boom, func(g3, _e3):
+			g3.sfx("boom", 0.1, 0.4)
+			P.ring_at(g3, x, y, K.L1_n, K.L1_sp, off, "cannon:red", {"ghost": 0.15})))
+
+## 겹 2 · 해적 깃발: 기체 옆 위쪽에 해골 깃발이 오르고, 해골 눈에 청록 불이 차오르면(L2_eye) 깃발에서 흔들리는 유령 해골 부채
+static func scarlet_l2(g, e) -> void:
+	if _lrest(e): return
+	if not e.cd.has("L2f"): e.cd["L2f"] = K.L2_first
+	if not P.tick(g, e, "L2f", K.L2_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L2s = -e.v.get("L2s", 1.0)
+	var x: float = tp.x + e.v.L2s * 80.0
+	if x < 30.0 or x > g.W - 30.0: x = tp.x - e.v.L2s * 80.0
 	x = clamp(x, 30.0, g.W - 30.0)
 	var y: float = clamp(tp.y - 150.0, 116.0, 170.0) + g.rng.randf() * 20.0
 	g.efx("scarlet-flag", x, y, {"a": 1.0})
-	P.later(g, e, K.L1_eye, func(g2, _e2):
+	P.later(g, e, K.L2_eye, func(g2, _e2):
 		var q := Vector2(x + 14.0, y - 22.0)   # 깃발 천의 해골
 		var tp2 = g2.target_for(q.x, q.y)
 		var a: float = atan2(tp2.y - q.y, tp2.x - q.x)
-		for i in K.L1_n:
-			var aa: float = a + (float(i) / (K.L1_n - 1) - 0.5) * K.L1_spread
-			P.charged(g2, q.x, q.y, aa, K.L1_sp, "skull:cyan", K.L1_t, {"wa": 0.22, "wf": 4.5, "no_fx": true}))
-
-## 겹 2 · 화약통: 기체 양옆(L2_dx)에 불붙은 화약통 둘이 떨어진다. 심지가 타들어 가고 깜빡이다 터지며 포탄 고리
-static func scarlet_l2(g, e) -> void:
-	if _lrest(e): return
-	if not e.cd.has("L2k"): e.cd["L2k"] = K.L2_first
-	if not P.tick(g, e, "L2k", K.L2_iv): return
-	var tp = g.target_for(e.x, e.y)
-	var y: float = clamp(tp.y - 16.0, 170.0, g.H - 30.0)
-	for k in 2:
-		var sd: float = -1.0 if k == 0 else 1.0
-		var x: float = tp.x + sd * K.L2_dx
-		if x < 16.0 or x > g.W - 16.0: x = tp.x - sd * K.L2_dx * 1.8
-		x = clamp(x, 16.0, g.W - 16.0)
-		var off: float = k * PI / K.L2_n
-		g.efx("scarlet-keg", x, y, {"a": 1.0})
-		P.later(g, e, K.L2_boom, func(g2, _e2):
-			if k == 0: g2.sfx("boom", 0.1, 0.4)
-			P.ring_at(g2, x, y, K.L2_n, K.L2_sp, off, "cannon:red", {"ghost": 0.15}))
+		for i in K.L2_n:
+			var aa: float = a + (float(i) / (K.L2_n - 1) - 0.5) * K.L2_spread
+			P.charged(g2, q.x, q.y, aa, K.L2_sp, "skull:cyan", K.L2_t, {"wa": 0.22, "wf": 4.5, "no_fx": true}))
 
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 각자): 표시 광선("x-…")을 보고 갤리온·작은 배·앵무새를 그린다
 static func draw_fx(c, g, e) -> void:
@@ -386,13 +395,20 @@ static func _draw_parrot(c, g, e, b) -> void:
 		var w: float = (b.t - b.warn * 0.4) * 5.5
 		pos = spot + Vector2(sin(w) * 12.0, cos(w) * 3.0)
 		vx = cos(w)
+	# 화약통만 떨구는 정찰(판정 없는 표시)은 끝에 날아오르며 사라진다
+	var al := 0.95
+	if b.life <= 0.0 and k > 0.7:
+		var f2: float = (k - 0.7) / 0.3
+		pos += Vector2(f2 * 30.0 * (1.0 if spot.x < g.W / 2.0 else -1.0), -f2 * 40.0)
+		vx = 1.0 if spot.x < g.W / 2.0 else -1.0
+		al *= 1.0 - f2
 	var fr: int = D.loop_frame(g, s)
 	var r: Rect2 = s.frames[clampi(fr, 0, s.n - 1)]
 	var sc := Vector2(-1.0 if vx < 0.0 else 1.0, 1.0)
 	c.draw_set_transform(pos.round() + D.off, 0.0, sc)
-	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, Color(1, 1, 1, 0.95))
+	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, Color(1, 1, 1, al))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pivot, r.size), Transform2D(0.0, sc, 0.0, pos.round() + D.off), Color(1, 1, 1, 0.95))
+	D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pivot, r.size), Transform2D(0.0, sc, 0.0, pos.round() + D.off), Color(1, 1, 1, al))
 
 var boss := {
 	"id": "scarlet", "name": "스칼렛", "title": "유령선 선장", "color": RED, "music": "boss-scarlet",
@@ -400,7 +416,7 @@ var boss := {
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["일제 포격", "닻과 소용돌이", "유령 선단"],
 	"phases": [func(g, e): phase1(g, e), func(g, e): phase2(g, e), func(g, e): phase3(g, e)],
-	# 구역에 따른 겹: 2구역 해적 깃발, 3구역 + 화약통
+	# 구역에 따른 겹: 2구역 앵무새 정찰(화약통), 3구역 + 해적 깃발
 	"layers": [func(g, e): scarlet_l1(g, e), func(g, e): scarlet_l2(g, e)],
 	"draw": func(c, g, e): draw_fx(c, g, e),
 }
