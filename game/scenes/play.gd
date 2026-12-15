@@ -380,10 +380,12 @@ func test(cmd: String) -> void:
 		"bosshold": g.boss_hold = true   # 보스가 피해를 입지 않는다 (페이즈 패턴을 오래 볼 때)
 		"low":   # 보스 체력을 마지막 페이즈의 바닥(8%)으로
 			if g.boss: g.boss.hp = g.boss.mx * 0.08
-		"hurtboss":
-			if g.boss: g.hurt(g.boss, g.boss.mx * 0.3)
-		"killboss":
-			if g.boss: g.hurt(g.boss, 1e9)
+		"hurtboss":   # 화면 밖 무적(리베타)이어도 깎는다. 페이즈가 바뀌면 전환 연출이 보스를 화면 가운데로 데려온다
+			if g.boss:
+				if g.boss.state == "fight" and g.foe_away(g.boss): g.boss.hp = max(1.0, g.boss.hp - g.boss.mx * 0.3)
+				else: g.hurt(g.boss, g.boss.mx * 0.3)
+		"killboss":   # 무적(화면 밖·전환 중)과 상관없이 쓰러뜨린다. 쓰러진 보스는 화면 안으로 돌아온다(run.gd "down")
+			if g.boss and g.boss.state != "down" and g.boss.state != "leave": g.kill(g.boss)
 		"final":
 			g.zone = C.ZONES
 			g.foes.clear()

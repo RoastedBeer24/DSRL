@@ -620,7 +620,7 @@ var boss := {
 	"id": "rivetta", "name": "리베타", "title": "에이스 파일럿", "color": COL, "music": "boss-rivetta",
 	# 페이즈별 체력 (임시값): 화면 밖에 있는 동안은 맞지 않아 같은 체력이면 두 배쯤 걸린다. 봇 처치 시간(강화 없음)이
 	# 다른 구역 보스(약 90초: 페이즈 21·30·22 + 바닥 10)와 비슷하도록 줄였다
-	"phase_t": [9, 12, 19], "r": 15.0, "score": 5000,
+	"phase_t": [9, 11, 18], "r": 15.0, "score": 5000,
 	"bank": 0.0022,   # 옆으로 날 때 몸이 기운다 (run.gd bank)
 	"phase_names": ["기총소사", "폭격", "공중전 루프"],
 	"phases": [func(g, e): phase1(g, e), func(g, e): phase2(g, e), func(g, e): phase3(g, e)],

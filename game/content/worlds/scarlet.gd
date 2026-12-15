@@ -80,7 +80,7 @@ static func _broadside(g, e) -> void:
 		P.later(g, e, K.bs_lamp + i * K.bs_step, func(g2, _e2): P.warn_line(g2, q.x, q.y, ain, K.bs_fire - K.bs_lamp, 6.0, RED, g2.W))
 		P.later(g, e, K.bs_fire + i * K.bs_step, func(g2, _e2):
 			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "a": 1.0, "over": true})
-			if i % 2 == 0: g2.sfx("boom", 0.12, 0.35)
+			if i % 2 == 0: g2.sfx("boom", 0.12, 0.35, true)
 			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red", {"ghost": 0.1}))   # 예고선 자리라 맺힘은 짧게
 
 ## 선장의 권총: 가는 조준 예고 → 빠른 탄 셋이 줄지어
@@ -134,7 +134,7 @@ static func _anchor(g, e) -> void:
 		g2.efx("efx-temple-splash", x, y1, {"sc": 1.5})
 		g2.efx("scarlet-maelstrom", x, y1, {"under": true, "sp": 2.4 / (K.mw_t + 0.5)})
 		g2.shake = maxf(g2.shake, 0.25)
-		g2.sfx("boom", 0.1, 0.4)
+		g2.sfx("boom", 0.1, 0.4, true)
 		_whirl(g2, e2, x, y1))
 	P.later(g, e, up_at - K.an_blink, func(g2, _e2): g2.morph(tag, {"blink": K.an_blink}))
 	P.later(g, e, up_at, func(g2, _e2):
@@ -230,7 +230,7 @@ static func _fleet(g, e) -> void:
 	var y1: float = clamp(tp.y + (g.rng.randf() - 0.5) * 30.0, lo, hi)
 	var y2: float = y1 - K.fl_dy if (y1 + K.fl_dy > hi or (y1 - K.fl_dy >= lo and g.rng.randf() < 0.5)) else y1 + K.fl_dy
 	var dir: float = 1.0 if e.v.fk % 2 else -1.0
-	g.sfx("warn", 0.2, 0.5)
+	g.sfx("warn", 0.2, 0.5, true)
 	_sloop(g, e, y1, dir, K.fl_warn, K.fl_sp, true)
 	_sloop(g, e, y2, -dir, K.fl_warn + 0.35, K.fl_sp, true)
 
@@ -245,7 +245,7 @@ static func _parrot(g, e) -> void:
 	P.later(g, e, K.pr_t, func(g2, _e2):
 		g2.efx("scarlet-blast", x, y, {"a": 1.0})
 		g2.shake = maxf(g2.shake, 0.2)
-		g2.sfx("boom", 0.1, 0.45)
+		g2.sfx("boom", 0.1, 0.45, true)
 		var off: float = g2.rng.randf() * TAU
 		P.ring_at(g2, x, y, K.pr_n, K.pr_sp, off, "cannon:red", {"ghost": 0.15})
 		P.ring_at(g2, x, y, K.pr_n2, K.pr_sp2, off + PI / K.pr_n2, "cannon:red", {"ghost": 0.15}))
@@ -315,7 +315,7 @@ static func scarlet_l1(g, e) -> void:
 	P.later(g, e, K.L1_fly, func(g2, e2):
 		g2.efx("scarlet-keg", x, y, {"a": 1.0})
 		P.later(g2, e2, K.L1_boom, func(g3, _e3):
-			g3.sfx("boom", 0.1, 0.4)
+			g3.sfx("boom", 0.1, 0.4, true)
 			P.ring_at(g3, x, y, K.L1_n, K.L1_sp, off, "cannon:red", {"ghost": 0.15})))
 
 ## 겹 2 · 해적 깃발: 기체 옆 위쪽에 해골 깃발이 오르고, 해골 눈에 청록 불이 차오르면(L2_eye) 깃발에서 흔들리는 유령 해골 부채

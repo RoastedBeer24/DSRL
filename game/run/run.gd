@@ -247,9 +247,11 @@ func emit(ev_name: String, a = null, b = null) -> void:
 func kit_event(p, data) -> void:
 	if auth: out.append(["kv", p.idx, data])
 
-## 콘텐츠가 효과음을 낸다 (assets/audio/<이름>.mp3). 화면(play.gd)이 "sfx" 사건으로 받아 튼다. 각자 화면에서 돈다(보내지 않음)
-func sfx(sfx_name: String, gap := 0.05, vol := 1.0) -> void:
+## 콘텐츠가 효과음을 낸다 (assets/audio/<이름>.mp3). 화면(play.gd)이 "sfx" 사건으로 받아 튼다.
+## 캐릭터 코드는 양쪽에서 돌므로 각자 튼다(net 거짓). 보스·적 패턴처럼 호스트에서만 도는 코드는 net 참으로 게스트에도 보낸다
+func sfx(sfx_name: String, gap := 0.05, vol := 1.0, net := false) -> void:
 	emit("sfx", sfx_name, [gap, vol])
+	if net and auth and mode == "host": out.append(["S", sfx_name, gap, vol])
 
 # ══ 갱신 (순서가 곧 규칙이다)
 func update(dt_: float, ctrl: Dictionary) -> void:
@@ -823,6 +825,9 @@ func _update_boss(e: Foe) -> void:
 				_boss_state(e, "fight")
 		"down":
 			e.y += sin(e.t * 30.0) * 0.3
+			# 화면 밖·가장자리에서 쓰러졌으면(시험 명령 등) 쓰러지는 모습이 보이게 화면 안으로 끌어온다
+			e.x = lerp(e.x, clampf(e.x, 40.0, W - 40.0), min(1.0, dt * 4.0))
+			e.y = lerp(e.y, clampf(e.y, 50.0, H * 0.5), min(1.0, dt * 4.0))
 			if not story_hold and e.st >= C.BOSS.down: boss_leave()
 		"leave":
 			if e.st >= C.BOSS.leave:
@@ -1693,6 +1698,7 @@ func apply_event(e: Array) -> void:
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
 		"mo": _apply_morph(e[1], e[2])
 		"F": _efx_local(e[1], e[2], e[3], e[4])
+		"S": emit("sfx", e[1], [e[2], e[3]])   # 호스트 패턴의 효과음 (sfx net)
 		"Z": _tstop_local(e[1], e[2], e[3], e[4])
 		"an": announce(e[1], e[2], e[3])
 		"x":
