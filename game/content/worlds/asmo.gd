@@ -53,9 +53,13 @@ const K := {
 	"L2_iv": 6.2, "L2_first": 4.0, "L2_t": 0.9, "L2_sp": 118.0, "L2_dy": 13.0,
 }
 
-## 마도서 자리 (그림의 사슬 마도서: 몸 왼쪽 위)
+## 마도서 자리 (그림의 사슬 마도서: 몸 왼쪽 위, 어깨 높이)
 static func _book(e) -> Vector2:
-	return Vector2(e.x - 17.0, e.y - 4.0)
+	return Vector2(e.x - 15.0, e.y - 28.0)
+
+## 얼굴(입맞춤) 자리
+static func _face(e) -> Vector2:
+	return Vector2(e.x + 4.0, e.y - 31.0)
 
 static func _lrest(e) -> bool:
 	return e.hp / e.mx < 0.12
@@ -117,7 +121,7 @@ static func _breed(g, e, n: int) -> void:
 ## 잉크가 뚝뚝: 드레스 자락 아래 방울이 흐리게 맺혔다가 떨어진다 (갈라지지 않는다)
 static func _drip(g, e) -> void:
 	var x: float = e.x + (g.rng.randf() - 0.5) * 34.0
-	g.shoot(x, e.y + 22.0, P.DOWN, K.dr_sp, "drop:violet", {"ghost": K.dr_t, "halt": 0.001, "hold": K.dr_t, "acc": K.dr_acc, "max": K.dr_max})
+	g.shoot(x, e.y + 34.0, P.DOWN, K.dr_sp, "drop:violet", {"ghost": K.dr_t, "halt": 0.001, "hold": K.dr_t, "acc": K.dr_acc, "max": K.dr_max})
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
@@ -220,7 +224,7 @@ static func _brand(g, e) -> void:
 	var tag := "Ah%d_%d_%d" % [e.v.hk, roundi(c.x), roundi(c.y)]
 	var T: float = K.br_draw + K.br_t
 	g.efx("asmo-brand", c.x, c.y, {"sp": 1.0 / T, "a": 1.0, "under": true})
-	g.efx("asmo-kiss", e.x + 4.0, e.y - 10.0, {"a": 1.0})
+	g.efx("asmo-kiss", _face(e).x, _face(e).y, {"a": 1.0})
 	g.sfx("warn", 0.2, 0.45, true)
 	var half: int = K.br_n / 2
 	for i in half:
@@ -239,8 +243,8 @@ static func _brand(g, e) -> void:
 ## 유혹의 눈짓: 입맞춤과 함께 하트 부채가 맺혔다가 기체 쪽으로 살짝 끌려간다
 static func _wink(g, e) -> void:
 	g.boss_attack(e)
-	var m := Vector2(e.x + 4.0, e.y - 6.0)
-	g.efx("asmo-kiss", m.x, m.y - 4.0, {"a": 1.0})
+	var m := _face(e)
+	g.efx("asmo-kiss", m.x, m.y - 2.0, {"a": 1.0})
 	var tp = g.target_for(m.x, m.y)
 	var a: float = atan2(tp.y - m.y, tp.x - m.x)
 	for i in K.wk_n:
@@ -292,7 +296,7 @@ static func finale(g, e) -> bool:
 		# 이펙트: 사슬이 끊어지며 마도서가 활짝 펼쳐지고 페이지가 흩날린다. 첫 공격은 연출 뒤에
 		var bk := _book(e)
 		g.efx("asmo-tome", bk.x, bk.y, {"sc": 1.5, "a": 1.0})
-		g.efx("asmo-ink", e.x, e.y + 16.0, {"sc": 1.8, "a": 0.9})
+		g.efx("asmo-ink", e.x, e.y + 30.0, {"sc": 1.8, "a": 0.9})
 		g.shake = maxf(g.shake, 0.35)
 		g.sfx("warn", 0.2, 0.6, true)
 		e.cd["cs"] = K.cs_first
@@ -357,7 +361,7 @@ static func _draw_split(c, g, b) -> void:
 	var q := Vector2(roundf(b.x), roundf(b.y))
 	var col := Color(COL)
 	var on: bool = sin(b.t * (10.0 + 36.0 * k)) > -0.2
-	D.ring(c, q, lerpf(13.0, 5.0, k * k), col if on else Color(INK), 0.45 + 0.5 * k, 0.0, TAU, 1.0)
+	D.ring(c, q, lerpf(10.0, 4.5, k * k), col if on else Color(INK), 0.35 + 0.45 * k, 0.0, TAU, 1.0)
 	for s in [-1.0, 1.0]:
 		var d := Vector2.from_angle(ang + s * spread)
 		var lobe: Vector2 = q + d * (2.0 + 5.0 * k)
