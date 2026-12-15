@@ -21,14 +21,14 @@ const K := {
 	"pi_iv": 2.6, "pi_first": 1.8, "pi_t": 0.45, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
 	# 2) 닻과 소용돌이: 기체 줄에 세로 예고(an_warn) → 사슬 달린 닻이 떨어져 박히고(an_sp) 소용돌이(mw_*)가 일어난다.
 	#    사슬은 an_hold 초 벽이 되었다가 깜빡이고(an_blink) 감겨 올라간다
-	"an_iv": 3.4, "an_first": 0.8, "an_warn": 0.9, "an_sp": 560.0, "an_hold": 2.6, "an_blink": 0.4, "an_up": 320.0, "an_link": 9.0, "an_w": 16.0,
+	"an_iv": 3.4, "an_first": 0.8, "an_warn": 0.9, "an_sp": 460.0, "an_hold": 2.6, "an_blink": 0.4, "an_up": 320.0, "an_link": 9.0, "an_w": 16.0,
 	"mw_t": 1.5, "mw_gap": 0.12, "mw_arms": 3, "mw_sp": 62.0, "mw_av": 1.5,
 	"r2_iv": 2.2, "r2_n": 12, "r2_sp": 52.0, "r2_av": 0.4,
 	"mm_iv": 6.5, "mm_first": 2.5, "mm_cap": 2, "mm_life": 13.0, "mm_fire": 2.4, "mm_t": 0.5, "mm_n": 5, "mm_spread": 0.7, "mm_sp": 88.0,
 	# 3) 유령 선단: 기체 가까운 두 뱃길(fl_dy 떨어짐)에 예고(fl_warn) → 작은 배 둘이 서로 반대로 가로지르며(fl_sp) 위아래로 포탄을 쏜다.
 	#    앵무새가 날아가 기체 자리를 찍으면(pr_t) 그 자리에 포탄이 터진다
 	"fl_iv": 4.6, "fl_first": 0.8, "fl_warn": 1.0, "fl_sp": 210.0, "fl_dy": 66.0, "fl_w": 18.0, "fl_len": 68.0, "fl_vol": 0.34, "fl_bsp": 66.0,
-	"pr_iv": 3.7, "pr_first": 2.4, "pr_t": 1.2, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
+	"pr_iv": 3.7, "pr_first": 2.4, "pr_t": 1.2, "pr_r": 12.0, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
 	"r3_iv": 3.2, "r3_n": 10, "r3_sp": 48.0,
 	# 바닥(12% 아래) 망자의 함대: 뱃길 묶음 A·B 가 번갈아 (A 사이 = B 뱃길). 배마다 예고 fx_warn, 선장의 권총·해골 고리
 	"fx_iv": 2.5, "fx_warn": 0.9, "fx_sp": 200.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 1.7, "fx_ring": 3.0, "fx_rn": 12, "fx_rsp": 44.0,
@@ -43,8 +43,8 @@ const PORT_GAP := 26.0    # 포문 간격 (pgap)
 
 ## 그림 운반용 표시 광선: 맞지 않고 그려지지도 않는다(draw.gd 가 "x-" 모양은 건너뛴다). 배·앵무새를 보스 그리기(draw_fx)가
 ## 이 표시를 보고 그린다. 광선이라 게스트에게도 그대로 가고, 버스트로 지워지지 않는다
-static func _marker(g, x: float, y: float, ang: float, t: float, style: String) -> void:
-	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": RED, "style": style})
+static func _marker(g, x: float, y: float, ang: float, t: float, style: String, o := {}) -> void:
+	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": RED, "style": style}.merged(o, true))
 
 ## 갤리온 선체 반폭 (scarlet-galleon.js 의 hw 와 같다). x 는 고물 -SHIP_L ~ 이물 SHIP_L
 static func _hw(x: float) -> float:
@@ -185,18 +185,22 @@ static func phase2(g, e) -> void:
 static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool) -> void:
 	var x0: float = -6.0 if dir > 0 else g.W + 6.0
 	var ang: float = 0.0 if dir > 0 else PI
+	var L: float = K.fl_len
 	P.warn_line(g, x0, y, ang, warn, K.fl_w + 4.0, TEAL, g.W + 12.0)
+	# 선체(판정): 예고 동안 화면 밖에서 다가와, 예고가 끝나는 순간 이물이 화면 끝에 닿는다
+	var sx: float = ((-L - 4.0) if dir > 0 else g.W + L + 4.0) - dir * sp * warn   # 고물 자리 (광선 시작점)
+	var life: float = (g.W + L + 16.0) / sp
+	g.beam(sx, y, ang, {"warn": warn, "life": life, "width": K.fl_w, "len": L, "color": TEAL, "style": "x-sloop", "vx": dir * sp})
 	P.later(g, e, warn, func(g2, e2):
-		var L: float = K.fl_len
-		var sx: float = (-L - 4.0) if dir > 0 else g2.W + L + 4.0      # 고물 자리 (광선 시작점)
-		var life: float = (g2.W + L + 16.0) / sp
-		g2.beam(sx, y, ang, {"warn": 0.0, "life": life, "width": K.fl_w, "len": L, "color": TEAL, "style": "x-sloop", "vx": dir * sp})
 		g2.efx("efx-temple-splash", x0, y, {"a": 0.8})
+		# 배가 지나가는 동안 뱃길 표시 (그리지 않는다. 봇이 뱃길을 피하게)
+		_marker(g2, x0, y, ang, life, "x-lane", {"width": K.fl_w + 4.0, "len": g2.W + 12.0})
 		if not vol: return
 		var k := 0
+		var sx2: float = sx + dir * sp * warn
 		while k * K.fl_vol < life:
 			var t: float = k * K.fl_vol
-			var cx: float = sx + dir * (L / 2.0 + sp * t)
+			var cx: float = sx2 + dir * (L / 2.0 + sp * t)
 			if cx > 14.0 and cx < g2.W - 14.0:
 				var odd: bool = k % 2 == 1
 				P.later(g2, e2, t, func(g3, _e3):
@@ -228,15 +232,16 @@ static func _parrot(g, e) -> void:
 	var tp = g.target_for(e.x, e.y)
 	var x: float = clamp(tp.x, 16.0, g.W - 16.0)
 	var y: float = clamp(tp.y, 150.0, g.H - 16.0)
-	_marker(g, x, y, 0.0, K.pr_t, "x-parrot")
+	# 표식 자리(pr_r 사방)는 포탄이 떨어지는 순간 맞는다: 앵무새 표시 광선이 그 판정을 겸한다 (그리지 않는다)
+	_marker(g, x - K.pr_r, y, 0.0, K.pr_t, "x-parrot", {"life": 0.15, "width": 2.0 * K.pr_r, "len": 2.0 * K.pr_r})
 	P.later(g, e, 0.2, func(g2, _e2): g2.efx("scarlet-mark", x, y, {"under": true, "sp": 1.0 / (K.pr_t - 0.2), "a": 1.0}))
 	P.later(g, e, K.pr_t, func(g2, _e2):
 		g2.efx("scarlet-blast", x, y, {"a": 1.0})
 		g2.shake = maxf(g2.shake, 0.2)
 		g2.sfx("boom", 0.1, 0.45)
 		var off: float = g2.rng.randf() * TAU
-		P.ring_at(g2, x, y, K.pr_n, K.pr_sp, off, "cannon:red", {"ghost": 0.0})
-		P.ring_at(g2, x, y, K.pr_n2, K.pr_sp2, off + PI / K.pr_n2, "cannon:red", {"ghost": 0.0}))
+		P.ring_at(g2, x, y, K.pr_n, K.pr_sp, off, "cannon:red", {"ghost": 0.15})
+		P.ring_at(g2, x, y, K.pr_n2, K.pr_sp2, off + PI / K.pr_n2, "cannon:red", {"ghost": 0.15}))
 
 static func phase3(g, e) -> void:
 	if finale(g, e): return
@@ -322,7 +327,7 @@ static func scarlet_l2(g, e) -> void:
 		g.efx("scarlet-keg", x, y, {"a": 1.0})
 		P.later(g, e, K.L2_boom, func(g2, _e2):
 			if k == 0: g2.sfx("boom", 0.1, 0.4)
-			P.ring_at(g2, x, y, K.L2_n, K.L2_sp, off, "cannon:red", {"ghost": 0.0}))
+			P.ring_at(g2, x, y, K.L2_n, K.L2_sp, off, "cannon:red", {"ghost": 0.15}))
 
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 각자): 표시 광선("x-…")을 보고 갤리온·작은 배·앵무새를 그린다
 static func draw_fx(c, g, e) -> void:
@@ -366,9 +371,10 @@ static func _draw_sloop(c, g, b) -> void:
 static func _draw_parrot(c, g, e, b) -> void:
 	var s = g.A.fx.get("scarlet-parrot")
 	if s == null: return
+	if b.t >= b.warn: return
 	var k: float = b.t / maxf(b.warn, 0.01)
 	var st := Vector2(e.x + 12.0, e.y - 12.0)
-	var spot := Vector2(b.x, b.y - 24.0)
+	var spot := Vector2(b.x + b.len / 2.0, b.y - 24.0)
 	var pos: Vector2
 	var vx: float
 	if k < 0.4:
