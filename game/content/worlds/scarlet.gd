@@ -22,9 +22,12 @@ const K := {
 	"r1_iv": 3.3, "r1_first": 2.3, "r1_n": 14, "r1_sp": 50.0, "r1_t": 0.4,
 	# 2) 닻과 소용돌이: 기체 줄에 세로 예고(an_warn) → 사슬 달린 닻이 떨어져 박히고(an_sp) 소용돌이(mw_*)가 일어난다.
 	#    사슬은 an_hold 초 벽이 되었다가 깜빡이고(an_blink) 감겨 올라간다
-	"an_iv": 3.4, "an_first": 0.8, "an_warn": 0.9, "an_sp": 460.0, "an_hold": 2.6, "an_blink": 0.4, "an_up": 320.0, "an_link": 9.0, "an_w": 16.0,
-	"mw_t": 1.5, "mw_gap": 0.12, "mw_arms": 3, "mw_sp": 62.0, "mw_av": 1.5,
-	"r2_iv": 2.2, "r2_n": 12, "r2_sp": 52.0, "r2_av": 0.4,
+	"an_iv": 3.4, "an_first": 0.8, "an_warn": 0.9, "an_sp": 460.0, "an_hold": 2.6, "an_blink": 0.4, "an_up": 320.0, "an_link": 11.0, "an_w": 16.0,
+	"mw_t": 1.5, "mw_gap": 0.2, "mw_arms": 2, "mw_sp": 62.0, "mw_av": 1.5,
+	# mw_gap 0.12 → 0.2, mw_arms 3 → 2: 닻 하나에 물방울 36 → 14. 아래 절반이 청록으로 덮여 사슬 벽이 안 읽혔다.
+	# an_link 9 → 11: 사슬 고리 수를 줄여도 사슬로 읽힌다 (고리 반지름 2.2 라 9 일 때도 틈은 있었다)
+	# r2_iv 2.2 → 3.0, 해골 고리는 진홍(skull:red): 청록 사슬·물방울과 색을 가른다
+	"r2_iv": 3.0, "r2_n": 12, "r2_sp": 52.0, "r2_av": 0.4,
 	"mm_iv": 6.5, "mm_first": 2.5, "mm_cap": 2, "mm_life": 13.0, "mm_fire": 2.4, "mm_t": 0.5, "mm_n": 5, "mm_spread": 0.7, "mm_sp": 88.0,
 	# 3) 유령 선단: 기체 가까운 두 뱃길(fl_dy 떨어짐)에 예고(fl_warn) → 작은 배 둘이 서로 반대로 가로지르며(fl_sp) 위아래로 포탄을 쏜다.
 	#    앵무새가 날아가 기체 자리를 찍으면(pr_t) 그 자리에 포탄이 터진다
@@ -32,11 +35,18 @@ const K := {
 	"pr_iv": 3.7, "pr_first": 2.4, "pr_t": 1.2, "pr_r": 12.0, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
 	"r3_iv": 3.2, "r3_n": 10, "r3_sp": 48.0,
 	# 바닥(12% 아래) 망자의 함대: 뱃길 묶음 A·B 가 번갈아 (A 사이 = B 뱃길). 배마다 예고 fx_warn, 선장의 권총·해골 고리
-	"fx_iv": 2.6, "fx_warn": 1.0, "fx_sp": 175.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 2.2, "fx_pisp": 130.0, "fx_ring": 3.0, "fx_rn": 12, "fx_rsp": 44.0,
+	"fx_iv": 2.6, "fx_warn": 1.0, "fx_sp": 175.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 2.2, "fx_pisp": 130.0, "fx_ring": 2.4, "fx_rn": 14, "fx_rsp": 44.0,
+	# 마지막 발악이 3페이즈보다 빈약해(평균 18) 늘렸다: 해골 고리 3.0초 12발 → 2.4초 14발(진홍, 청록 뱃길과 구분),
+	# 묶음의 맨 위·맨 아래 배는 지나가며 위아래로 포격한다. 포탄은 fx_vfuse 초 뒤 꺼진다(이웃 뱃길 너머까지만 간다)
+	"fx_vfuse": 1.5,
 	# 겹 1 앵무새 정찰(2구역부터): 앵무새가 기체 옆(L1_dx)에 화약통을 떨군다(L1_fly 뒤 떨어지기 시작, L1_boom 뒤 터짐).
 	# 겹 2 해적 깃발(3구역)
 	"L1_iv": 3.6, "L1_first": 2.5, "L1_dx": 54.0, "L1_fly": 0.45, "L1_boom": 1.12, "L1_n": 9, "L1_sp": 50.0,
+	# 1페이즈(일제 포격)에서는 화약통을 기체·포격 줄에서 L1_bs_dy 이상 위나 아래에 떨군다 (포문 줄 사이 안전대에서 터지지 않게)
+	"L1_bs_dy": 92.0,
 	"L2_iv": 6.0, "L2_first": 4.0, "L2_eye": 0.55, "L2_t": 0.45, "L2_n": 7, "L2_spread": 0.8, "L2_sp": 64.0,
+	# 1페이즈: 포문이 불을 뿜는 동안(앞뒤 L2_bs_pad 초) 깃발 부채를 미룬다 (L2_retry 초 뒤 다시 본다)
+	"L2_bs_pad": 0.6, "L2_retry": 0.5,
 }
 
 const SHIP_L := 62.0      # 갤리온 반 길이 (scarlet-galleon 의 len)
@@ -73,6 +83,9 @@ static func _broadside(g, e) -> void:
 	var ang: float = -PI / 2.0 if left else PI / 2.0
 	var ain: float = 0.0 if left else PI
 	var dur: float = K.bs_fire + 4 * K.bs_step + K.bs_out + 0.5
+	# 겹(화약통·깃발)이 포격 줄과 겹치지 않게 이번 포격의 높이와 시작 시각을 적어 둔다
+	e.v.bs_y = y
+	e.v.bs_t0 = e.pt
 	_marker(g, x, y, ang, dur, "x-galleon")
 	g.efx("efx-temple-splash", x + (12.0 if left else -12.0), y, {"a": 0.8})   # 이펙트: 배가 물보라를 가르며 붙는다
 	for i in 5:
@@ -109,7 +122,7 @@ static func phase1(g, e) -> void:
 
 # ══ 2) 닻과 소용돌이
 ## 닻 내리기: 기체 줄에 청록 세로 예고 → 닻이 떨어지며 사슬 고리가 뒤로 하나씩 멈춰 선다(사슬 벽).
-## 닻이 박힌 자리에 소용돌이가 일어 세 갈래 휘는 물방울 → 사슬이 깜빡이고 닻째 감겨 올라간다
+## 닻이 박힌 자리에 소용돌이가 일어 두 갈래(mw_arms) 휘는 물방울 → 사슬이 깜빡이고 닻째 감겨 올라간다
 static func _anchor(g, e) -> void:
 	g.boss_attack(e, "attack2")
 	e.v.ak = e.v.get("ak", 0) + 1
@@ -141,7 +154,7 @@ static func _anchor(g, e) -> void:
 		g2.morph(tag, {"ang": -PI / 2.0, "sp": K.an_up})
 		g2.efx("efx-temple-splash", x, y1, {"a": 0.7}))
 
-## 소용돌이: 닻 둘레에서 세 갈래 물방울 줄기가 돌며(휘며) 퍼진다
+## 소용돌이: 닻 둘레에서 두 갈래(mw_arms) 물방울 줄기가 돌며(휘며) 퍼진다
 static func _whirl(g, e, x: float, y: float) -> void:
 	var n: int = int(K.mw_t / K.mw_gap)
 	var a0: float = g.rng.randf() * TAU
@@ -183,13 +196,13 @@ static func phase2(g, e) -> void:
 	if P.tick(g, e, "a", K.an_iv): _anchor(g, e)
 	if P.tick(g, e, "r", K.r2_iv):
 		e.v.rs = -e.v.get("rs", 1.0)
-		P.charged_ring(g, e.x, e.y, K.r2_n, K.r2_sp, g.rng.randf() * TAU, "skull:cyan", 0.4, {"av": e.v.rs * K.r2_av})
+		P.charged_ring(g, e.x, e.y, K.r2_n, K.r2_sp, g.rng.randf() * TAU, "skull:red", 0.4, {"av": e.v.rs * K.r2_av})
 	if not e.cd.has("m"): e.cd["m"] = K.mm_first
 	if P.tick(g, e, "m", K.mm_iv): _mimics(g, e)
 
 # ══ 3) 유령 선단
 ## 작은 배 한 척: 뱃길 y 에 진행 방향으로 청록 예고(warn) → 배(맞는 선체)가 가로지른다. vol 이 참이면 지나가며 위아래로 포탄을 쏜다
-static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool) -> void:
+static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool, bfuse := 0.0) -> void:
 	var x0: float = -6.0 if dir > 0 else g.W + 6.0
 	var ang: float = 0.0 if dir > 0 else PI
 	var L: float = K.fl_len
@@ -215,7 +228,7 @@ static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool
 					for i in 3:
 						if (i == 1) == odd: continue
 						var px: float = cx + (i - 1) * 18.0
-						for s in [-1.0, 1.0]: g3.shoot(px, y + s * 7.0, s * P.DOWN, K.fl_bsp, "cannon:cyan", {"ghost": 0.12})
+						for s in [-1.0, 1.0]: g3.shoot(px, y + s * 7.0, s * P.DOWN, K.fl_bsp, "cannon:cyan", {"ghost": 0.12, "fuse": bfuse} if bfuse > 0.0 else {"ghost": 0.12})
 					if not odd:
 						for s in [-1.0, 1.0]: g3.efx("scarlet-muzzle", cx, y + s * 8.0, {"rot": s * P.DOWN, "a": 0.8}))
 			k += 1)
@@ -266,7 +279,9 @@ static func phase3(g, e) -> void:
 
 # ══ 바닥(체력 12% 아래) · 망자의 함대
 ## 해골 깃발이 오르고, 뱃길 묶음 A(fx_dy 간격 다섯)와 B(A 사이 넷)에 번갈아 배가 줄지어 지나간다 (이웃 뱃길은 서로 반대로).
-## A 가 지나간 자리 사이가 B 뱃길이라 쉬던 곳을 비켜 옮겨야 한다. 선장은 권총과 느린 해골 고리
+## A 가 지나간 자리 사이가 B 뱃길이라 쉬던 곳을 비켜 옮겨야 한다. 묶음의 맨 위·맨 아래 배는 지나가며 위아래로 짧게 포격한다
+## (함대 위 빈 하늘에 숨어 있지 못하게). 선장은 권총과 느린 해골 고리.
+## 측정에서 맞던 2~3번은 봇의 좌우 떨림(이제 고침) 때문이었다: 고친 봇으로는 세 캐릭터 모두 0번
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
 	P.run_later(g, e)
@@ -288,10 +303,10 @@ static func finale(g, e) -> bool:
 		for i in n:
 			var y: float = K.fx_y0 + i * K.fx_dy + (K.fx_dy / 2.0 if b else 0.0)
 			var dir: float = (1.0 if i % 2 == 0 else -1.0) * (1.0 if e.v.fw % 4 < 2 else -1.0)
-			_sloop(g, e, y, dir, K.fx_warn + i * 0.06, K.fx_sp, false)
+			_sloop(g, e, y, dir, K.fx_warn + i * 0.06, K.fx_sp, i == 0 or i == n - 1, K.fx_vfuse)
 	if P.tick(g, e, "fp", K.fx_pi): _pistol(g, e, K.fx_pisp, 2)
 	if P.tick(g, e, "fr", K.fx_ring):
-		P.charged_ring(g, e.x, e.y, K.fx_rn, K.fx_rsp, g.rng.randf() * TAU, "skull:cyan", 0.45)
+		P.charged_ring(g, e.x, e.y, K.fx_rn, K.fx_rsp, g.rng.randf() * TAU, "skull:red", 0.45)
 	return true
 
 # ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
@@ -310,19 +325,40 @@ static func scarlet_l1(g, e) -> void:
 	if x < 16.0 or x > g.W - 16.0: x = tp.x - e.v.L1s * K.L1_dx
 	x = clamp(x, 16.0, g.W - 16.0)
 	var y: float = clamp(tp.y - 16.0, 170.0, g.H - 30.0)
+	# 1페이즈: 포격 줄은 늘 기체 높이에 깔리므로 화약통은 기체에서 위아래로 떨어진 곳에 (지난 포격 줄과도 먼 쪽)
+	var kind := "cannon:red"
+	if e.phase == 0:
+		kind = "cannon:cyan"   # 진홍 포격 줄과 구분되는 유령불 화약
+		var ref: float = e.v.get("bs_y", tp.y)
+		var best := -1.0
+		for cy in [tp.y - K.L1_bs_dy, tp.y + K.L1_bs_dy]:
+			if cy < 150.0 or cy > g.H - 24.0: continue
+			var d: float = minf(abs(cy - ref), abs(cy - tp.y))
+			if d > best:
+				best = d
+				y = cy
 	_marker(g, x, y, 0.0, K.L1_fly + 0.45, "x-parrot")
 	var off: float = g.rng.randf() * TAU
 	P.later(g, e, K.L1_fly, func(g2, e2):
 		g2.efx("scarlet-keg", x, y, {"a": 1.0})
 		P.later(g2, e2, K.L1_boom, func(g3, _e3):
 			g3.sfx("boom", 0.1, 0.4, true)
-			P.ring_at(g3, x, y, K.L1_n, K.L1_sp, off, "cannon:red", {"ghost": 0.15})))
+			P.ring_at(g3, x, y, K.L1_n, K.L1_sp, off, kind, {"ghost": 0.15})))
 
 ## 겹 2 · 해적 깃발: 기체 옆 위쪽에 해골 깃발이 오르고, 해골 눈에 청록 불이 차오르면(L2_eye) 깃발에서 흔들리는 유령 해골 부채
 static func scarlet_l2(g, e) -> void:
 	if _lrest(e): return
+	# 2페이즈(닻과 소용돌이)는 사슬·물방울로 이미 청록이 많아 깃발은 쉰다
+	if e.phase == 1: return
 	if not e.cd.has("L2f"): e.cd["L2f"] = K.L2_first
 	if not P.tick(g, e, "L2f", K.L2_iv): return
+	# 1페이즈: 부채가 나가는 순간(L2_eye + L2_t 뒤)이 포문이 불을 뿜는 때(지금 포격 또는 다음 포격)와 겹치면 미룬다
+	if e.phase == 0:
+		var shot_at: float = e.pt + K.L2_eye + K.L2_t
+		for t0 in [e.v.get("bs_t0", -99.0), e.pt + e.cd.get("b", 99.0)]:
+			if shot_at > t0 + K.bs_fire - K.L2_bs_pad and shot_at < t0 + K.bs_fire + 4 * K.bs_step + K.L2_bs_pad:
+				e.cd["L2f"] = K.L2_retry
+				return
 	var tp = g.target_for(e.x, e.y)
 	e.v.L2s = -e.v.get("L2s", 1.0)
 	var x: float = tp.x + e.v.L2s * 80.0

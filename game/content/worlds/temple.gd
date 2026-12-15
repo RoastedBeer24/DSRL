@@ -24,24 +24,49 @@ var enemies := {
 
 # 거품 감옥: 플레이어 둘레에 거품이 맺혀 안쪽으로 조여 오다 멈추고, 잠시 뒤 터져 작은 탄이 된다
 # 이펙트: 기체 둘레 바닥에 물 소용돌이가 조여 들고(efx-temple-whirl), 거품이 깨질 때 물보라(efx-temple-splash, 둘 중 하나만).
-# dim 이면 니힐 차원의 보라색
-static func prison(g, e, n: int, rad: float, dim := false) -> void:
+# dim 이면 니힐 차원의 보라색. exit_a 쪽의 이웃한 거품 둘은 늘 비워 둔다(출구): 갇혀도 빠져나갈 문이 보인다
+const PRISON := {
+	"ghost": 0.9,     # 흐리게 맺히기만 하는 시간 (예고). 0.6 은 링을 건너는 반응 시험이라 늘렸다
+	"sp": 46.0,       # 처음 조여 드는 빠르기
+	"acc": -2.0,      # 감속 (빠르기가 sp/|acc| 만큼 가서 멈춘다: 반지름 74 → 약 51. -1.3 이면 39 까지 조여 설 곳이 없었다)
+	"fuse": 2.2,      # 맺힌 뒤 터지기까지
+	"bsp": 70.0,      # 터진 작은 탄 빠르기
+	"in_ghost": 0.3,  # 안쪽으로 가는 작은 탄의 맺힘 (기체 곁이라 길게)
+}
+
+static func prison(g, e, n: int, rad: float, dim := false, exit_a := INF) -> void:
 	var tp = g.target_for(e.x, e.y)
 	g.efx("efx-temple-dim-whirl" if dim else "efx-temple-whirl", tp.x, tp.y, {"under": true, "sc": rad / 40.0, "a": 0.95})
 	var sfx: String = "efx-temple-dim-splash" if dim else "efx-temple-splash"
+	if exit_a == INF: exit_a = atan2(tp.y - e.y, tp.x - e.x)   # 따로 정하지 않으면 보스 반대쪽
+	var step: float = TAU / n
+	var gate: int = int(floor(fposmod(exit_a, TAU) / step))   # 이 거품과 다음 거품 사이가 exit_a
 	for i in n:
+		if i == gate or i == (gate + 1) % n: continue
 		var a: float = float(i) / n * TAU + g.rng.randf() * 0.2
 		var x: float = clamp(tp.x + cos(a) * rad, 6.0, g.W - 6.0)
 		var y: float = clamp(tp.y + sin(a) * rad, 6.0, g.H - 6.0)
 		# 화면 끝에 밀려 기체에 너무 붙는 거품은 만들지 않는다 (그쪽이 빠져나갈 틈이 된다)
 		if Vector2(x - tp.x, y - tp.y).length() < rad * 0.7: continue
-		# 처음 0.6초는 흐리게 맺히기만 한다 (예고)
+		# 처음 PRISON.ghost 초는 흐리게 맺히기만 한다 (예고)
 		var spl: bool = i % 2 == 0
-		g.shoot(x, y, a + PI, 46.0, "bubble:cyan", {"ghost": 0.6, "acc": -1.3, "max": 0.0, "fuse": 2.2 + (i % 2) * 0.15, "on_fuse": func(g2, b):
+		g.shoot(x, y, a + PI, PRISON.sp, "bubble:cyan", {"ghost": PRISON.ghost, "acc": PRISON.acc, "max": 0.0, "fuse": PRISON.fuse + (i % 2) * 0.15, "on_fuse": func(g2, b):
 			if spl: g2.efx(sfx, b.x, b.y, {"sc": 0.8})
 			# 기체 곁에서 터지므로 잠깐 흐리게 맺혔다 날아간다
-			g2.shoot(b.x, b.y, b.ang, 70.0, "orb:cyan", {"ghost": 0.18})
-			g2.shoot(b.x, b.y, b.ang + PI, 70.0, "orb:cyan", {"ghost": 0.18})})
+			g2.shoot(b.x, b.y, b.ang, PRISON.bsp, "orb:cyan", {"ghost": PRISON.in_ghost})
+			g2.shoot(b.x, b.y, b.ang + PI, PRISON.bsp, "orb:cyan", {"ghost": 0.18})})
+
+## 감옥 출구 방향: 좌우로 흔들리는 음표 줄기(보스에서 빠르기 sp, 각 DOWN + sin(pt·w)·amp)가 ahead 초 뒤 기체 높이에서 지나갈 자리의 반대쪽.
+## 그 높이에 닿는 음표는 날아오는 시간만큼 먼저 쏜 것이라 그만큼 앞의 각을 본다. 그쪽이 벽에 막히면 아래(바닥에 붙어 있으면 위)로 낸다
+static func stream_exit(g, e, w: float, amp: float, sp: float, ahead := 1.4) -> float:
+	var tp = g.target_for(e.x, e.y)
+	var fly: float = Vector2(tp.x - e.x, tp.y - e.y).length() / sp
+	var sa: float = P.DOWN + sin((e.pt + ahead - fly) * w) * amp
+	var sx: float = e.x + (tp.y - e.y) * cos(sa) / maxf(sin(sa), 0.3)
+	var right: bool = sx < tp.x
+	if (right and tp.x > g.W - 60.0) or (not right and tp.x < 60.0):
+		return P.DOWN if tp.y < g.H - 70.0 else -P.DOWN
+	return 0.0 if right else PI
 
 ## 바닥(체력 12% 아래) · 커튼콜: 양옆에서 음표 줄기가 들어오고, 그 사이의 틈이 위아래로 굽이친다 + 거품 부채
 static func finale(g, e) -> bool:
@@ -142,10 +167,10 @@ var boss := {
 		func(g, e):
 			if P.tick(g, e, "p", 3.2):
 				g.boss_attack(e)
-				prison(g, e, 12, 74.0)
+				prison(g, e, 12, 74.0, false, stream_exit(g, e, LYRA_STREAM.x, LYRA_STREAM.y, LYRA_STREAM_SP))
 			if P.tick(g, e, "s", 0.16):
-				var a: float = P.DOWN + sin(e.pt * 1.4) * 0.9
-				g.shoot(e.x, e.y + 6.0, a, 104.0, "note:pink", {"wa": 0.25, "wf": 7.0}),
+				var a: float = P.DOWN + sin(e.pt * LYRA_STREAM.x) * LYRA_STREAM.y
+				g.shoot(e.x, e.y + 6.0, a, LYRA_STREAM_SP, "note:pink", {"wa": 0.25, "wf": 7.0}),
 		# 3) 무대를 오가며 겹겹의 물결 고리, 큰 거품이 다가와 터진다
 		func(g, e):
 			if finale(g, e): return
@@ -163,6 +188,12 @@ var boss := {
 	],
 }
 
+# 음표 줄기의 흔들림 (x: 각속도, y: 폭 라디안). 거품 감옥 출구를 이 줄기 반대쪽에 낸다
+const LYRA_STREAM := Vector2(1.4, 0.9)
+const NIHIL_STREAM := Vector2(1.2, 1.0)
+const LYRA_STREAM_SP := 104.0    # 음표 빠르기
+const NIHIL_STREAM_SP := 98.0
+
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
 	"name": "가라앉은 신전",
@@ -170,10 +201,10 @@ var nihil := {
 		# 공허의 거품 감옥: 기체 둘레에 거품이 맺혀 조여 오다 터진다 + 물결치는 음표
 		if P.tick(g, e, "d1", 2.8):
 			g.boss_attack(e)
-			prison(g, e, 14, 80.0, true)
+			prison(g, e, 14, 80.0, true, stream_exit(g, e, NIHIL_STREAM.x, NIHIL_STREAM.y, NIHIL_STREAM_SP))
 		if P.tick(g, e, "d2", 0.2):
-			var a: float = P.DOWN + sin(e.pt * 1.2) * 1.0
-			g.shoot(e.x, e.y + 6.0, a, 98.0, "note:violet", {"wa": 0.3, "wf": 6.0}),
+			var a: float = P.DOWN + sin(e.pt * NIHIL_STREAM.x) * NIHIL_STREAM.y
+			g.shoot(e.x, e.y + 6.0, a, NIHIL_STREAM_SP, "note:violet", {"wa": 0.3, "wf": 6.0}),
 }
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
@@ -208,11 +239,21 @@ static func _tentacle(g, e, n: int) -> void:
 		g.beam(e.x, e.y, a + i * 0.55, {"warn": 1.0, "life": 0.6, "width": 10.0, "color": "c8a0ff", "len": 420.0})
 	P.later(g, e, 1.0, func(g2, e2): g2.efx("efx-temple-zap", 0.0, 0.0, {"follow": e2.id, "under": true, "sc": 1.6, "a": 0.95}))
 
-# 수문 게 수인: 양옆 집게 문이 닫히며 가운데 틈만 남긴다
+# 수문 게 수인: 양옆 집게 문이 닫히며 가운데 틈만 남긴다. 문이 닫힌 동안 틈 가운데로 느린 거품 줄이 내려오고(틈 안에서 비켜야 한다),
+# 문이 열리면 두 집게가 엇갈리며 거품 줄기를 쓸어 낸다(집게 가위). 게 거품은 분홍·진홍: 청록 물의 문과 구분된다
+const CRAB := {
+	"fan_iv": 1.0, "fan_n": 7, "fan_spread": 1.1, "fan_sp": 90.0,   # 1페이즈 조준 부채 (1.2초 5발 82 → 단조로워 늘렸다)
+	"fan2_iv": 1.0, "fan2_n": 7, "fan2_spread": 1.2, "fan2_sp": 88.0,   # 2페이즈 조준 부채
+	"col_dy": 44.0, "col_sp": 34.0, "col_fuse": 1.6,   # 틈 거품 줄: 간격, 내려오는 빠르기, 꺼지는 시간 (문 예고 동안 흐리게 맺힌다)
+	"sc_at": 1.75, "sc_warn": 0.6, "sc_n": 7, "sc_gap": 0.07, "sc_sp": 112.0,   # 집게 가위: 문 시작 뒤 언제, 예고, 줄기당 발 수·간격·빠르기
+	"sc_a0": 0.85, "sc_a1": -0.45,   # 왼 집게가 쓰는 각도 (아래 기준 바깥 0.85 → 안쪽 넘어 -0.45). 오른 집게는 거울
+	"claw": Vector2(15.0, 7.0),   # 집게 자리 (보스 가운데에서)
+}
+
 static func crabgate_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "g", 3.0): _gate(g, e, false)
-	if P.tick(g, e, "b", 1.2) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), 5, 1.0, 82.0, "bubble:cyan")
+	if P.tick(g, e, "b", CRAB.fan_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan_n, CRAB.fan_spread, CRAB.fan_sp, "orb:pink")
 
 static func crabgate_2(g, e) -> void:
 	P.run_later(g, e)
@@ -220,7 +261,29 @@ static func crabgate_2(g, e) -> void:
 	if P.tick(g, e, "g", 2.6):
 		e.v.k = e.v.get("k", 0) + 1
 		_gate(g, e, e.v.k % 2 == 0)
-	if P.tick(g, e, "b", 1.0) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), 6, 1.2, 86.0, "bubblebig:cyan" if e.v.get("k", 0) % 3 == 0 else "bubble:cyan")
+	if P.tick(g, e, "b", CRAB.fan2_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan2_n, CRAB.fan2_spread, CRAB.fan2_sp, "orb:red" if e.v.get("k", 0) % 3 == 0 else "orb:pink")
+
+## 틈 거품 줄: 세로 문 틈 가운데(gx)에 위에서 아래까지 거품이 문 예고 동안 흐리게 맺혔다가, 문이 닫히는 순간 천천히 내려온다
+static func _gap_column(g, gx: float, warn: float) -> void:
+	var y := 128.0
+	while y < g.H - 6.0:
+		g.shoot(gx, y, P.DOWN, CRAB.col_sp, "orb:pink", {"ghost": warn, "fuse": warn + CRAB.col_fuse})
+		y += CRAB.col_dy
+
+## 집게 가위: 두 집게에 빛이 모이고 쓸 길(처음·끝)에 예고선 → 바깥에서 안쪽으로 쓸며 엇갈리는 진홍 거품 줄기
+static func _scissors(g, e) -> void:
+	for sd in [-1.0, 1.0]:
+		var cx: float = e.x + sd * CRAB.claw.x
+		var cy: float = e.y + CRAB.claw.y
+		g.efx("efx-gather-red", cx, cy, {"sp": 0.5 / CRAB.sc_warn})
+		for a in [CRAB.sc_a0, CRAB.sc_a1]: P.warn_line(g, cx, cy, P.DOWN - sd * a, CRAB.sc_warn, 3.0, "ff4a64", 220.0)
+	P.later(g, e, CRAB.sc_warn, func(g2, e2):
+		for i in CRAB.sc_n:
+			var u: float = float(i) / (CRAB.sc_n - 1)
+			P.later(g2, e2, i * CRAB.sc_gap, func(g3, e3):
+				for sd in [-1.0, 1.0]:
+					var a: float = P.DOWN - sd * lerpf(CRAB.sc_a0, CRAB.sc_a1, u)
+					g3.shoot(e3.x + sd * CRAB.claw.x, e3.y + CRAB.claw.y, a, CRAB.sc_sp, "orb:red", {"ghost": 0.1})))
 
 ## 문: 깜빡이는 예고 뒤 틈을 남기고 양쪽이 닫힌다. flat 이면 가로 문(위·아래가 닫힘)
 ## 닫히는 순간 두 문의 안쪽 가장자리를 따라 물마루가 틈 쪽으로 부서진다(efx-temple-wave)
@@ -236,6 +299,7 @@ static func _gate(g, e, flat: bool) -> void:
 		var rw: float = g.W - (gx + gw / 2.0)
 		g.beam(lw / 2.0, -10.0, P.DOWN, o.merged({"width": lw, "len": 520.0}))
 		g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw, "len": 520.0}))
+		_gap_column(g, gx, o.warn)
 		P.later(g, e, 1.1, func(g2, _e2):
 			for y in [110.0, 230.0, 350.0]:
 				g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
@@ -251,6 +315,8 @@ static func _gate(g, e, flat: bool) -> void:
 			for x in [50.0, 135.0, 220.0]:
 				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
 				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
+	# 문이 다 열린 뒤 집게 가위
+	P.later(g, e, CRAB.sc_at, func(g2, e2): _scissors(g2, e2))
 
 ## 문이 닫히기 직전부터 닫혀 있는 동안(예고 끝 0.6초 전 ~ 닫힘 끝)은 노리는 거품을 쉰다: 틈으로 거품이 몰려 피할 길이 막히지 않게
 static func _gate_busy(g, e) -> bool:

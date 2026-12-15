@@ -26,14 +26,14 @@ const COL := "a98bff"
 
 # ── 글줄: 위에서 한 줄씩 내려오는 글자. 줄마다 빈칸이 있고, 다음 줄로 갈수록 빈칸이 옮겨 간다.
 #    내려오다 쉼표처럼 잠깐 멈췄다 다시 내려온다
-static func text_row(g, gaps: Array, gap_w: float, kind: String, sp: float, pause: float) -> void:
+static func text_row(g, gaps: Array, gap_w: float, kind: String, sp: float, pause: float, step := 15.0) -> void:
 	var x := 7.0
 	while x < g.W - 4.0:
 		var open := false
 		for gx in gaps:
 			if abs(x - gx) < gap_w / 2.0: open = true
 		if not open: g.shoot(x, -4.0, P.DOWN, sp, kind, {"halt": pause, "hold": 0.4})
-		x += 15.0
+		x += step
 	# 이펙트: 보이지 않는 깃펜이 화면 위를 그으며 글자 획을 남긴다 (낭독)
 	g.efx("efx-library-quill", 0.0, 34.0, {"a": 0.75})
 
@@ -51,10 +51,12 @@ static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
 		var a: float = (0.15 + k * 1.3) if from_left else (PI - 0.15 - k * 1.3)
 		# 이펙트: 책장이 넘어가는 자리를 따라 금빛 글자 획이 쓸려 나간다 (넘기기 처음과 중간에 한 번씩)
 		if t < 0.11 or absf(t - dur * 0.5) < 0.055: g.efx("efx-library-quill-gold", px, 2.0, {"rot": a, "a": 0.8})
-		for i in 4: g.shoot(px, 2.0, a, 54.0 + i * 24.0, "glyph:gold")
+		# 한 번에 세 줄기 (가장 느린 54px/s 줄은 화면에 너무 오래 남아 별자리와 겹쳐서 뺐다)
+		for i in 3: g.shoot(px, 2.0, a, 78.0 + i * 24.0, "glyph:gold")
 
 # ── 별자리: 별이 자리를 잡는 동안 별과 별 사이에 점선 예고 → 선분 광선
-static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
+## burst: 별 하나가 흩어질 때 뿌리는 탄 수. 별 조각은 글줄(글자 탄)과 헷갈리지 않게 별 모양 금빛
+static func constellation(g, e, pts: Array, loop: bool, warn: float, burst := 5) -> void:
 	g.boss_attack(e, "attack3")   # 모션: 두 책을 펼치고 별자리를 긋는다
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
@@ -64,7 +66,7 @@ static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
 		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
 			"fuse": warn + 0.55, "on_fuse": func(g2, b):
 				g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 별이 흩어진다
-				P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet", {"ghost": 0.15})})
+				P.ring_at(g2, b.x, b.y, burst, 56.0, g2.rng.randf() * TAU, "star:gold", {"ghost": 0.15})})
 	var n: int = pts.size()
 	for i in (n if loop else n - 1):
 		var a: Vector2 = pts[i]
@@ -81,7 +83,20 @@ static func net(g, e, n: int, rad: float, rot: float) -> void:
 	for i in n:
 		var a: float = rot + float(i) / n * TAU
 		pts.append(c + Vector2(cos(a), sin(a)) * rad)
-	constellation(g, e, pts, true, 1.3)
+	constellation(g, e, pts, true, 1.3, AS.net_burst)
+
+# 아스트레아 패턴 수치. 1페이즈 낭독은 1구역(강화 없음)에서도 평균 탄 50 안팎이 되게 잡았다 (임시값)
+const AS := {
+	"read_iv": 1.6,     # 낭독 글줄 주기(초). 1.05 는 화면에 글줄이 5~6줄 겹쳐 쉴 틈이 없었다
+	"read_gap": 50.0,   # 글줄 빈칸 폭(px). 36 은 기체(판정)를 꿰기에 너무 좁았다
+	"read_step": 18.0,  # 글줄 안 글자 간격(px)
+	"read_sp": 70.0,    # 글줄이 내려오는 빠르기(px/s)
+	"read_move": 32.0,  # 다음 줄 빈칸이 옮겨 가는 거리(px)
+	"read_aim": 2.4,    # 책갈피 조준탄 주기(초)
+	"net_burst": 4,     # 3페이즈 그물의 별 하나가 터질 때 뿌리는 별 조각 수
+	"seal_iv": 2.2,     # 3페이즈 느린 글줄 주기(초)
+	"seal_gap": 42.0,   # 3페이즈 글줄 빈칸 폭(px, 빈칸 둘). 34 는 그물과 겹칠 때 빈칸이 안 읽혔다
+}
 
 var boss := {
 	"id": "astrea", "name": "아스트레아", "title": "별의 사서", "color": COL, "music": "boss-astrea",
@@ -93,13 +108,22 @@ var boss := {
 	"phases": [
 		# 1) 낭독: 빈칸이 옮겨 가는 글줄이 쉼표마다 멈춘다 + 책갈피 조준탄
 		func(g, e):
-			if P.tick(g, e, "r", 1.05):
-				e.v.gx = fold_x(g, e.v.get("gx", g.W / 2) + 46.0 * (1.0 if int(e.pt / 6.0) % 2 == 0 else -1.0))
+			if P.tick(g, e, "r", AS.read_iv):
+				# 빈칸은 한쪽으로 옮겨 가다 화면 가장자리에 닿으면 되돌아온다 (예전처럼 반대편으로 접히면 한 줄 사이에 화면을 가로질러야 했다)
+				e.v.dir = e.v.get("dir", 1.0)
+				var nx: float = e.v.get("gx", g.W / 2) + AS.read_move * e.v.dir
+				if nx < 40.0 or nx > g.W - 40.0:
+					e.v.dir = -e.v.dir
+					nx = e.v.get("gx", g.W / 2) + AS.read_move * e.v.dir
+				e.v.gx = nx
 				e.v.k = e.v.get("k", 0) + 1
-				text_row(g, [e.v.gx], 36.0, "glyph:violet" if e.v.k % 2 else "glyph:blue", 78.0, 1.1)
-			if P.tick(g, e, "b", 1.8):
+				text_row(g, [e.v.gx], AS.read_gap, "glyph:violet" if e.v.k % 2 else "glyph:blue", AS.read_sp, 1.1, AS.read_step)
+			if P.tick(g, e, "b", AS.read_aim):
 				g.boss_attack(e, "attack")   # 모션: 책에서 글자가 흘러나온다 (낭독)
-				P.fan(g, e, P.aim(g, e), 3, 0.24, 132.0, "rice:gold"),
+				# 조준은 빈칸이 옮겨 가는 쪽의 반대쪽으로 조금 비껴 쏜다: 다음 빈칸으로 건너가는 길에 조준탄이 겹치지 않게
+				var tp = g.target_for(e.x, e.y)
+				var ax: float = tp.x - 14.0 * e.v.get("dir", 1.0)
+				P.fan(g, e, atan2(tp.y - e.y, ax - e.x), 3, 0.24, 132.0, "rice:gold"),
 		# 2) 별자리 색인: 책장 넘기기(좌우 번갈아) 사이에 별자리 선분 광선
 		func(g, e):
 			var cyc := 5.2
@@ -112,16 +136,16 @@ var boss := {
 				var pts := []
 				var x0: float = clamp(tp.x - 90.0, 20.0, g.W - 200.0)
 				for i in 4: pts.append(Vector2(x0 + i * 60.0, clamp(tp.y - 40.0 + (40.0 if i % 2 else -30.0) + (g.rng.randf() - 0.5) * 30.0, 140.0, g.H - 30.0)))
-				constellation(g, e, pts, false, 1.4),
+				constellation(g, e, pts, false, 1.4, 6),
 		# 3) 금서 개봉: 기체를 두르는 별자리 그물 + 느린 글줄. 체력이 바닥나면 글자가 모였다 한꺼번에 덮친다
 		func(g, e):
 			var low: bool = e.hp / e.mx < 0.12
 			if P.tick(g, e, "n", 3.4):
 				e.v.rot = e.v.get("rot", 0.0) + 0.5
 				net(g, e, 5 if not low else 4, 62.0, e.v.rot)
-			if not low and P.tick(g, e, "r", 1.6):
+			if not low and P.tick(g, e, "r", AS.seal_iv):
 				e.v.gx = fold_x(g, e.v.get("gx", g.W / 2) + 70.0)
-				text_row(g, [e.v.gx, fold_x(g, e.v.gx + g.W / 2.0)], 34.0, "glyph:violet", 64.0, 1.4)
+				text_row(g, [e.v.gx, fold_x(g, e.v.gx + g.W / 2.0)], AS.seal_gap, "glyph:violet", 64.0, 1.4)
 			if low and P.tick(g, e, "g", 2.6):
 				g.boss_attack(e, "attack2")
 				g.efx("efx-library-sigil", 0.0, 0.0, {"follow": e.id, "sc": 1.6, "sp": 1.3})   # 이펙트: 금서의 마법진
@@ -146,15 +170,49 @@ var nihil := {
 # 문어가 다시 촉수를 휘두르면 떠 있는 책이 한꺼번에 읽히고(일제 사격), 빈자리에는 새 책이 펼쳐진다
 const BOOK := {"life": 15.0, "iv": 2.4, "warn": 0.7, "call": 4.2, "r": 58.0}   # 책 졸개: 수명·사격 간격·마법진 예고·펼치기 간격·자리 반지름 (임시값. 체력은 enemies.book)
 
+# 문어가 직접 쓰는 패턴 수치 (임시값)
+#   swing: 촉수 휘두르기 주기(1·2페이즈), sw_warn: 촉수 끝 먹빛이 모이는 예고, sw_n: 촉수 하나가 뿜는 먹 줄기 탄 수,
+#   sw_gap: 줄기 안 탄 간격, sw_lag: 촉수끼리 차례 간격, sw_sp: 줄기 빠르기, sw_av: 줄기가 휘어 도는 각속도
+#   ink_fuse: 큰 먹탄이 터지기까지, ink_drop: 터질 때 작은 먹방울 수, ink_iv: 먹물 주기(1·2페이즈)
+const OCTO := {"swing": [4.0, 4.4], "sw_warn": 0.6, "sw_n": 5, "sw_gap": 0.08, "sw_lag": 0.22, "sw_sp": 92.0, "sw_av": 0.45,
+	"ink_fuse": 1.4, "ink_drop": 4, "ink_iv": [2.2, 2.4]}
+
 static func octopus_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "b", BOOK.call): _books(g, e, 3)
-	if P.tick(g, e, "i", 2.2): _ink(g, e)
+	if P.tick(g, e, "i", OCTO.ink_iv[0]): _ink(g, e)
+	if P.tick(g, e, "w", OCTO.swing[0]): _tentacle(g, e, 4)
 
 static func octopus_2(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "b", BOOK.call - 0.4): _books(g, e, 5)
-	if P.tick(g, e, "i", 1.9): _ink(g, e)
+	if P.tick(g, e, "b", BOOK.call - 0.4): _books(g, e, 4)
+	if P.tick(g, e, "i", OCTO.ink_iv[1]): _ink(g, e)
+	if P.tick(g, e, "w", OCTO.swing[1]): _tentacle(g, e, 4 if int(e.pt / OCTO.swing[1]) % 2 == 0 else 5)
+
+## 촉수 끝 i (n 개 중): 문어 아래쪽 반원
+static func _tip(e, i: int, n: int) -> Vector2:
+	var a: float = PI * (0.12 + 0.76 * float(i) / (n - 1))
+	return Vector2(e.x + cos(a) * 20.0, e.y + 6.0 + sin(a) * 14.0)
+
+## 촉수 휘두르기: 촉수 끝마다 먹빛이 모였다가(예고) 차례로 휘어 도는 먹 줄기를 흩뿌린다.
+## 휘두를 때마다 떠 있는 책이 한꺼번에 읽힌다 (마법진 예고 → 일제 사격)
+static func _tentacle(g, e, n: int) -> void:
+	g.boss_attack(e)
+	var cw: bool = g.rng.randf() < 0.5   # 줄기가 휘는 쪽 (휘두를 때마다 무작위)
+	for i in n:
+		var q := _tip(e, i, n)
+		var a0: float = atan2(q.y - e.y, q.x - e.x)
+		var k: int = i if cw else n - 1 - i
+		var t0: float = OCTO.sw_warn + k * OCTO.sw_lag
+		g.efx("efx-gather-pink", q.x, q.y, {"sp": clampf(0.5 / t0, 0.4, 2.0)})   # 이펙트: 촉수 끝에 먹빛이 모인다 (예고)
+		for j in OCTO.sw_n:
+			# 첫 탄은 촉수 끝에서 흐리게 맺혀(맞지 않음) 줄기가 나갈 자리와 방향을 보여 준다
+			P.later(g, e, t0 + j * OCTO.sw_gap, func(g2, e2):
+				var p := _tip(e2, i, n)
+				g2.shoot(p.x, p.y, a0 + (j - (OCTO.sw_n - 1) * 0.5) * 0.06 * (1.0 if cw else -1.0), OCTO.sw_sp, "rice:pink",
+					{"av": OCTO.sw_av * (1.0 if cw else -1.0), "ghost": 0.12}))
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "book" and f.t >= 0.8: _book_warn(g, f)
 
 ## 책 자리 i (n 권 중): 문어 아래쪽 반원
 static func _book_slot(g, e, i: int, n: int) -> Vector2:
@@ -174,8 +232,10 @@ static func _books(g, e, n: int) -> void:
 		var to := _book_slot(g, e, i, n)
 		var f = g.spawn_enemy("book", e.x, e.y + 10.0, "hold", "library")
 		f.v = {"by": e.y + 10.0, "life": BOOK.life, "to": to, "slot": i, "kind": (i + e.v.get("bk", 0)) % 3}
-		f.cd["f"] = BOOK.iv * (0.6 + 0.15 * i)
-		g.efx("efx-library-sigil", to.x, to.y, {"sp": 1.4, "a": 0.8})   # 이펙트: 책이 펼쳐질 자리에 마법진
+		# 도착(0.8초)하자마자 첫 사격을 한다. 펼쳐질 자리에 뜨는 마법진이 그 예고다 (늦게 쏘면 유도 기본 공격에 먼저 잡혀 패턴이 안 보였다)
+		f.v.fz = 0.8
+		f.cd["f"] = BOOK.iv
+		g.efx("efx-library-sigil", to.x, to.y, {"sp": 1.4, "a": 0.8})   # 이펙트: 책이 펼쳐질 자리에 마법진 (첫 사격 예고)
 	e.v.bk = e.v.get("bk", 0) + 1
 
 ## 책 졸개의 한 걸음 (호스트): 제자리로 날아가 떠 있다가, 마법진을 띄운 뒤 제 탄을 쏜다
@@ -202,15 +262,20 @@ static func _book_fire(g, x: float, y: float, kind: int) -> void:
 	if kind == 0:
 		for j in 5: g.shoot(x, y, P.DOWN + (j - 2) * 0.22, 90.0, "glyph:violet")
 	elif kind == 1:
-		P.ring_at(g, x, y, 8, 60.0, 0.3, "glyph:gold")
+		P.ring_at(g, x, y, 6, 60.0, 0.3, "glyph:gold")
 	else:
 		var tp = g.target_for(x, y)
 		for j in 3: g.shoot(x, y, atan2(tp.y - y, tp.x - x), 100.0 + j * 20.0, "glyph:blue")
 
-## 먹물: 느리게 퍼지는 커다란 먹 구름
+## 먹물: 느리게 퍼지는 커다란 먹 구름. 1.4초 뒤 깜빡이고 작은 먹방울로 터진다
 static func _ink(g, e) -> void:
 	g.efx("efx-library-ink", e.x, e.y + 6.0, {"rot": P.aim(g, e)})   # 이펙트: 먹물을 뿜는다
-	P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 3, 1.0, 38.0, "voidbig:violet")
+	P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 3, 1.0, 38.0, "voidbig:violet", {"tag": "oki", "fuse": OCTO.ink_fuse,
+		"on_fuse": func(g2, b):
+			g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 먹 구름이 터진다
+			# 터지는 자리에서 흐리게 번져 나온다 (곁에 붙어 있어도 바로 맞지 않게)
+			P.ring_at(g2, b.x, b.y, OCTO.ink_drop, 70.0, g2.rng.randf() * TAU, "void:violet", {"ghost": 0.25})})
+	P.later(g, e, OCTO.ink_fuse - 0.6, func(g2, _e2): g2.morph("oki", {"blink": 0.6}))   # 예고: 터지기 전 깜빡임
 
 # 뱀 수인: 몸을 감은 두 마리 비늘 뱀(그림)이 보스 둘레를 돌며 머리에서 비늘 탄을 뱉어 감기는 나선이 되고, 낮게 휩쓰는 꼬리
 #   2페이즈는 두 뱀이 서로 반대로 돌아 나선이 엇갈린다. 뱀의 자리는 페이즈 시간으로만 정해 게스트도 같은 그림을 그린다
@@ -230,7 +295,7 @@ static func serpent_1(g, e) -> void:
 		for i in 2:
 			var q := coil_head(e, e.pt, i)
 			g.shoot(q.x, q.y, coil_a(e, e.pt, i), 74.0, "rice:green", {"av": 0.5})
-	if P.tick(g, e, "t", 3.0): _tail(g, e)
+	if P.tick(g, e, "t", 3.0) and e.pt >= e.v.get("L1k_end", -1.0): _tail(g, e)
 
 static func serpent_2(g, e) -> void:
 	P.run_later(g, e)
@@ -239,7 +304,8 @@ static func serpent_2(g, e) -> void:
 		for i in 2:
 			var q := coil_head(e, e.pt, i)
 			g.shoot(q.x, q.y, coil_a(e, e.pt, i), 72.0, "rice:green" if i == 0 else "rice:gold", {"av": 0.5 if i == 0 else -0.5})
-	if P.tick(g, e, "t", 3.4): _tail(g, e)
+	# 허물(겹)이 기체 높이까지 내려오는 동안은 꼬리를 쉰다: 위아래로 피하는 꼬리와 틈을 맞추는 허물이 겹쳐 조여지지 않게
+	if P.tick(g, e, "t", 3.4) and e.pt >= e.v.get("L1k_end", -1.0): _tail(g, e)
 
 ## 그리기 (보기용): 보스를 감고 도는 두 마리 비늘 뱀. 머리에서 탄이 나온다
 static func serpent_draw(c: CanvasItem, g, e) -> void:
@@ -328,6 +394,8 @@ static func octopus_blot(g, e) -> void:
 			P.ring_at(g2, b.x, b.y, 6, 44.0, a, "void:violet", {"ghost": 0.25})})
 	P.later(g, e, 2.4, func(g2, _e2): g2.morph("L1i", {"blink": 0.6}))
 
+const SHED := {"sp": 46.0}   # 허물이 내려오는 빠르기 (임시값)
+
 ## 뱀 수인 겹 · 허물: 기체 위쪽에 물결 모양 허물(비늘 탄 줄)이 흐리게 맺혔다가 그대로 천천히 내려온다. 기체 근처에 틈 하나
 static func serpent_shed(g, e) -> void:
 	if e.hp / e.mx < 0.12: return
@@ -340,8 +408,11 @@ static func serpent_shed(g, e) -> void:
 	while x < g.W - 4.0:
 		var y: float = y0 + sin(x * 0.045 + ph) * 18.0
 		if abs(x - gx) > 27.0:
-			g.shoot(x, y, P.DOWN, 46.0, "rice:gold", {"halt": 0.001, "hold": 0.9, "ghost": 0.9})
+			# 허물은 흰 조각: 2페이즈 나선의 금빛 비늘 탄(rice:gold)과 섞이면 틈이 안 읽혀서 모양·색을 달리했다
+			g.shoot(x, y, P.DOWN, SHED.sp, "shard:white", {"halt": 0.001, "hold": 0.9, "ghost": 0.9})
 		x += 14.0
+	# 허물이 기체 높이를 지나갈 때까지 꼬리 휩쓸기를 쉬게 표시한다 (serpent_1·2 가 본다)
+	e.v.L1k_end = e.pt + 0.9 + maxf(0.0, tp.y - y0 + 30.0) / SHED.sp
 	g.efx("efx-library-scales", 0.0, y0, {"a": 0.7})   # 이펙트: 허물이 벗겨지는 비늘 빛
 	g.efx("efx-gather-green", gx, y0, {"sp": 0.55})   # 이펙트: 틈 자리
 

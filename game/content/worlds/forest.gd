@@ -30,10 +30,17 @@ const SEASONS := [
 ]
 
 # ── 꽃잎 고리: 퍼졌다가 멈춰서 흩날리며 떨어진다 (멈춘 순간 방향을 아래로 바꾼다)
+# 꽃잎 수치: 떨어지는 빠르기, 흔들림 폭, 꽃잎마다 다른 흔들림 빠르기 범위 (부호도 반반이라 좌우로 엇갈려 흩날린다)
+const PETAL := {"fall_sp": 58.0, "wa": 0.7, "wf_lo": 2.0, "wf_hi": 3.2}
+
 static func petal_ring(g, e, n: int, kind: String) -> void:
 	e.v.pr = e.v.get("pr", 0) + 1
 	var tag: String = "pr%d" % (e.v.pr % 4)
-	P.ring(g, e, n, 62.0, e.t * 0.7, kind, {"acc": -1.2, "max": 0.0, "wf": 2.6, "tag": tag})
+	var off: float = e.t * 0.7
+	for i in n:
+		# 흔들림(wf)을 꽃잎마다 달리해 떨어지면서 고리가 흩어진다 (퍼지는 동안은 wa 가 0 이라 쓰이지 않는다)
+		var wf: float = (PETAL.wf_lo + g.rng.randf() * (PETAL.wf_hi - PETAL.wf_lo)) * (1.0 if i % 2 == 0 else -1.0)
+		g.shoot(e.x, e.y, off + float(i) / n * TAU, 62.0, kind, {"acc": -1.2, "max": 0.0, "wf": wf, "tag": tag})
 	g.efx("efx-forest-petals", e.x, e.y, {"sc": 1.3})   # 이펙트: 꽃잎 회오리
 	e.v["fall_" + tag] = e.pt + 1.2
 
@@ -43,17 +50,19 @@ static func petal_fall(g, e) -> void:
 		var k: String = "fall_" + tag
 		if e.v.has(k) and e.pt >= e.v[k]:
 			e.v.erase(k)
-			g.morph(tag, {"ang": P.DOWN, "sp": 46.0, "acc": 0.0, "wa": 0.7, "ntag": ""})
+			g.morph(tag, {"ang": P.DOWN, "sp": PETAL.fall_sp, "acc": 0.0, "wa": PETAL.wa, "ntag": ""})
 
 # ── 포자: 멈춰서 부풀었다(깜빡이며 커진다) 터진다
 static func spores(g, e) -> void:
 	g.boss_attack(e)
 	var a: float = P.aim(g, e)
+	# 다섯 포자가 같은 각도로 터진다 (틈이 줄지어 열려 덩굴 반대편에서도 빠질 길이 읽힌다)
+	var ra: float = g.rng.randf() * TAU
 	for i in 5:
 		g.shoot(e.x, e.y, a + (i - 2) * 0.42, 74.0 + (i % 2) * 18.0, "spore:violet", {"halt": 0.9, "hold": 9.0,
 			"tag": "spore", "fuse": 2.3, "on_fuse": func(g2, b):
 				g2.efx("efx-forest-spore", b.x, b.y)   # 이펙트: 포자가 퐁 터진다
-				P.ring_at(g2, b.x, b.y, 8, 58.0, g2.rng.randf() * TAU, "spore:gold", {"ghost": 0.12})})
+				P.ring_at(g2, b.x, b.y, 8, 58.0, ra, "spore:gold", {"ghost": 0.12})})
 	e.v.sw = e.pt + 1.6
 
 ## 덩굴 벽: 화면 왼쪽이나 오른쪽 절반을 막는다 (싹이 먼저 돋아 어느 쪽인지 알려 준다)
@@ -62,7 +71,8 @@ static func vine_half(g, left: bool) -> void:
 	var x: float = w / 2.0 if left else g.W - w / 2.0
 	# 이펙트: 막힐 쪽 위에서 뿌리가 뚫고 내려온다 (예고를 돕는다)
 	for k in 3: g.efx("efx-forest-roots", x + (k - 1) * w * 0.32, 26.0, {"rot": PI, "sc": 1.2})
-	g.beam(x, -10.0, P.DOWN, {"warn": 1.2, "life": 1.8, "width": w, "len": 520.0, "color": COL, "style": "vine"})
+	# 예고 1.5초(어두운 숲에서 벽 깊숙이 있어도 빠져나갈 시간), 막는 시간 1.5초
+	g.beam(x, -10.0, P.DOWN, {"warn": 1.5, "life": 1.5, "width": w, "len": 520.0, "color": COL, "style": "vine"})
 
 ## 뿌리: 아래에서 솟는 덩굴 광선
 static func root(g, x: float) -> void:
@@ -102,9 +112,9 @@ var boss := {
 	"phases": [
 		# 1) 꽃바람: 퍼졌다가 흩날리며 떨어지는 꽃잎 고리 + 조준한 금빛 꽃잎
 		func(g, e):
-			if P.tick(g, e, "r", 1.6):
+			if P.tick(g, e, "r", 2.0):   # 고리 12장, 2초마다 (16장·1.6초는 화면에 고리가 대여섯 겹 쌓였다)
 				e.v.k = e.v.get("k", 0) + 1
-				petal_ring(g, e, 16, "petal:pink")
+				petal_ring(g, e, 12, "petal:pink")
 			petal_fall(g, e)
 			if P.tick(g, e, "f", 1.9):
 				g.boss_attack(e)
@@ -269,18 +279,21 @@ static func silva_dandelion(g, e) -> void:
 				g2.shoot(b.x, b.y, P.DOWN + (float(i) / 8.0 - 0.5) * 2.4, 30.0 + (i % 3) * 6.0, "spore:gold", {"wa": 0.5, "wf": 1.8 + (i % 4) * 0.3})})
 	P.later(g, e, 1.2, func(g2, _e2): g2.morph("L1d", {"blink": 0.5}))
 
-## 실바 겹 2 · 나이테: 화면 위 한쪽 모서리에 빛이 모인 뒤 잎 고리 셋이 퍼지다 멈춰 나이테처럼 겹친다.
+## 실바 겹 2 · 나이테: 화면 위 한쪽 모서리에 빛이 모인 뒤 금빛 꽃잎 고리 셋이 퍼지다 멈춰 나이테처럼 겹친다.
 ## 고리마다 틈이 하나씩 있고 틈은 고리마다 조금씩 돌아 있다. 잠시 뒤 다시 퍼져 나간다
 static func silva_rings(g, e) -> void:
 	P.run_later(g, e)
 	if e.hp / e.mx < 0.12: return
+	# 사계(3페이즈)의 여름·가을에는 쉰다: 잎 비·단풍과 섞여 나이테의 틈이 안 읽힌다. 때가 와도 겨울까지 기다린다
+	var busy: bool = e.phase == 2 and e.v.get("sea", -1) in [1, 2]
+	if busy and e.cd.get("L2r", LY.rings * 0.6) - g.dt <= 0.0: return
 	if not P.tick(g, e, "L2r", LY.rings): return
 	e.v.L2s = -e.v.get("L2s", 1.0)
 	var c := Vector2(g.W / 2.0 + e.v.L2s * 92.0, 110.0)
 	var tp = g.target_for(e.x, e.y)
 	var ga: float = atan2(tp.y - c.y, tp.x - c.x) + (g.rng.randf() - 0.5) * 0.6
 	var rot: float = 0.32 if g.rng.randf() < 0.5 else -0.32
-	g.efx("efx-gather-green", c.x, c.y, {"sp": 0.6})   # 이펙트: 나무의 기운이 모인다
+	g.efx("efx-gather-gold", c.x, c.y, {"sp": 0.6})   # 이펙트: 나무의 기운이 모인다
 	P.later(g, e, 0.85, func(g2, _e2):
 		g2.efx("efx-forest-leaves", c.x, c.y, {"sc": 1.4})   # 이펙트: 잎이 소용돌이친다
 		for r in 3:
@@ -288,7 +301,8 @@ static func silva_rings(g, e) -> void:
 			for i in 16:
 				var a: float = float(i) / 16.0 * TAU + r * 0.2
 				if abs(angle_difference(a, gap)) < 0.36: continue
-				g2.shoot(c.x, c.y, a, 44.0 + r * 15.0, "leaf:green", {"halt": 1.1, "hold": 0.9}))
+				# 금빛 꽃잎 (잎 비 leaf:green 과 구분)
+				g2.shoot(c.x, c.y, a, 44.0 + r * 15.0, "petal:gold", {"halt": 1.1, "hold": 0.9}))
 
 ## 갑충 기사 겹 · 가시덤불: 화면 아래 두 곳에서 뿌리가 꿈틀대고(표식) 1초 뒤 덤불이 솟아 위로 잎을 뿜는다
 static func beetle_thorn(g, e) -> void:

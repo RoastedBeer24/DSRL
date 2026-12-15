@@ -39,6 +39,9 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 		var a: float = P.DOWN + s * arc * (1.0 - 2.0 * t / dur)
 		g.shoot(e.x, e.y + 6.0, a, sp, kind)
 
+# 용암 분화(2페이즈) 수치: 운석이 기체 x 에서 비끼는 최소·추가 폭, 용암 수면에서 띄울 높이
+const IG2 := {"mx_min": 30.0, "mx_add": 45.0, "my_floor": 80.0}
+
 # ── 운석: 하늘에서 떨어져 내려 정한 자리에서 터진다. 떨어지는 동안은 하늘 위라 맞지 않고(흐림),
 #    떨어질 자리에 불빛이 모여 어디서 터질지 알려 준다. 맞는 것은 터지며 퍼지는 불꽃뿐
 static func meteor(g, tx: float, ty: float, n: int) -> void:
@@ -78,8 +81,13 @@ var boss := {
 			if P.tick(g, e, "m", 1.5):
 				g.boss_attack(e)
 				var tp = g.target_for(e.x, e.y)
-				var tx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 90.0, 20.0, g.W - 20.0)
-				meteor(g, tx, clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 130.0, g.floor_y() - 40.0), 10)
+				# 운석은 기체 x 에서 IG2.mx_min 이상 비껴, 용암 위 IG2.my_floor 보다 높은 곳에서 터진다
+				# (바닥에 붙은 기체 바로 위에서 터져 피할 곳이 없던 일을 막는다)
+				var side: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+				var tx: float = tp.x + side * (IG2.mx_min + g.rng.randf() * IG2.mx_add)
+				if tx < 20.0 or tx > g.W - 20.0: tx = tp.x - side * (IG2.mx_min + g.rng.randf() * IG2.mx_add)
+				tx = clamp(tx, 20.0, g.W - 20.0)
+				meteor(g, tx, clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 130.0, g.floor_y() - IG2.my_floor), 10)
 			if P.tick(g, e, "p", 2.3):
 				var tp2 = g.target_for(e.x, e.y)
 				var x1: float = clamp(tp2.x, 10.0, g.W - 10.0)
@@ -101,16 +109,24 @@ var boss := {
 				g.boss_attack(e)
 				g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id, "sc": 1.4})   # 이펙트: 날개를 펴고 포효하면 벽이 솟는다
 				g.shake = maxf(g.shake, 0.25)
-				walls(g, 22.0, 3.0)
+				walls(g, LONE.wall_sp, LONE.wall_life)
+				# 포효의 불꽃 고리: 이그나 둘레에 맺혔다가(예고) 퍼진다
+				g.efx("efx-gather-red", e.x, e.y, {"sp": 0.5 / LONE.roar_t, "sc": 1.4})
+				P.charged_ring(g, e.x, e.y, LONE.roar_n, LONE.roar_sp, e.pt * 0.7, "flame:red", LONE.roar_t, {"no_fx": true})
+				e.v.ww = e.pt
+			lone_sparks(g, e)
 			if low and not e.v.has("split"):
 				e.v.split = true
 				g.boss_attack(e)
 				g.efx("efx-dragon-blast", e.x, e.y, {"sc": 1.3})   # 이펙트: 외로운 불꽃이 둘로 갈라진다
-			if P.tick(g, e, "s", 0.13 if not low else 0.11):
+			# 두 겹 나선: 한 불꽃에서 빠르기가 다른 두 발이 같은 각도로 나가 두 줄로 벌어진다
+			if P.tick(g, e, "s", LONE.iv if not low else LONE.iv_low):
 				for k in (2 if low else 1):
 					var q: Vector2 = lone_flame(e, e.pt, low, k)
 					var a: float = atan2(q.y - e.y, q.x - e.x)
-					g.shoot(q.x, q.y, a, 76.0, "flame:gold" if k == 0 else "flame:orange")
+					g.shoot(q.x, q.y, a, LONE.sp1, "flame:gold" if k == 0 else "flame:orange")
+					g.shoot(q.x, q.y, a, LONE.sp2, "flame:gold" if k == 0 else "flame:orange")
+			lone_embers(g, e, low)
 			if low and P.tick(g, e, "m", 2.2):
 				var tp = g.target_for(e.x, e.y)
 				meteor(g, clamp(tp.x, 20.0, g.W - 20.0), clamp(tp.y - 70.0, 140.0, 380.0), 8),
@@ -119,7 +135,45 @@ var boss := {
 }
 
 # ── 외로운 불꽃 (3페이즈): 이그나 둘레를 도는 불꽃. 자리는 페이즈 시간으로만 정해 게스트도 같은 그림을 그린다
-const LONE := {"r": 30.0, "w": 2.85, "w_low": 2.64}   # 도는 반지름·각속도 (임시값)
+const LONE := {"r": 30.0, "w": 2.85, "w_low": 2.64,   # 도는 반지름·각속도 (임시값)
+	"iv": 0.15, "iv_low": 0.19, "sp1": 76.0, "sp2": 54.0,   # 두 겹 나선: 쏘는 간격, 빠른 줄·느린 줄 빠르기
+	"emb_n": 5, "emb_n_low": 3, "emb_sp": 46.0,            # 기체 쪽을 지날 때 떨구는 불씨 수(갈라진 뒤에는 불꽃마다)·첫 빠르기
+	"wall_sp": 22.0, "wall_life": 3.0,                     # 조여 오는 불의 벽
+	"roar_n": 14, "roar_sp": 62.0, "roar_t": 0.5,          # 포효의 불꽃 고리: 수·빠르기·맺힘
+	"spark_iv": 0.4}                                       # 벽 안쪽 불똥 간격
+
+## 기체 쪽을 지나는 순간 불꽃이 불씨를 떨군다. 불씨는 잠깐 멈췄다가(예고) 기체를 노려 다시 날아간다
+static func lone_embers(g, e, low: bool) -> void:
+	var tp = g.target_for(e.x, e.y)
+	var ap: float = atan2(tp.y - e.y, tp.x - e.x)
+	for k in (2 if low else 1):
+		var q: Vector2 = lone_flame(e, e.pt, low, k)
+		var d: float = angle_difference(atan2(q.y - e.y, q.x - e.x), ap)
+		var key: String = "ed%d" % k
+		var prev: float = e.v.get(key, d)
+		e.v[key] = d
+		# 불꽃이 기체 쪽 각도를 넘어서는 순간 (각속도가 양수라 d 가 음에서 양으로 바뀐다)
+		if not (prev < 0.0 and d >= 0.0 and absf(prev) < 1.0): continue
+		var n: int = LONE.emb_n if not low else LONE.emb_n_low
+		for i in n:
+			var a: float = ap + (float(i) / max(1, n - 1) - 0.5) * 1.6
+			g.shoot(q.x, q.y, a, LONE.emb_sp, "flame:red", {"halt": 0.4, "hold": 0.4, "halt_aim": true, "ghost": 0.2, "acc": 0.6, "max": 100.0})
+		g.efx("efx-dragon-ash", q.x, q.y, {"a": 0.8})   # 이펙트: 불꽃이 손을 뻗듯 불씨를 흩뿌린다
+
+## 조여 오는 불의 벽 안쪽 가장자리에서 안쪽으로 천천히 튀는 불똥 (벽이 켜져 있는 동안만)
+static func lone_sparks(g, e) -> void:
+	if not e.v.has("ww"): return
+	var t: float = e.pt - e.v.ww
+	if t > 0.8 + LONE.wall_life - 0.2:
+		e.v.erase("ww")
+		return
+	if t < 0.8 or not P.tick(g, e, "ws", LONE.spark_iv): return
+	var y: float = 140.0 + g.rng.randf() * (g.floor_y() - 180.0)
+	for sx in [-1.0, 1.0]:
+		var wx: float = 6.0 + LONE.wall_sp * t + 11.0   # 벽 가운데 + 반폭 + 조금
+		var x: float = wx if sx < 0 else g.W - wx
+		var a: float = (0.0 if sx < 0 else PI) + (g.rng.randf() - 0.5) * 0.8
+		g.shoot(x, y, a, 30.0 + g.rng.randf() * 10.0, "flame:orange", {"ghost": 0.2})
 
 static func lone_flame(e, tm: float, low: bool, k: int) -> Vector2:
 	var a: float = tm * (LONE.w_low if low else LONE.w) + k * PI
@@ -212,7 +266,8 @@ static func phoenix_2(g, e) -> void:
 	if P.tick(g, e, "ch", CHICK.call): _chicks(g, e)
 	# 불꽃 자취: 날아다니며 지나간 자리에 불씨를 남긴다 (잠시 멈췄다 기체를 노린다)
 	if P.tick(g, e, "mv", 2.2): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 60.0 + g.rng.randf() * 60.0)
-	if P.tick(g, e, "t", 0.24): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3})
+	# 불씨는 멈춰 있는 동안 달아올라(acc) 다시 출발할 때는 60 으로 날아간다 (20 으로 기어 다니며 화면에 쌓이던 일을 막는다)
+	if P.tick(g, e, "t", 0.3): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3, "acc": 0.9, "max": 60.0})
 	if P.tick(g, e, "f", 2.2):
 		g.boss_attack(e)
 		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개
@@ -265,13 +320,19 @@ const LY := {"claw": 4.4, "flyover": 6.2, "boulder": 4.8, "rebirth": 5.0}   # �
 ## 기체는 처음에 두 자국 사이에 있다. 기울기는 매번 좌우가 바뀐다
 static func igna_claw(g, e) -> void:
 	if e.hp / e.mx < 0.12: return
+	# 용암 분화(2페이즈): 불기둥 예고 중에는 발톱이 기다렸다가, 불기둥이 솟은 직후에 긋는다
+	# (불기둥을 피해 옆으로 움직이는 순간 사선 발톱에 걸리던 일을 막는다)
+	var lava: bool = e.phase == 1
+	if lava and (e.v.has("pe") or e.cd.get("p", 0.0) < 1.0) and e.cd.get("L1c", LY.claw * 0.6) - g.dt <= 0.0: return
 	if not P.tick(g, e, "L1c", LY.claw): return
 	e.v.L1s = -e.v.get("L1s", 1.0)
 	var a: float = P.DOWN + e.v.L1s * (0.62 + g.rng.randf() * 0.25)
 	var dir := Vector2.from_angle(a)
 	var nrm := Vector2(-dir.y, dir.x)
 	var tp = g.target_for(e.x, e.y)
-	var c: Vector2 = Vector2(tp.x, tp.y) + nrm * (17.0 + (g.rng.randf() - 0.5) * 18.0) * (1.0 if g.rng.randf() < 0.5 else -1.0)
+	# 기체는 두 자국 사이(가운데에서 17px 비낌). 용암 페이즈에서는 비낌을 고정해 가만히 있어도 안전 폭이 남는다
+	var off: float = 17.0 if lava else 17.0 + (g.rng.randf() - 0.5) * 18.0
+	var c: Vector2 = Vector2(tp.x, tp.y) + nrm * off * (1.0 if g.rng.randf() < 0.5 else -1.0)
 	for k in 3:
 		var m: Vector2 = c + nrm * (k - 1) * 34.0
 		var s0: Vector2 = m - dir * 320.0

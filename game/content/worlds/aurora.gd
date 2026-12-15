@@ -22,7 +22,10 @@ var enemies := {
 
 const COL := "7fd0f0"
 # 시그리 수치 (임시값): 창 조각 첫 빠르기·맺힘, 오로라 띠의 빈자리 폭 (창 돌격을 피하면서도 빈자리 안에 남을 수 있게 넓다)
-const SG := {"shard_sp": 36.0, "shard_ghost": 0.5, "band_gap": 84.0}
+const SG := {"shard_sp": 36.0, "shard_ghost": 0.8, "band_gap": 84.0,
+	"shard_max": 80.0, "shard_dy": 40.0,   # 창 조각 최고 빠르기·줄 간격
+	"shard_safe": 24.0,                    # 기체 높이 ±이 안의 줄에서는 조각을 내지 않는다 (창을 옆으로 피한 자리)
+	"bz_n": 12, "bz_sp": 48.0, "bz_t": 0.6, "bz_at": 1.5}   # 눈보라 고리: 수·빠르기·맺힘, 창을 내지른 뒤 언제 (창 사이 반 박자)
 
 # ── 창 돌격: 기체 위로 옮겨 와 멈추고, 아래로 세로 예고선 → 창 광선. 광선이 지나간 자리에서 얼음 조각이 양옆으로 퍼진다
 static func lance_aim(g, e) -> void:
@@ -61,15 +64,31 @@ static func _fx_tagged(g, tag: String, fx_name: String, n: int, o := {}) -> void
 
 ## 창이 지나간 줄에서 양옆으로 퍼지는 얼음 조각. 줄마다 한쪽으로만 나가 좌우가 엇갈린다 (한쪽에서 보면 조각 사이가 60px)
 ## (전에는 줄마다 양쪽으로 나가 창을 옆으로 피한 기체 곁을 30px 간격 조각이 바로 훑었다)
+## 기체 높이 ±SG.shard_safe 줄은 건너뛴다 (피한 자리 바로 옆에서 잘 안 보이는 조각이 나와 맞던 일을 막는다)
 static func lance_shards(g, e) -> void:
+	var tp = g.target_for(e.v.lx, e.v.ly)
 	var y: float = e.v.ly + 26.0
 	var k := 0
 	while y < g.H - 6.0:
 		var sx: float = 1.0 if k % 2 == 0 else -1.0
-		g.shoot(e.v.lx, y, 0.0 if sx > 0 else PI, SG.shard_sp, "shard:cyan", {"ghost": SG.shard_ghost, "acc": 0.8, "max": 110.0})
-		g.efx("efx-aurora-shatter", e.v.lx, y + 6.0, {"a": 0.8})   # 이펙트: 창이 지나간 얼음이 깨져 조각이 튄다
-		y += 30.0
+		if absf(y - tp.y) > SG.shard_safe:
+			g.shoot(e.v.lx, y, 0.0 if sx > 0 else PI, SG.shard_sp, "shard:cyan", {"ghost": SG.shard_ghost, "acc": 0.8, "max": SG.shard_max})
+			g.efx("efx-aurora-shatter", e.v.lx, y + 6.0, {"a": 0.8})   # 이펙트: 창이 지나간 얼음이 깨져 조각이 튄다
+		y += SG.shard_dy
 		k += 1
+
+## 눈보라 고리 (1페이즈, 창 사이 반 박자): 시그리 둘레에 눈송이가 맺혔다가 느리게 퍼진다. 시작각은 번갈아 반 칸 엇갈린다
+static func blizzard(g, e) -> void:
+	e.v.bzk = e.v.get("bzk", 0) + 1
+	var off: float = e.pt * 0.3 + (PI / SG.bz_n if e.v.bzk % 2 else 0.0)
+	g.efx("efx-gather-white", e.x, e.y, {"sp": 0.5 / SG.bz_t, "sc": 1.3})   # 이펙트: 눈보라가 모인다 (예고)
+	g.efx("efx-aurora-snow", e.x, e.y, {"a": 0.8})
+	P.charged_ring(g, e.x, e.y, SG.bz_n, SG.bz_sp, off, "shard:white", SG.bz_t, {"no_fx": true})
+
+## 주기 타이머인데, busy 인 동안에는 때가 와도 기다렸다가 busy 가 끝나면 바로 나간다
+static func tick_free(g, e, k: String, iv: float, busy: bool) -> bool:
+	if busy and e.cd.get(k, iv * 0.6) - g.dt <= 0.0: return false
+	return P.tick(g, e, k, iv)
 
 ## 시그리가 직접 그리는 것 (양쪽): 창 돌격의 예고 동안 몸 아래로 얼음 창날이 자라나며 서리가 모여들고, 나가기 직전 떨린다
 static func sigri_draw(c, g, e) -> void:
@@ -163,10 +182,10 @@ static func frost(g, e, shape: int, tag: String) -> void:
 		_:  # 엇갈린 격자: 자리와 크기가 매번 다르다
 			var dx: float = 36.0 + g.rng.randf() * 6.0
 			var dy: float = 52.0 + g.rng.randf() * 6.0
-			var x0: float = 10.0 + g.rng.randf() * 30.0
+			var x0: float = (W - 5.5 * dx) / 2.0 + (g.rng.randf() - 0.5) * 24.0   # 6열이 화면 가운데에 오게
 			var y0: float = 118.0 + g.rng.randf() * 30.0
 			for r in 5:
-				for c in 7:
+				for c in 6:   # 6열 (7열이면 수정이 둘씩 갈라질 때 탄이 너무 많다)
 					_cr(g, tp, x0 + c * dx + (dx * 0.5 if r % 2 else 0.0), y0 + r * dy, tag)
 
 static func shatter(g, tag: String) -> void:
@@ -203,12 +222,18 @@ var boss := {
 			if not e.v.has("lock") or e.pt >= e.v.lock:
 				e.v.erase("lock")
 				lance_aim(g, e)
-			if P.tick(g, e, "l", 2.6): lance(g, e, 1.0)
+			if P.tick(g, e, "l", 2.6):
+				lance(g, e, 1.0)
+				e.v.bz = e.pt + SG.bz_at
 			lance_fx(g, e)
 			if e.v.has("sh") and e.pt >= e.v.sh:
 				e.v.erase("sh")
 				lance_shards(g, e)
-			if P.tick(g, e, "f", 1.8): P.fan(g, e, P.aim(g, e), 5, 0.55, 112.0, "rice:cyan"),
+			if e.v.has("bz") and e.pt >= e.v.bz:
+				e.v.erase("bz")
+				blizzard(g, e)
+			# 창을 내지르는 동안(lock)은 조준 부채를 쉰다
+			if tick_free(g, e, "f", 1.8, e.v.has("lock")): P.fan(g, e, P.aim(g, e), 5, 0.55, 112.0, "rice:cyan"),
 		# 2) 서리 결계 (얼음 바닥): 매번 다른 모양(가로 줄·기둥·사선·고리·격자)이 맺히고 깜빡인 뒤 깨진다. 미끄러지는 기체로 멈춘 수정 사이를 빠져나간다
 		func(g, e):
 			e.v.pos = Vector2(g.W / 2, 70.0)
@@ -227,7 +252,8 @@ var boss := {
 			if e.v.has("br") and e.pt >= e.v.br:
 				e.v.erase("br")
 				shatter(g, "lat")
-			if P.tick(g, e, "f", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.3, 96.0, "rice:cyan"),
+			# 조준 부채는 수정·조각(시안)과 구분되는 보라
+			if P.tick(g, e, "f", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.3, 96.0, "rice:violet"),
 		# 3) 오로라: 빈 자리가 굽이치는 빛의 띠 + 가끔 창 돌격. 체력이 바닥나면 도는 십자 광선
 		func(g, e):
 			var low: bool = e.hp / e.mx < 0.12
