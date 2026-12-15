@@ -7,7 +7,7 @@ import { fit, WHITE, cycle, TAU } from "../../core/index.js";
 export const meta = {
   name: "DSRL skadi snow wolf", desc: "A white snow wolf galloping right: shaggy fur lit from above, navy outline and harness with an ice crystal pendant, glowing ice-blue eye, bushy swaying tail, snow kicked up behind.",
   tags: ["dsrl", "ice", "critter", "loop"],
-  size: [48, 32], origin: [24, 18], duration: 0.5, loop: true, fps: 16, bg: "dark",
+  size: [52, 32], origin: [27, 18], duration: 0.5, loop: true, fps: 16, bg: "dark",
   options: {
     fur: ["#5a6a9a", "#9cb2da", "#d4e2f6", "#f4f8ff", "#ffffff"],
     navy: ["#141c3c", "#2a3a78", "#4a62b8"],
@@ -42,31 +42,33 @@ export function draw(p, t, o) {
   const tail = [];
   for (let i = 0; i <= 8; i++) {
     const u = i / 8;
-    tail.push([-14 - stretch * 0.4 - u * 9, -3 + by - u * 3 + Math.sin(ph + u * 2.2) * (1.2 + u * 2.4), 3.0 - u * 1.3 + (i === 6 ? 0.3 : 0)]);
+    tail.push([-13 - stretch * 0.4 - u * 9.5, -3 + by + u * 1.5 + Math.sin(ph + u * 2.2) * (0.8 + u * 2.2), 2.0 + 1.9 * Math.sin(u * Math.PI * 0.85)]);
   }
   // 몸 안팎 판정: 0 바깥, 1 먼 다리, 2 몸
   const inBody = (x, y) => {
-    if (E(x, y, -2.5, -1 + by, 11 + stretch * 0.3, 5.2) <= 1) return true;
-    if (E(x, y, 5.5 + stretch * 0.3, 0.2 + by, 6, 5.6) <= 1) return true;          // 가슴
-    if (E(x, y, -9.5 - stretch * 0.3, -1 + by, 5.4, 5) <= 1) return true;         // 엉덩이
-    if (E(x, y, 10 + stretch * 0.3, -3.6 + by, 3.8, 4.6) <= 1) return true;        // 목
-    const hx = 13.4 + stretch * 0.3, hy = -6 + by;
-    if (E(x, y, hx, hy, 4.4, 3.7) <= 1) return true;                                // 머리
-    if (E(x, y, hx + 4.4, hy + 1.3, 3.4, 1.9) <= 1) return true;                   // 주둥이
+    if (E(x, y, -2.5, -1 + by, 9.6 + stretch * 0.3, 5.0) <= 1) return true;
+    if (E(x, y, 5 + stretch * 0.3, 0.2 + by, 6, 5.8) <= 1) return true;            // 가슴
+    if (E(x, y, -8.5 - stretch * 0.3, -0.6 + by, 5.4, 5.2) <= 1) return true;      // 엉덩이
+    if (E(x, y, -8.6 - stretch * 0.5, 2.4 + by, 3.6, 3.6) <= 1) return true;       // 뒷다리 허벅지
+    if (E(x, y, 10 + stretch * 0.3, -3.6 + by, 4.0, 4.8) <= 1) return true;        // 목
+    const hx = 13.6 + stretch * 0.3, hy = -6.2 + by;
+    if (E(x, y, hx, hy, 4.8, 4.1) <= 1) return true;                                // 머리
+    if (E(x, y, hx + 4.8, hy + 1.2, 3.8, 1.9) <= 1) return true;                   // 주둥이
+    if (E(x, y, hx + 3.6, hy + 2.8, 2.8, 1.2) <= 1) return true;                   // 아래턱
     // 귀 둘
     const ear = (x0, y0, x1, y1, x2, y2) => {
       const d1 = (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0), d2 = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1), d3 = (x0 - x2) * (y - y2) - (y0 - y2) * (x - x2);
       return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
     };
-    if (ear(hx - 1.2, hy - 2.6, hx + 0.4, hy - 7.6, hx + 2.2, hy - 2.4)) return true;
-    if (ear(hx - 3.4, hy - 2.2, hx - 2.8, hy - 6.6, hx - 0.8, hy - 2.8)) return true;
+    if (ear(hx - 1.0, hy - 2.8, hx + 0.6, hy - 8.2, hx + 2.6, hy - 2.6)) return true;
+    if (ear(hx - 3.6, hy - 2.2, hx - 2.8, hy - 7.0, hx - 0.6, hy - 3.0)) return true;
     // 갈기: 목덜미의 덥수룩한 털
     if (E(x, y, 7 + stretch * 0.3, -5.5 + by, 4.5, 2.6) <= 1) return true;
     for (const [tx, ty, tr] of tail) if (Math.hypot(x - tx, y - ty) <= tr) return true;
     return false;
   };
   const inLeg = (x, y, legs, w) => legs.some((L) => segD(x, y, ...L[0], ...L[1]) <= w || segD(x, y, ...L[1], ...L[2]) <= w * 0.9);
-  const W = 48, H = 32, ox = 24, oy = 18;
+  const W = 52, H = 32, ox = 27, oy = 18;
   const grid = new Array(W * H).fill(0);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = i - ox + 0.5, y = j - oy + 0.5;
@@ -88,13 +90,13 @@ export function draw(p, t, o) {
     const up = !grid[(j - 1) * W + i] || !grid[(j - 2) * W + i];
     const down = j + 1 >= H || !grid[(j + 1) * W + i];
     // 털 결: 몇 픽셀마다 어두운 털 가닥
-    const strand = ((i * 7 + j * 3 + Math.floor(ph * 2)) % 11 === 0) && y > -3 + by && x < 10;
+    // 옆구리 털 결: 몸 가운데 아래로 물결 모양 그늘 띠
+    const wave = 1.2 + by + Math.sin(x * 0.9 + ph) * 0.6;
     let c = F[3];
-    if (y > 1.5 + by && x > -16 && x < 11) c = F[2];          // 배·다리 쪽 그늘
-    if (y > 4 + by) c = F[1];
+    if (y > wave && x > -16 && x < 12) c = F[2];               // 배·다리 쪽 그늘
+    if (y > 4.2 + by) c = F[1];
     if (up) c = F[4];
     if (down) c = F[1];
-    if (strand && c === F[3]) c = F[2];
     p.px(i - ox, j - oy, c);
   }
   // 꼬리 끝과 갈기의 흰 털끝

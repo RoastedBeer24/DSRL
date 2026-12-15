@@ -133,7 +133,7 @@ func init(g, p) -> void:
 	k.draw_bolt = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
-		if tr.size() > 1: D.streak(c, tr[mini(tr.size() - 1, 2)], Vector2(s.x, s.y), FIRE, 0.5, 1.3 * sc)
+		if tr.size() > 1: D.streak(c, tr[1], Vector2(s.x, s.y), FIRE, 0.5, 1.3 * sc)
 		var sh: Dictionary = fxs["hongranp-bolt"]
 		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, Color.WHITE, sc)
 	k.draw_sheet = func(c, s):
@@ -382,7 +382,7 @@ func _update_hex(g, p, dt: float) -> void:
 	# 둔갑 물결: 닿은 탄은 엽전으로, 닿은 적은 피해
 	var wk: float = clamp(t / hx.wave, 0.0, 1.0)
 	if wk < 1.0 or t - dt < hx.wave:
-		var rr: float = HEX.R * (1.0 - pow(1.0 - wk, 2.0))
+		var rr: float = HEX.R * wk
 		var c0 := Vector2(p.x, p.y)
 		var conv := 0
 		for b in g.bul:
@@ -505,11 +505,11 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var jp: Vector2 = _jack_pos(hx) + D.off
 	D.glow.append(func(c2: CanvasItem):
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_circle(pp, 60.0, Color(0.18 * a, 0.06 * a, 0.03 * a))
-		c2.draw_circle(jp, 40.0, Color(0.22 * a, 0.16 * a, 0.04 * a)))
+		c2.draw_circle(pp, 34.0, Color(0.08 * a, 0.03 * a, 0.01 * a))
+		c2.draw_circle(jp, 30.0, Color(0.16 * a, 0.12 * a, 0.03 * a)))
 	var wk: float = clamp(t / hx.wave, 0.0, 1.0)
 	if wk < 1.0:
-		var rr: float = HEX.R * (1.0 - pow(1.0 - wk, 2.0))
+		var rr: float = HEX.R * wk
 		var fa: float = 1.0 - wk * 0.6
 		_smoke_ring(c, g, Vector2(p.x, p.y), rr, fa)
 

@@ -43,8 +43,8 @@ const FLASH := {"r": 28.0, "dmg": 30.0}
 # ── 버스트 라의 눈: 눈이 (x 가운데, y) 에 open 초 동안 열리고, aim 초 동안 광선이 맺힌 뒤 sweep 초 동안 좌우로 한 번 오가며
 #    (아래 ±arc) 화면을 쓴다. 광선(폭 w)에 닿은 적은 tick 초마다 dmg, 닿은 탄은 지운다. 그동안 orb_gap 초마다 눈에서 태양 구슬 orb_n 개.
 #    감길 때(close 초) 태양 섬광: 화면의 적 모두 fin, 탄 모두 지움 (임시값)
-const RA := {"y": 40.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 18.0,
-	"orb_gap": 0.3, "orb_n": 3, "orb_dmg": 4.0, "fin": 90.0}
+const RA := {"y": 40.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 33.0,
+	"orb_gap": 0.3, "orb_n": 3, "orb_dmg": 5.0, "fin": 100.0}
 # ── 고유 강화 수치 (임시값)
 const SCARAB := {"k": 0.6, "n": 3, "dmg": 1.4, "sp": 200.0}
 const KHEPRI := {"gap": 0.5, "dmg": 32.0, "r": 26.0, "blast": 10.0, "sp": 190.0}
@@ -53,8 +53,8 @@ const ZENITH := {"k": 1.3, "dmg": 1.25}
 const SUNDISC := {"n": 3, "x": 10.0, "side": 0.4}
 const CORONA := {"n": 6, "r": 12.0, "hold": 0.35, "dmg": 2.0, "sp": 230.0}
 const BRAND := {"t": 2.0, "vuln": 0.1, "gap_k": 0.8}
-const DESCENT := {"t": 0.9, "n": 6, "spin": 2.4, "w": 12.0, "dmg": 9.0}
-const NOON := {"more": 2.0}
+const DESCENT := {"t": 0.9, "n": 6, "spin": 2.4, "w": 12.0, "dmg": 20.0}
+const NOON := {"more": 1.0}
 const BARQUE := {"t": 10.0, "gap": 0.5, "dmg": 6.0}
 const MIRAGE := {"t": 1.5, "r": 30.0, "dmg": 30.0}
 const SUNRISE := {"r_k": 1.5, "t": 1.5, "rate": 0.7}
@@ -96,7 +96,7 @@ func upgrades() -> Array:
 		{"id": "descent", "branch": "버스트 · 변형", "name": "태양 강림", "max": 1, "cat": "atk", "excl": ["noon"],
 			"desc": func(_lv): return "라의 눈이 감기기 전에 여섯 갈래 광선이 돌며 화면을 한 번 더 쓴다."},
 		{"id": "noon", "branch": "버스트 · 변형", "name": "지지 않는 해", "max": 1, "cat": "util", "excl": ["descent"],
-			"desc": func(_lv): return "라의 눈이 %d초 더 떠 있다. 광선이 한 번 더 오가며 탄을 지운다." % NOON.more},
+			"desc": func(_lv): return "라의 눈이 %.1f초 더 떠 있다. 광선이 그만큼 더 오가며 탄을 지운다." % NOON.more},
 		{"id": "barque", "branch": "버스트", "name": "태양의 배", "max": 2, "cat": "atk",
 			"desc": func(lv): return "버스트 뒤 %d초 동안 태양의 배가 머리 위에 떠서 태양 구슬을 쏜다." % BARQUE.t if lv == 1 else "태양의 배 둘."},
 		{"id": "mirage", "branch": "대시 · 변형", "name": "신기루", "max": 1, "cat": "atk",
