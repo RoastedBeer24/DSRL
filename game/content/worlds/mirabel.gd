@@ -316,7 +316,7 @@ static func _draw_clone(c: CanvasItem, g, e, tm: float) -> void:
 		D.dot(c, Rect2(q.x - 1.0, q.y + s * (ry + 1.5) - 1.0, 2, 2), Color("e6e8ff"), 0.5)
 
 var boss := {
-	"id": "mirabel", "name": "미라벨", "title": "거울의 마녀", "color": COL, "music": "boss-mirabel",
+	"id": "mirabel", "name": "미라벨", "title": "거울의 마녀", "color": COL, "music": "boss-mirabel", "rim": "9a86c8",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 같은 세계 노엘과 같다 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["거울 반사", "거울 나라의 나", "만화경"],
