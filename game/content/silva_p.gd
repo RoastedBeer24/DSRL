@@ -41,7 +41,7 @@ var dash := {"kind": "leap"}
 
 # ── 기본: 꽃씨. gap 초마다 머리의 꽃(좌우 번갈아)에서 하나. sp0 으로 바깥으로 흩날리다 hot 초 뒤 acc 로 sp 까지, turn0 → turn 으로 쫓는다.
 #    kick 바깥으로 벌어지는 각(저속 focus) (임시값)
-const SEED := {"gap": 0.115, "dmg": 4.8, "sp0": 170.0, "sp": 380.0, "acc": 1100.0, "turn0": 1.8, "turn": 6.0, "hot": 0.12,
+const SEED := {"gap": 0.115, "dmg": 4.6, "sp0": 170.0, "sp": 380.0, "acc": 1100.0, "turn0": 1.8, "turn": 6.0, "hot": 0.12,
 	"kick": 0.5, "focus": 0.12, "range": 330.0, "life": 2.2}
 # ── 보조: 덩굴 포탑. 쏘는 동안 every 초마다 하나씩 돋는다(곁에 max 까지, 하나 life 초). 포탑은 gap 초마다 가장 가까운 적(range)에게 가시 씨.
 #    가시 피해는 날아간 시간 flat 초까지 near, slow 초에 far (가까울수록 셈).
@@ -63,11 +63,11 @@ const WT := {"grow": 0.55, "wave": 0.9, "R": 600.0, "wave_dmg": 90.0, "bind": 2.
 
 # ── 고유 강화 수치 (임시값)
 const PUFF := {"k": 0.65, "n": 3, "dmg": 1.0, "sp": 170.0, "free": 0.25}                         # 민들레 홀씨
-const GOLD := {"gap": 0.4, "dmg": 24.0, "pen": 2, "sp": 300.0, "turn": 3.0}      # 황금 꽃잎
+const GOLD := {"gap": 0.4, "dmg": 21.0, "pen": 2, "sp": 300.0, "turn": 3.0}      # 황금 꽃잎
 const SPORE := {"need": [12, 12], "dmg": [12.0, 14.0], "r": 20.0, "keep": 3.0, "swell": 0.35, "bind": 0.8}   # 포자 씨앗
-const THORN := {"dmg": 1.2, "pen": 1, "bind_k": 1.5, "vuln": 0.12}               # 가시 덩굴
+const THORN := {"dmg": 1.2, "pen": 1, "bind_k": 1.5, "vuln": 0.08}               # 가시 덩굴
 const WALL := {"w": 4.0, "hp": 6, "regrow": 2.0, "dps": 20.0, "head": 34.0}       # 덩굴 장막
-const TRAP := {"gap": 1.0, "r": 170.0, "dmg": 11.0, "bind": 0.8, "reach": 0.16, "far_gap": 1.3}  # 식충 꽃 (멀면 가시 간격 far_gap 배)
+const TRAP := {"gap": 1.0, "r": 320.0, "dmg": 10.0, "bind": 0.8, "reach": 0.16, "far_gap": 1.3}  # 식충 꽃 (멀면 가시 간격 far_gap 배)
 const SPRAWL := {"n": 1, "every": 0.7, "life": 2.0}                               # 번식
 const SEASON := {"k": 1.3}                                                         # 사계의 순환 (꽃잎 비 대신, 합친 피해가 k 배)
 const RING := {"gap": 0.5, "R": 90.0, "t": 0.5, "dmg": 16.0}                     # 나이테
