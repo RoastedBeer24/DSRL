@@ -211,10 +211,12 @@ func _draw_card(c: CanvasItem, it: Dictionary) -> void:
 		var B: Dictionary = app.assets.bosses[def.id].sheet
 		var fw: float = B.meta.frame[0]
 		var fh: float = B.meta.frame[1]
-		var sz: Vector2 = app.assets.boss_size(B)
-		var k: float = min(POR / sz.x, POR / sz.y) * 0.9 / app.assets.density(B)
-		var dst := Rect2(px + (POR - fw * k) / 2.0, py + (POR - fh * k) / 2.0, fw * k, fh * k)
-		c.draw_texture_rect_region(B.tex, dst, Rect2(0, 0, fw, fh), Color(0.16, 0.12, 0.22))
+		# 대기 모습의 몸 범위만 칸에 맞춘다 (프레임의 빈 여백은 빼고)
+		var bd: Rect2 = app.assets.boss_body(B)
+		var k: float = min(POR / bd.size.x, POR / bd.size.y) * 0.9
+		var dst := Rect2(px + (POR - bd.size.x * k) / 2.0, py + (POR - bd.size.y * k) / 2.0, bd.size.x * k, bd.size.y * k)
+		var fr0: int = B.meta.animations.idle.frames[0]
+		c.draw_texture_rect_region(B.tex, dst, Rect2(fr0 * fw + bd.position.x, bd.position.y, bd.size.x, bd.size.y), Color(0.16, 0.12, 0.22))
 		ui.text("???", r.get_center().x, r.end.y - 13, {"size": "s", "align": "center", "color": Color("6a5a7a")})
 
 func state() -> Dictionary:

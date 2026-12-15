@@ -142,6 +142,22 @@ static func char_dst(sheet: Dictionary, x: float, y: float) -> Rect2:
 static func boss_size(sheet: Dictionary) -> Vector2:
 	return Vector2(sheet.meta.frame[0], sheet.meta.frame[1]) / density(sheet)
 
+## 대기 첫 프레임에서 그림이 실제로 있는 범위 (시트 픽셀, 프레임 왼쪽 위 기준). 프레임은 공격 이펙트를 담느라 여백이 크므로
+## 도감처럼 보스를 칸에 맞춰 키울 때는 이것을 쓴다. 처음 부를 때 한 번 재고 시트에 둔다
+static func boss_body(sheet: Dictionary) -> Rect2:
+	if sheet.has("body"): return sheet.body
+	var fw: int = sheet.meta.frame[0]
+	var fh: int = sheet.meta.frame[1]
+	var fr: int = sheet.meta.animations.idle.frames[0]
+	var r := Rect2(0, 0, fw, fh)
+	var im: Image = sheet.tex.get_image()
+	if im:
+		if im.is_compressed(): im.decompress()
+		var u := im.get_region(Rect2i(fr * fw, 0, fw, fh)).get_used_rect()
+		if u.size.x > 0: r = Rect2(u)
+	sheet.body = r
+	return r
+
 ## 임시 그림 (에셋이 아직 없을 때)
 static func _blank(w: int, h: int, col: Color, round_ := false) -> Texture2D:
 	var im := Image.create(w, h, false, Image.FORMAT_RGBA8)

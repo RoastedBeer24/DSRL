@@ -227,7 +227,6 @@ func _draw_stage(c: CanvasItem, w) -> void:
 	var m: Dictionary = B.meta
 	var fw: float = m.frame[0]
 	var fh: float = m.frame[1]
-	var sz: Vector2 = app.assets.boss_size(B)
 	# 대기 몇 초 → 공격. 페이즈별 공격 모션(attack2, attack3…)이 있으면 차례로 돌려 보여 준다
 	var atks: Array = []
 	for nm in ["attack", "attack2", "attack3", "attack4"]:
@@ -237,10 +236,20 @@ func _draw_stage(c: CanvasItem, w) -> void:
 	var an: Dictionary = m.animations[atks[int(t / 4.0) % atks.size()]] if atk else m.animations.idle
 	var at: float = cyc - 2.8 if atk else t
 	var fr: int = an.frames[mini(int(at * an.fps), an.frames.size() - 1) if atk else int(at * an.fps) % an.frames.size()]
-	var k: float = 1.0 if sz.y <= stage.size.y - 8.0 else (stage.size.y - 8.0) / sz.y
+	# 크기는 대기 모습의 몸 범위로 정하고(프레임은 공격 이펙트용 여백이 크다), 몸이 무대 가운데에 오게 둔다.
+	# 공격 이펙트가 무대 밖으로 나가는 부분은 잘라 그린다
+	var bd: Rect2 = app.assets.boss_body(B)
+	var den: float = app.assets.density(B)
+	var bh: float = bd.size.y / den
+	var k: float = 1.0 if bh <= stage.size.y - 12.0 else (stage.size.y - 12.0) / bh
+	k /= den
 	var bob: float = roundf(sin(t * 2.0) * 2.0)
-	var dst := Rect2(roundf(stage.get_center().x - sz.x * k / 2.0), roundf(stage.get_center().y - sz.y * k / 2.0 + bob), sz.x * k, sz.y * k)
-	c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh))
+	var o := Vector2(roundf(stage.get_center().x - bd.get_center().x * k), roundf(stage.get_center().y - bd.get_center().y * k + bob))
+	var full := Rect2(o, Vector2(fw, fh) * k)
+	var vis := full.intersection(stage.grow(-1.0))
+	if vis.has_area():
+		var src := Rect2(fr * fw + (vis.position.x - o.x) / k, (vis.position.y - o.y) / k, vis.size.x / k, vis.size.y / k)
+		c.draw_texture_rect_region(B.tex, vis, src)
 	ui.text("◀", prev_btn.get_center().x, prev_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
 	ui.text("▶", next_btn.get_center().x, next_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
 
