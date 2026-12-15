@@ -33,7 +33,7 @@ var dash := {"kind": "charge"}
 
 # ── 기본 공격: 혼불. gap 초마다 어깨 양쪽에서 번갈아 하나씩. sp0 으로 흔들리며 떠오르다 hot 초 뒤 불이 붙어 acc 로 sp 까지, turn0 → turn 으로 쫓는다
 #    kick 바깥으로 벌어지는 각(저속 focus), wob 흔들림 세기 (임시값)
-const WISP := {"gap": 0.085, "dmg": 5.2, "sp0": 140.0, "sp": 420.0, "acc": 1500.0, "turn0": 1.2, "turn": 5.5, "hot": 0.11,
+const WISP := {"gap": 0.085, "dmg": 5.5, "sp0": 140.0, "sp": 420.0, "acc": 1500.0, "turn0": 1.2, "turn": 5.5, "hot": 0.11,
 	"kick": 0.6, "focus": 0.16, "wob": 6.0, "range": 340.0, "life": 2.2}
 # ── 보조: 낫 베기. gap 초마다 앞을 크게 휘두른다(좌우 번갈아). 반지름 r, 호 span 안의 적에게 dmg.
 #    휘두른 날에서 낫바람이 wave_sp 로 wave_life 초 날아가며 적 pen 명을 꿰뚫는다. 피해는 flat 초까지 near, 그 뒤 far 로 준다 (임시값)

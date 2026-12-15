@@ -4,7 +4,7 @@
 # 보스 때의 기술을 살렸다: 물결 음표 고리 → 음파 고리, 거품 감옥·서라운드 앰프·진주 목걸이·커튼콜 → 강화.
 # 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 이펙트는 fx/dsrl/lyrap-*.js → assets/fx/, 색 변형 variants-lyrap.json.
 # 캐릭터 update 는 양쪽 화면에서 돈다: 모습은 각자 그리고(판정 없는 탄 · draw_back · draw_under), 피해는 g.hurt 가 호스트에서만 준다.
-# 효과음은 g.emit("sfx", 이름, 음량) 으로 play.gd 에 부탁한다 (양쪽에서 각자 울린다).
+# 효과음은 g.sfx(이름, 간격, 음량) (run.gd → play.gd 의 "sfx" 사건, 양쪽에서 각자 울린다).
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
@@ -139,7 +139,7 @@ func init(g, p) -> void:
 				g.add_shot(_note(g, p, e.x, e.y, UP + (i - (CHARM.burst - 1) / 2.0) * 0.9, {"child": true, "turn": NOTE.turn, "sc": 0.85})))
 
 func _sfx(g, n: String, v := 1.0) -> void:
-	g.emit("sfx", n, v)
+	if g.has_method("sfx"): g.sfx(n, 0.05, v)
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE) -> void:

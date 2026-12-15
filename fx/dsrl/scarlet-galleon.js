@@ -13,7 +13,7 @@ export const meta = {
     palette: ["#3a0610", "#8a1426", "#d8283e", "#ff6a7a", "#ffd0d6"],
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
     wood: ["#14080e", "#241018", "#36182a", "#4a2236"],
-    len: 62, beam: 19, masts: 3, ports: 5, pgap: 26, seed: 7,
+    len: 62, beam: 19, masts: 3, ports: 5, pgap: 26, sail: 9, seed: 7,
   },
 };
 
@@ -24,8 +24,8 @@ export function draw(p, t, o) {
   const hw = (x) => {
     const u = (x + L) / (2 * L);
     if (u < 0 || u > 1) return -1;
-    if (u < 0.55) return B * (0.8 + 0.2 * Math.sin((u / 0.55) * Math.PI / 2));
-    return B * Math.pow(Math.cos(((u - 0.55) / 0.45) * Math.PI / 2), 0.75);
+    if (u < 0.5) return B * (0.66 + 0.34 * Math.sin((u / 0.5) * Math.PI / 2));
+    return B * Math.pow(Math.cos(((u - 0.5) / 0.5) * Math.PI / 2), 0.85);
   };
 
   // ── 선체 아래 옅은 유령 안개 (반투명)
@@ -47,9 +47,11 @@ export function draw(p, t, o) {
       return;
     }
     if (e < 2.1) { p.blendPx(sx, sy, S[1], 0.9); return; }
-    const plank = Math.floor(y + 40) % 3 === 0;
-    const rot = noise2(x * 0.15, y * 0.3, o.seed) > 0.55;   // 썩은 얼룩
-    p.blendPx(sx, sy, plank ? Wd[2] : rot ? Wd[0] : Wd[1], 0.9);
+    const row = Math.floor(y + 40);
+    const plank = row % 4 === 0;
+    const seam = (Math.floor(x + row * 7) % 19) === 0;          // 널빤지 이음매
+    const rot = noise2(x * 0.15, y * 0.3, o.seed) > 0.5;   // 썩은 얼룩
+    p.blendPx(sx, sy, plank || seam ? Wd[0] : rot ? Wd[1] : Wd[2], 0.88);
   });
   // 고물 갑판(선장실 지붕)과 이물 갑판: 한 단 밝은 판 + 청록 테
   const qd = Math.min(18, L * 0.3);
@@ -84,24 +86,30 @@ export function draw(p, t, o) {
   const masts = o.masts === 1 ? [L * 0.05] : o.masts === 2 ? [-L * 0.3, L * 0.3] : [-L * 0.48, -L * 0.02, L * 0.42];
   masts.forEach((mx, mi) => {
     const span = (mi === 1 || o.masts === 1 ? 1.45 : 1.3) * B;
-    const bul = 3.4 + 1.2 * Math.sin(ph + mi * 1.7);
+    const bul = o.sail * (1 + 0.18 * Math.sin(ph + mi * 1.7));
+    // 밧줄: 돛대에서 양쪽 뱃전으로
+    for (const s of [-1, 1]) for (const dx of [-6, -2]) p.line(mx - 1, 0, mx + dx, s * (hw(mx + dx) - 1), (u) => Wd[3], 0.7);
     // 활대
     p.line(mx - 1, -span - 1, mx - 1, span + 1, Wd[3]);
-    // 돛: 활대 앞쪽으로 부푼 초승달 띠
+    // 돛: 활대 앞쪽으로 부푼 초승달 (가운데가 두껍다)
     p.each(mx - 2, -span - 1, mx + bul + 4, span + 1, (x, y, sx, sy) => {
       const v = y / span;
       if (Math.abs(v) > 1) return;
-      const front = mx + bul * (1 - v * v);
-      const back = mx - 0.5 + 0.8 * (1 - v * v);
-      if (x < back || x > front + 1) return;
+      const w = 1 - v * v;
+      const front = mx + bul * w;
+      const back = mx - 0.5 + bul * 0.35 * w;
+      if (x < back || x > front + 0.5) return;
       // 찢어진 구멍과 너덜한 끝
-      const n = noise2(x * 0.45 + mi * 9, y * 0.35 + Math.sin(ph) * 0.3, o.seed + 3);
-      const edge = Math.abs(v) > 0.82;
-      if (n > (edge ? 0.25 : 0.62)) return;
-      const lit = x > front - 0.9;
-      const c = lit ? S[3] : x < back + 1 ? S[1] : (Math.abs(v) < 0.5 ? S[2] : S[1]);
-      p.blendPx(sx, sy, edge ? G[2] : c, edge ? 0.75 : 0.95);
-      if (lit && Math.abs(v) < 0.3) p.light(x, y, S[3], 0.12);
+      const n = noise2(x * 0.5 + mi * 9, y * 0.4 + Math.sin(ph) * 0.25, o.seed + 3);
+      const edge = Math.abs(v) > 0.84;
+      if (n > (edge ? 0.2 : 0.7)) return;
+      const k = (x - back) / Math.max(1, front - back);          // 0 뒤 → 1 앞(바람 받는 면, 밝다)
+      const seam = Math.abs(((y + span) % 7) - 3.5) < 0.5;       // 돛 솔기
+      let c = k > 0.78 ? S[3] : k > 0.4 ? S[2] : S[1];
+      if (seam && k < 0.85) c = S[1];
+      if (y < -span * 0.2 && k > 0.5 && k < 0.78) c = S[3];      // 위쪽에서 빛을 받는다
+      p.blendPx(sx, sy, edge ? G[2] : c, edge ? 0.7 : 0.95);
+      if (k > 0.85 && Math.abs(v) < 0.4) p.light(x, y, S[3], 0.1);
     });
     // 돛대 꼭대기 망대
     p.circle(mx - 1, 0, 1.6, Wd[3]);
@@ -123,7 +131,9 @@ export function draw(p, t, o) {
     const x = x0 - k * R.range(10, 22), y = s * (hw(x0) + 0.5 + k * R.range(1, 4)) + Math.sin(age * 14 + x0) * 0.6;
     const c = k < 0.25 ? WHITE : k < 0.55 ? G[3] : G[2];
     p.blend(x, y, c, (1 - k) * 0.95);
-    if (k < 0.5) p.blend(x + 1, y, G[2], (1 - k) * 0.5);
+    p.blend(x + 1, y, G[2], (1 - k) * 0.6);
+    if (k < 0.6) p.blend(x + 2, y - s * 0.0, G[1], (1 - k) * 0.4);
+    if (k < 0.35) p.blend(x, y + s, G[2], 0.7);
   });
   cycle(t, meta.duration, masts.length * 6, o.seed + 1, 0.6, (age, life, R, i) => {
     const mx = masts[i % masts.length], s = R.next() < 0.5 ? -1 : 1, span = 1.35 * B;
