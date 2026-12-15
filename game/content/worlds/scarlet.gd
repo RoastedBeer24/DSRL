@@ -299,7 +299,7 @@ static func scarlet_l1(g, e) -> void:
 	var y: float = clamp(tp.y - 150.0, 116.0, 170.0) + g.rng.randf() * 20.0
 	g.efx("scarlet-flag", x, y, {"a": 1.0})
 	P.later(g, e, K.L1_eye, func(g2, _e2):
-		var q := Vector2(x, y - 12.0)
+		var q := Vector2(x + 14.0, y - 22.0)   # 깃발 천의 해골
 		var tp2 = g2.target_for(q.x, q.y)
 		var a: float = atan2(tp2.y - q.y, tp2.x - q.x)
 		for i in K.L1_n:

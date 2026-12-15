@@ -26,8 +26,8 @@ const K := {
 	"re_warn": 0.7, "re_sp": 300.0, # 다시 들어오기: 예고, 빠르기
 	"body_w": 36.0,                 # 몸이 내리꽂을 세로 띠 폭 (판정 지름 30 + 여유)
 	"path_w": 6.0,                  # 날아갈 길 예고선 폭 (가운데 점선이 나는 쪽으로 흐른다)
-	# 조준 연사 (떠 있을 때): 날개 사이로 나란한 두 줄 ↔ 기체를 노린 한 줄을 번갈아
-	"ng_warn": 0.5, "ng_n": 6, "ng_gap": 0.06, "ng_sp": 165.0, "ng_twin": 17.0,
+	# 조준 연사 (떠 있을 때): 날개 사이로 나란한 두 줄 ↔ 기체를 노린 세 줄 부채(ng_fan 간격)를 번갈아
+	"ng_warn": 0.5, "ng_n": 7, "ng_gap": 0.06, "ng_sp": 165.0, "ng_twin": 17.0, "ng_fan": 0.34,
 	# 1) 기총소사: 떠 있는 시간, 길 예고(첫·둘째 왕복), 빠르기, 쏘는 높이(기체보다 ys_up 위), 쏘기 박자(쏘는 길이 on · 한 주기 per), 연사 간격, 탄속
 	"hover1": 3.2, "ng1_iv": 1.5, "st_warn": 1.0, "st_warn2": 0.75, "st_sp": 240.0, "ys_up": 120.0,
 	"st_on": 64.0, "st_per": 140.0, "st_rate": 0.035, "st_bsp": 150.0, "st_flat": 56.0,
@@ -145,7 +145,7 @@ static func _o(e, o := {}) -> Dictionary:
 	return oo
 
 # ══ 조준 연사 (떠 있을 때 쓰는 기본기, 모든 페이즈)
-## 날개 사이로 나란한 두 줄(가만히 있으면 사이로 빠진다) ↔ 기체를 노린 한 줄(비켜야 한다)을 번갈아. 쏠 줄이 금빛 예고선으로 먼저 보인다
+## 날개 사이로 나란한 두 줄(가만히 있으면 사이로 빠진다) ↔ 기체를 노린 세 줄 부채(옆으로 크게 비켜야 한다)를 번갈아. 쏠 줄이 금빛 예고선으로 먼저 보인다
 static func _nose(g, e) -> void:
 	g.boss_attack(e, "attack")
 	e.v.nk = e.v.get("nk", 0) + 1
@@ -154,14 +154,16 @@ static func _nose(g, e) -> void:
 	var tp = g.target_for(o0.x, o0.y)
 	var a: float = atan2(tp.y - o0.y, tp.x - o0.x)
 	var n := Vector2(-sin(a), cos(a))
-	var offs: Array = [-K.ng_twin, K.ng_twin] if twin else [0.0]
-	for ofs in offs:
-		var s: Vector2 = o0 + n * ofs
-		P.warn_line(g, s.x, s.y, a, K.ng_warn, 3.0, BRASS, 260.0)
+	# 나란한 두 줄: 같은 각도로 옆으로 벌린다. 노린 줄: 가운데 + 양옆 부채(ng_fan) 세 줄, 줄 사이로는 못 빠지니 옆으로 크게 비킨다
+	var lines: Array = [[-K.ng_twin, a], [K.ng_twin, a]] if twin else [[0.0, a], [0.0, a - K.ng_fan], [0.0, a + K.ng_fan]]
+	for ln in lines:
+		var s: Vector2 = o0 + n * float(ln[0])
+		var la: float = ln[1]
+		P.warn_line(g, s.x, s.y, la, K.ng_warn, 3.0, BRASS, 260.0)
 		P.later(g, e, K.ng_warn, func(g2, e2):
-			g2.efx("rivetta-muzzle", s.x, s.y, {"rot": a})
+			g2.efx("rivetta-muzzle", s.x, s.y, {"rot": la})
 			for i in K.ng_n:
-				P.later(g2, e2, i * K.ng_gap, func(g3, e3): g3.shoot(s.x, s.y, a, K.ng_sp, "tracer:gold", _o(e3))))
+				P.later(g2, e2, i * K.ng_gap, func(g3, e3): g3.shoot(s.x, s.y, la, K.ng_sp, "tracer:gold", _o(e3))))
 
 static func _hover_step(g, e, iv: float) -> bool:
 	_home(g, e)
