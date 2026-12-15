@@ -1,0 +1,369 @@
+{
+ "frames": [
+  {
+   "filename": "neferp-scatter 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 1",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 2",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 3",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 4",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 5",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 6",
+   "frame": {
+    "x": 44,
+    "y": 60,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 7",
+   "frame": {
+    "x": 88,
+    "y": 60,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 8",
+   "frame": {
+    "x": 132,
+    "y": 60,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 9",
+   "frame": {
+    "x": 176,
+    "y": 60,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 10",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 11",
+   "frame": {
+    "x": 44,
+    "y": 120,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 12",
+   "frame": {
+    "x": 88,
+    "y": 120,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 13",
+   "frame": {
+    "x": 132,
+    "y": 120,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "neferp-scatter 14",
+   "frame": {
+    "x": 176,
+    "y": 120,
+    "w": 44,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 60
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neferp-scatter.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 220,
+   "h": 180
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neferp-scatter",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neferp-scatter",
+   "name": "DSRL nefer sun scatter",
+   "fps": 30,
+   "loop": false,
+   "frames": 15,
+   "frameSize": [
+    44,
+    60
+   ],
+   "pivot": [
+    22,
+    32
+   ],
+   "columns": 5
+  }
+ }
+}

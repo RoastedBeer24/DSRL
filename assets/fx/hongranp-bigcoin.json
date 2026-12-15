@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "hongranp-bigcoin 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 1",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 2",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 3",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 4",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 5",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 6",
+   "frame": {
+    "x": 44,
+    "y": 52,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 7",
+   "frame": {
+    "x": 88,
+    "y": 52,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 8",
+   "frame": {
+    "x": 132,
+    "y": 52,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 9",
+   "frame": {
+    "x": 176,
+    "y": 52,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 10",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 11",
+   "frame": {
+    "x": 44,
+    "y": 104,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 12",
+   "frame": {
+    "x": 88,
+    "y": 104,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 13",
+   "frame": {
+    "x": 132,
+    "y": 104,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 14",
+   "frame": {
+    "x": 176,
+    "y": 104,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-bigcoin 15",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 44,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 52
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "hongranp-bigcoin.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 220,
+   "h": 208
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "hongranp-bigcoin",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/hongranp-bigcoin",
+   "name": "DSRL hongran big coin",
+   "fps": 20,
+   "loop": true,
+   "frames": 16,
+   "frameSize": [
+    44,
+    52
+   ],
+   "pivot": [
+    22,
+    22
+   ],
+   "columns": 5
+  }
+ }
+}

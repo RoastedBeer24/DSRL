@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "neferp-orb 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 1",
+   "frame": {
+    "x": 17,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 2",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 3",
+   "frame": {
+    "x": 0,
+    "y": 17,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 4",
+   "frame": {
+    "x": 17,
+    "y": 17,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 5",
+   "frame": {
+    "x": 34,
+    "y": 17,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 6",
+   "frame": {
+    "x": 0,
+    "y": 34,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-orb 7",
+   "frame": {
+    "x": 17,
+    "y": 34,
+    "w": 17,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 17
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neferp-orb.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 51,
+   "h": 51
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neferp-orb",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neferp-orb",
+   "name": "DSRL nefer sun orb",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    17,
+    17
+   ],
+   "pivot": [
+    8,
+    8
+   ],
+   "columns": 3
+  }
+ }
+}

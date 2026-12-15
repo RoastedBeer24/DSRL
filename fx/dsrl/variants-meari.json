@@ -1,0 +1,7 @@
+{
+ "_doc": "메아리(장산범) 보스 패턴 이펙트의 얼굴·색 변형. cry·crack 은 탈놀이의 우는 탈·깨진 탈, nihil 은 니힐이 불러낸 보랏빛 메아리 탈",
+ "meari-mask-cry": {"from": "meari-mask", "opts": {"face": "cry"}},
+ "meari-mask-crack": {"from": "meari-mask", "opts": {"face": "crack"}},
+ "meari-mask-nihil": {"from": "meari-mask", "opts": {"palette": ["#1a0830", "#4a2a7a", "#9a7ad8", "#e0d0ff", "#ffffff"], "cheek": "#c07aff"}},
+ "meari-step-nihil": {"from": "meari-step", "opts": {"palette": ["#1a0830", "#4a2a7a", "#9a7ad8", "#e0d0ff", "#ffffff"], "claw": ["#4a1a8a", "#c8a0ff", "#f0e4ff"]}}
+}

@@ -498,6 +498,28 @@ def skull_paint(col):
         return lerp(m, l, t / 0.5) if t < 0.5 else lerp(l, wh, (t - 0.5) / 0.5 * 0.8)
     return f
 for cn in ('cyan', 'red'): uv_sprite(f'bullets/skull-{cn}.png', 11, 11, skull_paint(COLORS[cn]))
+# 마이트(스핑크스 판관): 마아트의 깃털(끝이 살짝 휘어 늘어진 타조 깃털, 꼬리는 V 로 갈라짐. 오른쪽이 앞),
+# 석판 조각(모래색 돌 조각에 빛나는 테와 상형 획 하나. 굴러가며 돈다)
+def feather_sdf(u, v):
+    vb = v + 0.028 * (u + 1.0) ** 2 - 0.45          # 앞(오른쪽)으로 갈수록 살짝 아래로 휜다
+    body = ellipse(6.4, 2.5)(u, vb)
+    notch = poly([(-7.2, -1.6), (-4.4, 0.2), (-7.2, 1.8)])(u, vb)
+    return max(body, -notch)
+for cn in ('gold', 'blue'): sdf_sprite(f'bullets/feather-{cn}.png', 15, 9, feather_sdf, energy(COLORS[cn]), cx=7.5, cy=4.5)
+def slab_paint(col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); st0, st1 = rgba('#6a4a28'), rgba('#c8a070')
+    box = rbox(4.0, 1.0)
+    def f(u, v):
+        uu, vv = u / 0.85, v
+        dd = -box(uu, vv)
+        if dd < 0: return None
+        if dd < 0.7: return m                                         # 빛나는 테
+        if dd < 1.2: return lerp(m, l, 0.6)
+        if abs(uu) < 0.55 and abs(vv) < 2.2: return lerp(l, wh, 0.7)  # 상형 획
+        if abs(vv + 0.6) < 0.4 and abs(uu) < 1.6: return lerp(l, wh, 0.4)
+        return lerp(st1, st0, min(1.0, max(0.0, (uu + vv) / 6.0 + 0.5)))
+    return f
+for cn in ('gold', 'blue'): uv_sprite(f'bullets/slab-{cn}.png', 9, 10, slab_paint(COLORS[cn]))
 # 미믹 상자 (스칼렛이 부르는 졸개): 이빨을 드러내고 벌어진 보물 상자, 어둠 속 청록 눈, 금 테·자물쇠
 def mimic_draw(P):
     P.rect(3, 10, 18, 8, '#7a3a1c'); P.rect(4, 10, 16, 1, '#a85a2a'); P.rect(3, 14, 18, 1, '#5a2a14')
@@ -510,6 +532,58 @@ def mimic_draw(P):
     P.rect(2, 1, 20, 5, '#5a2c18'); P.rect(3, 1, 18, 1, '#8a4a24'); P.rect(2, 5, 20, 1, '#e0b040'); P.rect(11, 2, 2, 3, '#e0b040')
     P.px(1, 8, '#5ff0e0'); P.px(0, 7, '#5ff0e0'); P.px(22, 9, '#5ff0e0'); P.px(23, 8, '#5ff0e0')
 make('enemies/mimic.png', 24, 20, mimic_draw)
+
+# 스카디(설원의 사냥꾼): 얼음 화살 (오른쪽이 앞. 결정 촉이 하얗게 빛나고, 가는 살, 꼬리에 깃 둘). white 는 남색 테, cyan 은 얼음 하늘색
+def arrow_sdf(u, v):
+    shaft = seg_dist(u, v, -6.6, 0, 3.0, 0) - 0.62
+    head = poly([(7.6, 0), (3.9, -2.5), (2.3, 0), (3.9, 2.5)])(u, v)
+    fl = min(poly([(-3.8, 0), (-7.6, -2.6), (-6.4, 0)])(u, v), poly([(-3.8, 0), (-7.6, 2.6), (-6.4, 0)])(u, v)) + 0.1
+    return min(shaft, head, fl)
+sdf_sprite('bullets/arrow-white.png', 17, 7, arrow_sdf, bright(['#3a58b0', '#a8d4ff', '#eef8ff']), cx=8.5, cy=3.5)
+sdf_sprite('bullets/arrow-cyan.png', 17, 7, arrow_sdf, bright(['#1a5a9a', '#4ab8f0', '#b8ecff']), cx=8.5, cy=3.5)
+# 스카디가 부르는 흰 늑대 졸개: 시트 칸만 둔다 (그림은 보스 그리기가 skadi-wolf 이펙트로 그린다)
+make('enemies/skadiwolf.png', 2, 2, lambda P: None, None)
+
+# 메아리(장산범): 범 발자국(발바닥 + 발가락 넷, 오른쪽 = 발가락이 앞), 머리카락 매듭(가는 고리 셋이 엉킨 흰 타래, 천천히 돈다),
+# 종이 탈(흰 탈에 먹색 웃는 눈과 지나치게 큰 입. 볼이 붉다)
+MEARI_W = ['#5a5a78', '#e4e6f2', '#ffffff']
+MEARI_G = ['#7a6420', '#f0d890', '#fff8dc']
+def print_sdf(u, v):
+    pad = ellipse(2.4, 3.1)(u + 2.2, v)
+    toes = [circle(1.25)(u + 2.2 - 4.9 * math.cos(a), v - 4.9 * math.sin(a)) for a in (-1.0, -0.36, 0.36, 1.0)]
+    return min([pad] + toes)
+for cn, col in (('white', MEARI_W), ('gold', MEARI_G)): sdf_sprite(f'bullets/print-{cn}.png', 13, 12, print_sdf, bright(col))
+def knot_sdf(u, v):
+    # 동그랗게 말린 머리카락 한 타래: 바깥에서 안으로 감기는 나선 (두 바퀴)
+    r, a = math.hypot(u, v), math.atan2(v, u)
+    best = 9.0
+    for k in range(-1, 3):
+        th = a + k * 2 * math.pi
+        if th < 0 or th > 4.2 * math.pi: continue
+        best = min(best, abs(r - (0.9 + 0.33 * th)))
+    return best - 0.5
+sdf_sprite('bullets/knot-white.png', 11, 11, knot_sdf, bright(MEARI_W))
+def tal_paint(col, cheek):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); ink = rgba('#24202e'); ck = rgba(cheek)
+    face = ellipse(5.0, 5.9)
+    def f(u, v):
+        dd = -face(u, v)
+        if dd < 0: return None
+        # 웃는 눈 (^ ^ 모양으로 휜 먹색 눈매, 바깥 끝이 처진다)
+        for sx in (-1, 1):
+            ex = u - sx * 2.1
+            if abs(ex) < 1.5 and abs(v + 1.6 + 0.55 * abs(ex) - 0.6 - 0.25 * ex * sx) < 0.55: return ink
+        # 지나치게 큰 입 (양 끝이 치켜 올라간 초승달)
+        if abs(u) < 3.6 and v > 0.6:
+            top = 1.6 - 0.22 * (3.6 - abs(u)) * 0 + 0.12 * u * u * -1 + 1.0
+            mid = 1.5 + 1.8 * (1 - (u / 3.6) ** 2)
+            if 1.1 - 0.15 * u * u * -0.3 < v and v < mid + 0.9 and v > 2.5 - 0.11 * u * u: return ink
+        if dd < 0.6: return d
+        if math.hypot(abs(u) - 3.4, v - 0.6) < 0.9: return lerp(m, ck, 0.6)     # 볼
+        t = min(1.0, (dd - 0.6) / 2.4)
+        return lerp(m, l, t / 0.6) if t < 0.6 else lerp(l, wh, (t - 0.6) / 0.4 * 0.7)
+    return f
+for cn, col, ck in (('white', MEARI_W, '#ff8aa0'), ('gold', MEARI_G, '#ff9a6a')): uv_sprite(f'bullets/tal-{cn}.png', 13, 14, tal_paint(col, ck))
 
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))

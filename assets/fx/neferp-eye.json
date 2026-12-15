@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "neferp-eye 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 1",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 2",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 3",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 4",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 5",
+   "frame": {
+    "x": 136,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 6",
+   "frame": {
+    "x": 272,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 7",
+   "frame": {
+    "x": 408,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 8",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 9",
+   "frame": {
+    "x": 136,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 10",
+   "frame": {
+    "x": 272,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 11",
+   "frame": {
+    "x": 408,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 12",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 13",
+   "frame": {
+    "x": 136,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 14",
+   "frame": {
+    "x": 272,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-eye 15",
+   "frame": {
+    "x": 408,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neferp-eye.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 544,
+   "h": 384
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neferp-eye",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neferp-eye",
+   "name": "DSRL nefer eye of Ra",
+   "fps": 20,
+   "loop": true,
+   "frames": 16,
+   "frameSize": [
+    136,
+    96
+   ],
+   "pivot": [
+    68,
+    44
+   ],
+   "columns": 4
+  }
+ }
+}

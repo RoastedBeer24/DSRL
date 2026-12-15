@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "meari-bell 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 1",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 2",
+   "frame": {
+    "x": 68,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 3",
+   "frame": {
+    "x": 102,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 4",
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 5",
+   "frame": {
+    "x": 34,
+    "y": 26,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 6",
+   "frame": {
+    "x": 68,
+    "y": 26,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 7",
+   "frame": {
+    "x": 102,
+    "y": 26,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 8",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 9",
+   "frame": {
+    "x": 34,
+    "y": 52,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 10",
+   "frame": {
+    "x": 68,
+    "y": 52,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 11",
+   "frame": {
+    "x": 102,
+    "y": 52,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 12",
+   "frame": {
+    "x": 0,
+    "y": 78,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 13",
+   "frame": {
+    "x": 34,
+    "y": 78,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 14",
+   "frame": {
+    "x": 68,
+    "y": 78,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 15",
+   "frame": {
+    "x": 102,
+    "y": 78,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 16",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 17",
+   "frame": {
+    "x": 34,
+    "y": 104,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meari-bell 18",
+   "frame": {
+    "x": 68,
+    "y": 104,
+    "w": 34,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 26
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "meari-bell.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 136,
+   "h": 130
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "meari-bell",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/meari-bell",
+   "name": "DSRL meari bell",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    34,
+    26
+   ],
+   "pivot": [
+    17,
+    6
+   ],
+   "columns": 4
+  }
+ }
+}

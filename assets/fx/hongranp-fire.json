@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "hongranp-fire 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 2",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 3",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 4",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 5",
+   "frame": {
+    "x": 0,
+    "y": 28,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 6",
+   "frame": {
+    "x": 20,
+    "y": 28,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 7",
+   "frame": {
+    "x": 40,
+    "y": 28,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 8",
+   "frame": {
+    "x": 60,
+    "y": 28,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 9",
+   "frame": {
+    "x": 80,
+    "y": 28,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 10",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hongranp-fire 11",
+   "frame": {
+    "x": 20,
+    "y": 56,
+    "w": 20,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 28
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "hongranp-fire.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 100,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "hongranp-fire",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/hongranp-fire",
+   "name": "DSRL hongran dokkaebi fire",
+   "fps": 20,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    20,
+    28
+   ],
+   "pivot": [
+    10,
+    18
+   ],
+   "columns": 5
+  }
+ }
+}

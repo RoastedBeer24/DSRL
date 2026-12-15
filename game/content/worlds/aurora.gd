@@ -18,6 +18,9 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.7): P.fan(g, e, P.aim(g, e), 4, 0.6, 112.0, "rice:cyan"),
 		"death": func(g, e): P.ring(g, e, 6, 70.0, 0.2, "shard:cyan")},
+	# 스카디가 부르는 흰 늑대 (웨이브에는 안 나온다). 움직임·입김은 skadi.gd 의 _wolf_step, 그림은 스카디 그리기(skadi-wolf).
+	# 시트 그림은 비어 있다 (scripts/make-sprites.py). 쏴서 잡을 수 있다
+	"skadiwolf": {"spr": "skadiwolf", "hp": 40.0, "r": 9.0, "score": 150},
 }
 
 const COL := "7fd0f0"
@@ -281,6 +284,9 @@ var boss := {
 			if e.v.has("sh") and e.pt >= e.v.sh: e.v.erase("sh"),
 	],
 }
+
+# 두 번째 구역 보스: 설원의 사냥꾼 스카디 (시그리와 구역마다 무작위로 번갈아)
+var more_bosses := [preload("res://game/content/worlds/skadi.gd").new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {

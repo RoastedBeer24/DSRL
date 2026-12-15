@@ -3,6 +3,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const MT = preload("res://game/content/worlds/maite.gd")   # 두 번째 구역 보스 스핑크스 판관 마이트 (네페르와 번갈아)
 
 var id := "desert"
 var name := "태양의 사막 하늘"
@@ -217,6 +218,8 @@ var boss := {
 			if P.tick(g, e, "c", 2.9): scarab(g, e, P.aim(g, e), 120.0),
 	],
 }
+
+var more_bosses := [MT.new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {

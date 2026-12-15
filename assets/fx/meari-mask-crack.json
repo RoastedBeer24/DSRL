@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "meari-mask 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 1",
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 2",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 3",
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 4",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 5",
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 6",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 7",
+   "frame": {
+    "x": 30,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 8",
+   "frame": {
+    "x": 60,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 9",
+   "frame": {
+    "x": 90,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 10",
+   "frame": {
+    "x": 120,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 11",
+   "frame": {
+    "x": 150,
+    "y": 40,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 12",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 13",
+   "frame": {
+    "x": 30,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 14",
+   "frame": {
+    "x": 60,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 15",
+   "frame": {
+    "x": 90,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 16",
+   "frame": {
+    "x": 120,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 17",
+   "frame": {
+    "x": 150,
+    "y": 80,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 18",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 19",
+   "frame": {
+    "x": 30,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 20",
+   "frame": {
+    "x": 60,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 21",
+   "frame": {
+    "x": 90,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 22",
+   "frame": {
+    "x": 120,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  },
+  {
+   "filename": "meari-mask 23",
+   "frame": {
+    "x": 150,
+    "y": 120,
+    "w": 30,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 40
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "meari-mask.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 180,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "meari-mask",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/meari-mask",
+   "name": "DSRL meari paper mask",
+   "fps": 15,
+   "loop": true,
+   "frames": 24,
+   "frameSize": [
+    30,
+    40
+   ],
+   "pivot": [
+    15,
+    13
+   ],
+   "columns": 6
+  }
+ }
+}

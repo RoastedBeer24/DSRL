@@ -1,0 +1,4 @@
+{
+  "_설명": "홍란(플레이어) 이펙트 색 변형: 복전(붉은 엽전)",
+  "hongranp-coin-red": {"from": "hongranp-coin", "opts": {"palette": ["#3a0808", "#b0221a", "#ff5a3e", "#ffd2a0"]}}
+}

@@ -1,0 +1,369 @@
+{
+ "frames": [
+  {
+   "filename": "sigrip-shatter 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 3",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 4",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 5",
+   "frame": {
+    "x": 52,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 6",
+   "frame": {
+    "x": 104,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 7",
+   "frame": {
+    "x": 156,
+    "y": 52,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 8",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 9",
+   "frame": {
+    "x": 52,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 10",
+   "frame": {
+    "x": 104,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 11",
+   "frame": {
+    "x": 156,
+    "y": 104,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 12",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 13",
+   "frame": {
+    "x": 52,
+    "y": 156,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigrip-shatter 14",
+   "frame": {
+    "x": 104,
+    "y": 156,
+    "w": 52,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 52
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "sigrip-shatter.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 208,
+   "h": 208
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sigrip-shatter",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/sigrip-shatter",
+   "name": "DSRL sigri ice shatter",
+   "fps": 30,
+   "loop": false,
+   "frames": 15,
+   "frameSize": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "columns": 4
+  }
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "frames": [
+  {
+   "filename": "neferp-scarab 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-scarab 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-scarab 2",
+   "frame": {
+    "x": 0,
+    "y": 18,
+    "w": 20,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "neferp-scarab 3",
+   "frame": {
+    "x": 20,
+    "y": 18,
+    "w": 20,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 18
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "neferp-scarab.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 40,
+   "h": 36
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "neferp-scarab",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/neferp-scarab",
+   "name": "DSRL nefer scarab",
+   "fps": 20,
+   "loop": true,
+   "frames": 4,
+   "frameSize": [
+    20,
+    18
+   ],
+   "pivot": [
+    9,
+    9
+   ],
+   "columns": 2
+  }
+ }
+}

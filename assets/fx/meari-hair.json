@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "meari-hair 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 1",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 2",
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 3",
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 4",
+   "frame": {
+    "x": 560,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 5",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 6",
+   "frame": {
+    "x": 140,
+    "y": 96,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 7",
+   "frame": {
+    "x": 280,
+    "y": 96,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 8",
+   "frame": {
+    "x": 420,
+    "y": 96,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 9",
+   "frame": {
+    "x": 560,
+    "y": 96,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 10",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 11",
+   "frame": {
+    "x": 140,
+    "y": 192,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 12",
+   "frame": {
+    "x": 280,
+    "y": 192,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 13",
+   "frame": {
+    "x": 420,
+    "y": 192,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 14",
+   "frame": {
+    "x": 560,
+    "y": 192,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 15",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 16",
+   "frame": {
+    "x": 140,
+    "y": 288,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 17",
+   "frame": {
+    "x": 280,
+    "y": 288,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 18",
+   "frame": {
+    "x": 420,
+    "y": 288,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 19",
+   "frame": {
+    "x": 560,
+    "y": 288,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 20",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 21",
+   "frame": {
+    "x": 140,
+    "y": 384,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 22",
+   "frame": {
+    "x": 280,
+    "y": 384,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 23",
+   "frame": {
+    "x": 420,
+    "y": 384,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  },
+  {
+   "filename": "meari-hair 24",
+   "frame": {
+    "x": 560,
+    "y": 384,
+    "w": 140,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 96
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "meari-hair.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 700,
+   "h": 480
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "meari-hair",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/meari-hair",
+   "name": "DSRL meari hair spill",
+   "fps": 20,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    140,
+    96
+   ],
+   "pivot": [
+    70,
+    8
+   ],
+   "columns": 5
+  }
+ }
+}

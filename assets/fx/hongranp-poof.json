@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "hongranp-poof 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 1",
+   "frame": {
+    "x": 22,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 2",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 3",
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 4",
+   "frame": {
+    "x": 0,
+    "y": 22,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 5",
+   "frame": {
+    "x": 22,
+    "y": 22,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 6",
+   "frame": {
+    "x": 44,
+    "y": 22,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 7",
+   "frame": {
+    "x": 66,
+    "y": 22,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 8",
+   "frame": {
+    "x": 0,
+    "y": 44,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 9",
+   "frame": {
+    "x": 22,
+    "y": 44,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 10",
+   "frame": {
+    "x": 44,
+    "y": 44,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hongranp-poof 11",
+   "frame": {
+    "x": 66,
+    "y": 44,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "hongranp-poof.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 88,
+   "h": 66
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "hongranp-poof",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/hongranp-poof",
+   "name": "DSRL hongran poof",
+   "fps": 30,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    22,
+    22
+   ],
+   "pivot": [
+    11,
+    11
+   ],
+   "columns": 4
+  }
+ }
+}

@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "sigrip-lance 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 1",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 2",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 3",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 4",
+   "frame": {
+    "x": 84,
+    "y": 48,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 5",
+   "frame": {
+    "x": 168,
+    "y": 48,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 6",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 7",
+   "frame": {
+    "x": 84,
+    "y": 96,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 8",
+   "frame": {
+    "x": 168,
+    "y": 96,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "sigrip-lance 9",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 84,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 48
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "sigrip-lance.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 252,
+   "h": 192
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sigrip-lance",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/sigrip-lance",
+   "name": "DSRL sigri aurora lance head",
+   "fps": 20,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    84,
+    48
+   ],
+   "pivot": [
+    56,
+    24
+   ],
+   "columns": 3
+  }
+ }
+}
