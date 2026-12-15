@@ -23,9 +23,9 @@ const K := {
 	# 2) 늑대몰이: 양쪽 가장자리에서 울음·발자국·들어올 길 예고(dr_warn) → 흰 늑대 둘이 뛰어들어(dr_in) 기체를 양옆에서 끼고 따라오며
 	#    사이를 dr_w0 → dr_w1(반폭)으로 좁힌다(dr_t 초). 늑대는 번갈아 서리 입김(dr_b*), 스카디는 좁힌 길로 화살 줄(ca_*).
 	#    늑대는 쏴서 잡을 수 있다(aurora.gd 의 skadiwolf)
-	"dr_iv": 7.6, "dr_first": 0.6, "dr_warn": 1.0, "dr_t": 4.6, "dr_in": 0.55, "dr_w0": 64.0, "dr_w1": 38.0, "dr_vy": 62.0,
+	"dr_iv": 7.6, "dr_first": 0.6, "dr_warn": 1.0, "dr_t": 4.6, "dr_in": 0.55, "dr_w0": 64.0, "dr_w1": 44.0, "dr_vy": 62.0,
 	"dr_snarl": 2.0, "dr_bn": 3, "dr_bspread": 0.5, "dr_bsp": 66.0, "dr_bt": 0.6,
-	"ca_at": [1.4, 3.0], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0,
+	"ca_at": [1.4, 3.0], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0, "ca_hush": 0.7,
 	"r2_iv": 3.0, "r2_n": 12, "r2_sp": 50.0,
 	# 3) 덫과 화살비: 기체 둘레 tr_dist 에 덫 자리가 표시되고(tr_mark) 덫이 떨어져 걸린다(tr_arm). 걸린 덫에 tr_r 안으로 다가가면
 	#    이빨이 닫히고 tr_snap 뒤 얼음 조각 고리. 덫은 tr_life 뒤 저절로 닫힌다(그 전 tr_warn 초 떨린다).
@@ -310,6 +310,9 @@ static func _lrest(e) -> bool:
 ## 발자국을 차례로 남긴다. 발자국마다 L1_t 뒤 얼음 조각이 위아래로 튄다 (발자국 사이로 빠져나간다)
 static func skadi_l1(g, e) -> void:
 	if _lrest(e): return
+	# 늑대가 양옆을 막고 있을 때는 쉰다 (좁힌 길 안에 발자국 줄까지 겹치면 피할 데가 없다)
+	for f in g.foes:
+		if not f.dead and f.key == "skadiwolf": return
 	if not e.cd.has("L1p"): e.cd["L1p"] = K.L1_first
 	if not P.tick(g, e, "L1p", K.L1_iv): return
 	var tp = g.target_for(e.x, e.y)
