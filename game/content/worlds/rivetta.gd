@@ -549,7 +549,7 @@ static func rivetta_l1(g, e) -> void:
 			f.v = {"by": 40.0 if inner else 12.0, "hx": cx + sd * (K.L1_in if inner else K.L1_out), "hy": 150.0 if inner else 128.0,
 				"sd": sd, "life": 6.0, "n": 0}
 
-## 윙맨 드론 (적의 fire, 호스트만): 편대째 내려오다(0.8초) 제 자리로 갈라져 서고, 엇갈려 두 번 쏜 뒤 제 쪽 옆으로 빠져나간다
+## 윙맨 드론 (적의 fire, 호스트만): 편대째 내려오다(0.8초) 갈라지며 엇갈려 한 번, 제 자리에 서서 한 번 더 쏜 뒤 제 쪽 옆으로 빠져나간다
 static func wingdrone(g, f) -> void:
 	var life: float = f.v.get("life", 6.0)
 	var sd: float = f.v.get("sd", 1.0)
@@ -563,7 +563,7 @@ static func wingdrone(g, f) -> void:
 	f.x = lerp(f.x, float(f.v.get("hx", f.x)), minf(1.0, g.dt * 3.2))
 	f.v.by = lerp(float(f.v.get("by", 12.0)), float(f.v.get("hy", 150.0)), minf(1.0, g.dt * 3.2))
 	var n: int = f.v.get("n", 0)
-	if n < 2 and f.t > 1.6 + n * 1.6:
+	if n < 2 and f.t > 0.85 + n * 1.4:   # 첫 줄은 편대가 갈라지는 순간 (맺힌 탄은 드론이 떨어져도 날아간다)
 		f.v.n = n + 1
 		var a: float = P.DOWN + sd * K.L1_ang * (1.0 if n == 0 else 0.55)
 		P.warn_line(g, f.x, f.y + 6.0, a, K.L1_warn, 3.0, BRASS, 420.0)
