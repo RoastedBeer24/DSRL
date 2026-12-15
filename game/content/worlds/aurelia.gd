@@ -185,7 +185,7 @@ static func _hoard(g, e) -> void:
 		var n: int = rows[r]
 		var y: float = cy + (nr - 1) * K.hd_ry * 0.5 - r * K.hd_ry
 		for i in n:
-			var x: float = cx + (i - (n - 1) / 2.0) * K.hd_dx + (0.0 if r % 2 == 0 else 0.0)
+			var x: float = cx + (i - (n - 1) / 2.0) * K.hd_dx
 			var t0: float = K.hd_mark + r * K.hd_row + g.rng.randf() * 0.05
 			var fall: float = (y + 10.0) / K.hd_fsp
 			var life: float = crash - t0
