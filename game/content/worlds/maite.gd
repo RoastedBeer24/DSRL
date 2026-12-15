@@ -141,7 +141,7 @@ static func _move(g, e, v: float) -> void:
 static func _half(g, e, v: float, sd: float) -> void:
 	var cx: float = g.W * 0.75 if sd < 0.0 else g.W * 0.25
 	P.later(g, e, maxf(0.0, v - K.hf_warn), func(g2, _e2):
-		g2.beam(cx, -10.0, P.DOWN, {"warn": minf(v, K.hf_warn), "life": K.hf_life, "width": g2.W / 2.0 - 2.0, "len": g2.H + 20.0, "color": GOLD}))
+		g2.beam(cx, -10.0, P.DOWN, {"warn": minf(v, K.hf_warn), "life": K.hf_life, "width": g2.W / 2.0 - 2.0, "len": g2.H + 20.0, "color": GOLD, "style": "sun"}))
 	P.later(g, e, v, func(g2, _e2):
 		g2.sfx("boom", 0.1, 0.4, true)
 		g2.shake = maxf(g2.shake, 0.3)
@@ -372,7 +372,7 @@ static func _ask(g, e) -> void:
 		if i == lane: continue
 		var x: float = _lane_x(g, i)
 		P.later(g, e, K.rd_reveal, func(g2, _e2):
-			g2.beam(x, K.rd_y0, P.DOWN, {"warn": K.rd_v - K.rd_reveal, "life": K.rd_life, "width": g2.W / 3.0 - 4.0, "len": g2.H - K.rd_y0 + 10.0, "color": GOLD}))
+			g2.beam(x, K.rd_y0, P.DOWN, {"warn": K.rd_v - K.rd_reveal, "life": K.rd_life, "width": g2.W / 3.0 - 4.0, "len": g2.H - K.rd_y0 + 10.0, "color": GOLD, "style": "sun"}))
 	P.later(g, e, K.rd_v, func(g2, e2):
 		g2.sfx("boom", 0.1, 0.45, true)
 		g2.shake = maxf(g2.shake, 0.3)

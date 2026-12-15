@@ -477,4 +477,6 @@ var boss := {
 	# 구역에 따른 겹: 2구역 눈 속의 발자국, 3구역 + 앞질러 쏘기
 	"layers": [func(g, e): skadi_l1(g, e), func(g, e): skadi_l2(g, e)],
 	"draw": func(c, g, e): draw_fx(c, g, e),
+	# 페이즈 전환(무적) 동안 늑대가 멈춰 서 있지 않고 왔던 쪽으로 빠져나가게
+	"shift_step": func(g, e): _wolf_step(g, e),
 }

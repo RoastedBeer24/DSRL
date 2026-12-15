@@ -413,6 +413,16 @@ func test(cmd: String) -> void:
 			g.queue.clear()
 			g.wave_t = -9.0
 			for e in g.foes: e.dead = true
+		var zb when zb.begins_with("zb-"):   # 그 구역 보스로 바로 (예: zb-maite. 세계에 구역 보스가 여럿일 때 고르기)
+			var Ct = preload("res://game/content/index.gd")
+			for w in Ct.all_worlds():
+				for d in Ct.zone_bosses(w):
+					if d.id == zb.trim_prefix("zb-"):
+						g.world = w
+						g.zone_boss = d
+			g.queue.clear()
+			g.wave_t = -9.0
+			for e in g.foes: e.dead = true
 		"zoneyoukai", "zonescifi":   # 그 세계로 구역을 다시 시작 (입장 대사 확인용)
 			g.world = preload("res://game/content/index.gd").world(cmd.trim_prefix("zone"))
 			g._enter_zone()

@@ -509,6 +509,9 @@ static func _wall(c: CanvasItem, g, b) -> void:
 	if b.style == "water":   # 물의 문 (수문 게): 짙은 물빛 벽에 물결이 흘러내린다
 		base = Color("2a6a9a")
 		lite = Color("8ae8ff")
+	if b.style == "sun":   # 판결의 햇빛 (마이트): 반투명 금빛 벽. 넓게 내리꽂혀도 안쪽 탄이 비쳐 보인다
+		base = Color("c8901e")
+		lite = Color("fff0b0")
 	if b.t < b.warn:
 		var k: float = b.t / b.warn
 		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(base, 0.10 + 0.15 * k))
@@ -526,6 +529,8 @@ static func _wall(c: CanvasItem, g, b) -> void:
 		var wa := 0.92
 		if b.style == "water":   # 물의 문은 처음부터 판정 폭 그대로 쾅 닫히고, 짙기만 오르내린다. 문 안쪽의 탄·기체가 비쳐 보이게 반투명
 			wa = 0.55 * minf(1.0, k2 * 1.6)
+		elif b.style == "sun":
+			wa = 0.5 * minf(1.0, k2 * 1.6)
 		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, wa))
 		var y2 := fmod(g.time * (8.0 if vine else 40.0), 12.0) - 12.0
 		while y2 < b.len:

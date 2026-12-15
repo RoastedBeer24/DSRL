@@ -827,6 +827,8 @@ func _update_boss(e: Foe) -> void:
 		"shift":
 			e.x = lerp(e.x, W / 2, min(1.0, dt * 3.0))
 			e.y = lerp(e.y, 84.0, min(1.0, dt * 3.0))
+			# 전환(무적) 동안에도 움직여야 하는 졸개가 있으면 (보스 정의 "shift_step". 예: 스카디 늑대가 빠져나감)
+			if e.def.has("shift_step"): e.def.shift_step.call(self, e)
 			if e.st >= C.BOSS.shift:
 				e.pt = 0.0; e.cd = {}; e.v = {}
 				_boss_state(e, "fight")
