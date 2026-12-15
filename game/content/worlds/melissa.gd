@@ -509,10 +509,11 @@ static func _draw_lance(c, g, b) -> void:
 	if b.t < b.warn:
 		var k: float = clampf(b.t / maxf(b.warn, 0.01), 0.0, 1.0)
 		var on: bool = k < 0.7 or sin(b.t * 60.0) > -0.2
-		var al: float = (0.3 + 0.5 * k) * (1.0 if on else 0.35)
-		c.draw_dashed_line(o, o + d * b.len, Color(Color(AMBER), al), 1.0, 5.0)
-		c.draw_line(o + n, o + n + d * b.len, Color(Color(AMBER), 0.22 * k), 1.0)
-		c.draw_line(o - n, o - n + d * b.len, Color(Color(AMBER), 0.22 * k), 1.0)
+		var al: float = (0.5 + 0.5 * k) * (1.0 if on else 0.35)
+		c.draw_dashed_line(o, o + d * b.len, Color(Color(INK), 0.5 * al), 3.0, 6.0)
+		c.draw_dashed_line(o, o + d * b.len, Color(Color(AMBER).lerp(Color.WHITE, 0.3 * k), al), 1.5, 6.0)
+		c.draw_line(o + n, o + n + d * b.len, Color(Color(AMBER), 0.15 + 0.3 * k), 1.0)
+		c.draw_line(o - n, o - n + d * b.len, Color(Color(AMBER), 0.15 + 0.3 * k), 1.0)
 		_stinger(c, o - d * (5.0 * k), d, 0.5 + 0.5 * k)
 		return
 	var u: float = b.t - b.warn

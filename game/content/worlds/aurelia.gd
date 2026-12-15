@@ -244,13 +244,12 @@ static func _breath(g, e, n: int) -> void:
 	P.later(g, e, t1, func(g2, e2):
 		var m2 := _mouth(e2)
 		_mk(g2, m2.x, m2.y, K.bt_warn + 0.35, "x-au-breath:%.2f:%.3f" % [K.bt_warn, K.bt_half], a)
-		P.warn_line(g2, m2.x, m2.y, a, K.bt_warn, K.bt_cw, COL, 600.0)
+		g2.beam(m2.x, m2.y, a, {"warn": K.bt_warn, "life": K.bt_life, "width": K.bt_cw, "len": 600.0, "color": COL})
 		g2.sfx("warn", 0.2, 0.35, true))
 	P.later(g, e, t1 + K.bt_warn, func(g2, e2):
 		var m2 := _mouth(e2)
 		g2.boss_attack(e2)
 		g2.efx("aurelia-breath", m2.x, m2.y, {"rot": a, "sc": 1.6, "a": 1.0})
-		g2.beam(m2.x, m2.y, a, {"warn": 0.0, "life": K.bt_life, "width": K.bt_cw, "len": 600.0, "color": COL})
 		g2.morph(tag, {"kind": "gem:gold", "stop": true})
 		g2.shake = maxf(g2.shake, 0.15)
 		g2.sfx("boom", 0.1, 0.3, true))
