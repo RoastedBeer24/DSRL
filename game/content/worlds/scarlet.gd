@@ -156,7 +156,7 @@ static func _mimics(g, e) -> void:
 	var y: float = 132.0 + g.rng.randf() * 56.0
 	g.efx("efx-temple-splash", x, y, {"sc": 1.2})
 	g.efx("efx-dokkaebi-poof-gold", x, y)
-	var f = g.spawn_enemy("mimic", x, y, "hold", "temple", false)
+	var f = g.spawn_enemy("mimic", x, y, "hold", "temple")
 	f.v = {"by": y, "life": K.mm_life}
 	f.cd["a"] = 1.0
 

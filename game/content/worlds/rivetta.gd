@@ -421,6 +421,8 @@ static func _dive(g, e) -> float:
 	var dur := _plan(e, [Vector2(x, -70.0), Vector2(x, g.H + 70.0)], K.fd_sp, K.fd_warn)
 	e.v.fd = {"x": x, "next": 70.0 + 24.0}
 	P.later(g, e, K.fd_warn * 0.5, func(g2, e2): g2.boss_attack(e2, "attack3"))
+	# 내리꽂는 동안에도 세로 띠가 남아 있다 (몸이 지나가는 줄이 여전히 위험하다는 표시)
+	P.later(g, e, K.fd_warn, func(g2, _e2): P.warn_line(g2, x, -4.0, P.DOWN, dur * 0.85, K.body_w, COL, g2.H + 8.0))
 	return K.fd_warn + dur
 
 static func _dive_trail(g, e) -> void:
@@ -429,7 +431,7 @@ static func _dive_trail(g, e) -> void:
 	var s: float = _flown(e)
 	if s <= 0.0: return
 	if P.tick(g, e, "fg", 0.05) and e.y > 0.0 and e.y < g.H - 10.0:
-		for sd in [-1.0, 1.0]: g.shoot(e.x + sd * 7.0, e.y + 14.0, P.DOWN, K.fd_sp + 60.0, "tracer:red", _o(e))
+		for sd in [-1.0, 1.0]: g.shoot(e.x + sd * 7.0, e.y + 14.0, P.DOWN, K.fd_sp + 60.0, "tracer:red", _o(e, {"ghost": 0.08}))
 	while s >= fd.next:
 		var y: float = fd.next - 70.0
 		fd.next += K.fd_step

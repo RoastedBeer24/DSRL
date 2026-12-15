@@ -20,7 +20,7 @@ var enemies := {
 			if P.tick(g, e, "a", 1.8): P.fan(g, e, P.aim(g, e), 3, 0.42, 120.0, "orb:red"),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.4, "soul:blue")},
 	# 엔쥬가 부르는 저승사자 (보스가 부르는 졸개. 둘이 사슬을 늘어뜨려 던진다. 패턴은 enju.gd 의 saja·enju_l2)
-	"saja": {"spr": "saja", "hp": 22.0, "r": 8.0, "score": 150, "fire": func(g, e): EN.saja(g, e),
+	"saja": {"spr": "saja", "hp": 40.0, "r": 8.0, "score": 150, "fire": func(g, e): EN.saja(g, e),
 		"death": func(g, e): EN.saja_death(g, e)},
 }
 

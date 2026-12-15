@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const SC = preload("res://game/content/worlds/scarlet.gd")   # 두 번째 구역 보스 스칼렛 (미믹 상자도 그쪽 패턴)
 
 var id := "temple"
 var name := "가라앉은 신전의 하늘"
@@ -17,6 +18,8 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.5, 96.0, "note:pink", {"wa": 0.35, "wf": 5.0}),
 		"death": func(g, e): P.ring(g, e, 6, 76.0, 0.2, "orb:cyan")},
+	# 스칼렛이 부르는 미믹 상자 (scarlet.gd 의 mimic). 쏴서 잡을 수 있고, 수명이 다하면 가라앉는다
+	"mimic": {"spr": "mimic", "hp": 36.0, "r": 9.0, "score": 150, "fire": func(g, e): SC.mimic(g, e)},
 }
 
 # 거품 감옥: 플레이어 둘레에 거품이 맺혀 안쪽으로 조여 오다 멈추고, 잠시 뒤 터져 작은 탄이 된다
@@ -289,6 +292,9 @@ static func crabgate_l1(g, e) -> void:
 		g2.shoot(ex, ey, a, 220.0, "bubblebig:cyan", {"fuse": dist / 220.0, "on_fuse": func(g3, b):
 			g3.efx("efx-temple-splash", b.x, b.y, {"sc": 1.3, "a": 0.9})
 			P.ring_at(g3, b.x, b.y, 8, 44.0, b.ang + PI / 8.0, "bubble:cyan", {"ghost": 0.3, "acc": 0.6, "max": 80.0})}))
+
+# 두 번째 구역 보스: 유령선 선장 스칼렛 (scarlet.gd). 리라와 둘 중 하나가 나온다
+var more_bosses := [SC.new().boss]
 
 var midbosses := [
 	{"id": "jellyfish", "name": "해파리 수인", "title": "깊은 물의 해파리", "color": "b090ff",

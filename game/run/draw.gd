@@ -372,6 +372,8 @@ static func _beams(c: CanvasItem, g) -> void:
 		if b.style == "silk":
 			_silk(c, g, b)
 			continue
+		# "x-" 로 시작하는 모양은 보스가 직접 그린다 (스칼렛의 배·앵무새 표시. 정의의 "draw" 가 이 광선을 보고 그린다)
+		if b.style.begins_with("x-"): continue
 		if b.style != "":
 			_wall(c, g, b)
 			continue

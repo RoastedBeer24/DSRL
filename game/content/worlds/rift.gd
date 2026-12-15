@@ -31,7 +31,7 @@ const SRC := {
 	"youkai": ["tsuzura", "kuroha", "raijuu"],
 	"fantasy": ["mirabel", "noel", "runeknight"],
 	"scifi": ["cyan", "fa00", "wirewalker"],
-	"temple": ["crabgate", "lyra", "jellyfish"],
+	"temple": ["scarlet", "lyra", "jellyfish"],
 	"clockwork": ["rivetta", "elise", "bellringer"],
 	"underworld": ["enju", "shiori", "rakshasa"],
 	"desert": ["sandspirit", "nefer", "scorpion"],
@@ -187,6 +187,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"fa00": _x_fa00(g, e, at)
 		"wirewalker": _x_wirewalker(g, e, at)
 		"crabgate": _x_crabgate(g, e, at)
+		"scarlet": _x_scarlet(g, e, at)
 		"lyra": _x_lyra(g, e, at)
 		"jellyfish": _x_jellyfish(g, e, at)
 		"gearwright": _x_gearwright(g, e, at)
@@ -407,6 +408,25 @@ static func _x_jellyfish(g, e, at: Vector2) -> void:
 	for i in [-1, 0, 1]:
 		g.beam(at.x, at.y, a + i * 0.55, {"warn": 1.0, "life": 0.55, "width": 10.0, "color": "c8a0ff", "len": 440.0})
 	P.later(g, e, 1.0, func(g2, _e2): g2.efx("efx-temple-zap", at.x, at.y, {"sc": 1.2, "a": 0.95}))
+
+## 스칼렛 · 유령 일제 포격: 균열 쪽 화면 가장자리에 보랏빛 유령 갤리온이 비치고, 포문 다섯 자리에 차례로 가로 예고선 → 그 줄로 포탄 둘.
+## 포문 줄 사이(26)가 안전하다
+static func _x_scarlet(g, e, at: Vector2) -> void:
+	var left: bool = at.x < g.W / 2
+	var tp = g.target_for(at.x, at.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 26.0, 190.0, g.H - 70.0)
+	var x: float = 2.0 if left else g.W - 2.0
+	var ang: float = -PI / 2.0 if left else PI / 2.0
+	var ain: float = 0.0 if left else PI
+	g.efx("scarlet-galleon-nihil", x, y, {"rot": ang, "dur": 2.3, "a": 0.7})
+	for i in 5:
+		var lx: float = 52.0 - i * 26.0
+		var py: float = [4.4, 14.1, 17.5, 16.1, 12.7][i]   # 뱃전에서 포문까지 (scarlet.gd _port 와 같은 자리)
+		var q := Vector2(x + (py if left else -py), y + (-lx if left else lx))
+		P.later(g, e, 0.45 + i * 0.14, func(g2, _e2): P.warn_line(g2, q.x, q.y, ain, 0.85, 6.0, "b46aff", g2.W))
+		P.later(g, e, 1.3 + i * 0.14, func(g2, _e2):
+			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "col": "d8b8ff"})
+			for s in [130.0, 104.0]: g2.shoot(q.x, q.y, ain, s, "cannon:cyan"))
 
 # ── 태엽 공중 도시
 ## 톱니 기관사 · 궤도: 기체 높이 근처에 가로 예고선 → 한쪽 끝에서 톱니가 속도를 달리해 굴러온다
