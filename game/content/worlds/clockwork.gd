@@ -25,9 +25,9 @@ var enemies := {
 				for s in [140.0, 124.0, 108.0]: g.shoot(e.x, e.y, a, s, "rice:gold"),
 		"death": func(g, e): P.ring(g, e, 8, 74.0, 0.3, "gear:orange")},
 	# 리베타가 부르는 졸개 (보스가 부르는 졸개. 패턴은 rivetta.gd): 낙하산 병사(폭격 때 상자째 떨어진다), 윙맨 드론(겹 1)
-	"paratrooper": {"spr": "paratrooper", "hp": 26.0, "r": 7.0, "score": 150, "fire": func(g, e): RV.paratrooper(g, e),
+	"paratrooper": {"spr": "paratrooper", "hp": 16.0, "r": 7.0, "score": 150, "fire": func(g, e): RV.paratrooper(g, e),
 		"death": func(g, e): g.efx("rivetta-puff", e.x, e.y, {"sc": 1.2, "a": 0.8})},
-	"wingdrone": {"spr": "wingdrone", "hp": 22.0, "r": 8.0, "score": 150, "fire": func(g, e): RV.wingdrone(g, e),
+	"wingdrone": {"spr": "wingdrone", "hp": 16.0, "r": 8.0, "score": 150, "fire": func(g, e): RV.wingdrone(g, e),
 		"death": func(g, e): g.efx("rivetta-boom", e.x, e.y, {"sc": 0.5})},
 }
 
