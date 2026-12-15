@@ -250,7 +250,7 @@ static func karakasa_l(g, e) -> void:
 	var uy: float = clamp(tp.y - 30.0, 160.0, g.H - 60.0)
 	var t: float = ML.um_t
 	# 예고: 우산이 펼쳐지는 자리(그 아래가 안전)와 빗줄기가 시작될 높이
-	g.efx("efx-layer-karakasa-umbrella", gx, uy, {"sp": 1.0 / (t + (tp.y - 118.0) / ML.um_sp + 0.4)})   # 빗줄기가 기체 높이를 지날 때까지 펼쳐 둔다
+	g.efx("efx-layer-karakasa-umbrella", gx, uy, {"sp": 2.0 / (t + (tp.y - 118.0) / ML.um_sp + 0.6)})   # 빗줄기가 기체 높이를 지날 때까지 펼쳐 둔다
 	P.warn_line(g, -4.0, 118.0, 0.0, t, 4.0, "6ab0ff", g.W + 8.0)
 	P.later(g, e, t, func(g2, _e2):
 		g2.efx("efx-youkai-rain-flick", e.x, e.y, {"rot": P.DOWN})

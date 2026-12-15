@@ -33,25 +33,25 @@ var dash := {"kind": "charge"}
 
 # ── 기본 공격: 소형 미사일 (임시값. scripts/balance-sim.gd 의 dps 로 맞춘다)
 # gap 발사 간격(좌우 번갈아 한 발), dmg 한 발, sp0 튀어나오는 속도 → ignite 초 뒤 점화해 acc 로 max 까지, turn0 점화 전·turn 점화 뒤 유도, kick 바깥으로 튀는 각
-const MSL := {"gap": 0.1, "dmg": 6.4, "sp0": 120.0, "acc": 1500.0, "max": 430.0, "turn0": 1.2, "turn": 9.0, "ignite": 0.09, "kick": 0.55, "range": 420.0, "life": 2.2}
+const MSL := {"gap": 0.1, "dmg": 6.4, "sp0": 100.0, "acc": 1500.0, "max": 400.0, "turn0": 1.0, "turn": 9.0, "ignite": 0.1, "kick": 0.8, "range": 420.0, "life": 2.2}
 # ── 보조: 정밀 빔 (저속 중에만). aim 예고선을 긋는 시간 → fire 동안 빔 → cool 쉼. dps 빔의 초당 피해, w 굵기, cone 조준 범위(위에서 ±라디안)
-# 한 바퀴 약 1.07초에 한 줄 34 → 저속 중 화력 약 +32 (임시값)
-const SNIPE := {"aim": 0.42, "fire": 0.2, "cool": 0.45, "dps": 170.0, "w": 6.0, "cone": 0.62, "len": 560.0, "track": 7.0}
+# 한 바퀴 약 1.07초에 한 줄 28 → 저속 중 화력 약 +26 (임시값)
+const SNIPE := {"aim": 0.42, "fire": 0.2, "cool": 0.45, "dps": 140.0, "w": 6.0, "cone": 0.62, "len": 560.0, "track": 7.0}
 # ── 대시: 잔상 간격(대시 진행도), 잔상이 남는 시간, 화면 색수차 섬광 시간
 const SANDE := {"step": 0.07, "life": 0.6, "flash": 0.2}
 # ── 버스트: 드론 편대 (임시값). 단계별 시간(초). beam·storm 은 버스트 지속 배율(bdur)을 받는다
 # 빔: 드론마다 초당 beam_dps, 폭 beam_w. 폭풍: 드론마다 msl_gap 초에 한 발(피해 msl_dmg). 고리 반지름 ring_r
 const DRONE := {"n": 6, "deploy": 0.5, "lock": 0.6, "beam": 0.5, "reform": 0.45, "storm": 0.8, "recall": 0.4,
-	"beam_dps": 110.0, "beam_w": 5.0, "msl_gap": 0.1, "msl_dmg": 10.0, "ring_r": 46.0, "clear_r": 9.0}
+	"beam_dps": 100.0, "beam_w": 5.0, "msl_gap": 0.1, "msl_dmg": 8.5, "ring_r": 46.0, "clear_r": 9.0}
 
 # ── 고유 강화 수치 (전부 임시값)
 const CLUSTER := {"r": 18.0, "dmg": 1.7}                          # 확산 탄두: 맞으면 둘레 r 안의 적 모두에게 dmg
 const HEAVY := {"gap": 0.36, "dmg": 25.0, "r": 22.0, "blast": 7.0}   # 중탄두: gap 초마다 큰 미사일, 둘레 폭발 blast
-const TAG := {"max": 8, "keep": 3.0, "per": 0.1, "strike": 42.0}     # 표적 지정: 표지 최대·유지, 빔 피해 표지당 +per, 2단계 포격 피해
-const RAPID := {"aim": 0.28, "cool": 0.3, "k2": 0.7}                # 빠른 조준: 2단계 두 줄(줄마다 피해 k2 배)
+const TAG := {"max": 16, "keep": 3.0, "per": 0.05, "strike": 36.0}     # 표적 지정: 표지 최대·유지, 빔 피해 표지당 +per, 2단계 포격 피해
+const RAPID := {"aim": 0.28, "cool": 0.3, "k2": 0.6}                # 빠른 조준: 2단계 두 줄(줄마다 피해 k2 배)
 const SWEEP := {"w": 3.0}                                           # 소거 빔: 굵기 +w, 빔 길의 탄을 지운다
 const OVERC := {"max": 3, "k": 0.25, "w": 2.0}                     # 과충전: 연속 사격마다 피해 +k·굵기 +w (최대 max 겹)
-const BURN := {"t": 2.5, "dps": [8.0, 12.0], "msl": 1.25}           # 잔열: 빔에 맞은 적이 t 초 탄다. 2단계 타는 적에게 미사일 피해 배율
+const BURN := {"t": 2.5, "dps": [6.0, 9.0], "msl": 1.2}           # 잔열: 빔에 맞은 적이 t 초 탄다. 2단계 타는 적에게 미사일 피해 배율
 const RECYCLE := {"max": 40, "dmg": 6.0}                            # 탄 회수: 버스트가 지운 탄이 미사일로
 const WING := {"t": 7.0, "gap": 0.3, "beam_dps": 60.0}               # 호위 편대: 드론 넷이 t 초 따라다니며 쏜다
 const ESCORT := {"t": 10.0, "gap": 0.35, "block": 1.2, "dive": 90.0} # 잔류 드론: 버스트 뒤 곁에 남는다
@@ -109,15 +109,16 @@ func upgrades() -> Array:
 
 ## 런 시작 때 한 번. 상태는 전부 p.kit 에 둔다 (같은 캐릭터를 둘이 골라도 섞이지 않게)
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "side": 1.0, "msls": [], "sn": _sniper(), "sn2": _sniper(), "oc": 0, "tags": {}, "burns": {}, "strikes": [],
+	p.kit = {"fire_cd": 0.0, "side": 1.0, "shot_n": 0, "msls": [], "sn": _sniper(), "sn2": _sniper(), "oc": 0, "tags": {}, "burns": {}, "strikes": [],
 		"ghosts": [], "gk": 0.0, "gn": 0, "cab": 0.0, "bands": [], "accel_t": 0.0, "bst": {}, "ret": 0, "wing_t": 0.0, "wing_cd": 0.0,
 		"wing_i": 0, "esc": [], "esc_n": 0, "rays": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_msl = func(c, s):
 		var tr: Array = s.get("trail", [])
-		if tr.size() > 1: D.streak(c, tr[tr.size() - 1], Vector2(s.x, s.y), CYAN, 0.55 if s.get("big", false) else 0.4, 2.0 if s.get("big", false) else 1.0)
-		D.fx_rot(c, fxs["fa00p-missile"], D.loop_frame(g, fxs["fa00p-missile"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
+		# 꼬리 빛줄은 짧게 (점화 뒤에만): 미사일이 실처럼 이어 보이지 않게
+		if tr.size() > 1 and s.t > s.get("ignite", MSL.ignite): D.streak(c, tr[min(tr.size() - 1, 2 if s.get("big", false) else 1)], Vector2(s.x, s.y), CYAN, 0.6 if s.get("big", false) else 0.45, 2.0 if s.get("big", false) else 1.0)
+		D.fx_rot(c, fxs["fa00p-missile"], D.loop_frame(g, fxs["fa00p-missile"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.25))
 	k.msl_hit = func(s, e): _msl_hit(g, p, s, e)
 	# 탄 회수: 버스트가 지운 탄이 미사일이 된다 (양쪽에서 같은 사건이 온다)
 	g.on("bulletCleared", func(b, _b2):
@@ -184,7 +185,9 @@ func _fire_main(g, p, dt: float) -> void:
 		_missile(g, p, p.x + sd * 8.0, p.y - 8.0, UP + sd * kick * 0.7, {"dmg": HEAVY.dmg, "r": 6.0, "sc": 1.6, "big": true, "sp0": 90.0,
 			"max": 330.0, "turn_hot": 6.0, "ignite": 0.14, "trail_len": 6})
 	else:
-		_missile(g, p, p.x + sd * 7.0, p.y - 6.0, UP + sd * kick)
+		# 세 발마다 튀는 각을 조금씩 달리해 줄기 두 가닥으로 굳지 않게 한다
+		_missile(g, p, p.x + sd * 7.0, p.y - 6.0, UP + sd * kick * [0.75, 1.0, 1.2][k.shot_n % 3])
+		k.shot_n += 1
 
 # ══ 보조: 정밀 빔 (저속 중)
 ## 예고선이 노릴 적: 위쪽 cone 안에서 가장 가까운 적 (skip 은 빼고)
@@ -789,4 +792,4 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 	var fade: float = clamp((mk[5] - t) / 0.12, 0.0, 1.0)
 	for d in bs.dr:
 		if d.tr.size() > 2: D.streak(c, d.tr[d.tr.size() - 1], Vector2(d.x, d.y), CYAN, 0.5 * fade, 1.5)
-		D.fx_rot(c, sh, D.loop_frame(g, sh, d.j * 2), d.ang, d.x, d.y, Color(1, 1, 1, fade))
+		D.fx_rot(c, sh, D.loop_frame(g, sh, d.j * 2), d.ang, d.x, d.y, Color(1, 1, 1, fade), 1.2)

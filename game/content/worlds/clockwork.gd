@@ -77,7 +77,7 @@ static func elise_l1(g, e) -> void:
 	var off: float = g.rng.randf() * TAU
 	P.later(g, e, 0.6, func(g2, _e2):
 		g2.efx("efx-gather-gold", x, y, {"sp": 2.0, "sc": 0.8})
-		P.ring_at(g2, x, y, 14, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
+		P.ring_at(g2, x, y, 12, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
 	P.later(g, e, 1.9, func(g2, _e2):
 		g2.morph(tag, {"blink": 0.6})
 		g2.efx("efx-clockwork-rewind", x, y, {"sc": 1.3, "a": 0.9, "flip": true}))
@@ -100,7 +100,7 @@ static func elise_l2(g, e) -> void:
 	P.mark(g, x, y, 1.5, "gear:gold", func(g2, mx, my):
 		g2.efx("efx-clockwork-bell", mx, my, {"sc": 0.9, "a": 0.95})
 		for d in 4:
-			for j in 4: g2.shoot(mx, my, a0 + d * PI / 2.0, 62.0 + j * 20.0, "rice:orange", {"ghost": 0.1}), false)
+			for j in 3: g2.shoot(mx, my, a0 + d * PI / 2.0, 62.0 + j * 24.0, "rice:orange", {"ghost": 0.1}), false)
 
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",

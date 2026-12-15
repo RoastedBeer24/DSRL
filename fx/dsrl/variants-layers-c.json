@@ -1,0 +1,11 @@
+{
+ "_doc": "구역 겹(layers-c: 쿠로하·노엘·FA-00 과 그 세계 중간보스)의 색 변형. scripts/bake-fx.sh 가 원본과 함께 굽는다",
+ "efx-layer-noel-twinkle-violet": {
+  "from": "efx-layer-noel-twinkle",
+  "opts": {"palette": ["#2a0a3a", "#6a2a9a", "#b46aff", "#e8c8ff", "#ffffff"]}
+ },
+ "efx-layer-noel-twinkle-blue": {
+  "from": "efx-layer-noel-twinkle",
+  "opts": {"palette": ["#0a1a3a", "#1a3a8a", "#5a8aff", "#b8d0ff", "#ffffff"]}
+ }
+}

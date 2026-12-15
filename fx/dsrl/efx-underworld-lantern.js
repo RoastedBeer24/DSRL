@@ -22,15 +22,17 @@ export function draw(p, t, o) {
   // 등롱 몸: 처음 0.12초 부풀며 달아오른다
   const sw = clamp(t / 0.12), gone = clamp((t - 0.12) / 0.1);
   if (gone < 1) {
-    const rx = 5 + 2 * ease.outQuad(sw), ry = 7 + 2 * ease.outQuad(sw), a = 1 - gone;
-    p.each(-rx - 1, -ry - 1, rx + 1, ry + 1, (x, y, sx, sy) => {
+    // 부풀었다가 터지는 동안 안쪽으로 쪼그라든다 (하얀 심지만 남았다 사라짐)
+    const sh = 1 - ease.inQuad(gone), rx = (5 + 2 * ease.outQuad(sw)) * sh, ry = (7 + 2 * ease.outQuad(sw)) * sh, a = 1;
+    if (rx > 0.6) p.each(-rx - 1, -ry - 1, rx + 1, ry + 1, (x, y, sx, sy) => {
       const q = Math.hypot(x / rx, y / ry);
       if (q > 1) return;
       const rib = Math.abs(Math.sin((y / ry) * Math.PI * 2.5)) < 0.18;
-      const c = q < 0.45 || sw > 0.7 ? WHITE : rib ? Wm[1] : q < 0.8 ? Wm[3] : Wm[2];
+      const hot = 0.45 + 0.35 * sw;
+      const c = q < hot ? WHITE : rib && sw < 0.7 ? Wm[1] : q < hot + 0.25 ? Wm[3] : Wm[2];
       p.blendPx(sx, sy, c, a);
     });
-    p.glow(0, 0, 14, Wm[2], 0.7 * a);
+    p.light(0, 0, Wm[2], 0.25 * a);
   }
   // 종이 조각: 살을 따라 갈라져 바깥으로 흩날리며 돈다
   for (let i = 0; i < 12; i++) {

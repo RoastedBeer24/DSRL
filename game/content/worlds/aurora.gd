@@ -155,6 +155,8 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 26, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["빙창", "서리 결계", "오로라"],
+	# 구역 겹 (2구역 +1, 3구역 +2): 발할라의 화살비, 빙하 붕괴
+	"layers": [func(g, e): sigri_volley(g, e), func(g, e): sigri_calve(g, e)],
 	"ice": [1],      # 이 페이즈에서는 바닥이 얼어 미끄러진다 (cfg ICE)
 	"phases": [
 		# 1) 기체 위로 와서 창 돌격 (예고선 → 광선 → 양옆 조각) + 얼음 화살 부채
@@ -297,11 +299,98 @@ static func _column(g, e) -> void:
 		# 이펙트: 물기둥이 솟는 순간 바닥에서 물보라
 		P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-aurora-splash", x, g2.H - 16.0, {"sc": 1.3}))
 
+# ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
+# 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
+const LY := {"volley": 4.2, "calve": 5.8, "avalanche": 5.2, "whirl": 6.2}   # 겹 주기(초, 임시값)
+
+## 시그리 겹 1 · 발할라의 화살비: 비스듬한 화살 길 네 줄(가는 예고선)이 깜빡인 뒤 그 길을 따라 얼음 화살이 셋씩 내리꽂힌다.
+## 줄은 기체 높이에서 58px 간격이고 기울기는 매번 좌우가 바뀐다. 줄 사이에 서 있거나 화살이 지나간 뒤 건넌다
+static func sigri_volley(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1v", LY.volley): return
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var a: float = P.DOWN - e.v.L1s * 0.36
+	var tp = g.target_for(e.x, e.y)
+	var jit: float = (g.rng.randf() - 0.5) * 30.0
+	for k in 4:
+		# 기체 높이에서 이 줄이 지나는 x → 화면 위(y=-6)에서의 출발점
+		var px: float = tp.x + (k - 1.5) * 58.0 + jit
+		var xs: float = px - cos(a) / sin(a) * (tp.y + 6.0)
+		var ys := -6.0
+		# 화면 옆으로 벗어난 출발점은 줄을 따라 화면 가장자리까지 당긴다
+		if xs < -10.0 or xs > g.W + 10.0:
+			var t: float = ((-10.0 if xs < 0.0 else g.W + 10.0) - xs) / cos(a)
+			if t < 0.0: continue
+			xs += cos(a) * t
+			ys += sin(a) * t
+		P.warn_line(g, xs, ys, a, 0.9, 5.0, "d8f0ff", 640.0)
+		for j in 3:
+			P.later(g, e, 0.9 + j * 0.08, func(g2, _e2): g2.shoot(xs, ys, a, 215.0, "rice:cyan"))
+	# 이펙트: 위쪽에 오로라 빛이 일렁이며 화살이 시위를 떠난다 (보기용)
+	g.efx("efx-layer-sigri-volley", g.W / 2.0, 4.0, {"flip": e.v.L1s > 0.0})
+
+## 시그리 겹 2 · 빙하 붕괴: 떨어질 길(위에서 깨질 높이까지 예고 띠) → 커다란 얼음덩이가 떨어져 그 높이에서 깨지며 양옆으로 조각
+static func sigri_calve(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L2c", LY.calve): return
+	var tp = g.target_for(e.x, e.y)
+	var first: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+	for k in 2:
+		var sx: float = first * (1.0 if k == 0 else -1.0)
+		var x: float = clamp(tp.x + sx * (42.0 + g.rng.randf() * 30.0), 14.0, g.W - 14.0)
+		var ty: float = clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 150.0, g.H - 60.0)
+		var wt: float = 1.0 + k * 0.5
+		P.warn_line(g, x, -10.0, P.DOWN, wt, 18.0, "d8f0ff", ty + 10.0)
+		g.efx("efx-aurora-frost", x, 14.0, {"sc": 1.2})   # 이펙트: 얼음덩이가 떨어져 나올 자리에 서리
+		P.later(g, e, wt, func(g2, _e2):
+			g2.shoot(x, -8.0, P.DOWN, (ty + 8.0) / 0.7, "big:cyan", {"fuse": 0.7, "on_fuse": func(g3, b):
+				g3.efx("efx-aurora-shatter", b.x, b.y, {"sc": 1.4})   # 이펙트: 얼음덩이가 깨진다
+				for j in 3:
+					for side in [0.0, PI]:
+						g3.shoot(b.x, b.y - 8.0 + j * 8.0, side + (j - 1) * 0.12, 52.0 + j * 10.0, "shard:cyan", {"acc": 0.6, "max": 120.0})}))
+
+## 설인 소녀 겹 · 눈사태: 화면 위가 우르르 흔들리고(가로 예고 띠·눈보라) 큰 눈덩이 한 줄이 내려온다. 기체 가까이에 틈 하나
+static func yeti_avalanche(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1a", LY.avalanche): return
+	var tp = g.target_for(e.x, e.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 90.0, 36.0, g.W - 36.0)
+	P.warn_line(g, -4.0, 6.0, 0.0, 0.9, 12.0, "d8f0ff", g.W + 8.0)
+	for k in 4: g.efx("efx-aurora-snow", 30.0 + k * 70.0, 6.0, {"sc": 1.1})   # 이펙트: 위에서 눈더미가 무너진다
+	g.efx("efx-gather-white", gx, 10.0, {"sp": 0.55})   # 이펙트: 틈 자리가 하얗게 빛난다
+	P.later(g, e, 0.9, func(g2, _e2):
+		var x := 10.0
+		while x < g2.W - 4.0:
+			if abs(x - gx) > 30.0: g2.shoot(x, -8.0, P.DOWN, 66.0, "big:cyan", {"wa": 0.05, "wf": 3.0})
+			x += 23.0)
+
+## 빙하 고래 수인 겹 · 소용돌이: 기체를 둘러싼 물방울 고리가 흐리게 맺혔다가 돌기 시작해, 점점 풀리며 바깥으로 흩어진다.
+## 고리 안은 안전하다 (물방울은 원의 접선으로 나가 안으로 들어오지 않는다)
+static func whale_whirl(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1p", LY.whirl): return
+	var tp = g.target_for(e.x, e.y)
+	var c := Vector2(clamp(tp.x, 40.0, g.W - 40.0), clamp(tp.y, 150.0, g.H - 40.0))
+	var R := 76.0
+	var sp := 66.0
+	var off: float = g.rng.randf() * TAU
+	var dir: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+	g.efx("efx-layer-whale-whirl", c.x, c.y, {"under": true, "flip": dir < 0.0})   # 이펙트: 물살이 원을 그리며 돈다
+	for i in 14:
+		var th: float = off + float(i) / 14.0 * TAU
+		g.shoot(c.x + cos(th) * R, c.y + sin(th) * R, th + dir * PI / 2.0, sp, "bubble:cyan", {"av": dir * sp / R, "ghost": 0.9})
+
 var midbosses := [
 	{"id": "yeti", "name": "설인 소녀", "title": "눈보라 속의 설인", "color": "d8f0ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["눈덩이", "고드름"],
+		"layers": [func(g, e): yeti_avalanche(g, e)],
 		"phases": [func(g, e): yeti_1(g, e), func(g, e): yeti_2(g, e)]},
 	{"id": "whale", "name": "빙하 고래 수인", "title": "얼음 바다의 고래", "color": "5aa0e0",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["물보라", "양쪽 파도"],
+		"layers": [func(g, e): whale_whirl(g, e)],
 		"phases": [func(g, e): whale_1(g, e), func(g, e): whale_2(g, e)]},
 ]

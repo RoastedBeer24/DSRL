@@ -90,7 +90,7 @@ static func nefer_l1(g, e) -> void:
 	var y0 := 120.0
 	var a: float = P.DOWN - 0.95 if left else P.DOWN + 0.95
 	var path := _bounce_path(g, x0, y0, a, 2)
-	for sg in path: P.warn_line(g, sg[0], sg[1], sg[2], 1.0, 12.0, "ffd24a", sg[3])
+	for sg in path: P.warn_line(g, sg[0], sg[1], sg[2], 1.0, 7.0, "e8b860", sg[3])
 	g.efx("efx-desert-sun", x0, y0, {"sp": 0.82 / 1.0, "sc": 0.6, "a": 0.9})
 	var sp := 112.0
 	P.later(g, e, 1.0, func(g2, _e2):

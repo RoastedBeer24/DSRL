@@ -105,7 +105,7 @@ static func noel_l2(g, e) -> void:
 	g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.8, "a": 0.7})   # 이펙트: 주문을 거는 마법진
 	for i in n:
 		var x: float = 12.0 + off + i * step
-		g.efx("efx-layer-noel-twinkle", x, y, {"sc": 0.7, "sp": 2.0, "col": "e8c8ff"})
+		g.efx("efx-layer-noel-twinkle-violet", x, y, {"sc": 0.8, "sp": 1.15 / 0.6})
 		g.shoot(x, y, P.DOWN, NL.tf_sp, "orb:violet", {"ghost": 0.6, "tag": tag})
 	var t: float = NL.tf_t
 	P.later(g, e, t - NL.tf_blink, func(g2, _e2): g2.morph(tag, {"blink": NL.tf_blink}))

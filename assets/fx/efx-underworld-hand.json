@@ -1,0 +1,853 @@
+{
+ "frames": [
+  {
+   "filename": "efx-underworld-hand 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 1",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 2",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 3",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 4",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 5",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 6",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 7",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 8",
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 9",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 10",
+   "frame": {
+    "x": 48,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 11",
+   "frame": {
+    "x": 96,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 12",
+   "frame": {
+    "x": 144,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 13",
+   "frame": {
+    "x": 192,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 14",
+   "frame": {
+    "x": 240,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 15",
+   "frame": {
+    "x": 288,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 16",
+   "frame": {
+    "x": 336,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 17",
+   "frame": {
+    "x": 384,
+    "y": 96,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 18",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 19",
+   "frame": {
+    "x": 48,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 20",
+   "frame": {
+    "x": 96,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 21",
+   "frame": {
+    "x": 144,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 22",
+   "frame": {
+    "x": 192,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 23",
+   "frame": {
+    "x": 240,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 24",
+   "frame": {
+    "x": 288,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 25",
+   "frame": {
+    "x": 336,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 26",
+   "frame": {
+    "x": 384,
+    "y": 192,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 27",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 28",
+   "frame": {
+    "x": 48,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 29",
+   "frame": {
+    "x": 96,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 30",
+   "frame": {
+    "x": 144,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 31",
+   "frame": {
+    "x": 192,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 32",
+   "frame": {
+    "x": 240,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 33",
+   "frame": {
+    "x": 288,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 34",
+   "frame": {
+    "x": 336,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 35",
+   "frame": {
+    "x": 384,
+    "y": 288,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  },
+  {
+   "filename": "efx-underworld-hand 36",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 48,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 96
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "efx-underworld-hand.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 432,
+   "h": 480
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "efx-underworld-hand",
+    "from": 0,
+    "to": 36,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/efx-underworld-hand",
+   "name": "DSRL underworld hand",
+   "fps": 30,
+   "loop": false,
+   "frames": 37,
+   "frameSize": [
+    48,
+    96
+   ],
+   "pivot": [
+    24,
+    92
+   ],
+   "columns": 9
+  }
+ }
+}

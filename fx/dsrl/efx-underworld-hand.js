@@ -35,6 +35,7 @@ export function draw(p, t, o) {
   const base = -4, wrist = base - 22 * rise, palm = wrist - 14 * rise;
   const sway = (noise2(t * 3, 0, sd) - 0.5) * 3;
   const A = 0.85 * fade;
+  if (rise < 0.08) return;
   // 팔뚝: 아래에서 손목까지, 아래로 갈수록 옅다
   stroke(p, sway * 0.3, base + 4, sway, wrist, 4.5, 5.2, C, A * 0.7);
   // 손바닥
@@ -61,7 +62,7 @@ export function draw(p, t, o) {
       p.light(ex, ey - 1, C[3], 0.35 * A * tw);
     }
   }
-  p.glow(sway, palm, 14, C[2], 0.35 * A);
+  p.light(sway, palm, C[2], 0.2 * A);
   // 바닥의 혼 물결: 손이 솟는 자리 둘레로 옅은 반원이 퍼진다
   const u = clamp(t / 0.6);
   if (u < 1) p.each(-22, -6, 22, 2, (x, y, sx, sy) => {

@@ -141,6 +141,8 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 26, 30], "r": 15.0, "score": 5000,
 	"phase_names": ["윷놀이", "나와라 뚝딱", "둔갑 장터"],
+	# 구역 겹 (2구역 +1, 3구역 +2): 엽전 꿰미, 홀짝 내기
+	"layers": [func(g, e): hongran_whip(g, e), func(g, e): hongran_holjjak(g, e)],
 	"phases": [
 		# 1) 윷을 던지고 반 박자 뒤 그 결과대로 쏜다. 사이사이 느린 은 엽전 고리
 		func(g, e):
@@ -208,6 +210,83 @@ var nihil := {
 			_fx_tagged(g, "nm", "efx-dokkaebi-poof", 12)   # 이펙트: 엽전이 둔갑하며 방향을 튼다
 			g.morph("nm", {"aim": true, "sp": 82.0, "kind": "coin:red", "ntag": ""}),
 }
+
+# ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
+# 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
+const LY := {"whip": 4.6, "holjjak": 5.4, "gust": 5.0, "double": 3.8}   # 겹 주기(초, 임시값)
+
+## 홍란 겹 1 · 엽전 꿰미: 몸 양옆으로 엽전 꿰미 두 줄이 흐리게 늘어섰다가, 안쪽으로 휘며 채찍처럼 휘감는다.
+## 두 줄 사이(기체 쪽)는 처음엔 비어 있고, 꿰미가 휘어 들어오는 동안 옆으로 비키거나 줄 사이에 남는다
+static func hongran_whip(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1w", LY.whip): return
+	var a: float = P.aim(g, e)
+	for s in [-1.0, 1.0]:
+		var d: float = a + s * 0.62
+		var tag: String = "L1wa" if s < 0.0 else "L1wb"
+		for i in 7:
+			var r: float = 18.0 + i * 11.0
+			# 늘어선 채 0.75초 흐리게 맺힌다(판정 없음). 꿰미 끝으로 갈수록 빠르게 나가 줄이 길게 휜다
+			g.shoot(e.x + cos(d) * r, e.y + sin(d) * r, d, 58.0 + i * 10.0, "coin:gold" if i % 2 == 0 else "coin:silver",
+				{"halt": 0.001, "hold": 0.75, "ghost": 0.75, "tag": tag})
+		# 이펙트: 꿰미를 잡아채는 손끝에서 금빛 (보기용)
+		g.efx("efx-layer-hongran-string", e.x, e.y, {"rot": d, "sp": 1.0})
+	P.later(g, e, 0.75, func(g2, _e2):
+		g2.morph("L1wa", {"av": 0.62, "ntag": ""})
+		g2.morph("L1wb", {"av": -0.62, "ntag": ""}))
+
+## 홍란 겹 2 · 홀짝 내기: 화면을 여섯 칸으로 나눠 홀수 칸이나 짝수 칸 중 한쪽(g.rng)에 금빛 예고 띠가 깜빡이고,
+## 1초 뒤 그 칸마다 엽전 한 줄이 쏟아진다. 줄 사이 90px 이 비어 있다
+static func hongran_holjjak(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L2h", LY.holjjak): return
+	var odd: int = 1 if g.rng.randf() < 0.5 else 0
+	var cw: float = g.W / 6.0
+	for c in 6:
+		if c % 2 != odd: continue
+		var x: float = cw * (c + 0.5)
+		P.warn_line(g, x, -10.0, P.DOWN, 1.0, 12.0, "ffd24a", 520.0)
+		# 이펙트: 칸 꼭대기에서 엽전 주머니가 열린다 (보기용)
+		g.efx("efx-layer-hongran-purse", x, 10.0)
+		P.later(g, e, 1.0, func(g2, _e2):
+			for j in 6: g2.shoot(x, -6.0 - j * 17.0, P.DOWN, 150.0, "coin:red"))
+
+## 그슨새 겹 · 돌개바람: 기체에서 먼 쪽 벽에서 가로 바람길(예고 띠)이 깜빡인 뒤, 물결치며 가로지르는 깃털 다발
+static func gseusae_gust(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1g", LY.gust): return
+	var tp = g.target_for(e.x, e.y)
+	var left: bool = tp.x > g.W / 2.0
+	var x: float = -8.0 if left else g.W + 8.0
+	var a: float = 0.0 if left else PI
+	var y: float = clamp(tp.y - 16.0 + g.rng.randf() * 32.0, 150.0, g.H - 20.0)
+	P.warn_line(g, x, y, a, 1.0, 22.0, "a88aff", g.W + 20.0)
+	g.efx("efx-dokkaebi-feathers", 12.0 if left else g.W - 12.0, y, {"rot": a})   # 이펙트: 벽에서 깃털이 일어난다
+	P.later(g, e, 1.0, func(g2, _e2):
+		for j in 7: g2.shoot(x, y - 9.0 + j * 3.0, a, 150.0 - j * 9.0, "rice:violet", {"wa": 0.22, "wf": 7.0 + j * 0.4}))
+
+## 그슨대 겹 · 그림자 분신: 기체와 좌우가 뒤바뀐 자리에 그림자가 고이고(예고) 1초 뒤 분신이 기체를 노려 다섯 갈래
+static func gseundae_double(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1d", LY.double): return
+	var tp = g.target_for(e.x, e.y)
+	var x: float = g.W - tp.x
+	var y: float = tp.y
+	# 거울 자리가 기체와 너무 가까우면(가운데) 위로 비켜 선다
+	if abs(x - tp.x) < 70.0: y = tp.y - 90.0
+	x = clamp(x, 14.0, g.W - 14.0)
+	y = clamp(y, 120.0, g.H - 14.0)
+	g.efx("efx-dokkaebi-shade", x, y + 6.0, {"under": true, "a": 0.95})   # 이펙트: 그림자가 고인다
+	g.efx("efx-gather-dark", x, y, {"sp": 0.5})
+	P.mark(g, x, y, 1.0, "voidbig:violet", func(g2, mx, my):
+		g2.efx("efx-dokkaebi-poof-dark", mx, my, {"sc": 1.1})
+		var p = g2.target_for(mx, my)
+		var aa: float = atan2(p.y - my, p.x - mx)
+		for k in 5: g2.shoot(mx, my, aa + (k - 2) * 0.2, 96.0, "void:violet"), false)
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
 # 그슨새: 밤바람을 타는 검은 새. 깃털이 맺혔다가 날아간다
@@ -281,8 +360,10 @@ static func _thorn(g, e, n: int) -> void:
 var midbosses := [
 	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["검은 깃 바람", "밤바람 소용돌이"],
+		"layers": [func(g, e): gseusae_gust(g, e)],
 		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)]},
 	{"id": "gseundae", "name": "그슨대", "title": "자라나는 그림자", "color": "6a6a9a", "rim": "9a8ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뒤따르는 가시", "그림자 거인"],
+		"layers": [func(g, e): gseundae_double(g, e)],
 		"phases": [func(g, e): gseundae_1(g, e), func(g, e): gseundae_2(g, e)]},
 ]
