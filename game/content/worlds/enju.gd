@@ -16,12 +16,12 @@ const FIRE := "ff7a2a"     # 지옥불
 const K := {
 	# 1) 생사부: 글자 하나(반 크기 gl_s)를 획 순서대로 쓴다. 붓 빠르기 br_sp, 획 사이 br_gap, 탄 간격 br_step.
 	#    다 쓰면 낙관(seal_at 뒤)을 찍고 rel_at 뒤 글자째 떨어지며(gl_vy) 넓어진다(gl_k: 가운데에서 멀수록 빨리 벌어짐)
-	"gl_iv": 5.0, "gl_first": 0.8, "gl_s": 66.0, "gl_y": 178.0, "br_sp": 400.0, "br_gap": 0.1, "br_step": 10.5,
-	"seal_at": 0.2, "rel_at": 0.6, "gl_vy": 40.0, "gl_k": 0.17,
+	"gl_iv": 5.2, "gl_first": 0.8, "gl_s": 66.0, "gl_y": 178.0, "br_sp": 400.0, "br_gap": 0.1, "br_step": 12.0,
+	"seal_at": 0.2, "rel_at": 0.6, "gl_vy": 50.0, "gl_k": 0.17,
 	# 갈필 틈: dry_len 보다 긴 획은 dry_at 자리에서 방울 dry_n 개를 비운다 (글자 안을 지나갈 길)
 	"dry_len": 96.0, "dry_at": 0.62, "dry_n": 2,
 	# 붓끝 튀김(점): 판관필을 휙 튕겨 맺힌 주묵 방울 부채
-	"dot_iv": 1.9, "dot_first": 2.6, "dot_n": 5, "dot_spread": 0.55, "dot_sp": 118.0, "dot_t": 0.42,
+	"dot_iv": 2.2, "dot_first": 2.6, "dot_n": 5, "dot_spread": 0.55, "dot_sp": 118.0, "dot_t": 0.42,
 	# 2) 업보 저울: 저울대 반 길이 sc_l, 접시까지 sc_h, 최대 기울기 sc_tilt, 기울기 따라가는 빠르기 sc_rate
 	"sc_l": 56.0, "sc_h": 24.0, "sc_y": 30.0, "sc_tilt": 0.32, "sc_rate": 2.6,
 	#    무거운 접시(기체 쪽): 업보의 추가 맺혀(hv_t) 떨어져 기체 높이에 쾅 → 그 줄을 따라 지옥불이 옆으로 번진다
@@ -35,7 +35,7 @@ const K := {
 	#    판결봉: 탕! 탕! 맺혔다 퍼지는 금 고리 둘 (반 칸 어긋남)
 	"gv_at": 2.7, "gv_n": 22, "gv_sp": 56.0, "gv_t": 0.45, "gv_gap": 0.38,
 	# 바닥(12% 아래) 최종 판결: 죽을 사(死)를 빨리 쓰고(fn_br), 도장 둘과 판결봉 한 번을 엇박으로
-	"fn_iv": 5.6, "fn_br": 1.5, "fn_st": 2, "fn_gv_iv": 2.8,
+	"fn_iv": 6.0, "fn_br": 1.5, "fn_st": 2, "fn_gv_iv": 3.0, "fn_gv_n": 16, "fn_st_ring": 10,
 	# 겹 1 지옥 수레바퀴(2구역부터): 기체 위쪽 줄에 불붙은 바퀴가 L1_ign 초 타오른 뒤 굴러 가며 바퀴살 끝에서 불을 흩뿌린다
 	"L1_iv": 7.6, "L1_first": 3.0, "L1_ign": 1.1, "L1_r": 20.0, "L1_v": 62.0, "L1_shot": 0.17, "L1_sp": 66.0,
 	# 겹 2 저승사자 호송(3구역): 저승사자 둘이 내려와 사이에 늘어진 사슬을 던진다(ch_warn 맺힘 → 떨어짐). 쏴서 잡을 수 있다
@@ -252,9 +252,9 @@ static func stamp(g, e, warn: float, ring_n: int) -> void:
 			g2.shoot(x + cos(a) * s * 0.55, y + sin(a) * s * 0.55, a, K.st_sp, "seal:red", {"ghost": 0.12}))
 
 ## 판결봉: 엔쥬가 판결봉을 탕! 두 번 내리친다. 맺혔다 퍼지는 금 고리 둘 (두 번째는 반 칸 어긋남)
-static func gavel(g, e, n: int) -> void:
+static func gavel(g, e, n: int, times := 2) -> void:
 	g.boss_attack(e, "attack3")
-	for k in 2:
+	for k in times:
 		P.later(g, e, k * K.gv_gap, func(g2, e2):
 			g2.efx("enju-gavel", e2.x, e2.y + 10.0, {"sc": 1.0 + k * 0.2})
 			e2.v.bump = 0.6
@@ -299,9 +299,9 @@ static func finale(g, e) -> bool:
 		write_glyph(g, e, SHI, Vector2(g.W / 2, K.gl_y + 6.0), false, K.fn_br)
 	if P.tick(g, e, "fs", K.fn_iv):
 		for i in K.fn_st:
-			P.later(g, e, i * K.st_gap, func(g2, e2): stamp(g2, e2, K.st_warn, K.st_ring - 2))
+			P.later(g, e, i * K.st_gap, func(g2, e2): stamp(g2, e2, K.st_warn, K.fn_st_ring))
 	if P.tick(g, e, "fv", K.fn_gv_iv):
-		gavel(g, e, 18)
+		gavel(g, e, K.fn_gv_n, 1)
 	return true
 
 # ══ 구역에 따른 패턴 겹 (타이머 이름 "L…")
