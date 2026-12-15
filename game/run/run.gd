@@ -79,6 +79,7 @@ class Foe:
 	var st := 0.0
 	var anim := "idle"
 	var anim_t := 0.0
+	var anim_mo := ""          # 보스: 패턴이 고른 공격 모션 (boss_attack 의 mo)
 	var atk_cd := 0.0
 	var tx := 0.0              # 게스트: 호스트가 알려 준 위치
 	var ty := 0.0
@@ -624,6 +625,7 @@ func boss_anim(e: Foe) -> String:
 	if e.state == "shift" and an.has("shift"): return "shift"
 	if (e.state == "down" or e.state == "leave") and an.has("down"): return "down"
 	if e.anim == "attack":
+		if e.anim_mo != "" and an.has(e.anim_mo): return e.anim_mo
 		var k := "attack%d" % (e.phase + 1)
 		return k if e.phase > 0 and an.has(k) else "attack"
 	return "idle"
@@ -857,11 +859,13 @@ func boss_leave() -> void:
 	if boss and boss.state == "down": _boss_state(boss, "leave")
 
 ## 보스 공격 모션. 패턴이 큰 공격을 쏠 때 부른다.
-func boss_attack(e: Foe) -> void:
+## mo 를 주면 페이즈와 상관없이 그 모션("attack2" 등, 시트에 있을 때)을 쓴다 (패턴마다 모션이 다른 보스: 아스트레아)
+func boss_attack(e: Foe, mo := "") -> void:
 	if e.atk_cd > 0.0 or e.anim == "attack": return
 	e.atk_cd = C.BOSS.attack_anim_gap
 	e.anim = "attack"; e.anim_t = 0.0
-	out.append(["ba"])
+	e.anim_mo = mo
+	out.append(["ba", mo] if mo != "" else ["ba"])
 
 ## 최종보스가 지금 페이즈에 연 세계 (없으면 null)
 func dim_world(e: Foe):
@@ -1710,6 +1714,7 @@ func apply_event(e: Array) -> void:
 		"ba":
 			if boss:
 				boss.anim = "attack"; boss.anim_t = 0.0
+				boss.anim_mo = e[1] if e.size() > 1 else ""
 		"bd":
 			if boss:
 				shake = 0.6; flash = 0.25

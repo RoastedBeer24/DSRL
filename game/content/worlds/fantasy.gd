@@ -196,7 +196,7 @@ static func runeknight_1(g, e) -> void:
 			g.efx("efx-fantasy-rune-mark", x, y)
 			P.mark(g, x, y, 1.0, "glyph:blue", func(g2, mx, my):
 				g2.efx("efx-fantasy-rune-cross", mx, my)
-				P.ring_at(g2, mx, my, 4, 70.0, PI / 4.0, "glyph:blue"), false)
+				P.ring_at(g2, mx, my, 4, 70.0, PI / 4.0, "glyph:blue", {"ghost": 0.15}), false)
 	# 검격: 조준한 호
 	if P.tick(g, e, "s", 1.5): _slash(g, e, 7, 1.1, 100.0)
 

@@ -5,6 +5,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 # 실 색: 은실, 금실 (silk 예고선 색)
 const SILK := "dcd8ff"
@@ -18,8 +19,9 @@ const K := {
 	"pin_iv": 1.4, "pin_n": 3, "pin_spread": 0.3, "pin_sp": 128.0, "pin_t": 0.32,
 	# 2페이즈 거미집: 바큇살 수, 고리 반지름(바큇살 길이의 1/3·2/3·끝), 풀려나는 시각(바깥 고리부터), 비틀림, 속도
 	"web_iv": 5.2, "web_first": 1.0, "web_n": 10, "web_r": 96.0, "web_rel": [1.7, 2.15, 2.6], "web_twist": 0.35, "web_sp": 52.0,
-	# 새끼 거미: 실을 타고 내려와 매달렸다가 조준 실탄 다섯 갈래
-	"spd_iv": 3.4, "spd_first": 2.6, "spd_sp": 92.0, "spd_hang": 0.6, "spd_n": 5, "spd_spread": 0.55, "spd_shot": 98.0,
+	# 새끼 거미(진짜 적): 부르는 간격, 첫 부름, 내려오는 빠르기, 시작 높이, 수명, 올라가는 시간, 쏘는 간격·첫 발, 맺힘, 갈래, 폭, 탄속, 최대 수
+	"spd_iv": 3.4, "spd_first": 2.6, "spd_sp": 92.0, "spd_top": 10.0, "spd_life": 8.0, "spd_climb": 1.3, "spd_fire": 2.2, "spd_first_shot": 0.3,
+	"spd_t": 0.5, "spd_n": 5, "spd_spread": 0.55, "spd_shot": 98.0, "spd_cap": 3,
 	# 3페이즈 실 감옥: 반지름, 말뚝 수, 빈 말뚝 수(틈), 맺힘, 조이는 속도, 사라지는 반지름, 실 다시 긋는 간격
 	"cg_iv": 5.4, "cg_first": 1.0, "cg_r": 80.0, "cg_n": 56, "cg_gap": 8, "cg_form": 0.9, "cg_sp": 28.0, "cg_end": 12.0, "cg_redraw": 0.3,
 	"cg_thread_at": 2.6, "p3_pin_iv": 2.2,
@@ -123,25 +125,45 @@ static func web(g, e) -> void:
 			g2.efx("efx-tsuzura-pluck", C.x, C.y - r, {"sc": 0.6 + k * 0.25})
 			g2.morph("tzw%d" % k, {"ntag": ""}))
 
-## 새끼 거미: 화면 위에서 실이 드리워지고, 새끼 거미가 실을 타고 내려와 매달린다. 깜빡이다 기체를 노려 실탄 다섯 갈래를 뱉고 터진다
+## 새끼 거미 부르기: 화면 위에서 은실이 드리우고, 새끼 거미(진짜 적, 요괴 세계 enemies 의 "spiderling")가 실을 타고 내려와 매달린다.
+## 쏴서 잡을 수 있다. 살아 있는 새끼 거미는 K.spd_cap 마리까지 (넘으면 부르지 않는다)
 static func spider(g, e) -> void:
+	var alive := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "spiderling": alive += 1
+	if alive >= K.spd_cap: return
 	var tp = g.target_for(e.x, e.y)
 	e.v.sd = -e.v.get("sd", 1.0)
 	var x: float = clamp(tp.x + e.v.sd * (48.0 + g.rng.randf() * 24.0), 14.0, g.W - 14.0)
-	var y: float = clamp(tp.y - 70.0 - g.rng.randf() * 30.0, 110.0, g.H - 90.0)
-	var wt := 0.6
-	var fall: float = (y + 6.0) / K.spd_sp
-	var fuse: float = fall + K.spd_hang
-	g.beam(x, -6.0, P.DOWN, {"warn": wt + fuse, "life": 0.25, "width": 1.0, "color": SILK, "len": y + 6.0, "style": "silk"})
-	var pop := func(g3, b):
-		g3.efx("efx-tsuzura-burst", b.x, b.y, {"sc": 0.7})
-		var p = g3.target_for(b.x, b.y)
-		var a: float = atan2(p.y - b.y, p.x - b.x)
+	var y: float = clamp(tp.y - 150.0 - g.rng.randf() * 40.0, 110.0, 230.0)
+	g.efx("efx-tsuzura-pluck", x, 12.0, {"rot": P.DOWN, "sc": 0.7})   # 이펙트: 실을 뽑아 내리는 순간
+	var f = g.spawn_enemy("spiderling", x, K.spd_top, "hold", "youkai")
+	f.v = {"by": K.spd_top, "hy": y, "life": K.spd_life}
+	f.cd["a"] = K.spd_first_shot
+
+## 새끼 거미 한 마리 (적의 fire, 호스트만): 내려와 매달리고 → 노린 실탄 다섯 갈래를 맺었다 쏘기를 되풀이 → 수명이 다하면 실을 타고 올라가 사라진다
+static func spiderling(g, e) -> void:
+	var hy: float = e.v.get("hy", 150.0)
+	if e.t > e.v.get("life", K.spd_life) - K.spd_climb:
+		e.v.by = e.v.get("by", hy) - K.spd_sp * 1.4 * g.dt
+		return
+	if e.v.get("by", hy) < hy:
+		e.v.by = minf(hy, e.v.by + K.spd_sp * g.dt)
+		return
+	if P.tick(g, e, "a", K.spd_fire):
+		var tp = g.target_for(e.x, e.y)
+		var a: float = atan2(tp.y - e.y, tp.x - e.x)
 		for i in K.spd_n:
-			g3.shoot(b.x, b.y, a + (float(i) / (K.spd_n - 1) - 0.5) * K.spd_spread, K.spd_shot, "rice:violet")
-	P.later(g, e, wt, func(g2, _e2):
-		g2.shoot(x, -6.0, P.DOWN, K.spd_sp, "spider:violet", {"halt": fall, "hold": 9.0, "fuse": fuse, "tag": "tzs", "on_fuse": pop}))
-	P.later(g, e, wt + fuse - 0.35, func(g2, _e2): g2.morph("tzs", {"blink": 0.35}))
+			P.charged(g, e.x, e.y + 3.0, a + (float(i) / (K.spd_n - 1) - 0.5) * K.spd_spread, K.spd_shot, "rice:violet", K.spd_t, {"no_fx": i != 2})
+
+## 새끼 거미의 실 (보기용): 화면 위에서 매달린 새끼 거미까지 은실을 긋는다. 게스트도 적 목록이 있으니 같이 보인다
+static func draw_threads(c: CanvasItem, g) -> void:
+	for f in g.foes:
+		if f.dead or f.boss or f.key != "spiderling": continue
+		var a := Vector2(f.x, -2.0)
+		var b := Vector2(f.x, f.y - 7.0)
+		c.draw_line(a + D.off, b + D.off, Color(SILK, 0.55), 1.0)
+		D.streak(c, a, b, Color(SILK), 0.35, 1.0)
 
 ## 실 감옥: 기체 둘레에 말뚝(이슬)이 둥글게 맺히고 은실 울타리가 쳐진다. 한 곳만 비어 있고(틈), 울타리는 가운데로 조여 와 사라진다.
 ## 틈은 화면 안쪽을 향한다. 울타리 실은 조여 오는 말뚝을 따라 다시 그어진다
@@ -310,4 +332,6 @@ var boss := {
 	],
 	# 구역에 따른 겹: 2구역 고치 매달기, 3구역 + 금 부채 펼치기
 	"layers": [func(g, e): tsuzura_l1(g, e), func(g, e): tsuzura_l2(g, e)],
+	# 보기용: 새끼 거미가 매달린 은실
+	"draw": func(c, g, _e): draw_threads(c, g),
 }

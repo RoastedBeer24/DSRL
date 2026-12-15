@@ -17,6 +17,8 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.4, 114.0, "leaf:green"),
 		"death": func(g, e): P.ring(g, e, 6, 70.0, 0.3, "petal:pink")},
+	# 버섯 지휘자가 박자에 맞춰 돋우는 꼬마 버섯 (졸개. 잡으면 터지지 않는다). 웨이브에는 나오지 않는다
+	"sprout": {"spr": "mushling", "hp": 20.0, "r": 6.0, "score": 100, "fire": func(g, e): sprout_tick(g, e)},
 }
 
 const COL := "6fc46a"
@@ -51,7 +53,7 @@ static func spores(g, e) -> void:
 		g.shoot(e.x, e.y, a + (i - 2) * 0.42, 74.0 + (i % 2) * 18.0, "spore:violet", {"halt": 0.9, "hold": 9.0,
 			"tag": "spore", "fuse": 2.3, "on_fuse": func(g2, b):
 				g2.efx("efx-forest-spore", b.x, b.y)   # 이펙트: 포자가 퐁 터진다
-				P.ring_at(g2, b.x, b.y, 8, 58.0, g2.rng.randf() * TAU, "spore:gold")})
+				P.ring_at(g2, b.x, b.y, 8, 58.0, g2.rng.randf() * TAU, "spore:gold", {"ghost": 0.12})})
 	e.v.sw = e.pt + 1.6
 
 ## 덩굴 벽: 화면 왼쪽이나 오른쪽 절반을 막는다 (싹이 먼저 돋아 어느 쪽인지 알려 준다)
@@ -166,10 +168,14 @@ static func _charge(g, e, turn: bool) -> void:
 	P.warn_line(g, p0.x, p0.y, (p1 - p0).angle(), 0.9, 22.0, "6fc46a", (p1 - p0).length())
 	var p2 := Vector2(g.W - p1.x, p1.y - 70.0)
 	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, 22.0, "6fc46a", (p2 - p1).length())
+	g.efx("efx-gather-green", 0.0, 10.0, {"follow": e.id, "sp": 0.5 / 0.9, "sc": 1.3})   # 이펙트: 뿔에 힘이 모인다 (돌진 예고)
 	P.later(g, e, 0.9, func(g2, e2):
 		g2.efx("efx-forest-leaves", e2.x, e2.y)   # 이펙트: 돌진하며 잎이 흩날린다
 		e2.v.pos = p1
 		e2.v.move_k = 6.0)
+	P.later(g, e, 1.25, func(g2, _e2):
+		g2.efx("efx-forest-roots", p1.x, p1.y + 12.0, {"sc": 1.2})   # 이펙트: 돌진이 멎는 자리에서 땅이 갈라진다
+		g2.shake = maxf(g2.shake, 0.3))
 	for k in 5:
 		P.later(g, e, 0.95 + k * 0.1, func(g2, e2):
 			for s in [-1.0, 1.0]: g2.shoot(e2.x, e2.y, (p1 - p0).angle() + s * PI / 2.0, 30.0, "leaf:green", {"halt": 0.5, "hold": 0.6, "halt_aim": true}))
@@ -192,29 +198,55 @@ static func mushroom_2(g, e) -> void:
 	_beat(g, e, 0.6)
 	if P.tick(g, e, "m", 2.2): _sprout(g, e, 4)
 
-## 박자: 지휘봉을 휘두를 때마다 한 박 뒤에 터질 자리를 보여 주고, 그 박에 터진다
+## 박자: 지휘봉을 휘두를 때마다 한 박 뒤에 터질 자리를 보여 주고, 그 박에 터진다 (기체 바로 곁은 피한다)
 static func _beat(g, e, iv: float) -> void:
 	if not P.tick(g, e, "b", iv): return
 	e.v.n = e.v.get("n", 0) + 1
 	if e.v.n % 4 == 0: g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
 	var x: float = 20.0 + g.rng.randf() * (g.W - 40.0)
 	var y: float = 120.0 + g.rng.randf() * 160.0
+	if Vector2(x - tp.x, y - tp.y).length() < 48.0: x = fposmod(x + g.W / 2.0 - 20.0, g.W - 40.0) + 20.0
 	# 이펙트: 박자 표식은 기본 모임 빛, 터질 때는 보랏빛 포자
 	g.efx("efx-gather-pink", x, y, {"sp": clampf(0.5 / iv, 0.4, 2.0)})
 	P.mark(g, x, y, iv, "note:pink", func(g2, mx, my):
 		g2.efx("efx-forest-spore-violet", mx, my)
-		P.ring_at(g2, mx, my, 6, 50.0, g2.rng.randf(), "spore:violet"), false)
+		P.ring_at(g2, mx, my, 6, 50.0, g2.rng.randf(), "spore:violet", {"ghost": 0.12}), false)
 
-## 작은 버섯: 기체 둘레에 자라났다가(맺힘) 터진다
+# 꼬마 버섯 (졸개): 지휘봉 끝이 가리킨 자리에 돋아나 네 박(SPR.burst 초)을 센 뒤 포자로 터진다. 그 전에 잡으면 터지지 않는다
+const SPR := {"burst": 3.4, "warn": 0.9, "max": 6, "dist": 74.0}   # 임시값 (체력은 enemies.sprout)
+
+## 꼬마 버섯 n 개: 기체 둘레(조금 떨어진 곳)에 돋운다. 화면에 SPR.max 개까지
 static func _sprout(g, e, n: int) -> void:
+	var have := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "sprout": have += 1
+	n = mini(n, SPR.max - have)
+	if n <= 0: return
+	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
+	var rot: float = g.rng.randf() * TAU
 	for i in n:
-		var a: float = g.rng.randf() * TAU
-		var x: float = clamp(tp.x + cos(a) * 60.0, 12.0, g.W - 12.0)
-		var y: float = clamp(tp.y + sin(a) * 60.0, 120.0, g.H - 12.0)
-		# 이펙트: 작은 버섯이 자라났다가 1.3초에 퐁 터진다 (기본 모임·터짐 대신)
-		g.efx("efx-forest-sprout", x, y + 8.0)
-		P.mark(g, x, y, 1.3, "spore:gold", func(g2, mx, my): P.ring_at(g2, mx, my, 8, 46.0, 0.0, "spore:gold"), false)
+		var a: float = rot + float(i) / n * TAU
+		var x: float = clamp(tp.x + cos(a) * SPR.dist, 12.0, g.W - 12.0)
+		var y: float = clamp(tp.y + sin(a) * SPR.dist * 0.8, 120.0, g.H * 0.66)
+		if Vector2(x - tp.x, y - tp.y).length() < 44.0:   # 화면 끝에 눌려 기체 곁에 돋으면 반대편으로
+			x = clamp(tp.x - cos(a) * 74.0, 12.0, g.W - 12.0)
+			y = clamp(tp.y - absf(sin(a)) * 60.0 - 30.0, 110.0, g.H * 0.66)
+		g.efx("efx-forest-sprout", x, y + 6.0)   # 이펙트: 땅을 뚫고 버섯이 돋는다
+		var f = g.spawn_enemy("sprout", x, y, "hold", "forest")
+		f.v = {"by": y, "life": SPR.burst + 0.1}
+
+## 꼬마 버섯의 한 걸음 (호스트): 박자마다 몸을 떨고, 터지기 전 분홍 빛이 모였다가(예고) 포자 고리로 터진다
+static func sprout_tick(g, e) -> void:
+	if e.t >= SPR.burst - SPR.warn and not e.v.has("w"):
+		e.v.w = true
+		g.efx("efx-gather-pink", 0.0, 0.0, {"follow": e.id, "sp": 0.5 / SPR.warn})   # 이펙트: 터지기 직전 포자가 차오른다
+	if e.t >= SPR.burst and not e.v.has("pop"):
+		e.v.pop = true
+		e.v.life = 0.0
+		g.efx("efx-forest-spore-violet", e.x, e.y)   # 이펙트: 포자로 터진다
+		P.ring_at(g, e.x, e.y, 8, 46.0, g.rng.randf() * TAU, "spore:gold", {"ghost": 0.12})
 
 # ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
 # 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다

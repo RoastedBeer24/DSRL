@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "scifi"
 var name := "폐허 도시의 하늘"
@@ -22,6 +23,8 @@ var enemies := {
 	# FA-00 이 부르는 포대 드론
 	"bit": {"spr": "bit", "hp": 70.0, "r": 7.0, "score": 300, "fire": func(g, e):
 		if P.tick(g, e, "a", 1.5): P.fan(g, e, P.aim(g, e), 2, 0.16, 150.0, "bolt:cyan")},
+	# 순찰 안드로이드가 부르는 경비 드론 (patrolbot_2). 쏴서 잡을 수 있고, 수명이 다하면 전송되어 사라진다
+	"pdrone": {"spr": "drone", "hp": 20.0, "r": 7.0, "score": 150, "fire": func(g, e): patrol_drone(g, e)},
 }
 
 static func missiles(g, e, n: int) -> void:
@@ -202,19 +205,55 @@ static func patrolbot_1(g, e) -> void:
 static func patrolbot_2(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "l", 3.6): _search(g, e)
-	# 드론: 양옆에 드론 자리가 맺힌 뒤 기체를 향해 세 발씩
-	if P.tick(g, e, "d", 2.0):
+	# 드론 호출: 보스가 신호를 보내면 양옆에 경비 드론이 실제로 전송되어 온다 (쏴서 잡을 수 있다. 살아 있는 수는 ML.dr_cap 까지)
+	if not e.cd.has("d"): e.cd["d"] = ML.dr_first
+	if P.tick(g, e, "d", ML.dr_iv):
+		var alive := 0
+		for f in g.foes:
+			if not f.dead and not f.boss and f.key == "pdrone": alive += 1
+		var n: int = mini(2, ML.dr_cap - alive)
+		if n <= 0: return
 		g.boss_attack(e)
-		for sx in [-1.0, 1.0]:
-			var x: float = g.W / 2 + sx * (80.0 + g.rng.randf() * 30.0)
+		g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.6, "a": 0.8})   # 이펙트: 호출 신호
+		e.v.ds = -e.v.get("ds", 1.0)
+		for k in n:
+			var sx: float = e.v.ds * (1.0 if k == 0 else -1.0)
+			var x: float = g.W / 2 + sx * (70.0 + g.rng.randf() * 40.0)
 			var y: float = 110.0 + g.rng.randf() * 60.0
-			# 이펙트: 드론 자리가 홀로그램으로 전송되고(efx-scifi-warp), 쏘는 순간 총구 섬광
-			g.efx("efx-scifi-warp", x, y)
-			P.mark(g, x, y, 0.8, "missile:red", func(g2, mx, my):
-				var tp = g2.target_for(mx, my)
-				var a: float = atan2(tp.y - my, tp.x - mx)
-				g2.efx("efx-scifi-muzzle-red", mx, my, {"rot": a})
-				for j in 3: g2.shoot(mx, my, a + (j - 1) * 0.15, 120.0, "orb:red"), false)
+			# 이펙트: 드론이 홀로그램으로 전송되어 나타난다. 전송되는 동안(dr_warp) 쏘지 않는다
+			g.efx("efx-scifi-warp", x, y, {"sp": 1.2})
+			var f = g.spawn_enemy("pdrone", x, y, "hold", "scifi")
+			f.v = {"by": y, "bx": x, "life": ML.dr_life, "ph": g.rng.randf() * TAU}
+			f.cd["a"] = ML.dr_warp + k * 0.4
+
+## 경비 드론: 좌우로 천천히 순찰하며, 조준 고정 표시(efx-scifi-lockon)를 띄우고 맺힌 세 발을 쏜다. 수명이 끝나면 전송되어 떠난다
+static func patrol_drone(g, e) -> void:
+	e.x = clamp(e.v.get("bx", e.x) + sin(e.t * 1.1 + e.v.get("ph", 0.0)) * 22.0, 12.0, g.W - 12.0)
+	if e.t > e.v.get("life", 9.0) - 0.35 and not e.v.has("wo"):
+		e.v.wo = true
+		g.efx("efx-scifi-warp", e.x, e.y, {"sc": 0.8, "sp": 1.6})
+		return
+	if e.v.has("wo"): return
+	if P.tick(g, e, "a", ML.dr_fire):
+		var tp = g.target_for(e.x, e.y)
+		var a: float = atan2(tp.y - e.y, tp.x - e.x)
+		g.efx("efx-scifi-lockon", tp.x, tp.y, {"sc": 0.6, "sp": 0.85 / ML.dr_t})
+		P.charged_fan(g, e, a, 3, 0.3, 118.0, "orb:red", ML.dr_t)
+
+## 탐조등 그림 (보기용): 훑고 있는 예고 띠(판정 없는 청록 광선)마다 순찰기의 머리 등에서 빛 원뿔을 드리운다. 게스트도 광선을 받으니 같이 보인다
+static func patrolbot_draw(c: CanvasItem, g, e) -> void:
+	if e.state != "fight": return
+	var lamp := Vector2(e.x, e.y + 4.0)
+	for b in g.beams:
+		if b.dead or b.vx == 0.0 or b.life > 0.0 or b.t > b.warn: continue
+		var k: float = sin(PI * clampf(b.t / b.warn, 0.0, 1.0))
+		var w: float = b.width * 1.6
+		var col := Color("5ff0ff")
+		var pts := PackedVector2Array([lamp + D.off, Vector2(b.x - w, g.H) + D.off, Vector2(b.x + w, g.H) + D.off])
+		c.draw_polygon(pts, PackedColorArray([Color(col, 0.38 * k), Color(col, 0.04 * k), Color(col, 0.04 * k)]))
+		D.streak(c, Vector2(b.x - w, g.H), lamp, col, 0.35 * k, 1.0)
+		D.streak(c, Vector2(b.x + w, g.H), lamp, col, 0.35 * k, 1.0)
+		D.ring(c, lamp, 3.0, Color.WHITE, 0.9 * k, 0.0, TAU, 1.5)
 
 ## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다
 static func _search(g, e) -> void:
@@ -258,7 +297,8 @@ static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
 		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
 
 # ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
-const ML := {"mn_iv": 4.6, "mn_first": 2.2, "mn_n": 3, "mn_r": 64.0, "mn_drop": 0.8, "mn_life": 2.3, "mn_blink": 0.7, "mn_frag": 5,
+const ML := {"dr_iv": 3.0, "dr_first": 1.2, "dr_cap": 3, "dr_life": 9.0, "dr_warp": 0.9, "dr_fire": 1.8, "dr_t": 0.45,
+	"mn_iv": 4.6, "mn_first": 2.2, "mn_n": 3, "mn_r": 64.0, "mn_drop": 0.8, "mn_life": 2.3, "mn_blink": 0.7, "mn_frag": 5,
 	"rc_iv": 4.2, "rc_first": 1.9, "rc_t": 0.95, "rc_n": 4, "rc_sp": 130.0}
 
 ## 순찰 안드로이드 겹 · 진압 지뢰: 기체 둘레 세 곳에 조준 표시가 뜨고 지뢰가 전송되어 흐리게 맺힌다. 내려앉은 지뢰는 잠시 그 자리를 막고,
@@ -312,7 +352,8 @@ var midbosses := [
 	{"id": "patrolbot", "name": "순찰 안드로이드", "title": "폐허의 순찰기", "color": "5ff0ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["탐조등", "드론 호출"],
 		"phases": [func(g, e): patrolbot_1(g, e), func(g, e): patrolbot_2(g, e)],
-		"layers": [func(g, e): patrolbot_l(g, e)]},
+		"layers": [func(g, e): patrolbot_l(g, e)],
+		"draw": func(c, g, e): patrolbot_draw(c, g, e)},
 	{"id": "wirewalker", "name": "와이어 개조병", "title": "줄 위의 개조병", "color": "c0c8d8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["팽팽한 줄", "교차 와이어"],
 		"phases": [func(g, e): wirewalker_1(g, e), func(g, e): wirewalker_2(g, e)],

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "underworld"
 var name := "저승 등불 거리의 하늘"
@@ -88,11 +89,56 @@ static func shiori_l2(g, e) -> void:
 				g2.shoot(x + (j - 2) * 2.5, g2.H + 4.0, -P.DOWN, 280.0, "soul:white", {"ghost": 0.12, "halt": d / 280.0, "hold": 3.0, "fuse": d / 280.0 + 0.7 + j * 0.08, "on_fuse": func(g3, b):
 					g3.shoot(b.x, b.y, P.DOWN, 20.0, "soul:blue", {"ghost": 0.1, "acc": 1.2, "max": 90.0})}))
 
+## 종이 등롱 하나 (코드 그림). lit 0~1: 불빛 세기 (0 이면 꺼진 검은 등롱)
+static func _lantern(c, x: float, y: float, lit: float, sw: float) -> void:
+	var q := Vector2(x + sin(sw) * 1.5, y)
+	c.draw_line(Vector2(x, y - 12.0), q + Vector2(0, -6.0), Color(0.3, 0.25, 0.25, 0.8), 1.0)
+	var body := Color(0.25, 0.08, 0.08).lerp(Color(1.0, 0.55, 0.3), lit)
+	c.draw_rect(Rect2(q.x - 4.0, q.y - 6.0, 8.0, 11.0), body)
+	c.draw_rect(Rect2(q.x - 5.0, q.y - 7.0, 10.0, 2.0), Color(0.15, 0.08, 0.06))
+	c.draw_rect(Rect2(q.x - 5.0, q.y + 4.0, 10.0, 2.0), Color(0.15, 0.08, 0.06))
+	for j in 2: c.draw_line(Vector2(q.x - 4.0, q.y - 2.0 + j * 4.0), Vector2(q.x + 4.0, q.y - 2.0 + j * 4.0), Color(0.4, 0.15, 0.1, 0.6), 1.0)
+	if lit > 0.02:
+		var gq := q + D.off
+		D.glow.append(func(c2: CanvasItem):
+			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c2.draw_circle(gq, 14.0, Color(0.45 * lit, 0.2 * lit, 0.08 * lit), true, -1.0, true))
+
+# 등불 끄기(3페이즈) 그림: 양옆 등롱 수, 전환 연출 중 꺼지기 시작하는 때(초), 하나씩 꺼지는 간격(초) (임시값)
+const SH := {"lan_n": 6, "lan_t0": 0.5, "lan_gap": 0.26}
+
+## 시오리가 직접 그리는 것 (양쪽): 등불 끄기로 넘어가는 전환 연출 동안 양옆에 늘어선 등롱이 위에서부터 차례로 꺼지고
+## (꺼질 때 푸른 연기), 싸움이 시작되면 어둠이 내린다. 위 두 모서리의 등롱만 푸르게 타올라 쫓아오는 큰 혼불을 낸다
+static func shiori_draw(c, g, e) -> void:
+	if e.dead or e.phase != 2: return
+	var shifting: bool = e.state == "shift"
+	if not shifting and e.state != "fight": return
+	var st: float = e.st if shifting else 99.0
+	for side in [-1.0, 1.0]:
+		var x: float = 9.0 if side < 0.0 else g.W - 9.0
+		for i in SH.lan_n:
+			var t0: float = SH.lan_t0 + i * SH.lan_gap
+			var off_k: float = clampf((st - t0) / 0.3, 0.0, 1.0)
+			_lantern(c, x, 70.0 + i * 64.0, 1.0 - off_k, g.time * 2.0 + i)
+			# 꺼진 등롱에서 피어오르는 푸른 연기 한 줄기
+			var smoke: float = off_k * (1.0 - clampf((st - t0 - 0.3) / 0.8, 0.0, 1.0))
+			if smoke > 0.0:
+				D.streak(c, Vector2(x, 62.0 + i * 64.0), Vector2(x + sin(g.time * 4.0 + i) * 3.0, 44.0 + i * 64.0), Color("9ab8ff"), smoke * 0.8, 1.2)
+		if shifting: continue
+		# 혼불을 내는 위 모서리 등롱: 푸른 불, 쏘기 직전(2초 주기의 끝)에 크게 일렁인다
+		var tm: float = e.pt if g.auth else e.st
+		var cx: float = g.W / 2.0 + side * 130.0
+		var k: float = fposmod(tm - 2.0 * 0.6, 2.0) / 2.0
+		var pulse: float = 0.5 + 0.5 * k * k
+		_lantern(c, cx, 30.0, 0.35, tm * 1.5)
+		D.ring(c, Vector2(cx, 30.0), 6.0 + 4.0 * pulse, Color("6a9aff"), pulse)
+
 var boss := {
 	"id": "shiori", "name": "시오리", "title": "혼을 거두는 사신", "color": "e06a8a", "music": "boss-shiori",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["혼 거두기", "낫의 달", "등불 끄기"],
+	"draw": func(c, g, e): shiori_draw(c, g, e),
 	# 구역 겹: 2구역 등롱 띄우기, 3구역 + 망자의 손
 	"layers": [func(g, e): shiori_l1(g, e), func(g, e): shiori_l2(g, e)],
 	"dark": [2],     # 이 페이즈에서는 시야가 좁아진다
@@ -167,15 +213,43 @@ static func _smash(g, e, a: float) -> void:
 	var ex: float = e.x
 	var ey: float = e.y
 	g.beam(ex, ey, a, {"warn": 0.8, "life": 0.25, "width": 16.0, "color": "e0a040", "len": 520.0})
-	P.later(g, e, 0.8, func(g2, _e2): g2.efx("efx-underworld-quake", ex + cos(a) * 16.0, ey + sin(a) * 16.0, {"sc": 1.3, "a": 0.9}))
+	P.later(g, e, 0.8, func(g2, _e2):
+		g2.efx("efx-underworld-quake", ex + cos(a) * 16.0, ey + sin(a) * 16.0, {"sc": 1.3, "a": 0.9})
+		g2.shake = max(g2.shake, 0.12))   # 내려치는 순간 화면이 울린다 (호스트 화면만)
 	P.later(g, e, 0.85, func(g2, _e2):
 		for i in 5:
 			var d: float = 60.0 + i * 60.0
 			var x: float = ex + cos(a) * d
 			var y: float = ey + sin(a) * d
 			if x > -10.0 and x < g2.W + 10.0 and y > -10.0 and y < g2.H + 10.0: g2.efx("efx-underworld-quake", x, y, {"sc": 0.6, "a": 0.75})
-			g2.shoot(x, y, a + PI / 2.0, 46.0, "rice:gold")
-			g2.shoot(x, y, a - PI / 2.0, 46.0, "rice:gold"))
+			g2.shoot(x, y, a + PI / 2.0, 46.0, "rice:gold", {"ghost": 0.15})
+			g2.shoot(x, y, a - PI / 2.0, 46.0, "rice:gold", {"ghost": 0.15}))
+
+## 야차가 직접 그리는 것 (양쪽): 내려치기 예고 동안 쇠사슬 철퇴를 머리 뒤로 크게 돌려 올렸다가, 광선이 나가는 순간 그 줄로 내리꽂는다
+static func yaksha_draw(c, g, e) -> void:
+	if e.state != "fight" or e.dead: return
+	for bm in g.beams:
+		if bm.dead or bm.life <= 0.0 or absf(bm.width - 16.0) > 0.1: continue
+		if Vector2(bm.x - e.x, bm.y - e.y).length() > 30.0: continue
+		var k: float = clampf(bm.t / bm.warn, 0.0, 1.0)
+		# 뒤로 젖혔다가(0~0.7) 앞으로 휘두른다(0.7~1). 다 내리친 뒤에는 앞에 머문다
+		var sw: float = 0.0
+		if k < 0.7: sw = PI * 0.9 * smoothstep(0.0, 0.7, k)
+		else: sw = PI * 0.9 * (1.0 - smoothstep(0.7, 1.0, k))
+		var a: float = bm.ang + sw
+		var o := Vector2(e.x, e.y)
+		var hd: Vector2 = o + Vector2(cos(a), sin(a)) * 26.0
+		# 쇠사슬
+		for j in 5:
+			var cp: Vector2 = o.lerp(hd, (j + 0.5) / 5.0)
+			c.draw_rect(Rect2(cp.x - 1.0, cp.y - 1.0, 2.0, 2.0), Color(0.55, 0.5, 0.45, 0.9))
+		# 가시 박힌 쇠공
+		for i in 8:
+			var sa: float = i * TAU / 8.0 + bm.t * 3.0
+			c.draw_line(hd, hd + Vector2(cos(sa), sin(sa)) * 8.0, Color(0.85, 0.7, 0.4), 1.5)
+		c.draw_circle(hd + D.off, 5.5, Color(0.22, 0.18, 0.16))
+		c.draw_circle(hd + D.off + Vector2(-1.5, -1.5), 2.0, Color(0.6, 0.55, 0.5))
+		if k > 0.7 and k < 1.0: D.streak(c, o + Vector2(cos(a - 0.6), sin(a - 0.6)) * 26.0, hd, Color("e0a040"), 0.9, 2.0)
 
 # 나찰: 붉은 손톱 자국이 맺혔다가 날아가고, 피의 연꽃이 핀다
 static func rakshasa_1(g, e) -> void:
@@ -248,6 +322,7 @@ var midbosses := [
 	{"id": "yaksha", "name": "야차", "title": "철퇴를 든 귀녀", "color": "d8a838",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["철퇴 내려치기", "야차 난무"],
 		"phases": [func(g, e): yaksha_1(g, e), func(g, e): yaksha_2(g, e)],
+		"draw": func(c, g, e): yaksha_draw(c, g, e),
 		"layers": [func(g, e): yaksha_l1(g, e)]},
 	{"id": "rakshasa", "name": "나찰", "title": "붉은 손톱의 귀녀", "color": "d8405a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["붉은 손톱", "피의 연꽃"],

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "dragon"
 var name := "용암 용의 둥지 하늘"
@@ -17,6 +18,8 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.5, 108.0, "rice:red", {"bounce": 1}),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.4, "flame:orange")},
+	# 불사조 수인이 날개에서 떨궈 내는 불사조 새끼 (졸개. 잡을 수 있다). 웨이브에는 나오지 않는다
+	"chick": {"spr": "firechick", "hp": 24.0, "r": 7.0, "score": 150, "fire": func(g, e): chick_tick(g, e)},
 }
 
 const COL := "ff7a2e"
@@ -36,12 +39,15 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 		var a: float = P.DOWN + s * arc * (1.0 - 2.0 * t / dur)
 		g.shoot(e.x, e.y + 6.0, a, sp, kind)
 
-# ── 운석: 하늘에서 떨어져 내려 정한 자리에서 터진다 (떨어지는 동안 보이는 것이 예고)
+# ── 운석: 하늘에서 떨어져 내려 정한 자리에서 터진다. 떨어지는 동안은 하늘 위라 맞지 않고(흐림),
+#    떨어질 자리에 불빛이 모여 어디서 터질지 알려 준다. 맞는 것은 터지며 퍼지는 불꽃뿐
 static func meteor(g, tx: float, ty: float, n: int) -> void:
 	var t := 1.3
-	g.shoot(tx, -6.0, P.DOWN, (ty + 6.0) / t, "big:orange", {"fuse": t, "on_fuse": func(g2, b):
+	g.efx("efx-gather-orange", tx, ty, {"sp": 0.5 / t, "sc": 1.2})   # 이펙트: 떨어질 자리 (예고)
+	g.shoot(tx, -6.0, P.DOWN, (ty + 6.0) / t, "big:orange", {"ghost": t, "fuse": t, "on_fuse": func(g2, b):
 		g2.efx("efx-dragon-blast", b.x, b.y)   # 이펙트: 운석이 터진다
-		P.ring_at(g2, b.x, b.y, n, 64.0, g2.rng.randf() * TAU, "flame:orange")})
+		g2.shake = maxf(g2.shake, 0.12)
+		P.ring_at(g2, b.x, b.y, n, 64.0, g2.rng.randf() * TAU, "flame:orange", {"ghost": 0.12})})
 
 ## 용암에서 솟는 불기둥 (용암 수면에서 위로)
 static func pillar(g, x: float) -> void:
@@ -86,22 +92,56 @@ var boss := {
 				e.v.erase("pe")
 				for x in e.v.px: g.efx("efx-dragon-erupt", x, g.floor_y() - 4.0, {"sc": 1.4})
 			if P.tick(g, e, "r", 1.3): P.ring(g, e, 12, 54.0, e.t, "flame:gold"),
-		# 3) 외로운 불꽃: 양옆 불의 벽이 조여 오는 동안 도는 불꽃 나선. 체력이 바닥나면 두 갈래 나선 + 운석
+		# 3) 외로운 불꽃: 이그나 둘레를 혼자 도는 불꽃 하나(그림)가 지나가며 불씨를 흩뿌려 나선이 된다.
+		#    양옆 불의 벽이 조여 올 때마다 날개를 펴고 포효한다. 체력이 바닥나면 불꽃이 둘로 갈라지고 운석이 떨어진다
 		func(g, e):
 			var low: bool = e.hp / e.mx < 0.12
 			e.v.pos = Vector2(g.W / 2, 92.0)
 			if not low and P.tick(g, e, "w", 5.0):
 				g.boss_attack(e)
+				g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id, "sc": 1.4})   # 이펙트: 날개를 펴고 포효하면 벽이 솟는다
+				g.shake = maxf(g.shake, 0.25)
 				walls(g, 22.0, 3.0)
+			if low and not e.v.has("split"):
+				e.v.split = true
+				g.boss_attack(e)
+				g.efx("efx-dragon-blast", e.x, e.y, {"sc": 1.3})   # 이펙트: 외로운 불꽃이 둘로 갈라진다
 			if P.tick(g, e, "s", 0.13 if not low else 0.11):
-				e.v.a = e.v.get("a", 0.0) + (0.37 if not low else 0.29)
-				g.shoot(e.x, e.y, e.v.a, 76.0, "flame:gold")
-				if low: g.shoot(e.x, e.y, e.v.a + PI, 76.0, "flame:orange")
+				for k in (2 if low else 1):
+					var q: Vector2 = lone_flame(e, e.pt, low, k)
+					var a: float = atan2(q.y - e.y, q.x - e.x)
+					g.shoot(q.x, q.y, a, 76.0, "flame:gold" if k == 0 else "flame:orange")
 			if low and P.tick(g, e, "m", 2.2):
 				var tp = g.target_for(e.x, e.y)
 				meteor(g, clamp(tp.x, 20.0, g.W - 20.0), clamp(tp.y - 70.0, 140.0, 380.0), 8),
 	],
+	"draw": func(c, g, e): igna_draw(c, g, e),
 }
+
+# ── 외로운 불꽃 (3페이즈): 이그나 둘레를 도는 불꽃. 자리는 페이즈 시간으로만 정해 게스트도 같은 그림을 그린다
+const LONE := {"r": 30.0, "w": 2.85, "w_low": 2.64}   # 도는 반지름·각속도 (임시값)
+
+static func lone_flame(e, tm: float, low: bool, k: int) -> Vector2:
+	var a: float = tm * (LONE.w_low if low else LONE.w) + k * PI
+	return Vector2(e.x, e.y) + Vector2(cos(a), sin(a)) * LONE.r
+
+## 그리기 (보기용): 도는 불꽃 + 지나온 호의 불길
+static func igna_draw(c: CanvasItem, g, e) -> void:
+	if e.state != "fight" or e.phase != 2 or e.dead: return
+	var tm: float = e.pt if g.auth else e.st
+	var low: bool = e.hp / e.mx < 0.12
+	var w: float = LONE.w_low if low else LONE.w
+	for k in (2 if low else 1):
+		var a: float = tm * w + k * PI
+		var ctr := Vector2(e.x, e.y)
+		D.ring(c, ctr, LONE.r, Color("ff7a2e"), 0.55, a - 1.4, a - 0.05, 2.5)
+		D.ring(c, ctr, LONE.r, Color("ffd070"), 0.8, a - 0.5, a, 1.5)
+		var q: Vector2 = lone_flame(e, tm, low, k)
+		var fl: float = 0.5 + 0.5 * sin(g.time * 23.0 + k)
+		c.draw_circle(q, 5.5 + fl, Color(1.0, 0.48, 0.18, 0.85))
+		c.draw_circle(q, 3.5, Color(1.0, 0.85, 0.45))
+		D.ring(c, q, 6.0 + fl, Color("ff9a3a"), 0.7, 0.0, TAU, 1.5)
+		D.dot(c, Rect2(q - Vector2(1.5, 1.5), Vector2(3, 3)), Color(1, 1, 0.9), 0.8)
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
@@ -119,6 +159,7 @@ static func turtle_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "m", 1.7):
 		g.boss_attack(e)
+		g.efx("efx-dragon-erupt", 0.0, -14.0, {"follow": e.id, "sc": 1.1})   # 이펙트: 등의 화산이 화산탄을 뿜어 올린다
 		var tp = g.target_for(e.x, e.y)
 		for k in 2:
 			meteor(g, clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 20.0, g.W - 20.0), clamp(tp.y - 30.0 - g.rng.randf() * 50.0, 140.0, g.H - 40.0), 8)
@@ -140,7 +181,7 @@ static func turtle_2(g, e) -> void:
 				g2.efx("efx-gather-orange", x, y, {"sp": 0.5 / 0.8})
 				P.mark(g2, x, y, 0.8, "flame:orange", func(g3, mx, my):
 					g3.efx("efx-dragon-erupt", mx, my + 6.0, {"sc": 0.8})
-					P.ring_at(g3, mx, my, 8, 56.0, k * 0.4, "flame:orange"), false))
+					P.ring_at(g3, mx, my, 8, 56.0, k * 0.4, "flame:orange", {"ghost": 0.12}), false))
 	if P.tick(g, e, "r", 6.0): _roll(g, e)
 	if P.tick(g, e, "f", 1.6): P.fan(g, e, P.aim(g, e), 3, 0.4, 100.0, "big:orange")
 
@@ -168,13 +209,53 @@ static func phoenix_1(g, e) -> void:
 
 static func phoenix_2(g, e) -> void:
 	P.run_later(g, e)
+	if P.tick(g, e, "ch", CHICK.call): _chicks(g, e)
 	# 불꽃 자취: 날아다니며 지나간 자리에 불씨를 남긴다 (잠시 멈췄다 기체를 노린다)
 	if P.tick(g, e, "mv", 2.2): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 60.0 + g.rng.randf() * 60.0)
-	if P.tick(g, e, "t", 0.18): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3})
+	if P.tick(g, e, "t", 0.24): g.shoot(e.x, e.y, P.DOWN, 20.0, "flame:red", {"halt": 0.3, "hold": 1.0, "halt_aim": true, "ghost": 0.3})
 	if P.tick(g, e, "f", 2.2):
 		g.boss_attack(e)
 		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개
 		P.charged_fan(g, e, P.aim(g, e), 7, 1.0, 110.0, "flame:gold", 0.5, {"no_fx": true})
+
+# 불사조 새끼 (졸개): 불사조 수인이 날개를 털면 불씨에서 깨어나 날아 나온다. 기체 위쪽에서 팔랑이며 날다가
+# 빛이 모이면(예고) 기체를 노려 작은 불꽃 셋을 뱉는다. 수명이 다하면 재로 돌아가며 불씨 몇 개를 흩뿌린다
+const CHICK := {"call": 4.6, "n": 2, "max": 4, "life": 9.0, "iv": 2.0, "warn": 0.55}   # 임시값 (체력은 enemies.chick)
+
+static func _chicks(g, e) -> void:
+	var have := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "chick": have += 1
+	var n: int = mini(CHICK.n, CHICK.max - have)
+	if n <= 0: return
+	g.boss_attack(e)
+	g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 날개를 털어 불씨를 떨군다
+	for i in n:
+		var s: float = -1.0 if i % 2 == 0 else 1.0
+		var to := Vector2(clamp(e.x + s * (50.0 + g.rng.randf() * 50.0), 24.0, g.W - 24.0), clamp(e.y + 70.0 + g.rng.randf() * 60.0, 130.0, 230.0))
+		var f = g.spawn_enemy("chick", e.x + s * 14.0, e.y + 6.0, "hold", "dragon")
+		f.v = {"by": e.y + 6.0, "life": CHICK.life, "to": to, "ph": g.rng.randf() * TAU}
+		f.cd["f"] = CHICK.iv * (0.7 + 0.3 * i)
+		g.efx("efx-dragon-ash", e.x + s * 14.0, e.y + 6.0, {"a": 0.8})   # 이펙트: 불씨에서 깨어난다
+
+## 불사조 새끼의 한 걸음 (호스트)
+static func chick_tick(g, e) -> void:
+	var to: Vector2 = e.v.to
+	var wob := Vector2(sin(e.t * 1.7 + e.v.ph) * 26.0, sin(e.t * 2.9 + e.v.ph) * 8.0)
+	e.x = lerp(e.x, clamp(to.x + wob.x, 12.0, g.W - 12.0), min(1.0, g.dt * 2.5))
+	e.v.by = lerp(float(e.v.by), to.y + wob.y, min(1.0, g.dt * 2.5))
+	if e.t < 0.9: return
+	if P.tick(g, e, "f", CHICK.iv) and not e.v.has("fz"):
+		e.v.fz = e.t + CHICK.warn
+		g.efx("efx-gather-orange", 0.0, 0.0, {"follow": e.id, "sp": 0.5 / CHICK.warn, "sc": 0.7})   # 이펙트: 부리에 불이 모인다 (예고)
+	if e.v.has("fz") and e.t >= e.v.fz:
+		e.v.erase("fz")
+		var a: float = P.aim(g, e)
+		for j in 3: g.shoot(e.x, e.y + 4.0, a + (j - 1) * 0.22, 96.0, "flame:gold")
+	if e.t >= e.v.life - 0.05 and not e.v.has("ash"):
+		e.v.ash = true
+		g.efx("efx-dragon-ash", e.x, e.y, {"a": 0.9})   # 이펙트: 재로 돌아간다
+		P.ring_at(g, e.x, e.y, 4, 40.0, g.rng.randf() * TAU, "flame:red", {"ghost": 0.15})
 
 # ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
 # 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
@@ -251,7 +332,7 @@ static func phoenix_rebirth(g, e) -> void:
 			g2.efx("efx-dragon-wings", mx, my, {"sc": 0.6})   # 이펙트: 재에서 불새가 날개를 편다
 			var p = g2.target_for(mx, my)
 			var aa: float = atan2(p.y - my, p.x - mx)
-			for j in 3: g2.shoot(mx, my, aa + (j - 1) * 0.26, 92.0, "flame:gold"), false)
+			for j in 3: g2.shoot(mx, my, aa + (j - 1) * 0.26, 92.0, "flame:gold", {"ghost": 0.12}), false)
 
 var midbosses := [
 	{"id": "turtle", "name": "화산 거북 수인", "title": "등에 화산을 진 거북", "color": "d86a30",

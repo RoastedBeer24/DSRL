@@ -266,6 +266,8 @@ static func _foe(c: CanvasItem, g, e) -> void:
 				var d0: float = lerp(100.0, rr, q)
 				var dir := Vector2(cos(a), sin(a))
 				streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
+	# 보스 몸 뒤에 그리는 것 (보기용): 정의의 "draw_back": func(c, g, e). 쿠로하의 그림자 꼬리처럼 몸에 가려야 하는 것
+	if e.def.has("draw_back"): e.def.draw_back.call(c, g, e)
 	var dst := Rect2(roundf(e.x - ds.x / 2.0), roundf(e.y - ds.y / 2.0 + oy), ds.x, ds.y)
 	# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
 	if e.def.has("rim"):
@@ -477,9 +479,14 @@ static func _wall(c: CanvasItem, g, b) -> void:
 	var vine: bool = b.style == "vine"
 	var base := Color("2f6a2a") if vine else Color("c8401a")
 	var lite := Color("7fd06a") if vine else Color("ffb040")
+	if b.style == "water":   # 물의 문 (수문 게): 짙은 물빛 벽에 물결이 흘러내린다
+		base = Color("2a6a9a")
+		lite = Color("8ae8ff")
 	if b.t < b.warn:
 		var k: float = b.t / b.warn
 		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(base, 0.10 + 0.15 * k))
+		if b.style == "water":   # 물의 문 예고: 문이 닫힐 테두리를 또렷하게
+			for sd in [-1.0, 1.0]: c.draw_line(Vector2(0, sd * hw), Vector2(b.len, sd * hw), Color(lite, 0.45 + 0.45 * k), 1.0)
 		var y := 6.0
 		while y < b.len:
 			var s1: float = 2.0 + 4.0 * k + sin(y * 0.3 + g.time * 6.0)
@@ -489,7 +496,11 @@ static func _wall(c: CanvasItem, g, b) -> void:
 	else:
 		var k2: float = clamp((b.t - b.warn) / 0.25, 0.0, 1.0) * clamp((b.warn + b.life - b.t) / 0.3, 0.0, 1.0)
 		var w: float = b.width * k2
-		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, 0.92))
+		var wa := 0.92
+		if b.style == "water":   # 물의 문은 처음부터 판정 폭 그대로 쾅 닫히고, 짙기만 오르내린다
+			w = b.width
+			wa = 0.92 * minf(1.0, k2 * 1.6)
+		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, wa))
 		var y2 := fmod(g.time * (8.0 if vine else 40.0), 12.0) - 12.0
 		while y2 < b.len:
 			for i in 3:

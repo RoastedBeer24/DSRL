@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "dokkaebi"
 var name := "도깨비 달밤 장터의 하늘"
@@ -17,7 +18,21 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.8): P.fan(g, e, P.aim(g, e), 3, 0.4, 116.0, "coin:silver"),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.3, "coin:gold")},
+	# 홍란이 "나와라 뚝딱"으로 불러내는 엽전 주머니 (잡을 수 있다). 다 차면 터지고, 먼저 잡으면 터지지 않는다
+	"pouch_g": {"spr": "coinpouch", "hp": 22.0, "r": 9.0, "score": 60,
+		"fire": func(g, e): pouch_tick(g, e, true),
+		"death": func(g, e): g.efx("efx-pop-gold", e.x, e.y, {"sc": 0.8})},
+	# 그슨대가 불러내는 그림자 분신 (잡을 수 있다). 나타나 맺힌 뒤 두 번 기체를 노리고 사라진다
+	"shade": {"spr": "gseundae-shade", "hp": 20.0, "r": 8.0, "score": 80,
+		"fire": func(g, e): shade_tick(g, e),
+		"death": func(g, e): g.efx("efx-dokkaebi-poof-dark", e.x, e.y, {"sc": 1.0})},
+	"pouch_s": {"spr": "coinpouch", "hp": 16.0, "r": 9.0, "score": 60,
+		"fire": func(g, e): pouch_tick(g, e, false),
+		"death": func(g, e): g.efx("efx-pop-blue", e.x, e.y, {"sc": 0.8})},
 }
+
+# 나와라 뚝딱 주머니: t 초 뒤에 터진다(그동안 둘레 시계 고리가 줄어들고, 끝 blink 초는 깜빡인다). 화면에 max 개까지 (임시값)
+const POUCH := {"t": 2.2, "blink": 0.6, "max": 6, "fly": 0.95}
 
 # ── 윷놀이: 윷을 던져 나온 결과에 따라 공격이 달라진다 (도 < 개 < 걸 < 윷 < 모, 높을수록 드물고 세다)
 const YUT := [
@@ -58,24 +73,50 @@ static func throw_result(g, e, r: int) -> void:
 					if abs(x - gap) > 20.0: g.shoot(x, -6.0 - row * 26.0 + 20.0, P.DOWN, 72.0, "coin:red")
 					x += 21.0
 
-# ── 나와라 뚝딱: 주머니를 던져 놓으면 깜빡이다 터진다. 금 주머니는 느린 고리, 은 주머니는 빠른 조준탄
+# ── 나와라 뚝딱: 방망이로 주머니를 던지면 자리에 떨어져 진짜 엽전 주머니(잡을 수 있는 졸개)가 된다.
+# 둘레 고리가 다 줄면 터진다: 금 주머니는 느린 고리, 은 주머니는 빠른 조준탄. 터지기 전에 잡으면 아무것도 안 나온다
 static func pouch(g, e, gold: bool, tx: float, ty: float) -> void:
+	var n := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and String(f.key).begins_with("pouch_"): n += 1
+	if n >= POUCH.max: return
 	var d := Vector2(tx - e.x, ty - e.y)
-	var pop: Callable
+	# 날아가는 주머니(그림만): 흐리고 맞지 않으며, 자리에 닿으면 사라지고 그 자리에 졸개가 선다
+	g.shoot(e.x, e.y, d.angle(), d.length() * 3.2, "big:gold" if gold else "big:blue",
+		{"acc": -3.2, "max": 0.0, "ghost": 1.5, "fuse": POUCH.fly, "nopop": true, "on_fuse": func(g2, _b):
+			g2.efx("efx-dokkaebi-poof-gold" if gold else "efx-dokkaebi-poof-blue", tx, ty, {"sc": 0.9})
+			var f = g2.spawn_enemy("pouch_g" if gold else "pouch_s", tx, ty, "hold", "dokkaebi")
+			f.v = {"by": ty, "life": 99.0}})
+
+## 주머니 졸개의 매 걸음 (호스트): 시간이 다 되면 터지고 사라진다
+static func pouch_tick(g, e, gold: bool) -> void:
+	if e.v.get("popped", false) or e.t < POUCH.t: return
+	e.v.popped = true
+	e.v.life = 0.0      # 다음 걸음에 사라진다 (hold 이동)
 	if gold:
-		pop = func(g2, b):
-			g2.efx("efx-dokkaebi-poof-gold", b.x, b.y, {"sc": 1.2})   # 이펙트: 주머니가 펑 터진다
-			P.ring_at(g2, b.x, b.y, 12, 52.0, g2.rng.randf() * TAU, "coin:gold")
+		g.efx("efx-dokkaebi-poof-gold", e.x, e.y, {"sc": 1.2})   # 이펙트: 주머니가 펑 터진다
+		P.ring_at(g, e.x, e.y, 12, 52.0, g.rng.randf() * TAU, "coin:gold", {"ghost": 0.1})
 	else:
-		pop = func(g2, b):
-			g2.efx("efx-dokkaebi-poof-blue", b.x, b.y, {"sc": 1.2})
-			var p = g2.target_for(b.x, b.y)
-			var a: float = atan2(p.y - b.y, p.x - b.x)
-			for k in 3: g2.shoot(b.x, b.y, a + (k - 1) * 0.16, 132.0, "coin:silver")
-	# 1.0초 동안 감속하며 날아가 자리에 멈춘다
-	# 날아가는 동안은 흐리고 맞지 않는다. 자리에 멈춘 뒤에야 굳는다
-	g.shoot(e.x, e.y, d.angle(), d.length() * 1.7, "big:gold" if gold else "big:blue",
-		{"acc": -1.7, "max": 0.0, "tag": "pouch", "fuse": 1.7, "on_fuse": pop, "ghost": 0.9})
+		g.efx("efx-dokkaebi-poof-blue", e.x, e.y, {"sc": 1.2})
+		var p = g.target_for(e.x, e.y)
+		var a: float = atan2(p.y - e.y, p.x - e.x)
+		for k in 3: g.shoot(e.x, e.y, a + (k - 1) * 0.16, 132.0, "coin:silver", {"ghost": 0.1})
+
+## 보기용 (양쪽): 주머니 둘레에 터지기까지 남은 시간이 줄어드는 고리, 마지막엔 깜빡인다
+static func draw_fx(c, g, e) -> void:
+	if e.state != "fight" or e.dead: return
+	for f in g.foes:
+		if f.dead or f.boss or not String(f.key).begins_with("pouch_"): continue
+		var gold: bool = f.key == "pouch_g"
+		var col := Color("ffd24a") if gold else Color("7ac8ff")
+		var k: float = clampf(1.0 - f.t / POUCH.t, 0.0, 1.0)
+		var left: float = POUCH.t - f.t
+		var bl: float = 1.0
+		if left < POUCH.blink: bl = 0.35 + 0.65 * float(int(f.t * 14.0) % 2)
+		var q := Vector2(f.x, f.y)
+		D.ring(c, q, 13.0, col, 0.35 * bl)
+		D.ring(c, q, 13.0, col, bl, -PI / 2.0, -PI / 2.0 + TAU * k, 2.0)
+		if left < POUCH.blink: D.ring(c, q, 13.0 + (1.0 - left / POUCH.blink) * 6.0, Color.WHITE, 0.6 * bl)
 
 ## 도깨비불이 기체 둘레에 맺혔다가 한꺼번에 덮쳐 온다 (둘레에 빈틈이 한 곳)
 static func wisps(g, e, n: int) -> void:
@@ -141,6 +182,7 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 26, 30], "r": 15.0, "score": 5000,
 	"phase_names": ["윷놀이", "나와라 뚝딱", "둔갑 장터"],
+	"draw": func(c, g, e): draw_fx(c, g, e),
 	# 구역 겹 (2구역 +1, 3구역 +2): 엽전 꿰미, 홀짝 내기
 	"layers": [func(g, e): hongran_whip(g, e), func(g, e): hongran_holjjak(g, e)],
 	"phases": [
@@ -167,10 +209,6 @@ var boss := {
 				for i in 3:
 					var tx: float = clamp(tp.x + (i - 1) * 74.0 + (g.rng.randf() - 0.5) * 20.0, 16.0, g.W - 16.0)
 					pouch(g, e, i != gi, tx, clamp(tp.y - 110.0 + g.rng.randf() * 40.0, 120.0, 300.0))
-				e.v.bl = e.pt + 1.2
-			if e.v.has("bl") and e.pt >= e.v.bl:
-				e.v.erase("bl")
-				g.morph("pouch", {"blink": 0.5})
 			if P.tick(g, e, "w", 4.4): wisps(g, e, 10),
 		# 3) 둔갑 장터: 2.4초 장단. 1.9초에 깜빡이고 2.3초에 둔갑. 체력이 바닥나면 판돈 몰빵
 		func(g, e):
@@ -268,7 +306,24 @@ static func gseusae_gust(g, e) -> void:
 	P.later(g, e, 1.0, func(g2, _e2):
 		for j in 7: g2.shoot(x, y - 9.0 + j * 3.0, a, 150.0 - j * 9.0, "rice:violet", {"wa": 0.22, "wf": 7.0 + j * 0.4}))
 
-## 그슨대 겹 · 그림자 분신: 기체와 좌우가 뒤바뀐 자리에 그림자가 고이고(예고) 1초 뒤 분신이 기체를 노려 다섯 갈래
+# 그림자 분신 (임시값): 쏘는 때(나타난 뒤 초), 머무는 시간, 화면에 최대 몇
+const SHADE := {"fire": [1.0, 2.6], "life": 3.4, "max": 2}
+
+## 그림자 분신의 매 걸음 (호스트): 정한 때마다 기체를 노려 다섯 갈래, 다 머물면 연기로 사라진다
+static func shade_tick(g, e) -> void:
+	var n: int = e.v.get("shot", 0)
+	if n < SHADE.fire.size() and e.t >= SHADE.fire[n]:
+		e.v.shot = n + 1
+		var p = g.target_for(e.x, e.y)
+		var aa: float = atan2(p.y - e.y, p.x - e.x)
+		g.efx("efx-pop-dark", e.x, e.y, {"sc": 0.8})
+		for k in 5: g.shoot(e.x, e.y, aa + (k - 2) * 0.2, 96.0, "void:violet")
+	if e.t >= SHADE.life - 0.05 and not e.v.get("gone", false):
+		e.v.gone = true
+		g.efx("efx-dokkaebi-poof-dark", e.x, e.y, {"sc": 1.1})
+
+## 그슨대 겹 · 그림자 분신: 기체와 좌우가 뒤바뀐 자리에 그림자가 고이고, 그 자리에서 그슨대의 그림자 분신(잡을 수 있는 졸개)이 솟는다.
+## 분신은 1초 뒤와 2.6초 뒤 기체를 노려 다섯 갈래를 쏘고 사라진다. 먼저 잡으면 더 쏘지 않는다
 static func gseundae_double(g, e) -> void:
 	P.run_later(g, e)
 	if e.hp / e.mx < 0.12: return
@@ -279,14 +334,15 @@ static func gseundae_double(g, e) -> void:
 	# 거울 자리가 기체와 너무 가까우면(가운데) 위로 비켜 선다
 	if abs(x - tp.x) < 70.0: y = tp.y - 90.0
 	x = clamp(x, 14.0, g.W - 14.0)
-	y = clamp(y, 120.0, g.H - 14.0)
+	y = clamp(y, 120.0, 300.0)   # 졸개는 화면 아래쪽(H×0.68 아래)에서는 쏘지 않는다
+	var n := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "shade": n += 1
+	if n >= SHADE.max: return
 	g.efx("efx-dokkaebi-shade", x, y + 6.0, {"under": true, "a": 0.95})   # 이펙트: 그림자가 고인다
-	g.efx("efx-gather-dark", x, y, {"sp": 0.5})
-	P.mark(g, x, y, 1.0, "voidbig:violet", func(g2, mx, my):
-		g2.efx("efx-dokkaebi-poof-dark", mx, my, {"sc": 1.1})
-		var p = g2.target_for(mx, my)
-		var aa: float = atan2(p.y - my, p.x - mx)
-		for k in 5: g2.shoot(mx, my, aa + (k - 2) * 0.2, 96.0, "void:violet"), false)
+	g.efx("efx-dokkaebi-poof-dark", x, y, {"sc": 1.1})
+	var f2 = g.spawn_enemy("shade", x, y, "hold", "dokkaebi")
+	f2.v = {"by": y, "life": SHADE.life}
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
 # 그슨새: 밤바람을 타는 검은 새. 깃털이 맺혔다가 날아간다
@@ -334,9 +390,50 @@ static func gseundae_2(g, e) -> void:
 	if P.tick(g, e, "b", 2.8):
 		g.boss_attack(e)
 		for sx in [-1.0, 1.0]:
-			g.shoot(e.x + sx * 30.0, e.y, P.DOWN + sx * 0.35, 70.0, "voidbig:violet", {"fuse": 1.6, "on_fuse": func(g2, b):
+			g.shoot(e.x + sx * 30.0, e.y, P.DOWN + sx * 0.35, 70.0, "voidbig:violet", {"fuse": 1.6, "tag": "giant", "on_fuse": func(g2, b):
 				g2.efx("efx-dokkaebi-poof-dark", b.x, b.y, {"sc": 1.5})   # 이펙트: 그림자 덩어리가 연기로 갈라진다
-				P.ring_at(g2, b.x, b.y, 10, 60.0, g2.rng.randf() * TAU, "void:violet")})
+				P.ring_at(g2, b.x, b.y, 10, 60.0, g2.rng.randf() * TAU, "void:violet", {"ghost": 0.15})})
+
+## 그슨새가 직접 그리는 것 (양쪽): 밤바람 소용돌이 페이즈에 몸 둘레를 엇갈려 도는 바람 자락 (탄줄과 같은 빠르기·방향)
+static func gseusae_draw(c, g, e) -> void:
+	if e.state != "fight" or e.dead or e.phase != 1: return
+	var tm: float = e.pt if g.auth else e.st
+	var w: float = 0.33 / 0.16      # 탄줄이 도는 빠르기 (gseusae_2 의 s 주기)
+	var q := Vector2(e.x, e.y)
+	for i in 3:
+		var r: float = 18.0 + i * 9.0
+		var a1: float = w * tm + i * TAU / 3.0
+		var a2: float = -w * tm + PI + i * TAU / 3.0
+		D.ring(c, q, r, Color("a88aff"), 0.55 - i * 0.12, a1, a1 + 1.4, 1.2)
+		D.ring(c, q, r + 4.0, Color("7ab0ff"), 0.5 - i * 0.12, a2 - 1.4, a2, 1.2)
+
+## 그슨대가 직접 그리는 것 (양쪽): 그림자 거인 덩어리("giant")마다 꿈틀대는 그림자 팔과 보랏빛 테 (어두운 바탕에서도 보이게)
+static func gseundae_draw(c, g, _e) -> void:
+	for b in g.bul:
+		if b.dead or b.tag != "giant": continue
+		var q := Vector2(b.x, b.y)
+		var grow: float = clampf(b.t / 1.6, 0.0, 1.0)
+		for i in 7:
+			var a: float = i * TAU / 7.0 + sin(b.t * 3.0 + i) * 0.3
+			var ln: float = 10.0 + 8.0 * grow + sin(b.t * 7.0 + i * 1.7) * 3.0
+			var pts := PackedVector2Array()
+			for j in 5:
+				var d: float = 6.0 + ln * j / 4.0
+				var wob: float = sin(b.t * 9.0 + j * 1.3 + i) * 2.0 * j / 4.0
+				pts.append(q + Vector2(cos(a), sin(a)) * d + Vector2(-sin(a), cos(a)) * wob)
+			c.draw_polyline(pts, Color(0.12, 0.06, 0.2, 0.75), 3.0, true)
+			c.draw_polyline(pts, Color(0.6, 0.45, 0.95, 0.55), 1.0, true)
+		# 터지기 직전(0.4초)에는 테가 부풀며 깜빡인다
+		var left: float = 1.6 - b.t
+		var bl: float = 1.0 if left > 0.4 else 0.4 + 0.6 * float(int(b.t * 14.0) % 2)
+		D.ring(c, q, 11.0 + grow * 3.0, Color("9a8ad8"), 0.8 * bl)
+	# 그림자 분신: 쏘기 0.6초 전부터 둘레의 고리가 좁혀 들어온다 (예고)
+	for f in g.foes:
+		if f.dead or f.boss or f.key != "shade": continue
+		for ft in SHADE.fire:
+			var lead: float = ft - f.t
+			if lead > 0.0 and lead < 0.6:
+				D.ring(c, Vector2(f.x, f.y), 6.0 + lead * 30.0, Color("b08aff"), 1.0 - lead)
 
 ## 플레이어가 지나온 자리를 적어 둔다 (0.25초마다, 최근 8곳)
 static func _trail(g, e) -> void:
@@ -355,15 +452,17 @@ static func _thorn(g, e, n: int) -> void:
 	# 이펙트: 그림자 웅덩이가 번졌다가 가시가 솟는다 (기본 모임·터짐 대신)
 	g.efx("efx-dokkaebi-shade", p.x, p.y + 6.0, {"under": true, "a": 0.95})
 	P.mark(g, p.x, p.y, 0.9, "void:violet", func(g2, x, y):
-		for i in n: g2.shoot(x, y, -P.DOWN + (float(i) / (n - 1) - 0.5) * 1.6, 74.0, "void:violet"), false)
+		for i in n: g2.shoot(x, y, -P.DOWN + (float(i) / (n - 1) - 0.5) * 1.6, 74.0, "void:violet", {"ghost": 0.15}), false)
 
 var midbosses := [
 	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["검은 깃 바람", "밤바람 소용돌이"],
 		"layers": [func(g, e): gseusae_gust(g, e)],
-		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)]},
+		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)],
+		"draw": func(c, g, e): gseusae_draw(c, g, e)},
 	{"id": "gseundae", "name": "그슨대", "title": "자라나는 그림자", "color": "6a6a9a", "rim": "9a8ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["뒤따르는 가시", "그림자 거인"],
 		"layers": [func(g, e): gseundae_double(g, e)],
-		"phases": [func(g, e): gseundae_1(g, e), func(g, e): gseundae_2(g, e)]},
+		"phases": [func(g, e): gseundae_1(g, e), func(g, e): gseundae_2(g, e)],
+		"draw": func(c, g, e): gseundae_draw(c, g, e)},
 ]

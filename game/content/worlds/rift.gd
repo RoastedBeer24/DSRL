@@ -41,6 +41,19 @@ const SRC := {
 	"forest": ["mushroom", "silva", "beetle"],
 }
 
+# 차원이 열릴 때 그 세계를 떠올리게 하는 것: 균열에서 쏟아져 나오는 그 세계의 탄 모양(그림만), 열린 순간 하늘에 피는 그 세계의 이펙트
+const DIM_MOTE := {
+	"youkai": ["ofuda:dark", "flame:violet"], "fantasy": ["star:gold", "star:pink"], "scifi": ["packet:cyan", "cursor:pink"],
+	"temple": ["bubble:cyan", "note:violet"], "clockwork": ["gear:gold", "gear:orange"], "underworld": ["soul:blue", "soul:white"],
+	"desert": ["grain:gold", "scarab:gold"], "dokkaebi": ["coin:gold", "coin:red"], "aurora": ["crystal:cyan", "shard:cyan"],
+	"dragon": ["flame:orange", "flame:gold"], "library": ["glyph:violet", "glyph:gold"], "forest": ["petal:pink", "leaf:green"],
+}
+const DIM_FX := {
+	"youkai": "efx-youkai-foxfire-ring", "fantasy": "efx-fantasy-star-burst", "scifi": "efx-scifi-pulse", "temple": "efx-temple-splash",
+	"clockwork": "efx-clockwork-gear", "underworld": "efx-underworld-lotus", "desert": "efx-desert-sun", "dokkaebi": "efx-dokkaebi-poof-gold",
+	"aurora": "efx-aurora-shatter", "dragon": "efx-dragon-blast", "library": "efx-library-sigil", "forest": "efx-forest-petals",
+}
+
 # 균열: 선을 따라 조각이 맺혔다가(흐림) 양옆으로 갈라져 나간다. col 은 하늘이 찢어지는 빛깔
 static func crack(g, n: int, kind: String, col := "ffffff") -> void:
 	var o := Vector2(30.0 + g.rng.randf() * (g.W - 60.0), 40.0 + g.rng.randf() * 150.0)
@@ -138,6 +151,12 @@ static func dim_step(g, e) -> bool:
 		g.boss_attack(e)
 		g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.5, "col": w.bg[3]})
 		g.efx("efx-rift-tear", e.x, e.y + 10.0, {"rot": PI / 2, "sc": 2.4, "sp": 0.7, "col": w.bg[3]})
+		g.efx("efx-rift-exhale", e.x, e.y + 10.0, {"sc": 2.0, "col": w.bg[3]})
+		# 이펙트: 쏟아져 들어온 그 세계의 기운이 하늘 곳곳에서 터진다 (그 세계의 대표 이펙트)
+		var fxn: String = DIM_FX.get(w.id, "")
+		if fxn != "":
+			for i in 6: g.efx(fxn, clamp(e.x + (i - 2.5) * 44.0, 16.0, g.W - 16.0), e.y + 70.0 + absf(i - 2.5) * 22.0, {"sc": 1.1, "a": 0.85})
+		g.shake = maxf(g.shake, 0.5)
 	# 니힐은 가운데 가까이에 머문다 (양옆 위가 메아리 균열 자리)
 	e.v.pos = Vector2(g.W / 2 + sin(e.pt * 0.5) * 40.0, 84.0 + sin(e.pt * 0.9) * 6.0)
 	# 메아리
@@ -596,14 +615,29 @@ static func _x_igna(g, e, at: Vector2) -> void:
 		P.later(g, e, 0.55 + i * 0.07, func(g2, _e2):
 			g2.shoot(at.x, at.y + 4.0, a + s * arc * (1.0 - 2.0 * i / (n - 1)), 112.0, "flame:orange"))
 
-## 불사조 수인 · 타오르는 깃털: 날개가 펼쳐지며 깃털 부채가 맺혔다 날아가고, 이어 멈췄다 노리는 불꽃 고리
+## 불사조 수인 · 불사조 새끼: 균열 너머에서 날개를 털면 깃털 부채가 맺혔다 날아가고, 불씨에서 깨어난 새끼 둘이 균열 밖으로 날아 나온다
+## (새끼는 용의 둥지의 졸개 그대로: 잡을 수 있고, 예고 뒤 세 갈래 불꽃을 뱉는다. 수명이 짧다)
 static func _x_phoenix(g, e, at: Vector2) -> void:
-	var tp = g.target_for(at.x, at.y)
 	var a: float = _aim_from(g, at)
 	g.efx("efx-dragon-wings", at.x, at.y, {"sc": 1.1})
 	for i in 7: P.charged(g, at.x, at.y, a + (float(i) / 6.0 - 0.5) * 1.0, 118.0, "flame:gold", 0.55, {"no_fx": true})
-	P.later(g, e, 0.9, func(g2, _e2):
-		P.ring_at(g2, at.x, at.y, 10, 80.0, g2.rng.randf() * TAU, "flame:orange", {"halt": 0.5, "hold": 0.5, "halt_aim": true, "target": tp.idx, "ghost": 0.2}))
+	if _count(g, "chick") >= 3: return
+	for i in 2:
+		var s: float = -1.0 if i == 0 else 1.0
+		var to := Vector2(clamp(at.x + s * 46.0, 24.0, g.W - 24.0), at.y + 90.0 + i * 20.0)
+		var f = g.spawn_enemy("chick", at.x, at.y + 6.0, "hold", "dragon")
+		f.v = {"by": at.y + 6.0, "life": NX_SUM.life, "to": to, "ph": g.rng.randf() * TAU}
+		f.cd["f"] = 1.4 + i * 0.4
+		g.efx("efx-dragon-ash", at.x, at.y + 6.0, {"a": 0.8})
+
+## 메아리가 불러낸 졸개 (그 세계의 졸개 정의를 그대로 쓴다). 수명·수 제한 (임시값)
+const NX_SUM := {"life": 7.0}
+
+static func _count(g, key: String) -> int:
+	var n := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == key: n += 1
+	return n
 
 # ── 별의 도서관
 ## 뱀 수인 · 꼬리 휩쓸기: 기체 높이에 넓은 가로 띠(예고) → 한쪽에서 낮게 쓸고 지나가는 물결 탄줄
@@ -639,37 +673,37 @@ static func _x_astrea(g, e, at: Vector2) -> void:
 			var q: Vector2 = pts[i - 1]
 			g.beam(q.x, q.y, (p - q).angle(), {"warn": T + i * 0.04, "life": 0.3, "width": 3.0, "color": "c8b0ff", "len": q.distance_to(p)})
 
-## 문어 수인 · 펼친 마법서: 균열 앞 세 권의 책에 마법진이 맺히고, 책마다 부채·고리·조준 중 하나를 쏜다
+## 문어 수인 · 펼친 마법서: 균열 너머 촉수가 마법서 세 권을 균열 밖으로 펼쳐 띄운다. 책은 도서관의 졸개 그대로(잡을 수 있다)라
+## 저마다 마법진을 띄운 뒤 부채·고리·조준 중 제 탄을 쏜다. 메아리의 책은 일찍 덮인다
 static func _x_octopus(g, e, at: Vector2) -> void:
-	var offs := [Vector2(-34.0, 18.0), Vector2(0.0, 32.0), Vector2(34.0, 18.0)]
+	if _count(g, "book") >= 3: return
+	var offs := [Vector2(-44.0, 40.0), Vector2(0.0, 58.0), Vector2(44.0, 40.0)]
 	for i in 3:
 		var q: Vector2 = at + offs[i]
-		g.efx("efx-library-sigil", q.x, q.y, {"sp": 1.0 / 0.8, "a": 0.9})
-		P.mark(g, q.x, q.y, 0.8 + i * 0.12, "glyph:violet", func(g2, x, y):
-			var p = g2.target_for(x, y)
-			var a: float = atan2(p.y - y, p.x - x)
-			if i == 0:
-				for j in 5: g2.shoot(x, y, a + (j - 2) * 0.24, 96.0, "glyph:violet")
-			elif i == 1:
-				P.ring_at(g2, x, y, 10, 58.0, a, "glyph:blue")
-			else:
-				for j in 3: g2.shoot(x, y, a, 120.0 + j * 18.0, "glyph:gold"), false)
+		q.x = clamp(q.x, 14.0, g.W - 14.0)
+		g.efx("efx-library-sigil", q.x, q.y, {"sp": 1.2, "a": 0.9})
+		var f = g.spawn_enemy("book", at.x, at.y + 6.0, "hold", "library")
+		f.v = {"by": at.y + 6.0, "life": NX_SUM.life, "to": q, "slot": i, "kind": i}
+		f.cd["f"] = 0.9 + i * 0.25
 
 # ── 세계수의 숲
-## 버섯 지휘자 소녀 · 박자: 기체 둘레 세 곳에 다음 박에 터질 버섯이 돋고(표식) 그 박에 포자로 터진다. 한 박 뒤 한 번 더
+## 버섯 지휘자 소녀 · 꼬마 버섯: 균열 너머 지휘봉이 박자를 짚으면 기체 둘레 세 곳에 꼬마 버섯(숲의 졸개 그대로)이 돋는다.
+## 네 박을 센 뒤 포자로 터지고, 그 전에 잡으면 터지지 않는다
 static func _x_mushroom(g, e, at: Vector2) -> void:
 	g.efx("efx-forest-spore-violet", at.x, at.y, {"sc": 0.8, "a": 0.8})
-	for b in 2:
-		P.later(g, e, b * 0.8, func(g2, _e2):
-			var tp = g2.target_for(at.x, at.y)
-			var rot: float = g2.rng.randf() * TAU
-			for i in 3:
-				var a: float = rot + i * TAU / 3.0
-				var x: float = clamp(tp.x + cos(a) * 50.0, 10.0, g2.W - 10.0)
-				var y: float = clamp(tp.y + sin(a) * 50.0, 120.0, g2.H - 10.0)
-				g2.efx("efx-forest-sprout", x, y + 4.0, {"sp": 1.2, "a": 0.9})
-				P.mark(g2, x, y, 0.8, "spore:gold", func(g3, mx, my):
-					P.ring_at(g3, mx, my, 6, 50.0, rot, "spore:gold", {"ghost": 0.1}), false))
+	var n: int = mini(3, 6 - _count(g, "sprout"))
+	var tp = g.target_for(at.x, at.y)
+	var rot: float = g.rng.randf() * TAU
+	for i in n:
+		var a: float = rot + i * TAU / 3.0
+		var x: float = clamp(tp.x + cos(a) * 74.0, 12.0, g.W - 12.0)
+		var y: float = clamp(tp.y + sin(a) * 60.0, 120.0, g.H * 0.66)
+		if Vector2(x - tp.x, y - tp.y).length() < 44.0:   # 화면 끝에 눌려 기체 곁에 돋으면 반대편으로
+			x = clamp(tp.x - cos(a) * 74.0, 12.0, g.W - 12.0)
+			y = clamp(tp.y - absf(sin(a)) * 60.0 - 30.0, 110.0, g.H * 0.66)
+		g.efx("efx-forest-sprout", x, y + 6.0)
+		var f = g.spawn_enemy("sprout", x, y, "hold", "forest")
+		f.v = {"by": y, "life": 3.5}
 
 ## 실바 · 꽃바람: 균열에서 꽃잎 고리가 퍼졌다가 멈춰 깜빡이고, 아래로 흩날리며 떨어진다
 static func _x_silva(g, e, at: Vector2) -> void:
@@ -770,8 +804,12 @@ static func _draw_echo(c: CanvasItem, g, bgc: Array, bid: String, q: Vector2, u:
 	var kl: float = clampf((u + NX.open) / 0.45, 0.0, 1.0) * clampf((NX.life - u) / 0.6, 0.0, 1.0)
 	var ka: float = clampf((u + NX.open - 0.15) / 0.5, 0.0, 1.0) * clampf((NX.life - 0.5 - u) / 0.8, 0.0, 1.0)
 	if kl <= 0.0: return
-	_lens(c, g, q + Vector2(0.0, 6.0), 38.0 * kl + 4.0, 15.0 * kl, bgc, kl)
+	_lens(c, g, q + Vector2(0.0, 6.0), 44.0 * kl + 4.0, 19.0 * kl, bgc, kl)
 	if ka > 0.0: _ghost(c, g, bid, q, ka, Color(bgc[3]), u + 0.2, 1.0)
+	# 시전하는 순간 균열에서 그 세계의 빛 고리가 퍼진다
+	if u >= 0.0 and u < 0.5:
+		var kr: float = u / 0.5
+		D.ring(c, q + Vector2(0.0, 6.0), 10.0 + kr * 46.0, Color(bgc[3]), 1.0 - kr, 0.0, TAU, 2.0)
 
 ## 세로로 벌어진 렌즈 모양 균열: 속은 그 세계의 하늘빛, 가장자리는 세계의 빛 + 흰 심지
 static func _lens(c: CanvasItem, g, ctr: Vector2, L: float, wd: float, bgc: Array, a: float) -> void:
@@ -819,25 +857,78 @@ static func _ghost(c: CanvasItem, g, bid: String, q: Vector2, a: float, col: Col
 	var bob: float = sin(g.time * 2.2) * 1.5
 	var at: Vector2 = (q + Vector2(0.0, bob)).round() + D.off
 	c.draw_set_transform(at, 0.0, Vector2.ONE)
-	c.draw_texture_rect_region(B.white, dst, src, Color(col, 0.5 * a))
-	c.draw_texture_rect_region(B.tex, dst, src, Color(col.lerp(Color.WHITE, 0.55), 0.55 * a))
+	# 윤곽은 그 세계의 빛, 속은 본모습이 비친다 (누구의 메아리인지 알아보게 본색을 꽤 살린다)
+	for qd in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		c.draw_texture_rect_region(B.white, Rect2(dst.position + qd, dst.size), src, Color(col, 0.55 * a))
+	c.draw_texture_rect_region(B.tex, dst, src, Color(col.lerp(Color.WHITE, 0.7), 0.82 * a))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 	D.glow.append([B.white, src, dst, Transform2D(0.0, Vector2.ONE, 0.0, at), Color(col.r * 0.45 * a, col.g * 0.45 * a, col.b * 0.45 * a)])
 
-## 차원을 여는 동안(페이즈 전환): 벌어진 균열 속에 그 세계의 보스들 그림자가 비친다
+## 차원을 여는 동안(페이즈 전환): 벌어진 균열 속에 그 세계의 보스들 그림자가 떠오르고, 다 열릴 무렵 셋이 함께 공격 모션을 한다
 static func _draw_portal_ghosts(c: CanvasItem, g, e) -> void:
-	if g.portal <= 0.35 or g.boss != e: return
+	if g.portal <= 0.3 or g.boss != e: return
 	var ids: Array = SRC.get(g.portal_id, [])
 	if ids.is_empty(): return
 	var w = load(INDEX).world(g.portal_id)
 	if w == null: return
 	var k: float = g.portal
-	var pa: float = clampf((k - 0.35) / 0.25, 0.0, 1.0) * clampf((0.95 - k) / 0.15, 0.0, 1.0)
-	if pa <= 0.0: return
 	var ctr := Vector2(e.x, e.y + 10.0)
-	var spots := [Vector2(0.0, 84.0), Vector2(0.0, 150.0), Vector2(0.0, 212.0)]
-	for i in mini(ids.size(), spots.size()):
-		_ghost(c, g, ids[i], ctr + spots[i], pa * (0.95 - i * 0.15), Color(w.bg[3]), -1.0, 0.85 - i * 0.08)
+	# 대표 보스(둘째)가 가운데 가장 크게, 나머지 둘은 양옆 아래에서 차례로 떠오른다
+	var spots := [Vector2(-64.0, 214.0), Vector2(0.0, 170.0), Vector2(64.0, 214.0)]   # 세계 이름 글자(196~210) 아래
+	var order := [1, 0, 2]
+	for j in mini(ids.size(), 3):
+		var i: int = order[j]
+		var k0: float = 0.32 + j * 0.08
+		var pa: float = clampf((k - k0) / 0.18, 0.0, 1.0) * clampf((0.97 - k) / 0.12, 0.0, 1.0)
+		if pa <= 0.0: continue
+		var rise: float = (1.0 - clampf((k - k0) / 0.3, 0.0, 1.0)) * 18.0
+		var t_atk: float = (k - 0.62) * C_SHIFT if k > 0.62 else -1.0
+		_ghost(c, g, ids[i], ctr + spots[i] + Vector2(0.0, rise), pa * (1.0 if i == 1 else 0.8), Color(w.bg[3]), t_atk, 1.05 if i == 1 else 0.82)
+
+## 차원을 여는 동안 보스 뒤에 그리는 것: 하늘이 그 세계의 빛으로 물들고, 균열에서 빛줄기와 그 세계의 탄 모양(그림만)이 쏟아지며,
+## 다 열리는 순간(0.8) 그 세계의 빛으로 번쩍인다
+const C_SHIFT := 2.4   # cfg.BOSS.shift 와 같게 (그림의 모션 시간 계산용)
+
+static func draw_back_fx(c: CanvasItem, g, e) -> void:
+	if e.state != "shift" or g.portal <= 0.0 or g.boss != e: return
+	var w = load(INDEX).world(g.portal_id)
+	if w == null: return
+	var k: float = g.portal
+	var cE := Color(w.bg[3])
+	var ctr := Vector2(e.x, e.y + 10.0)
+	# 하늘 물들기 + 열리는 순간의 번쩍임
+	var wash: float = 0.14 * clampf((k - 0.2) / 0.5, 0.0, 1.0) * clampf((1.0 - k) / 0.15, 0.0, 1.0)
+	var fl: float = clampf(1.0 - absf(k - 0.82) / 0.07, 0.0, 1.0)
+	c.draw_rect(Rect2(Vector2(-8, -8), Vector2(g.W + 16, g.H + 16)), Color(cE, wash + 0.32 * fl))
+	if fl > 0.0:
+		var gc := Color(cE.r * 0.5 * fl, cE.g * 0.5 * fl, cE.b * 0.5 * fl)
+		D.glow.append(func(c2: CanvasItem):
+			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c2.draw_rect(Rect2(0, 0, g.W, g.H), gc))
+	if k < 0.28: return
+	# 균열에서 퍼지는 빛줄기 (천천히 돈다)
+	var ks: float = clampf((k - 0.28) / 0.3, 0.0, 1.0) * clampf((1.0 - k) / 0.2, 0.0, 1.0)
+	for i in 12:
+		var a: float = i * TAU / 12.0 + g.time * 0.25 + sin(i * 3.7) * 0.2
+		var ln: float = (90.0 + 60.0 * sin(i * 5.3 + g.time * 3.0)) * ks + 20.0
+		var d := Vector2(cos(a), sin(a))
+		D.streak(c, ctr + d * 26.0, ctr + d * (26.0 + ln), cE, 0.45 * ks, 2.0)
+	# 쏟아지는 그 세계의 탄 모양 (보기용, 판정 없음)
+	var motes: Array = DIM_MOTE.get(w.id, [])
+	if motes.is_empty(): return
+	for i in 26:
+		var q: float = fmod(k * 2.6 + i * 0.137, 1.0)
+		var a2: float = i * 2.39996 + 0.4
+		var d2 := Vector2(cos(a2), sin(a2) * 0.8 + 0.25)
+		var r: float = 18.0 + q * (150.0 + (i % 5) * 20.0)
+		var bd = g.A.bullets.get(motes[i % motes.size()])
+		if bd == null: continue
+		var t: Texture2D = bd.tex
+		var al: float = sin(q * PI) * ks
+		var pos: Vector2 = (ctr + d2 * r).round()
+		c.draw_set_transform(pos + D.off, g.time * 3.0 + i if bd.rot or bd.spin != 0.0 else 0.0, Vector2.ONE)
+		c.draw_texture(t, -(t.get_size() / 2.0).round(), Color(1, 1, 1, 0.75 * al))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 바닥(공허 개화): 열었던 세 차원의 대표 보스 그림자가 니힐 둘레를 천천히 돈다 (옅게)
 static func _draw_floor(c: CanvasItem, g, e) -> void:
@@ -895,4 +986,5 @@ var boss := {
 			if P.tick(g, e, "c", 3.6): crack(g, 7, "shard:white"),
 	],
 	"draw": func(c, g, e): draw_fx(c, g, e),
+	"draw_back": func(c, g, e): draw_back_fx(c, g, e),
 }

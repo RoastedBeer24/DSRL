@@ -107,6 +107,16 @@ ENEMIES = {
  'sporecap': (22, 20, lambda P: (P.ell(11, 8, 10, 6, '#b04a8a'), P.ell(8, 6, 4, 2, '#e88ac0'), P.disc(5, 8, 1.5, '#ffe0f0'), P.disc(11, 5, 1.5, '#ffe0f0'), P.disc(16, 8, 1.5, '#ffe0f0'), P.rect(8, 12, 6, 7, '#f0e0c8'), P.px(9, 14, '#2a1a1a'), P.px(12, 14, '#2a1a1a'))),
  'beetleknight': (22, 22, lambda P: (P.ell(11, 13, 8, 8, '#2a6a3a'), P.rect(11, 6, 1, 15, '#1a4a2a'), P.ell(8, 11, 2, 4, '#6ad07a'), P.disc(11, 5, 4, '#1a3a24'), P.rect(10, 0, 2, 5, '#c8e0a0'), P.rect(9, 4, 1, 1, '#ffd24a'), P.rect(12, 4, 1, 1, '#ffd24a'), P.rect(1, 12, 3, 1, '#2a6a3a'), P.rect(18, 12, 3, 1, '#2a6a3a'))),
  'flowerfairy': (20, 20, lambda P: ([P.disc(10 + 5 * math.cos(a * math.pi / 2.5), 10 + 5 * math.sin(a * math.pi / 2.5), 3.2, '#ff9ac8') for a in range(5)], P.disc(10, 10, 3.5, '#ffd24a'), P.disc(10, 10, 1.5, '#fff6c0'), P.px(9, 10, '#5a3a1a'), P.px(11, 10, '#5a3a1a'))),
+ # 보스가 부르는 졸개: 불사조 새끼(용의 둥지), 꼬마 버섯(세계수의 숲)
+ 'firechick': (20, 18, lambda P: (P.tri(1, 5, 9, 8, 5, 12, '#ff7a2e'), P.tri(19, 5, 11, 8, 15, 12, '#ff7a2e'), P.tri(3, 6, 9, 8, 6, 10, '#ffd070'), P.tri(17, 6, 11, 8, 14, 10, '#ffd070'), P.ell(10, 10, 4, 5, '#ffb040'), P.disc(10, 6, 3.2, '#ffb040'), P.ell(10, 10, 2, 3, '#fff0b0'), P.tri(8, 2, 10, 4, 9, 0, '#ff5a2e'), P.tri(10, 3, 12, 2, 11, 0, '#ff7a2e'), P.tri(9, 7, 11, 7, 10, 9, '#ffe46a'), P.px(9, 5, '#2a0a00'), P.px(11, 5, '#2a0a00'), P.tri(8, 14, 12, 14, 10, 17, '#ff5a2e'))),
+ 'mushling': (16, 16, lambda P: (P.ell(8, 6, 7, 4.5, '#e07ab0'), P.ell(6, 4, 3, 1.5, '#ffb8dc'), P.disc(4, 6, 1.1, '#fff0f8'), P.disc(9, 3.5, 1.1, '#fff0f8'), P.disc(12, 6, 1.1, '#fff0f8'), P.rect(5, 9, 6, 5, '#f0e0c8'), P.px(6, 11, '#2a1a1a'), P.px(9, 11, '#2a1a1a'), P.rect(4, 14, 3, 1, '#c8a880'), P.rect(9, 14, 3, 1, '#c8a880'))),
+ # 츠즈라가 실로 내려보내는 새끼 거미 (요괴): 보랏빛 몸, 등의 금 무늬, 붉은 눈, 무릎을 세운 여덟 다리
+ 'spiderling': (22, 18, lambda P: ([P.px(11 + sx * dx, y0 + dy, c) for sx in (-1, 1) for (y0, leg) in ((6, ((4, 0), (5, -1), (6, -2), (7, -2), (8, -1), (9, 0), (10, 1))), (8, ((4, 0), (5, -1), (6, -1), (7, -1), (8, 0), (9, 1), (10, 2))),
+     (10, ((4, 0), (5, 0), (6, 0), (7, 1), (8, 2), (9, 3))), (12, ((4, 0), (5, 1), (6, 1), (7, 2), (8, 3), (8, 4)))) for (dx, dy) in leg for c in ['#6a3a9a']],
+     P.ell(11, 11, 4.5, 4.5, '#3a1a5a'), P.ell(10, 10, 2.2, 2, '#7a4ab8'), P.disc(11, 6, 2.8, '#5a2a8a'), P.rect(10, 10, 2, 3, '#ffd24a'), P.px(10, 5, '#ff4a6a'), P.px(12, 5, '#ff4a6a'), P.px(11, 1, '#dcd8ff'), P.px(11, 2, '#dcd8ff'))),
+ 'spiderling': (22, 18, lambda P: ([(P.rect(10 - 3 - k * 2, 7 + k * 2 - (2 if k < 2 else 0), 3, 1, '#4a2a6a'), P.rect(10 + 3 + k * 2, 7 + k * 2 - (2 if k < 2 else 0), 3, 1, '#4a2a6a'),
+     P.px(10 - 4 - k * 2, 8 + k * 2 - (2 if k < 2 else 0), '#4a2a6a'), P.px(12 + 4 + k * 2, 8 + k * 2 - (2 if k < 2 else 0), '#4a2a6a')) for k in range(4)],
+     P.ell(11, 10, 5, 4.5, '#3a1a5a'), P.ell(10, 9, 2.5, 2, '#7a4ab8'), P.disc(11, 5, 3, '#5a2a8a'), P.rect(10, 9, 2, 3, '#ffd24a'), P.px(10, 4, '#ff4a6a'), P.px(12, 4, '#ff4a6a'), P.px(11, 1, '#dcd8ff'))),
 }
 for name, (w, h, fn) in ENEMIES.items(): make(f'enemies/{name}.png', w, h, fn)
 

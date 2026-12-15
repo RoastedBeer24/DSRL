@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "desert"
 var name := "태양의 사막 하늘"
@@ -133,11 +134,39 @@ static func nefer_l2(g, e) -> void:
 			g2.efx("efx-desert-sun", x, 8.0, {"sp": 0.82 / 0.9, "sc": 0.55, "a": 0.9})
 			g2.beam(x, -4.0, P.DOWN, {"warn": 0.9, "life": 0.3, "width": 12.0, "color": "ffe08a"}))
 
+# 모래 폭풍(2페이즈): 바람 세기(초당 밀리는 거리), 방향이 바뀌는 주기(초), 바뀌기 전 예고(초) (임시값)
+const NF := {"wind": 42.0, "flip": 4.0, "turn_warn": 0.8}
+
+## 네페르가 직접 그리는 것 (양쪽): 모래 폭풍 페이즈에 지금 바람 방향으로 쓸려 가는 모래 줄기.
+## 바람이 바뀌기 직전(turn_warn)에는 줄기가 느려지며 소용돌이로 말려, 곧 방향이 바뀐다는 것을 보인다
+static func nefer_draw(c, g, e) -> void:
+	if e.state != "fight" or e.dead or e.phase != 1: return
+	var tm: float = e.pt if g.auth else e.st
+	var dir: float = 1.0 if int(tm / NF.flip) % 2 == 0 else -1.0
+	var left: float = NF.flip - fmod(tm, NF.flip)
+	var turn: float = clampf(1.0 - left / NF.turn_warn, 0.0, 1.0)
+	var sand := Color("ffd890")
+	for i in 36:
+		var sp: float = 150.0 + float(i * 37 % 80)
+		var y: float = fposmod(i * 113.0 + sin(tm * 1.1 + i) * 10.0, g.H)
+		var x: float = fposmod(i * 61.0 + dir * tm * sp * (1.0 - 0.7 * turn), g.W + 40.0) - 20.0
+		var ln: float = (6.0 + float(i % 4) * 3.0) * (1.0 - 0.6 * turn)
+		var p0 := Vector2(x, y)
+		D.streak(c, p0 - Vector2(dir * ln, -ln * 0.1), p0, sand, (0.35 + float(i % 3) * 0.15) * (1.0 - 0.5 * turn), 1.0)
+	if turn > 0.0:
+		# 소용돌이: 화면 몇 곳에서 모래가 말린다
+		for j in 3:
+			var q := Vector2(g.W * (0.2 + 0.3 * j), 150.0 + 90.0 * j)
+			var a0: float = tm * 8.0 * -dir + j
+			D.ring(c, q, 10.0 + 6.0 * turn, sand, 0.6 * turn, a0, a0 + 2.4, 1.2)
+			D.ring(c, q, 5.0 + 3.0 * turn, sand, 0.5 * turn, a0 + PI, a0 + PI + 2.0, 1.0)
+
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태양의 눈", "모래 폭풍", "일식"],
+	"draw": func(c, g, e): nefer_draw(c, g, e),
 	# 구역 겹: 2구역 케프리의 태양 공, 3구역 + 태양의 배
 	"layers": [func(g, e): nefer_l1(g, e), func(g, e): nefer_l2(g, e)],
 	"sand": [1],     # 이 페이즈에서는 모래 폭풍이 분다 (탄이 바람에 밀린다)
@@ -152,7 +181,7 @@ var boss := {
 			if P.tick(g, e, "r", 0.9): P.ring(g, e, 14, 76.0, e.t, "orb:gold"),
 		# 2) 모래 폭풍: 바람에 밀리는 모래알이 쏟아지고, 스카라베가 갈라진다. 바람은 4초마다 방향을 바꾼다
 		func(g, e):
-			var wind: float = 42.0 if int(e.pt / 4.0) % 2 == 0 else -42.0
+			var wind: float = NF.wind if int(e.pt / NF.flip) % 2 == 0 else -NF.wind
 			if P.tick(g, e, "s", 0.11): g.shoot(10.0 + g.rng.randf() * (g.W - 20.0), -4.0, P.DOWN, 80.0 + g.rng.randf() * 30.0, "grain:gold", {"wx": wind})
 			if P.tick(g, e, "c", 1.7):
 				g.boss_attack(e)
@@ -208,9 +237,11 @@ static func scorpion_2(g, e) -> void:
 		g.efx("efx-gather-green", x, y, {"sp": 0.5 / 0.9})
 		P.mark(g, x, y, 0.9, "potion:green", func(g2, mx, my):
 			g2.efx("efx-desert-venom", mx, my, {"sc": 1.2, "a": 0.85})
+			# 웅덩이 그림을 실어 두는 탄 (그림만. 판정 없음)
+			g2.shoot(mx, my, P.DOWN, 0.0, "potion:green", {"ghost": 99.0, "tag": "pool", "fuse": SS.pool_t, "nopop": true})
 			for i in 6:
 				var a: float = float(i) / 6.0 * TAU
-				g2.shoot(mx + cos(a) * 10.0, my + sin(a) * 10.0, a, 8.0, "potion:green", {"ghost": 0.15, "fuse": 2.6}), false)
+				g2.shoot(mx + cos(a) * 10.0, my + sin(a) * 10.0, a, SS.pool_sp, "potion:green", {"ghost": 0.15, "fuse": SS.pool_t}), false)
 	if P.tick(g, e, "r", 1.6): P.ring(g, e, 10, 58.0, e.t, "scarab:gold")
 
 ## 독침: 조준선 0.6초 → 그 줄로 빠른 독침 셋. 쏘는 순간 꼬리 끝에서 독침이 찌르듯 뻗는다(efx-desert-sting)
@@ -264,10 +295,59 @@ static func _whirl(g, e) -> void:
 	P.warn_line(g, x, y, a, 0.9, 20.0, "f0d090", 300.0)
 	P.later(g, e, 0.9, func(g2, _e2):
 		g2.efx("efx-desert-dust", 6.0 if left else g2.W - 6.0, y, {"sc": 1.3, "a": 0.85})
+		# 회오리 몸통을 실어 나르는 탄 (그림만. 판정 없음): 보스 그리기가 이 자리에 회오리를 세운다
+		g2.shoot(x, y, a, SS.tw_sp, "grain:gold", {"ghost": 99.0, "tag": "twister", "fuse": (g2.W + 30.0) / SS.tw_sp, "nopop": true})
 		for j in 10:
 			g2.shoot(x, y + (j % 2) * 8.0 - 4.0, a, 80.0 + j * 4.0, "grain:orange", {"wa": 0.35, "wf": 6.0})
 		for j in 6:
 			g2.shoot(x, y, a, 60.0 + j * 30.0, "grain:gold", {"halt": 1.0 + j * 0.15, "hold": 1.2, "halt_aim": true}))
+
+# 그림(보기용) 수치: 회오리가 가로지르는 빠르기, 독 웅덩이가 남는 시간·번지는 빠르기 (임시값)
+const SS := {"tw_sp": 98.0, "pool_t": 2.6, "pool_sp": 8.0}
+
+## 모래 회오리 한 줄기 (코드 그림): 발밑은 가늘고 위로 갈수록 넓어지는 도는 모래 고리 + 둘레를 도는 모래알
+static func _twister(c, x: float, y: float, t: float, k: float) -> void:
+	var sand := Color("f0d090")
+	for i in 9:
+		var h: float = float(i) / 8.0
+		var cy: float = y + 14.0 - h * 64.0
+		var rx: float = (4.0 + h * 20.0) * k
+		var sway: float = sin(t * 5.0 + h * 3.0) * 4.0 * h
+		var ph: float = t * 11.0 + i * 0.9
+		c.draw_set_transform(Vector2(x + sway, cy) + D.off, 0.0, Vector2(1.0, 0.32))
+		c.draw_arc(Vector2.ZERO, rx, 0.0, TAU, 20, Color(sand, 0.4 * k), 4.0, true)
+		c.draw_arc(Vector2.ZERO, rx, ph, ph + 2.4, 10, Color(1.0, 0.95, 0.8, 0.9 * k), 2.0, true)
+		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+		# 띠를 도는 모래알
+		var gp := Vector2(x + sway + cos(ph) * rx, cy + sin(ph) * rx * 0.32)
+		c.draw_rect(Rect2(gp.x - 0.5, gp.y - 0.5, 1.5, 1.5), Color(1, 0.9, 0.6, k))
+	var gx := Vector2(x, y - 20.0) + D.off
+	D.glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c2.draw_circle(gx, 28.0 * k, Color(0.16 * k, 0.12 * k, 0.05 * k), true, -1.0, true))
+
+## 모래 정령 소녀가 직접 그리는 것 (양쪽): 가로지르는 회오리
+static func sandspirit_draw(c, g, _e) -> void:
+	for b in g.bul:
+		if b.dead or b.tag != "twister": continue
+		var k: float = clampf(b.t / 0.25, 0.0, 1.0) * clampf((b.fuse - b.t) / 0.3, 0.0, 1.0)
+		_twister(c, b.x, b.y, b.t, k)
+
+## 전갈 수인 전사가 직접 그리는 것 (양쪽): 독이 떨어진 자리에 남아 번지는 독 웅덩이와 끓는 거품
+static func scorpion_draw(c, g, _e) -> void:
+	for b in g.bul:
+		if b.dead or b.tag != "pool": continue
+		var k: float = clampf(b.t / 0.2, 0.0, 1.0) * clampf((SS.pool_t - b.t) / 0.5, 0.0, 1.0)
+		var r: float = 10.0 + SS.pool_sp * b.t
+		c.draw_set_transform(Vector2(b.x, b.y) + D.off, 0.0, Vector2(1.0, 0.55))
+		c.draw_circle(Vector2.ZERO, r + 2.0, Color(0.1, 0.3, 0.05, 0.35 * k))
+		c.draw_circle(Vector2.ZERO, r, Color(0.35, 0.85, 0.2, 0.28 * k))
+		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(0.7, 1.0, 0.45, 0.7 * k), 1.0, true)
+		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+		for i in 4:
+			var q: float = fmod(b.t * 1.6 + i * 0.27, 1.0)
+			var bp := Vector2(b.x + cos(i * 2.1 + b.id) * r * 0.55, b.y + sin(i * 1.7 + b.id) * r * 0.28)
+			c.draw_arc(bp, 1.0 + q * 2.0, 0.0, TAU, 8, Color(0.8, 1.0, 0.6, (1.0 - q) * k), 1.0, true)
 
 # ── 중간보스 겹 (3구역에서만)
 const SCORPION_BEAT := [1.9, 1.7]
@@ -301,9 +381,11 @@ var midbosses := [
 	{"id": "scorpion", "name": "전갈 수인 전사", "title": "모래 속의 독침", "color": "e8a040",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["독침", "독 웅덩이"],
 		"phases": [func(g, e): scorpion_1(g, e), func(g, e): scorpion_2(g, e)],
+		"draw": func(c, g, e): scorpion_draw(c, g, e),
 		"layers": [func(g, e): scorpion_l1(g, e)]},
 	{"id": "sandspirit", "name": "모래 정령 소녀", "title": "흩날리는 모래", "color": "f0d090",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["모래 회오리", "쌍둥이 회오리"],
 		"phases": [func(g, e): sandspirit_1(g, e), func(g, e): sandspirit_2(g, e)],
+		"draw": func(c, g, e): sandspirit_draw(c, g, e),
 		"layers": [func(g, e): sandspirit_l1(g, e)]},
 ]

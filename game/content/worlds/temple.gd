@@ -36,8 +36,9 @@ static func prison(g, e, n: int, rad: float, dim := false) -> void:
 		var spl: bool = i % 2 == 0
 		g.shoot(x, y, a + PI, 46.0, "bubble:cyan", {"ghost": 0.6, "acc": -1.3, "max": 0.0, "fuse": 2.2 + (i % 2) * 0.15, "on_fuse": func(g2, b):
 			if spl: g2.efx(sfx, b.x, b.y, {"sc": 0.8})
-			g2.shoot(b.x, b.y, b.ang, 70.0, "orb:cyan")
-			g2.shoot(b.x, b.y, b.ang + PI, 70.0, "orb:cyan")})
+			# 기체 곁에서 터지므로 잠깐 흐리게 맺혔다 날아간다
+			g2.shoot(b.x, b.y, b.ang, 70.0, "orb:cyan", {"ghost": 0.18})
+			g2.shoot(b.x, b.y, b.ang + PI, 70.0, "orb:cyan", {"ghost": 0.18})})
 
 ## 바닥(체력 12% 아래) · 커튼콜: 양옆에서 음표 줄기가 들어오고, 그 사이의 틈이 위아래로 굽이친다 + 거품 부채
 static func finale(g, e) -> bool:
@@ -223,7 +224,7 @@ static func crabgate_2(g, e) -> void:
 static func _gate(g, e, flat: bool) -> void:
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
-	var o := {"warn": 1.1, "life": 0.5, "color": "ff7a50"}
+	var o := {"warn": 1.1, "life": 0.5, "color": "ff7a50", "style": "water"}   # 물의 문 그림 (draw.gd _wall)
 	if not flat:
 		var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 120.0, 40.0, g.W - 40.0)
 		var gw := 46.0

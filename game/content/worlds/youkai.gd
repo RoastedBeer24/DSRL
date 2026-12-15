@@ -2,6 +2,8 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
+const TZ = preload("res://game/content/worlds/tsuzura.gd")
 
 var id := "youkai"
 var name := "요괴의 하늘"
@@ -19,6 +21,9 @@ var enemies := {
 			P.ring(g, e, 6 + 2 * g.zone, 68.0, e.v.a, "rice:orange")},
 	"c": {"spr": "kasa", "hp": 16.0, "r": 7.0, "score": 200, "fire": func(g, e):
 		if P.tick(g, e, "a", 1.3): P.fan(g, e, P.DOWN, 3, 0.5, 96.0, "rice:pink")},
+	# 츠즈라가 은실로 내려보내는 새끼 거미 (보스가 부르는 졸개. 패턴은 tsuzura.gd 의 spiderling)
+	"spiderling": {"spr": "spiderling", "hp": 18.0, "r": 7.0, "score": 150, "fire": func(g, e): TZ.spiderling(g, e),
+		"death": func(g, e): g.efx("efx-tsuzura-burst", e.x, e.y, {"sc": 0.6})},
 }
 
 # 구역 끝의 보스. 그림은 assets/bosses/<id>-*, 대화는 story/<캐릭터>.json 의 <id>.
@@ -101,6 +106,80 @@ static func kuroha_l2(g, e) -> void:
 			var kind: String = "flame:violet" if i % 2 else "flame:orange"
 			g2.shoot(x0, y, a, KL.pr_sp, kind, {"wa": 0.32, "wf": 2.6}))
 
+
+# ══ 쿠로하 연출 (보기용. 호스트·게스트가 각자 그린다. 시각은 호스트 e.pt, 게스트 e.st — 페이즈가 시작될 때 둘 다 0)
+## fd: 2페이즈 여우불 무희(반지름, 도는 빠르기 rad/초, 탄 간격). tl: 3페이즈 꼬리(길이, 부채 폭, 흔들림)
+const KB := {"fd_r": 20.0, "fd_w": 3.44, "fd_iv": 0.09,
+	"tl_len": 50.0, "tl_spread": 2.5, "tl_sway": 0.45, "tl_sw": 0.8}
+
+static func _tm(g, e) -> float:
+	return e.pt if g.auth else e.st
+
+## 3페이즈 꼬리 i(0~8)의 불줄기 방향: 예전 아홉 갈래 부채 그대로 (아래로, 좌우로 흔들림)
+static func tail_shot(i: int, tm: float) -> float:
+	return P.DOWN + sin(tm * KB.tl_sw) * KB.tl_sway + (i / 8.0 - 0.5) * KB.tl_spread
+
+## 꼬리 i 의 한 점 (u 0 뿌리 ~ 1 끝). 꼬리는 불줄기 방향을 위로 비춘 쪽으로 부채처럼 펼쳐지고, 끝이 살랑인다
+static func tail_pt(e, i: int, tm: float, u: float) -> Vector2:
+	var a: float = -P.DOWN - (tail_shot(i, tm) - P.DOWN) * 0.95
+	var bend: float = 0.4 * sin(tm * 1.7 + i * 0.9) * u * u
+	var base := Vector2(e.x, e.y + 10.0)
+	return base + Vector2.from_angle(a + bend) * KB.tl_len * (0.25 + 0.75 * u)
+
+static func tail_tip(e, i: int, tm: float) -> Vector2:
+	return tail_pt(e, i, tm, 1.0)
+
+static func kuroha_draw_back(c: CanvasItem, g, e) -> void:
+	if e.phase != 2 or not (e.state == "fight" or e.state == "down"): return
+	var tm: float = _tm(g, e)
+	var k: float = clampf(tm / 0.8, 0.0, 1.0) if e.state == "fight" else 1.0
+	var rim := Color("ff4a6a")
+	# 아홉 꼬리: 붉은 테두리 → 먹빛 속 (반투명 그림자). 바깥 꼬리부터
+	for pass_ in 2:
+		for j in 9:
+			var i: int = [0, 8, 1, 7, 2, 6, 3, 5, 4][j]
+			for s in 9:
+				var u: float = s / 8.0 * k
+				var q: Vector2 = tail_pt(e, i, tm, u)
+				var r: float = 2.4 + 4.6 * sin(PI * minf(u * 1.1, 1.0)) * (1.0 - 0.3 * u)
+				if pass_ == 0: c.draw_circle(q, r + 1.0, Color(rim, 0.8))
+				else: c.draw_circle(q, r, Color(0.16, 0.06, 0.2).lerp(Color(0.45, 0.1, 0.25), u * u))
+	# 꼬리 끝의 여우불 (불줄기가 나오는 자리). 위로 일렁인다
+	for i in 9:
+		var q: Vector2 = tail_pt(e, i, tm, k)
+		flame(c, g, q, "flame:red", 1.3 + 0.2 * sin(g.time * 11.0 + i), P.DOWN + 0.25 * sin(g.time * 7.0 + i * 1.3), k)
+
+## 여우불 하나 (탄 그림을 키워 그린다, 빛 번짐 포함). ang 은 불꽃 머리가 향하는 쪽
+static func flame(c: CanvasItem, g, q: Vector2, kind: String, sc: float, ang: float, a: float) -> void:
+	var d: Dictionary = g.A.bullets[kind]
+	var t: Texture2D = d.tex
+	var half := Vector2(t.get_width() / 2.0, t.get_height() / 2.0)
+	var pos: Vector2 = q + D.off
+	c.draw_set_transform(pos, ang, Vector2(sc, sc))
+	c.draw_texture(t, -half, Color(1, 1, 1, a))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	if d.glow: D.glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(D.PAD, D.PAD), d.glow.get_size()), Transform2D(ang, Vector2(sc, sc), 0.0, pos), Color(a, a, a)])
+
+static func kuroha_draw(c: CanvasItem, g, e) -> void:
+	if e.phase != 1 or e.state != "fight": return
+	var tm: float = _tm(g, e)
+	var k: float = clampf(tm / 0.6, 0.0, 1.0)
+	var cp := Vector2(e.x, e.y)
+	# 윤무의 자취 (옅은 고리) + 바깥을 반대로 도는 작은 여우불 넷
+	D.ring(c, cp, KB.fd_r, Color("b47aff"), 0.35 * k, 0.0, TAU, 1.0)
+	for j in 4:
+		var a2: float = -tm * 1.3 + j * TAU / 4.0
+		var q2: Vector2 = cp + Vector2.from_angle(a2) * (KB.fd_r + 13.0)
+		flame(c, g, q2, "flame:violet", 1.0 + 0.15 * sin(g.time * 9.0 + j), P.DOWN, 0.55 * k)
+	# 두 무희: 나선 탄이 나오는 여우불 (꼬리처럼 빛 자국을 끈다)
+	for i in 2:
+		var a: float = tm * KB.fd_w + i * PI
+		var q: Vector2 = cp + Vector2.from_angle(a) * KB.fd_r
+		var qb: Vector2 = cp + Vector2.from_angle(a - 0.7) * KB.fd_r
+		D.streak(c, qb, q, Color("c890ff"), 0.8 * k, 2.0)
+		flame(c, g, q, "flame:violet", 2.2 + 0.25 * sin(g.time * 12.0 + i * 3.0), a + PI / 2.0, k)
+		D.ring(c, q, 4.0 + sin(g.time * 10.0 + i) * 0.8, Color("e0c0ff"), 0.7 * k, 0.0, TAU, 1.0)
+
 var boss := {
 	"id": "kuroha", "name": "쿠로하", "title": "검은 여우 무녀", "color": "ff6a7a", "music": "boss-kuroha",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -119,11 +198,12 @@ var boss := {
 				e.v.a = e.v.get("a", 0.0) + 0.4
 				P.ring(g, e, 10, 60.0, e.v.a, "flame:red")
 				g.efx("efx-youkai-foxfire-ring", e.x, e.y),   # 이펙트: 여우불 화환
-		# 2) 두 갈래로 감기는 여우불 나선 + 노리는 부적 세 장
+		# 2) 여우불 윤무: 쿠로하 둘레를 도는 두 여우불이 나선을 흘리고(여우불에서 탄이 나온다), 노리는 부적 세 장
 		func(g, e):
-			if P.tick(g, e, "s", 0.09):
-				e.v.a = e.v.get("a", 0.0) + 0.31
-				for i in 2: g.shoot(e.x, e.y, e.v.a + i * PI, 78.0, "flame:violet", {"av": 0.3})
+			if P.tick(g, e, "s", KB.fd_iv):
+				for i in 2:
+					var a: float = e.pt * KB.fd_w + i * PI
+					g.shoot(e.x + cos(a) * KB.fd_r, e.y + sin(a) * KB.fd_r, a, 78.0, "flame:violet", {"av": 0.3})
 			if P.tick(g, e, "f", 1.7):
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
@@ -134,8 +214,11 @@ var boss := {
 		# 3) 아홉 꼬리: 아홉 갈래 불줄기가 좌우로 쓸고, 잠깐 쫓아오는 부적이 섞인다
 		func(g, e):
 			if finale(g, e): return
+			# 아홉 그림자 꼬리 끝에서 불줄기가 나간다 (꼬리는 draw_back 이 그린다. 방향은 예전 부채와 같다)
 			if P.tick(g, e, "s", 0.28):
-				P.fan(g, e, P.DOWN + sin(e.pt * 0.8) * 0.45, 9, 2.5, 104.0, "flame:red")
+				for i in 9:
+					var q: Vector2 = tail_tip(e, i, e.pt)
+					g.shoot(q.x, q.y, tail_shot(i, e.pt), 104.0, "flame:red")
 			if P.tick(g, e, "h", 2.4):
 				g.boss_attack(e)
 				g.efx("efx-youkai-seal", 0.0, 0.0, {"follow": e.id, "under": true})   # 이펙트: 쫓아오는 부적을 띄우는 먹 인장
@@ -144,6 +227,9 @@ var boss := {
 	],
 	# 구역에 따른 겹: 2구역 균열 꿰매기, 3구역 + 여우의 혼례 행렬
 	"layers": [func(g, e): kuroha_l1(g, e), func(g, e): kuroha_l2(g, e)],
+	# 보기용: 2페이즈 여우불 무희, 3페이즈 아홉 그림자 꼬리 (몸 뒤)
+	"draw": func(c, g, e): kuroha_draw(c, g, e),
+	"draw_back": func(c, g, e): kuroha_draw_back(c, g, e),
 }
 
 # 요괴 세계의 다른 구역 보스: 츠즈라 (구역마다 쿠로하와 무작위로 고른다). 정의는 tsuzura.gd
@@ -165,6 +251,25 @@ var nihil := {
 }
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
+## 가라카사 연출 수치 (임시값): 물결 시작 반지름·흐림, 두 우산 자리(보스에서 가로·세로), 우산 그림 배율
+const KR := {"rp_r0": 10.0, "rp_ghost": 0.3, "um_dx": 44.0, "um_dy": 6.0, "um_sc": 1.5}
+
+## 2페이즈 두 우산 (보기용): 양옆에 떠 있는 우산 요괴가 빗방울을 털 방향으로 기울어 돈다. 털기 직전(맺힐 때) 크게 흔들린다
+static func karakasa_draw(c: CanvasItem, g, e) -> void:
+	if e.phase != 1 or e.state != "fight": return
+	var tm: float = _tm(g, e)
+	var k: float = clampf(tm / 0.6, 0.0, 1.0)
+	var s: Dictionary = g.A.enemies["kasa"]
+	var t: Texture2D = s.tex
+	for i in 2:
+		var off: float = 0.0 if i == 0 else 1.1
+		var sd: float = -1.0 if i == 0 else 1.0
+		var q := Vector2(e.x + sd * KR.um_dx * k, e.y + KR.um_dy + sin(tm * 2.2 + i * 2.0) * 2.0)
+		var tilt: float = sin(tm * 0.8 + off) * 0.7 + sin(tm * 14.0) * 0.06
+		c.draw_set_transform(q + D.off, tilt, Vector2(KR.um_sc, KR.um_sc) * k)
+		c.draw_texture(t, -t.get_size() / 2.0)
+		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+
 # 가라카사 소녀: 우산이 도는 쪽으로 빗방울을 털고, 내려앉은 자리에서 물결이 퍼진다
 static func karakasa_1(g, e) -> void:
 	P.run_later(g, e)
@@ -175,8 +280,8 @@ static func karakasa_2(g, e) -> void:
 	P.run_later(g, e)
 	# 두 우산: 양옆 두 곳에서 번갈아 빗방울
 	e.v.pos = Vector2(g.W / 2, 80.0)
-	_umbrella(g, e, e.x - 44.0, e.y + 6.0, 2.2, "a")
-	_umbrella(g, e, e.x + 44.0, e.y + 6.0, 2.2, "b", 1.1)
+	_umbrella(g, e, e.x - KR.um_dx, e.y + KR.um_dy, 2.2, "a")
+	_umbrella(g, e, e.x + KR.um_dx, e.y + KR.um_dy, 2.2, "b", 1.1)
 	if P.tick(g, e, "w", 3.2): _ripple(g, e)
 
 ## 빗방울: 우산이 가리키는 방향이 천천히 돌고, 그쪽으로 맺혔다 날아가는 부채꼴
@@ -196,7 +301,10 @@ static func _ripple(g, e) -> void:
 	g.efx("efx-youkai-drip", tp.x, tp.y)
 	P.mark(g, tp.x, tp.y, 1.0, "bubble:cyan", func(g2, x, y):
 		g2.efx("efx-youkai-splash", x, y)
-		P.ring_at(g2, x, y, 12, 40.0, 0.0, "bubble:cyan"), false)
+		# 물결은 표식 둘레(반지름 KR.rp_r0)에서 흐리게 일어나 바깥으로 번진다 (가운데에 서 있어도 몸 위에서 생기지 않는다)
+		for i in 12:
+			var a: float = i * TAU / 12.0
+			g2.shoot(x + cos(a) * KR.rp_r0, y + sin(a) * KR.rp_r0, a, 40.0, "bubble:cyan", {"ghost": KR.rp_ghost}), false)
 
 # 뇌수 수인: 깜빡이는 표식 위로 번개가 떨어진다
 static func raijuu_1(g, e) -> void:
@@ -289,7 +397,8 @@ var midbosses := [
 	{"id": "karakasa", "name": "가라카사 소녀", "title": "빗속의 우산 요괴", "color": "6ab0ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["우산 빗방울", "두 우산"],
 		"phases": [func(g, e): karakasa_1(g, e), func(g, e): karakasa_2(g, e)],
-		"layers": [func(g, e): karakasa_l(g, e)]},
+		"layers": [func(g, e): karakasa_l(g, e)],
+		"draw": func(c, g, e): karakasa_draw(c, g, e)},
 	{"id": "raijuu", "name": "뇌수 수인", "title": "번개를 타는 짐승", "color": "ffe04a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["낙뢰", "번개 격자"],
 		"phases": [func(g, e): raijuu_1(g, e), func(g, e): raijuu_2(g, e)],

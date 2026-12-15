@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 
 var id := "library"
 var name := "별의 도서관 하늘"
@@ -17,6 +18,8 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.8): P.fan(g, e, P.aim(g, e), 3, 0.36, 112.0, "glyph:blue"),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.1, "glyph:violet")},
+	# 문어 수인이 펼쳐 띄우는 마법서 (졸개. 잡을 수 있다). 웨이브에는 나오지 않는다
+	"book": {"spr": "flybook", "hp": 60.0, "r": 8.0, "score": 150, "fire": func(g, e): book_tick(g, e)},
 }
 
 const COL := "a98bff"
@@ -41,6 +44,7 @@ static func fold_x(g, x: float) -> float:
 
 # ── 책장 넘기기: 화면 위 모서리를 축으로 한 장씩 넘기듯 글자 줄기가 쓸고 지나간다
 static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
+	if t < g.dt * 1.5: g.boss_attack(e, "attack2")   # 모션: 책장을 넘기며 글자가 원을 그린다
 	if P.tick(g, e, "pg", 0.11):
 		var k: float = clamp(t / dur, 0.0, 1.0)
 		var px: float = 0.0 if from_left else g.W
@@ -51,7 +55,7 @@ static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
 
 # ── 별자리: 별이 자리를 잡는 동안 별과 별 사이에 점선 예고 → 선분 광선
 static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
-	g.boss_attack(e)
+	g.boss_attack(e, "attack3")   # 모션: 두 책을 펼치고 별자리를 긋는다
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
 		# 0.8초에 자리를 잡고, 광선이 끝나면 작게 흩어진다
@@ -60,7 +64,7 @@ static func constellation(g, e, pts: Array, loop: bool, warn: float) -> void:
 		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
 			"fuse": warn + 0.55, "on_fuse": func(g2, b):
 				g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 별이 흩어진다
-				P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet")})
+				P.ring_at(g2, b.x, b.y, 6, 56.0, g2.rng.randf() * TAU, "glyph:violet", {"ghost": 0.15})})
 	var n: int = pts.size()
 	for i in (n if loop else n - 1):
 		var a: Vector2 = pts[i]
@@ -94,7 +98,7 @@ var boss := {
 				e.v.k = e.v.get("k", 0) + 1
 				text_row(g, [e.v.gx], 36.0, "glyph:violet" if e.v.k % 2 else "glyph:blue", 78.0, 1.1)
 			if P.tick(g, e, "b", 1.8):
-				g.boss_attack(e)
+				g.boss_attack(e, "attack")   # 모션: 책에서 글자가 흘러나온다 (낭독)
 				P.fan(g, e, P.aim(g, e), 3, 0.24, 132.0, "rice:gold"),
 		# 2) 별자리 색인: 책장 넘기기(좌우 번갈아) 사이에 별자리 선분 광선
 		func(g, e):
@@ -119,7 +123,7 @@ var boss := {
 				e.v.gx = fold_x(g, e.v.get("gx", g.W / 2) + 70.0)
 				text_row(g, [e.v.gx, fold_x(g, e.v.gx + g.W / 2.0)], 34.0, "glyph:violet", 64.0, 1.4)
 			if low and P.tick(g, e, "g", 2.6):
-				g.boss_attack(e)
+				g.boss_attack(e, "attack2")
 				g.efx("efx-library-sigil", 0.0, 0.0, {"follow": e.id, "sc": 1.6, "sp": 1.3})   # 이펙트: 금서의 마법진
 				# 고리로 퍼졌다 멈추고, 다시 출발할 때 기체를 노린다
 				P.ring(g, e, 22, 90.0, e.t, "glyph:gold", {"halt": 0.6, "hold": 0.8, "halt_aim": true}),
@@ -138,29 +142,61 @@ var nihil := {
 }
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
-# 문어 수인: 둘레에 펼친 책마다 마법진이 맺히고, 책마다 다른 탄을 쏜다
+# 문어 수인: 촉수로 마법서를 펼쳐 둘레에 띄운다. 책은 실제 졸개(잡을 수 있다)라 저마다 마법진을 띄우고 제 탄을 쏜다.
+# 문어가 다시 촉수를 휘두르면 떠 있는 책이 한꺼번에 읽히고(일제 사격), 빈자리에는 새 책이 펼쳐진다
+const BOOK := {"life": 15.0, "iv": 2.4, "warn": 0.7, "call": 4.2, "r": 58.0}   # 책 졸개: 수명·사격 간격·마법진 예고·펼치기 간격·자리 반지름 (임시값. 체력은 enemies.book)
+
 static func octopus_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "b", 2.4): _books(g, e, 3)
-	if P.tick(g, e, "i", 2.0): _ink(g, e)
+	if P.tick(g, e, "b", BOOK.call): _books(g, e, 3)
+	if P.tick(g, e, "i", 2.2): _ink(g, e)
 
 static func octopus_2(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "b", 2.2): _books(g, e, 5)
-	if P.tick(g, e, "i", 1.7): _ink(g, e)
+	if P.tick(g, e, "b", BOOK.call - 0.4): _books(g, e, 5)
+	if P.tick(g, e, "i", 1.9): _ink(g, e)
 
-## 책 n 권: 보스 둘레 자리에 마법진(표식) → 책마다 부채꼴·고리·조준 중 하나
+## 책 자리 i (n 권 중): 문어 아래쪽 반원
+static func _book_slot(g, e, i: int, n: int) -> Vector2:
+	var a: float = PI + float(i + 1) / (n + 1) * PI
+	return Vector2(clamp(e.x + cos(a) * BOOK.r * (1.0 + n * 0.08), 14.0, g.W - 14.0), e.y + 34.0 - sin(a) * 30.0)
+
+## 마법서 펼치기: 이미 떠 있는 책은 곧바로 읽히고(마법진 → 사격), 빈자리에는 새 책이 문어에게서 날아가 펼쳐진다
 static func _books(g, e, n: int) -> void:
 	g.boss_attack(e)
+	var have := {}
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "book": have[int(f.v.get("slot", -1))] = f
 	for i in n:
-		var a: float = PI + float(i + 1) / (n + 1) * PI
-		var x: float = e.x + cos(a) * 50.0
-		var y: float = e.y + 20.0 + sin(a) * 24.0
-		var kind: int = (i + e.v.get("bk", 0)) % 3
-		# 이펙트: 책마다 마법진이 그려졌다가 0.8초에 터진다 (기본 모임·터짐 대신)
-		g.efx("efx-library-sigil", x, y)
-		P.mark(g, x, y, 0.8, "glyph:violet", func(g2, mx, my): _book_fire(g2, mx, my, kind), false)
+		if have.has(i):
+			_book_warn(g, have[i])
+			continue
+		var to := _book_slot(g, e, i, n)
+		var f = g.spawn_enemy("book", e.x, e.y + 10.0, "hold", "library")
+		f.v = {"by": e.y + 10.0, "life": BOOK.life, "to": to, "slot": i, "kind": (i + e.v.get("bk", 0)) % 3}
+		f.cd["f"] = BOOK.iv * (0.6 + 0.15 * i)
+		g.efx("efx-library-sigil", to.x, to.y, {"sp": 1.4, "a": 0.8})   # 이펙트: 책이 펼쳐질 자리에 마법진
 	e.v.bk = e.v.get("bk", 0) + 1
+
+## 책 졸개의 한 걸음 (호스트): 제자리로 날아가 떠 있다가, 마법진을 띄운 뒤 제 탄을 쏜다
+static func book_tick(g, e) -> void:
+	var to: Vector2 = e.v.get("to", Vector2(e.x, e.v.by))
+	e.x = lerp(e.x, to.x, min(1.0, g.dt * 4.0))
+	e.v.by = lerp(float(e.v.by), to.y, min(1.0, g.dt * 4.0))
+	if e.t < 0.8: return
+	if P.tick(g, e, "f", BOOK.iv): _book_warn(g, e)
+	if e.v.has("fz") and e.t >= e.v.fz:
+		e.v.erase("fz")
+		_book_fire(g, e.x, e.y, e.v.kind)
+	if e.t > e.v.life - 0.35 and not e.v.has("bye"):
+		e.v.bye = true
+		g.efx("efx-pop-violet", e.x, e.y)   # 이펙트: 다 읽힌 책이 덮이며 사라진다
+
+static func _book_warn(g, f) -> void:
+	if f.v.has("fz"): return
+	f.v.fz = f.t + BOOK.warn
+	f.cd["f"] = BOOK.iv
+	g.efx("efx-library-sigil", 0.0, 0.0, {"follow": f.id, "sp": 0.8 / BOOK.warn, "sc": 0.8})   # 이펙트: 책 위에 마법진 (예고)
 
 static func _book_fire(g, x: float, y: float, kind: int) -> void:
 	if kind == 0:
@@ -176,22 +212,55 @@ static func _ink(g, e) -> void:
 	g.efx("efx-library-ink", e.x, e.y + 6.0, {"rot": P.aim(g, e)})   # 이펙트: 먹물을 뿜는다
 	P.fan(g, e, P.aim(g, e) + (g.rng.randf() - 0.5) * 0.6, 3, 1.0, 38.0, "voidbig:violet")
 
-# 뱀 수인: 나선 길(예고)을 따라 감기는 탄줄, 낮게 휩쓰는 꼬리
+# 뱀 수인: 몸을 감은 두 마리 비늘 뱀(그림)이 보스 둘레를 돌며 머리에서 비늘 탄을 뱉어 감기는 나선이 되고, 낮게 휩쓰는 꼬리
+#   2페이즈는 두 뱀이 서로 반대로 돌아 나선이 엇갈린다. 뱀의 자리는 페이즈 시간으로만 정해 게스트도 같은 그림을 그린다
+const COIL := {"r": 22.0, "w1": 2.0, "w2": 1.875, "seg": 10}   # 머리 반지름·각속도(1·2페이즈)·마디 수 (임시값)
+
+static func coil_head(e, tm: float, i: int) -> Vector2:
+	var a: float = coil_a(e, tm, i)
+	return Vector2(e.x, e.y) + Vector2(cos(a), sin(a)) * COIL.r
+
+static func coil_a(e, tm: float, i: int) -> float:
+	if e.phase == 0: return tm * COIL.w1 + i * PI
+	return tm * COIL.w2 * (1.0 if i == 0 else -1.0)
+
 static func serpent_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "s", 0.14):
-		e.v.a = e.v.get("a", 0.0) + 0.28
-		for i in 2: g.shoot(e.x, e.y, e.v.a + i * PI, 74.0, "rice:green", {"av": 0.5})
+		for i in 2:
+			var q := coil_head(e, e.pt, i)
+			g.shoot(q.x, q.y, coil_a(e, e.pt, i), 74.0, "rice:green", {"av": 0.5})
 	if P.tick(g, e, "t", 3.0): _tail(g, e)
 
 static func serpent_2(g, e) -> void:
 	P.run_later(g, e)
 	# 엇갈린 나선
 	if P.tick(g, e, "s", 0.16):
-		e.v.a = e.v.get("a", 0.0) + 0.3
-		g.shoot(e.x, e.y, e.v.a, 72.0, "rice:green", {"av": 0.5})
-		g.shoot(e.x, e.y, -e.v.a, 72.0, "rice:gold", {"av": -0.5})
+		for i in 2:
+			var q := coil_head(e, e.pt, i)
+			g.shoot(q.x, q.y, coil_a(e, e.pt, i), 72.0, "rice:green" if i == 0 else "rice:gold", {"av": 0.5 if i == 0 else -0.5})
 	if P.tick(g, e, "t", 3.4): _tail(g, e)
+
+## 그리기 (보기용): 보스를 감고 도는 두 마리 비늘 뱀. 머리에서 탄이 나온다
+static func serpent_draw(c: CanvasItem, g, e) -> void:
+	if e.state != "fight" or e.dead: return
+	var tm: float = e.pt if g.auth else e.st
+	var ctr := Vector2(e.x, e.y)
+	for i in 2:
+		var a0: float = coil_a(e, tm, i)
+		var dir: float = 1.0 if e.phase == 0 or i == 0 else -1.0
+		var body := Color("3aa070") if i == 0 or e.phase == 0 else Color("b09a3a")
+		var belly := Color("b8f0a0") if i == 0 or e.phase == 0 else Color("ffe48a")
+		for j in range(COIL.seg, -1, -1):
+			var a: float = a0 - dir * j * 0.24
+			var r: float = COIL.r - j * 0.9 + sin(tm * 6.0 - j * 0.9) * 1.2
+			var q: Vector2 = ctr + Vector2(cos(a), sin(a)) * r
+			var sz: float = 3.2 - j * 0.17
+			c.draw_circle(q, sz + 0.8, Color(0.05, 0.12, 0.08, 0.85))
+			c.draw_circle(q, sz, body)
+			c.draw_circle(q + Vector2(-0.6, -0.6), sz * 0.45, belly)
+		var h: Vector2 = coil_head(e, tm, i)
+		D.dot(c, Rect2(h - Vector2(1, 1), Vector2(2, 2)), Color("ffe46a"), 0.7)
 
 ## 꼬리 휩쓸기: 아래쪽 가로 띠(예고) → 한쪽에서 낮게 쓸고 지나가는 물결 탄줄
 static func _tail(g, e) -> void:
@@ -284,5 +353,6 @@ var midbosses := [
 	{"id": "serpent", "name": "뱀 수인", "title": "서고를 감는 뱀", "color": "60c080",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["감기는 나선", "엇갈린 나선"],
 		"layers": [func(g, e): serpent_shed(g, e)],
-		"phases": [func(g, e): serpent_1(g, e), func(g, e): serpent_2(g, e)]},
+		"phases": [func(g, e): serpent_1(g, e), func(g, e): serpent_2(g, e)],
+		"draw": func(c, g, e): serpent_draw(c, g, e)},
 ]
