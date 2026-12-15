@@ -27,7 +27,7 @@ const VIO := "b47aff"
 #   ax·ay 균열 자리(화면 가운데에서 좌우로 번갈아)
 const NX := {"iv": 5.4, "fin_iv": 5.0, "first": 2.4, "open": 0.8, "rest": 1.4, "life": 2.3, "calm": 1.1, "ax": 94.0, "ay": 74.0}
 
-# 차원마다 메아리로 불러내는 보스 (차례대로 돈다). 둘째가 그 세계의 대표 구역 보스다 (종막은 둘째부터 되돌아온다)
+# 차원마다 메아리로 불러내는 보스 (순서 없이 무작위, echo_src). 둘째가 그 세계의 대표 구역 보스다
 const SRC := {
 	"youkai": ["tsuzura", "kuroha", "raijuu"],
 	"fantasy": ["mirabel", "noel", "runeknight"],
@@ -112,20 +112,19 @@ static func echo_busy(e, tm: float) -> bool:
 	return r[0] >= 0 and r[1] <= NX.rest
 
 ## k 번째 메아리가 불러내는 [세계 id, 보스 id]. 열린 차원 페이즈는 그 차원의 보스를 차례로,
-## 종막은 열었던 세 차원을 번갈아 (대표 구역 보스부터). 메아리를 정하지 않은 세계면 빈 배열
+## k 번째 메아리로 불러낼 [세계 id, 보스 id]. 보스는 그 차원의 셋 중에서 순서 없이 무작위(등장 때 정한 e.eord 수열).
+## 종막은 열었던 차원 가운데에서도 무작위. 메아리를 정하지 않은 세계면 빈 배열
 static func echo_src(e, k: int) -> Array:
 	if e.dims.is_empty() or e.phase < 1: return []
+	var x: int = e.eord[k % e.eord.size()] if not e.eord.is_empty() else k
 	var wid: String
-	var i: int
 	if e.phase >= 3:
-		wid = e.dims[k % e.dims.size()]
-		i = (k / e.dims.size() + 1) % 3
+		wid = e.dims[(x / 3) % e.dims.size()]
 	else:
 		wid = e.dims[min(e.phase - 1, e.dims.size() - 1)]
-		i = k % 3
 	var ids: Array = SRC.get(wid, [])
 	if ids.is_empty(): return []
-	return [wid, ids[i % ids.size()]]
+	return [wid, ids[(x % 3) % ids.size()]]
 
 ## k 번째 메아리의 균열 자리 (좌우 번갈아)
 static func echo_at(g, k: int) -> Vector2:

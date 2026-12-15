@@ -76,6 +76,7 @@ class Foe:
 	var flash := 0.0
 	var phase := 0
 	var dims: Array = []           # 최종보스: 페이즈 2부터 차례로 여는 세계 id
+	var eord: Array = []           # 최종보스: 차원 메아리로 불러낼 보스를 고르는 무작위 수열 (rift.gd 의 echo_src)
 	var state := "fight"       # 보스: enter → fight ⇄ shift → down → leave
 	var st := 0.0
 	var anim := "idle"
@@ -799,11 +800,17 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 			var j := rng.randi() % (i + 1)
 			var t = ws[i]; ws[i] = ws[j]; ws[j] = t
 		e.dims = ws.slice(0, def.dims)
+		# 메아리로 불러낼 보스는 순서 없이 무작위 (같은 보스가 바로 이어 나오지는 않게). 게스트도 같은 그림을 그리도록 'B' 로 보낸다
+		e.eord = []
+		for i in 96:
+			var x := rng.randi() % 9
+			while not e.eord.is_empty() and x % 3 == e.eord[-1] % 3: x = rng.randi() % 9
+			e.eord.append(x)
 	dim_id = ""
 	foes.append(e)
 	_foe_by_id[e.id] = e
 	boss = e
-	out.append(["B", e.id, world.id, e.mx, e.dims, mid, def.id])
+	out.append(["B", e.id, world.id, e.mx, e.dims, mid, def.id, e.eord])
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -1775,6 +1782,7 @@ func apply_event(e: Array) -> void:
 			f2.hp = f2.mx if f2.mx > 0.0 else 1e9
 			f2.state = "enter"
 			if e.size() > 4: f2.dims = e[4]
+			if e.size() > 7: f2.eord = e[7]
 			dim_id = ""
 			foes.append(f2)
 			_foe_by_id[f2.id] = f2
