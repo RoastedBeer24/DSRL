@@ -141,6 +141,9 @@ static func _corridor_shot(g, e) -> void:
 	var tp = g.target_for(bw.x, bw.y)
 	var a: float = atan2(tp.y - bw.y, tp.x - bw.x)
 	P.warn_line(g, bw.x, bw.y, a, K.ca_t, 3.0, COL, 600.0)
+	# 화살 줄이 나가는 동안 늑대는 입김을 참는다 (입김 부채와 겹치면 빠져나갈 틈이 없다)
+	for f in g.foes:
+		if not f.dead and f.key == "skadiwolf": f.cd["sn"] = maxf(f.cd.get("sn", 0.0), K.ca_t + K.ca_hush)
 	P.later(g, e, K.ca_t, func(g2, e2):
 		g2.efx("efx-flash-white", bw.x, bw.y, {"rot": a, "a": 0.8})
 		for i in K.ca_n:
