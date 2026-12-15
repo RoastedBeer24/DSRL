@@ -1,0 +1,237 @@
+{
+ "frames": [
+  {
+   "filename": "astreap-glyph-pop 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 1",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 2",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 3",
+   "frame": {
+    "x": 0,
+    "y": 28,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 4",
+   "frame": {
+    "x": 28,
+    "y": 28,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 5",
+   "frame": {
+    "x": 56,
+    "y": 28,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 6",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 7",
+   "frame": {
+    "x": 28,
+    "y": 56,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  },
+  {
+   "filename": "astreap-glyph-pop 8",
+   "frame": {
+    "x": 56,
+    "y": 56,
+    "w": 28,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 28
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "astreap-glyph-pop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 84,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "astreap-glyph-pop",
+    "from": 0,
+    "to": 8,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/astreap-glyph-pop",
+   "name": "DSRL astrea glyph pop",
+   "fps": 30,
+   "loop": false,
+   "frames": 9,
+   "frameSize": [
+    28,
+    28
+   ],
+   "pivot": [
+    14,
+    14
+   ],
+   "columns": 3
+  }
+ }
+}

@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "ignap-breath 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 1",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 2",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 3",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 4",
+   "frame": {
+    "x": 132,
+    "y": 104,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 5",
+   "frame": {
+    "x": 264,
+    "y": 104,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 6",
+   "frame": {
+    "x": 0,
+    "y": 208,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 7",
+   "frame": {
+    "x": 132,
+    "y": 208,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 8",
+   "frame": {
+    "x": 264,
+    "y": 208,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  },
+  {
+   "filename": "ignap-breath 9",
+   "frame": {
+    "x": 0,
+    "y": 312,
+    "w": 132,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 104
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ignap-breath.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 396,
+   "h": 416
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ignap-breath",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ignap-breath",
+   "name": "DSRL igna fire breath",
+   "fps": 24,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    132,
+    104
+   ],
+   "pivot": [
+    6,
+    52
+   ],
+   "columns": 3
+  }
+ }
+}

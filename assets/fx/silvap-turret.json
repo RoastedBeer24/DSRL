@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "silvap-turret 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 1",
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 2",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 3",
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 4",
+   "frame": {
+    "x": 0,
+    "y": 28,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 5",
+   "frame": {
+    "x": 30,
+    "y": 28,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 6",
+   "frame": {
+    "x": 60,
+    "y": 28,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 7",
+   "frame": {
+    "x": 90,
+    "y": 28,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 8",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 9",
+   "frame": {
+    "x": 30,
+    "y": 56,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 10",
+   "frame": {
+    "x": 60,
+    "y": 56,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  },
+  {
+   "filename": "silvap-turret 11",
+   "frame": {
+    "x": 90,
+    "y": 56,
+    "w": 30,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 28
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "silvap-turret.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 120,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "silvap-turret",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/silvap-turret",
+   "name": "DSRL silva vine bud",
+   "fps": 15,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    30,
+    28
+   ],
+   "pivot": [
+    13,
+    14
+   ],
+   "columns": 4
+  }
+ }
+}

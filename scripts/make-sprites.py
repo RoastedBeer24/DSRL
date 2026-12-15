@@ -585,6 +585,100 @@ def tal_paint(col, cheek):
     return f
 for cn, col, ck in (('white', MEARI_W, '#ff8aa0'), ('gold', MEARI_G, '#ff9a6a')): uv_sprite(f'bullets/tal-{cn}.png', 13, 14, tal_paint(col, ck))
 
+# 아스모(금서의 악마): 잉크 방울(어미, 오른쪽이 앞. 먹빛 몸에 자홍 테·흰 반짝임), 작은 잉크 방울(갈라져 나온 새끼),
+# 하트(자홍 빛 하트, 낙인·유혹), 검열 막대(검은 띠에 자홍 테, 'ㅁㅁㅁ' 세 칸. 돌지 않는다), 자홍 글자(사상 전파)
+ASMO_INK = {'violet': ['#b06aff', '#3a1458', '#1a0a26'], 'pink': ['#ff5fd0', '#4a1040', '#200818']}
+def drip_paint(rim, sdf):
+    r0, mid, ink = (rgba(c) for c in rim); wh = rgba('#ffffff')
+    def f(u, v):
+        dd = -sdf(u, v)
+        if dd < 0: return None
+        if dd < 0.75: return r0                                                      # 빛나는 테
+        if dd < 1.3: return lerp(r0, mid, (dd - 0.75) / 0.55)
+        if math.hypot(u - 0.9, v + 1.0) < 0.9: return lerp(wh, r0, 0.25)             # 반짝임 (앞쪽 위)
+        return lerp(mid, ink, min(1.0, (dd - 1.3) / 1.6))                             # 먹빛 속
+    return f
+for cn, col in ASMO_INK.items():
+    uv_sprite(f'bullets/blot-{cn}.png', 13, 11, drip_paint(col, teardrop(4.4, 9.5, 2.6)))
+    uv_sprite(f'bullets/drop-{cn}.png', 9, 7, drip_paint(col, teardrop(2.9, 6.2, 1.6)))
+def heart_sdf(u, v):
+    v = -v + 0.6
+    return min(math.hypot(u - 2.05, v - 1.0) - 2.6, math.hypot(u + 2.05, v - 1.0) - 2.6, poly([(-4.5, 0.4), (4.5, 0.4), (0, -5.2)])(u, v))
+for cn in ('pink', 'violet'): sdf_sprite(f'bullets/heart-{cn}.png', 13, 12, heart_sdf, energy(COLORS[cn]), cy=6.2)
+def censor_paint(rim):
+    r0 = rgba(rim); bk = rgba('#0c0610'); bk2 = rgba('#2a1830'); wh = rgba('#ffe8f6')
+    def f(u, v):
+        if abs(u) > 10 or abs(v) > 5: return None
+        if abs(u) > 9 or abs(v) > 4: return r0                                  # 자홍 테
+        # 'ㅁ' 세 칸: 가운데가 -5, 0, 5 인 4×4 네모 테 (속 2×2 는 비어 있다)
+        for cx in (-5.0, 0.0, 5.0):
+            du, dv = abs(u - cx), abs(v)
+            if du < 2.0 and dv < 2.0 and (du > 1.0 or dv > 1.0): return wh
+        return bk if v > -2.0 else bk2
+    return f
+uv_sprite('bullets/censor-pink.png', 20, 10, censor_paint('#ff5fd0'))
+sdf_sprite('bullets/glyph-pink.png', 12, 13, glyph_sdf, bright(COLORS['pink']), cy=6.5)
+
+# 멜리사(꿀벌 여왕): 꿀 칸 cell(꼭짓점이 위인 육각, 꿀이 찬 칸. 위가 번들거린다), 꿀 방울 honey(오른쪽이 앞인 물방울, 꼬리가 늘어진다),
+# 독침 sting(오른쪽이 뾰족한 가는 가시), 꿀 웅덩이 pool(물결진 가장자리의 둥근 꿀 덩이, 윤기 둘)
+HONEY = ['#7a3a06', '#ffb020', '#ffe9a0']
+AMBER = ['#6a2004', '#ff8a1a', '#ffd090']
+def hexp(r):
+    def f(u, v):
+        a = math.atan2(u, -v); rr = math.hypot(u, v)
+        k = math.cos(math.pi / 6) / math.cos(((a + math.pi / 6) % (math.pi / 3)) - math.pi / 6)
+        return rr - r * k
+    return f
+def honey_paint(col, shape, gloss):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff')
+    def f(u, v):
+        dd = -shape(u, v)
+        if dd < 0: return None
+        if dd < 0.75: return d
+        if any(math.hypot(u - gx, v - gy) < gr for gx, gy, gr in gloss): return wh
+        t = min(1.0, (dd - 0.75) / 2.6)
+        base = lerp(m, l, t * 0.6)
+        return lerp(base, l, max(0.0, min(1.0, (-u - v) / 9.0)))   # 왼쪽 위가 밝다
+    return f
+for cn, col in (('gold', HONEY), ('violet', COLORS['violet'])):
+    uv_sprite(f'bullets/cell-{cn}.png', 15, 16, honey_paint(col, hexp(7.4), [(-2.4, -2.6, 1.1), (-0.6, -3.6, 0.6)]))
+for cn, col in (('gold', HONEY), ('amber', AMBER)):
+    sdf_sprite(f'bullets/honey-{cn}.png', 13, 9, teardrop(3.0, 7, 2.0), energy(col))
+def sting_sdf(u, v): return poly([(7.2, 0), (-2.4, -2.1), (-6.4, 0), (-2.4, 2.1)])(u, v)
+for cn, col in (('gold', HONEY), ('violet', COLORS['violet'])): sdf_sprite(f'bullets/sting-{cn}.png', 15, 6, sting_sdf, bright(col), cx=7.5, cy=3)
+def pool_sdf(u, v):
+    a = math.atan2(v, u)
+    return math.hypot(u, v) - (9.6 + 0.35 * math.sin(a * 7) + 0.3 * math.sin(a * 3 + 1))
+uv_sprite('bullets/pool-gold.png', 24, 24, honey_paint(HONEY, pool_sdf, [(-3.6, -4.0, 1.4), (-0.8, -6.0, 0.8), (3.8, 3.0, 0.7)]))
+
+# 아우렐리아(황금룡): 깎은 보석 gem(위에서 본 팔각 브릴리언트 컷. 가운데 테이블 면, 둘레 여덟 면이 왼쪽 위 빛을 받아 밝고 어둡다.
+# red 루비·green 에메랄드·white 다이아몬드·gold 숨결에 굳은 금 조각상), 금박 조각 flake(오른쪽이 앞인 얇고 모난 조각, gold·white)
+GEMS = {'red': ['#5a0618', '#e8203e', '#ff9aaa'], 'green': ['#064a2a', '#18c070', '#9affc8'],
+        'white': ['#4a5a8a', '#c8d8ff', '#ffffff'], 'gold': ['#6a4808', '#e8b020', '#fff0a0']}
+def gem_paint(col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); dk = lerp(d, m, 0.35)
+    R, RT = 5.2, 2.4
+    def octo(u, v): return max(abs(u), abs(v), (abs(u) + abs(v)) / math.sqrt(2))
+    def f(u, v):
+        o = octo(u, v)
+        if o > R: return None
+        if R - o < 0.75: return d                                                     # 테
+        if abs(o - RT) < 0.4: return lerp(d, m, 0.6)                                  # 테이블 모서리 (어두운 선)
+        if o < RT:                                                                    # 테이블 면
+            if u + v < -1.2: return wh
+            return lerp(l, wh, 0.35)
+        sec = math.floor((math.atan2(v, u) + math.pi) / (math.pi / 4))
+        ca = -math.pi + (sec + 0.5) * math.pi / 4
+        lf = math.cos(ca - math.atan2(-1, -1))                                        # 왼쪽 위에서 오는 빛
+        if lf > 0.5: return lerp(l, wh, 0.3)
+        if lf > -0.2: return m
+        return dk
+    return f
+for cn, col in GEMS.items(): uv_sprite(f'bullets/gem-{cn}.png', 11, 11, gem_paint(col))
+FLAKE = {'gold': ['#6a4808', '#ffc83a', '#fff6c8'], 'white': ['#5a5a7a', '#f0f0ff', '#ffffff']}
+for cn, col in FLAKE.items():
+    sdf_sprite(f'bullets/flake-{cn}.png', 11, 7, poly([(-4.6, -1.2), (1.2, -2.6), (4.8, 0.4), (-1.6, 2.5)]), bright(col), cx=5.5, cy=3.5)
+
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
 make('ui/heart-empty.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#4a3040'), P.disc(8.5, 4.5, 2.6, '#4a3040'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#4a3040')))

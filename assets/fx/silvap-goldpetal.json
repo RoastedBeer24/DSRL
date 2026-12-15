@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "silvap-goldpetal 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 1",
+   "frame": {
+    "x": 38,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 2",
+   "frame": {
+    "x": 76,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 3",
+   "frame": {
+    "x": 0,
+    "y": 20,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 4",
+   "frame": {
+    "x": 38,
+    "y": 20,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 5",
+   "frame": {
+    "x": 76,
+    "y": 20,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 6",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 7",
+   "frame": {
+    "x": 38,
+    "y": 40,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 8",
+   "frame": {
+    "x": 76,
+    "y": 40,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  },
+  {
+   "filename": "silvap-goldpetal 9",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 38,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 20
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "silvap-goldpetal.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 114,
+   "h": 80
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "silvap-goldpetal",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/silvap-goldpetal",
+   "name": "DSRL silva golden petal",
+   "fps": 20,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    38,
+    20
+   ],
+   "pivot": [
+    24,
+    10
+   ],
+   "columns": 3
+  }
+ }
+}

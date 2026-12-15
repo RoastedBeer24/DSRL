@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "ignap-dragon 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 1",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 2",
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 3",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 4",
+   "frame": {
+    "x": 180,
+    "y": 132,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 5",
+   "frame": {
+    "x": 360,
+    "y": 132,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 6",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 7",
+   "frame": {
+    "x": 180,
+    "y": 264,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 8",
+   "frame": {
+    "x": 360,
+    "y": 264,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 9",
+   "frame": {
+    "x": 0,
+    "y": 396,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 10",
+   "frame": {
+    "x": 180,
+    "y": 396,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ignap-dragon 11",
+   "frame": {
+    "x": 360,
+    "y": 396,
+    "w": 180,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 132
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ignap-dragon.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 540,
+   "h": 528
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ignap-dragon",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ignap-dragon",
+   "name": "DSRL igna dragon shadow",
+   "fps": 20,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    180,
+    132
+   ],
+   "pivot": [
+    90,
+    66
+   ],
+   "columns": 3
+  }
+ }
+}

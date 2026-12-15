@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "astreap-bookmark 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 1",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 2",
+   "frame": {
+    "x": 0,
+    "y": 18,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 3",
+   "frame": {
+    "x": 44,
+    "y": 18,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 4",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 5",
+   "frame": {
+    "x": 44,
+    "y": 36,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 6",
+   "frame": {
+    "x": 0,
+    "y": 54,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "astreap-bookmark 7",
+   "frame": {
+    "x": 44,
+    "y": 54,
+    "w": 44,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 18
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "astreap-bookmark.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 88,
+   "h": 72
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "astreap-bookmark",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/astreap-bookmark",
+   "name": "DSRL astrea bookmark",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    44,
+    18
+   ],
+   "pivot": [
+    32,
+    9
+   ],
+   "columns": 2
+  }
+ }
+}

@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "silvap-bloom 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 1",
+   "frame": {
+    "x": 62,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 2",
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 3",
+   "frame": {
+    "x": 186,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 4",
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 5",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 6",
+   "frame": {
+    "x": 62,
+    "y": 64,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 7",
+   "frame": {
+    "x": 124,
+    "y": 64,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 8",
+   "frame": {
+    "x": 186,
+    "y": 64,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 9",
+   "frame": {
+    "x": 248,
+    "y": 64,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 10",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 11",
+   "frame": {
+    "x": 62,
+    "y": 128,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 12",
+   "frame": {
+    "x": 124,
+    "y": 128,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 13",
+   "frame": {
+    "x": 186,
+    "y": 128,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 14",
+   "frame": {
+    "x": 248,
+    "y": 128,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 15",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 16",
+   "frame": {
+    "x": 62,
+    "y": 192,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 17",
+   "frame": {
+    "x": 124,
+    "y": 192,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "silvap-bloom 18",
+   "frame": {
+    "x": 186,
+    "y": 192,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 64
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "silvap-bloom.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 310,
+   "h": 256
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "silvap-bloom",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/silvap-bloom",
+   "name": "DSRL silva bloom",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    62,
+    64
+   ],
+   "pivot": [
+    31,
+    32
+   ],
+   "columns": 5
+  }
+ }
+}

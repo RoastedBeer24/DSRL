@@ -1,0 +1,4 @@
+{
+  "_설명": "이그나(플레이어) 이펙트 변형: 청염(푸른 불꽃 숨결, 좁고 길다)",
+  "ignap-breath-blue": {"from": "ignap-breath", "opts": {"palette": ["#0a1440", "#1a3ac8", "#2a8aff", "#6ad0ff", "#c0f4ff", "#ffffff"], "spread": 0.24, "len": 122}}
+}

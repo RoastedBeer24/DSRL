@@ -197,6 +197,9 @@ static func igna_draw(c: CanvasItem, g, e) -> void:
 		D.ring(c, q, 6.0 + fl, Color("ff9a3a"), 0.7, 0.0, TAU, 1.5)
 		D.dot(c, Rect2(q - Vector2(1.5, 1.5), Vector2(3, 3)), Color(1, 1, 0.9), 0.8)
 
+# 두 번째 구역 보스: 황금룡 아우렐리아 (aurelia.gd). 구역마다 이그나와 무작위로 번갈아 나온다
+var more_bosses := [preload("res://game/content/worlds/aurelia.gd").new().boss]
+
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
 	"name": "용암 용의 둥지",

@@ -1,0 +1,5 @@
+{
+ "_doc": "멜리사(꿀벌 여왕) 보스 패턴 이펙트의 색 변형. nihil 은 니힐이 불러낸 보랏빛 메아리의 꿀 튐·웃음 박자",
+ "melissa-splash-nihil": {"from": "melissa-splash", "opts": {"palette": ["#2a0f4a", "#5a2a9a", "#9a6ae0", "#d0b4ff", "#ffffff"]}},
+ "melissa-ho-nihil": {"from": "melissa-ho", "opts": {"palette": ["#2a0f4a", "#5a2a9a", "#b48aff", "#e4d4ff", "#ffffff"]}}
+}

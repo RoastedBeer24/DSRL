@@ -1,0 +1,171 @@
+{
+ "frames": [
+  {
+   "filename": "melissa-bee 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  },
+  {
+   "filename": "melissa-bee 1",
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  },
+  {
+   "filename": "melissa-bee 2",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  },
+  {
+   "filename": "melissa-bee 3",
+   "frame": {
+    "x": 0,
+    "y": 30,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  },
+  {
+   "filename": "melissa-bee 4",
+   "frame": {
+    "x": 30,
+    "y": 30,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  },
+  {
+   "filename": "melissa-bee 5",
+   "frame": {
+    "x": 60,
+    "y": 30,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "melissa-bee.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 90,
+   "h": 60
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "melissa-bee",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/melissa-bee",
+   "name": "DSRL melissa worker bee",
+   "fps": 24,
+   "loop": true,
+   "frames": 6,
+   "frameSize": [
+    30,
+    30
+   ],
+   "pivot": [
+    15,
+    15
+   ],
+   "columns": 3
+  }
+ }
+}

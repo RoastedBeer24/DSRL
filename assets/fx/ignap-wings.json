@@ -1,0 +1,523 @@
+{
+ "frames": [
+  {
+   "filename": "ignap-wings 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 1",
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 2",
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 3",
+   "frame": {
+    "x": 372,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 4",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 5",
+   "frame": {
+    "x": 124,
+    "y": 80,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 6",
+   "frame": {
+    "x": 248,
+    "y": 80,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 7",
+   "frame": {
+    "x": 372,
+    "y": 80,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 8",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 9",
+   "frame": {
+    "x": 124,
+    "y": 160,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 10",
+   "frame": {
+    "x": 248,
+    "y": 160,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 11",
+   "frame": {
+    "x": 372,
+    "y": 160,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 12",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 13",
+   "frame": {
+    "x": 124,
+    "y": 240,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 14",
+   "frame": {
+    "x": 248,
+    "y": 240,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 15",
+   "frame": {
+    "x": 372,
+    "y": 240,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 16",
+   "frame": {
+    "x": 0,
+    "y": 320,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 17",
+   "frame": {
+    "x": 124,
+    "y": 320,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 18",
+   "frame": {
+    "x": 248,
+    "y": 320,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 19",
+   "frame": {
+    "x": 372,
+    "y": 320,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 20",
+   "frame": {
+    "x": 0,
+    "y": 400,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ignap-wings 21",
+   "frame": {
+    "x": 124,
+    "y": 400,
+    "w": 124,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 80
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ignap-wings.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 496,
+   "h": 480
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ignap-wings",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ignap-wings",
+   "name": "DSRL igna dragon wings",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    124,
+    80
+   ],
+   "pivot": [
+    62,
+    56
+   ],
+   "columns": 4
+  }
+ }
+}

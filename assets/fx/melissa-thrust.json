@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "melissa-thrust 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 1",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 2",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 3",
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 4",
+   "frame": {
+    "x": 72,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 5",
+   "frame": {
+    "x": 144,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 6",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 7",
+   "frame": {
+    "x": 72,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 8",
+   "frame": {
+    "x": 144,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 9",
+   "frame": {
+    "x": 0,
+    "y": 78,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 10",
+   "frame": {
+    "x": 72,
+    "y": 78,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  },
+  {
+   "filename": "melissa-thrust 11",
+   "frame": {
+    "x": 144,
+    "y": 78,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "melissa-thrust.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 216,
+   "h": 104
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "melissa-thrust",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/melissa-thrust",
+   "name": "DSRL melissa sting thrust",
+   "fps": 30,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    72,
+    26
+   ],
+   "pivot": [
+    6,
+    13
+   ],
+   "columns": 3
+  }
+ }
+}
