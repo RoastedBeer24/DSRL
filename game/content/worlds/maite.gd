@@ -26,7 +26,7 @@ const DOOM := "ff7048"     # 판결 받는 쪽 (✕)
 
 const K := {
 	# 1) 율법의 석판: 석판이 떠서(tb_v 초 뒤) 판결. 다음 석판은 tb_iv 초마다 마이트 좌우에 번갈아
-	"tb_iv": 2.9, "tb_first": 0.7, "tb_v": 1.35, "tb_dx": 48.0, "tb_dy": 18.0,
+	"tb_iv": 2.9, "tb_first": 0.7, "tb_v": 1.35, "tb_dx": 46.0, "tb_dy": 62.0,
 	#    멈춰라: 기체 자리에 성역 원(반지름 st_r). 판결 st_ring 초 전에 깃털 고리 둘이 맺혔다가 판결 때 바깥으로 퍼진다
 	"st_r": 22.0, "st_ring": 0.85, "st_rr": [31.0, 45.0], "st_n": [14, 20], "st_sp": [58.0, 72.0], "st_keep": 0.9,
 	#    걸어라: 판결부터 mv_gap 초마다 mv_n 번, 기체 자리에 석주 그림자(mv_warn) → 내리찍기(사방 mv_s/2) + 모래알 고리
@@ -353,7 +353,7 @@ static func _ask(g, e) -> void:
 		g2.sfx("boom", 0.1, 0.45, true)
 		g2.shake = maxf(g2.shake, 0.3)
 		var ax: float = _lane_x(g2, lane)
-		g2.efx("maite-verdict", ax, 150.0, {"sc": 1.3, "a": 1.0})
+		g2.efx("maite-verdict", ax, 172.0, {"sc": 1.3, "a": 1.0})
 		for i in 3:
 			if i == lane: continue
 			for j in 3: g2.efx("efx-desert-dust", _lane_x(g2, i) + (g2.vrng.randf() - 0.5) * 50.0, 200.0 + j * 100.0, {"sc": 1.2, "a": 0.8})
@@ -666,6 +666,8 @@ static func _slab(c: CanvasItem, p: Vector2, hw: float, hh: float, a: float, cnt
 		var h2: int = absi(seed * 31 + i * 613) % 1013
 		var q := Vector2(r.position.x + 3.0 + h1 / 1009.0 * (r.size.x - 6.0), r.position.y + 3.0 + h2 / 1013.0 * (r.size.y - 6.0))
 		c.draw_rect(Rect2(q, Vector2(1.0 + (h1 % 2), 0.5)), Color(0.45, 0.33, 0.2, 0.55 * a))
+	# 기호가 새겨지는 어두운 판 (빛나는 기호가 돌 위에서 또렷하게)
+	if hw > 6.0: c.draw_rect(r.grow(-3.5), Color(0.16, 0.1, 0.06, 0.82 * a))
 	# 안쪽 금 테 (판결까지 남은 시간만큼 둘레를 따라 채워진다)
 	var ir: Rect2 = r.grow(-2.0)
 	var gold := Color(GOLD)
@@ -694,16 +696,22 @@ static func _draw_tablet(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 	var p := Vector2(b.x, b.y + bob + (1.0 - kin) * 8.0 + kout * kout * 14.0)
 	var hot: float = clampf(1.0 - absf(t - v) / 0.18, 0.0, 1.0)
 	var big: bool = sym.begins_with("scale")
-	var hw: float = 15.0 if big else 12.0
-	var hh: float = 15.0
+	var hw: float = 17.0 if big else 15.0
+	var hh: float = 18.0
 	if sym.begins_with("arw"):
-		hw = 9.0
-		hh = 10.0
+		hw = 10.0
+		hh = 11.0
 	_slab(c, p, hw, hh, a, clampf(t / maxf(v, 0.01), 0.0, 1.0), hot, int(b.x * 7.0 + b.y))
 	# 기호: 새겨지듯 밝아진다. 판결 순간 하얗다
 	var gk: float = clampf((t - 0.15) / 0.3, 0.0, 1.0) * a
 	var gc: Color = Color(GLY).lerp(Color.WHITE, hot * 0.8)
-	glyph(c, sym, p, (1.05 if not sym.begins_with("arw") else 0.85), gc, gk, t)
+	glyph(c, sym, p, (1.75 if not sym.begins_with("arw") else 1.05), gc, gk, t)
+	# 앙크|✕ 판결: 전장의 두 반쪽에도 커다란 앙크와 ✕ 가 흐리게 비친다
+	if (sym == "left" or sym == "right") and t < v + 0.1:
+		var sd: float = -1.0 if sym == "left" else 1.0
+		var fk: float = clampf((t - 0.25) / 0.3, 0.0, 1.0) * a * (0.35 + 0.15 * sin(t * 9.0))
+		_ankh(c, Vector2(g.W / 2.0 + sd * g.W / 4.0, 300.0), 4.0, Color(GOLD), fk)
+		_cross(c, Vector2(g.W / 2.0 - sd * g.W / 4.0, 300.0), 4.0, Color(DOOM), fk)
 	if kout > 0.0:
 		# 금: 판결 뒤 갈라지는 선
 		for i in 3:
@@ -765,17 +773,17 @@ static func _draw_riddle(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 	# 문제 석판
 	if a > 0.0:
 		var n: int = qs.size()
-		var step := 21.0
+		var step := 26.0
 		var hw: float = n * step / 2.0 + 6.0
 		var p := Vector2(b.x, b.y + sin(t * 2.4) * 1.0 + (1.0 - kin) * 8.0 + kout * kout * 12.0)
-		_slab(c, p, hw, 15.0, a, clampf(t / maxf(v, 0.01), 0.0, 1.0), hot, 31)
+		_slab(c, p, hw, 18.0, a, clampf(t / maxf(v, 0.01), 0.0, 1.0), hot, 31)
 		var gk: float = clampf((t - 0.2) / 0.3, 0.0, 1.0) * a
 		for i in n:
 			var gp := p + Vector2((i - (n - 1) / 2.0) * step, 0.0)
 			var nm: String = qs[i]
 			var gc: Color = Color(GLY).lerp(Color.WHITE, hot * 0.8)
 			if nm == "q": gc = Color(GOLD).lerp(Color.WHITE, 0.3 + 0.3 * sin(t * 8.0))
-			glyph(c, nm, gp, 1.05, gc, gk * clampf((t - 0.2 - i * 0.08) / 0.2, 0.0, 1.0))
+			glyph(c, nm, gp, 1.5, gc, gk * clampf((t - 0.2 - i * 0.08) / 0.2, 0.0, 1.0))
 	# 칸: 나뉜 선과 문패 (석판이 떠 있는 동안 + 판결 뒤 잠깐)
 	var la: float = kin * clampf((b.warn - t) / 0.4, 0.0, 1.0)
 	if la <= 0.0: return
@@ -787,7 +795,7 @@ static func _draw_riddle(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 			yy += 12.0
 	for i in 3:
 		var x: float = g.W * (i + 0.5) / 3.0
-		var cp := Vector2(x, 150.0 + sin(t * 2.0 + i) * 1.0)
+		var cp := Vector2(x, 172.0 + sin(t * 2.0 + i) * 1.0)
 		var wrong: bool = i != lane and t >= rv
 		var right: bool = i == lane and t >= v
 		var sh: float = (sin(t * 40.0 + i) * 1.0) if wrong and t < v else 0.0
@@ -796,7 +804,7 @@ static func _draw_riddle(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 		var col: Color = Color(GOLD)
 		if wrong: col = Color(DOOM)
 		if right: col = Color(GOLD).lerp(Color.WHITE, 0.5 + 0.5 * hot)
-		var box := Rect2(cp.x - 17.0, cp.y - 12.0, 34.0, 24.0)
+		var box := Rect2(cp.x - 21.0, cp.y - 15.0, 42.0, 30.0)
 		c.draw_rect(box, Color(0.2, 0.13, 0.06, 0.6 * la))
 		c.draw_rect(box, Color(col, 0.9 * la), false, 1.0)
 		_gl(c, box.position + Vector2(4.0, 0.0), Vector2(box.end.x - 4.0, box.position.y), col, la * 0.7, 0.5)
@@ -804,9 +812,9 @@ static func _draw_riddle(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 		var gcol: Color = Color(GLY)
 		if wrong: gcol = Color(DOOM).lerp(Color.WHITE, 0.2)
 		if right: gcol = Color.WHITE
-		glyph(c, cs[i], cp, 1.0, gcol, la * clampf((t - 0.35 - i * 0.1) / 0.25, 0.0, 1.0))
+		glyph(c, cs[i], cp, 1.45, gcol, la * clampf((t - 0.35 - i * 0.1) / 0.25, 0.0, 1.0))
 		if right:
-			_ankh(c, cp + Vector2(0.0, 26.0), 1.3, Color(GOLD).lerp(Color.WHITE, 0.4), la)
+			_ankh(c, cp + Vector2(0.0, 34.0), 1.6, Color(GOLD).lerp(Color.WHITE, 0.4), la)
 
 ## 천칭: 마이트 아래에 뜬 큰 금 저울. 무게 달기 표시가 있으면 추·깃털이 차례로 접시에 내려앉고 기운다
 static func _draw_scale(c: CanvasItem, g, e) -> void:
