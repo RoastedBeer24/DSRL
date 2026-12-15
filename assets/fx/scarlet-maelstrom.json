@@ -1,0 +1,1381 @@
+{
+ "frames": [
+  {
+   "filename": "scarlet-maelstrom 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 1",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 2",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 3",
+   "frame": {
+    "x": 252,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 4",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 5",
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 6",
+   "frame": {
+    "x": 504,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 7",
+   "frame": {
+    "x": 588,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 8",
+   "frame": {
+    "x": 0,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 9",
+   "frame": {
+    "x": 84,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 10",
+   "frame": {
+    "x": 168,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 11",
+   "frame": {
+    "x": 252,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 12",
+   "frame": {
+    "x": 336,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 13",
+   "frame": {
+    "x": 420,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 14",
+   "frame": {
+    "x": 504,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 15",
+   "frame": {
+    "x": 588,
+    "y": 84,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 16",
+   "frame": {
+    "x": 0,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 17",
+   "frame": {
+    "x": 84,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 18",
+   "frame": {
+    "x": 168,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 19",
+   "frame": {
+    "x": 252,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 20",
+   "frame": {
+    "x": 336,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 21",
+   "frame": {
+    "x": 420,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 22",
+   "frame": {
+    "x": 504,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 23",
+   "frame": {
+    "x": 588,
+    "y": 168,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 24",
+   "frame": {
+    "x": 0,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 25",
+   "frame": {
+    "x": 84,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 26",
+   "frame": {
+    "x": 168,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 27",
+   "frame": {
+    "x": 252,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 28",
+   "frame": {
+    "x": 336,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 29",
+   "frame": {
+    "x": 420,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 30",
+   "frame": {
+    "x": 504,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 31",
+   "frame": {
+    "x": 588,
+    "y": 252,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 32",
+   "frame": {
+    "x": 0,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 33",
+   "frame": {
+    "x": 84,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 34",
+   "frame": {
+    "x": 168,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 35",
+   "frame": {
+    "x": 252,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 36",
+   "frame": {
+    "x": 336,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 37",
+   "frame": {
+    "x": 420,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 38",
+   "frame": {
+    "x": 504,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 39",
+   "frame": {
+    "x": 588,
+    "y": 336,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 40",
+   "frame": {
+    "x": 0,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 41",
+   "frame": {
+    "x": 84,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 42",
+   "frame": {
+    "x": 168,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 43",
+   "frame": {
+    "x": 252,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 44",
+   "frame": {
+    "x": 336,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 45",
+   "frame": {
+    "x": 420,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 46",
+   "frame": {
+    "x": 504,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 47",
+   "frame": {
+    "x": 588,
+    "y": 420,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 48",
+   "frame": {
+    "x": 0,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 49",
+   "frame": {
+    "x": 84,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 50",
+   "frame": {
+    "x": 168,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 51",
+   "frame": {
+    "x": 252,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 52",
+   "frame": {
+    "x": 336,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 53",
+   "frame": {
+    "x": 420,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 54",
+   "frame": {
+    "x": 504,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 55",
+   "frame": {
+    "x": 588,
+    "y": 504,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 56",
+   "frame": {
+    "x": 0,
+    "y": 588,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 57",
+   "frame": {
+    "x": 84,
+    "y": 588,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 58",
+   "frame": {
+    "x": 168,
+    "y": 588,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 59",
+   "frame": {
+    "x": 252,
+    "y": 588,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  },
+  {
+   "filename": "scarlet-maelstrom 60",
+   "frame": {
+    "x": 336,
+    "y": 588,
+    "w": 84,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 84
+   },
+   "duration": 40
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "scarlet-maelstrom.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 672,
+   "h": 672
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "scarlet-maelstrom",
+    "from": 0,
+    "to": 60,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/scarlet-maelstrom",
+   "name": "DSRL scarlet maelstrom",
+   "fps": 25,
+   "loop": false,
+   "frames": 61,
+   "frameSize": [
+    84,
+    84
+   ],
+   "pivot": [
+    42,
+    42
+   ],
+   "columns": 8
+  }
+ }
+}

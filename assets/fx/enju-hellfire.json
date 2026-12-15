@@ -1,0 +1,655 @@
+{
+ "frames": [
+  {
+   "filename": "enju-hellfire 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 3",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 4",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 5",
+   "frame": {
+    "x": 260,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 6",
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 7",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 8",
+   "frame": {
+    "x": 52,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 9",
+   "frame": {
+    "x": 104,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 10",
+   "frame": {
+    "x": 156,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 11",
+   "frame": {
+    "x": 208,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 12",
+   "frame": {
+    "x": 260,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 13",
+   "frame": {
+    "x": 312,
+    "y": 72,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 14",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 15",
+   "frame": {
+    "x": 52,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 16",
+   "frame": {
+    "x": 104,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 17",
+   "frame": {
+    "x": 156,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 18",
+   "frame": {
+    "x": 208,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 19",
+   "frame": {
+    "x": 260,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 20",
+   "frame": {
+    "x": 312,
+    "y": 144,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 21",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 22",
+   "frame": {
+    "x": 52,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 23",
+   "frame": {
+    "x": 104,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 24",
+   "frame": {
+    "x": 156,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 25",
+   "frame": {
+    "x": 208,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 26",
+   "frame": {
+    "x": 260,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "enju-hellfire 27",
+   "frame": {
+    "x": 312,
+    "y": 216,
+    "w": 52,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "enju-hellfire.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 364,
+   "h": 288
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "enju-hellfire",
+    "from": 0,
+    "to": 27,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/enju-hellfire",
+   "name": "DSRL enju hellfire burst",
+   "fps": 30,
+   "loop": false,
+   "frames": 28,
+   "frameSize": [
+    52,
+    72
+   ],
+   "pivot": [
+    26,
+    58
+   ],
+   "columns": 7
+  }
+ }
+}

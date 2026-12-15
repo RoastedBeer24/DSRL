@@ -4,6 +4,7 @@ extends RefCounted
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const C = preload("res://game/core/cfg.gd")
+const RV = preload("res://game/content/worlds/rivetta.gd")
 
 var id := "clockwork"
 var name := "태엽 공중 도시의 하늘"
@@ -23,6 +24,11 @@ var enemies := {
 				var a: float = P.aim(g, e)
 				for s in [140.0, 124.0, 108.0]: g.shoot(e.x, e.y, a, s, "rice:gold"),
 		"death": func(g, e): P.ring(g, e, 8, 74.0, 0.3, "gear:orange")},
+	# 리베타가 부르는 졸개 (보스가 부르는 졸개. 패턴은 rivetta.gd): 낙하산 병사(폭격 때 상자째 떨어진다), 윙맨 드론(겹 1)
+	"paratrooper": {"spr": "paratrooper", "hp": 26.0, "r": 7.0, "score": 150, "fire": func(g, e): RV.paratrooper(g, e),
+		"death": func(g, e): g.efx("rivetta-puff", e.x, e.y, {"sc": 1.2, "a": 0.8})},
+	"wingdrone": {"spr": "wingdrone", "hp": 22.0, "r": 8.0, "score": 150, "fire": func(g, e): RV.wingdrone(g, e),
+		"death": func(g, e): g.efx("rivetta-boom", e.x, e.y, {"sc": 0.5})},
 }
 
 ## 시간 정지 시계판: 탄이 퍼진 뒤 멈추는 순간과 다시 흐르는 순간에 맞춰 보스 둘레에 시계판이 서고 바늘이 멈췄다가 흩어진다.
@@ -136,6 +142,9 @@ static func _stopped(g, e) -> void:
 		if x < -6.0 or x > g.W + 6.0 or y < -6.0 or y > g.H + 6.0: continue
 		g.shoot(x, y, a + PI, EL.kn_sp, "pin:gold", {"ghost": 0.12})
 		g.efx("efx-flash-gold", x, y, {"sc": 0.6, "rot": a + PI, "live": true, "a": 0.9})
+
+# 두 번째 구역 보스: 에이스 파일럿 리베타 (game/content/worlds/rivetta.gd). 구역마다 엘리제와 둘 중 하나가 무작위로 나온다
+var more_bosses := [RV.new().boss]
 
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",

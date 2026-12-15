@@ -7,6 +7,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const RV = preload("res://game/content/worlds/rivetta.gd")
 # 세계 목록(index.gd)은 이 파일을 미리 불러오므로, 여기서는 쓸 때 불러온다 (서로 미리 부르면 순환)
 const INDEX := "res://game/content/index.gd"
 
@@ -31,7 +32,7 @@ const SRC := {
 	"fantasy": ["mirabel", "noel", "runeknight"],
 	"scifi": ["cyan", "fa00", "wirewalker"],
 	"temple": ["crabgate", "lyra", "jellyfish"],
-	"clockwork": ["gearwright", "elise", "bellringer"],
+	"clockwork": ["rivetta", "elise", "bellringer"],
 	"underworld": ["yaksha", "shiori", "rakshasa"],
 	"desert": ["sandspirit", "nefer", "scorpion"],
 	"dokkaebi": ["gseundae", "hongran", "gseusae"],
@@ -190,6 +191,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"jellyfish": _x_jellyfish(g, e, at)
 		"gearwright": _x_gearwright(g, e, at)
 		"elise": _x_elise(g, e, at)
+		"rivetta": _x_rivetta(g, e, at)
 		"bellringer": _x_bellringer(g, e, at)
 		"yaksha": _x_yaksha(g, e, at)
 		"shiori": _x_shiori(g, e, at)
@@ -435,6 +437,32 @@ static func _x_bellringer(g, e, at: Vector2) -> void:
 		P.later(g, e, 0.4 + k * 0.12, func(g2, _e2):
 			var a: float = a0 + sg * k * 0.13
 			for j in 2: g2.shoot(at.x, at.y, a + j * PI, 96.0, "rice:gold"))
+
+## 리베타 · 기총소사와 폭격: 균열 너머 그림자 복엽기가 아래쪽을 한쪽에서 다른 쪽으로 쓸며 날개 기총 두 줄을 끊어 쏜다.
+## 쏠 각도 셋이 금빛 예고선(가장자리·가운데)으로 먼저 보이고, 그 사이 두 각도는 비어 있다. 이어 기체 자리에 폭탄 그림자가 커지다 터진다
+static func _x_rivetta(g, e, at: Vector2) -> void:
+	var a0: float = _aim_from(g, at)
+	e.v.xv = -e.v.get("xv", 1.0)
+	var sd: float = e.v.xv
+	var segs := [[-0.62, -0.3], [-0.12, 0.16], [0.34, 0.62]]
+	for sg in segs:
+		for u in [sg[0], (sg[0] + sg[1]) / 2.0, sg[1]]: P.warn_line(g, at.x, at.y, a0 + sd * u, 0.7, 3.0, "ffc24a", 300.0)
+	g.efx("rivetta-star", at.x, at.y, {"sc": 0.7, "a": 0.9})
+	var n := 36
+	for i in n + 1:
+		var u: float = -0.62 + 1.24 * i / n
+		var on := false
+		for sg in segs:
+			if u >= sg[0] - 0.001 and u <= sg[1] + 0.001: on = true
+		if not on: continue
+		P.later(g, e, 0.7 + i * 0.03, func(g2, _e2):
+			var a: float = a0 + sd * u
+			var nv := Vector2(-sin(a), cos(a)) * 6.0
+			if i % 4 == 0: g2.efx("rivetta-muzzle", at.x, at.y, {"rot": a, "sc": 0.8})
+			for k in [-1.0, 1.0]: g2.shoot(at.x + nv.x * k, at.y + nv.y * k, a, 150.0, "tracer:red"))
+	P.later(g, e, 1.2, func(g2, e2):
+		var tp = g2.target_for(at.x, at.y)
+		RV._drop(g2, e2, at, Vector2(clamp(tp.x, 20.0, g2.W - 20.0), clamp(tp.y, 150.0, g2.H - 20.0)), 1.15))
 
 # ── 저승 등불 거리
 ## 야차 · 내려치기: 기체 쪽으로 넓은 예고 띠 → 충격 광선, 그 줄을 따라 파편이 양옆으로 흩어진다

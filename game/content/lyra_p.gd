@@ -41,12 +41,12 @@ const LAND := {"r": 30.0, "dmg": 30.0}
 const CON := {"open": 0.5, "beat": 0.4, "fin": 4.0, "end": 4.9, "notes": 6, "note": 5.0, "R": 300.0, "grow": 0.6, "ring": 5.0, "fin_dmg": 100.0, "shower": 24, "shower_dmg": 4.0}
 # ── 고유 강화 수치 (임시값)
 const CHORD := {"n": 3, "k": 0.72, "spread": 0.75}
-const BIG := {"gap": 0.5, "dmg": 30.0, "r": 26.0, "beat": 10.0}
+const BIG := {"gap": 0.5, "dmg": 34.0, "r": 26.0, "beat": 10.0}
 const CHARM := {"need": 5, "keep": 3.0, "t": 3.0, "vuln": 0.15, "slow": 0.3, "burst": 4}
-const ECHO := {"delay": 0.5, "k": 0.6, "r_k": 1.25}
-const PRISON := {"t": 0.8, "dmg": 12.0, "stun": 1.2}
-const AMP := {"n": 2, "dmg": 6.0, "x": 14.0}
-const FORTE := {"k": 1.25, "vuln_t": 1.5, "vuln": 0.12}
+const ECHO := {"delay": 0.5, "k": 0.45, "n": 2, "dmg": 5.0}
+const PRISON := {"t": 0.8, "dmg": 7.0, "stun": 1.2}
+const AMP := {"n": 2, "dmg": 4.5, "x": 14.0}
+const FORTE := {"k": 1.15, "vuln_t": 1.5, "vuln": 0.08}
 const CURTAIN := {"rows": 14, "dmg": 5.0, "sp": 210.0}
 const ENCORE2 := {"more": 2.0}
 const CHORUS := {"t": 10.0, "gap": 0.5, "dmg": 6.0}
@@ -79,7 +79,7 @@ func upgrades() -> Array:
 				else "매료된 적이 쓰러지면 하트 음표 %d개가 튀어나와 다른 적을 쫓는다." % CHARM.burst},
 		{"id": "resonance", "branch": "보조", "name": "공명", "max": 2, "cat": "atk",
 			"desc": func(lv): return "음파 고리가 한 박 늦게 한 번 더 울린다(%d%%)." % (ECHO.k * 100) if lv == 1 \
-				else "음파 고리가 %d%% 더 멀리 퍼진다." % ((ECHO.r_k - 1.0) * 100)},
+				else "음파 고리가 다 퍼지면 끝에서 하트 음표 %d개가 흩어져 적을 쫓는다(피해 %d)." % [ECHO.n, ECHO.dmg]},
 		{"id": "prison", "branch": "보조 · 변형", "name": "거품 감옥", "max": 1, "cat": "atk", "excl": ["amp"],
 			"desc": func(_lv): return "음파 고리에 맞은 적을 거품에 가둔다(%.1f초 묶음, 보스 제외). 거품이 터지며 %d." % [PRISON.stun, PRISON.dmg]},
 		{"id": "amp", "branch": "보조 · 변형", "name": "서라운드 앰프", "max": 1, "cat": "atk", "excl": ["prison"],
@@ -236,6 +236,7 @@ func _sing(g, p, k_dmg: float) -> void:
 	var k: Dictionary = p.kit
 	k.ring_fl = 0.18
 	_ring(g, p, p.x, p.y - 6.0, k_dmg, AQUA)
+	k.rings[-1].main_ring = true
 	if p.up.resonance > 0: k.echo.append({"x": p.x, "y": p.y - 6.0, "t": ECHO.delay})
 	if p.up.amp > 0:
 		for a in _amp_pos(g, p):
@@ -245,7 +246,7 @@ func _sing(g, p, k_dmg: float) -> void:
 				g.add_shot(_note(g, p, a.x, a.y, ang, {"dmg": AMP.dmg, "src": "sub", "child": true, "sc": 0.85, "col": 1, "turn": NOTE.turn * 0.8}))
 
 func _ring(g, p, x: float, y: float, k_dmg: float, col: Color) -> void:
-	var R: float = RING.R * (ECHO.r_k if p.up.resonance >= 2 else 1.0)
+	var R: float = RING.R
 	var f: float = k_dmg * (FORTE.k if p.up.forte > 0 else 1.0)
 	p.kit.rings.append({"x": x, "y": y, "t": 0.0, "R": R, "grow": RING.grow, "near": RING.near * f, "far": RING.far * f, "hit": {}, "src": "sub", "col": col, "sub": true})
 
@@ -273,6 +274,12 @@ func _update_rings(g, p, dt: float) -> void:
 		if rg.get("clear", false):
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - rg.x, b.y - rg.y).length() < r + b.b.r: g.block_bullet(b)
+		# 공명 2단계: 다 퍼진 본 고리 끝에서 하트 음표가 흩어진다
+		if rg.get("sub", false) and rg.get("main_ring", false) and not rg.has("spilt") and rg.t >= rg.grow and p.up.resonance >= 2:
+			rg.spilt = true
+			for j in ECHO.n:
+				var a: float = UP + (j - (ECHO.n - 1) / 2.0) * 1.2 + rg.t
+				g.add_shot(_note(g, p, rg.x + cos(a) * rg.R, rg.y + sin(a) * rg.R, a, {"dmg": ECHO.dmg, "src": "sub", "child": true, "sc": 0.85, "col": 1, "turn": NOTE.turn}))
 		if rg.t >= rg.grow + 0.25: k.rings.remove_at(i)
 
 func _bubbed(k: Dictionary, e) -> bool:

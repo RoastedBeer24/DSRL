@@ -37,7 +37,7 @@ const WISP := {"gap": 0.085, "dmg": 5.5, "sp0": 140.0, "sp": 420.0, "acc": 1500.
 	"kick": 0.6, "focus": 0.16, "wob": 6.0, "range": 340.0, "life": 2.2}
 # ── 보조: 낫 베기. gap 초마다 앞을 크게 휘두른다(좌우 번갈아). 반지름 r, 호 span 안의 적에게 dmg.
 #    휘두른 날에서 낫바람이 wave_sp 로 wave_life 초 날아가며 적 pen 명을 꿰뚫는다. 피해는 flat 초까지 near, 그 뒤 far 로 준다 (임시값)
-const SCY := {"gap": 0.78, "r": 46.0, "span": 2.5, "dmg": 6.0, "wave_sp": 290.0, "wave_life": 0.44, "near": 14.0, "far": 4.0, "flat": 0.14,
+const SCY := {"gap": 0.78, "r": 46.0, "span": 2.5, "dmg": 6.0, "wave_sp": 290.0, "wave_life": 0.44, "near": 12.0, "far": 4.0, "flat": 0.14,
 	"wave_r": 11.0, "pen": 3, "fx_t": 0.34}
 # ── 대시: 낫 돌진. 닿은 적에게 dmg(돌진 한 번에 한 번). 지나간 자리가 delay 초 뒤 베여 갈라진다(폭 w, 피해 dmg, 양끝 ext 만큼 더)
 #    (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
@@ -53,11 +53,11 @@ const HARV := {"rise": 0.35, "from": 0.25, "spread": 1.0, "cut": 1.75, "tether_d
 # ── 고유 강화 수치 (임시값)
 const BIG := {"gap": 0.4, "dmg": 30.0, "bits": 2, "bit_dmg": 5.0}           # 큰 혼불
 const TRAIN := {"k": 0.62, "wob": 11.0}                                    # 혼불 행렬: 둘씩, 한 발 k 배, 서로 꼬인다
-const MARK := {"max": [8, 12], "dmg": [4.0, 5.0], "keep": 4.0, "every": 4}  # 넋 표식: 최대, 하나당 피해, 유지 초, 2단계 표식 every 개마다 혼불 하나
-const WIDE := {"k": 1.3, "dmg": 1.2, "clear": 9.0}                         # 큰 낫
-const RETURN := {"t": 0.2, "k": 0.55}                                      # 되베기
+const MARK := {"max": [8, 12], "dmg": [1.1, 1.2], "keep": 4.0, "every": 10}  # 넋 표식: 최대, 하나당 피해, 유지 초, 2단계 표식 every 개마다 혼불 하나
+const WIDE := {"k": 1.3, "dmg": 1.1, "clear": 9.0}                         # 큰 낫
+const RETURN := {"t": 0.2, "k": 0.35}                                      # 되베기
 const MOONB := {"sp": 250.0, "life": 1.9, "pen": 5, "dmg": 9.0, "sc": 1.55, "gap_k": 1.15}   # 초승달 날
-const BRAND := {"t": 3.0, "k": 0.12, "n": 3, "dmg": 8.0}                    # 저승 낙인
+const BRAND := {"t": 3.0, "k": 0.08, "n": 3, "dmg": 8.0}                    # 저승 낙인
 const ALL := {"max": 60, "k": 1.2}                                         # 만혼 해방
 const LROW := {"t": 10.0, "gap": 0.35, "dmg": 6.0}                          # 등롱 행렬
 const LEDGER := {"per": 8, "k": 0.05, "cap": 0.5, "per2": 20, "k2": 0.03, "cap2": 0.18}   # 저승 장부 (성장형)
@@ -85,8 +85,8 @@ func upgrades() -> Array:
 		{"id": "wisptrain", "branch": "기본 · 변형", "name": "혼불 행렬", "max": 1, "cat": "atk", "excl": ["bigwisp"],
 			"desc": func(_lv): return "혼불이 둘씩 서로 꼬이며 나간다(한 발 피해 %d%%)." % roundi(TRAIN.k * 100.0)},
 		{"id": "soulmark", "branch": "기본", "name": "넋 표식", "max": 2, "cat": "atk",
-			"desc": func(lv): return ("혼불이 맞힌 적에 넋 표식이 쌓인다(최대 %d). 낫이 닿으면 표식을 모두 거둬 하나당 피해 %d." % [MARK.max[0], MARK.dmg[0]]) if lv == 1 \
-				else "표식 최대 %d, 하나당 %d. 거둔 표식 %d개마다 혼불 하나가 다시 날아간다." % [MARK.max[1], MARK.dmg[1], MARK.every]},
+			"desc": func(lv): return ("혼불이 맞힌 적에 넋 표식이 쌓인다(최대 %d). 낫이 닿으면 표식을 모두 거둬 하나당 피해 %.1f." % [MARK.max[0], MARK.dmg[0]]) if lv == 1 \
+				else "표식 최대 %d, 하나당 %.1f. 거둔 표식 %d개마다 혼불 하나가 다시 날아간다." % [MARK.max[1], MARK.dmg[1], MARK.every]},
 		{"id": "widescythe", "branch": "보조", "name": "큰 낫", "max": 2, "cat": "atk",
 			"desc": func(lv): return "베는 범위와 낫바람이 %.1f배 커지고, 낫바람 피해 +%d%%." % [WIDE.k, roundi((WIDE.dmg - 1.0) * 100.0)] if lv == 1 \
 				else "낫바람이 닿은 적 탄을 거둔다(지운다)."},
@@ -120,7 +120,8 @@ func init(g, p) -> void:
 	k.draw_wisp = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
-		if tr.size() > 1: D.streak(c, tr[tr.size() - 1], Vector2(s.x, s.y), SOUL, 0.55 * minf(1.0, s.t / 0.12 + 0.3), 1.2 * sc)
+		# 꼬리 빛줄은 짧게 (한 칸 전 자리까지): 혼불이 실처럼 이어 보이지 않게
+		if tr.size() > 1: D.streak(c, tr[mini(tr.size() - 1, 2 if s.get("big", false) else 1)], Vector2(s.x, s.y), SOUL, 0.5, 1.2 * sc)
 		var sh: Dictionary = fxs["shiorip-wisp"]
 		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), sc)
 	k.draw_wave = func(c, s):
@@ -311,7 +312,7 @@ func _swing(g, p, dir: float, mul: float) -> void:
 		_scythe_touch(g, p, e, e.x, e.y)
 	k.n += 1
 	var o := {"x": cx + dir * 4.0, "y": cy - 22.0 * wide, "ang": UP + dir * 0.06, "sp": SCY.wave_sp, "dmg": SCY.near * mul, "r": SCY.wave_r * wide, "pen": SCY.pen,
-		"life": SCY.wave_life, "seed": k.n % 4, "flip": dir, "sc": wide * (0.85 if mul < 1.0 else 1.0), "mul": mul * (WIDE.dmg if p.up.widescythe > 0 else 1.0),
+		"life": SCY.wave_life, "seed": k.n % 4, "flip": dir, "sc": 1.25 * wide * (0.85 if mul < 1.0 else 1.0), "mul": mul * (WIDE.dmg if p.up.widescythe > 0 else 1.0),
 		"owner": p.idx, "src": "sub", "wave": true, "draw": k.draw_wave, "on_hit": k.wave_hit}
 	if p.up.moonblade > 0:
 		o.merge({"sp": MOONB.sp, "life": MOONB.life, "pen": MOONB.pen, "dmg": MOONB.dmg * mul, "sc": MOONB.sc, "r": SCY.wave_r * 1.5, "moon": true}, true)
@@ -580,7 +581,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 낫 휘두르기: 시오리 앞의 큰 호
 	var sh: Dictionary = fxs["shiorip-slash"]
 	for sw in k.swings:
-		_fx_flip(c, sh, int(sw.t * sh.fps), UP, p.x, p.y - 6.0, sw.dir, sw.sc)
+		_fx_flip(c, sh, int(sw.t * sh.fps), UP, p.x, p.y - 6.0, sw.dir, sw.sc, Color(1.35, 1.4, 1.6))
 	# 베인 자리: 가는 흰 선이 그어졌다가(예고), 갈라지는 순간 푸르게 벌어지며 사라진다
 	for ct in k.cuts:
 		var w: float = _cut_w(p)
@@ -598,9 +599,10 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for m in k.motes:
 		var u2: float = m.t / m.life
 		var q1: Vector2 = _mote_pos(p, m, u2)
-		var q0: Vector2 = _mote_pos(p, m, max(0.0, u2 - 0.14))
+		var q0: Vector2 = _mote_pos(p, m, max(0.0, u2 - 0.08))
 		var fade: float = min(1.0, (1.0 - u2) / 0.25)
-		D.streak(c, q0, q1, SOUL if m.seed % 3 else PALE, 0.8 * fade, 1.2)
+		D.streak(c, q0, q1, SOUL if m.seed % 3 else PALE, 0.8 * fade, 1.5)
+		D.dot(c, Rect2(q1.x - 1.0, q1.y - 1.0, 2, 2), Color(PALE, fade), 0.5)
 	_draw_harvest(c, g, p)
 	# 등롱 행렬
 	if k.lr_t > 0.0:
@@ -646,7 +648,11 @@ func _draw_gash(c: CanvasItem, a: Vector2, b: Vector2, w: float, al: float, bend
 	c.draw_colored_polygon(outer, Color(SOUL, 0.75 * al))
 	c.draw_colored_polygon(inner, Color(PALE, 0.9 * al))
 	c.draw_colored_polygon(core, Color(1, 1, 1, al))
-	c.draw_polyline(PackedVector2Array([a.lerp(b, 0.08), a.lerp(b, 0.5) + nrm * bend, a.lerp(b, 0.92)]), Color(CRIMSON, 0.6 * al), 1.0, true)
+	var thread := PackedVector2Array()
+	for i in range(1, n):
+		var u: float = float(i) / n
+		thread.append(a.lerp(b, u) + nrm * (bend * sin(PI * u) + w * pow(sin(PI * u), 0.7) * 0.2))
+	c.draw_polyline(thread, Color(CRIMSON, 0.7 * al), 1.0, true)
 	var oo: Vector2 = D.off
 	var gc := Color(SOUL.r * 0.5 * al, SOUL.g * 0.5 * al, SOUL.b * 0.5 * al)
 	var pts := PackedVector2Array()
@@ -691,7 +697,7 @@ func _draw_harvest(c: CanvasItem, g, p) -> void:
 	var end_t: float = hv.cut_t + HARV.end - HARV.cut
 	var fade: float = clamp((end_t - t) / 0.4, 0.0, 1.0)
 	var heat: float = clamp((t - (hv.cut_t - 0.35)) / 0.35, 0.0, 1.0) if not hv.cut else max(0.0, 1.0 - (t - hv.cut_t) / 0.3)
-	var sc: float = lerp(0.5, 1.0, 1.0 - pow(1.0 - rise, 3.0)) * (1.0 + 0.12 * heat)
+	var sc: float = lerp(0.6, 1.3, 1.0 - pow(1.0 - rise, 3.0)) * (1.0 + 0.15 * heat)
 	var jit := Vector2(sin(g.time * 70.0), cos(g.time * 63.0)) * heat * 1.2
 	D.fx_frame(c, lf, D.loop_frame(g, lf), lan.x + jit.x, lan.y + jit.y, sc, Color(1.0 + heat, 1.0 + heat * 0.8, 1.0 + heat, rise * fade))
 	if heat > 0.0: D.ring(c, lan, 10.0 + 10.0 * heat, PALE, heat, 0.0, TAU, 1.5)
@@ -715,6 +721,7 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	if k.ghosts.is_empty(): return
 	var sheet: Dictionary = g.A.chars[id].sheet
+	if sheet.tex == null: return
 	if not _white.has(sheet.tex): _white[sheet.tex] = AS.whiten(sheet.tex)
 	var wt: Texture2D = _white[sheet.tex]
 	for gh in k.ghosts:

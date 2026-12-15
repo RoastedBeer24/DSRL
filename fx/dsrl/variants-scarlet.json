@@ -1,0 +1,5 @@
+{
+ "_doc": "스칼렛(유령선 선장) 보스 패턴 이펙트의 모양·색 변형. sloop 는 유령 선단의 작은 배(3페이즈·마지막), nihil 은 니힐이 불러낸 보랏빛 메아리 함선",
+ "scarlet-sloop": {"from": "scarlet-galleon", "opts": {"len": 34, "beam": 11, "masts": 1, "ports": 3, "pgap": 18, "sail": 7}},
+ "scarlet-galleon-nihil": {"from": "scarlet-galleon", "opts": {"palette": ["#1a0830", "#4a1a7a", "#9a5cff", "#d4b8ff", "#ffffff"], "ghost": ["#140a2a", "#3a2a7a", "#8a7aff", "#cfc4ff", "#ffffff"]}}
+}

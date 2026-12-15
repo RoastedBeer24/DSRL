@@ -570,7 +570,8 @@ static func _bullets(c: CanvasItem, g) -> void:
 static func tstop_post(c: CanvasItem, g, v: Dictionary) -> void:
 	var cast = g._foe_by_id.get(g.tstop.get("caster", -1))
 	var k: float = clampf(v.r / 560.0, 0.0, 1.0)
-	if k > 0.05:
+	# 플레이어가 건 시간 정지(엘리제 버스트, tstop.pc)는 캐릭터가 자기 시계판을 그린다
+	if k > 0.05 and int(g.tstop.get("pc", -1)) < 0:
 		var cp := Vector2(C.W / 2.0, C.H / 2.0)
 		var R := 128.0
 		var gold := Color("ffd89a")

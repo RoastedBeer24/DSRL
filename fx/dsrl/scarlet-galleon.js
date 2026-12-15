@@ -5,6 +5,12 @@
 // 색: palette(진홍 돛, 어두운 → 밝은), ghost(유령불·뱃전 테), wood(갑판)
 import { fit, WHITE, clamp, noise2, cycle, TAU } from "../../core/index.js";
 
+// 반투명 1px 선 (망점 없이)
+const lineB = (p, x0, y0, x1, y1, c, a) => {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let i = 0; i <= n; i++) { const u = i / n; p.blend(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, typeof c === "function" ? c(u) : c, typeof a === "function" ? a(u) : a); }
+};
+
 export const meta = {
   name: "DSRL scarlet ghost galleon", desc: "A ghost galleon seen from above, bow to the right: rotten black deck, crimson sails billowing with torn holes, teal ghost fire licking along the rails and streaming astern, stern lanterns, gun port lids.",
   tags: ["dsrl", "pirate", "ghost", "ship", "loop"],
@@ -88,7 +94,7 @@ export function draw(p, t, o) {
     const span = (mi === 1 || o.masts === 1 ? 1.45 : 1.3) * B;
     const bul = o.sail * (1 + 0.18 * Math.sin(ph + mi * 1.7));
     // 밧줄: 돛대에서 양쪽 뱃전으로
-    for (const s of [-1, 1]) for (const dx of [-6, -2]) p.line(mx - 1, 0, mx + dx, s * (hw(mx + dx) - 1), (u) => Wd[3], 0.7);
+    for (const s of [-1, 1]) for (const dx of [-6, -2]) lineB(p, mx - 1, 0, mx + dx, s * (hw(mx + dx) - 1), Wd[3], 0.7);
     // 활대
     p.line(mx - 1, -span - 1, mx - 1, span + 1, Wd[3]);
     // 돛: 활대 앞쪽으로 부푼 초승달 (가운데가 두껍다)

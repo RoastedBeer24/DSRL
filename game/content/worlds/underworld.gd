@@ -3,6 +3,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const EN = preload("res://game/content/worlds/enju.gd")
 
 var id := "underworld"
 var name := "저승 등불 거리의 하늘"
@@ -18,7 +19,13 @@ var enemies := {
 		"fire": func(g, e):
 			if P.tick(g, e, "a", 1.8): P.fan(g, e, P.aim(g, e), 3, 0.42, 120.0, "orb:red"),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.4, "soul:blue")},
+	# 엔쥬가 부르는 저승사자 (보스가 부르는 졸개. 둘이 사슬을 늘어뜨려 던진다. 패턴은 enju.gd 의 saja·enju_l2)
+	"saja": {"spr": "saja", "hp": 22.0, "r": 8.0, "score": 150, "fire": func(g, e): EN.saja(g, e),
+		"death": func(g, e): EN.saja_death(g, e)},
 }
+
+# 두 번째 구역 보스: 꼬마 염라 판관 엔쥬 (game/content/worlds/enju.gd). 구역마다 시오리와 둘 중 하나가 무작위로 나온다
+var more_bosses := [EN.new().boss]
 
 # 낫의 호: 조준한 방향으로 초승달 모양 탄 줄. 가운데가 빠르고 끝이 느려 휜 날처럼 퍼진다
 # 휘두르는 순간 보스 앞에 초승달 낫자국(efx-underworld-scythe). fx 로 니힐 차원의 보라 낫을 고른다

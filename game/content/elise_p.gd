@@ -49,9 +49,9 @@ const BURST := {"hold": 3.0, "vol": 0.5, "hands": 6, "hand_dmg": 14.0, "hand_sp"
 	"shock": 24.0, "glide": 0.3, "ring": 16.0, "fly": 0.2, "alt_hold": 1.5, "clear_r": 56.0}
 
 # ── 고유 강화 수치 (전부 임시값)
-const MESH := {"n": 2, "k": 0.18}                                   # 맞물린 톱니: 맞으면 작은 톱니 n 개가 튄다 (피해 k 배)
-const BIGCOG := {"gap": 0.4, "dmg": 16.0, "grind": 0.6, "dps": 22.0}  # 회전 톱날: gap 초마다 큰 톱날, 박혀서 grind 초 동안 초당 dps
-const PREC := {"sp": 1.25, "turn": 1.6, "dmg": 1.1, "need": 12, "spring": 34.0}   # 정밀 가공: 1단계 속도·유도·피해, 2단계 태엽 감기
+const MESH := {"n": 2, "k": 0.14}                                   # 맞물린 톱니: 맞으면 작은 톱니 n 개가 튄다 (피해 k 배)
+const BIGCOG := {"gap": 0.4, "dmg": 17.0, "grind": 0.6, "dps": 24.0}  # 회전 톱날: gap 초마다 큰 톱날, 박혀서 grind 초 동안 초당 dps
+const PREC := {"sp": 1.25, "turn": 1.6, "dmg": 1.1, "need": 14, "spring": 24.0}   # 정밀 가공: 1단계 속도·유도·피해, 2단계 태엽 감기
 const PISTON := {"r": 22.0, "dmg": 6.0, "gap": 0.75}               # 증기 피스톤: 1단계 증기 폭발, 2단계 주먹 간격 배율
 const ROCKET := {"gap": 1.0, "dmg": 14.0, "sp": 260.0}             # 로켓 주먹: 사거리 밖이면 주먹을 날린다
 const FOUR := {"k": 0.7}                                           # 네 팔 연타: 두 번째 주먹 피해 배율
@@ -253,7 +253,9 @@ func _update_glide(g, p, dt: float) -> void:
 		var v: float = s.sp * pow(1.0 - u, 2.0)
 		s.x += cos(s.ang) * v * dt
 		s.y += sin(s.ang) * v * dt
-		if s.has("trail"): s.trail.push_front(Vector2(s.x, s.y)); if s.trail.size() > 3: s.trail.pop_back()
+		if s.has("trail"):
+			s.trail.push_front(Vector2(s.x, s.y))
+			if s.trail.size() > 3: s.trail.pop_back()
 
 # ══ 보조: 태엽 팔 주먹
 ## 주먹이 닿는 적: 위쪽 cone 안, reach 안에서 가장 가까운 적 (skip 은 빼고)
@@ -261,7 +263,7 @@ func _punch_target(g, p, skip = null):
 	var best = null
 	var bd: float = PUNCH.reach
 	for e in g.foes:
-		if e.dead or e.y < -4.0 or e == skip: continue
+		if e.dead or e.y < -4.0 or e == skip or _away(g, e): continue
 		var rel := Vector2(e.x - p.x, e.y - (p.y - 8.0))
 		if absf(angle_difference(rel.angle(), UP)) > PUNCH.cone: continue
 		var d: float = rel.length() - e.r
@@ -313,7 +315,7 @@ func _punch(g, p, e, mul: float) -> void:
 
 ## 팔 끝 자리 (진행도에 따라 뻗었다 접힌다)
 func _arm_tip(p, pu: Dictionary) -> Vector2:
-	var root := Vector2(p.x, p.y) + pu.o
+	var root: Vector2 = Vector2(p.x, p.y) + pu.o
 	var t: float = pu.t
 	var ext: float
 	if t < PUNCH.out: ext = 1.0 - pow(1.0 - t / PUNCH.out, 3.0)
@@ -324,9 +326,9 @@ func _arm_tip(p, pu: Dictionary) -> Vector2:
 
 func _punch_land(g, p, pu: Dictionary) -> void:
 	var tip: Vector2 = pu.tgt
-	var root := Vector2(p.x, p.y) + pu.o
+	var root: Vector2 = Vector2(p.x, p.y) + pu.o
 	var ang: float = (tip - root).angle()
-	_vfx(g, p, "elisep-punch", tip.x, tip.y, ang, 0.85)
+	_vfx(g, p, "elisep-punch", tip.x, tip.y, ang, 1.15)
 	g.shake = max(g.shake, 0.04)
 	var dmg: float = PUNCH.dmg * pu.mul
 	var hit_any := false
@@ -458,9 +460,13 @@ func _update_burst(g, p, dt: float) -> void:
 func _targets(g) -> Array:
 	var l: Array = []
 	for e in g.foes:
-		if not e.dead and e.y > -4.0 and e.y < C.H - 10.0: l.append(e)
+		if not e.dead and e.y > -4.0 and e.y < C.H - 10.0 and not _away(g, e): l.append(e)
 	l.sort_custom(func(a, b): return (a.boss and not b.boss) or (a.boss == b.boss and a.hp > b.hp))
 	return l.slice(0, 4)
+
+## 화면 밖으로 날아가 무적인 보스(리베타)는 표적에서 뺀다
+func _away(g, e) -> bool:
+	return e.boss and g.has_method("foe_away") and g.foe_away(e)
 
 ## 바늘 한 무더기: 엘리제 둘레에서 날아가 표적 둘레 고리 자리에 선다 (자리마다 황금각으로 돌아가며)
 func _volley(g, p) -> void:
@@ -512,7 +518,7 @@ func _resume(g, p) -> void:
 	k.stored = {}
 	# 화면의 모든 적이 한 번 휘청인다
 	for e in g.foes:
-		if e.dead or e.y < -4.0 or e.y > C.H: continue
+		if e.dead or e.y < -4.0 or e.y > C.H or _away(g, e): continue
 		g.hurt(e, BURST.shock, p.idx, "burst")
 		if g.shots.size() < 380: _vfx(g, p, "elisep-gear-hit", e.x, e.y, 0.0, 1.4)
 	# 멈춰 있던 적 탄: 부서진다 (시곗바늘 비 2단계면 톱니 조각이 되어 적에게)
@@ -580,7 +586,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var e = gr.e
 		var q := Vector2(e.x + gr.ox * 0.6, e.y + gr.oy * 0.6)
 		D.fx_rot(c, sh, D.loop_frame(g, sh, gr.seed), g.time * 30.0, q.x, q.y, Color.WHITE, 0.85)
-		if int(g.time * 30.0) % 2 == 0: D.dot(c, Rect2(roundf(q.x + randf_range(-5, 5)), roundf(q.y + randf_range(-5, 5)), 1, 1), GOLD, 0.6)
+		if int(g.time * 30.0) % 2 == 0: D.dot(c, Rect2(roundf(q.x + g.vrng.randf_range(-5, 5)), roundf(q.y + g.vrng.randf_range(-5, 5)), 1, 1), GOLD, 0.6)
 	# 태엽 감기 표시: 적 아래 작은 호가 차오른다
 	for eid in k.wind:
 		var w: Dictionary = k.wind[eid]
@@ -593,10 +599,14 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for v in k.veils:
 		var a: float = clampf(v.t / 0.3, 0.0, 1.0)
 		c.draw_circle(Vector2(v.x, v.y), VEIL.r, Color(STEAM, 0.16 * a))
+	# 무적 깜빡임으로 몸이 숨는 순간에도 멈춘 시간 속 엘리제는 보이게 (조금 옅게)
+	if not k.bs.is_empty() and not k.bs.res and p.inv > 0.0 and p.dash_t <= 0.0 and int(g.time * 15.0) % 2 == 0 and not p.gone:
+		var sheet: Dictionary = g.A.chars[id].sheet
+		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, p.x, p.y - p.hop), g.A.char_src(sheet, g.player_frame(p)), Color(1, 1, 1, 0.75))
 
 ## 등에서 뻗는 팔: 구리 어깨 → 겹친 놋쇠 통 세 마디(피스톤) → 주먹. 늘어날수록 마디 사이가 벌어진다
 func _draw_arm(c: CanvasItem, g, p, pu: Dictionary) -> void:
-	var root := Vector2(p.x, p.y) + pu.o
+	var root: Vector2 = Vector2(p.x, p.y) + pu.o
 	var tip: Vector2 = _arm_tip(p, pu)
 	var dir: Vector2 = tip - root
 	var ln: float = dir.length()
@@ -655,7 +665,7 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 			if e.dead: continue
 			var pr: float = 1.0 + s2.fl * 2.0
 			D.ring(c, Vector2(e.x, e.y), (e.r + 7.0) * pr, GOLD, 0.6, 0.0, TAU, 1.0)
-			var ha: float = UP + g.time * 0.0 + float(s2.dmg) * 0.2
+			var ha: float = UP + float(s2.dmg) * 0.2   # 쌓인 피해만큼 바늘이 돌아가 있다
 			c.draw_line(Vector2(e.x, e.y), Vector2(e.x, e.y) + Vector2.from_angle(ha) * (e.r + 4.0), Color(GOLD, 0.8), 1.0)
 	# 꽂힌 시곗바늘 (멈춘 동안 떨린다)
 	var hsh: Dictionary = fxs["elisep-hand"]

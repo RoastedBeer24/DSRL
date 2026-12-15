@@ -25,6 +25,7 @@ const BULLET_SHAPES := {
 	"packet": {"r": 2.8}, "cursor": {"r": 2.4, "rot": true},
 	"tracer": {"r": 1.8, "rot": true}, "puff": {"r": 3.0}, "bomb": {"r": 3.0, "rot": true},
 	"ink": {"r": 2.6, "rot": true}, "weight": {"r": 5.0}, "seal": {"r": 3.2, "spin": 2.0}, "link": {"r": 2.2, "rot": true},
+	"cannon": {"r": 3.6}, "chain": {"r": 2.2, "rot": true}, "anchor": {"r": 5.5, "rot": true}, "skull": {"r": 3.2},
 }
 
 ## 폴더의 파일 이름들. 내보낸 빌드에서는 원본 대신 .import / .remap 만 남으므로 그것까지 풀어서 돌려준다.

@@ -1,0 +1,4 @@
+{
+ "_doc": "엔쥬(꼬마 염라 판관) 보스 패턴 이펙트의 색 변형. ink-gold 는 날 생(生)을 쓰는 금니(金泥) 붓의 먹 튀김",
+ "enju-ink-gold": {"from": "enju-ink", "opts": {"palette": ["#3a2404", "#8a5a0c", "#e0a820", "#ffe070", "#fff8d8"], "accent": ["#7a1a08", "#ff6a1a", "#ffb060"]}}
+}

@@ -1,0 +1,435 @@
+{
+ "frames": [
+  {
+   "filename": "scarlet-muzzle 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 4",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 5",
+   "frame": {
+    "x": 56,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 6",
+   "frame": {
+    "x": 112,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 7",
+   "frame": {
+    "x": 168,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 8",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 9",
+   "frame": {
+    "x": 56,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 10",
+   "frame": {
+    "x": 112,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 11",
+   "frame": {
+    "x": 168,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 12",
+   "frame": {
+    "x": 0,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 13",
+   "frame": {
+    "x": 56,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 14",
+   "frame": {
+    "x": 112,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 15",
+   "frame": {
+    "x": 168,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 16",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "scarlet-muzzle 17",
+   "frame": {
+    "x": 56,
+    "y": 144,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "scarlet-muzzle.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 224,
+   "h": 180
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "scarlet-muzzle",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/scarlet-muzzle",
+   "name": "DSRL scarlet muzzle",
+   "fps": 30,
+   "loop": false,
+   "frames": 18,
+   "frameSize": [
+    56,
+    36
+   ],
+   "pivot": [
+    6,
+    18
+   ],
+   "columns": 4
+  }
+ }
+}

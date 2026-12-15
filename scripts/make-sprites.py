@@ -428,6 +428,78 @@ sdf_sprite('bullets/puff-red.png', 11, 11, puff_sdf, energy(COLORS['red'], 0.8))
 def bomb_sdf(u, v): return min(ellipse(4.2, 2.4)(u - 0.8, v), poly([(-6.0, -3.2), (-2.6, 0), (-6.0, 3.2), (-4.8, 0)])(u, v))
 sdf_sprite('bullets/bomb-red.png', 14, 9, bomb_sdf, bright(COLORS['red']))
 
+# 스칼렛(유령선 선장): 포탄(쇠 껍데기 띠 + 달아오른 속), 닻 사슬(가운데 버팀대가 있는 고리, 오른쪽이 앞), 닻(오른쪽 = 닻머리가 앞),
+# 유령 해골(눈·코 구멍이 어둡다)
+def uv_sprite(path, w, h, paint):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for j in range(h):
+        for i in range(w):
+            acc = [0.0, 0.0, 0.0, 0.0]
+            for sj in range(SS):
+                for si in range(SS):
+                    c = paint(i + (si + .5) / SS - w / 2, j + (sj + .5) / SS - h / 2)
+                    if c is None: continue
+                    a = c[3] / 255
+                    acc[0] += c[0] * a; acc[1] += c[1] * a; acc[2] += c[2] * a; acc[3] += a
+            if acc[3] <= 0: continue
+            im.putpixel((i, j), (int(acc[0] / acc[3]), int(acc[1] / acc[3]), int(acc[2] / acc[3]), int(255 * acc[3] / (SS * SS))))
+    full = os.path.join(ROOT, path); os.makedirs(os.path.dirname(full), exist_ok=True)
+    im.save(full)
+def cannon_paint(col, iron):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); ir0, ir1 = rgba(iron[0]), rgba(iron[1])
+    def f(u, v):
+        r = math.hypot(u, v)
+        if r > 4.8: return None
+        if r > 4.0: return m                                            # 달아오른 테
+        cr = math.hypot(u - 0.6, v - 0.6)                               # 달아오른 속 (가운데에서 조금 아래로)
+        if cr < 0.9: return wh
+        if cr < 1.7: return lerp(l, wh, (1.7 - cr) / 0.8 * 0.7)
+        if cr < 2.3: return lerp(m, l, (2.3 - cr) / 0.6)
+        k = min(1.0, max(0.0, (u + v) / 8.0 + 0.5))                     # 쇠 껍데기: 왼쪽 위가 밝다
+        if math.hypot(u + 2.0, v + 2.0) < 0.9: return lerp(ir1, wh, 0.5)
+        return lerp(ir1, ir0, k)
+    return f
+for cn, iron in (('red', ('#2a1018', '#6a3440')), ('cyan', ('#0e2028', '#3a6470'))): uv_sprite(f'bullets/cannon-{cn}.png', 11, 11, cannon_paint(COLORS[cn], iron))
+def chain_sdf(u, v): return min(abs(ellipse(4.4, 2.9)(u, v)) - 0.85, max(abs(u) - 0.55, abs(v) - 2.6))
+sdf_sprite('bullets/chain-cyan.png', 12, 9, chain_sdf, bright(COLORS['cyan']))
+def anchor_sdf(u, v):
+    shank = seg_dist(u, v, -6.0, 0, 6.0, 0) - 1.05
+    ring = abs(math.hypot(u + 7.6, v) - 1.9) - 0.7
+    stock = seg_dist(u, v, -4.4, -4.6, -4.4, 4.6) - 0.9
+    r = math.hypot(u + 1.5, v)
+    ang = math.atan2(v, u + 1.5)
+    arms = (abs(r - 7.2) - 1.15) if abs(ang) < 1.25 else 9.0
+    fl = min(poly([(1.6, -6.6), (-2.6, -9.2), (-0.4, -4.8)])(u, v), poly([(1.6, 6.6), (-2.6, 9.2), (-0.4, 4.8)])(u, v))
+    crown = math.hypot(u - 5.7, v) - 1.5
+    return min(shank, ring, stock, arms, fl - 0.15, crown)
+sdf_sprite('bullets/anchor-cyan.png', 21, 20, anchor_sdf, bright(COLORS['cyan']), cx=10.5, cy=10.0)
+def skull_paint(col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); hole = rgba('#10202a')
+    head = lambda u, v: min(math.hypot(u, v + 0.9) - 4.3, max(abs(u) - 2.5, abs(v - 3.0) - 1.7))
+    def f(u, v):
+        dd = -head(u, v)
+        if dd < 0: return None
+        if math.hypot(abs(u) - 1.75, v + 0.3) < 1.15: return hole                     # 눈구멍
+        if abs(u) < 0.6 and 1.2 < v < 2.2: return hole                                # 코
+        if v > 3.0 and abs(u) < 2.2 and int(math.floor(u + 3.0)) % 2 == 0: return lerp(d, m, 0.5)   # 이빨 사이
+        if dd < 0.6: return d
+        t = min(1.0, (dd - 0.6) / 2.6)
+        return lerp(m, l, t / 0.5) if t < 0.5 else lerp(l, wh, (t - 0.5) / 0.5 * 0.8)
+    return f
+for cn in ('cyan', 'red'): uv_sprite(f'bullets/skull-{cn}.png', 11, 11, skull_paint(COLORS[cn]))
+# 미믹 상자 (스칼렛이 부르는 졸개): 이빨을 드러내고 벌어진 보물 상자, 어둠 속 청록 눈, 금 테·자물쇠
+def mimic_draw(P):
+    P.rect(3, 10, 18, 8, '#7a3a1c'); P.rect(4, 10, 16, 1, '#a85a2a'); P.rect(3, 14, 18, 1, '#5a2a14')
+    P.rect(3, 17, 18, 1, '#e0b040'); P.rect(3, 10, 1, 8, '#e0b040'); P.rect(20, 10, 1, 8, '#e0b040')
+    P.rect(11, 11, 3, 4, '#ffd24a'); P.px(12, 12, '#6a4a10'); P.px(12, 13, '#6a4a10')
+    P.rect(4, 6, 16, 4, '#1a0a14')
+    for x in range(5, 20, 2): P.px(x, 6, '#fff4dc'); P.px(x + 1, 9, '#fff4dc')
+    P.disc(12, 9.2, 1.7, '#e04a6a'); P.px(12, 8, '#ff9ab0')
+    P.px(8, 7, '#7affe8'); P.px(9, 7, '#d8fff8'); P.px(15, 7, '#7affe8'); P.px(16, 7, '#d8fff8')
+    P.rect(2, 1, 20, 5, '#5a2c18'); P.rect(3, 1, 18, 1, '#8a4a24'); P.rect(2, 5, 20, 1, '#e0b040'); P.rect(11, 2, 2, 3, '#e0b040')
+    P.px(1, 8, '#5ff0e0'); P.px(0, 7, '#5ff0e0'); P.px(22, 9, '#5ff0e0'); P.px(23, 8, '#5ff0e0')
+make('enemies/mimic.png', 24, 20, mimic_draw)
+
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
 make('ui/heart-empty.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#4a3040'), P.disc(8.5, 4.5, 2.6, '#4a3040'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#4a3040')))
