@@ -41,7 +41,7 @@ const K := {
 	"sw_iv": 0.46, "sw_sp": 66.0, "sw_amp": 0.95,
 	#    무게 달기: wg_iv 마다. 석판 → 추·깃털이 내려앉고(wg_drop 부터 wg_step 간격) wg_tilt 에 기울고 wg_dump 에 쏟는다
 	"wg_iv": 5.3, "wg_first": 1.0, "wg_drop": 0.25, "wg_step": 0.24, "wg_tilt": 1.15, "wg_dump": 1.75, "wg_end": 2.9, "wg_warn": 1.1,
-	"dm_waves": 3, "dm_gap": 0.24, "dm_n": 7, "dm_sp": 92.0, "dm_acc": 0.6, "dm_max": 170.0, "dm_t": 0.3, "dm_light": [1, 4],
+	"dm_waves": 5, "dm_gap": 0.2, "dm_n": 8, "dm_sp": 84.0, "dm_acc": 0.6, "dm_max": 170.0, "dm_t": 0.3, "dm_light": [1, 4],
 	# 3) 수수께끼: rd_iv 마다. rd_reveal 에 틀린 칸 예고 띠, rd_v 에 판결. 판결 뒤 rd_ring 초에 집행 고리
 	"rd_iv": 6.2, "rd_first": 0.8, "rd_reveal": 2.5, "rd_v": 3.3, "rd_life": 0.5, "rd_y0": 128.0,
 	"rd_ring": 0.45, "rd_rn": 18, "rd_rsp": 54.0,
@@ -227,7 +227,7 @@ static func _weigh(g, e) -> void:
 	var nh: int = 3 if e.v.wk < 3 else 4
 	var nl: int = 1
 	_mk(g, g.W / 2.0, K.sc_y, K.wg_end, "x-mt-scale:%d:%d:%d" % [int(h), nh, nl])
-	tablet(g, e, g.W / 2.0 - h * 64.0, 62.0, "scaleR" if h > 0 else "scaleL", K.wg_dump)
+	tablet(g, e, g.W / 2.0, 150.0, "scaleR" if h > 0 else "scaleL", K.wg_dump)
 	# 예고: 무거운 쪽 반에 띠
 	var cx: float = g.W * 0.75 if h > 0 else g.W * 0.25
 	P.later(g, e, K.wg_dump - K.wg_warn, func(g2, _e2): P.warn_line(g2, cx, -10.0, P.DOWN, K.wg_warn, g2.W / 2.0 - 4.0, GOLD, g2.H + 20.0))
@@ -251,8 +251,9 @@ static func _dump(g, e, h: float) -> void:
 				var u: float = (i + 0.5 * (w % 2)) / (K.dm_n - 0.5)
 				var tx: float = 6.0 + u * (g2.W / 2.0 - 12.0)
 				var hx: float = tx if h < 0 else g2.W - tx
-				var a: float = atan2(g2.H - hp.y, hx - hp.x)
-				P.charged(g2, hp.x, hp.y + 4.0, a, K.dm_sp, "slab:gold", K.dm_t, {"acc": K.dm_acc, "max": K.dm_max, "no_fx": true})
+				var a: float = atan2(g2.H - hp.y, hx - hp.x) + (g2.rng.randf() - 0.5) * 0.06
+				var sp: float = K.dm_sp * (1.0 + 0.18 * (w % 3)) * (0.94 + 0.12 * g2.rng.randf())
+				P.charged(g2, hp.x, hp.y + 4.0, a, sp, "slab:gold", K.dm_t, {"acc": K.dm_acc, "max": K.dm_max, "no_fx": true})
 				if i in K.dm_light:
 					var lx: float = g2.W - hx
 					var la: float = atan2(g2.H - lp.y, lx - lp.x)

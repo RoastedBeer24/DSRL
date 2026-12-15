@@ -41,8 +41,8 @@ const K := {
 	# 3) 머리카락 그물: 기체 둘레(nt_r)에 매듭 nt_n 개가 nt_spread 초에 걸쳐 퍼지고(흐림), nt_hold 초에 nt_close 초 동안 가운데로 조여 든다.
 	#    nt_gap 개가 빠진 틈 하나로 빠져나간다
 	"nt_iv": 6.6, "nt_first": 0.8, "nt_r": 88.0, "nt_n": 64, "nt_gap": 3, "nt_spread": 0.9, "nt_hold": 1.6, "nt_close": 2.4,
-	# 웃음 박자: 히·히·히·하! 네 박자(lb_beats 초)에 탈 표식이 터진다. 표식은 처음부터 다 보이고, 남은 시간만큼 고리가 줄어든다
-	"lb_iv": 4.8, "lb_first": 3.4, "lb_beats": [0.9, 1.35, 1.8, 2.4], "lb_r": 62.0, "lb_n": 6, "lb_sp": 58.0, "lb_fn": 12, "lb_fsp": 50.0,
+	# 웃음 박자: 그물이 끊어질 무렵(그물 lb_after 초 뒤) 히·히·히·하! 네 박자(lb_beats 초)에 탈 표식이 터진다. 표식은 처음부터 다 보이고, 남은 시간만큼 고리가 줄어든다
+	"lb_after": 3.9, "lb_beats": [0.9, 1.35, 1.8, 2.4], "lb_r": 62.0, "lb_n": 6, "lb_sp": 58.0, "lb_fn": 12, "lb_fsp": 50.0,
 	# 바닥(12% 아래) 일그러진 메아리: 양옆 잔상이 메아리의 탈 부채를 fe_echo 초씩 늦게 같은 각도로 되풀이한다 + 빨라진 발자국
 	"fe_iv": 2.6, "fe_n": 5, "fe_spread": 0.85, "fe_sp": 92.0, "fe_t": 0.45, "fe_echo": 0.6, "fe_dx": 86.0, "fe_y": 106.0,
 	"ff_iv": 3.6, "ff_rate": 0.55,
@@ -287,6 +287,10 @@ static func _net(g, e) -> void:
 	P.later(g, e, K.nt_hold + life, func(g2, _e2):
 		g2.efx("efx-pop-white", c.x, c.y, {"sc": 1.4})
 		g2.efx("meari-step", c.x, c.y, {"sc": 1.6}))
+	# 그물이 끊어질 무렵 웃음 박자 (그물 안에 갇힌 동안 겹치지 않게)
+	P.later(g, e, K.lb_after, func(g2, e2):
+		g2.boss_attack(e2, "attack3")
+		_laugh(g2, e2))
 
 ## 웃음 박자: 히·히·히·하! 기체 둘레 세 쌍과 기체 자리 하나에 탈 표식이 흐리게 떠 있다가, 웃음 박자마다(메아리 몸에서 웃음 물결) 차례로 터진다.
 ## 표식마다 터지기까지 남은 시간만큼 고리가 줄어든다 (그리기 훅)
@@ -323,10 +327,6 @@ static func phase3(g, e) -> void:
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 30.0, 70.0)
 	if not e.cd.has("n"): e.cd["n"] = K.nt_first
 	if P.tick(g, e, "n", K.nt_iv): _net(g, e)
-	if not e.cd.has("l"): e.cd["l"] = K.lb_first
-	if P.tick(g, e, "l", K.lb_iv):
-		g.boss_attack(e, "attack3")
-		_laugh(g, e)
 
 # ══ 바닥(체력 12% 아래) · 일그러진 메아리
 static func _echo_at(g, j: int) -> Vector2:
@@ -426,6 +426,12 @@ static func draw_fx(c, g, e) -> void:
 		elif b.tag.begins_with("Mf"):
 			if not steps.has(b.tag): steps[b.tag] = []
 			steps[b.tag].append(b)
+		elif b.tag.begins_with("Mw") and b.t < b.ghost:
+			# 흉내 도깨비불: 흐린 동안 불마다 고리를 둘러 빈 자리가 보이게 (흉내는 푸른빛, 참은 흰빛). 덮치기 직전 깜빡인다
+			var blue: bool = b.b == g.A.bullets.get("soul:blue")
+			var rem2: float = b.ghost - b.t
+			var bl2: float = 1.0 if rem2 > 0.25 else 0.4 + 0.6 * float(int(b.t * 16.0) % 2)
+			D.ring(c, Vector2(b.x, b.y), 5.5, Color("5fa8ff") if blue else Color(COL), 0.8 * bl2)
 		elif b.tag == "Ml":
 			# 웃음 표식: 터지기까지 남은 시간만큼 고리가 줄어든다. 마지막 0.2초는 하얗게 깜빡인다
 			var rem: float = b.fuse - b.t
