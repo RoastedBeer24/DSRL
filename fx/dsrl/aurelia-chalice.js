@@ -25,7 +25,7 @@ export function draw(p, t, o) {
   const C = fit(o.palette, 5), G = fit(o.gem, 4), D = meta.duration;
   if (t >= D - 0.01) return;
   const inA = ease.outCubic(clamp(t / 0.12)), outA = 1 - clamp((t - 0.68) / 0.15);
-  const tilt = ease.inOutQuad ? ease.inOutQuad(clamp((t - 0.08) / 0.22)) * (1 - ease.inOutQuad(clamp((t - 0.55) / 0.15))) : 0;
+  const tilt = ease.inOutQuad(clamp((t - 0.08) / 0.22)) * (1 - ease.inOutQuad(clamp((t - 0.55) / 0.15)));
   const ang = tilt * 1.15;                     // 오른쪽으로 기운다 (라디안)
   const cs = Math.cos(ang), sn = Math.sin(ang);
   const A = inA * outA;
@@ -39,7 +39,7 @@ export function draw(p, t, o) {
     if (Math.abs(u) > hw - 0.6) c = C[1];
     if (Math.round(v) === -9) c = C[4];                      // 입 테
     if (v > 1.5 && v < 3) c = C[1];                          // 몸통 아래 띠
-    if (Math.abs(u) < 1.6 && Math.abs(v + 3.5) < 1.6) c = (u < 0 && v < -3.5) ? G[1] : G[0] === c ? G[1] : (Math.abs(u) + Math.abs(v + 3.5) < 1.2 ? G[1] : G[0]);   // 루비
+    if (Math.abs(u) + Math.abs(v + 3.5) < 2.2) c = (u + v + 3.5 < -0.6) ? WHITE : Math.abs(u) + Math.abs(v + 3.5) < 1.4 ? G[1] : G[0];   // 루비
     p.blend(x, y, c, A);
   }
   p.light(-2, -5, C[4], 0.35 * A);
@@ -48,7 +48,7 @@ export function draw(p, t, o) {
   for (let i = 0; i < 16; i++) {
     const R = rng(o.seed, i);
     const st = 0.2 + i * 0.022 + R.range(0, 0.02);
-    if (t < st || tilt < 0.4) { if (t < st) continue; }
+    if (t < st) continue;
     const tt = t - st;
     const vx = R.range(14, 30), vy = R.range(-10, 4);
     const x = mx + vx * tt, y = my + vy * tt + 120 * tt * tt;
