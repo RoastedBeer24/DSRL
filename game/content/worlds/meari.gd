@@ -499,7 +499,7 @@ static func _draw_steps(c, g, tg: String, bs: Array) -> void:
 		var jx: float = sin(g.time * 23.0 + s * 2.1) * 2.0
 		var sr := Rect2(src.position + Vector2(0.0, sy), Vector2(src.size.x, src.size.y / n))
 		var dr := Rect2(dst.position + Vector2(jx, dy), Vector2(dst.size.x, dst.size.y / n))
-		c.draw_texture_rect_region(sheet.tex, dr, sr, Color(0.92, 0.92, 1.0, 0.42))
+		c.draw_texture_rect_region(sheet.tex, dr, sr, Color(2.4, 2.4, 2.7, 0.38))   # 하얗게 바랜 그림자
 
 ## 바닥 패턴의 잔상: 메아리 그림을 하얗게, 가로 띠마다 어긋나게 일그러뜨려 그린다 (그림이 없으면 흰 탈)
 static func _draw_echo(c, g, e, q: Vector2, t: float) -> void:

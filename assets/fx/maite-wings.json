@@ -1,0 +1,809 @@
+{
+ "frames": [
+  {
+   "filename": "maite-wings 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 1",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 2",
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 3",
+   "frame": {
+    "x": 540,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 4",
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 5",
+   "frame": {
+    "x": 0,
+    "y": 110,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 6",
+   "frame": {
+    "x": 180,
+    "y": 110,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 7",
+   "frame": {
+    "x": 360,
+    "y": 110,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 8",
+   "frame": {
+    "x": 540,
+    "y": 110,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 9",
+   "frame": {
+    "x": 720,
+    "y": 110,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 10",
+   "frame": {
+    "x": 0,
+    "y": 220,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 11",
+   "frame": {
+    "x": 180,
+    "y": 220,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 12",
+   "frame": {
+    "x": 360,
+    "y": 220,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 13",
+   "frame": {
+    "x": 540,
+    "y": 220,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 14",
+   "frame": {
+    "x": 720,
+    "y": 220,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 15",
+   "frame": {
+    "x": 0,
+    "y": 330,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 16",
+   "frame": {
+    "x": 180,
+    "y": 330,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 17",
+   "frame": {
+    "x": 360,
+    "y": 330,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 18",
+   "frame": {
+    "x": 540,
+    "y": 330,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 19",
+   "frame": {
+    "x": 720,
+    "y": 330,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 20",
+   "frame": {
+    "x": 0,
+    "y": 440,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 21",
+   "frame": {
+    "x": 180,
+    "y": 440,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 22",
+   "frame": {
+    "x": 360,
+    "y": 440,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 23",
+   "frame": {
+    "x": 540,
+    "y": 440,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 24",
+   "frame": {
+    "x": 720,
+    "y": 440,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 25",
+   "frame": {
+    "x": 0,
+    "y": 550,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 26",
+   "frame": {
+    "x": 180,
+    "y": 550,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 27",
+   "frame": {
+    "x": 360,
+    "y": 550,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 28",
+   "frame": {
+    "x": 540,
+    "y": 550,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 29",
+   "frame": {
+    "x": 720,
+    "y": 550,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 30",
+   "frame": {
+    "x": 0,
+    "y": 660,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 31",
+   "frame": {
+    "x": 180,
+    "y": 660,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 32",
+   "frame": {
+    "x": 360,
+    "y": 660,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 33",
+   "frame": {
+    "x": 540,
+    "y": 660,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  },
+  {
+   "filename": "maite-wings 34",
+   "frame": {
+    "x": 720,
+    "y": 660,
+    "w": 180,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 110
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "maite-wings.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 900,
+   "h": 770
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "maite-wings",
+    "from": 0,
+    "to": 34,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/maite-wings",
+   "name": "DSRL maite falcon wings",
+   "fps": 24,
+   "loop": false,
+   "frames": 35,
+   "frameSize": [
+    180,
+    110
+   ],
+   "pivot": [
+    90,
+    66
+   ],
+   "columns": 5
+  }
+ }
+}

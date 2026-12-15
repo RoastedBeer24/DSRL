@@ -34,9 +34,9 @@ const SRC := {
 	"temple": ["scarlet", "lyra", "jellyfish"],
 	"clockwork": ["rivetta", "elise", "bellringer"],
 	"underworld": ["enju", "shiori", "rakshasa"],
-	"desert": ["sandspirit", "nefer", "scorpion"],
-	"dokkaebi": ["gseundae", "hongran", "gseusae"],
-	"aurora": ["whale", "sigri", "yeti"],
+	"desert": ["maite", "nefer", "scorpion"],
+	"dokkaebi": ["meari", "hongran", "gseusae"],
+	"aurora": ["skadi", "sigri", "yeti"],
 	"dragon": ["turtle", "igna", "phoenix"],
 	"library": ["serpent", "astrea", "octopus"],
 	"forest": ["mushroom", "silva", "beetle"],
@@ -199,12 +199,15 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"shiori": _x_shiori(g, e, at)
 		"rakshasa": _x_rakshasa(g, e, at)
 		"sandspirit": _x_sandspirit(g, e, at)
+		"maite": _x_maite(g, e, at)
 		"nefer": _x_nefer(g, e, at)
 		"scorpion": _x_scorpion(g, e, at)
 		"gseundae": _x_gseundae(g, e, at)
+		"meari": _x_meari(g, e, at)
 		"hongran": _x_hongran(g, e, at)
 		"gseusae": _x_gseusae(g, e, at)
 		"whale": _x_whale(g, e, at)
+		"skadi": _x_skadi(g, e, at)
 		"sigri": _x_sigri(g, e, at)
 		"yeti": _x_yeti(g, e, at)
 		"turtle": _x_turtle(g, e, at)
@@ -543,6 +546,16 @@ static func _x_rakshasa(g, e, at: Vector2) -> void:
 
 # ── 태양의 사막
 ## 모래 정령 소녀 · 회오리: 기체 높이 근처에 모래 흐름(가로 예고선) → 물결치며 가로지르는 모래, 셋에 하나는 멈췄다 기체를 노린다
+## 마이트 · 판결의 석판: 균열 너머에서 보랏빛 석판이 떠올라 앙크(산다)|✕(판결)를 새긴다. 앙크는 기체 반대쪽 반이라 옮겨야 한다.
+## ✕ 쪽 반에 예고 띠(1.0초) → 석판이 번쩍이는 순간(1.3초) 그 반에 판결의 빛
+static func _x_maite(g, e, at: Vector2) -> void:
+	var tp = g.target_for(at.x, at.y)
+	var doom_left: bool = tp.x < g.W / 2
+	g.efx("maite-tablet-nihil", at.x, at.y + 14.0, {"flip": doom_left, "a": 1.0})
+	var cx: float = g.W * 0.25 if doom_left else g.W * 0.75
+	P.later(g, e, 0.3, func(g2, _e2):
+		g2.beam(cx, -10.0, P.DOWN, {"warn": 1.0, "life": 0.4, "width": g2.W / 2.0 - 2.0, "len": g2.H + 20.0, "color": "c8a0ff"}))
+
 static func _x_sandspirit(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
 	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 60.0, 170.0, g.H - 30.0)
@@ -585,6 +598,34 @@ static func _x_gseundae(g, e, at: Vector2) -> void:
 		P.mark(g, p.x, p.y, 0.9 + i * 0.2, "void:violet", func(g2, x, y):
 			for j in 5: g2.shoot(x, y, -P.DOWN + (float(j) / 4.0 - 0.5) * 1.6, 74.0, "void:violet", {"ghost": 0.12}), false)
 
+## 메아리 · 메아리 발자국: 균열 앞에 보랏빛 종이 탈이 웃고, 기체가 3초~0.75초 전에 지나온 길에 범 발자국이 흐리게 찍힌다 →
+## 오래된 자리부터 차례로 밟히며(울림) 하나 걸러 길 양옆으로 느린 혼 둘. 제자리에 서 있었으면 그 자리 둘레를 빙 둘러 밟고 혼이 가운데로 모인다
+static func _x_meari(g, e, at: Vector2) -> void:
+	g.efx("meari-mask-nihil", at.x, at.y + 4.0, {"dur": 2.2, "a": 0.95})
+	var tr: Array = e.v.get("xtr", [])
+	var pts: Array = []
+	for i in maxi(0, tr.size() - 2):
+		if pts.is_empty() or tr[i].distance_to(pts[-1]) >= 12.0: pts.append(tr[i])
+	var ring := pts.size() < 4
+	if ring:
+		var tp = g.target_for(at.x, at.y)
+		var c := Vector2(clamp(tp.x, 30.0, g.W - 30.0), clamp(tp.y, 140.0, g.H - 30.0))
+		pts = []
+		for i in 8: pts.append(c + Vector2(cos(i * TAU / 8.0), sin(i * TAU / 8.0)) * 30.0)
+	for i in pts.size():
+		var q: Vector2 = pts[i]
+		var ang: float = (pts[(i + 1) % pts.size()] - q).angle() if (ring or i < pts.size() - 1) else (q - pts[i - 1]).angle()
+		var show: float = i * 0.03
+		var act: float = 0.95 + i * 0.09
+		var side: bool = i % 2 == 0
+		var cq: Vector2 = pts[0].lerp(pts[4], 0.5) if ring else Vector2.ZERO
+		P.later(g, e, show, func(g2, _e2):
+			g2.shoot(q.x, q.y, ang, 0.0, "print:white", {"ghost": act - show, "fuse": act - show + 0.3, "nopop": true, "on_fuse": func(g3, b):
+				if ring: g3.shoot(b.x, b.y, (cq - Vector2(b.x, b.y)).angle(), 60.0, "soul:white", {"ghost": 0.1})
+				elif side:
+					for sd in [-1.0, 1.0]: g3.shoot(b.x, b.y, ang + sd * PI / 2.0, 40.0, "soul:white", {"ghost": 0.1})}))
+		P.later(g, e, act, func(g2, _e2): g2.efx("meari-step-nihil", q.x, q.y + 2.0, {"a": 0.95}))
+
 ## 홍란 · 나와라 뚝딱: 금·은 주머니가 기체 앞 두 자리로 날아가 자리를 잡고(날아가는 동안 흐림) 깜빡이다 터진다.
 ## 금은 느린 엽전 고리, 은은 기체를 노리는 엽전 셋
 static func _x_hongran(g, e, at: Vector2) -> void:
@@ -619,6 +660,22 @@ static func _x_gseusae(g, e, at: Vector2) -> void:
 	for i in 7: P.charged(g, at.x, at.y, a + (float(i) / 6.0 - 0.5) * 0.9, 112.0, "rice:violet", 0.55 + absf(i - 3) * 0.04, {"no_fx": true})
 
 # ── 오로라 빙하 성채
+## 스카디 · 저격: 균열 너머에서 보랏빛 조준경이 기체 자리에 내려앉아 조여 들고 조준선 → 잠긴 자리에 저격 화살이 꽂혀 얼음꽃.
+## 반 박자 뒤 다시 한 번 (그때의 기체 자리). 표적이 잠기면 비켜나면 된다
+static func _x_skadi(g, e, at: Vector2) -> void:
+	for i in 2:
+		P.later(g, e, i * 0.6, func(g2, e2):
+			var tp = g2.target_for(at.x, at.y)
+			var q := Vector2(clampf(tp.x, 10.0, g2.W - 10.0), clampf(tp.y, 120.0, g2.H - 10.0))
+			var a: float = atan2(q.y - at.y, q.x - at.x)
+			var dist: float = at.distance_to(q)
+			g2.efx("skadi-lock-nihil", q.x, q.y, {"sp": 0.8 / 0.85, "a": 1.0})
+			P.warn_line(g2, at.x, at.y, a, 0.85, 2.0, "c8a8ff", dist + 6.0)
+			P.later(g2, e2, 0.85, func(g3, _e3):
+				g3.shoot(at.x, at.y, a, 540.0, "arrow:white", {"fuse": dist / 540.0, "nopop": true, "on_fuse": func(g4, b):
+					g4.efx("skadi-bloom", b.x, b.y, {"col": "e0d0ff", "a": 1.0})
+					P.ring_at(g4, b.x, b.y, 6, 46.0, g4.rng.randf() * TAU, "shard:violet", {"ghost": 0.1})})))
+
 ## 빙하 고래 수인 · 물기둥: 기체 자리 아래에서 위로 넓은 예고 띠 → 물기둥이 솟고, 물보라 방울이 둥글게 흩어진다
 static func _x_whale(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)

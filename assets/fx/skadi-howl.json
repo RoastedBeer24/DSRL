@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "skadi-howl 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 1",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 2",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 3",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 4",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 5",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 6",
+   "frame": {
+    "x": 60,
+    "y": 48,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 7",
+   "frame": {
+    "x": 120,
+    "y": 48,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 8",
+   "frame": {
+    "x": 180,
+    "y": 48,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 9",
+   "frame": {
+    "x": 240,
+    "y": 48,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 10",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 11",
+   "frame": {
+    "x": 60,
+    "y": 96,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 12",
+   "frame": {
+    "x": 120,
+    "y": 96,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 13",
+   "frame": {
+    "x": 180,
+    "y": 96,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 14",
+   "frame": {
+    "x": 240,
+    "y": 96,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 15",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 16",
+   "frame": {
+    "x": 60,
+    "y": 144,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 17",
+   "frame": {
+    "x": 120,
+    "y": 144,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 18",
+   "frame": {
+    "x": 180,
+    "y": 144,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 19",
+   "frame": {
+    "x": 240,
+    "y": 144,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 20",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 21",
+   "frame": {
+    "x": 60,
+    "y": 192,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 22",
+   "frame": {
+    "x": 120,
+    "y": 192,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 23",
+   "frame": {
+    "x": 180,
+    "y": 192,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "skadi-howl 24",
+   "frame": {
+    "x": 240,
+    "y": 192,
+    "w": 60,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 48
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "skadi-howl.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 300,
+   "h": 240
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "skadi-howl",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/skadi-howl",
+   "name": "DSRL skadi howl",
+   "fps": 30,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    60,
+    48
+   ],
+   "pivot": [
+    10,
+    24
+   ],
+   "columns": 5
+  }
+ }
+}

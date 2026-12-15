@@ -420,7 +420,7 @@ func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	var tgt = _strongest(g)
 	k.vh = {"t": 0.0, "fly": false, "gate": false, "pos": Vector2(p.x, p.y - VH.dy), "tid": tgt.id if tgt else -1, "hit": {}, "hit2": {}, "hit3": {},
-		"trail": [], "rain_left": 0, "rain_n": 0, "rain_cd": 0.0, "end": VH.curtain * p.mods.bdur + VH.wind, "gate_t": -1.0, "seed": k.n}
+		"trail": [], "vx": 0.0, "rain_left": 0, "rain_n": 0, "rain_cd": 0.0, "end": VH.curtain * p.mods.bdur + VH.wind, "gate_t": -1.0, "seed": k.n}
 	g.clear_ring(p.x, p.y, 300.0, 0.5)
 	g.shake = max(g.shake, 0.15)
 	_sfx(g, "powerup", 0.1, 0.9)
@@ -458,7 +458,10 @@ func _update_valhalla(g, p, dt: float) -> void:
 		var tgt = _foe_by(g, vh.tid)
 		var from: Vector2 = vh.pos
 		var tx: float = tgt.x if tgt and tgt.y < vh.pos.y else vh.pos.x
-		vh.pos.x = move_toward(vh.pos.x, tx, VH.side * dt)
+		# 옆으로는 목표 쪽으로 가속해 부드럽게 휜다 (최대 side)
+		var want: float = clamp((tx - vh.pos.x) * 9.0, -VH.side, VH.side)
+		vh.vx = move_toward(vh.vx, want, VH.side * 7.0 * dt)
+		vh.pos.x += vh.vx * dt
 		vh.pos.y -= VH.sp * dt
 		vh.trail.append({"p": vh.pos, "t": 0.0})
 		_lance_sweep(g, p, from, vh.pos, VH.w, VH.dmg, vh.hit, true)
@@ -560,11 +563,13 @@ func draw_back(c: CanvasItem, g, p) -> void:
 			var q0: Dictionary = tr[i - 1]
 			var q1: Dictionary = tr[i]
 			var u: float = 1.0 - q1.t / VH.trail_t
-			var w: float = VH.w * (0.4 + 0.9 * u)
-			var col: Color = AUR[i % 3]
-			c.draw_line(q0.p, q1.p, Color(col, 0.28 * u), w * 2.0)
-			c.draw_line(q0.p, q1.p, Color(PALE, 0.5 * u), w * 0.8)
-			c.draw_line(q0.p, q1.p, Color(1, 1, 1, 0.8 * u), max(1.0, w * 0.25))
+			var w: float = VH.w * (0.3 + 0.7 * u * u)
+			# 아래(초록)에서 위(보라)로 물드는 오로라 띠 + 하늘빛 속 + 흰 심지
+			var v: float = float(i) / tr.size()
+			var col: Color = AUR[0].lerp(AUR[1], clamp(v * 2.0, 0.0, 1.0)).lerp(AUR[2], clamp(v * 2.0 - 1.0, 0.0, 1.0))
+			c.draw_line(q0.p, q1.p, Color(col, 0.22 * u), w * 1.6)
+			c.draw_line(q0.p, q1.p, Color(col.lerp(PALE, 0.5), 0.45 * u), w * 0.7)
+			c.draw_line(q0.p, q1.p, Color(1, 1, 1, 0.85 * u), max(1.0, w * 0.2))
 		var gpts := PackedVector2Array()
 		for q in tr: gpts.append(q.p + D.off)
 		var gu: float = 1.0 - tr[tr.size() - 1].t / VH.trail_t
@@ -691,7 +696,7 @@ func _draw_valhalla(c: CanvasItem, g, p) -> void:
 		D.ring(c, q, 26.0 * (1.0 - u) + 6.0, PALE, u, 0.0, TAU, 1.0)
 		D.fx_rot(c, lsh, D.loop_frame(g, lsh), UP, q.x, q.y + 12.0, Color(1, 1, 1, 0.4 + 0.6 * u), 0.35 + 0.45 * u)
 	elif vh.fly:
-		D.fx_rot(c, lsh, D.loop_frame(g, lsh), UP, vh.pos.x, vh.pos.y + 20.0, Color.WHITE, 0.95)
+		D.fx_rot(c, lsh, D.loop_frame(g, lsh), UP + vh.vx / VH.sp * 0.8, vh.pos.x, vh.pos.y + 24.0, Color.WHITE, 1.2)
 		if p.up.einherjar > 0:
 			for sd in [-1.0, 1.0]:
 				D.fx_rot(c, lsh, D.loop_frame(g, lsh, 3), UP, vh.pos.x + sd * EINH.dx, vh.pos.y + 38.0, Color(0.85, 0.8, 1.3, 0.75), 0.7)

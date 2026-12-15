@@ -1,0 +1,4 @@
+{
+ "_doc": "스카디(설원의 사냥꾼) 보스 패턴 이펙트의 색 변형. nihil 은 니힐이 불러낸 보랏빛 메아리의 잠김 표적",
+ "skadi-lock-nihil": {"from": "skadi-lock", "opts": {"palette": ["#2a0f4a", "#6a3ab8", "#b48aff", "#e4d4ff", "#ffffff"], "navy": ["#10061e", "#3a1a6a"]}}
+}

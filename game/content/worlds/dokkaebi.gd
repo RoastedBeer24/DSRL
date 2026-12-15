@@ -3,6 +3,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const MR = preload("res://game/content/worlds/meari.gd")   # 두 번째 구역 보스 메아리 (장산범)
 
 var id := "dokkaebi"
 var name := "도깨비 달밤 장터의 하늘"
@@ -491,6 +492,9 @@ static func _thorn(g, e, n: int) -> void:
 	g.efx("efx-dokkaebi-shade", p.x, p.y + 6.0, {"under": true, "a": 0.95})
 	P.mark(g, p.x, p.y, 0.9, "void:violet", func(g2, x, y):
 		for i in n: g2.shoot(x, y, -P.DOWN + (float(i) / (n - 1) - 0.5) * 1.6, 74.0, "void:violet", {"ghost": 0.15}), false)
+
+# 구역 보스는 홍란과 메아리 중 하나 (구역마다 무작위)
+var more_bosses := [MR.new().boss]
 
 var midbosses := [
 	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",

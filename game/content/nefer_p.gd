@@ -43,7 +43,7 @@ const FLASH := {"r": 28.0, "dmg": 30.0}
 # ── 버스트 라의 눈: 눈이 (x 가운데, y) 에 open 초 동안 열리고, aim 초 동안 광선이 맺힌 뒤 sweep 초 동안 좌우로 한 번 오가며
 #    (아래 ±arc) 화면을 쓴다. 광선(폭 w)에 닿은 적은 tick 초마다 dmg, 닿은 탄은 지운다. 그동안 orb_gap 초마다 눈에서 태양 구슬 orb_n 개.
 #    감길 때(close 초) 태양 섬광: 화면의 적 모두 fin, 탄 모두 지움 (임시값)
-const RA := {"y": 40.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 33.0,
+const RA := {"y": 70.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 33.0,
 	"orb_gap": 0.3, "orb_n": 3, "orb_dmg": 5.0, "fin": 100.0}
 # ── 고유 강화 수치 (임시값)
 const SCARAB := {"k": 0.6, "n": 3, "dmg": 1.4, "sp": 200.0}
@@ -243,9 +243,9 @@ func update(g, p, dt: float) -> void:
 	_update_mirages(g, p, dt)
 	_update_ra(g, p, dt)
 
-## 앙크 지팡이 끝 (기체 오른쪽 위)
+## 앙크 지팡이 끝 (뒷모습 그림에서 지팡이는 화면 왼쪽에 있다)
 func _ankh_pos(p) -> Vector2:
-	return Vector2(p.x + 11.0, p.y - 14.0)
+	return Vector2(p.x - 9.0, p.y - 21.0)
 
 ## 앙크 광선: 사거리 안의 가장 가까운 적 쪽으로(위에서 ±aim 까지) 꺾어 긋는다. 닿은 적마다 한 번
 func _ankh_fire(g, p) -> void:
