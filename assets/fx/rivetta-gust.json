@@ -1,0 +1,985 @@
+{
+ "frames": [
+  {
+   "filename": "rivetta-gust 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 1",
+   "frame": {
+    "x": 276,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 2",
+   "frame": {
+    "x": 552,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 3",
+   "frame": {
+    "x": 828,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 4",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 5",
+   "frame": {
+    "x": 276,
+    "y": 72,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 6",
+   "frame": {
+    "x": 552,
+    "y": 72,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 7",
+   "frame": {
+    "x": 828,
+    "y": 72,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 8",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 9",
+   "frame": {
+    "x": 276,
+    "y": 144,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 10",
+   "frame": {
+    "x": 552,
+    "y": 144,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 11",
+   "frame": {
+    "x": 828,
+    "y": 144,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 12",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 13",
+   "frame": {
+    "x": 276,
+    "y": 216,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 14",
+   "frame": {
+    "x": 552,
+    "y": 216,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 15",
+   "frame": {
+    "x": 828,
+    "y": 216,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 16",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 17",
+   "frame": {
+    "x": 276,
+    "y": 288,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 18",
+   "frame": {
+    "x": 552,
+    "y": 288,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 19",
+   "frame": {
+    "x": 828,
+    "y": 288,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 20",
+   "frame": {
+    "x": 0,
+    "y": 360,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 21",
+   "frame": {
+    "x": 276,
+    "y": 360,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 22",
+   "frame": {
+    "x": 552,
+    "y": 360,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 23",
+   "frame": {
+    "x": 828,
+    "y": 360,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 24",
+   "frame": {
+    "x": 0,
+    "y": 432,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 25",
+   "frame": {
+    "x": 276,
+    "y": 432,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 26",
+   "frame": {
+    "x": 552,
+    "y": 432,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 27",
+   "frame": {
+    "x": 828,
+    "y": 432,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 28",
+   "frame": {
+    "x": 0,
+    "y": 504,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 29",
+   "frame": {
+    "x": 276,
+    "y": 504,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 30",
+   "frame": {
+    "x": 552,
+    "y": 504,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 31",
+   "frame": {
+    "x": 828,
+    "y": 504,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 32",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 33",
+   "frame": {
+    "x": 276,
+    "y": 576,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 34",
+   "frame": {
+    "x": 552,
+    "y": 576,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 35",
+   "frame": {
+    "x": 828,
+    "y": 576,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 36",
+   "frame": {
+    "x": 0,
+    "y": 648,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 37",
+   "frame": {
+    "x": 276,
+    "y": 648,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 38",
+   "frame": {
+    "x": 552,
+    "y": 648,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 39",
+   "frame": {
+    "x": 828,
+    "y": 648,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 40",
+   "frame": {
+    "x": 0,
+    "y": 720,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 41",
+   "frame": {
+    "x": 276,
+    "y": 720,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "rivetta-gust 42",
+   "frame": {
+    "x": 552,
+    "y": 720,
+    "w": 276,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "rivetta-gust.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1104,
+   "h": 792
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "rivetta-gust",
+    "from": 0,
+    "to": 42,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/rivetta-gust",
+   "name": "DSRL rivetta gust",
+   "fps": 30,
+   "loop": false,
+   "frames": 43,
+   "frameSize": [
+    276,
+    72
+   ],
+   "pivot": [
+    138,
+    36
+   ],
+   "columns": 4
+  }
+ }
+}
