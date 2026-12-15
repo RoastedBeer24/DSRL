@@ -43,7 +43,7 @@ const FLASH := {"r": 28.0, "dmg": 30.0}
 # ── 버스트 라의 눈: 눈이 (x 가운데, y) 에 open 초 동안 열리고, aim 초 동안 광선이 맺힌 뒤 sweep 초 동안 좌우로 한 번 오가며
 #    (아래 ±arc) 화면을 쓴다. 광선(폭 w)에 닿은 적은 tick 초마다 dmg, 닿은 탄은 지운다. 그동안 orb_gap 초마다 눈에서 태양 구슬 orb_n 개.
 #    감길 때(close 초) 태양 섬광: 화면의 적 모두 fin, 탄 모두 지움 (임시값)
-const RA := {"y": 70.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 33.0,
+const RA := {"y": 70.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "arc": 1.0, "w": 30.0, "len": 600.0, "tick": 0.2, "dmg": 40.0,
 	"orb_gap": 0.3, "orb_n": 3, "orb_dmg": 5.0, "fin": 100.0}
 # ── 고유 강화 수치 (임시값)
 const SCARAB := {"k": 0.6, "n": 3, "dmg": 1.4, "sp": 200.0}
@@ -53,7 +53,7 @@ const ZENITH := {"k": 1.3, "dmg": 1.25}
 const SUNDISC := {"n": 3, "x": 10.0, "side": 0.4}
 const CORONA := {"n": 6, "r": 12.0, "hold": 0.35, "dmg": 2.0, "sp": 230.0}
 const BRAND := {"t": 2.0, "vuln": 0.1, "gap_k": 0.8}
-const DESCENT := {"t": 0.9, "n": 6, "spin": 2.4, "w": 12.0, "dmg": 20.0}
+const DESCENT := {"t": 0.9, "n": 6, "spin": 2.4, "w": 12.0, "dmg": 24.0}
 const NOON := {"more": 1.0}
 const BARQUE := {"t": 10.0, "gap": 0.5, "dmg": 6.0}
 const MIRAGE := {"t": 1.5, "r": 30.0, "dmg": 30.0}
@@ -385,7 +385,7 @@ func _update_ra(g, p, dt: float) -> void:
 		ra.spin += DESCENT.spin * dt
 		for i in DESCENT.n:
 			var dir2 := Vector2.from_angle(ra.spin + i * TAU / DESCENT.n)
-			_ray_hit(g, p, eye, dir2, RA.len, DESCENT.w, DESCENT.dmg, ra.hit, "d%d" % i)
+			_ray_hit(g, p, eye, dir2, RA.len, DESCENT.w, DESCENT.dmg, ra.hit, "d")   # 여섯 갈래가 한 적을 함께 쳐도 tick 에 한 번
 			for b in g.bul:
 				if b.dead: continue
 				var rb2 := Vector2(b.x, b.y) - eye
