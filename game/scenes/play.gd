@@ -18,6 +18,8 @@ var dim_old = null         # 바로 앞에 열렸던 차원 (사라지는 중)
 var dim_a := 0.0
 var dim_old_a := 0.0
 var t := 0.0
+var bg_t := 0.0           # 배경 시간 (시간 정지 중에는 서 있다)
+var tick_t := 0.0         # 시간 정지 중 초침 소리
 var coop := false
 var story_q = null        # 곧 띄울 대화 { t, lines, done }
 var banner = null         # 페이즈가 바뀔 때의 한마디 { line, t, boss }
@@ -81,6 +83,12 @@ func _init(a, run) -> void:
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
 	g.on("heal", func(_p, _b): snd.play("powerup"))
+	g.on("timeStop", func(_a, _b):
+		snd.play("timestop")
+		tick_t = C.TSTOP.in)
+	g.on("timeResume", func(_a, _b):
+		snd.play("timeresume")
+		g.shake = maxf(g.shake, 0.2))
 	if g.world: _on_zone(g.world)
 	if coop: app.net.lost.connect(_on_lost)
 
@@ -205,6 +213,7 @@ func tick(dt: float, c: Dictionary) -> void:
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
 	g.update(dt, c)
 	pump_out()
+	_tstop_sound(dt)
 	if banner:
 		banner.t += dt
 		if banner.t > 3.2: banner = null
@@ -222,6 +231,25 @@ func tick(dt: float, c: Dictionary) -> void:
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
 		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
 		else: _finish()
+
+## 시간 정지의 소리: 물결이 덮는 동안 브금이 늘어지다 멈추고, 멈춘 동안 초침이 똑딱이고, 다시 흐르면 제 빠르기로
+func _tstop_sound(dt: float) -> void:
+	var v: Dictionary = g.tstop_view()
+	if v.is_empty():
+		bg_t += dt
+		app.snd.tempo(1.0)
+		return
+	if not g.frozen: bg_t += dt * (1.0 - clampf(v.r / 560.0, 0.0, 1.0))
+	var ti: float = C.TSTOP.in
+	var hold: float = g.tstop.hold
+	if v.t < ti: app.snd.tempo(lerpf(1.0, C.TSTOP.pitch, v.t / ti))
+	elif v.t < ti + hold:
+		app.snd.tempo(0.0)
+		tick_t -= dt
+		if tick_t <= 0.0:
+			tick_t = 0.5
+			app.snd.play("tick", 0.1)
+	else: app.snd.tempo(lerpf(C.TSTOP.pitch, 1.0, clampf((v.t - ti - hold) / C.TSTOP.out, 0.0, 1.0)))
 
 func _finish() -> void:
 	var won: bool = g.ended == "won"
@@ -245,7 +273,7 @@ func draw(c: CanvasItem) -> void:
 	var sh := Vector2.ZERO
 	if g.shake > 0.0 and app.save.d.display.shake: sh = Vector2(randi_range(-2, 2), randi_range(-2, 2))
 	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
-	var bgt: float = t
+	var bgt: float = bg_t
 	_dim_bg()
 	var db = dim_bg; var da := dim_a; var dob = dim_old; var doa := dim_old_a
 	app.ui.under.append(func(c2: CanvasItem):
@@ -263,6 +291,21 @@ func draw(c: CanvasItem) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	D.off = Vector2.ZERO
 	if g.flash > 0.0 and app.save.d.display.flash: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, g.flash * 2.0))
+	# 시간 정지: 화면을 잿빛으로 하고(main.gd gray), 시계판·시전자·기체·HUD 는 그 위에 색 그대로
+	var tv: Dictionary = g.tstop_view()
+	if not tv.is_empty() and app.ui.top:
+		app.ui.gray = {"x": tv.x, "y": tv.y, "r": tv.r, "band": C.TSTOP.band}
+		app.ui.post.append(func(c2: CanvasItem):
+			D.off = sh
+			c2.draw_set_transform(sh, 0.0, Vector2.ONE)
+			D.tstop_post(c2, g, tv)
+			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			D.off = Vector2.ZERO
+			var oc = app.ui.c
+			app.ui.c = c2
+			Hud.draw(app, g, self)
+			app.ui.c = oc)
+		return
 	Hud.draw(app, g, self)
 
 func test(cmd: String) -> void:

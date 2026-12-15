@@ -33,6 +33,8 @@ const SPAWN_GHOST := 0.35
 # 보스 패턴 이펙트 (run.gd 의 efx). a 기본 불투명도(탄이 늘 더 또렷하게), max 화면에 동시에 두는 수,
 # same 같은 이펙트를 이 거리·시간 안에 또 부르면 건너뛴다(탄 여럿에 한꺼번에 붙여도 하나만) (임시값)
 const EFX := {"a": 0.85, "max": 48, "same_r": 6.0, "same_t": 0.06}
+# 시간 정지 (run.gd time_stop): 물결이 화면을 덮는 시간 in, 색이 돌아오는 시간 out, 물결 띠 두께(px), 브금이 늘어지는 정도 (임시값)
+const TSTOP := {"in": 0.5, "out": 0.4, "band": 14.0, "pitch": 0.35}
 # 적 탄 뒤에 까는 어두운 테두리: 크기 배율과 진하기 (임시값)
 const BULLET_RIM := 1.4
 const BULLET_RIM_A := 0.6
@@ -80,7 +82,7 @@ const STORY_DELAY := 1.1
 # 코옵 (LAN, 2인)
 const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
-const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7}
+const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45}
 
 const COL_BG := Color("0c0814")
 # 빛 번짐(블룸) 세기. 1 이 기본 (임시값)

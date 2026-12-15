@@ -9,6 +9,8 @@ var hires: Array = []     # [tex, Rect2(게임 좌표), Color]
 var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
 var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
+var post: Array = []      # 잿빛 화면(main.gd gray) 위에 그릴 것: Callable(c). 시간 정지 중 색이 남는 것들
+var gray := {}            # 이번 그림에서 화면을 잿빛으로: {x, y, r(물결 반지름), band}. 비면 끈다
 var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 장면마다 정한다)
 # 9칸 분할 틀 그림: assets/ui/frames.json 의 { 이름: { "file": "frame-panel.png", "margin": [왼, 위, 오른, 아래], "stretch": 늘림 여부 } }.
 # 있으면 panel·button 이 그 그림으로 그리고, 없으면 코드로 그린 사각형을 쓴다.

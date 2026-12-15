@@ -2,6 +2,8 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
+const C = preload("res://game/core/cfg.gd")
 
 var id := "clockwork"
 var name := "태엽 공중 도시의 하늘"
@@ -102,6 +104,39 @@ static func elise_l2(g, e) -> void:
 		for d in 4:
 			for j in 3: g2.shoot(mx, my, a0 + d * PI / 2.0, 62.0 + j * 24.0, "rice:orange", {"ghost": 0.1}), false)
 
+# 시간 정지 (3페이즈). 수치는 임시값
+const EL := {
+	"ts_iv": 5.2,      # 시간을 멈추는 간격(초)
+	"ts_hold": 1.9,    # 멈춰 있는 시간
+	"ts_first": 0.25,  # 멈춘 뒤 첫 바늘까지
+	"ts_gap": 0.5,     # 바늘 묶음 사이
+	"ts_n": 3,         # 바늘 묶음 수
+	"kn_n": 12,        # 묶음 하나의 바늘 수 (그중 둘은 비운다 = 빠져나갈 길)
+	"kn_r": 66.0,      # 기체에서 떨어진 거리
+	"kn_sp": 92.0,     # 시간이 흐를 때 날아드는 빠르기
+}
+
+## 멈춘 시간 속의 엘리제: 기체 둘레에 바늘을 꽂는다. 바늘은 멈춰 있다가(흐릿, 맞지 않음) 시간이 흐르면 그때 기체가 있던 자리로 날아든다.
+## 묶음마다 비는 곳이 돌아간다. 바늘이 꽂히는 자리에 금빛이 반짝인다(멈춘 시간에도 도는 이펙트)
+static func _stopped(g, e) -> void:
+	e.v.zk = e.v.get("zk", 0.0) - g.dt
+	if e.v.zk > 0.0 or e.v.get("zn", 0) >= EL.ts_n: return
+	e.v.zk = EL.ts_gap
+	e.v.zn = e.v.get("zn", 0) + 1
+	g.boss_attack(e)
+	var p = g.target_for(e.x, e.y)
+	var n: int = EL.kn_n
+	var gap: int = g.rng.randi() % n
+	var off: float = g.rng.randf() * TAU
+	for i in n:
+		if i == gap or i == (gap + 1) % n: continue
+		var a: float = off + float(i) / n * TAU
+		var x: float = p.x + cos(a) * EL.kn_r
+		var y: float = p.y + sin(a) * EL.kn_r
+		if x < -6.0 or x > g.W + 6.0 or y < -6.0 or y > g.H + 6.0: continue
+		g.shoot(x, y, a + PI, EL.kn_sp, "pin:gold", {"ghost": 0.12})
+		g.efx("efx-flash-gold", x, y, {"sc": 0.6, "rot": a + PI, "live": true, "a": 0.9})
+
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -137,16 +172,26 @@ var boss := {
 						g2.efx("efx-clockwork-steam", x, ty, {"sc": 0.9, "a": 0.6}))
 			if P.tick(g, e, "r", 0.32): P.rain(g, 88.0, "gear:orange")
 			if P.tick(g, e, "c", 1.7): P.ring(g, e, 12, 70.0, e.t, "orb:orange"),
-		# 3) 시간 정지: 고리로 퍼진 탄이 멈췄다가 일제히 플레이어를 노린다 + 시곗바늘처럼 도는 줄기
+		# 3) 시간 정지: 엘리제가 정말로 시간을 멈춘다(run.time_stop). 세상이 잿빛으로 멈춘 사이 엘리제만 움직여
+		#    기체 둘레에 바늘을 꽂아 두고(한 곳은 비어 있다), 시간이 다시 흐르면 바늘이 한꺼번에 날아든다.
+		#    시간이 흐르는 동안은 시곗바늘 줄기 + 멈췄다 노리는 톱니 고리
 		func(g, e):
 			P.run_later(g, e)
 			if finale(g, e): return
+			if g.frozen:
+				_stopped(g, e)
+				return
+			if not g.tstop.is_empty(): return   # 물결이 덮거나 걷히는 짧은 사이는 쉰다
 			e.v.h = e.v.get("h", 0.0) + g.dt * 0.8
 			if P.tick(g, e, "h", 0.09):
 				g.shoot(e.x, e.y, e.v.h, 120.0, "rice:gold")
 				g.shoot(e.x, e.y, -e.v.h * 0.5 + PI, 100.0, "rice:orange")
-			if P.tick(g, e, "t", 2.0):
+			if P.tick(g, e, "z", EL.ts_iv):
 				g.boss_attack(e)
+				e.v.zn = 0; e.v.zk = EL.ts_first
+				g.efx("efx-clockwork-dial", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (C.TSTOP.in + EL.ts_hold), "sc": 1.6, "a": 1.0, "live": true})
+				g.time_stop(e, EL.ts_hold)
+			elif P.tick(g, e, "t", EL.ts_iv * 0.5) and e.cd.get("z", 0.0) > 1.2:
 				var tgt: int = g.target_for(e.x, e.y).idx
 				_dial(g, e, 0.55, 0.8)
 				P.ring(g, e, 18, 110.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": tgt}),
@@ -171,32 +216,85 @@ var nihil := {
 # 종지기 소녀: 종이 흔들려(맺힘) 울리면 고리가 퍼진다. 시곗바늘 탄줄이 돈다
 static func bellringer_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "b", 2.0):
+	if P.tick(g, e, "b", BR.bell[0]):
 		g.boss_attack(e)
 		P.charged_ring(g, e.x, e.y, 18, 62.0, g.rng.randf() * TAU, "note:pink", 0.5, {"no_fx": true})
 		_bell(g, e, 1.2)
-	_hand(g, e, 0.45, 1)
+	_hand(g, e, BR.sp[0], BR.n[0])
 
 static func bellringer_2(g, e) -> void:
 	P.run_later(g, e)
 	# 겹종: 빠르기가 다른 두 고리 + 바늘 두 개
-	if P.tick(g, e, "b", 2.4):
+	if P.tick(g, e, "b", BR.bell[1]):
 		g.boss_attack(e)
 		var off: float = g.rng.randf() * TAU
 		P.charged_ring(g, e.x, e.y, 16, 54.0, off, "note:pink", 0.5, {"no_fx": true})
 		P.charged_ring(g, e.x, e.y, 16, 78.0, off + PI / 16.0, "note:violet", 0.5, {"no_fx": true})
 		_bell(g, e, 1.5)
-	_hand(g, e, 0.55, 2)
+	_hand(g, e, BR.sp[1], BR.n[1])
 
 ## 종소리: 맺힌 음표가 날아가는 순간(0.5초 뒤) 종이 울려 금빛 고리가 퍼진다 (이펙트만)
 static func _bell(g, e, sc: float) -> void:
 	P.later(g, e, 0.5, func(g2, e2): g2.efx("efx-clockwork-bell", 0.0, 0.0, {"follow": e2.id, "under": true, "sc": sc, "a": 0.9}))
 
 ## 시곗바늘: 천천히 도는 방향으로 짧은 간격의 탄줄 (n 개면 반대편에도)
+## 바늘 각도는 페이즈 시간의 식이라, 시계판 그림(양쪽)이 탄줄과 똑같이 돈다
 static func _hand(g, e, sp: float, n: int) -> void:
 	if not P.tick(g, e, "h", 0.12): return
-	e.v.ha = e.v.get("ha", P.DOWN) + sp * 0.12
-	for i in n: g.shoot(e.x, e.y, e.v.ha + i * PI, 96.0, "rice:gold")
+	var ha: float = P.DOWN + sp * e.pt
+	for i in n: g.shoot(e.x + cos(ha + i * PI) * BR.hand, e.y + sin(ha + i * PI) * BR.hand, ha + i * PI, 96.0, "rice:gold")
+
+# 종지기 시계판 그림 (보기용): 판 반지름, 바늘 길이(탄줄이 바늘 끝에서 나온다), 페이즈별 바늘 빠르기·수, 종 주기 (임시값)
+const BR := {"face": 30.0, "hand": 34.0, "sp": [0.45, 0.55], "n": [1, 2], "bell": [2.0, 2.4]}
+
+## 종지기 소녀가 직접 그리는 것 (양쪽): 몸 뒤 시계판과 도는 바늘(탄줄이 바늘 끝에서 흘러나온다), 머리 위에서 흔들리다 울리는 종
+static func bell_draw(c, g, e) -> void:
+	if e.state != "fight" or e.dead: return
+	var tm: float = e.pt if g.auth else e.st
+	var ph: int = mini(e.phase, 1)
+	var q := Vector2(e.x, e.y)
+	var gold := Color("f0c060")
+	# 시계판: 옅은 판 + 열두 눈금 (세 시 방향마다 굵게)
+	# (보스 그림 위에 그려지므로 판은 속을 칠하지 않고 테만)
+	D.ring(c, q, BR.face, gold, 0.45)
+	D.ring(c, q, BR.face - 4.0, gold, 0.15, 0.0, TAU, 1.0)
+	for i in 12:
+		var a: float = i * TAU / 12.0
+		var d := Vector2(cos(a), sin(a))
+		var ln: float = 5.0 if i % 3 == 0 else 2.5
+		c.draw_line(q + d * (BR.face - ln), q + d * (BR.face - 0.5), Color(1.0, 0.9, 0.6, 0.8), 1.0)
+	# 바늘: 탄줄 방향과 같다 (둘이면 반대편에도)
+	var ha: float = P.DOWN + BR.sp[ph] * tm
+	for i in BR.n[ph]:
+		var d2 := Vector2(cos(ha + i * PI), sin(ha + i * PI))
+		D.streak(c, q, q + d2 * BR.hand, gold, 1.0, 2.0)
+		c.draw_circle(q + d2 * BR.hand, 2.0, Color(1, 0.95, 0.7, 0.9))
+	# 짧은 시침은 천천히
+	D.streak(c, q, q + Vector2(cos(ha * 0.083 - PI / 2.0), sin(ha * 0.083 - PI / 2.0)) * 16.0, gold, 0.7, 2.5)
+	c.draw_circle(q, 2.5, Color(1, 0.95, 0.75))
+	# 종: 울리기 0.5초 전부터 크게 흔들리고(음표가 맺히는 동안), 울리는 순간 번쩍
+	var iv: float = BR.bell[ph]
+	var k: float = fposmod(tm - iv * 0.6, iv)
+	var sw: float = sin(tm * 9.0) * (0.55 if k < 0.5 else 0.12)
+	var bp := q + Vector2(0, -36.0)
+	var flash: float = clampf(1.0 - absf(k - 0.5) / 0.12, 0.0, 1.0)
+	_bell_shape(c, bp, sw, gold.lerp(Color.WHITE, flash * 0.7))
+	if flash > 0.0: D.ring(c, bp + Vector2(0, 4), 8.0 + (1.0 - flash) * 10.0, gold, flash)
+
+## 작은 종 하나 (코드 그림): 위 고리에 매달려 sw 라디안 흔들린다
+static func _bell_shape(c, p: Vector2, sw: float, col: Color) -> void:
+	c.draw_set_transform(p + D.off, sw, Vector2.ONE)
+	var pts := PackedVector2Array([Vector2(-2, 0), Vector2(2, 0), Vector2(4, 5), Vector2(6, 10), Vector2(-6, 10), Vector2(-4, 5)])
+	c.draw_colored_polygon(pts, Color(col.r * 0.75, col.g * 0.6, col.b * 0.3, 0.95))
+	c.draw_line(Vector2(-1.5, 2), Vector2(-3.5, 9), Color(1, 1, 0.85, 0.8), 1.0)
+	c.draw_line(Vector2(-6, 10), Vector2(6, 10), col, 1.5)
+	c.draw_circle(Vector2(0, 11.5), 1.5, col)
+	c.draw_arc(Vector2(0, -1.5), 1.5, PI, TAU, 6, col, 1.0)
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	var gp := p + D.off + Vector2(0, 6)
+	D.glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c2.draw_circle(gp, 9.0, Color(col.r * 0.25, col.g * 0.2, col.b * 0.08), true, -1.0, true))
 
 # 톱니 기관사: 깜빡이는 궤도를 따라 톱니가 굴러오고, 던진 렌치가 되돌아온다
 static func gearwright_1(g, e) -> void:
@@ -207,9 +305,9 @@ static func gearwright_1(g, e) -> void:
 		var a: float = P.aim(g, e)
 		# 렌치는 멈칫한 뒤 왔던 길로 되돌아온다. 던질 때와 되돌아설 때 쇳불티
 		g.efx("efx-clockwork-sparks", e.x + cos(a) * 10.0, e.y + sin(a) * 10.0, {"rot": a})
-		g.shoot(e.x, e.y, a, 150.0, "big:orange", {"acc": -1.8, "max": 20.0, "fuse": 1.1, "on_fuse": func(g2, b):
+		g.shoot(e.x, e.y, a, 150.0, "big:orange", {"acc": -1.8, "max": 20.0, "fuse": 1.1, "tag": "wrench", "on_fuse": func(g2, b):
 			g2.efx("efx-clockwork-sparks", b.x, b.y, {"rot": a + PI, "sc": 0.9})
-			g2.shoot(b.x, b.y, a + PI, 40.0, "big:orange", {"acc": 2.0, "max": 160.0})})
+			g2.shoot(b.x, b.y, a + PI, 40.0, "big:orange", {"acc": 2.0, "max": 160.0, "tag": "wrench"})})
 	# 작은 톱니가 느리게 흩어진다 (빈 화면을 채우는 바탕 탄)
 	if P.tick(g, e, "g", 1.3): P.ring(g, e, 9, 58.0, e.t * 0.7, "gear:orange", {"av": 0.3})
 
@@ -222,6 +320,28 @@ static func gearwright_2(g, e) -> void:
 		e.v.k = e.v.get("k", 0) + 1
 		g.efx("efx-clockwork-gear", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.6, "a": 0.8})
 		P.ring(g, e, 10, 64.0, e.t, "gear:gold", {"av": 0.9 if e.v.k % 2 else -0.9})
+
+## 톱니 기관사가 직접 그리는 것 (양쪽): 던진 렌치(탄 "wrench")가 빙글빙글 돌며 날아간다
+static func gear_draw(c, g, _e) -> void:
+	for b in g.bul:
+		if b.dead or b.tag != "wrench": continue
+		var a: float = b.t * 14.0
+		var d := Vector2(cos(a), sin(a))
+		var n := Vector2(-d.y, d.x)
+		var q := Vector2(b.x, b.y)
+		var steel := Color(0.85, 0.8, 0.72)
+		c.draw_line(q - d * 14.0, q + d * 14.0, Color(0.2, 0.14, 0.1, 0.9), 4.5)
+		c.draw_line(q - d * 14.0, q + d * 14.0, steel, 2.5)
+		# 양 끝의 벌어진 턱
+		for sd in [-1.0, 1.0]:
+			var tip: Vector2 = q + d * 14.0 * sd
+			c.draw_line(tip, tip + (d * sd * 4.0 + n * 4.0), Color(0.2, 0.14, 0.1, 0.9), 4.0)
+			c.draw_line(tip, tip + (d * sd * 4.0 - n * 4.0), Color(0.2, 0.14, 0.1, 0.9), 4.0)
+			c.draw_line(tip, tip + (d * sd * 4.0 + n * 4.0), steel, 2.0)
+			c.draw_line(tip, tip + (d * sd * 4.0 - n * 4.0), steel, 2.0)
+		# 도는 자취
+		D.ring(c, q, 15.0, Color("ffb060"), 0.35, a - 1.2, a, 1.0)
+		D.ring(c, q, 15.0, Color("ffb060"), 0.35, a + PI - 1.2, a + PI, 1.0)
 
 ## 궤도: 가로 예고선 → 한쪽 끝에서 톱니가 줄지어 굴러온다 (속도가 달라 사이가 벌어진다). 들어서는 순간 화면 끝에서 쇳불티와 증기
 static func _track(g, e) -> void:
@@ -283,9 +403,11 @@ var midbosses := [
 	{"id": "bellringer", "name": "종지기 소녀", "title": "시계탑의 종지기", "color": "f0c060",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["종소리", "겹종"],
 		"phases": [func(g, e): bellringer_1(g, e), func(g, e): bellringer_2(g, e)],
+		"draw": func(c, g, e): bell_draw(c, g, e),
 		"layers": [func(g, e): bellringer_l1(g, e)]},
 	{"id": "gearwright", "name": "톱니 기관사", "title": "태엽 공방의 기관사", "color": "d88a40",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["톱니 궤도", "회전 톱니"],
 		"phases": [func(g, e): gearwright_1(g, e), func(g, e): gearwright_2(g, e)],
+		"draw": func(c, g, e): gear_draw(c, g, e),
 		"layers": [func(g, e): gearwright_l1(g, e)]},
 ]

@@ -84,6 +84,12 @@ func _fade(p: AudioStreamPlayer, db: float, t: float, stop: bool) -> void:
 	tw.tween_property(p, "volume_db", db, t)
 	if stop: tw.tween_callback(p.stop)
 
+## 브금 빠르기(시간 정지): 1 이 보통. 0 에 가까우면 멈춘다(일시 정지)
+func tempo(k: float) -> void:
+	var p: AudioStreamPlayer = _mus[_cur]
+	p.stream_paused = k < 0.05
+	p.pitch_scale = maxf(0.05, k)
+
 func voice(path: String) -> bool:
 	_voice.stop()
 	var s := _stream(path)

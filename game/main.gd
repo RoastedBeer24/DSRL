@@ -15,6 +15,8 @@ const Tester = preload("res://game/core/tester.gd")
 const D = preload("res://game/run/draw.gd")
 const Console = preload("res://game/scenes/console.gd")
 
+## 시간 정지 화면: 물결(반지름 r, 게임 좌표) 안쪽은 차가운 잿빛, 물결 띠는 색이 뒤집힌다
+const GRAY := "shader_type canvas_item;\nuniform sampler2D scr : hint_screen_texture, filter_nearest;\nuniform vec2 ctr = vec2(135.0, 84.0);\nuniform float rad = 0.0;\nuniform float band = 14.0;\nvoid fragment() {\n\tvec3 c = texture(scr, SCREEN_UV).rgb;\n\tvec2 p = SCREEN_UV * vec2(270.0, 480.0);\n\tfloat d = distance(p, ctr);\n\tfloat l = dot(c, vec3(0.3, 0.59, 0.11));\n\tvec3 g = vec3(l * 0.86, l * 0.92, l * 1.08);\n\tfloat inside = step(d, rad);\n\tfloat edge = (1.0 - smoothstep(0.0, band, abs(d - rad))) * step(1.0, rad);\n\tvec3 o = mix(c, g, inside);\n\to = mix(o, vec3(1.0) - c * vec3(0.9, 0.8, 0.6), edge * 0.85);\n\tCOLOR = vec4(o, 1.0);\n}\n"
 const SHARP := "shader_type canvas_item;\nuniform vec2 tex_size = vec2(270.0, 480.0);\nuniform float px = 2.0;\nvoid fragment() {\n\tvec2 p = UV * tex_size;\n\tvec2 i = floor(p);\n\tvec2 c = fract(p) - 0.5;\n\tvec2 f = sign(c) * max(abs(c) - (0.5 - 0.5 / px), 0.0) * px + 0.5;\n\tCOLOR = texture(TEXTURE, (i + f) / tex_size);\n}\n"
 
 var save
@@ -27,6 +29,8 @@ var vp: SubViewport
 var screen: Node2D
 var under_layer: Node2D           # 게임 화면 맨 아래: 바탕색과 전장 배경
 var glow_layer: Node2D            # 그 위: 빛 번짐(더하기 합성). 그 위에 screen 이 본체를 그린다
+var gray_rect: ColorRect          # screen 위: 시간 정지 때 그 아래를 잿빛으로 (물결 안쪽만, 물결 띠는 반전)
+var post_layer: Node2D            # 맨 위: 잿빛이 되지 않는 것 (ui.post)
 var view: TextureRect
 var overlay: Control
 var scenes: Array = []
@@ -96,6 +100,24 @@ func _ready() -> void:
 	glow_layer.scale = Vector2(C.DENSITY, C.DENSITY)
 	vp.add_child(glow_layer)
 	D.glow = ui.glow
+	gray_rect = ColorRect.new()
+	gray_rect.size = Vector2(C.W, C.H) * C.DENSITY
+	gray_rect.z_index = 1
+	gray_rect.visible = false
+	gray_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gsh := Shader.new()
+	gsh.code = GRAY
+	var gmat := ShaderMaterial.new()
+	gmat.shader = gsh
+	gray_rect.material = gmat
+	vp.add_child(gray_rect)
+	post_layer = Node2D.new()
+	post_layer.set_script(preload("res://game/core/layer.gd"))
+	post_layer.app = self
+	post_layer.kind = "post"
+	post_layer.z_index = 2
+	post_layer.scale = Vector2(C.DENSITY, C.DENSITY)
+	vp.add_child(post_layer)
 	view = TextureRect.new()
 	view.texture = vp.get_texture()
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -213,6 +235,7 @@ func _process(delta: float) -> void:
 	var gk: float = C.GLOW_LEVELS[clampi(int(save.d.display.glow), 0, 2)]
 	glow_layer.modulate = Color(gk, gk, gk)
 	glow_layer.queue_redraw()
+	post_layer.queue_redraw()
 	overlay.queue_redraw()
 	if tester: tester.process(delta)
 
@@ -235,6 +258,8 @@ func draw_game(c: CanvasItem) -> void:
 	ui.hires.clear()
 	ui.glow.clear()
 	ui.under.clear()
+	ui.post.clear()
+	ui.gray = {}
 	D.off = Vector2.ZERO
 	# 화면을 다 덮는 장면(opaque := true)이 있으면 그 아래 장면은 그리지 않는다
 	var first := 0
@@ -247,6 +272,13 @@ func draw_game(c: CanvasItem) -> void:
 		ui.top = s == scenes[-1]
 		s.draw(c)
 	ui.top = true
+	# 시간 정지 잿빛 화면 (장면이 ui.gray 를 채웠을 때만)
+	gray_rect.visible = not ui.gray.is_empty()
+	if gray_rect.visible:
+		var gm := gray_rect.material as ShaderMaterial
+		gm.set_shader_parameter("ctr", Vector2(ui.gray.x, ui.gray.y))
+		gm.set_shader_parameter("rad", float(ui.gray.r))
+		gm.set_shader_parameter("band", float(ui.gray.get("band", 14.0)))
 	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
 
 ## 글자 입력칸 (이름·콘솔). 글자를 직접 받으면 한글처럼 조합하는 입력(PC 입력기, 휴대폰 키보드)이

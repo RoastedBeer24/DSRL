@@ -1,6 +1,7 @@
 # 게임 화면의 보조 층. screen 이 그릴 때 모아 둔 것을 그린다 (main.gd 의 그리기 층 설명 참고).
 #   under: 바탕색과 ui.under 의 Callable(전장 배경)
 #   glow:  ui.glow 의 빛 번짐 (이 노드는 더하기 합성 재질을 쓴다)
+#   post:  ui.post 의 Callable (잿빛 화면 위, 시간 정지 중 색이 남는 것)
 extends Node2D
 const C = preload("res://game/core/cfg.gd")
 var app
@@ -8,6 +9,9 @@ var kind := ""
 
 func _draw() -> void:
 	if app == null: return
+	if kind == "post":
+		for f in app.ui.post: f.call(self)
+		return
 	if kind == "under":
 		draw_rect(Rect2(0, 0, 270, 480), C.COL_BG)
 		for f in app.ui.under: f.call(self)

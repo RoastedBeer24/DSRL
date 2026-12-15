@@ -36,6 +36,7 @@ class Bullet:
 	var tag := ""             # 무리 이름: morph() 로 한꺼번에 둔갑시킬 때 쓴다
 	var blink := 0.0           # 둔갑 예고로 깜빡이는 남은 시간 (그리기만)
 	var ghost := 0.0           # 예고: 생긴 뒤 이 시간 동안은 흐리게 보이고 판정(맞음·스침)이 없다
+	var vivid := false         # 멈춘 시간에 시전자가 둔 탄: 잿빛 화면 위에 색 그대로 그린다
 	var on_fuse: Callable
 	var grazed := false
 	var dead := false
@@ -168,6 +169,8 @@ var boss_hold := false         # 시험용: 보스가 피해를 입지 않는다
 var portal := 0.0              # 최종보스가 차원을 여는 연출의 진행 0~1 (페이즈가 바뀌는 무적 시간 동안)
 var portal_id := ""            # 여는 중인 세계 id
 var dim_id := ""               # 지금 열려 있는 세계 id (배경에 스며든다)
+var tstop := {}                # 시간 정지 (time_stop). 비어 있으면 없음: t 지난 초, hold 멈춰 있는 초, x·y 물결 중심, caster 멈춘 시간 속에서도 움직이는 적 id
+var frozen := false            # 지금 세계가 멈춰 있다: 시전자 말고는 적·탄·내 탄·이펙트·광선이 그대로 선다. 기체만 움직인다
 var boss: Foe
 var world
 var zone_boss: Dictionary = {}  # 이번 구역에 나올 구역 보스 정의 (세계에 보스가 여럿이면 무작위, pick_zone_boss)
@@ -266,6 +269,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 			portal_id = did
 			if portal > 0.55: dim_id = did
 		elif boss.state == "fight": dim_id = did
+	_update_tstop()
 	if auth: _update_director()
 	else: pt += dt
 	if ended != "": return
@@ -284,11 +288,13 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 				if not b.dead and Vector2(b.x - r.x, b.y - r.y).length() < r.r: clear_bullet(b)
 		if r.t > r.life: r.dead = true
 	_update_foes()
-	_update_shots()
+	if not frozen: _update_shots()
 	_update_bullets()
-	_update_beams()
-	_update_hearts()
+	if not frozen:
+		_update_beams()
+		_update_hearts()
 	for f in fx:
+		if frozen and not f.get("live", false): continue
 		f.t += dt * f.get("sp", 1.0)
 		if f.has("follow"):
 			var ff: Foe = _foe_by_id.get(f.follow)
@@ -876,6 +882,7 @@ func boss_invuln(e: Foe) -> bool:
 func _update_foes() -> void:
 	for e in foes:
 		if e.dead: continue
+		if frozen and e.id != tstop.caster: continue   # 멈춘 시간: 시전자만 움직인다
 		e.t += dt
 		e.flash = max(0.0, e.flash - dt)
 		if e.boss:
@@ -1097,6 +1104,7 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.tag = o.get("tag", "")
 	bul.append(b)
 	if mode != "solo": _bul_by_id[id] = b
+	if frozen: b.vivid = true
 	return b
 
 ## 예고 뒤에 나가는 광선 (호스트). o: warn, life, width, color
@@ -1122,18 +1130,19 @@ func _update_bullets() -> void:
 	var p := me
 	var gr: float = C.GRAZE_RADIUS + p.mods.graze_r
 	var can_hit: bool = not p.gone and not dead
+	var bd: float = 0.0 if frozen else dt   # 멈춘 시간에는 탄이 서 있다 (닿으면 맞는다)
 	for b in bul:
 		if b.dead: continue
-		b.t += dt
-		if b.blink > 0.0: b.blink -= dt
+		b.t += bd
+		if b.blink > 0.0: b.blink -= bd
 		if b.av != 0.0:
-			b.ang += b.av * dt
-			b.av *= 1.0 - 0.5 * dt
-		if b.acc != 0.0: b.sp = min(b.mx, b.sp * (1.0 + b.acc * dt)) if b.acc > 0 else max(b.mx, b.sp * (1.0 + b.acc * dt))
+			b.ang += b.av * bd
+			b.av *= 1.0 - 0.5 * bd
+		if b.acc != 0.0: b.sp = min(b.mx, b.sp * (1.0 + b.acc * bd)) if b.acc > 0 else max(b.mx, b.sp * (1.0 + b.acc * bd))
 		if b.home_t > 0.0:
-			b.home_t -= dt
+			b.home_t -= bd
 			var tp: Player = players[b.target] if b.target < players.size() else players[0]
-			b.ang += clamp(angle_difference(b.ang, atan2(tp.y - b.y, tp.x - b.x)), -b.home * dt, b.home * dt)
+			b.ang += clamp(angle_difference(b.ang, atan2(tp.y - b.y, tp.x - b.x)), -b.home * bd, b.home * bd)
 		if b.wa != 0.0: b.ang = b.ang0 + b.wa * sin(b.t * b.wf)
 		var mv: float = b.sp
 		if b.halt > 0.0 and b.t >= b.halt:
@@ -1146,8 +1155,8 @@ func _update_bullets() -> void:
 					b.ang0 = b.ang
 				b.halt = 0.0
 		if bslow_t > 0.0: mv *= 1.0 - bslow_k
-		b.x += cos(b.ang) * mv * dt + b.wx * dt
-		b.y += sin(b.ang) * mv * dt
+		b.x += cos(b.ang) * mv * bd + b.wx * bd
+		b.y += sin(b.ang) * mv * bd
 		if b.bounce > 0:
 			if (b.x < 4.0 and cos(b.ang) < 0) or (b.x > W - 4.0 and cos(b.ang) > 0):
 				b.ang = PI - b.ang
@@ -1412,6 +1421,44 @@ func _update_shots() -> void:
 			s.dead = true
 			break
 
+# ══ 시간 정지
+## 시간을 멈춘다: 시전자(caster)에게서 물결이 퍼져 화면이 잿빛이 되고, hold 초 동안 시전자 말고는 모든 것이 멈춘다.
+## 기체는 움직일 수 있고(쏜 탄은 그 자리에 멈춰 쌓인다), 시전자가 멈춘 시간에 쏜 탄도 멈춰 있다가 시간이 다시 흐를 때 한꺼번에 움직인다.
+## 소리·브금·화면은 play.gd 가 tstop 을 보고 맞춘다. 코옵: 호스트가 "Z" 사건으로 알린다
+func time_stop(caster: Foe, hold: float) -> void:
+	_tstop_local(caster.id, caster.x, caster.y, hold)
+	if mode == "host": out.append(["Z", caster.id, caster.x, caster.y, hold])
+
+func _tstop_local(cid: int, x: float, y: float, hold: float) -> void:
+	tstop = {"t": 0.0, "hold": hold, "x": x, "y": y, "caster": cid, "resumed": false}
+	emit("timeStop")
+
+## 시간 정지의 진행: in 동안 물결이 덮고(덮자마자 멈춘다), hold 동안 멈춰 있고, out 동안 색이 돌아온다
+func _update_tstop() -> void:
+	frozen = false
+	if tstop.is_empty(): return
+	tstop.t += dt
+	var t: float = tstop.t
+	var ti: float = C.TSTOP.in
+	frozen = t >= ti * 0.5 and t < ti + tstop.hold
+	if t >= ti + tstop.hold and not tstop.resumed:
+		tstop.resumed = true
+		emit("timeResume")
+	if t >= ti + tstop.hold + C.TSTOP.out or boss == null or boss.state != "fight": tstop = {}; frozen = false
+
+## 잿빛 정도 0~1 과 물결 반지름(px): 그리기용 (play.gd)
+func tstop_view() -> Dictionary:
+	if tstop.is_empty(): return {}
+	var t: float = tstop.t
+	var ti: float = C.TSTOP.in
+	var to: float = C.TSTOP.out
+	var far := 560.0
+	var r: float
+	if t < ti: r = far * ease(t / ti, 0.5)
+	elif t < ti + tstop.hold: r = far
+	else: r = far * (1.0 - ease(clampf((t - ti - tstop.hold) / to, 0.0, 1.0), 2.0))
+	return {"x": tstop.x, "y": tstop.y, "r": r, "hold": clampf((t - ti) / tstop.hold, 0.0, 1.0) if t >= ti else 0.0, "frozen": frozen, "t": t}
+
 # ══ 이펙트
 ## 이펙트 재생. name 은 assets/fx/ 의 시트 이름.
 func add_fx(fx_name: String, x: float, y: float) -> void:
@@ -1435,6 +1482,7 @@ func _efx_local(fx_name: String, x: float, y: float, o: Dictionary) -> bool:
 		"sc": float(o.get("sc", 1.0)), "rot": float(o.get("rot", 0.0)), "under": bool(o.get("under", false)), "over": bool(o.get("over", false)), "flip": bool(o.get("flip", false)),
 		"mod": Color(String(o.get("col", "ffffff")), float(o.get("a", C.EFX.a))), "sp": float(o.get("sp", 1.0))}
 	if o.has("dur"): e.dur = float(o.dur)
+	if o.get("live", false): e.live = true   # 멈춘 시간에도 돈다 (시전자의 이펙트)
 	if fol != 0:
 		var ff: Foe = _foe_by_id.get(fol)
 		e.follow = fol; e.ox = x; e.oy = y
@@ -1602,6 +1650,7 @@ func apply_event(e: Array) -> void:
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
 		"mo": _apply_morph(e[1], e[2])
 		"F": _efx_local(e[1], e[2], e[3], e[4])
+		"Z": _tstop_local(e[1], e[2], e[3], e[4])
 		"an": announce(e[1], e[2], e[3])
 		"x":
 			for id in e[1]:

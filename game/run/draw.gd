@@ -222,58 +222,61 @@ static func _hearts(c: CanvasItem, g) -> void:
 		c.draw_texture(t, p - (t.get_size() / 2.0).round())
 
 static func _foes(c: CanvasItem, g) -> void:
-	for e in g.foes:
-		_foe_status(c, g, e)
-		if not e.boss:
-			var s: Dictionary = g.A.enemies[e.def.spr]
-			var t: Texture2D = s.white if e.flash > 0.0 else s.tex
-			c.draw_texture(t, Vector2(roundf(e.x - t.get_width() / 2.0), roundf(e.y - t.get_height() / 2.0)))
-			continue
-		var B: Dictionary = g.A.bosses[e.def.id].sheet
-		var m: Dictionary = B.meta
-		var fw: float = m.frame[0]
-		var fh: float = m.frame[1]
-		var fr: int = g.boss_frame(e)
-		var ds: Vector2 = g.A.boss_size(B)
-		var px1: float = 1.0 / g.A.density(B)   # 그림 한 픽셀 (2배 밀도면 0.5)
-		var col: Color = Color(e.def.color)
-		var mod := Color.WHITE
-		var oy := 0.0
-		if e.state == "leave":
-			var k: float = clamp(e.st / C.BOSS.leave, 0.0, 1.0)
-			mod.a = 1.0 - k
-			oy = -k * k * 70.0
-		elif e.state == "down":
-			mod = Color(1, 1, 1, 0.75 + 0.25 * sin(e.t * 24.0))
-		# 무적일 때: 몸을 감싸는 고리
-		if e.state == "shift" or e.state == "enter":
-			var k2: float = e.st / (C.BOSS.shift if e.state == "shift" else C.BOSS.enter)
-			var rr: float = e.r + 14.0 + sin(g.time * 9.0) * 2.0
-			var cp := Vector2(e.x, e.y)
-			ring(c, cp, rr, col, 0.8 + 0.2 * sin(g.time * 9.0))
-			# 바깥을 도는 흰 호: 앞쪽이 밝고 꼬리로 갈수록 옅어진다
-			var h0: float = g.time * 2.4
-			for j in 4:
-				ring(c, cp, rr + 4.0, Color(0.85, 0.9, 1.0), 1.0 - j * 0.24, h0 - (j + 1) * 0.35, h0 - j * 0.35, 1.0)
-			if e.state == "shift":
-				# 기운이 모여드는 빛줄기
-				for i in 12:
-					var a: float = i * TAU / 12.0 + g.time * 0.7
-					var q: float = fmod(k2 * 3.0 + i * 0.37, 1.0)
-					var d0: float = lerp(100.0, rr, q)
-					var dir := Vector2(cos(a), sin(a))
-					streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
-		var dst := Rect2(roundf(e.x - ds.x / 2.0), roundf(e.y - ds.y / 2.0 + oy), ds.x, ds.y)
-		# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
-		if e.def.has("rim"):
-			var rc := Color(e.def.rim, 0.85 * mod.a)
-			for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-				c.draw_texture_rect_region(B.white, Rect2(dst.position + q * px1, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
-		c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
-		# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
-		if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
-		# 보스가 직접 그리는 것 (보기용, 판정 없음): 정의의 "draw": func(c, g, e). 호스트·게스트 양쪽에서 각자 그린다 (미라벨의 분신·거울 등)
-		if e.def.has("draw"): e.def.draw.call(c, g, e)
+	for e in g.foes: _foe(c, g, e)
+
+## 적 하나 (시간 정지 중 시전자를 잿빛 위에 다시 그릴 때도 쓴다)
+static func _foe(c: CanvasItem, g, e) -> void:
+	_foe_status(c, g, e)
+	if not e.boss:
+		var s: Dictionary = g.A.enemies[e.def.spr]
+		var t: Texture2D = s.white if e.flash > 0.0 else s.tex
+		c.draw_texture(t, Vector2(roundf(e.x - t.get_width() / 2.0), roundf(e.y - t.get_height() / 2.0)))
+		return
+	var B: Dictionary = g.A.bosses[e.def.id].sheet
+	var m: Dictionary = B.meta
+	var fw: float = m.frame[0]
+	var fh: float = m.frame[1]
+	var fr: int = g.boss_frame(e)
+	var ds: Vector2 = g.A.boss_size(B)
+	var px1: float = 1.0 / g.A.density(B)   # 그림 한 픽셀 (2배 밀도면 0.5)
+	var col: Color = Color(e.def.color)
+	var mod := Color.WHITE
+	var oy := 0.0
+	if e.state == "leave":
+		var k: float = clamp(e.st / C.BOSS.leave, 0.0, 1.0)
+		mod.a = 1.0 - k
+		oy = -k * k * 70.0
+	elif e.state == "down":
+		mod = Color(1, 1, 1, 0.75 + 0.25 * sin(e.t * 24.0))
+	# 무적일 때: 몸을 감싸는 고리
+	if e.state == "shift" or e.state == "enter":
+		var k2: float = e.st / (C.BOSS.shift if e.state == "shift" else C.BOSS.enter)
+		var rr: float = e.r + 14.0 + sin(g.time * 9.0) * 2.0
+		var cp := Vector2(e.x, e.y)
+		ring(c, cp, rr, col, 0.8 + 0.2 * sin(g.time * 9.0))
+		# 바깥을 도는 흰 호: 앞쪽이 밝고 꼬리로 갈수록 옅어진다
+		var h0: float = g.time * 2.4
+		for j in 4:
+			ring(c, cp, rr + 4.0, Color(0.85, 0.9, 1.0), 1.0 - j * 0.24, h0 - (j + 1) * 0.35, h0 - j * 0.35, 1.0)
+		if e.state == "shift":
+			# 기운이 모여드는 빛줄기
+			for i in 12:
+				var a: float = i * TAU / 12.0 + g.time * 0.7
+				var q: float = fmod(k2 * 3.0 + i * 0.37, 1.0)
+				var d0: float = lerp(100.0, rr, q)
+				var dir := Vector2(cos(a), sin(a))
+				streak(c, cp + dir * (d0 + 14.0), cp + dir * d0, col, sin(q * PI))
+	var dst := Rect2(roundf(e.x - ds.x / 2.0), roundf(e.y - ds.y / 2.0 + oy), ds.x, ds.y)
+	# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
+	if e.def.has("rim"):
+		var rc := Color(e.def.rim, 0.85 * mod.a)
+		for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			c.draw_texture_rect_region(B.white, Rect2(dst.position + q * px1, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
+	c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
+	# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
+	if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
+	# 보스가 직접 그리는 것 (보기용, 판정 없음): 정의의 "draw": func(c, g, e). 호스트·게스트 양쪽에서 각자 그린다 (미라벨의 분신·거울 등)
+	if e.def.has("draw"): e.def.draw.call(c, g, e)
 
 ## 강화가 건 적 상태 표시: 묶임(노란 별 셋이 돈다), 느려짐(푸른 고리), 취약(붉은 꺾쇠)
 static func _foe_status(c: CanvasItem, g, e) -> void:
@@ -526,3 +529,38 @@ static func _bullets(c: CanvasItem, g) -> void:
 		else: c.draw_texture(t, -half)
 		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
+
+## 시간 정지: 잿빛 화면 위에 다시 그리는 것 — 화면을 두른 큰 시계판(초침이 똑딱 돈다), 시전자, 기체(색이 남는다)
+## v 는 run.tstop_view()
+static func tstop_post(c: CanvasItem, g, v: Dictionary) -> void:
+	var cast = g._foe_by_id.get(g.tstop.get("caster", -1))
+	var k: float = clampf(v.r / 560.0, 0.0, 1.0)
+	if k > 0.05:
+		var cp := Vector2(C.W / 2.0, C.H / 2.0)
+		var R := 128.0
+		var gold := Color("ffd89a")
+		ring(c, cp, R, gold, 0.55 * k, 0.0, TAU, 1.5)
+		ring(c, cp, R - 6.0, gold, 0.25 * k, 0.0, TAU, 1.0)
+		for i in 60:
+			var a: float = i * TAU / 60.0 - PI / 2.0
+			var dir := Vector2(cos(a), sin(a))
+			var ln: float = 8.0 if i % 5 == 0 else 3.0
+			c.draw_line(cp + dir * (R - ln), cp + dir * R, Color(gold, (0.7 if i % 5 == 0 else 0.35) * k), 1.0)
+		# 초침: 멈춰 있는 동안 한 칸씩 똑딱 (0.5초마다), 분침은 멈춰 있다
+		var sec: float = floor(maxf(v.t - C.TSTOP.in, 0.0) * 2.0)
+		var sa: float = -PI / 2.0 + sec * TAU / 60.0 * 5.0
+		c.draw_line(cp, cp + Vector2(cos(sa), sin(sa)) * (R - 12.0), Color(1.0, 0.95, 0.85, 0.75 * k), 1.0)
+		c.draw_line(cp, cp + Vector2(0, -1) * (R - 40.0), Color(gold, 0.55 * k), 2.0)
+		c.draw_circle(cp, 3.0, Color(gold, 0.8 * k))
+	if cast and not cast.dead: _foe(c, g, cast)
+	# 시전자가 멈춘 시간에 둔 탄: 색 그대로, 반짝이며 (아직 맞지 않는다)
+	for b in g.bul:
+		if b.dead or not b.vivid: continue
+		var t: Texture2D = b.b.tex
+		var ang: float = b.ang if b.b.rot else 0.0
+		var pos := Vector2(roundf(b.x), roundf(b.y)) + off
+		c.draw_set_transform(pos, ang, Vector2.ONE)
+		c.draw_texture(t, -Vector2(t.get_width(), t.get_height()) / 2.0, Color(1, 1, 1, 0.85 + 0.15 * sin(g.time * 14.0 + b.id)))
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+	for p in g.players: _player(c, g, p)
+	for p in g.players: _hitbox(c, g, p)
