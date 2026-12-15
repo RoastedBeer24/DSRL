@@ -6,7 +6,7 @@ import { fit, WHITE, clamp, mix, hex } from "../../core/index.js";
 export const meta = {
   name: "DSRL shiori lantern", desc: "A round paper lantern hanging on a string, looping: black rims, bamboo ribs across, a blue soul flame inside lighting the paper cool white at the heart and warm amber at the edges, the light breathing with the flame, a red tassel swaying below.",
   tags: ["dsrl", "lantern", "ghost", "soul", "loop"],
-  size: [28, 44], origin: [14, 20], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [28, 48], origin: [14, 20], duration: 0.8, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], warm: ["#3a1004", "#a8400c", "#ff8a2a", "#ffd090", "#fff4e0"], red: "#ff4a6a", dark: "#1a1014" },
 };
 
@@ -48,7 +48,7 @@ export function draw(p, t, o) {
   p.line(0, ry + 2, sw * 0.4, ry + 5, hex(o.red), 1);
   for (let j = 0; j < 7; j++) {
     const v = j / 6, x = sw * (0.4 + v) + (j % 2 ? 0.6 : -0.6) * v;
-    p.blend(x, ry + 5 + j * 1.6, j > 4 ? "#a02040" : o.red, 1 - v * 0.3);
+    p.blend(x, ry + 5 + j * 1.6, j > 4 ? hex("#a02040") : hex(o.red), 1 - v * 0.3);
   }
   // 종이 둘레의 은은한 빛 (바깥 번짐 대신 몇 점만)
   for (let i = 0; i < 8; i++) {

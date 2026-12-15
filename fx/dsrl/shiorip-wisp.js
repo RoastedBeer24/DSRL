@@ -5,7 +5,7 @@ import { fit, WHITE, clamp, cycle } from "../../core/index.js";
 export const meta = {
   name: "DSRL shiori wisp", desc: "A blue will-o'-wisp flying right, looping: a round white-hot head ringed pale and blue, a flickering forked tail streaming behind, tiny soul flecks peeling off its end.",
   tags: ["dsrl", "ghost", "fire", "soul", "projectile", "loop"],
-  size: [28, 16], origin: [19, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [34, 16], origin: [24, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"] },
 };
 

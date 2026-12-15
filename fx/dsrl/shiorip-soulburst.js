@@ -1,7 +1,7 @@
 // 시오리 혼꽃(한 번): 베인 적·낫 일섬 자리에서 혼이 터져 나온다. 흰 섬광 뒤 푸른 꽃잎 여섯 장이
 // 피안화처럼 바깥으로 휘어 피고(끝이 말려 올라간다), 꽃술 같은 붉은 실이 가늘게 뻗었다 사라진다.
 // 꽃잎이 흩어지며 혼 조각이 위로 흔들리며 날아오른다. 0.5초.
-import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
 
 export const meta = {
   name: "DSRL shiori soul bloom", desc: "A soul bursting out like a spider lily: a white flash, six blue flame petals curling outward, thin crimson stamens flicking out, then the petals scatter into rising soul flecks.",
@@ -38,7 +38,7 @@ export function draw(p, t, o) {
     if (sl > 1) {
       for (let j = 0; j < sl; j++) {
         const a = sa + 0.4 * (j / 14) ** 2;
-        p.blend(Math.cos(a) * j, Math.sin(a) * j, j > sl - 1.5 ? WHITE : o.red, 0.85 * (1 - die));
+        p.blend(Math.cos(a) * j, Math.sin(a) * j, j > sl - 1.5 ? WHITE : hex(o.red), 0.85 * (1 - die));
       }
     }
   }
