@@ -83,6 +83,7 @@ func _init(a, run) -> void:
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
 	g.on("heal", func(_p, _b): snd.play("powerup"))
+	g.on("sfx", func(n, o): snd.play(n, o[0], o[1]))
 	g.on("timeStop", func(_a, _b):
 		snd.play("timestop")
 		tick_t = C.TSTOP.in)

@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "lyrap-heart 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 1",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 2",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 3",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 4",
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 5",
+   "frame": {
+    "x": 24,
+    "y": 26,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 6",
+   "frame": {
+    "x": 48,
+    "y": 26,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 7",
+   "frame": {
+    "x": 72,
+    "y": 26,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 8",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  },
+  {
+   "filename": "lyrap-heart 9",
+   "frame": {
+    "x": 24,
+    "y": 52,
+    "w": 24,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 26
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "lyrap-heart.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 78
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "lyrap-heart",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/lyrap-heart",
+   "name": "DSRL lyra heart note",
+   "fps": 20,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    24,
+    26
+   ],
+   "pivot": [
+    11,
+    15
+   ],
+   "columns": 4
+  }
+ }
+}

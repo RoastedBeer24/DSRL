@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "elisep-hand 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 2",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 3",
+   "frame": {
+    "x": 56,
+    "y": 16,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 4",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 5",
+   "frame": {
+    "x": 56,
+    "y": 32,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 6",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  },
+  {
+   "filename": "elisep-hand 7",
+   "frame": {
+    "x": 56,
+    "y": 48,
+    "w": 56,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 16
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "elisep-hand.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 112,
+   "h": 64
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "elisep-hand",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/elisep-hand",
+   "name": "DSRL elisep hand",
+   "fps": 16,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    56,
+    16
+   ],
+   "pivot": [
+    30,
+    8
+   ],
+   "columns": 2
+  }
+ }
+}

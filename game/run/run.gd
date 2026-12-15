@@ -80,6 +80,8 @@ class Foe:
 	var anim := "idle"
 	var anim_t := 0.0
 	var anim_mo := ""          # 보스: 패턴이 고른 공격 모션 (boss_attack 의 mo)
+	var bank := 0.0            # 보스: 몸 기울기(라디안, 그림만). 정의에 "bank" 가 있으면 옆으로 움직이는 빠르기에 따라 기운다 (리베타의 비행기)
+	var bank_x := 0.0
 	var atk_cd := 0.0
 	var tx := 0.0              # 게스트: 호스트가 알려 준 위치
 	var ty := 0.0
@@ -244,6 +246,10 @@ func emit(ev_name: String, a = null, b = null) -> void:
 ## 캐릭터 고유 사건: 호스트가 정한 것(무작위 결과 등)을 게스트에 알린다. 게스트는 캐릭터 스크립트의 on_kit(g, p, data) 로 받는다
 func kit_event(p, data) -> void:
 	if auth: out.append(["kv", p.idx, data])
+
+## 콘텐츠가 효과음을 낸다 (assets/audio/<이름>.mp3). 화면(play.gd)이 "sfx" 사건으로 받아 튼다. 각자 화면에서 돈다(보내지 않음)
+func sfx(sfx_name: String, gap := 0.05, vol := 1.0) -> void:
+	emit("sfx", sfx_name, [gap, vol])
 
 # ══ 갱신 (순서가 곧 규칙이다)
 func update(dt_: float, ctrl: Dictionary) -> void:
@@ -881,7 +887,12 @@ func phase_name(e: Foe) -> String:
 	return nm
 
 func boss_invuln(e: Foe) -> bool:
-	return e.state != "fight"
+	return e.state != "fight" or foe_away(e)
+
+## 보스가 화면 밖으로 날아가 있는가 (몸 가운데가 화면 밖. 리베타처럼 날아갔다 다시 들어오는 보스). 그동안은 무적이고
+## 몸에 닿지 않으며 유도탄이 쫓지 않는다(nearest·lock). 위치로만 판단하므로 게스트도 같은 답을 낸다. 화면 가장자리에 표시가 뜬다(draw.gd _away_mark)
+func foe_away(e: Foe) -> bool:
+	return e.x < -2.0 or e.x > W + 2.0 or e.y < -4.0 or e.y > H + 2.0
 
 func _update_foes() -> void:
 	for e in foes:
@@ -919,9 +930,16 @@ func _update_foes() -> void:
 					out.append(["g", e.id])
 					continue
 		else:
+			# 화면 밖에서 다른 쪽으로 옮겨 간 보스(리베타)는 화면을 가로질러 미끄러지지 않게 바로 그 자리로
+			if e.boss and absf(e.tx - e.x) + absf(e.ty - e.y) > 150.0 and (foe_away(e) or e.tx < -2.0 or e.tx > W + 2.0 or e.ty < -4.0 or e.ty > H + 2.0):
+				e.x = e.tx; e.y = e.ty
 			e.x = lerp(e.x, e.tx, min(1.0, dt * 22.0))
 			e.y = lerp(e.y, e.ty, min(1.0, dt * 22.0))
 			e.st += dt
+		# 몸 기울기 (보스 정의 "bank": 가로 빠르기 1px/s 당 라디안). 그림만이라 양쪽에서 각자 구한다
+		if e.boss and e.def.has("bank") and dt > 0.0:
+			e.bank = lerp(e.bank, clampf((e.x - e.bank_x) / dt * e.def.bank, -0.55, 0.55), min(1.0, dt * 7.0))
+			e.bank_x = e.x
 		# 몸에 닿으면 피격 (자기 기체만 판정한다)
 		if not me.gone and not dead and me.contact_t <= 0.0 and (not e.boss or e.state == "fight"):
 			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
@@ -1055,7 +1073,7 @@ func nearest(x: float, y: float, max_d := 1e9) -> Foe:
 	var best: Foe = null
 	var bd := max_d
 	for e in foes:
-		if e.dead or e.y < -4.0: continue
+		if e.dead or e.y < -4.0 or (e.boss and foe_away(e)): continue
 		var d := Vector2(e.x - x, e.y - y).length()
 		if d < bd:
 			bd = d
@@ -1270,6 +1288,9 @@ func _apply_morph(tag: String, o: Dictionary) -> void:
 		if o.has("blink"):
 			b.blink = o.blink
 			continue
+		if o.has("wx"):   # 바람만 바꾼다 (리베타 난기류). 멈춰 있는 탄(halt)·방향은 그대로
+			b.wx = o.wx
+			continue
 		if o.has("split") and auth:
 			var n: int = o.split
 			var spread: float = o.get("spread", 0.8)
@@ -1403,7 +1424,7 @@ func _update_shots() -> void:
 		if s.has("turn"):
 			# lock: 정한 적(id)만 쫓는다. 그 적이 사라지면 가장 가까운 적으로
 			var tgt: Foe = _foe_by_id.get(s.lock) if s.has("lock") and _foe_by_id.has(s.lock) else null
-			if tgt == null or tgt.dead: tgt = nearest(s.x, s.y, s.get("range", 260.0))
+			if tgt == null or tgt.dead or (tgt.boss and foe_away(tgt)): tgt = nearest(s.x, s.y, s.get("range", 260.0))
 			if tgt: s.ang += clamp(angle_difference(s.ang, atan2(tgt.y - s.y, tgt.x - s.x)), -s.turn * dt, s.turn * dt)
 		if s.has("life") and s.t > s.life:
 			s.dead = true
@@ -1446,8 +1467,13 @@ func time_stop(caster: Foe, hold: float) -> void:
 	_tstop_local(caster.id, caster.x, caster.y, hold)
 	if mode == "host": out.append(["Z", caster.id, caster.x, caster.y, hold])
 
-func _tstop_local(cid: int, x: float, y: float, hold: float) -> void:
-	tstop = {"t": 0.0, "hold": hold, "x": x, "y": y, "caster": cid, "resumed": false}
+## 플레이어가 시간을 멈춘다 (엘리제 버스트): 적 시전자 없이 모든 적·탄이 멈추고 기체들만 움직인다 (tstop.pc 에 플레이어 번호).
+## 버스트는 양쪽에서 불리므로 사건을 따로 보내지 않는다. 보스가 없어도(웨이브 중) 이어진다
+func time_stop_player(p: Player, hold: float) -> void:
+	_tstop_local(-1, p.x, p.y, hold, p.idx)
+
+func _tstop_local(cid: int, x: float, y: float, hold: float, pc := -1) -> void:
+	tstop = {"t": 0.0, "hold": hold, "x": x, "y": y, "caster": cid, "resumed": false, "pc": pc}
 	emit("timeStop")
 
 ## 시간 정지의 진행: in 동안 물결이 덮고(덮자마자 멈춘다), hold 동안 멈춰 있고, out 동안 색이 돌아온다
@@ -1461,7 +1487,7 @@ func _update_tstop() -> void:
 	if t >= ti + tstop.hold and not tstop.resumed:
 		tstop.resumed = true
 		emit("timeResume")
-	if t >= ti + tstop.hold + C.TSTOP.out or boss == null or boss.state != "fight": tstop = {}; frozen = false
+	if t >= ti + tstop.hold + C.TSTOP.out or (tstop.pc < 0 and (boss == null or boss.state != "fight")): tstop = {}; frozen = false
 
 ## 잿빛 정도 0~1 과 물결 반지름(px): 그리기용 (play.gd)
 func tstop_view() -> Dictionary:

@@ -82,6 +82,17 @@ ENEMIES = {
  # 저승 등불 거리: 혼불, 유령, 탈
  'soulfire': (16, 20, lambda P: (P.tri(4, 11, 12, 11, 8, 1, '#5aa0ff'), P.disc(8, 13, 5, '#5aa0ff'), P.disc(8, 13, 3, '#c8e4ff'), P.disc(8, 14, 1.5, '#ffffff'))),
  'ghost': (22, 24, lambda P: (P.disc(11, 9, 8, '#e8ecff'), P.rect(3, 9, 16, 9, '#e8ecff'), P.tri(3, 18, 7, 18, 5, 22, '#e8ecff'), P.tri(9, 18, 13, 18, 11, 22, '#e8ecff'), P.tri(15, 18, 19, 18, 17, 22, '#e8ecff'), P.ell(8, 9, 1.5, 2.5, '#1a1024'), P.ell(14, 9, 1.5, 2.5, '#1a1024'), P.rect(4, 6, 2, 1, '#ff6a7a'))),
+ # 리베타가 부르는 졸개: 낙하산 병사(빨간·흰 줄무늬 낙하산 아래 놋쇠 헬멧 병사), 윙맨 드론(빨간 작은 복엽 드론, 정면)
+ 'paratrooper': (20, 26, lambda P: (P.ell(10, 7, 9, 6, '#d8343a'), P.rect(1, 7, 18, 3, '#1a1024'), P.tri(4, 2, 8, 2, 6, 10, '#f3e6c8'), P.tri(12, 2, 16, 2, 14, 10, '#f3e6c8'), P.ell(8, 4, 3, 1.5, '#ff8a8a'),
+     P.rect(3, 10, 1, 8, '#c8b890'), P.rect(16, 10, 1, 8, '#c8b890'), P.rect(7, 11, 1, 6, '#c8b890'), P.rect(12, 11, 1, 6, '#c8b890'),
+     P.rect(6, 17, 8, 6, '#6a4a32'), P.rect(6, 17, 8, 1, '#8a6a4a'), P.disc(10, 16, 2.6, '#d8a04a'), P.rect(8, 16, 4, 1, '#7fe8ff'), P.rect(5, 19, 2, 3, '#e8c9a0'), P.rect(13, 19, 2, 3, '#e8c9a0'), P.rect(7, 23, 2, 2, '#2a1a14'), P.rect(11, 23, 2, 2, '#2a1a14'))),
+ 'wingdrone': (24, 16, lambda P: (P.rect(1, 3, 22, 3, '#c8283a'), P.rect(1, 3, 22, 1, '#ff6a6a'), P.rect(3, 10, 18, 2, '#a81c2a'), P.rect(5, 5, 1, 6, '#d8a04a'), P.rect(18, 5, 1, 6, '#d8a04a'),
+     P.disc(12, 8, 4.2, '#d8a04a'), P.disc(12, 8, 2.6, '#5a3a20'), P.rect(5, 8, 14, 1, '#dce2ec'), P.disc(12, 8, 1.2, '#ffe0a0'), P.rect(11, 13, 2, 2, '#c8283a'), P.px(2, 4, '#ffd24a'), P.px(21, 4, '#ffd24a'))),
+ # 엔쥬가 부르는 저승사자: 넓은 검은 갓, 창백한 얼굴에 붉은 눈, 검보랏빛 도포와 붉은 갓끈, 손에 쥔 금 사슬 끝
+ 'saja': (24, 28, lambda P: (P.tri(12, 9, 3, 27, 21, 27, '#3a3450'), P.tri(12, 9, 6, 27, 12, 27, '#5a5278'), P.rect(9, 9, 6, 4, '#3a3450'),
+     P.disc(12, 9, 3.6, '#e4e0f0'), P.rect(10, 9, 1, 1, '#ff3a4a'), P.rect(13, 9, 1, 1, '#ff3a4a'), P.rect(8, 2, 8, 5, '#221c30'), P.rect(9, 2, 3, 4, '#3a3450'),
+     P.rect(1, 6, 22, 2, '#2a2438'), P.rect(1, 6, 22, 1, '#6a6290'), P.rect(9, 12, 1, 4, '#c8243a'), P.rect(14, 12, 1, 4, '#c8243a'), P.rect(10, 18, 4, 1, '#c8243a'),
+     P.rect(2, 18, 2, 2, '#ffd24a'), P.rect(20, 18, 2, 2, '#ffd24a'), P.rect(4, 17, 2, 3, '#e4e0f0'), P.rect(18, 17, 2, 3, '#e4e0f0'))),
  'oni': (22, 22, lambda P: (P.disc(11, 12, 9, '#d8465a'), P.tri(3, 2, 7, 6, 4, 8, '#f3e6c8'), P.tri(19, 2, 15, 6, 18, 8, '#f3e6c8'), P.rect(6, 10, 4, 2, '#ffd24a'), P.rect(12, 10, 4, 2, '#ffd24a'), P.rect(7, 16, 8, 2, '#1a1024'), P.px(8, 15, '#ffffff'), P.px(13, 15, '#ffffff'))),
  # 태양의 사막: 풍뎅이, 오벨리스크, 코브라
  'beetle': (20, 18, lambda P: (P.ell(10, 10, 7, 7, '#2a8a7a'), P.rect(10, 4, 1, 13, '#1a5a50'), P.ell(10, 4, 4, 2.5, '#ffd24a'), P.ell(7, 8, 2, 3, '#5fd8c0'), P.rect(1, 8, 2, 1, '#2a8a7a'), P.rect(17, 8, 2, 1, '#2a8a7a'), P.rect(2, 13, 2, 1, '#2a8a7a'), P.rect(16, 13, 2, 1, '#2a8a7a'))),
@@ -393,6 +404,29 @@ for cn in ('cyan', 'pink'): sdf_sprite(f'bullets/packet-{cn}.png', 10, 10, rbox(
 def cursor_sdf(u, v):
     return poly([(6.6, 0), (-5.6, -5.4), (-2.6, -0.2), (-6.2, 3.0), (-4.6, 4.8), (-1.2, 1.6)])(u, v)
 for cn in ('pink', 'cyan'): sdf_sprite(f'bullets/cursor-{cn}.png', 15, 12, cursor_sdf, bright(COLORS[cn]), cx=7.5, cy=5.5)
+
+# 엔쥬(꼬마 염라 판관): 주묵 방울(붓끝에서 튄 먹, 오른쪽이 앞), 저울추(위에 고리), 도장(네모 인면에 안쪽 테), 사슬 고리(오른쪽이 앞)
+for cn in ('red', 'gold'): sdf_sprite(f'bullets/ink-{cn}.png', 12, 10, teardrop(3.6, 5.5, 2.0), energy(COLORS[cn]))
+def weight_sdf(u, v):
+    body = poly([(-2.8, -3.2), (2.8, -3.2), (5.6, 5.4), (-5.6, 5.4)])(u, v) - 0.9
+    loop = abs(math.hypot(u, v + 5.6) - 2.0) - 0.75
+    return min(body, loop)
+sdf_sprite('bullets/weight-gold.png', 16, 20, weight_sdf, energy(COLORS['gold']), cy=10.0)
+def seal_paint(dd, dmax):
+    if 1.5 < dd < 2.3: return rgba('#7a0f1c')
+    return energy(COLORS['red'])(dd, dmax)
+sdf_sprite('bullets/seal-red.png', 11, 11, rbox(4.3, 1.0), seal_paint)
+def link_sdf(u, v): return abs(ellipse(4.6, 2.7)(u, v)) - 0.8
+sdf_sprite('bullets/link-gold.png', 12, 8, link_sdf, bright(COLORS['gold']))
+
+# 리베타(에이스 파일럿): 예광탄(길쭉한 빛줄기, 머리가 밝다. 오른쪽이 앞), 비행운 구름(뭉게뭉게한 흰 증기), 투하 폭탄(꼬리 날개, 오른쪽이 앞)
+def tracer_sdf(u, v): return seg_dist(u, v, -5.8, 0, 3.8, 0) - (0.7 + 0.15 * max(0.0, u + 5.8))
+for cn in ('red', 'gold'): sdf_sprite(f'bullets/tracer-{cn}.png', 16, 7, tracer_sdf, bright(COLORS[cn]))
+def puff_sdf(u, v): return min(math.hypot(u, v + 0.4) - 3.3, math.hypot(u - 2.0, v - 1.2) - 2.3, math.hypot(u + 2.1, v - 1.0) - 2.2, math.hypot(u + 0.6, v - 2.0) - 2.3)
+sdf_sprite('bullets/puff-white.png', 11, 11, puff_sdf, energy(['#5a6070', '#dce2ec', '#ffffff'], 0.7))
+sdf_sprite('bullets/puff-red.png', 11, 11, puff_sdf, energy(COLORS['red'], 0.8))
+def bomb_sdf(u, v): return min(ellipse(4.2, 2.4)(u - 0.8, v), poly([(-6.0, -3.2), (-2.6, 0), (-6.0, 3.2), (-4.8, 0)])(u, v))
+sdf_sprite('bullets/bomb-red.png', 14, 9, bomb_sdf, bright(COLORS['red']))
 
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))

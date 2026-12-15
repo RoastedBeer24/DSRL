@@ -267,6 +267,11 @@ static func _foe(c: CanvasItem, g, e) -> void:
 	# 보스 몸 뒤에 그리는 것 (보기용): 정의의 "draw_back": func(c, g, e). 쿠로하의 그림자 꼬리처럼 몸에 가려야 하는 것
 	if e.def.has("draw_back"): e.def.draw_back.call(c, g, e)
 	var dst := Rect2(roundf(e.x - ds.x / 2.0), roundf(e.y - ds.y / 2.0 + oy), ds.x, ds.y)
+	# 몸 기울기 (정의 "bank", run.gd 가 가로 빠르기로 구한다): 몸 가운데를 축으로 돌려 그린다
+	var tilt: bool = absf(e.bank) > 0.01
+	if tilt:
+		c.draw_set_transform(Vector2(e.x, e.y + oy) + off, e.bank, Vector2.ONE)
+		dst.position -= Vector2(e.x, e.y + oy)
 	# 어두운 몸이 배경에 묻히는 보스는 정의의 rim 색으로 1픽셀 윤곽을 두른다
 	if e.def.has("rim"):
 		var rc := Color(e.def.rim, 0.85 * mod.a)
@@ -275,8 +280,30 @@ static func _foe(c: CanvasItem, g, e) -> void:
 	c.draw_texture_rect_region(B.tex, dst, g.A.boss_src(B, fr), mod)
 	# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
 	if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, g.A.boss_src(B, fr), Color(1, 1, 1, 0.4))
+	if tilt: c.draw_set_transform(off, 0.0, Vector2.ONE)
+	# 화면 밖으로 날아간 보스: 가장자리에 다시 들어올 쪽을 가리키는 표시
+	if e.state == "fight" and g.foe_away(e): _away_mark(c, g, e)
 	# 보스가 직접 그리는 것 (보기용, 판정 없음): 정의의 "draw": func(c, g, e). 호스트·게스트 양쪽에서 각자 그린다 (미라벨의 분신·거울 등)
 	if e.def.has("draw"): e.def.draw.call(c, g, e)
+
+## 화면 밖으로 날아간 보스의 자리 표시 (보기용, 양쪽): 보스 쪽 가장자리에 보스 색 꺾쇠 둘이 깜빡이며 그쪽을 가리키고,
+## 가까울수록(곧 들어올수록) 크고 진해진다. 그 사이 보스는 무적이다 (run.gd foe_away)
+static func _away_mark(c: CanvasItem, g, e) -> void:
+	var col := Color(e.def.color)
+	var q := Vector2(clampf(e.x, 10.0, g.W - 10.0), clampf(e.y, 46.0, g.H - 10.0))
+	var dv := Vector2(e.x, e.y) - q
+	var far: float = dv.length()
+	var dir: Vector2 = dv / far if far > 0.5 else Vector2.UP
+	var k: float = clampf(1.0 - (far - 20.0) / 140.0, 0.25, 1.0)
+	var pulse: float = 0.55 + 0.45 * sin(g.time * 12.0)
+	var n := Vector2(-dir.y, dir.x)
+	for j in 2:
+		var tip: Vector2 = q + dir * (2.0 - j * 5.0)
+		var s: float = 4.0 + 3.0 * k
+		var a2: float = (0.5 + 0.5 * k) * pulse * (1.0 - j * 0.35)
+		streak(c, tip - dir * s + n * s, tip, col, a2, 1.5)
+		streak(c, tip - dir * s - n * s, tip, col, a2, 1.5)
+	dot(c, Rect2(q - dir * 9.0 - Vector2(1, 1), Vector2(2, 2)), Color(1, 1, 1), 0.6 * pulse)
 
 ## 강화가 건 적 상태 표시: 묶임(노란 별 셋이 돈다), 느려짐(푸른 고리), 취약(붉은 꺾쇠)
 static func _foe_status(c: CanvasItem, g, e) -> void:

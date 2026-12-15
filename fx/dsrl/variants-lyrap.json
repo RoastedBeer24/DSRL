@@ -1,0 +1,9 @@
+{
+ "_doc": "리라(플레이어) 하트 음표·작은 음표 색: 청록, 연보라, 금 (원본은 분홍)",
+ "lyrap-heart-aqua": {"from": "lyrap-heart", "opts": {"palette": ["#1a7aa8", "#3ad0f0", "#b0f4ff", "#ff9ad2"]}},
+ "lyrap-heart-lilac": {"from": "lyrap-heart", "opts": {"palette": ["#5a3aa8", "#9a7aff", "#d8c8ff", "#8af0ff"]}},
+ "lyrap-heart-gold": {"from": "lyrap-heart", "opts": {"palette": ["#a8601a", "#ffb83a", "#fff0a0", "#ff9ad2"]}},
+ "lyrap-note-aqua": {"from": "lyrap-note", "opts": {"palette": ["#1a7aa8", "#3ad0f0", "#b0f4ff"]}},
+ "lyrap-note-lilac": {"from": "lyrap-note", "opts": {"palette": ["#5a3aa8", "#9a7aff", "#d8c8ff"], "beam": 1}},
+ "lyrap-note-gold": {"from": "lyrap-note", "opts": {"palette": ["#a8601a", "#ffb83a", "#fff0a0"], "beam": 1}}
+}

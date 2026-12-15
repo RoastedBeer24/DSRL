@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "elisep-shatter 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 1",
+   "frame": {
+    "x": 170,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 2",
+   "frame": {
+    "x": 340,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 3",
+   "frame": {
+    "x": 510,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 4",
+   "frame": {
+    "x": 680,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 5",
+   "frame": {
+    "x": 0,
+    "y": 170,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 6",
+   "frame": {
+    "x": 170,
+    "y": 170,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 7",
+   "frame": {
+    "x": 340,
+    "y": 170,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 8",
+   "frame": {
+    "x": 510,
+    "y": 170,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 9",
+   "frame": {
+    "x": 680,
+    "y": 170,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 10",
+   "frame": {
+    "x": 0,
+    "y": 340,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 11",
+   "frame": {
+    "x": 170,
+    "y": 340,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 12",
+   "frame": {
+    "x": 340,
+    "y": 340,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 13",
+   "frame": {
+    "x": 510,
+    "y": 340,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 14",
+   "frame": {
+    "x": 680,
+    "y": 340,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 15",
+   "frame": {
+    "x": 0,
+    "y": 510,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 16",
+   "frame": {
+    "x": 170,
+    "y": 510,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 17",
+   "frame": {
+    "x": 340,
+    "y": 510,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 18",
+   "frame": {
+    "x": 510,
+    "y": 510,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 19",
+   "frame": {
+    "x": 680,
+    "y": 510,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 20",
+   "frame": {
+    "x": 0,
+    "y": 680,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 21",
+   "frame": {
+    "x": 170,
+    "y": 680,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 22",
+   "frame": {
+    "x": 340,
+    "y": 680,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  },
+  {
+   "filename": "elisep-shatter 23",
+   "frame": {
+    "x": 510,
+    "y": 680,
+    "w": 170,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 170
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "elisep-shatter.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 850,
+   "h": 850
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "elisep-shatter",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/elisep-shatter",
+   "name": "DSRL elisep shatter",
+   "fps": 30,
+   "loop": false,
+   "frames": 24,
+   "frameSize": [
+    170,
+    170
+   ],
+   "pivot": [
+    85,
+    85
+   ],
+   "columns": 5
+  }
+ }
+}
