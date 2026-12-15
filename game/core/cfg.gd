@@ -6,7 +6,7 @@ const W := 270
 const H := 480
 const SPRITE_W := 32
 const SPRITE_H := 48
-# 게임 화면을 그리는 밀도. 2 면 270×480 좌표 그대로 540×960 에 그려, 2배 밀도 그림(<이름>-hd.png)이 세부까지 보인다. 시험 중(임시값)
+# 게임 화면을 그리는 밀도. 2 면 270×480 좌표 그대로 540×960 에 그려, 2배 밀도 그림(시트 json 의 density: 2)이 세부까지 보인다
 const DENSITY := 2
 const STEP := 1.0 / 60.0
 const PORTRAIT_SRC := 256          # 초상화 원본 한 변
