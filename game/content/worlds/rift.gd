@@ -415,7 +415,7 @@ static func _x_scarlet(g, e, at: Vector2) -> void:
 	var left: bool = at.x < g.W / 2
 	var tp = g.target_for(at.x, at.y)
 	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 26.0, 190.0, g.H - 70.0)
-	var x: float = 2.0 if left else g.W - 2.0
+	var x: float = 9.0 if left else g.W - 9.0
 	var ang: float = -PI / 2.0 if left else PI / 2.0
 	var ain: float = 0.0 if left else PI
 	g.efx("scarlet-galleon-nihil", x, y, {"rot": ang, "dur": 2.3, "a": 0.7})

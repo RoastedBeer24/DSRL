@@ -17,7 +17,7 @@ const K := {
 	# 1) 일제 포격: 화면 가장자리에 갤리온이 붙고(bs_in) 포문 다섯이 이물부터 차례로(bs_step) 밝아진다(예고선) → 그 줄로 포탄 셋.
 	#    다음 배는 반대쪽에서. 포문 사이(bs_gap)가 비는 줄이다
 	"bs_iv": 3.6, "bs_first": 0.6, "bs_in": 0.45, "bs_lamp": 0.5, "bs_fire": 1.35, "bs_step": 0.14, "bs_out": 0.5,
-	"bs_sp": [150.0, 124.0, 100.0], "bs_x": 2.0,
+	"bs_sp": [150.0, 124.0, 100.0], "bs_x": 9.0,
 	"pi_iv": 2.6, "pi_first": 1.8, "pi_t": 0.45, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
 	# 2) 닻과 소용돌이: 기체 줄에 세로 예고(an_warn) → 사슬 달린 닻이 떨어져 박히고(an_sp) 소용돌이(mw_*)가 일어난다.
 	#    사슬은 an_hold 초 벽이 되었다가 깜빡이고(an_blink) 감겨 올라간다
@@ -109,7 +109,7 @@ static func _anchor(g, e) -> void:
 	var tag := "San%d" % e.v.ak
 	var tp = g.target_for(e.x, e.y)
 	var x: float = clamp(tp.x, 14.0, g.W - 14.0)
-	var y1: float = clamp(tp.y - 6.0, 210.0, g.H - 40.0)
+	var y1: float = clamp(tp.y - 64.0, 170.0, g.H - 100.0)   # 기체 바로 앞에 박힌다 (소용돌이가 기체 쪽으로 번진다)
 	var y0 := -14.0
 	P.warn_line(g, x, 0.0, P.DOWN, K.an_warn, K.an_w, TEAL, y1 + 10.0)
 	g.efx("efx-gather-cyan", x, y1, {"sp": 0.5 / K.an_warn})
@@ -263,7 +263,7 @@ static func finale(g, e) -> bool:
 		e.v.down = true
 		g.boss_attack(e, "attack")
 		# 이펙트: 해골 깃발이 선장 뒤로 크게 오르고, 물보라가 줄지어 인다. 첫 배는 연출 뒤에
-		g.efx("scarlet-flag", e.x, e.y - 8.0, {"sc": 2.0, "a": 1.0, "under": true})
+		g.efx("scarlet-flag", e.x - 34.0, e.y + 6.0, {"sc": 2.0, "a": 1.0, "under": true})
 		for i in 5: g.efx("efx-temple-splash", 30.0 + i * 52.0, K.fx_y0 + (i % 2) * K.fx_dy)
 		g.shake = maxf(g.shake, 0.5)
 		e.cd["fs"] = 1.4
