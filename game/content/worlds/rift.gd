@@ -23,7 +23,7 @@ const VIO := "b47aff"
 #   iv 메아리 간격(종막은 fin_iv), first 페이즈 시작 뒤 첫 메아리, open 균열이 벌어져 그림자가 비치는 예고 시간,
 #   rest 시전 뒤 바탕이 쉬는 시간, life 시전 뒤 균열이 닫히기까지, calm 차원이 열린 직후 바탕이 쉬는 시간,
 #   ax·ay 균열 자리(화면 가운데에서 좌우로 번갈아)
-const NX := {"iv": 5.4, "fin_iv": 5.0, "first": 2.4, "open": 0.8, "rest": 1.4, "life": 2.3, "calm": 1.1, "ax": 94.0, "ay": 64.0}
+const NX := {"iv": 5.4, "fin_iv": 5.0, "first": 2.4, "open": 0.8, "rest": 1.4, "life": 2.3, "calm": 1.1, "ax": 94.0, "ay": 74.0}
 
 # 차원마다 메아리로 불러내는 보스 (차례대로 돈다). 둘째가 그 세계의 대표 구역 보스다 (종막은 둘째부터 되돌아온다)
 const SRC := {
@@ -149,7 +149,7 @@ static func dim_step(g, e) -> bool:
 			var at := echo_at(g, k)
 			g.boss_attack(e)
 			var wc: String = load(INDEX).world(src[0]).bg[3]
-			g.efx("efx-rift-bloom-white", at.x, at.y, {"sc": 0.6, "col": wc, "a": 0.8})   # 이펙트: 균열 너머 그림자가 기술을 쓰는 순간
+			g.efx("efx-rift-bloom-white", at.x, at.y + 6.0, {"sc": 0.6, "col": wc, "a": 0.8, "under": true})   # 이펙트: 균열 너머 그림자가 기술을 쓰는 순간
 			_cast(g, e, src[1], at)
 	if e.pt < NX.calm or echo_busy(e, e.pt): return false
 	w.nihil.phase.call(g, e)
@@ -292,7 +292,7 @@ static func _x_mirabel(g, e, at: Vector2) -> void:
 		g2.efx("efx-mirabel-shatter", m.x, m.y)
 		P.ring_at(g2, m.x, m.y, 6, 38.0, g2.rng.randf() * TAU, "mirror:violet", {"ghost": 0.2, "acc": 0.6, "max": 80.0}))
 
-## 노엘 · 공허 물약: 기체 앞 세 자리(빛이 모여 표시)로 물약병이 포물선 없이 곧장 날아가, 닿는 순간 깨지며 별 고리가 된다
+## 노엘 · 공허 물약: 기체 앞 세 자리(빛이 모여 표시)로 물약병이 날아가(나는 동안 흐림), 닿는 순간 깨지며 별 고리가 된다
 static func _x_noel(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
 	g.efx("efx-fantasy-magic-circle-violet", at.x, at.y, {"sc": 0.8})
@@ -301,7 +301,7 @@ static func _x_noel(g, e, at: Vector2) -> void:
 		var dv: Vector2 = q - at
 		var ft: float = 0.95 + i * 0.12
 		g.efx("efx-gather-pink", q.x, q.y, {"sp": 0.5 / ft})
-		g.shoot(at.x, at.y, dv.angle(), dv.length() / ft, "potion:green", {"fuse": ft, "on_fuse": func(g2, b):
+		g.shoot(at.x, at.y, dv.angle(), dv.length() / ft, "potion:green", {"fuse": ft, "ghost": ft, "on_fuse": func(g2, b):
 			g2.efx("efx-fantasy-potion-pop-void", b.x, b.y)
 			g2.efx("efx-layer-noel-twinkle-violet", b.x, b.y)
 			P.ring_at(g2, b.x, b.y, 8, 58.0, i * 0.4, "star:pink" if i % 2 == 0 else "star:blue", {"ghost": 0.12})})
@@ -499,7 +499,7 @@ static func _x_gseundae(g, e, at: Vector2) -> void:
 		var p: Vector2 = tr[maxi(0, tr.size() - 10 + i * 2)]
 		g.efx("efx-dokkaebi-shade", p.x, p.y + 6.0, {"under": true, "a": 0.95})
 		P.mark(g, p.x, p.y, 0.9 + i * 0.2, "void:violet", func(g2, x, y):
-			for j in 5: g2.shoot(x, y, -P.DOWN + (float(j) / 4.0 - 0.5) * 1.6, 74.0, "void:violet"), false)
+			for j in 5: g2.shoot(x, y, -P.DOWN + (float(j) / 4.0 - 0.5) * 1.6, 74.0, "void:violet", {"ghost": 0.12}), false)
 
 ## 홍란 · 나와라 뚝딱: 금·은 주머니가 기체 앞 두 자리로 날아가 자리를 잡고(날아가는 동안 흐림) 깜빡이다 터진다.
 ## 금은 느린 엽전 고리, 은은 기체를 노리는 엽전 셋
@@ -835,9 +835,9 @@ static func _draw_portal_ghosts(c: CanvasItem, g, e) -> void:
 	var pa: float = clampf((k - 0.35) / 0.25, 0.0, 1.0) * clampf((0.95 - k) / 0.15, 0.0, 1.0)
 	if pa <= 0.0: return
 	var ctr := Vector2(e.x, e.y + 10.0)
-	var spots := [Vector2(0.0, -102.0), Vector2(-2.0, 96.0), Vector2(2.0, 150.0)]
+	var spots := [Vector2(0.0, 84.0), Vector2(0.0, 150.0), Vector2(0.0, 212.0)]
 	for i in mini(ids.size(), spots.size()):
-		_ghost(c, g, ids[i], ctr + spots[i], pa * (0.9 if i < 2 else 0.6), Color(w.bg[3]), -1.0, 0.85 if i < 2 else 0.7)
+		_ghost(c, g, ids[i], ctr + spots[i], pa * (0.95 - i * 0.15), Color(w.bg[3]), -1.0, 0.85 - i * 0.08)
 
 ## 바닥(공허 개화): 열었던 세 차원의 대표 보스 그림자가 니힐 둘레를 천천히 돈다 (옅게)
 static func _draw_floor(c: CanvasItem, g, e) -> void:
