@@ -68,6 +68,8 @@ static func stream_exit(g, e, w: float, amp: float, sp: float, ahead := 1.4) -> 
 		return P.DOWN if tp.y < g.H - 70.0 else -P.DOWN
 	return 0.0 if right else PI
 
+const FIN := {"sw": 0.45, "gap": 40.0, "fb": 2.6}   # 커튼콜: 틈이 굽이치는 빠르기, 틈 반폭(px), 거품 부채 간격(초)
+
 ## 바닥(체력 12% 아래) · 커튼콜: 양옆에서 음표 줄기가 들어오고, 그 사이의 틈이 위아래로 굽이친다 + 거품 부채
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
@@ -79,13 +81,14 @@ static func finale(g, e) -> bool:
 	if P.tick(g, e, "fc", 0.7):
 		e.v.fk = e.v.get("fk", 0) + 1
 		var left: bool = e.v.fk % 2 == 0
-		var gy: float = 310.0 + sin(e.pt * 0.6) * 100.0
+		# 틈: 양쪽 줄기는 0.7초 엇갈려 쏘므로 서로의 틈이 어긋난다. 틈이 천천히 움직이고(FIN.sw) 넓어야(FIN.gap) 두 틈이 겹쳐 지나갈 길이 남는다
+		var gy: float = 310.0 + sin(e.pt * FIN.sw) * 100.0
 		var y := 130.0
 		while y < g.H - 8.0:
-			if abs(y - gy) > 34.0:
+			if abs(y - gy) > FIN.gap:
 				g.shoot(-4.0 if left else g.W + 4.0, y, 0.0 if left else PI, 72.0, "note:pink" if left else "note:violet")
 			y += 24.0
-	if P.tick(g, e, "fb", 2.2):
+	if P.tick(g, e, "fb", FIN.fb):
 		g.boss_attack(e)
 		g.efx("efx-temple-song", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.8})
 		P.fan(g, e, P.aim(g, e), 5, 0.7, 90.0, "bubble:cyan")

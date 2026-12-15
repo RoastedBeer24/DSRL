@@ -269,6 +269,8 @@ static func silva_dandelion(g, e) -> void:
 	if not P.tick(g, e, "L1d", LY.dandelion): return
 	var tp = g.target_for(e.x, e.y)
 	var tx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 30.0, g.W - 30.0)
+	# 덩굴 벽 페이즈(2): 홀씨는 덩굴이 막는 쪽 위에 띄운다. 열린 쪽에 홀씨까지 내리면 빠질 곳이 없다
+	if e.phase == 1 and e.v.has("side"): tx = g.W * (0.25 if e.v.side else 0.75)
 	var ty: float = clamp(tp.y - 130.0, 120.0, g.H - 160.0)
 	var d := Vector2(tx - e.x, ty - e.y)
 	# 1초 동안 감속하며 날아가 자리에 멈춘다. 날아가는 동안은 흐리고 맞지 않는다
