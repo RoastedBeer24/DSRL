@@ -32,7 +32,7 @@ main.gd (Control, 창 전체)
 - `main.layout()` 이 창 크기에 맞춰 배율과 위치를 정한다. PC 는 가운데, 모바일은 위쪽에 붙이고 남는 아래 공간에 터치 버튼을 둔다.
 - 초상화는 `ui.portrait()` 로 그린다. 틀은 게임 화면에, 그림은 `ui.hires` 에 쌓였다가 overlay 가 창 해상도로 그린다.
 - 고정 간격 갱신(1/60초): `main._process` → `_step()` → 맨 위 장면의 `update()`.
-- **2배 밀도 그림:** 게임 화면은 2배 밀도로 그려지므로 반 픽셀까지 보인다. 시트 `.json` 에 `"density": 2` 를 적으면 그 그림을 절반 크기로 그려 세부가 산다(같은 화면 크기, 두 배 해상도). 캐릭터는 `frameWidth/frameHeight` 칸을 가운데 맞춰 그리므로 칸이 32×48(×밀도)보다 커도 된다(기울임·버스트 여유). 그리는 자리·칸은 `assets.gd` 의 `char_src`·`char_dst`·`boss_size` 로만 구한다. 밀도가 없는 시트는 예전처럼 1배로 그린다.
+- **2배 밀도 그림:** 게임 화면은 2배 밀도로 그려지므로 반 픽셀까지 보인다. 시트 `.json` 에 `"density": 2` 를 적으면 그 그림을 절반 크기로 그려 세부가 산다(같은 화면 크기, 두 배 해상도). 캐릭터는 `frameWidth/frameHeight` 칸을 가운데 맞춰 그리므로 칸이 32×48(×밀도)보다 커도 된다(기울임·버스트 여유). 그리는 자리·칸은 `assets.gd` 의 `char_src`·`char_dst`·`boss_src`·`boss_size` 로만 구한다. 그림 한 장은 가로·세로 `C.TEX_MAX`(8192) 안에 둔다(그보다 큰 텍스처를 못 쓰는 안드로이드 기기가 있다): 넘는 보스 시트는 `scripts/fold-sheet.py` 가 여러 줄로 접고 json 에 `cols` 를 적으며, 빛 번짐 그림(`make-glow.py`)도 같은 규칙으로 줄을 바꾼다. 도감처럼 몸에 맞춰 키울 때는 `boss_body`(대기 첫 칸의 실제 그림 범위). 밀도가 없는 시트는 예전처럼 1배로 그린다.
 - 장면 스택은 아래부터 다 그린다. 화면을 다 덮는 장면은 `var opaque := true` 를 두면 그 아래 장면을 건너뛴다(도감 목록·패턴 미리보기).
 
 ## 런 (`game/run/run.gd`)
@@ -54,8 +54,8 @@ main.gd (Control, 창 전체)
 | `g.block_bullet(b)` | 캐릭터가 탄을 막을 때 (양쪽에서 동작) |
 | `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
-| `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때 |
-| `g.boss_attack(e)` | 보스 공격 모션. 시트에 `attack2`·`attack3`… 이 있으면 그 페이즈의 공격 모션을 쓴다. 또 `shift`(페이즈 전환 동안 반복), `down`(쓰러질 때 한 번, 물러날 때도 마지막 칸)이 있으면 자동으로 쓴다 (`run.gd` 의 `boss_anim`·`boss_frame`). 캐릭터 시트의 `burst` 는 버스트를 쓸 때 한 번 (`burst_anim`) |
+| `g.spawn_enemy(key, x, y, move, 세계 id)` | 보스가 졸개를 부를 때. `move` "hold" 면 웨이브에 안 섞이고 보스가 쓰러질 때 같이 사라진다. 수 제한은 콘텐츠가 센다(순찰 안드로이드 드론, 츠즈라 새끼 거미, 홍란 주머니, 그슨대 분신, 문어 마법서, 불사조 새끼, 꼬마 버섯) |
+| `g.boss_attack(e, 모션)` | 보스 공격 모션. 모션 이름을 주면 페이즈와 상관없이 그 모션(패턴마다 다른 모션). 안 주면 시트에 `attack2`·`attack3`… 이 있으면 그 페이즈의 공격 모션을 쓴다. 또 `shift`(페이즈 전환 동안 반복), `down`(쓰러질 때 한 번, 물러날 때도 마지막 칸)이 있으면 자동으로 쓴다 (`run.gd` 의 `boss_anim`·`boss_frame`). 캐릭터 시트의 `burst` 는 버스트를 쓸 때 한 번 (`burst_anim`) |
 | `g.on("사건", fn)` | kill, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, playerHit, ward(수호 결계가 막음), burst, dash, upgrade, bulletCleared … |
 | `g.target_for(x, y)` | 가장 가까운 플레이어 |
 
@@ -126,7 +126,7 @@ main.gd (Control, 창 전체)
 | 세계의 구역 보스 여럿 | 세계 파일의 `var more_bosses := [보스 정의, …]` (첫 보스는 `boss`). `index.gd` 의 `zone_bosses(w)`·`boss_def(w, id)`·`find_boss(id)`. 구역을 시작할 때 `run.gd` 의 `pick_zone_boss()` 가 `g.rng` 로 하나를 골라 `g.zone_boss` 에 둔다. 혼자 할 때는 캐릭터 스크립트의 `boss_of`(그 캐릭터였던 보스 id)를 뺀다. 게스트에게는 `z` 의 4번째 값과 `B` 의 7번째 값(보스 id)으로 알린다. 시험 명령 `zb-<보스 id>` |
 | 구역에 따른 패턴 겹 | 보스 정의의 `"layers": [func(g, e), …]` — 깊은 구역에서 페이즈 패턴과 함께 매 갱신 불린다(전환·등장 중에는 안 불림). 겹 수는 `run.gd` 의 `layer_n(e)`, 표는 `cfg.gd` 의 `LAYERS`(구역 보스 0·1·2, 중간보스 0·0·1). 겹은 자기 타이머 이름(`e.cd` 키, 예 `"L1a"`)을 따로 쓰고 `e.v.pos` 를 바꾸지 않는다. 바닥 패턴 중에 쉬려면 겹 안에서 `e.hp / e.mx < 0.12` 를 본다. 시험 명령 `layers0`~`layers2`(`layers-` 는 구역대로), 도감 미리보기는 구역 버튼대로 |
 | 보스였던 캐릭터 | 초상화는 `assets/characters` 에 없으면 `assets/bosses/<asset>-portrait-<표정>.png` 를 쓴다. 없는 표정(smile·laugh·sad 등)은 캐릭터 스크립트의 `var face_alias := {"smile": "smirk"}` 로 대신한다(`assets.gd` 의 `load_char`). 캐릭터 스크립트의 `var boss_of := "<보스 id>"`(혼자 할 때 그 보스가 안 나옴), `var unlock_boss := "<보스 id>"`(그 보스를 한 번 쓰러뜨려야 살 수 있음, `index.gd` 의 `unlock_ready`, 가격 `cfg.gd` 의 `BOSS_UNLOCK_PRICE`) |
-| 보스가 직접 그리는 것 | 보스 정의의 `"draw": func(c, g, e)` — `draw.gd` 의 `_foes` 가 보스 몸을 그린 뒤 부른다. 보기용(판정 없음)이고 호스트·게스트가 각자 그린다. 게스트에는 `e.v`·`e.pt` 가 없으니 `e.phase`·`e.state`·`e.st`·플레이어 위치처럼 양쪽에 있는 값으로 그린다(미라벨 분신·거울, 니힐 메아리·포탈 그림자). `draw_set_transform` 을 쓰면 흔들림 `D.off` 를 더하고 끝나면 `draw_set_transform(D.off, 0, ONE)` 으로 돌려 둔다 |
+| 보스가 직접 그리는 것 | 보스 정의의 `"draw": func(c, g, e)` — `draw.gd` 의 `_foes` 가 보스 몸을 그린 뒤 부른다. 보기용(판정 없음)이고 호스트·게스트가 각자 그린다. 게스트에는 `e.v`·`e.pt` 가 없으니 `e.phase`·`e.state`·`e.st`·플레이어 위치처럼 양쪽에 있는 값으로 그린다(미라벨 분신·거울, 니힐 메아리·포탈 그림자). `draw_set_transform` 을 쓰면 흔들림 `D.off` 를 더하고 끝나면 `draw_set_transform(D.off, 0, ONE)` 으로 돌려 둔다. 몸 뒤에 그릴 것(쿠로하 꼬리)은 `"draw_back"`. 움직이는 사물을 그리려면 판정 없는 '그림 운반 탄'(`ghost` 99 + `tag` + `fuse`)을 쏘고 훅이 그 자리에 그린다(게스트에도 탄으로 전해진다) |
 | 보스 윤곽색 | 보스 정의의 `"rim": "색"` — 어두운 몸이 배경에 묻힐 때 윤곽을 그 색으로 (츠즈라·미라벨) |
 | 세계 파일 밖의 보스 정의 | 길면 `worlds/<id>.gd` 에 `var boss := {…}` 로 두고 세계 파일에서 `var more_bosses := [preload("…/<id>.gd").new().boss]` (츠즈라·미라벨·시안) |
 | 실·물결 광선 | `g.beam` 의 `style: "silk"`(가는 실 그림)·`wave`(물결치는 광선, 츠즈라) |

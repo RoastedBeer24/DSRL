@@ -849,9 +849,7 @@ static func _ghost(c: CanvasItem, g, bid: String, q: Vector2, a: float, col: Col
 	var fl: Array = an[nm].frames
 	var i: int = int((t if nm == "attack" else g.time) * float(an[nm].fps))
 	var fr: int = int(fl[mini(i, fl.size() - 1) if nm == "attack" else i % fl.size()])
-	var fw: float = B.meta.frame[0]
-	var fh: float = B.meta.frame[1]
-	var src := Rect2(fr * fw, 0, fw, fh)
+	var src: Rect2 = g.A.boss_src(B, fr)
 	var ds: Vector2 = g.A.boss_size(B) * sc
 	var dst := Rect2(-ds / 2.0, ds)
 	var bob: float = sin(g.time * 2.2) * 1.5

@@ -80,13 +80,14 @@ static func sigri_draw(c, g, e) -> void:
 		var k: float = clampf(bm.t / bm.warn, 0.0, 1.0)
 		var jit: float = sin(bm.t * 70.0) * 1.0 if k > 0.75 else 0.0
 		var top := Vector2(bm.x + jit, bm.y - 4.0)
-		var ln: float = 10.0 + 26.0 * k
+		var ln: float = 14.0 + 30.0 * k
 		var tip := top + Vector2(0, ln)
-		var wd: float = 2.0 + 2.5 * k
+		var wd: float = 3.0 + 4.0 * k
 		var pts := PackedVector2Array([top + Vector2(-wd, 0), top + Vector2(wd, 0), tip + Vector2(wd * 0.6, -ln * 0.35), tip, tip + Vector2(-wd * 0.6, -ln * 0.35)])
 		c.draw_colored_polygon(pts, Color(0.7, 0.92, 1.0, 0.45 + 0.4 * k))
 		c.draw_line(top, tip, Color(1, 1, 1, 0.9), 1.0)
 		D.streak(c, top, tip, Color(COL), 0.4 + 0.6 * k, 2.0)
+		D.ring(c, tip, 3.0 + 3.0 * k, Color(COL), 0.5 + 0.5 * k)
 		# 둘레에서 창끝으로 모여드는 서리
 		for i in 6:
 			var q: float = fmod(k * 2.5 + i * 0.17, 1.0)

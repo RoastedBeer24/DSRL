@@ -5,6 +5,8 @@ extends RefCounted
 const W := 270
 const H := 480
 const SPRITE_W := 32
+## 그림 한 장의 최대 가로·세로 (px). 안드로이드 기기 중에는 8192 를 넘는 텍스처를 못 쓰는 것이 있어, 넘는 시트는 여러 줄로 접는다
+const TEX_MAX := 8192
 const SPRITE_H := 48
 # 게임 화면을 그리는 밀도. 2 면 270×480 좌표 그대로 540×960 에 그려, 2배 밀도 그림(시트 json 의 density: 2)이 세부까지 보인다
 const DENSITY := 2

@@ -234,8 +234,6 @@ static func _foe(c: CanvasItem, g, e) -> void:
 		return
 	var B: Dictionary = g.A.bosses[e.def.id].sheet
 	var m: Dictionary = B.meta
-	var fw: float = m.frame[0]
-	var fh: float = m.frame[1]
 	var fr: int = g.boss_frame(e)
 	var ds: Vector2 = g.A.boss_size(B)
 	var px1: float = 1.0 / g.A.density(B)   # 그림 한 픽셀 (2배 밀도면 0.5)
@@ -273,10 +271,10 @@ static func _foe(c: CanvasItem, g, e) -> void:
 	if e.def.has("rim"):
 		var rc := Color(e.def.rim, 0.85 * mod.a)
 		for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-			c.draw_texture_rect_region(B.white, Rect2(dst.position + q * px1, dst.size), Rect2(fr * fw, 0, fw, fh), rc)
-	c.draw_texture_rect_region(B.tex, dst, Rect2(fr * fw, 0, fw, fh), mod)
+			c.draw_texture_rect_region(B.white, Rect2(dst.position + q * px1, dst.size), g.A.boss_src(B, fr), rc)
+	c.draw_texture_rect_region(B.tex, dst, g.A.boss_src(B, fr), mod)
 	# 맞는 동안에는 하얗게 물든다 (완전히 하얘지면 그림이 안 보여서 반쯤만)
-	if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, Rect2(fr * fw, 0, fw, fh), Color(1, 1, 1, 0.4))
+	if e.flash > 0.0 and e.state == "fight": c.draw_texture_rect_region(B.white, dst, g.A.boss_src(B, fr), Color(1, 1, 1, 0.4))
 	# 보스가 직접 그리는 것 (보기용, 판정 없음): 정의의 "draw": func(c, g, e). 호스트·게스트 양쪽에서 각자 그린다 (미라벨의 분신·거울 등)
 	if e.def.has("draw"): e.def.draw.call(c, g, e)
 

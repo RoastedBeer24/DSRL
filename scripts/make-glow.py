@@ -31,6 +31,8 @@ def bloom(im: Image.Image) -> Image.Image:
     rgba = np.concatenate([out, np.ones(out.shape[:2] + (1,), np.float32)], -1)
     return Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA')
 
+TEX_MAX = 8192  # game/core/cfg.gd 의 TEX_MAX 와 같게
+
 def fx():
     for js in sorted(glob.glob(os.path.join(ROOT, 'fx', '*.json'))):
         name = os.path.basename(js)[:-5]
@@ -40,11 +42,15 @@ def fx():
         for f in j['frames']:
             r = f['frame']
             cells.append(bloom(sheet.crop((r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']))))
-        W = sum(c.width for c in cells); H = max(c.height for c in cells)
-        out = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-        x = 0
+        # 가로가 TEX_MAX 를 넘으면 다음 줄로 접는다 (게임의 assets.gd 가 같은 규칙으로 칸을 찾는다)
+        rh = max(c.height for c in cells)
+        pos = []; x = y = 0; W = 0
         for c in cells:
-            out.paste(c, (x, 0)); x += c.width
+            if x + c.width > TEX_MAX: x = 0; y += rh
+            pos.append((x, y)); x += c.width; W = max(W, x)
+        out = Image.new('RGBA', (W, y + rh), (0, 0, 0, 255))
+        for c, q in zip(cells, pos):
+            out.paste(c, q)
         out.save(os.path.join(ROOT, 'fx', 'glow', name + '.png'))
 
 def bullets():

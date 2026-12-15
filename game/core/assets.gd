@@ -61,11 +61,19 @@ func load_all() -> void:
 		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "loop": px.loop}
 		# 빛 번짐(블룸) 그림: 프레임마다 사방으로 GLOW_PAD 넓힌 칸이 가로 한 줄로 있다 (scripts/make-glow.py)
 		if ResourceLoader.exists("res://assets/fx/glow/%s.png" % id):
+			# 가로가 C.TEX_MAX 를 넘으면 다음 줄로 접는다 (줄 높이는 가장 큰 칸)
 			var gf: Array = []
 			var gx := 0.0
+			var gy := 0.0
+			var rh := 0.0
+			for r in frames: rh = maxf(rh, r.size.y + 2 * GLOW_PAD)
 			for r in frames:
-				gf.append(Rect2(gx, 0, r.size.x + 2 * GLOW_PAD, r.size.y + 2 * GLOW_PAD))
-				gx += r.size.x + 2 * GLOW_PAD
+				var w: float = r.size.x + 2 * GLOW_PAD
+				if gx + w > C.TEX_MAX:
+					gx = 0.0
+					gy += rh
+				gf.append(Rect2(gx, gy, w, r.size.y + 2 * GLOW_PAD))
+				gx += w
 			fx[id].glow = load("res://assets/fx/glow/%s.png" % id)
 			fx[id].gframes = gf
 	for f in list("res://assets/bullets"):
@@ -142,18 +150,24 @@ static func char_dst(sheet: Dictionary, x: float, y: float) -> Rect2:
 static func boss_size(sheet: Dictionary) -> Vector2:
 	return Vector2(sheet.meta.frame[0], sheet.meta.frame[1]) / density(sheet)
 
+## 보스 시트의 fr 번째 칸 (시트 픽셀). 칸이 많아 가로가 C.TEX_MAX 를 넘는 시트는 meta.cols 칸마다 줄을 바꿔 둔다
+static func boss_src(sheet: Dictionary, fr: int) -> Rect2:
+	var fw: float = sheet.meta.frame[0]
+	var fh: float = sheet.meta.frame[1]
+	var cols: int = int(sheet.meta.get("cols", 0))
+	if cols <= 0: return Rect2(fr * fw, 0, fw, fh)
+	return Rect2((fr % cols) * fw, (fr / cols) * fh, fw, fh)
+
 ## 대기 첫 프레임에서 그림이 실제로 있는 범위 (시트 픽셀, 프레임 왼쪽 위 기준). 프레임은 공격 이펙트를 담느라 여백이 크므로
 ## 도감처럼 보스를 칸에 맞춰 키울 때는 이것을 쓴다. 처음 부를 때 한 번 재고 시트에 둔다
 static func boss_body(sheet: Dictionary) -> Rect2:
 	if sheet.has("body"): return sheet.body
-	var fw: int = sheet.meta.frame[0]
-	var fh: int = sheet.meta.frame[1]
-	var fr: int = sheet.meta.animations.idle.frames[0]
-	var r := Rect2(0, 0, fw, fh)
+	var s := boss_src(sheet, sheet.meta.animations.idle.frames[0])
+	var r := Rect2(Vector2.ZERO, s.size)
 	var im: Image = sheet.tex.get_image()
 	if im:
 		if im.is_compressed(): im.decompress()
-		var u := im.get_region(Rect2i(fr * fw, 0, fw, fh)).get_used_rect()
+		var u := im.get_region(Rect2i(s)).get_used_rect()
 		if u.size.x > 0: r = Rect2(u)
 	sheet.body = r
 	return r

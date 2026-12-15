@@ -248,7 +248,7 @@ func _draw_stage(c: CanvasItem, w) -> void:
 	var full := Rect2(o, Vector2(fw, fh) * k)
 	var vis := full.intersection(stage.grow(-1.0))
 	if vis.has_area():
-		var src := Rect2(fr * fw + (vis.position.x - o.x) / k, (vis.position.y - o.y) / k, vis.size.x / k, vis.size.y / k)
+		var src := Rect2(app.assets.boss_src(B, fr).position + (vis.position - o) / k, vis.size / k)
 		c.draw_texture_rect_region(B.tex, vis, src)
 	ui.text("◀", prev_btn.get_center().x, prev_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
 	ui.text("▶", next_btn.get_center().x, next_btn.get_center().y - 7, {"align": "center", "color": Color(col, 0.8)})
