@@ -239,7 +239,7 @@ static func astrea_twinkle(g, e) -> void:
 		g.efx("efx-library-star", x, y, {"sp": 0.8 / t})   # 이펙트: 별빛이 맺혔다가 번쩍인다
 		g.shoot(x, y, P.DOWN, 0.0, "star:pink", {"ghost": t, "fuse": t, "on_fuse": func(g2, b):
 			var p = g2.target_for(b.x, b.y)
-			g2.shoot(b.x, b.y, atan2(p.y - b.y, p.x - b.x), 150.0, "glyph:gold")})
+			g2.shoot(b.x, b.y, atan2(p.y - b.y, p.x - b.x), 150.0, "glyph:gold", {"ghost": 0.15})})
 
 ## 문어 수인 겹 · 먹물 얼룩: 기체 둘레 세 곳에 먹물이 번지고(흐린 맺힘) 큰 먹 얼룩이 잠시 머물다 작은 방울로 터진다
 static func octopus_blot(g, e) -> void:
