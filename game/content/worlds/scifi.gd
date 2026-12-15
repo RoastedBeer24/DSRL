@@ -162,6 +162,9 @@ var boss := {
 	"layers": [func(g, e): fa00_l1(g, e), func(g, e): fa00_l2(g, e)],
 }
 
+# 두 번째 구역 보스: 해커 소녀 시안 (game/content/worlds/cyan.gd). 구역마다 FA-00 과 둘 중 하나가 무작위로 나온다
+var more_bosses := [preload("res://game/content/worlds/cyan.gd").new().boss]
+
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
 	"name": "폐허 도시",

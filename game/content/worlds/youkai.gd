@@ -240,7 +240,7 @@ static func _bolt(g, e, x: float, y: float) -> void:
 		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2, "ghost": 0.4}))
 
 # ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
-const ML := {"um_iv": 5.0, "um_first": 2.4, "um_t": 1.5, "um_gap": 60.0, "um_n": 15, "um_sp": 80.0,
+const ML := {"um_iv": 999.0, "um_first": 999.0, "um_t": 1.5, "um_gap": 60.0, "um_n": 15, "um_sp": 80.0,
 	"ch_iv": 4.6, "ch_first": 2.2, "ch_t": 1.0}
 
 ## 가라카사 겹 · 우산 그늘: 기체 곁에 우산이 펼쳐지고, 잠시 뒤 화면 가득 빗줄기가 한 줄로 쏟아진다. 우산 아래만 비가 비켜 간다
