@@ -318,6 +318,9 @@ static func raijuu_1(g, e) -> void:
 	if P.tick(g, e, "f", 1.2): P.fan(g, e, P.aim(g, e), 3, 0.35, 120.0, "bolt:cyan")
 	if P.tick(g, e, "r", 1.7): P.ring(g, e, 10, 54.0, e.t, "orb:cyan")
 
+# 번개 격자 교차점의 남는 불꽃: 고리 수, 생기는 반지름, 맺힘(초), 빠르기(느리게), 남는 시간(초)
+const RJ := {"sp_n": 6, "sp_r0": 7.0, "sp_ghost": 0.3, "sp_v": 30.0, "sp_life": 3.2}
+
 static func raijuu_2(g, e) -> void:
 	P.run_later(g, e)
 	# 번개 격자: 세로 세 줄 + 가로 한 줄. 사이의 칸이 안전하다
@@ -337,8 +340,19 @@ static func raijuu_2(g, e) -> void:
 				g2.efx("efx-youkai-thunder", bx, y)
 				for sy in [70.0, 250.0, 430.0]:
 					if absf(sy - y) > 60.0: g2.efx("efx-youkai-spark", bx, sy, {"sc": 0.8})
-			for sx in [45.0, 135.0, 225.0]: g2.efx("efx-youkai-spark", sx, y, {"sc": 0.8}))
-	if P.tick(g, e, "r", 1.5): P.ring(g, e, 12, 64.0, e.t, "bolt:cyan")
+			for sx in [45.0, 135.0, 225.0]: g2.efx("efx-youkai-spark", sx, y, {"sc": 0.8})
+			_grid_sparks(g2, x0, y))
+	if P.tick(g, e, "r", 1.5): P.ring(g, e, 12, 64.0, e.t, "bolt:gold")
+
+## 남는 불꽃: 격자의 세로 줄과 가로 줄이 만나는 세 점에서 노란 번개탄 고리가 흐리게 맺혀 느리게 퍼진다 (칸 가운데는 그대로 안전)
+static func _grid_sparks(g, x0: float, y: float) -> void:
+	for i in 3:
+		var bx: float = x0 + i * 90.0
+		if bx > g.W - 4.0: continue
+		var off: float = g.rng.randf() * TAU
+		for j in RJ.sp_n:
+			var a: float = off + j * TAU / RJ.sp_n
+			g.shoot(bx + cos(a) * RJ.sp_r0, y + sin(a) * RJ.sp_r0, a, RJ.sp_v, "bolt:gold", {"ghost": RJ.sp_ghost, "fuse": RJ.sp_life})
 
 ## 번개 하나: 세로 예고 띠 → 낙뢰. 떨어진 높이에 불꽃이 남는다
 static func _bolt(g, e, x: float, y: float) -> void:

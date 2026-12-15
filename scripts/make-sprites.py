@@ -230,6 +230,17 @@ sdf_sprite('bullets/potion-green.png', 13, 15, potion_sdf, potion_paint, cy=7.5)
 # FA-00: 미사일 — 앞이 둥근 빛 탄두, 뒤로 길게 가늘어지는 분사 꼬리 (오른쪽이 앞)
 sdf_sprite('bullets/missile-red.png', 17, 8, teardrop(2.6, 10, 4.4), energy(COLORS['red']))
 sdf_sprite('bullets/bolt-cyan.png', 14, 5, ellipse(6.6, 2.1), energy(COLORS['cyan']))
+# 뇌수: 노란 번개탄 — 꺾인 번개 줄기 (오른쪽이 앞). 파란 구름 위에서 잘 보이게 금색
+def zigzag_sdf(pts, w):
+    def f(u, v):
+        d = 1e9
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy)))
+            d = min(d, math.hypot(u - ax - dx * t, v - ay - dy * t))
+        return d - w
+    return f
+sdf_sprite('bullets/bolt-gold.png', 15, 7, zigzag_sdf([(-6.0, 1.0), (-2.0, -1.6), (1.4, 1.6), (6.0, -0.6)], 1.25), energy(COLORS['gold']))
 # 쿠로하: 검은 부적 — 붉게 타오르는 빛 종이. 글씨 획은 심지보다 어두운 붉은 빛 (오른쪽이 앞)
 def ofuda_sprite(path, w, h):
     sdf_sprite(path, w, h, poly([(-6.8, -2.8), (6.8, -2.8), (6.8, 2.8), (-6.8, 2.8)]), energy(COLORS['red'], 0.85))

@@ -113,6 +113,10 @@ static func fa00_l2(g, e) -> void:
 		g.efx("efx-scifi-warp", x0 + sd * 4.0, y, {"sc": 0.6, "sp": 0.85 / t})   # 이펙트: 레일건 포대가 전송된다
 		g.efx("efx-layer-fa00-rail", x0, y, {"rot": 0.0 if sd > 0 else PI, "sp": 1.0 / t})   # 이펙트: 포신에 전하가 모인다
 
+# 3페이즈 '전탄 발사' 수치: 부채 광선 주기, 그 뒤 탄창 비우기(시작 시각·길이·간격·예고), 두 겹 고리(수·빠르기·주기), 미사일(수·주기)
+const F3 := {"beam_iv": 3.0, "dump_at": 1.45, "dump_t": 1.2, "dump_iv": 0.16, "dump_warn": 0.35,
+	"ring_n": 18, "ring_sp": [110.0, 75.0], "ring_iv": 1.5, "mis_n": 4, "mis_iv": 3.4}
+
 var boss := {
 	"id": "fa00", "name": "FA-00", "title": "군사용 안드로이드", "color": "5ff0ff", "music": "boss-fa00",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -142,7 +146,7 @@ var boss := {
 				var a: float = P.aim(g, e)
 				P.fan(g, e, a, 5, 0.8, 120.0, "rice:pink")
 				g.efx("efx-scifi-muzzle-red", e.x, e.y, {"rot": a}),   # 이펙트: 총구 섬광
-		# 3) 포대 드론 호출 + 부채꼴 광선 + 고속 탄 고리
+		# 3) 전탄 발사: 포대 드론 호출 + 부채꼴 광선 → 탄창 비우기(1페이즈 교차 사격) + 두 겹 고리 + 미사일 넷
 		func(g, e):
 			if finale(g, e): return
 			if not e.v.has("bits"):
@@ -151,15 +155,32 @@ var boss := {
 					var f = g.spawn_enemy("bit", g.W / 2 + sx * 96.0, 150.0, "hold", "scifi")
 					f.v = {"by": 150.0, "life": 26.0}
 					g.efx("efx-scifi-warp", g.W / 2 + sx * 96.0, 150.0, {"sp": 1.6})   # 이펙트: 포대 드론이 전송되어 나타난다
-			if P.tick(g, e, "l", 3.0):
+			if P.tick(g, e, "l", F3.beam_iv):
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
 				for i in 5: g.beam(e.x, e.y, a + (i - 2) * 0.34, {"warn": 0.8 + abs(i - 2) * 0.12, "life": 0.4, "width": 8.0})
 				_lock(g, e, 0.8)
-			if P.tick(g, e, "r", 1.5):
-				P.ring(g, e, 18, 140.0, e.t, "rice:pink")
-				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.8})   # 이펙트: 고속 탄 고리와 함께 육각 충격파
-			if P.tick(g, e, "m", 4.2): missiles(g, e, 2),
+				# 부채 광선이 다 나간 뒤 탄창 비우기 (가장 늦은 바깥 광선 예고 1.04 + 수명 0.4 뒤)
+				e.v.dump = e.pt + F3.dump_at
+			# 탄창 비우기: 1페이즈 교차 사격을 dump_t 동안 퍼붓는다. 시작 때 양 포구에 섬광(예고)
+			var dt0: float = e.pt - e.v.get("dump", -99.0)
+			if dt0 >= -F3.dump_warn and dt0 < 0.0 and not e.v.get("dump_fx", false):
+				e.v.dump_fx = true
+				for sd in [-1.0, 1.0]: g.efx("efx-scifi-muzzle-red", e.x + sd * 14.0, e.y + 10.0, {"rot": P.DOWN})
+			if dt0 >= 0.0 and dt0 < F3.dump_t:
+				e.v.dump_fx = false
+				if P.tick(g, e, "s", F3.dump_iv):
+					var a: float = sin(e.pt * 1.5) * 0.95
+					g.shoot(e.x - 14.0, e.y + 10.0, P.DOWN + a, 150.0, "rice:pink")
+					g.shoot(e.x + 14.0, e.y + 10.0, P.DOWN - a, 150.0, "rice:pink")
+			# 두 겹 고리: 빠른 겹과 느린 겹이 반 칸 어긋난다. 충격파 두 번
+			if P.tick(g, e, "r", F3.ring_iv):
+				var off: float = e.t
+				P.ring(g, e, F3.ring_n, F3.ring_sp[0], off, "rice:pink")
+				P.ring(g, e, F3.ring_n, F3.ring_sp[1], off + PI / F3.ring_n, "orb:pink")
+				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.8})   # 이펙트: 두 겹 고리와 함께 육각 충격파 두 번
+				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.55, "a": 0.7})
+			if P.tick(g, e, "m", F3.mis_iv): missiles(g, e, F3.mis_n),
 	],
 	# 구역에 따른 겹: 2구역 순항 미사일 낙하, 3구역 + 측면 레일건
 	"layers": [func(g, e): fa00_l1(g, e), func(g, e): fa00_l2(g, e)],
@@ -204,30 +225,51 @@ static func patrolbot_1(g, e) -> void:
 
 static func patrolbot_2(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "l", 3.6): _search(g, e)
-	# 드론 호출: 보스가 신호를 보내면 양옆에 경비 드론이 실제로 전송되어 온다 (쏴서 잡을 수 있다. 살아 있는 수는 ML.dr_cap 까지)
-	if not e.cd.has("d"): e.cd["d"] = ML.dr_first
-	if P.tick(g, e, "d", ML.dr_iv):
-		var alive := 0
-		for f in g.foes:
-			if not f.dead and not f.boss and f.key == "pdrone": alive += 1
-		var n: int = mini(2, ML.dr_cap - alive)
-		if n <= 0: return
-		g.boss_attack(e)
-		g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.6, "a": 0.8})   # 이펙트: 호출 신호
-		e.v.ds = -e.v.get("ds", 1.0)
-		for k in n:
-			var sx: float = e.v.ds * (1.0 if k == 0 else -1.0)
-			var x: float = g.W / 2 + sx * (70.0 + g.rng.randf() * 40.0)
-			var y: float = 110.0 + g.rng.randf() * 60.0
-			# 이펙트: 드론이 홀로그램으로 전송되어 나타난다. 전송되는 동안(dr_warp) 쏘지 않는다
-			g.efx("efx-scifi-warp", x, y, {"sp": 1.2})
-			var f = g.spawn_enemy("pdrone", x, y, "hold", "scifi")
-			f.v = {"by": y, "bx": x, "life": ML.dr_life, "ph": g.rng.randf() * TAU}
-			f.cd["a"] = ML.dr_warp + k * 0.4
+	# 경보 모드: 빨간 경광이 깜빡인 뒤(예고) 탐조등 둘이 양 끝에서 동시에 엇갈려 훑는다
+	if P.tick(g, e, "l", 3.6): _search(g, e, true)
+	# 진압봉 벽과 드론 호출이 번갈아 나온다 (1페이즈의 벽을 남긴다)
+	if not e.cd.has("x"): e.cd["x"] = ML.dr_first
+	if P.tick(g, e, "x", ML.p2_alt):
+		e.v.alt = e.v.get("alt", 0) + 1
+		if e.v.alt % 2 == 0 or not _call_drones(g, e): _riot_wall(g, e)
+
+## 진압봉 벽: 틈이 하나 있는 탄 줄이 보스 앞에서 천천히 내려온다 (보스 앞 충격파가 예고)
+static func _riot_wall(g, e) -> void:
+	g.boss_attack(e)
+	var tp = g.target_for(e.x, e.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 80.0, 30.0, g.W - 30.0)
+	g.efx("efx-scifi-pulse", e.x, e.y + 12.0, {"sc": 0.8})   # 이펙트: 진압봉 벽을 내리는 충격파
+	P.row_gap(g, e.y + 12.0, P.DOWN, 64.0, 18, gx, 46.0, "orb:cyan", {"ghost": 0.25})
+
+## 드론 호출: 보스가 신호를 보내면 양옆에 경비 드론이 실제로 전송되어 온다 (쏴서 잡을 수 있다. 살아 있는 수는 ML.dr_cap 까지).
+## 전송되는 동안(dr_warp)은 맞지 않는다. 부를 자리가 없으면 거짓을 돌려준다
+static func _call_drones(g, e) -> bool:
+	var alive := 0
+	for f in g.foes:
+		if not f.dead and not f.boss and f.key == "pdrone": alive += 1
+	var n: int = mini(2, ML.dr_cap - alive)
+	if n <= 0: return false
+	g.boss_attack(e)
+	g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.6, "a": 0.8})   # 이펙트: 호출 신호
+	e.v.ds = -e.v.get("ds", 1.0)
+	for k in n:
+		var sx: float = e.v.ds * (1.0 if k == 0 else -1.0)
+		var x: float = g.W / 2 + sx * (70.0 + g.rng.randf() * 40.0)
+		var y: float = 110.0 + g.rng.randf() * 60.0
+		# 이펙트: 드론이 홀로그램으로 전송되어 나타난다. 전송되는 동안(dr_warp) 쏘지 않고 맞지도 않는다
+		g.efx("efx-scifi-warp", x, y, {"sp": 1.2})
+		var f = g.spawn_enemy("pdrone", x, y, "hold", "scifi")
+		var w: float = ML.dr_warp + k * 0.4
+		f.v = {"by": y, "bx": x, "life": ML.dr_life, "ph": g.rng.randf() * TAU, "hp0": f.hp, "warp": w}
+		f.hp = ML.dr_shield   # 전송 중 무적 (patrol_drone 이 전송이 끝나면 원래 체력으로 돌린다)
+		f.cd["a"] = w
+	return true
 
 ## 경비 드론: 좌우로 천천히 순찰하며, 조준 고정 표시(efx-scifi-lockon)를 띄우고 맺힌 세 발을 쏜다. 수명이 끝나면 전송되어 떠난다
 static func patrol_drone(g, e) -> void:
+	if e.v.has("hp0") and e.t >= e.v.get("warp", 0.0):
+		e.hp = e.v.hp0
+		e.v.erase("hp0")
 	e.x = clamp(e.v.get("bx", e.x) + sin(e.t * 1.1 + e.v.get("ph", 0.0)) * 22.0, 12.0, g.W - 12.0)
 	if e.t > e.v.get("life", 9.0) - 0.35 and not e.v.has("wo"):
 		e.v.wo = true
@@ -248,24 +290,38 @@ static func patrolbot_draw(c: CanvasItem, g, e) -> void:
 		if b.dead or b.vx == 0.0 or b.life > 0.0 or b.t > b.warn: continue
 		var k: float = sin(PI * clampf(b.t / b.warn, 0.0, 1.0))
 		var w: float = b.width * 1.6
-		var col := Color("5ff0ff")
+		var col: Color = b.col
 		var pts := PackedVector2Array([lamp + D.off, Vector2(b.x - w, g.H) + D.off, Vector2(b.x + w, g.H) + D.off])
 		c.draw_polygon(pts, PackedColorArray([Color(col, 0.38 * k), Color(col, 0.04 * k), Color(col, 0.04 * k)]))
 		D.streak(c, Vector2(b.x - w, g.H), lamp, col, 0.35 * k, 1.0)
 		D.streak(c, Vector2(b.x + w, g.H), lamp, col, 0.35 * k, 1.0)
 		D.ring(c, lamp, 3.0, Color.WHITE, 0.9 * k, 0.0, TAU, 1.5)
 
-## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다
-static func _search(g, e) -> void:
+## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다.
+## alarm(2페이즈 경보 모드): 양 끝 위에서 빨간 경광이 먼저 깜빡이고(ML.al_warn), 빨간 빛줄기 둘이 동시에 엇갈려 훑으며 각자 빨간 탄을 떨군다
+static func _search(g, e, alarm := false) -> void:
 	g.boss_attack(e)
-	var sx: float = -1.0 if g.rng.randf() < 0.5 else 1.0
+	if not alarm:
+		var sx: float = -1.0 if g.rng.randf() < 0.5 else 1.0
+		_sweep(g, e, sx, "5ff0ff", "rice:cyan", "efx-flash-cyan")
+		return
+	g.sfx("warn", 0.2, 0.45, true)
+	for sx in [-1.0, 1.0]:
+		var x0: float = g.W / 2 - sx * 110.0
+		g.efx("efx-gather-red", x0, 6.0, {"sp": 0.5 / ML.al_warn})   # 이펙트: 경광이 모인다 (예고)
+		P.warn_line(g, x0, -10.0, P.DOWN, ML.al_warn, 4.0, "ff4a5a", 60.0)
+	P.later(g, e, ML.al_warn, func(g2, e2):
+		for sx in [-1.0, 1.0]: _sweep(g2, e2, sx, "ff4a5a", "rice:red", "efx-flash-red", ML.al_drops))
+
+static func _sweep(g, e, sx: float, col: String, kind: String, flash: String, drops := 7) -> void:
 	var x0: float = g.W / 2 - sx * 110.0
-	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": "5ff0ff", "len": 520.0, "vx": sx * 130.0})
-	g.efx("efx-flash-cyan", x0, 2.0, {"rot": P.DOWN})   # 이펙트: 탐조등이 켜지는 섬광
-	for k in 7:
-		P.later(g, e, 0.3 + k * 0.22, func(g2, _e2):
-			var x: float = x0 + sx * 130.0 * (k * 0.22)
-			g2.shoot(x, 30.0, P.DOWN, 60.0, "rice:cyan", {"halt": 0.5, "hold": 0.5, "halt_aim": true}))
+	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": col, "len": 520.0, "vx": sx * 130.0})
+	g.efx(flash, x0, 2.0, {"rot": P.DOWN})   # 이펙트: 탐조등이 켜지는 섬광
+	var gap: float = 1.32 / (drops - 1)   # 빛줄기가 훑는 1.32초 동안 고르게 떨군다
+	for k in drops:
+		P.later(g, e, 0.3 + k * gap, func(g2, _e2):
+			var x: float = x0 + sx * 130.0 * (k * gap)
+			g2.shoot(x, 30.0, P.DOWN, 60.0, kind, {"halt": 0.5, "hold": 0.5, "halt_aim": true}))
 
 # 와이어 개조병: 느슨한 줄(예고선)이 팽팽해지면 그 줄을 따라 탄이 흐른다
 static func wirewalker_1(g, e) -> void:
@@ -297,7 +353,8 @@ static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
 		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
 
 # ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
-const ML := {"dr_iv": 3.0, "dr_first": 1.2, "dr_cap": 3, "dr_life": 9.0, "dr_warp": 0.9, "dr_fire": 1.8, "dr_t": 0.45,
+# p2_alt: 2페이즈 벽·드론이 번갈아 나오는 간격, dr_shield: 전송 중 무적을 위한 임시 체력, al_warn: 경보 모드 경광 예고(초)
+const ML := {"dr_iv": 3.0, "dr_first": 1.2, "p2_alt": 2.2, "al_drops": 5, "dr_shield": 1.0e6, "al_warn": 0.6, "dr_cap": 3, "dr_life": 9.0, "dr_warp": 0.9, "dr_fire": 1.8, "dr_t": 0.45,
 	"mn_iv": 4.6, "mn_first": 2.2, "mn_n": 3, "mn_r": 64.0, "mn_drop": 0.8, "mn_life": 2.3, "mn_blink": 0.7, "mn_frag": 5,
 	"rc_iv": 4.2, "rc_first": 1.9, "rc_t": 0.95, "rc_n": 4, "rc_sp": 130.0}
 

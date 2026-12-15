@@ -199,7 +199,11 @@ var boss := {
 				g.boss_attack(e)
 				g.efx("efx-fantasy-star-burst", e.x, e.y, {"sc": 1.2})   # 이펙트: 빗자루를 홱 틀며 별가루가 튄다
 				potion(g, e, 10)
-			if P.tick(g, e, "s", 0.1): g.shoot(e.x, e.y + 8.0, P.DOWN + (g.rng.randf() - 0.5) * 0.7, 70.0 + g.rng.randf() * 50.0, "star:gold")
+			# 빗자루 별똥 꼬리: 무작위 분사 대신 좌우로 번갈아 기우는 정해진 각도 (0.14초마다. 읽을 수 있게)
+			if P.tick(g, e, "s", 0.14):
+				e.v.sn = e.v.get("sn", 0) + 1
+				var sd: float = 1.0 if e.v.sn % 2 == 0 else -1.0
+				g.shoot(e.x, e.y + 8.0, P.DOWN + sd * (0.12 + 0.2 * absf(sin(e.pt * 2.2))), 80.0 + 30.0 * float(e.v.sn % 3) / 2.0, "star:gold")
 			if P.tick(g, e, "r", 2.6):
 				P.ring(g, e, 12, 70.0, e.t, "paw:pink")
 				g.efx("efx-fantasy-star-burst-pink", e.x, e.y),
@@ -283,13 +287,16 @@ static func starlancer_1(g, e) -> void:
 		var ey: float = e.y
 		g.beam(ex, ey, a, {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
 		g.efx("efx-fantasy-magic-circle-gold", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.2})   # 이펙트: 창에 별빛을 모으는 마법진
-		# 찌른 끝(화면 가장자리 쪽)에서 별이 흩어진다
-		P.later(g, e, 0.9, func(g2, _e2):
-			for i in 6:
-				var d: float = 80.0 + i * 45.0
-				g2.efx("efx-fantasy-star-burst", ex + cos(a) * d, ey + sin(a) * d, {"sc": 0.75, "a": 0.8})   # 이펙트: 창이 지나간 자리의 별빛
-				P.ring_at(g2, ex + cos(a) * d, ey + sin(a) * d, 3, 40.0, i * 0.7, "star:gold", {"ghost": 0.45}))
+		_lance_stars(g, e, ex, ey, a)
 	if P.tick(g, e, "r", 1.4): P.ring(g, e, 10, 60.0, e.t, "star:blue")
+
+## 찌르기 뒤 별 흩어짐: 창이 지나간 줄(찌른 자리에서 가장자리 쪽)에 별이 흐리게 맺혀(ghost) 천천히 흩어진다
+static func _lance_stars(g, e, ex: float, ey: float, a: float, n := 6) -> void:
+	P.later(g, e, 0.9, func(g2, _e2):
+		for i in n:
+			var d: float = 80.0 + i * 225.0 / (n - 1)
+			g2.efx("efx-fantasy-star-burst", ex + cos(a) * d, ey + sin(a) * d, {"sc": 0.75, "a": 0.8})   # 이펙트: 창이 지나간 자리의 별빛
+			P.ring_at(g2, ex + cos(a) * d, ey + sin(a) * d, 3, 40.0, i * 0.7, "star:gold", {"ghost": 0.45}))
 
 static func starlancer_2(g, e) -> void:
 	P.run_later(g, e)
@@ -297,8 +304,10 @@ static func starlancer_2(g, e) -> void:
 	if P.tick(g, e, "mv", 3.0): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 70.0 + g.rng.randf() * 30.0)
 	if P.tick(g, e, "l", 1.8):
 		g.boss_attack(e)
-		g.beam(e.x, e.y, P.aim(g, e), {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
+		var a: float = P.aim(g, e)
+		g.beam(e.x, e.y, a, {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
 		g.efx("efx-fantasy-magic-circle-gold", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.2})
+		_lance_stars(g, e, e.x, e.y, a, 4)   # 1페이즈처럼 찌른 줄에 별이 흩어진다 (찌르기가 잦아 네 자리만)
 	if P.tick(g, e, "m", 1.3):
 		var x: float = 14.0 + g.rng.randf() * (g.W - 28.0)
 		P.warn_line(g, x, -10.0, P.DOWN + 0.15, 0.7, 8.0, "ffe8a0")

@@ -161,6 +161,11 @@ static func nefer_draw(c, g, e) -> void:
 			D.ring(c, q, 10.0 + 6.0 * turn, sand, 0.6 * turn, a0, a0 + 2.4, 1.2)
 			D.ring(c, q, 5.0 + 3.0 * turn, sand, 0.5 * turn, a0 + PI, a0 + PI + 2.0, 1.0)
 
+# 3페이즈 '일식' 수치: 코로나(수·반지름·맺힘 초·멈춤 초·퍼지는 빠르기·휘기), 두 갈래 나선(간격·각도 걸음·빠르기)
+# 바닥(태양 강림)은 여섯 갈래 광선이라 광선 수로 더 세다
+const NE3 := {"co_n": 14, "co_r": 60.0, "co_ghost": 0.9, "co_hold": 1.2, "co_sp": 58.0, "co_av": 0.3,
+	"sp_iv": 0.16, "sp_step": 0.37, "sp_v": 92.0}
+
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -170,6 +175,7 @@ var boss := {
 	# 구역 겹: 2구역 케프리의 태양 공, 3구역 + 태양의 배
 	"layers": [func(g, e): nefer_l1(g, e), func(g, e): nefer_l2(g, e)],
 	"sand": [1],     # 이 페이즈에서는 모래 폭풍이 분다 (탄이 바람에 밀린다)
+	"dark": [2],     # 일식: 이 페이즈에서는 화면이 어두워진다 (사용자 확정)
 	"phases": [
 		# 1) 태양 원반에서 갈래 광선 + 금빛 고리
 		func(g, e):
@@ -186,18 +192,28 @@ var boss := {
 			if P.tick(g, e, "c", 1.7):
 				g.boss_attack(e)
 				for i in 3: scarab(g, e, P.aim(g, e) + (i - 1) * 0.45, 110.0),
-		# 3) 일식: 가운데 선 무녀를 축으로 네 갈래 광선이 돌아가고, 모래 나선과 스카라베
+		# 3) 일식: 화면이 어두워지고(dark), 가운데 선 무녀를 축으로 네 갈래 광선이 돌아간다. 광선마다 둘레에 모래알 코로나가
+		#    맺혔다 퍼지고, 금·주황 두 갈래 모래 나선이 서로 반대로 돈다. 스카라베
 		func(g, e):
 			if finale(g, e): return
+			P.run_later(g, e)
 			e.v.pos = Vector2(g.W / 2, 96.0)
 			if P.tick(g, e, "l", 2.2):
 				g.boss_attack(e)
 				e.v.r = e.v.get("r", 0.3) + 0.42
 				sun(g, e, 1.0, "efx-desert-eclipse", 1.5)
 				for i in 4: g.beam(e.x, e.y, e.v.r + i * PI / 2, {"warn": 1.0, "life": 0.5, "width": 10.0, "color": "ff9a3c"})
-			if P.tick(g, e, "s", 0.1):
-				e.v.a = e.v.get("a", 0.0) + 0.31
-				g.shoot(e.x, e.y, e.v.a, 92.0, "grain:gold")
+				# 코로나: 광선 예고 동안 둘레에 흐리게 맺혀(ghost) 멈춰 있다가, 광선이 나간 뒤 살짝 돌며 바깥으로 퍼진다
+				e.v.cs = -e.v.get("cs", 1.0)
+				var off: float = g.rng.randf() * TAU
+				for i in NE3.co_n:
+					var a: float = off + float(i) / NE3.co_n * TAU
+					g.shoot(e.x + cos(a) * NE3.co_r, e.y + sin(a) * NE3.co_r, a, NE3.co_sp, "grain:gold",
+						{"halt": 0.001, "hold": NE3.co_hold, "ghost": NE3.co_ghost, "av": NE3.co_av * e.v.cs})
+			if P.tick(g, e, "s", NE3.sp_iv):
+				e.v.a = e.v.get("a", 0.0) + NE3.sp_step
+				g.shoot(e.x, e.y, e.v.a, NE3.sp_v, "grain:gold")
+				g.shoot(e.x, e.y, -e.v.a + PI, NE3.sp_v, "grain:orange")
 			if P.tick(g, e, "c", 2.9): scarab(g, e, P.aim(g, e), 120.0),
 	],
 }

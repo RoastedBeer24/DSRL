@@ -142,6 +142,10 @@ static func market(g, e) -> void:
 	# 천천히 떠다니는 은 엽전 (둔갑하면 셋으로 갈라진다)
 	P.fan(g, e, P.aim(g, e), 4, 1.5, 44.0, "coin:silver", {"tag": "walk"})
 
+# 판돈 몰빵 수치: 엽전 반지름, 탄 가로·세로 간격(겹쳐 덩어리로 보이지 않게), 낙하 빠르기, 맺힘(초), 네모 구멍 반폭, 나오는 주기(초),
+# 큰 엽전이 기체 높이 ±(R + near) 안에 있을 때는 조준 둔갑을 쉰다(멈춘 엽전이 노리지 않고 곧장 떨어진다)
+const BC := {"R": 58.0, "dx": 18.0, "dy": 16.0, "sp": 76.0, "hold": 1.0, "hole": 20.0, "iv": 6.5, "near": 30.0}
+
 ## 판돈 몰빵: 탄으로 만든 커다란 엽전이 내려온다. 가운데 네모 구멍으로 빠지거나 옆으로 돌아간다
 static func big_coin(g, e) -> void:
 	g.boss_attack(e)
@@ -149,22 +153,35 @@ static func big_coin(g, e) -> void:
 	var cx: float = clamp(tp.x, 70.0, g.W - 70.0)
 	var cy := 44.0
 	var hx: float = (g.rng.randf() - 0.5) * 30.0   # 구멍은 가운데에서 조금 비껴 난다
-	var R := 58.0
+	var R: float = BC.R
 	var y: float = cy - R
 	var row := 0
 	while y <= cy + R:
-		var x: float = cx - R + (7.0 if row % 2 else 0.0)
+		var x: float = cx - R + (BC.dx * 0.5 if row % 2 else 0.0)
 		while x <= cx + R:
 			var dx: float = x - cx
 			var dy: float = y - cy
-			if dx * dx + dy * dy <= R * R and not (abs(dx - hx) < 17.0 and abs(dy) < 17.0):
-				g.shoot(x, y, P.DOWN, 58.0, "big:gold", {"halt": 0.001, "hold": 1.0})
-			x += 14.0
-		y += 13.0
+			if dx * dx + dy * dy <= R * R and not (abs(dx - hx) < BC.hole and abs(dy) < BC.hole):
+				g.shoot(x, y, P.DOWN, BC.sp, "big:gold", {"halt": 0.001, "hold": BC.hold})
+			x += BC.dx
+		y += BC.dy
 		row += 1
+	# 떨어지기 시작하는 때 (조준 둔갑을 쉴지 볼 때 쓴다. 최근 둘만)
+	var bt: Array = e.v.get("bct", [])
+	bt.append(e.pt + BC.hold)
+	if bt.size() > 2: bt.pop_front()
+	e.v.bct = bt
 	# 이펙트: 엽전 테두리와 네모 구멍(빠져나갈 자리)을 금빛 붓끝이 그린다. 떨어지기 시작할 때 번쩍이고 사라진다
 	g.efx("efx-dokkaebi-bigcoin", cx, cy, {"a": 0.8})
 	g.efx("efx-dokkaebi-hole", cx + hx, cy, {"a": 0.9})
+
+## 큰 엽전 하나라도 지금 기체 높이 가까이를 지나고 있는가
+static func _bigcoin_near(g, e) -> bool:
+	var tp = g.target_for(e.x, e.y)
+	for t0 in e.v.get("bct", []):
+		var cy: float = 44.0 + BC.sp * maxf(0.0, e.pt - t0)
+		if absf(cy - tp.y) < BC.R + BC.near: return true
+	return false
 
 ## 이펙트: 이름(tag)이 붙은 탄 자리마다 이펙트 (보기용). 많으면 n 개까지만 고르게 (g.vrng)
 static func _fx_tagged(g, tag: String, fx_name: String, n: int, o := {}) -> void:
@@ -227,9 +244,11 @@ var boss := {
 				# 이펙트: 엽전마다 둔갑 연기
 				_fx_tagged(g, "stay", "efx-dokkaebi-poof", 10)
 				_fx_tagged(g, "walk", "efx-dokkaebi-poof", 4)
-				g.morph("stay", {"aim": true, "sp": 104.0, "kind": "coin:red", "ntag": ""})
+				# 큰 엽전이 기체 높이를 지나는 중이면 조준을 쉬고 곧장 아래로 떨어진다 (구멍을 빠지는 동안 옆에서 노리지 않게)
+				if _bigcoin_near(g, e): g.morph("stay", {"ang": P.DOWN, "sp": 70.0, "kind": "coin:red", "ntag": ""})
+				else: g.morph("stay", {"aim": true, "sp": 104.0, "kind": "coin:red", "ntag": ""})
 				g.morph("walk", {"split": 3, "spread": 0.7, "sp": 70.0, "kind": "coin:red"})
-			if low and P.tick(g, e, "B", 5.0): big_coin(g, e),
+			if low and P.tick(g, e, "B", BC.iv): big_coin(g, e),
 	],
 }
 
@@ -377,7 +396,7 @@ static func gseusae_2(g, e) -> void:
 static func gseundae_1(g, e) -> void:
 	P.run_later(g, e)
 	_trail(g, e)
-	if P.tick(g, e, "t", 1.4): _thorn(g, e, 5)
+	if P.tick(g, e, "t", GS1.iv): _creep(g, e)
 	if P.tick(g, e, "f", 1.6):
 		g.boss_attack(e)
 		P.fan(g, e, P.aim(g, e), 3, 0.5, 96.0, "orb:violet")
@@ -443,6 +462,25 @@ static func _trail(g, e) -> void:
 	tr.append(Vector2(tp.x, tp.y))
 	if tr.size() > 8: tr.pop_front()
 	e.v.tr = tr
+
+# 그림자 추적(1페이즈) 수치: 주기, 점 사이 간격(초), 맺힘(초), 점마다 가시 수·빠르기·남는 시간
+const GS1 := {"iv": 2.4, "step": 0.1, "warn": 0.6, "n": 3, "sp": 42.0, "life": 3.6}
+
+## 그림자 추적: 지난 2초의 자취 8점에서 오래된 자리부터 차례로(step) 그림자가 고여 맺혔다가(warn) 가시가 사방으로 느리게 솟는다.
+## 그림자가 기체를 뒤따라 기어오는 모양이 된다
+static func _creep(g, e) -> void:
+	var tr: Array = e.v.get("tr", [])
+	if tr.is_empty(): return
+	g.boss_attack(e)
+	var pts: Array = tr.duplicate()
+	for i in pts.size():
+		var p: Vector2 = pts[i]
+		var off: float = g.rng.randf() * TAU
+		P.later(g, e, i * GS1.step, func(g2, _e2):
+			# 이펙트: 그림자 웅덩이가 번졌다가 가시가 솟는다 (기본 모임·터짐 대신)
+			g2.efx("efx-dokkaebi-shade", p.x, p.y + 6.0, {"under": true, "a": 0.9, "sc": 0.8})
+			P.mark(g2, p.x, p.y, GS1.warn, "void:violet", func(g3, x, y):
+				P.ring_at(g3, x, y, GS1.n, GS1.sp, off, "void:violet", {"ghost": 0.15, "fuse": GS1.life}), false))
 
 ## 2초 전에 지나간 자리에 그림자 가시: 표식이 맺힌 뒤 위로 솟는 탄
 static func _thorn(g, e, n: int) -> void:

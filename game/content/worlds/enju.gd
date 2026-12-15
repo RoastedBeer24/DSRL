@@ -16,8 +16,9 @@ const FIRE := "ff7a2a"     # 지옥불
 const K := {
 	# 1) 생사부: 글자 하나(반 크기 gl_s)를 획 순서대로 쓴다. 붓 빠르기 br_sp, 획 사이 br_gap, 탄 간격 br_step.
 	#    다 쓰면 낙관(seal_at 뒤)을 찍고 rel_at 뒤 글자째 떨어지며(gl_vy) 넓어진다(gl_k: 가운데에서 멀수록 빨리 벌어짐)
-	"gl_iv": 5.2, "gl_first": 0.8, "gl_s": 66.0, "gl_y": 178.0, "br_sp": 400.0, "br_gap": 0.1, "br_step": 12.0,
+	"gl_iv": 5.2, "gl_iv_l": 6.0, "gl_first": 0.8, "gl_s": 66.0, "gl_y": 178.0, "br_sp": 400.0, "br_gap": 0.1, "br_step": 12.0,
 	"seal_at": 0.2, "rel_at": 0.6, "gl_vy": 50.0, "gl_k": 0.17,
+	#    겹이 붙은 구역(layer_n > 0)에서는 글자 간격을 gl_iv_l 로 넓힌다 (3구역 과밀 완화)
 	# 갈필 틈: dry_len 보다 긴 획은 dry_at 자리에서 방울 dry_n 개를 비운다 (글자 안을 지나갈 길)
 	"dry_len": 96.0, "dry_at": 0.62, "dry_n": 2,
 	# 붓끝 튀김(점): 판관필을 휙 튕겨 맺힌 주묵 방울 부채
@@ -35,9 +36,10 @@ const K := {
 	#    판결봉: 탕! 탕! 맺혔다 퍼지는 금 고리 둘 (반 칸 어긋남)
 	"gv_at": 2.7, "gv_n": 22, "gv_sp": 56.0, "gv_t": 0.45, "gv_gap": 0.38,
 	# 바닥(12% 아래) 최종 판결: 죽을 사(死)를 빨리 쓰고(fn_br), 도장 둘과 판결봉 한 번을 엇박으로
-	"fn_iv": 6.0, "fn_br": 1.5, "fn_st": 2, "fn_gv_iv": 3.0, "fn_gv_n": 16, "fn_st_ring": 10,
-	# 겹 1 지옥 수레바퀴(2구역부터): 기체 위쪽 줄에 불붙은 바퀴가 L1_ign 초 타오른 뒤 굴러 가며 바퀴살 끝에서 불을 흩뿌린다
-	"L1_iv": 7.6, "L1_first": 3.0, "L1_ign": 1.1, "L1_r": 20.0, "L1_v": 62.0, "L1_shot": 0.17, "L1_sp": 66.0,
+	"fn_iv": 6.0, "fn_br": 1.5, "fn_st": 2, "fn_gv_iv": 3.0, "fn_gv_n": 16, "fn_st_ring": 8,
+	# 겹 1 지옥 수레바퀴(2구역부터): 기체 위쪽 줄에 불붙은 바퀴가 L1_ign 초 타오른 뒤 굴러 가며 바퀴살 끝에서 불을 흩뿌린다.
+	#    1페이즈에서는 떨어지는 글자가 바퀴 줄(±L1_clr)을 지나는 동안 점화를 L1_wait 초씩 미루고 불도 쉰다
+	"L1_iv": 7.6, "L1_first": 3.0, "L1_ign": 1.1, "L1_r": 20.0, "L1_v": 62.0, "L1_shot": 0.22, "L1_sp": 66.0, "L1_clr": 30.0, "L1_wait": 0.4,
 	# 겹 2 저승사자 호송(3구역): 저승사자 둘이 내려와 사이에 늘어진 사슬을 던진다(ch_warn 맺힘 → 떨어짐). 쏴서 잡을 수 있다
 	"L2_iv": 11.0, "L2_first": 5.0, "L2_dx": 56.0, "L2_y": 220.0, "L2_cast": 2.9, "L2_casts": 3, "ch_n": 11, "ch_sag": 26.0,
 	"ch_warn": 0.85, "ch_sp": 46.0, "ch_acc": 0.8, "ch_max": 120.0,
@@ -145,12 +147,13 @@ static func _flick(g, e) -> void:
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
 	if not e.cd.has("g"): e.cd["g"] = K.gl_first
-	if P.tick(g, e, "g", K.gl_iv):
+	if P.tick(g, e, "g", K.gl_iv_l if g.layer_n(e) > 0 else K.gl_iv):
 		e.v.gn = e.v.get("gn", 0) + 1
 		var tp = g.target_for(e.x, e.y)
 		var cx: float = clamp(g.W / 2 + (tp.x - g.W / 2) * 0.5 + (g.rng.randf() - 0.5) * 40.0, 84.0, g.W - 84.0)
 		var gold: bool = e.v.gn % 2 == 1
-		write_glyph(g, e, SEI if gold else SHI, Vector2(cx, K.gl_y), gold)
+		var rel: float = write_glyph(g, e, SEI if gold else SHI, Vector2(cx, K.gl_y), gold)
+		e.v.gl_rel = e.pt + rel   # 글자가 풀리는 때 (겹 1 바퀴가 글자 지나는 줄을 피한다)
 		# 쓰는 동안 엔쥬는 글자 위로 날아가 붓을 휘두른다
 		e.v.pos = Vector2(cx, 70.0)
 	if not e.cd.has("d"): e.cd["d"] = K.dot_first
@@ -307,9 +310,26 @@ static func finale(g, e) -> bool:
 # ══ 구역에 따른 패턴 겹 (타이머 이름 "L…")
 ## 겹 1 · 지옥 수레바퀴: 기체 위쪽 줄의 화면 끝에서 바퀴가 불붙어 타오르고(L1_ign 초, 그 줄에 예고 띠) 굴러가며,
 ## 바퀴가 도는 대로 바퀴살 두 끝에서 지옥불을 흩뿌린다 (구르는 만큼 돌므로 불줄기가 나선으로 벌어진다). 다음 바퀴는 반대쪽에서
+## 1페이즈: 떨어지는 글자(풀린 뒤 위·아래 끝이 각자 빠르기로 내려간다)가 지금 높이 y 의 줄에 걸쳐 있는가
+static func _glyph_on_row(g, e, y: float) -> bool:
+	if e.phase != 0 or not e.v.has("gl_rel"): return false
+	var tau: float = e.pt - e.v.gl_rel
+	if tau < -0.3: return false
+	tau = maxf(tau, 0.0)
+	var S: float = K.gl_s
+	var top: float = K.gl_y - S + (K.gl_vy - S * K.gl_k) * tau
+	var bot: float = K.gl_y + S + (K.gl_vy + S * K.gl_k) * tau
+	return y > top - K.L1_clr and y < bot + K.L1_clr
+
 static func enju_l1(g, e) -> void:
 	if _low(e): return
 	if not e.cd.has("L1w"): e.cd["L1w"] = K.L1_first
+	# 점화 미룸: 바퀴가 설 줄을 글자가 지나는 중이면 조금 뒤에 다시 본다
+	if e.cd["L1w"] - g.dt <= 0.0 and not e.v.has("L1"):
+		var tp0 = g.target_for(e.x, e.y)
+		if _glyph_on_row(g, e, clamp(tp0.y - 78.0, 150.0, g.H - 170.0)):
+			e.cd["L1w"] = K.L1_wait
+			return
 	if P.tick(g, e, "L1w", K.L1_iv):
 		var tp = g.target_for(e.x, e.y)
 		e.v.L1d = -e.v.get("L1d", -1.0)
@@ -330,13 +350,15 @@ static func enju_l1(g, e) -> void:
 		return
 	if tt < 0.0: return
 	if not P.tick(g, e, "L1s", K.L1_shot): return
+	if _glyph_on_row(g, e, w.y): return   # 글자가 바퀴 줄을 지나는 동안은 불을 쉰다
 	var x: float = w.x0 + w.dir * K.L1_v * tt
 	if x < -10.0 or x > g.W + 10.0: return
 	var rot: float = w.dir * (x - w.x0) / K.L1_r
 	for k in 2:
 		var a: float = rot + k * PI
 		if sin(a) < -0.35: continue
-		g.shoot(x + cos(a) * K.L1_r, w.y + sin(a) * K.L1_r, a, K.L1_sp, "flame:orange", {"ghost": 0.1})
+		# 진홍 불 (금니 글자 방울 ink:gold 와 구분)
+		g.shoot(x + cos(a) * K.L1_r, w.y + sin(a) * K.L1_r, a, K.L1_sp, "flame:red", {"ghost": 0.1})
 
 ## 겹 2 · 저승사자 호송: 저승사자 둘이 기체 위로 내려와 사슬을 늘어뜨린다. 사슬 고리가 흐리게 맺혔다(ch_warn) 늘어진 꼴 그대로 떨어진다.
 ## 저승사자는 기체를 따라 자리를 옮기며 L2_casts 번 던지고 돌아간다. 하나라도 쓰러뜨리면 맺히던 사슬이 끊어진다
