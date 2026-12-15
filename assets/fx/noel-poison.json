@@ -1,0 +1,479 @@
+{
+ "frames": [
+  {
+   "filename": "noel-poison 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 1",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 2",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 3",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 4",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 5",
+   "frame": {
+    "x": 60,
+    "y": 40,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 6",
+   "frame": {
+    "x": 120,
+    "y": 40,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 7",
+   "frame": {
+    "x": 180,
+    "y": 40,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 8",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 9",
+   "frame": {
+    "x": 60,
+    "y": 80,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 10",
+   "frame": {
+    "x": 120,
+    "y": 80,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 11",
+   "frame": {
+    "x": 180,
+    "y": 80,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 12",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 13",
+   "frame": {
+    "x": 60,
+    "y": 120,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 14",
+   "frame": {
+    "x": 120,
+    "y": 120,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 15",
+   "frame": {
+    "x": 180,
+    "y": 120,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 16",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 17",
+   "frame": {
+    "x": 60,
+    "y": 160,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 18",
+   "frame": {
+    "x": 120,
+    "y": 160,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-poison 19",
+   "frame": {
+    "x": 180,
+    "y": 160,
+    "w": 60,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 40
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "noel-poison.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 240,
+   "h": 200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "noel-poison",
+    "from": 0,
+    "to": 19,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/noel-poison",
+   "name": "DSRL noel poison puddle",
+   "fps": 20,
+   "loop": true,
+   "frames": 20,
+   "frameSize": [
+    60,
+    40
+   ],
+   "pivot": [
+    30,
+    24
+   ],
+   "columns": 4
+  }
+ }
+}

@@ -45,6 +45,75 @@ static func finale(g, e) -> bool:
 		potion(g, e, 8)
 	return true
 
+# ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
+## 노엘 겹: 1 별자리 긋기(2구역부터) · 2 반짝이 변신 주문(3구역)
+const NL := {
+	"cs_iv": 4.6, "cs_first": 1.8, "cs_n": 5, "cs_r": 84.0, "cs_t": 1.3, "cs_step": 0.16, "cs_burst": 4, "cs_sp": 48.0,
+	"tf_iv": 5.6, "tf_first": 3.4, "tf_n": 9, "tf_sp": 34.0, "tf_t": 1.4, "tf_blink": 0.5, "tf_spread": 1.1, "tf_sp2": 72.0,
+}
+
+static func _lrest(e) -> bool:
+	return e.hp / e.mx < 0.12
+
+## 겹 1 · 별자리 긋기: 기체 둘레에 별 다섯이 차례로 반짝이며 맺히고, 별과 별을 잇는 선(예고)이 그어진다.
+## 선이 모두 이어지면 한꺼번에 빛줄기가 되고, 별은 작은 별 넷으로 흩어진다. 별자리는 열린 선이라 빠져나갈 길이 있다
+static func noel_l1(g, e) -> void:
+	if _lrest(e): return
+	P.run_later(g, e)
+	if not e.cd.has("L1_cs"): e.cd["L1_cs"] = NL.cs_first
+	if not P.tick(g, e, "L1_cs", NL.cs_iv): return
+	var tp = g.target_for(e.x, e.y)
+	var a0: float = g.rng.randf() * TAU
+	var c := Vector2(tp.x, tp.y) + Vector2.from_angle(g.rng.randf() * TAU) * 30.0
+	var pts: Array = []
+	for i in NL.cs_n:
+		var a: float = a0 + i * TAU / NL.cs_n * 1.6 + (g.rng.randf() - 0.5) * 0.4   # 별 사이를 건너뛰며 이어 W 꼴이 되게
+		var q: Vector2 = c + Vector2.from_angle(a) * NL.cs_r * (0.8 + g.rng.randf() * 0.35)
+		q.x = clamp(q.x, 12.0, g.W - 12.0)
+		q.y = clamp(q.y, 130.0, g.H - 18.0)
+		pts.append(q)
+	var t: float = NL.cs_t
+	g.efx("efx-fantasy-magic-circle-gold", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.8, "a": 0.7})   # 이펙트: 별자리를 긋는 마법진
+	for i in pts.size():
+		var q: Vector2 = pts[i]
+		var t0: float = i * NL.cs_step
+		# 별이 맺힌다 (흐림) → 빛줄기와 함께 흩어진다
+		P.later(g, e, t0, func(g2, _e2):
+			g2.efx("efx-layer-noel-twinkle", q.x, q.y, {"sp": 1.0 / (t - t0)})
+			P.mark(g2, q.x, q.y, t - t0, "star:gold", func(g3, x, y):
+				g3.efx("efx-fantasy-star-burst", x, y, {"sc": 0.7, "a": 0.85})
+				P.ring_at(g3, x, y, NL.cs_burst, NL.cs_sp, g3.rng.randf() * TAU, "star:gold", {"ghost": 0.12}), false))
+		if i + 1 < pts.size():
+			var b: Vector2 = pts[i + 1]
+			P.later(g, e, t0, func(g2, _e2):
+				g2.beam(q.x, q.y, atan2(b.y - q.y, b.x - q.x), {"warn": t - t0, "life": 0.22, "width": 5.0, "color": "ffe8a0", "len": q.distance_to(b)}))
+
+## 겹 2 · 반짝이 변신 주문: 기체 위쪽에 보랏빛 반짝이가 가로 한 줄로 내려앉는다(흐림 → 느리게 내려옴).
+## 반짝이가 깜빡이면 하나하나 별 둘로 변해 비스듬히 갈라진다 — 엇갈린 별이 마름모 틈을 남긴다
+static func noel_l2(g, e) -> void:
+	if _lrest(e): return
+	P.run_later(g, e)
+	if not e.cd.has("L2_tf"): e.cd["L2_tf"] = NL.tf_first
+	if not P.tick(g, e, "L2_tf", NL.tf_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L2k = e.v.get("L2k", 0) + 1
+	var tag: String = "L2noel%d" % e.v.L2k
+	var y: float = clamp(tp.y - 150.0, 120.0, g.H - 220.0)
+	var n: int = NL.tf_n
+	var step: float = (g.W - 24.0) / n
+	var off: float = g.rng.randf() * step
+	g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.8, "a": 0.7})   # 이펙트: 주문을 거는 마법진
+	for i in n:
+		var x: float = 12.0 + off + i * step
+		g.efx("efx-layer-noel-twinkle", x, y, {"sc": 0.7, "sp": 2.0, "col": "e8c8ff"})
+		g.shoot(x, y, P.DOWN, NL.tf_sp, "orb:violet", {"ghost": 0.6, "tag": tag})
+	var t: float = NL.tf_t
+	P.later(g, e, t - NL.tf_blink, func(g2, _e2): g2.morph(tag, {"blink": NL.tf_blink}))
+	P.later(g, e, t, func(g2, _e2):
+		for b in g2.bul:
+			if not b.dead and b.tag == tag: g2.efx("efx-fantasy-star-burst-pink", b.x, b.y, {"sc": 0.55, "a": 0.8})
+		g2.morph(tag, {"split": 2, "spread": NL.tf_spread, "sp": NL.tf_sp2, "kind": "star:pink"}))
+
 var boss := {
 	"id": "noel", "name": "노엘", "title": "장난꾸러기 고양이 마녀", "color": "8a9aff", "music": "boss-noel",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -87,6 +156,8 @@ var boss := {
 				P.ring(g, e, 12, 70.0, e.t, "paw:pink")
 				g.efx("efx-fantasy-star-burst-pink", e.x, e.y),
 	],
+	# 구역에 따른 겹: 2구역 별자리 긋기, 3구역 + 반짝이 변신 주문
+	"layers": [func(g, e): noel_l1(g, e), func(g, e): noel_l2(g, e)],
 }
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
@@ -183,11 +254,51 @@ static func starlancer_2(g, e) -> void:
 			for j in 5: g2.shoot(x, -6.0 - j * 9.0, P.DOWN + 0.15, 170.0, "star:gold"))
 	if P.tick(g, e, "r", 1.6): P.ring(g, e, 10, 58.0, e.t, "star:blue")
 
+# ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
+const ML := {"sw_iv": 4.2, "sw_first": 2.0, "sw_n": 5, "sw_gap": 56.0, "sw_t": 1.0, "sw_sp": 128.0,
+	"ln_iv": 4.8, "ln_first": 2.4, "ln_t": 1.0}
+
+## 룬 검기사 겹 · 룬 검진: 기체 위쪽에 룬 다섯이 가로로 새겨지고, 룬마다 세 발짜리 룬 검이 곧장 내리꽂힌다 (검 사이가 비어 있다)
+static func runeknight_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_sw"): e.cd["L1_sw"] = ML.sw_first
+	if not P.tick(g, e, "L1_sw", ML.sw_iv): return
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y - 130.0, 120.0, g.H - 200.0)
+	var off: float = 16.0 + g.rng.randf() * (ML.sw_gap - 4.0)
+	for i in ML.sw_n:
+		var x: float = off + i * ML.sw_gap
+		if x > g.W - 10.0: continue
+		g.efx("efx-fantasy-rune-mark", x, y, {"sc": 0.75, "sp": 1.0 / ML.sw_t})   # 이펙트: 룬이 새겨진다
+		g.beam(x, y, P.DOWN, {"warn": ML.sw_t, "life": 0.0, "width": 4.0, "color": "8ab0ff", "len": 90.0})   # 검이 지나갈 길 (맞지 않는 예고)
+		for j in 3: P.charged(g, x, y - j * 9.0, P.DOWN, ML.sw_sp, "glyph:blue", ML.sw_t + j * 0.06, {"no_fx": true})
+	P.later(g, e, ML.sw_t, func(g2, _e2): g2.efx("efx-fantasy-slash", e.x, e.y, {"rot": P.DOWN, "sc": 0.8}))
+
+## 별창 기사 겹 · 가로 일섬: 기체 높이에 가로 예고선이 그어지고 창이 화면을 가로로 꿰뚫는다. 꿰뚫은 줄에 별이 흩어져 위아래로 천천히 퍼진다
+static func starlancer_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_ln"): e.cd["L1_ln"] = ML.ln_first
+	if not P.tick(g, e, "L1_ln", ML.ln_iv): return
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 50.0, 150.0, g.H - 40.0)
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var x0: float = -4.0 if e.v.L1s > 0 else g.W + 4.0
+	var a: float = 0.0 if e.v.L1s > 0 else PI
+	g.beam(x0, y, a, {"warn": ML.ln_t, "life": 0.22, "width": 9.0, "color": "ffd86a", "len": g.W + 8.0})
+	g.efx("efx-fantasy-magic-circle-gold", x0 + e.v.L1s * 12.0, y, {"sc": 0.6, "sp": 1.0 / ML.ln_t})   # 이펙트: 창이 나오는 마법진
+	P.later(g, e, ML.ln_t + 0.05, func(g2, _e2):
+		for i in 6:
+			var x: float = 22.0 + i * (g2.W - 44.0) / 5.0 + (g2.rng.randf() - 0.5) * 14.0
+			g2.efx("efx-fantasy-star-burst", x, y, {"sc": 0.6, "a": 0.8})
+			g2.shoot(x, y, P.DOWN if i % 2 else -P.DOWN, 34.0, "star:gold", {"ghost": 0.45, "acc": 0.5, "max": 80.0}))
+
 var midbosses := [
 	{"id": "runeknight", "name": "룬 검기사", "title": "룬을 새긴 검", "color": "6a9aff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["룬 새기기", "룬 감옥"],
-		"phases": [func(g, e): runeknight_1(g, e), func(g, e): runeknight_2(g, e)]},
+		"phases": [func(g, e): runeknight_1(g, e), func(g, e): runeknight_2(g, e)],
+		"layers": [func(g, e): runeknight_l(g, e)]},
 	{"id": "starlancer", "name": "별창 기사", "title": "별을 꿰는 창", "color": "ffd86a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["별창 찌르기", "유성 돌격"],
-		"phases": [func(g, e): starlancer_1(g, e), func(g, e): starlancer_2(g, e)]},
+		"phases": [func(g, e): starlancer_1(g, e), func(g, e): starlancer_2(g, e)],
+		"layers": [func(g, e): starlancer_l(g, e)]},
 ]

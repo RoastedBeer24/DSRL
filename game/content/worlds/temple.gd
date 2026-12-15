@@ -62,11 +62,65 @@ static func finale(g, e) -> bool:
 		P.fan(g, e, P.aim(g, e), 5, 0.7, 90.0, "bubble:cyan")
 	return true
 
+# ══ 구역에 따른 패턴 겹 (보스 정의 "layers"). 깊은 구역에서 페이즈 패턴 위에 덧붙는다 (수치는 초안)
+# 겹은 페이즈의 큰 공격(주 박자) 사이 쉬는 박자에 쏜다. 주 박자: 페이즈마다 큰 공격의 간격(초)
+const LYRA_BEAT := [2.2, 3.2, 2.1]
+
+## 겹 박자: 페이즈 주 박자 iv 의 배수(4초 이상) 주기로, 주 박자 사이 한가운데에서 true. slot 1 은 slot 0 과 반 주기 엇갈린다
+static func _lbeat(g, e, k: String, slot: int, mains: Array) -> bool:
+	var iv: float = mains[mini(e.phase, mains.size() - 1)]
+	var m: int = maxi(2, ceili(4.0 / iv))
+	var t: float = e.pt - (iv * 0.6 + iv * 0.5 + float(m / 2) * iv * slot)
+	if t < 0.0: return false
+	var n := int(t / (iv * m))
+	if n == e.cd.get(k, -1): return false
+	e.cd[k] = n
+	return true
+
+## 겹 1 · 서라운드 앰프: 기체 높이 좌우 벽에 번갈아 큰 거품 앰프가 맺히고(0.8초), 울리면 벽에서 안쪽으로 음표 부채
+static func lyra_l1(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L1", 0, LYRA_BEAT): return
+	e.v.L1s = not e.v.get("L1s", false)
+	var left: bool = e.v.L1s
+	var tp = g.target_for(e.x, e.y)
+	var x: float = 12.0 if left else g.W - 12.0
+	var y: float = clamp(tp.y - 16.0, 170.0, g.H - 50.0)
+	P.mark(g, x, y, 0.8, "bubblebig:cyan", func(g2, mx, my):
+		g2.efx("efx-temple-song", mx, my, {"sc": 1.1, "a": 0.95})
+		var a0: float = 0.0 if left else PI
+		for i in 5:
+			g2.shoot(mx, my, a0 + (i - 2) * 0.2, 76.0, "note:cyan", {"ghost": 0.15, "wa": 0.14 if left else -0.14, "wf": 5.0})
+		# 반 박자 늦은 두 번째 음: 첫 부채의 틈으로
+		P.later(g2, e, 0.35, func(g3, _e3):
+			for i in 4: g3.shoot(mx, my, a0 + (i - 1.5) * 0.2, 64.0, "note:violet", {"ghost": 0.15})))
+
+## 겹 2 · 진주 목걸이: 기체 위에 늘어진 진주 줄이 반짝이다(0.9초) 한쪽 끝부터 끊어져 차례로 떨어진다 (진주 사이가 빈다)
+static func lyra_l2(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L2", 1, LYRA_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var cx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 50.0, 84.0, g.W - 84.0)
+	var cy: float = clamp(tp.y - 150.0, 130.0, 250.0)
+	var left: bool = g.rng.randf() < 0.5
+	var n := 9
+	g.efx("efx-gather-pink", cx, cy + 20.0, {"sp": 0.55, "sc": 1.3})
+	for i in n:
+		var u: float = float(i) / (n - 1)
+		var x: float = cx - 80.0 + 160.0 * u
+		var y: float = cy + 30.0 * sin(PI * u)
+		var d: float = 0.9 + 0.07 * (i if left else n - 1 - i)
+		g.shoot(x, y, P.DOWN, 10.0, "orb:pink", {"ghost": d, "halt": 0.001, "hold": d, "acc": 1.5, "max": 150.0})
+	var ex: float = cx - 80.0 if left else cx + 80.0
+	P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-pop-pink", ex, cy, {"sc": 1.2}))
+
 var boss := {
 	"id": "lyra", "name": "리라", "title": "심해의 가희", "color": "7fe8ff", "music": "boss-lyra",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["첫 소절", "거품의 무대", "앙코르"],
+	# 구역 겹: 2구역 서라운드 앰프, 3구역 + 진주 목걸이
+	"layers": [func(g, e): lyra_l1(g, e), func(g, e): lyra_l2(g, e)],
 	"phases": [
 		# 1) 물결치며 퍼지는 음표 고리 + 조준한 거품 부채
 		func(g, e):
@@ -189,11 +243,46 @@ static func _gate(g, e, flat: bool) -> void:
 				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
 				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
 
+# ── 중간보스 겹 (3구역에서만)
+const JELLY_BEAT := [2.6, 2.4]
+const CRAB_BEAT := [3.0, 2.6]
+
+## 해파리 수인 겹 · 전류 사슬: 기체 높이 양쪽 벽에 전기 거품이 맺히고(1.1초 예고 띠) 그 사이로 가로 전류가 흐른다
+static func jellyfish_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, JELLY_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 24.0, 160.0, g.H - 30.0)
+	for x in [6.0, g.W - 6.0]: g.efx("efx-gather-violet", x, y, {"sp": 0.5 / 1.1})
+	g.beam(-10.0, y, 0.0, {"warn": 1.1, "life": 0.4, "width": 8.0, "color": "c8a0ff", "len": 300.0})
+	P.later(g, e, 1.1, func(g2, _e2):
+		g2.efx("efx-temple-zap", 8.0, y, {"sc": 0.9, "a": 0.95})
+		g2.efx("efx-temple-zap", g2.W - 8.0, y, {"sc": 0.9, "a": 0.95, "flip": true}))
+
+## 수문 게 수인 겹 · 딱총 집게: 조준선(0.8초) 뒤 큰 거품이 쏜살같이 날아가 그 자리에서 꺼지며 느린 거품 고리
+static func crabgate_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, CRAB_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var ex: float = e.x
+	var ey: float = e.y
+	var a: float = atan2(tp.y - ey, tp.x - ex)
+	var dist: float = clamp(Vector2(tp.x - ex, tp.y - ey).length(), 80.0, 400.0)
+	P.warn_line(g, ex, ey, a, 0.8, 7.0, "ff7a50", dist)
+	g.efx("efx-gather-cyan", ex + cos(a) * 10.0, ey + sin(a) * 10.0, {"sp": 0.5 / 0.8})
+	P.later(g, e, 0.8, func(g2, _e2):
+		g2.efx("efx-temple-splash", ex + cos(a) * 10.0, ey + sin(a) * 10.0, {"sc": 0.8, "a": 0.8})
+		g2.shoot(ex, ey, a, 220.0, "bubblebig:cyan", {"fuse": dist / 220.0, "on_fuse": func(g3, b):
+			g3.efx("efx-temple-splash", b.x, b.y, {"sc": 1.3, "a": 0.9})
+			P.ring_at(g3, b.x, b.y, 8, 44.0, b.ang + PI / 8.0, "bubble:cyan", {"ghost": 0.3, "acc": 0.6, "max": 80.0})}))
+
 var midbosses := [
 	{"id": "jellyfish", "name": "해파리 수인", "title": "깊은 물의 해파리", "color": "b090ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["종 물결", "독거품 촉수"],
-		"phases": [func(g, e): jellyfish_1(g, e), func(g, e): jellyfish_2(g, e)]},
+		"phases": [func(g, e): jellyfish_1(g, e), func(g, e): jellyfish_2(g, e)],
+		"layers": [func(g, e): jellyfish_l1(g, e)]},
 	{"id": "crabgate", "name": "수문 게 수인", "title": "수문을 지키는 게", "color": "ff7a50",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["집게 수문", "겹친 수문"],
-		"phases": [func(g, e): crabgate_1(g, e), func(g, e): crabgate_2(g, e)]},
+		"phases": [func(g, e): crabgate_1(g, e), func(g, e): crabgate_2(g, e)],
+		"layers": [func(g, e): crabgate_l1(g, e)]},
 ]

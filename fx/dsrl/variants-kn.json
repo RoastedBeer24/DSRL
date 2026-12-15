@@ -1,0 +1,113 @@
+{
+ "_doc": "노엘(플레이어) 물약 종류별 색: 병(noel-potion)과 깨짐(noel-shatter)",
+ "noel-potion-fire": {
+  "from": "noel-potion",
+  "opts": {
+   "palette": [
+    "#5a0a0a",
+    "#d03a1a",
+    "#ff8a3a",
+    "#ffe08a"
+   ]
+  }
+ },
+ "noel-shatter-fire": {
+  "from": "noel-shatter",
+  "opts": {
+   "palette": [
+    "#5a0a0a",
+    "#d03a1a",
+    "#ff8a3a",
+    "#ffe08a"
+   ]
+  }
+ },
+ "noel-potion-ice": {
+  "from": "noel-potion",
+  "opts": {
+   "palette": [
+    "#0a2a5a",
+    "#2a8ad0",
+    "#7ae0ff",
+    "#e0faff"
+   ]
+  }
+ },
+ "noel-shatter-ice": {
+  "from": "noel-shatter",
+  "opts": {
+   "palette": [
+    "#0a2a5a",
+    "#2a8ad0",
+    "#7ae0ff",
+    "#e0faff"
+   ]
+  }
+ },
+ "noel-potion-poison": {
+  "from": "noel-potion",
+  "opts": {
+   "palette": [
+    "#0a3a10",
+    "#2a9a2a",
+    "#7aef5a",
+    "#d8ffa0"
+   ]
+  }
+ },
+ "noel-shatter-poison": {
+  "from": "noel-shatter",
+  "opts": {
+   "palette": [
+    "#0a3a10",
+    "#2a9a2a",
+    "#7aef5a",
+    "#d8ffa0"
+   ]
+  }
+ },
+ "noel-potion-bolt": {
+  "from": "noel-potion",
+  "opts": {
+   "palette": [
+    "#5a4a0a",
+    "#d0a01a",
+    "#ffe03a",
+    "#fff8c0"
+   ]
+  }
+ },
+ "noel-shatter-bolt": {
+  "from": "noel-shatter",
+  "opts": {
+   "palette": [
+    "#5a4a0a",
+    "#d0a01a",
+    "#ffe03a",
+    "#fff8c0"
+   ]
+  }
+ },
+ "noel-potion-hex": {
+  "from": "noel-potion",
+  "opts": {
+   "palette": [
+    "#2a0a4a",
+    "#8a3aff",
+    "#c88aff",
+    "#f0d8ff"
+   ]
+  }
+ },
+ "noel-shatter-hex": {
+  "from": "noel-shatter",
+  "opts": {
+   "palette": [
+    "#2a0a4a",
+    "#8a3aff",
+    "#c88aff",
+    "#f0d8ff"
+   ]
+  }
+ }
+}

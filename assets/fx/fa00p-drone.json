@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "fa00p-drone 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 1",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 2",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 3",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 4",
+   "frame": {
+    "x": 24,
+    "y": 16,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 5",
+   "frame": {
+    "x": 48,
+    "y": 16,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 6",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  },
+  {
+   "filename": "fa00p-drone 7",
+   "frame": {
+    "x": 24,
+    "y": 32,
+    "w": 24,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 16
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fa00p-drone.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 72,
+   "h": 48
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "fa00p-drone",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/fa00p-drone",
+   "name": "DSRL fa00p drone",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    24,
+    16
+   ],
+   "pivot": [
+    12,
+    8
+   ],
+   "columns": 3
+  }
+ }
+}

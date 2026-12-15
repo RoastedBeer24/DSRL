@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "fa00p-glitch 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 1",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 2",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 3",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 4",
+   "frame": {
+    "x": 80,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 5",
+   "frame": {
+    "x": 160,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 6",
+   "frame": {
+    "x": 0,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 7",
+   "frame": {
+    "x": 80,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 8",
+   "frame": {
+    "x": 160,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 9",
+   "frame": {
+    "x": 0,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 10",
+   "frame": {
+    "x": 80,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "fa00p-glitch 11",
+   "frame": {
+    "x": 160,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fa00p-glitch.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 240,
+   "h": 224
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "fa00p-glitch",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/fa00p-glitch",
+   "name": "DSRL fa00p glitch",
+   "fps": 30,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    80,
+    56
+   ],
+   "pivot": [
+    40,
+    28
+   ],
+   "columns": 3
+  }
+ }
+}

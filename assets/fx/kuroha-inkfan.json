@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "kuroha-inkfan 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 1",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 2",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 3",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 4",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 5",
+   "frame": {
+    "x": 60,
+    "y": 56,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 6",
+   "frame": {
+    "x": 120,
+    "y": 56,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 7",
+   "frame": {
+    "x": 180,
+    "y": 56,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 8",
+   "frame": {
+    "x": 0,
+    "y": 112,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 9",
+   "frame": {
+    "x": 60,
+    "y": 112,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 10",
+   "frame": {
+    "x": 120,
+    "y": 112,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kuroha-inkfan 11",
+   "frame": {
+    "x": 180,
+    "y": 112,
+    "w": 60,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 56
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "kuroha-inkfan.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 240,
+   "h": 168
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "kuroha-inkfan",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/kuroha-inkfan",
+   "name": "DSRL kuroha ink fan",
+   "fps": 30,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    60,
+    56
+   ],
+   "pivot": [
+    10,
+    28
+   ],
+   "columns": 4
+  }
+ }
+}

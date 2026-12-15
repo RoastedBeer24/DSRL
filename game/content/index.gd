@@ -29,6 +29,7 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/luka.gd"),
 	preload("res://game/content/page.gd"),
 	preload("res://game/content/elly.gd"),
+	preload("res://game/content/fa00_p.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")

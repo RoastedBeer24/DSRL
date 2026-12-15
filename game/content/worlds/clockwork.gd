@@ -47,11 +47,68 @@ static func finale(g, e) -> bool:
 		P.ring(g, e, 14, 100.0, g.rng.randf() * TAU, "gear:gold", {"halt": 0.55, "hold": 0.8, "halt_aim": true, "target": g.target_for(e.x, e.y).idx})
 	return true
 
+# ══ 구역에 따른 패턴 겹 (보스 정의 "layers"). 깊은 구역에서 페이즈 패턴 위에 덧붙는다 (수치는 초안)
+# 겹은 페이즈의 큰 공격(주 박자) 사이 쉬는 박자에 쏜다. 주 박자: 페이즈마다 큰 공격의 간격(초)
+const ELISE_BEAT := [2.0, 2.5, 2.0]
+
+## 겹 박자: 페이즈 주 박자 iv 의 배수(4초 이상) 주기로, 주 박자 사이 한가운데에서 true. slot 1 은 slot 0 과 반 주기 엇갈린다
+static func _lbeat(g, e, k: String, slot: int, mains: Array) -> bool:
+	var iv: float = mains[mini(e.phase, mains.size() - 1)]
+	var m: int = maxi(2, ceili(4.0 / iv))
+	var t: float = e.pt - (iv * 0.6 + iv * 0.5 + float(m / 2) * iv * slot)
+	if t < 0.0: return false
+	var n := int(t / (iv * m))
+	if n == e.cd.get(k, -1): return false
+	e.cd[k] = n
+	return true
+
+## 겹 1 · 되감기: 기체 위쪽에 작은 시계판이 돌고(0.6초 맺힘) 톱니 고리가 퍼지다 멈춘다. 깜빡인 뒤 시간이 되감겨
+## 왔던 길로 돌아와 중심을 지나 반대편으로 빨라지며 빠져나간다 (지나갈 길은 퍼질 때 이미 보였다)
+static func elise_l1(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L1", 0, ELISE_BEAT): return
+	e.v.L1n = e.v.get("L1n", 0) + 1
+	var side: float = 1.0 if e.v.L1n % 2 else -1.0
+	var tp = g.target_for(e.x, e.y)
+	var x: float = clamp(tp.x + side * 70.0, 40.0, g.W - 40.0)
+	var y: float = clamp(tp.y - 140.0, 150.0, 260.0)
+	var tag: String = "L1rw%d_%d" % [e.id, e.v.L1n]
+	g.efx("efx-clockwork-rewind", x, y, {"sc": 1.0, "a": 0.95})
+	var off: float = g.rng.randf() * TAU
+	P.later(g, e, 0.6, func(g2, _e2):
+		g2.efx("efx-gather-gold", x, y, {"sp": 2.0, "sc": 0.8})
+		P.ring_at(g2, x, y, 14, 96.0, off, "rice:gold", {"ghost": 0.2, "acc": -1.9, "max": 0.0, "tag": tag}))
+	P.later(g, e, 1.9, func(g2, _e2):
+		g2.morph(tag, {"blink": 0.6})
+		g2.efx("efx-clockwork-rewind", x, y, {"sc": 1.3, "a": 0.9, "flip": true}))
+	P.later(g, e, 2.5, func(g2, _e2): g2.morph(tag, {"dang": PI, "sp": 22.0, "acc": 1.4, "max": 120.0}))
+
+## 겹 2 · 시한 태엽: 기체 곁에 작은 시계가 째깍이고(1.5초), 마지막 0.8초에 네 갈래 예고선이 비친 뒤
+## 종이 울리며 그 줄로 탄이 뻗는다. 십자(+)와 엇십자(×)가 번갈아
+static func elise_l2(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L2", 1, ELISE_BEAT): return
+	e.v.L2n = e.v.get("L2n", 0) + 1
+	var diag: bool = e.v.L2n % 2 == 0
+	var tp = g.target_for(e.x, e.y)
+	var x: float = clamp(tp.x + (g.rng.randf() - 0.5) * 90.0, 30.0, g.W - 30.0)
+	var y: float = clamp(tp.y - 60.0 + (g.rng.randf() - 0.5) * 40.0, 150.0, g.H - 70.0)
+	var a0: float = PI / 4.0 if diag else 0.0
+	g.efx("efx-clockwork-dial", x, y, {"sc": 0.6, "sp": 1.35 / 1.5, "a": 0.95})
+	P.later(g, e, 0.7, func(g2, _e2):
+		for d in 4: P.warn_line(g2, x, y, a0 + d * PI / 2.0, 0.8, 5.0, "ffc860", 260.0))
+	P.mark(g, x, y, 1.5, "gear:gold", func(g2, mx, my):
+		g2.efx("efx-clockwork-bell", mx, my, {"sc": 0.9, "a": 0.95})
+		for d in 4:
+			for j in 4: g2.shoot(mx, my, a0 + d * PI / 2.0, 62.0 + j * 20.0, "rice:orange", {"ghost": 0.1}), false)
+
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태엽 감기", "증기 기관", "시간 정지"],
+	# 구역 겹: 2구역 되감기, 3구역 + 시한 태엽
+	"layers": [func(g, e): elise_l1(g, e), func(g, e): elise_l2(g, e)],
 	"phases": [
 		# 1) 등의 태엽 팔 넷이 돌며 톱니를 뿌린다 + 렌치로 조준 사격
 		func(g, e):
@@ -181,11 +238,54 @@ static func _track(g, e) -> void:
 		g2.efx("efx-clockwork-steam", ex, y, {"sc": 0.8, "a": 0.6})
 		for j in 5: g2.shoot(x, y, a, 70.0 + j * 18.0, "gear:orange"))
 
+# ── 중간보스 겹 (3구역에서만)
+const BELL_BEAT := [2.0, 2.4]
+const GEAR_BEAT := [2.4, 3.0]
+
+## 종지기 소녀 겹 · 메아리 종: 위쪽 두 모서리의 종이 번갈아 흔들리고(맺힘 0.6초) 울리면 모서리에서 느린 음표 고리
+static func bellringer_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, BELL_BEAT): return
+	e.v.L1n = e.v.get("L1n", 0) + 1
+	var x: float = 18.0 if e.v.L1n % 2 else g.W - 18.0
+	var y := 120.0
+	P.charged_ring(g, x, y, 16, 48.0, g.rng.randf() * TAU, "note:violet", 0.6, {"acc": 0.4, "max": 70.0})
+	P.later(g, e, 0.6, func(g2, _e2): g2.efx("efx-clockwork-bell", x, y, {"sc": 1.1, "a": 0.9}))
+
+## 톱니 기관사 겹 · 튕기는 용수철: 양옆 아래로 꺾여 벽에 두 번 튕길 길이 예고선으로 먼저 보이고(0.9초) 큰 톱니가 그 길을 달린다
+static func gearwright_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, GEAR_BEAT): return
+	g.efx("efx-clockwork-gear", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.2, "a": 0.8})
+	for sd in [-1.0, 1.0]:
+		var a: float = P.DOWN + sd * 0.8
+		_bounce_warn(g, e.x, e.y, a, 2, 0.9, "d08040")
+		P.charged(g, e.x, e.y, a, 104.0, "gear:gold", 0.9, {"bounce": 2})
+
+## 벽에 튕기는 탄의 길(벽 n 번)을 예고선 마디로 보인다 (run.gd 의 튕김: x 4 와 W-4 에서 꺾인다)
+static func _bounce_warn(g, x: float, y: float, a: float, n: int, t: float, col: String) -> void:
+	var px := x
+	var py := y
+	var ang := a
+	for i in n + 1:
+		var dx: float = cos(ang)
+		var dy: float = sin(ang)
+		var len := 600.0
+		if dx > 0.001: len = (g.W - 4.0 - px) / dx
+		elif dx < -0.001: len = (4.0 - px) / dx
+		P.warn_line(g, px, py, ang, t, 6.0, col, len)
+		px += dx * len
+		py += dy * len
+		if py > g.H + 10.0: return
+		ang = PI - ang
+
 var midbosses := [
 	{"id": "bellringer", "name": "종지기 소녀", "title": "시계탑의 종지기", "color": "f0c060",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["종소리", "겹종"],
-		"phases": [func(g, e): bellringer_1(g, e), func(g, e): bellringer_2(g, e)]},
+		"phases": [func(g, e): bellringer_1(g, e), func(g, e): bellringer_2(g, e)],
+		"layers": [func(g, e): bellringer_l1(g, e)]},
 	{"id": "gearwright", "name": "톱니 기관사", "title": "태엽 공방의 기관사", "color": "d88a40",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["톱니 궤도", "회전 톱니"],
-		"phases": [func(g, e): gearwright_1(g, e), func(g, e): gearwright_2(g, e)]},
+		"phases": [func(g, e): gearwright_1(g, e), func(g, e): gearwright_2(g, e)],
+		"layers": [func(g, e): gearwright_l1(g, e)]},
 ]

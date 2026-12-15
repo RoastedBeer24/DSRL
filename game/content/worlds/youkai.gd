@@ -42,6 +42,65 @@ static func finale(g, e) -> bool:
 			g.shoot(e.x + (i - 1) * 16.0, e.y - 6.0, -PI / 2 + (i - 1) * 0.6, 110.0, "ofuda:dark", {"home": 3.0, "home_t": 1.0, "target": g.target_for(e.x, e.y).idx})
 	return true
 
+# ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
+## 쿠로하 겹: 1 균열 꿰매기(2구역부터) · 2 여우의 혼례 행렬(3구역)
+const KL := {
+	"st_iv": 3.8, "st_first": 1.6, "st_n": 7, "st_gap": 38.0, "st_t": 1.1, "st_sp": 50.0, "st_tilt": 0.32,
+	"pr_iv": 6.0, "pr_first": 3.6, "pr_n": 7, "pr_gap": 40.0, "pr_sp": 58.0, "pr_warn": 1.2,
+}
+
+## 겹은 바닥 패턴(체력 12% 아래) 동안 쉰다
+static func _lrest(e) -> bool:
+	return e.hp / e.mx < 0.12
+
+## 겹 1 · 균열 꿰매기: 기체 가까이에 비스듬한 균열이 벌어지고, 검은 부적이 균열을 따라 한 줄로 꽂힌다(흐림).
+## 다 꽂히면 부적이 균열과 수직으로 번갈아 양쪽으로 튀어 나간다 (같은 쪽으로 가는 부적 사이가 넓게 빈다)
+static func kuroha_l1(g, e) -> void:
+	if _lrest(e): return
+	if not e.cd.has("L1_st"): e.cd["L1_st"] = KL.st_first
+	if not P.tick(g, e, "L1_st", KL.st_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var tilt: float = KL.st_tilt * e.v.L1s + (g.rng.randf() - 0.5) * 0.12
+	var c := Vector2(g.W / 2 + (g.rng.randf() - 0.5) * 50.0, clamp(tp.y + (g.rng.randf() - 0.5) * 70.0, 150.0, g.H - 60.0))
+	var d := Vector2(cos(tilt), sin(tilt))
+	var nrm := Vector2(-d.y, d.x)
+	var n: int = KL.st_n
+	var half: float = (n - 1) / 2.0 * KL.st_gap + 24.0
+	var t: float = KL.st_t
+	# 예고: 균열이 벌어지는 붉은 실금 + 균열을 꿰매는 이펙트(부적이 꽂히는 박자에 맞춘다)
+	P.warn_line(g, c.x - d.x * half, c.y - d.y * half, tilt, t, 3.0, "ff4a6a", half * 2.0)
+	g.efx("efx-layer-kuroha-stitch", c.x, c.y, {"rot": tilt, "sp": 1.0 / t})
+	g.efx("efx-youkai-ofuda-fan", e.x, e.y, {"rot": atan2(c.y - e.y, c.x - e.x), "sc": 0.9, "a": 0.7})
+	var flip: float = 1.0 if g.rng.randf() < 0.5 else -1.0
+	for i in n:
+		var q: Vector2 = c + d * (i - (n - 1) / 2.0) * KL.st_gap
+		if q.x < 6.0 or q.x > g.W - 6.0: continue
+		var s: float = flip if i % 2 == 0 else -flip
+		var a: float = atan2(nrm.y * s, nrm.x * s)
+		P.charged(g, q.x, q.y, a, KL.st_sp, "ofuda:dark", t + i * 0.03, {"no_fx": true, "acc": 0.6, "max": 104.0})
+
+## 겹 2 · 여우의 혼례 행렬: 화면 옆에서 여우불 등롱 행렬이 가로로 천천히 지나간다.
+## 먼저 그 높이에 가로 예고 띠와 등롱 불씨가 보이고, 등롱 사이는 넉넉히 비어 있다. 좌우를 번갈아 들어온다
+static func kuroha_l2(g, e) -> void:
+	if _lrest(e): return
+	P.run_later(g, e)
+	if not e.cd.has("L2_pr"): e.cd["L2_pr"] = KL.pr_first
+	if not P.tick(g, e, "L2_pr", KL.pr_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L2s = -e.v.get("L2s", 1.0)
+	var sd: float = e.v.L2s
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.7) * 60.0, 160.0, g.H - 50.0)
+	var x0: float = -6.0 if sd > 0 else g.W + 6.0
+	var a: float = 0.0 if sd > 0 else PI
+	P.warn_line(g, x0, y, a, KL.pr_warn, 12.0, "ff9a5a", g.W + 12.0)
+	# 이펙트: 들어오는 쪽 끝에 여우불 등롱이 켜진다
+	g.efx("efx-layer-kuroha-lantern", x0 + sd * 10.0, y, {"sp": 1.0 / KL.pr_warn})
+	for i in KL.pr_n:
+		P.later(g, e, KL.pr_warn + i * KL.pr_gap / KL.pr_sp, func(g2, _e2):
+			var kind: String = "flame:violet" if i % 2 else "flame:orange"
+			g2.shoot(x0, y, a, KL.pr_sp, kind, {"wa": 0.32, "wf": 2.6}))
+
 var boss := {
 	"id": "kuroha", "name": "쿠로하", "title": "검은 여우 무녀", "color": "ff6a7a", "music": "boss-kuroha",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -83,6 +142,8 @@ var boss := {
 				for i in 5:
 					g.shoot(e.x + (i - 2) * 14.0, e.y - 6.0, -PI / 2 + (i - 2) * 0.5, 120.0, "ofuda:dark", {"home": 3.2, "home_t": 1.1, "target": g.target_for(e.x, e.y).idx}),
 	],
+	# 구역에 따른 겹: 2구역 균열 꿰매기, 3구역 + 여우의 혼례 행렬
+	"layers": [func(g, e): kuroha_l1(g, e), func(g, e): kuroha_l2(g, e)],
 }
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
@@ -175,11 +236,58 @@ static func _bolt(g, e, x: float, y: float) -> void:
 	P.later(g, e, 0.95, func(g2, _e2):
 		for s in [-1.0, 1.0]: g2.shoot(x, y, P.DOWN + s * 1.3, 52.0, "bolt:cyan", {"fuse": 1.2, "ghost": 0.4}))
 
+# ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
+const ML := {"um_iv": 5.0, "um_first": 2.4, "um_t": 1.5, "um_gap": 50.0, "um_n": 22, "um_sp": 92.0,
+	"ch_iv": 4.6, "ch_first": 2.2, "ch_t": 1.0}
+
+## 가라카사 겹 · 우산 그늘: 기체 곁에 우산이 펼쳐지고, 잠시 뒤 화면 가득 빗줄기가 한 줄로 쏟아진다. 우산 아래만 비가 비켜 간다
+static func karakasa_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_um"): e.cd["L1_um"] = ML.um_first
+	if not P.tick(g, e, "L1_um", ML.um_iv): return
+	var tp = g.target_for(e.x, e.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 140.0, 30.0, g.W - 30.0)
+	var uy: float = clamp(tp.y - 30.0, 160.0, g.H - 60.0)
+	var t: float = ML.um_t
+	# 예고: 우산이 펼쳐지는 자리(그 아래가 안전)와 빗줄기가 시작될 높이
+	g.efx("efx-layer-karakasa-umbrella", gx, uy, {"sp": 1.0 / (t + (tp.y - 118.0) / ML.um_sp + 0.4)})   # 빗줄기가 기체 높이를 지날 때까지 펼쳐 둔다
+	P.warn_line(g, -4.0, 118.0, 0.0, t, 4.0, "6ab0ff", g.W + 8.0)
+	P.later(g, e, t, func(g2, _e2):
+		g2.efx("efx-youkai-rain-flick", e.x, e.y, {"rot": P.DOWN})
+		P.row_gap(g2, 118.0, P.DOWN, ML.um_sp, ML.um_n, gx, ML.um_gap, "rice:blue", {"ghost": 0.25}))
+
+## 뇌수 겹 · 연쇄 번개: 화면 양끝을 잇는 지그재그 번개 사슬. 마디가 하나씩 튀고(왼쪽부터 차례로) 예고 띠가 이어진 뒤 한꺼번에 내리친다
+static func raijuu_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_ch"): e.cd["L1_ch"] = ML.ch_first
+	if not P.tick(g, e, "L1_ch", ML.ch_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L1z = -e.v.get("L1z", 1.0)
+	var pts: Array = []
+	for i in 5:
+		var x: float = -4.0 + i * (g.W + 8.0) / 4.0
+		var y: float = clamp(tp.y + e.v.L1z * (1.0 if i % 2 else -1.0) * (34.0 + g.rng.randf() * 26.0), 140.0, g.H - 24.0)
+		pts.append(Vector2(x, y))
+	var t: float = ML.ch_t
+	for i in 4:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		g.beam(a.x, a.y, atan2(b.y - a.y, b.x - a.x), {"warn": t + i * 0.1, "life": 0.22, "width": 8.0, "color": "ffe04a", "len": a.distance_to(b)})
+		# 이펙트: 사슬 마디마다 전기가 튄다 (왼쪽부터 차례로)
+		P.later(g, e, i * 0.1, func(g2, _e2): g2.efx("efx-youkai-spark", b.x, b.y, {"sc": 0.7}))
+	P.later(g, e, t + 0.4, func(g2, _e2):
+		for i in range(1, 4):
+			var q: Vector2 = pts[i]
+			g2.efx("efx-youkai-thunder", q.x, q.y, {"sc": 0.7})
+			for s in [-1.0, 1.0]: g2.shoot(q.x, q.y, P.DOWN * s, 46.0, "bolt:cyan", {"fuse": 1.0, "ghost": 0.3}))
+
 var midbosses := [
 	{"id": "karakasa", "name": "가라카사 소녀", "title": "빗속의 우산 요괴", "color": "6ab0ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["우산 빗방울", "두 우산"],
-		"phases": [func(g, e): karakasa_1(g, e), func(g, e): karakasa_2(g, e)]},
+		"phases": [func(g, e): karakasa_1(g, e), func(g, e): karakasa_2(g, e)],
+		"layers": [func(g, e): karakasa_l(g, e)]},
 	{"id": "raijuu", "name": "뇌수 수인", "title": "번개를 타는 짐승", "color": "ffe04a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["낙뢰", "번개 격자"],
-		"phases": [func(g, e): raijuu_1(g, e), func(g, e): raijuu_2(g, e)]},
+		"phases": [func(g, e): raijuu_1(g, e), func(g, e): raijuu_2(g, e)],
+		"layers": [func(g, e): raijuu_l(g, e)]},
 ]

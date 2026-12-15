@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "noel-star 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 1",
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 2",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 3",
+   "frame": {
+    "x": 0,
+    "y": 18,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 4",
+   "frame": {
+    "x": 32,
+    "y": 18,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 5",
+   "frame": {
+    "x": 64,
+    "y": 18,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 6",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-star 7",
+   "frame": {
+    "x": 32,
+    "y": 36,
+    "w": 32,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 18
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "noel-star.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 54
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "noel-star",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/noel-star",
+   "name": "DSRL noel star",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    32,
+    18
+   ],
+   "pivot": [
+    22,
+    9
+   ],
+   "columns": 3
+  }
+ }
+}

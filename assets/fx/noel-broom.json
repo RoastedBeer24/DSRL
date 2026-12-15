@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "noel-broom 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 1",
+   "frame": {
+    "x": 100,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 2",
+   "frame": {
+    "x": 0,
+    "y": 44,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 3",
+   "frame": {
+    "x": 100,
+    "y": 44,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 4",
+   "frame": {
+    "x": 0,
+    "y": 88,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 5",
+   "frame": {
+    "x": 100,
+    "y": 88,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 6",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  },
+  {
+   "filename": "noel-broom 7",
+   "frame": {
+    "x": 100,
+    "y": 132,
+    "w": 100,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 44
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "noel-broom.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 200,
+   "h": 176
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "noel-broom",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/noel-broom",
+   "name": "DSRL noel broom ride",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    100,
+    44
+   ],
+   "pivot": [
+    62,
+    24
+   ],
+   "columns": 2
+  }
+ }
+}

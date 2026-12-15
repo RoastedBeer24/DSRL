@@ -42,11 +42,59 @@ static func finale(g, e) -> bool:
 	if P.tick(g, e, "fr", 1.1): P.ring(g, e, 10, 55.0, e.t, "soul:blue", {"wa": 0.25, "wf": 3.0})
 	return true
 
+# ══ 구역에 따른 패턴 겹 (보스 정의 "layers"). 깊은 구역에서 페이즈 패턴 위에 덧붙는다 (수치는 초안)
+# 겹은 페이즈의 큰 공격(주 박자) 사이 쉬는 박자에 쏜다. 주 박자: 페이즈마다 큰 공격의 간격(초)
+const SHIORI_BEAT := [1.4, 1.7, 2.0]
+
+## 겹 박자: 페이즈 주 박자 iv 의 배수(4초 이상) 주기로, 주 박자 사이 한가운데에서 true. slot 1 은 slot 0 과 반 주기 엇갈린다
+static func _lbeat(g, e, k: String, slot: int, mains: Array) -> bool:
+	var iv: float = mains[mini(e.phase, mains.size() - 1)]
+	var m: int = maxi(2, ceili(4.0 / iv))
+	var t: float = e.pt - (iv * 0.6 + iv * 0.5 + float(m / 2) * iv * slot)
+	if t < 0.0: return false
+	var n := int(t / (iv * m))
+	if n == e.cd.get(k, -1): return false
+	e.cd[k] = n
+	return true
+
+## 겹 1 · 등롱 띄우기: 화면 아래에 혼불이 피고 종이 등롱 둘이 흐리게 떠올라(1초), 기체 위쪽 높이에서 터져 느린 혼 고리가 된다.
+## 등롱은 기체 양옆 줄로만 오른다
+static func shiori_l1(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L1", 0, SHIORI_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var top: float = clamp(tp.y - 80.0, 150.0, 300.0)
+	for sx in [-1.0, 1.0]:
+		var x: float = clamp(tp.x + sx * 48.0, 14.0, g.W - 14.0)
+		soulfire(g, x, g.H - 10.0, 1.1)
+		var life: float = (g.H + 4.0 - top) / 44.0
+		g.shoot(x, g.H + 4.0, -P.DOWN, 44.0, "big:orange", {"ghost": 1.0, "wa": 0.1, "wf": 2.2, "fuse": life, "on_fuse": func(g2, b):
+			g2.efx("efx-underworld-lantern", b.x, b.y, {"sc": 1.0, "a": 0.95})
+			P.ring_at(g2, b.x, b.y, 7, 46.0, -P.DOWN + PI / 7.0, "soul:blue", {"ghost": 0.15, "acc": 0.5, "max": 80.0})})
+
+## 겹 2 · 망자의 손: 화면 아래에서 창백한 손 셋이 뻗을 줄이 비치고(1초) 손가락처럼 혼이 솟아 높이마다 멈췄다가 천천히 가라앉는다.
+## 가운데 손은 기체 줄, 양옆 손은 그 바깥 (손 사이로 비켜서면 된다)
+static func shiori_l2(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L2", 1, SHIORI_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	for i in 3:
+		var x: float = clamp(tp.x + (i - 1) * 84.0, 10.0, g.W - 10.0)
+		P.warn_line(g, x, g.H + 4.0, -P.DOWN, 1.0, 10.0, "9ab8ff", 190.0)
+		g.efx("efx-underworld-hand", x, g.H, {"sc": 1.0, "a": 0.9, "sp": 1.0})
+		P.later(g, e, 1.0, func(g2, _e2):
+			for j in 5:
+				var d: float = 50.0 + j * 32.0
+				g2.shoot(x + (j - 2) * 2.5, g2.H + 4.0, -P.DOWN, 280.0, "soul:white", {"ghost": 0.12, "halt": d / 280.0, "hold": 3.0, "fuse": d / 280.0 + 0.7 + j * 0.08, "on_fuse": func(g3, b):
+					g3.shoot(b.x, b.y, P.DOWN, 20.0, "soul:blue", {"ghost": 0.1, "acc": 1.2, "max": 90.0})}))
+
 var boss := {
 	"id": "shiori", "name": "시오리", "title": "혼을 거두는 사신", "color": "e06a8a", "music": "boss-shiori",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["혼 거두기", "낫의 달", "등불 끄기"],
+	# 구역 겹: 2구역 등롱 띄우기, 3구역 + 망자의 손
+	"layers": [func(g, e): shiori_l1(g, e), func(g, e): shiori_l2(g, e)],
 	"dark": [2],     # 이 페이즈에서는 시야가 좁아진다
 	"phases": [
 		# 1) 퍼졌다가 돌아와 쫓아오는 혼불 + 느린 고리
@@ -162,11 +210,47 @@ static func rakshasa_2(g, e) -> void:
 			g2.efx("efx-underworld-lotus", mx, my, {"sc": 1.1, "a": 0.9})
 			P.ring_at(g2, mx, my, 8, 54.0, 0.2, "rice:red"), false)
 
+# ── 중간보스 겹 (3구역에서만)
+const YAKSHA_BEAT := [2.4, 2.6]
+const RAKSHASA_BEAT := [1.9, 2.2]
+
+## 야차 겹 · 낙석: 내려친 충격에 천장이 흔들려, 기체 양옆 줄 위에 먼지가 일고 세로 예고 띠(0.9초) 뒤 바위가 떨어져
+## 기체 높이쯤에서 부서지며 조각이 아래로 흩어진다
+static func yaksha_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, YAKSHA_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var by: float = clamp(tp.y - 40.0, 200.0, g.H - 60.0)
+	for sx in [-1.0, 1.0]:
+		var x: float = clamp(tp.x + sx * 40.0, 12.0, g.W - 12.0)
+		P.warn_line(g, x, -4.0, P.DOWN, 0.9, 12.0, "e0a040", by + 4.0)
+		g.efx("efx-underworld-quake", x, 8.0, {"sc": 0.7, "a": 0.8})
+		P.later(g, e, 0.9, func(g2, _e2):
+			g2.shoot(x, -4.0, P.DOWN, 150.0, "big:orange", {"fuse": (by + 4.0) / 150.0, "on_fuse": func(g3, b):
+				g3.efx("efx-underworld-quake", b.x, b.y, {"sc": 0.9, "a": 0.85})
+				for d in [-0.7, 0.0, 0.7]: g3.shoot(b.x, b.y, P.DOWN + d, 60.0, "rice:gold", {"ghost": 0.15})}))
+
+## 나찰 겹 · 엇갈린 손톱자국: 기체 자리에서 엇갈리는 두 손톱 줄(×)이 비친 뒤(1초) 붉게 그어진다
+static func rakshasa_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, RAKSHASA_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var cx: float = tp.x
+	var cy: float = clamp(tp.y, 160.0, g.H - 20.0)
+	var a0: float = PI / 4.0 + (g.rng.randf() - 0.5) * 0.3
+	for a in [a0, PI - a0]:
+		g.beam(cx - cos(a) * 320.0, cy - sin(a) * 320.0, a, {"warn": 1.0, "life": 0.3, "width": 7.0, "color": "ff4060", "len": 640.0})
+	P.later(g, e, 1.0, func(g2, _e2):
+		g2.efx("efx-underworld-claw", cx, cy, {"rot": a0, "sc": 1.3, "a": 0.95})
+		g2.efx("efx-underworld-claw", cx, cy, {"rot": PI - a0, "sc": 1.3, "a": 0.95, "flip": true}))
+
 var midbosses := [
 	{"id": "yaksha", "name": "야차", "title": "철퇴를 든 귀녀", "color": "d8a838",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["철퇴 내려치기", "야차 난무"],
-		"phases": [func(g, e): yaksha_1(g, e), func(g, e): yaksha_2(g, e)]},
+		"phases": [func(g, e): yaksha_1(g, e), func(g, e): yaksha_2(g, e)],
+		"layers": [func(g, e): yaksha_l1(g, e)]},
 	{"id": "rakshasa", "name": "나찰", "title": "붉은 손톱의 귀녀", "color": "d8405a",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["붉은 손톱", "피의 연꽃"],
-		"phases": [func(g, e): rakshasa_1(g, e), func(g, e): rakshasa_2(g, e)]},
+		"phases": [func(g, e): rakshasa_1(g, e), func(g, e): rakshasa_2(g, e)],
+		"layers": [func(g, e): rakshasa_l1(g, e)]},
 ]

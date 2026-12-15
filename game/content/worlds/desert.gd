@@ -46,11 +46,100 @@ static func finale(g, e) -> bool:
 	if P.tick(g, e, "fc", 3.4): scarab(g, e, P.aim(g, e), 110.0)
 	return true
 
+# ══ 구역에 따른 패턴 겹 (보스 정의 "layers"). 깊은 구역에서 페이즈 패턴 위에 덧붙는다 (수치는 초안)
+# 겹은 페이즈의 큰 공격(주 박자) 사이 쉬는 박자에 쏜다. 주 박자: 페이즈마다 큰 공격의 간격(초)
+const NEFER_BEAT := [2.4, 1.7, 2.2]
+
+## 겹 박자: 페이즈 주 박자 iv 의 배수(4초 이상) 주기로, 주 박자 사이 한가운데에서 true. slot 1 은 slot 0 과 반 주기 엇갈린다
+static func _lbeat(g, e, k: String, slot: int, mains: Array) -> bool:
+	var iv: float = mains[mini(e.phase, mains.size() - 1)]
+	var m: int = maxi(2, ceili(4.0 / iv))
+	var t: float = e.pt - (iv * 0.6 + iv * 0.5 + float(m / 2) * iv * slot)
+	if t < 0.0: return false
+	var n := int(t / (iv * m))
+	if n == e.cd.get(k, -1): return false
+	e.cd[k] = n
+	return true
+
+## 벽에 튕기는 탄의 길(벽 n 번)을 마디로 나눠 돌려준다: [[x, y, 각도, 길이], …] (run.gd 의 튕김: x 4 와 W-4 에서 꺾인다)
+static func _bounce_path(g, x: float, y: float, a: float, n: int) -> Array:
+	var out := []
+	var px := x
+	var py := y
+	var ang := a
+	for i in n + 1:
+		var dx: float = cos(ang)
+		var len := 700.0
+		if dx > 0.001: len = (g.W - 4.0 - px) / dx
+		elif dx < -0.001: len = (4.0 - px) / dx
+		out.append([px, py, ang, len])
+		px += dx * len
+		py += sin(ang) * len
+		if py > g.H + 10.0: break
+		ang = PI - ang
+	return out
+
+## 겹 1 · 케프리의 태양 공: 위 모서리에서 쇠똥구리 신의 황금 공이 벽에 두 번 튕기며 비스듬히 굴러 내려온다.
+## 굴러갈 길 전체가 먼저 비치고(1초), 지나간 자리에 모래알이 떨어져 천천히 흩어진다. 좌우 번갈아
+static func nefer_l1(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L1", 0, NEFER_BEAT): return
+	e.v.L1n = e.v.get("L1n", 0) + 1
+	var left: bool = e.v.L1n % 2 == 1
+	var x0: float = 10.0 if left else g.W - 10.0
+	var y0 := 120.0
+	var a: float = P.DOWN - 0.95 if left else P.DOWN + 0.95
+	var path := _bounce_path(g, x0, y0, a, 2)
+	for sg in path: P.warn_line(g, sg[0], sg[1], sg[2], 1.0, 12.0, "ffd24a", sg[3])
+	g.efx("efx-desert-sun", x0, y0, {"sp": 0.82 / 1.0, "sc": 0.6, "a": 0.9})
+	var sp := 112.0
+	P.later(g, e, 1.0, func(g2, _e2):
+		g2.efx("efx-desert-dust", x0, y0, {"sc": 1.0, "a": 0.8})
+		g2.shoot(x0, y0, a, sp, "big:gold", {"bounce": 2}))
+	# 지나간 자리의 모래: 길을 따라 0.3초마다 (공 뒤 12px). 튕긴 자리에서는 모래 먼지
+	var d := 0.0
+	var tt := 0.0
+	for sg in path:
+		var dd := 0.0
+		while dd < sg[3]:
+			var px: float = sg[0] + cos(sg[2]) * dd
+			var py: float = sg[1] + sin(sg[2]) * dd
+			if py > g.H: break
+			if d > 30.0:
+				P.later(g, e, 1.0 + (d + 12.0) / sp, func(g2, _e2):
+					g2.shoot(px, py, P.DOWN + (g2.rng.randf() - 0.5) * 1.2, 22.0, "grain:gold", {"ghost": 0.25, "acc": 0.5, "max": 46.0}))
+			dd += sp * 0.3
+			d += sp * 0.3
+		var ex: float = sg[0] + cos(sg[2]) * sg[3]
+		var ey: float = sg[1] + sin(sg[2]) * sg[3]
+		tt += sg[3] / sp
+		if ey < g.H - 10.0:
+			P.later(g, e, 1.0 + tt, func(g2, _e2): g2.efx("efx-desert-dust", ex, ey, {"sc": 0.9, "a": 0.8}))
+
+## 겹 2 · 태양의 배: 하늘 위를 작은 태양이 한쪽 끝에서 다른 쪽 끝으로 건너가며, 0.3초마다 자기 아래로 세로 햇살을 내린다.
+## 햇살마다 0.9초 예고, 줄 간격은 지난번과 반 칸 엇갈린다 (가만히 서 있으면 다음 행진에 맞는다)
+static func nefer_l2(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12 or not _lbeat(g, e, "L2", 1, NEFER_BEAT): return
+	e.v.L2n = e.v.get("L2n", 0) + 1
+	var left: bool = e.v.L2n % 2 == 1
+	var n := 6
+	var gap: float = (g.W - 40.0) / (n - 1)
+	var shift: float = gap * 0.5 if (e.v.L2n / 2) % 2 == 1 else 0.0
+	for i in n:
+		var x: float = 20.0 + shift + gap * (i if left else n - 1 - i)
+		if x > g.W - 8.0: continue
+		P.later(g, e, i * 0.3, func(g2, _e2):
+			g2.efx("efx-desert-sun", x, 8.0, {"sp": 0.82 / 0.9, "sc": 0.55, "a": 0.9})
+			g2.beam(x, -4.0, P.DOWN, {"warn": 0.9, "life": 0.3, "width": 12.0, "color": "ffe08a"}))
+
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태양의 눈", "모래 폭풍", "일식"],
+	# 구역 겹: 2구역 케프리의 태양 공, 3구역 + 태양의 배
+	"layers": [func(g, e): nefer_l1(g, e), func(g, e): nefer_l2(g, e)],
 	"sand": [1],     # 이 페이즈에서는 모래 폭풍이 분다 (탄이 바람에 밀린다)
 	"phases": [
 		# 1) 태양 원반에서 갈래 광선 + 금빛 고리
@@ -180,11 +269,41 @@ static func _whirl(g, e) -> void:
 		for j in 6:
 			g2.shoot(x, y, a, 60.0 + j * 30.0, "grain:gold", {"halt": 1.0 + j * 0.15, "hold": 1.2, "halt_aim": true}))
 
+# ── 중간보스 겹 (3구역에서만)
+const SCORPION_BEAT := [1.9, 1.7]
+const SAND_BEAT := [2.8, 2.6]
+
+## 전갈 수인 겹 · 모래 속 독침: 기체 발밑 모래에 독이 고이고 위로 예고선(0.9초), 모래에서 독침 넷이 위로 솟는다
+static func scorpion_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, SCORPION_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var x: float = tp.x
+	var y: float = clamp(tp.y + 24.0, 180.0, g.H - 8.0)
+	P.warn_line(g, x, y, -P.DOWN, 0.9, 6.0, "ff5040", 220.0)
+	P.mark(g, x, y, 0.9, "potion:green", func(g2, mx, my):
+		g2.efx("efx-desert-sting", mx, my, {"rot": -P.DOWN, "a": 0.95})
+		g2.efx("efx-desert-dust", mx, my, {"sc": 0.8, "a": 0.8})
+		for j in 4: g2.shoot(mx, my, -P.DOWN + (j - 1.5) * 0.05, 120.0 + j * 22.0, "rice:red", {"ghost": 0.1}))
+
+## 모래 정령 소녀 겹 · 모래 장막: 화면 위에 모래 먼지가 일고(0.7초), 틈 하나를 남긴 모래 장막이 천천히 내려오다 빨라진다
+static func sandspirit_l1(g, e) -> void:
+	P.run_later(g, e)
+	if not _lbeat(g, e, "L1", 0, SAND_BEAT): return
+	var tp = g.target_for(e.x, e.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 120.0, 36.0, g.W - 36.0)
+	for i in 5: g.efx("efx-desert-dust", 27.0 + i * 54.0, 6.0, {"sc": 0.9, "a": 0.7, "rot": P.DOWN})
+	g.efx("efx-gather-gold", gx, 14.0, {"sp": 0.5 / 0.7})
+	P.later(g, e, 0.7, func(g2, _e2):
+		P.row_gap(g2, -4.0, P.DOWN, 50.0, 21, gx, 50.0, "grain:gold", {"ghost": 0.4, "acc": 0.35, "max": 92.0, "wa": 0.06, "wf": 3.0}))
+
 var midbosses := [
 	{"id": "scorpion", "name": "전갈 수인 전사", "title": "모래 속의 독침", "color": "e8a040",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["독침", "독 웅덩이"],
-		"phases": [func(g, e): scorpion_1(g, e), func(g, e): scorpion_2(g, e)]},
+		"phases": [func(g, e): scorpion_1(g, e), func(g, e): scorpion_2(g, e)],
+		"layers": [func(g, e): scorpion_l1(g, e)]},
 	{"id": "sandspirit", "name": "모래 정령 소녀", "title": "흩날리는 모래", "color": "f0d090",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["모래 회오리", "쌍둥이 회오리"],
-		"phases": [func(g, e): sandspirit_1(g, e), func(g, e): sandspirit_2(g, e)]},
+		"phases": [func(g, e): sandspirit_1(g, e), func(g, e): sandspirit_2(g, e)],
+		"layers": [func(g, e): sandspirit_l1(g, e)]},
 ]

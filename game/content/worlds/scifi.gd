@@ -56,6 +56,60 @@ static func finale(g, e) -> bool:
 		g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.7, "a": 0.7})
 	return true
 
+# ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
+## FA-00 겹: 1 순항 미사일 낙하(2구역부터) · 2 측면 레일건(3구역)
+const FL := {
+	"cm_iv": 4.0, "cm_first": 2.0, "cm_t": 1.15, "cm_lag": 0.35, "cm_off": 66.0, "cm_sp": 320.0, "cm_frag": 6, "cm_frag_sp": 64.0,
+	"rg_iv": 5.4, "rg_first": 3.6, "rg_t": 1.15, "rg_lag": 0.45, "rg_gap": 54.0,
+}
+
+static func _lrest(e) -> bool:
+	return e.hp / e.mx < 0.12
+
+## 겹 1 · 순항 미사일 낙하: FA-00 이 미사일 둘을 하늘로 쏘아 올리고, 기체 자리와 그 옆에 조준 고정 표시 + 세로 예고선.
+## 예고가 끝나면 미사일이 그 줄을 따라 내리꽂혀 표시 자리에서 터지고 파편이 둥글게 퍼진다 (두 발은 박자를 어긋나게)
+static func fa00_l1(g, e) -> void:
+	if _lrest(e): return
+	P.run_later(g, e)
+	if not e.cd.has("L1_cm"): e.cd["L1_cm"] = FL.cm_first
+	if not P.tick(g, e, "L1_cm", FL.cm_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var spots: Array = [Vector2(tp.x, tp.y), Vector2(tp.x + e.v.L1s * FL.cm_off, tp.y - 30.0)]
+	# 이펙트: 등의 발사관에서 미사일이 하늘로 솟는다
+	for sd in [-1.0, 1.0]: g.efx("efx-scifi-launch", e.x + sd * 10.0, e.y - 8.0, {"rot": -PI / 2 + sd * 0.15, "sc": 0.8})
+	for k in spots.size():
+		var q: Vector2 = spots[k]
+		q.x = clamp(q.x, 12.0, g.W - 12.0)
+		q.y = clamp(q.y, 150.0, g.H - 20.0)
+		var t: float = FL.cm_t + k * FL.cm_lag
+		P.warn_line(g, q.x, -6.0, P.DOWN, t, 7.0, "ff4a5a", q.y + 6.0)
+		g.efx("efx-scifi-lockon", q.x, q.y, {"sp": 1.0 / t})
+		P.later(g, e, t, func(g2, _e2):
+			g2.shoot(q.x, -6.0, P.DOWN, FL.cm_sp, "missile:red", {"fuse": (q.y + 6.0) / FL.cm_sp, "on_fuse": func(g3, b):
+				g3.efx("efx-scifi-pulse", b.x, b.y, {"sc": 0.8})
+				g3.efx("efx-pop-red", b.x, b.y)
+				P.ring_at(g3, b.x, b.y, FL.cm_frag, FL.cm_frag_sp, g3.rng.randf() * TAU, "rice:pink", {"ghost": 0.15})}))
+
+## 겹 2 · 측면 레일건: 화면 옆 가장자리에 포대가 전송되어 기체 높이 근처를 가로로 두 번 쏜다(위아래로 벌린 두 줄, 박자 어긋남).
+## 예고선이 먼저 보이고, 두 줄 사이와 바깥은 비어 있다. 좌우를 번갈아 나온다
+static func fa00_l2(g, e) -> void:
+	if _lrest(e): return
+	if not e.cd.has("L2_rg"): e.cd["L2_rg"] = FL.rg_first
+	if not P.tick(g, e, "L2_rg", FL.rg_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L2s = -e.v.get("L2s", 1.0)
+	var sd: float = e.v.L2s
+	var x0: float = 4.0 if sd > 0 else g.W - 4.0
+	var y1: float = clamp(tp.y + (g.rng.randf() - 0.5) * 30.0, 150.0, g.H - 30.0)
+	var y2: float = y1 - FL.rg_gap if y1 + FL.rg_gap > g.H - 30.0 or g.rng.randf() < 0.5 else y1 + FL.rg_gap
+	for k in 2:
+		var y: float = y1 if k == 0 else y2
+		var t: float = FL.rg_t + k * FL.rg_lag
+		g.beam(x0, y, 0.0 if sd > 0 else PI, {"warn": t, "life": 0.28, "width": 9.0, "color": "5ff0ff", "len": g.W})
+		g.efx("efx-scifi-warp", x0 + sd * 4.0, y, {"sc": 0.6, "sp": 0.85 / t})   # 이펙트: 레일건 포대가 전송된다
+		g.efx("efx-layer-fa00-rail", x0, y, {"rot": 0.0 if sd > 0 else PI, "sp": 1.0 / t})   # 이펙트: 포신에 전하가 모인다
+
 var boss := {
 	"id": "fa00", "name": "FA-00", "title": "군사용 안드로이드", "color": "5ff0ff", "music": "boss-fa00",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -104,6 +158,8 @@ var boss := {
 				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.8})   # 이펙트: 고속 탄 고리와 함께 육각 충격파
 			if P.tick(g, e, "m", 4.2): missiles(g, e, 2),
 	],
+	# 구역에 따른 겹: 2구역 순항 미사일 낙하, 3구역 + 측면 레일건
+	"layers": [func(g, e): fa00_l1(g, e), func(g, e): fa00_l2(g, e)],
 }
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
@@ -198,11 +254,63 @@ static func _wire(g, e, x: float, y: float, a: float, n: int) -> void:
 		g2.efx("efx-scifi-wire-snap", x, y, {"rot": a, "a": 0.95})   # 이펙트: 줄이 '팅' 하고 팽팽해진다
 		for j in n: g2.shoot(x, y, a, 90.0 + j * 14.0, "rice:cyan"))
 
+# ── 중간보스 겹 (3구역에서만 붙는다. 수치는 임시값)
+const ML := {"mn_iv": 4.4, "mn_first": 2.2, "mn_n": 3, "mn_fly": 0.6, "mn_life": 2.4, "mn_blink": 0.7, "mn_frag": 6,
+	"rc_iv": 3.8, "rc_first": 1.9, "rc_t": 0.9, "rc_n": 5, "rc_sp": 150.0}
+
+## 순찰 안드로이드 겹 · 진압 지뢰: 기체 둘레 세 곳으로 지뢰를 던진다(날아가는 동안 흐림). 내려앉은 지뢰는 잠시 그 자리를 막고,
+## 깜빡인 뒤 작은 고리로 터진다
+static func patrolbot_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_mn"): e.cd["L1_mn"] = ML.mn_first
+	if not P.tick(g, e, "L1_mn", ML.mn_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L1k = e.v.get("L1k", 0) + 1
+	var tag: String = "L1mine%d" % e.v.L1k
+	var a0: float = g.rng.randf() * TAU
+	for i in ML.mn_n:
+		var a: float = a0 + i * TAU / ML.mn_n
+		var q := Vector2(clamp(tp.x + cos(a) * 58.0, 14.0, g.W - 14.0), clamp(tp.y + sin(a) * 58.0, 130.0, g.H - 16.0))
+		var d: float = Vector2(e.x, e.y).distance_to(q)
+		g.shoot(e.x, e.y, atan2(q.y - e.y, q.x - e.x), d / ML.mn_fly, "big:red",
+			{"ghost": ML.mn_fly, "halt": ML.mn_fly, "hold": 99.0, "tag": tag, "fuse": ML.mn_fly + ML.mn_life, "on_fuse": func(g2, b):
+				g2.efx("efx-scifi-pulse", b.x, b.y, {"sc": 0.6})
+				P.ring_at(g2, b.x, b.y, ML.mn_frag, 58.0, g2.rng.randf() * TAU, "orb:red", {"ghost": 0.12})})
+		g.efx("efx-scifi-lockon", q.x, q.y, {"sp": 1.0 / ML.mn_fly, "col": "ffc0c0"})   # 이펙트: 지뢰가 떨어질 자리
+	g.efx("efx-scifi-launch", e.x, e.y, {"rot": -PI / 2, "sc": 0.7})
+	P.later(g, e, ML.mn_fly + ML.mn_life - ML.mn_blink, func(g2, _e2): g2.morph(tag, {"blink": ML.mn_blink}))
+
+## 와이어 개조병 겹 · 도탄 사격: 옆 벽을 맞고 꺾여 기체로 오는 길이 두 마디 예고선으로 먼저 보인다. 그 길로 탄 다섯이 줄지어 튕겨 온다
+static func wirewalker_l(g, e) -> void:
+	P.run_later(g, e)
+	if not e.cd.has("L1_rc"): e.cd["L1_rc"] = ML.rc_first
+	if not P.tick(g, e, "L1_rc", ML.rc_iv): return
+	var tp = g.target_for(e.x, e.y)
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var wx: float = 4.0 if e.v.L1s < 0 else g.W - 4.0
+	# 벽 너머로 비친 기체 자리를 노리면 벽에서 꺾여 기체로 온다
+	var mx: float = 2.0 * wx - tp.x
+	var a: float = atan2(tp.y - e.y, mx - e.x)
+	var k: float = (wx - e.x) / cos(a)
+	var hit := Vector2(wx, e.y + sin(a) * k)
+	var a2: float = PI - a
+	var t: float = ML.rc_t
+	P.warn_line(g, e.x, e.y, a, t, 4.0, "c0c8d8", k)
+	P.warn_line(g, hit.x, hit.y, a2, t, 4.0, "c0c8d8", 520.0)
+	var o := Vector2(e.x, e.y)   # 예고선을 그은 자리에서 쏜다 (그사이 보스가 움직여도 길이 맞게)
+	P.later(g, e, t, func(g2, e2):
+		g2.efx("efx-scifi-wire-snap", hit.x, hit.y, {"rot": a2, "a": 0.95})   # 이펙트: 벽에 꽂힌 줄이 '팅' 하고 튕긴다
+		g2.efx("efx-scifi-muzzle", o.x, o.y, {"rot": a})
+		for j in ML.rc_n:
+			P.later(g2, e2, j * 0.07, func(g3, _e3): g3.shoot(o.x, o.y, a, ML.rc_sp, "rice:cyan", {"bounce": 1})))
+
 var midbosses := [
 	{"id": "patrolbot", "name": "순찰 안드로이드", "title": "폐허의 순찰기", "color": "5ff0ff",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["탐조등", "드론 호출"],
-		"phases": [func(g, e): patrolbot_1(g, e), func(g, e): patrolbot_2(g, e)]},
+		"phases": [func(g, e): patrolbot_1(g, e), func(g, e): patrolbot_2(g, e)],
+		"layers": [func(g, e): patrolbot_l(g, e)]},
 	{"id": "wirewalker", "name": "와이어 개조병", "title": "줄 위의 개조병", "color": "c0c8d8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["팽팽한 줄", "교차 와이어"],
-		"phases": [func(g, e): wirewalker_1(g, e), func(g, e): wirewalker_2(g, e)]},
+		"phases": [func(g, e): wirewalker_1(g, e), func(g, e): wirewalker_2(g, e)],
+		"layers": [func(g, e): wirewalker_l(g, e)]},
 ]
