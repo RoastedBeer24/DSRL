@@ -8,6 +8,7 @@ extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
 const C = preload("res://game/core/cfg.gd")
+const AS = preload("res://game/core/assets.gd")
 const UP := -PI / 2.0
 const CYAN := Color("5ff0ff")
 const ICE := Color("c8fbff")
@@ -38,7 +39,7 @@ const MSL := {"gap": 0.1, "dmg": 6.4, "sp0": 100.0, "acc": 1500.0, "max": 400.0,
 # 한 바퀴 약 1.07초에 한 줄 28 → 저속 중 화력 약 +26 (임시값)
 const SNIPE := {"aim": 0.42, "fire": 0.2, "cool": 0.45, "dps": 140.0, "w": 6.0, "cone": 0.62, "len": 560.0, "track": 7.0}
 # ── 대시: 잔상 간격(대시 진행도), 잔상이 남는 시간, 화면 색수차 섬광 시간
-const SANDE := {"step": 0.07, "life": 0.6, "flash": 0.2}
+const SANDE := {"step": 0.14, "life": 0.6, "flash": 0.2}
 # ── 버스트: 드론 편대 (임시값). 단계별 시간(초). beam·storm 은 버스트 지속 배율(bdur)을 받는다
 # 빔: 드론마다 초당 beam_dps, 폭 beam_w. 폭풍: 드론마다 msl_gap 초에 한 발(피해 msl_dmg). 고리 반지름 ring_r
 const DRONE := {"n": 6, "deploy": 0.5, "lock": 0.6, "beam": 0.5, "reform": 0.45, "storm": 0.8, "recall": 0.4,
@@ -55,7 +56,7 @@ const BURN := {"t": 2.5, "dps": [6.0, 9.0], "msl": 1.2}           # 잔열: 빔�
 const RECYCLE := {"max": 40, "dmg": 6.0}                            # 탄 회수: 버스트가 지운 탄이 미사일로
 const WING := {"t": 7.0, "gap": 0.3, "beam_dps": 60.0}               # 호위 편대: 드론 넷이 t 초 따라다니며 쏜다
 const ESCORT := {"t": 10.0, "gap": 0.35, "block": 1.2, "dive": 90.0} # 잔류 드론: 버스트 뒤 곁에 남는다
-const GHOST := {"every": 3, "dmg": 7.0}                             # 잔상 사격: 잔상 every 개마다 미사일 한 발
+const GHOST := {"every": 2, "dmg": 7.0}                             # 잔상 사격: 잔상 every 개마다 미사일 한 발
 const ACCEL := {"cd": 0.8, "r": 8.0, "t": 1.5, "rate": 0.6}          # 가속 회로
 
 var stats := {"speed": 160.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
@@ -631,27 +632,36 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		_draw_beam_col(c, g, Vector2(s.x, -8.0), PI / 2.0, 10.0 * a, s.y + 8.0, a)
 	_draw_cab(c, g, p)
 
-## 산데비스탄 잔상: 진행도마다 찍힌 그림자가 초록 → 청록 → 보라 → 자홍으로 이어지고, 갓 생긴 것일수록 좌우로 색이 갈라진다
+## 산데비스탄 잔상: 진행도마다 찍힌 그림자가 초록 → 청록 → 파랑 → 보라 → 자홍으로 이어지고, 갓 생긴 것일수록 좌우로 색이 갈라진다.
+## 잔상은 흰 실루엣에 색을 입혀 밝게 그리고(어두운 몸 색에 묻히지 않게), 원래 그림을 옅게 겹쳐 형태를 살린다
+static var _white := {}
+func _silhouette(g, sheet: Dictionary) -> Texture2D:
+	if not _white.has(sheet.tex): _white[sheet.tex] = AS.whiten(sheet.tex)
+	return _white[sheet.tex]
+
 func _draw_ghosts(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
+	if k.ghosts.is_empty() and p.dash_t <= 0.0: return
 	var sheet: Dictionary = g.A.chars[id].sheet
+	var wt: Texture2D = _silhouette(g, sheet)
 	for gh in k.ghosts:
 		var u: float = gh.t / SANDE.life
-		var a: float = pow(1.0 - u, 1.4) * 0.6
+		var a: float = pow(1.0 - u, 1.5)
 		var src: Rect2 = g.A.char_src(sheet, gh.fr)
 		var col: Color = SANDE_HUES[gh.i % SANDE_HUES.size()]
 		var dst: Rect2 = g.A.char_dst(sheet, gh.x, gh.y)
-		var sp: float = 1.0 + 3.0 * u
-		c.draw_texture_rect_region(sheet.tex, Rect2(dst.position + Vector2(-sp, 0), dst.size), src, Color(GREEN, a * 0.45))
-		c.draw_texture_rect_region(sheet.tex, Rect2(dst.position + Vector2(sp, 0), dst.size), src, Color(MAG, a * 0.45))
-		c.draw_texture_rect_region(sheet.tex, dst, src, Color(col.r, col.g, col.b, a))
-		D.glow.append([sheet.tex, src, dst, Transform2D(0.0, D.off), Color(col.r * a, col.g * a, col.b * a)])
+		var sp: float = 1.0 + 4.0 * u
+		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(-sp, 0), dst.size), src, Color(GREEN, a * 0.22))
+		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(sp, 0), dst.size), src, Color(MAG, a * 0.22))
+		c.draw_texture_rect_region(wt, dst, src, Color(col, a * 0.42))
+		c.draw_texture_rect_region(sheet.tex, dst, src, Color(1, 1, 1, a * 0.3))
+		D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5)])
 	# 대시 중인 몸: 좌우로 갈라진 색 그림자
 	if p.dash_t > 0.0:
 		var dst2: Rect2 = g.A.char_dst(sheet, p.x, p.y)
 		var src2: Rect2 = g.A.char_src(sheet, g.player_frame(p))
-		c.draw_texture_rect_region(sheet.tex, Rect2(dst2.position + Vector2(-2, 0), dst2.size), src2, Color(GREEN, 0.55))
-		c.draw_texture_rect_region(sheet.tex, Rect2(dst2.position + Vector2(2, 0), dst2.size), src2, Color(MAG, 0.55))
+		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(-2, 0), dst2.size), src2, Color(GREEN, 0.5))
+		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(2, 0), dst2.size), src2, Color(MAG, 0.5))
 
 ## 화면 색수차 섬광 (내 기체가 대시할 때만, 설정의 번쩍임이 꺼져 있으면 띠만 옅게)
 func _draw_cab(c: CanvasItem, g, p) -> void:

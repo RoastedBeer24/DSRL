@@ -258,7 +258,7 @@ func _fan(g, p) -> void:
 	var k: Dictionary = p.kit
 	var mx: float = p.x
 	var my: float = p.y - 14.0
-	if g.shots.size() < 360: _vfx(g, p, "kuroha-inkfan", mx, my + 4.0, UP, 1.0)
+	if g.shots.size() < 360: _vfx(g, p, "kuroha-inkfan", mx, my + 4.0, UP, 1.3)
 	if p.up.inkwave > 0:
 		k.n += 1
 		g.add_shot({"x": mx, "y": my, "ang": UP, "sp": WAVE.sp, "dmg": WAVE.dmg, "r": 16.0, "pen": WAVE.pen, "clear": WAVE.clear, "life": WAVE.life,
@@ -272,7 +272,7 @@ func _fan(g, p) -> void:
 		# 방울마다 속도와 각도를 조금씩 달리해 손으로 뿌린 먹처럼 (보기용 편차는 번호로 정해 양쪽이 같다)
 		var jit: float = float((k.n * 37) % 11) / 10.0 - 0.5
 		var s := {"x": mx + u * 4.0, "y": my, "ang": UP + u * spread + jit * 0.06, "sp": FAN.sp * (1.0 + jit * 0.16), "dmg": FAN.near, "r": 3.5,
-			"life": FAN.life, "seed": k.n % 6, "sc": 0.9 + (k.n % 3) * 0.1, "owner": p.idx, "src": "sub", "draw": k.draw_ink, "on_hit": k.ink_hit, "fan": true}
+			"life": FAN.life, "seed": k.n % 6, "sc": 1.15 + (k.n % 3) * 0.12, "owner": p.idx, "src": "sub", "draw": k.draw_ink, "on_hit": k.ink_hit, "fan": true}
 		g.add_shot(s)
 
 ## 그림자 순간이동의 여우불

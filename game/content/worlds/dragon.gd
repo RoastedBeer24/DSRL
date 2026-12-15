@@ -58,6 +58,8 @@ var boss := {
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 30], "r": 16.0, "score": 5000,
 	"phase_names": ["화염 숨결", "용암 분화", "외로운 불꽃"],
+	# 구역 겹 (2구역 +1, 3구역 +2): 용의 발톱, 화룡의 그림자
+	"layers": [func(g, e): igna_claw(g, e), func(g, e): igna_flyover(g, e)],
 	"lava": [1],      # 이 페이즈에서는 아래에서 용암이 차올라 내려갈 수 있는 곳이 줄어든다
 	"lava_h": 130.0,
 	"phases": [
@@ -174,11 +176,91 @@ static func phoenix_2(g, e) -> void:
 		g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 불꽃 날개
 		P.charged_fan(g, e, P.aim(g, e), 7, 1.0, 110.0, "flame:gold", 0.5, {"no_fx": true})
 
+# ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
+# 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
+const LY := {"claw": 4.4, "flyover": 6.2, "boulder": 4.8, "rebirth": 5.0}   # 겹 주기(초, 임시값)
+
+## 이그나 겹 1 · 용의 발톱: 기체 곁을 비스듬히 긋는 발톱 자국 셋(34px 간격 예고선) → 가는 불꽃 광선.
+## 기체는 처음에 두 자국 사이에 있다. 기울기는 매번 좌우가 바뀐다
+static func igna_claw(g, e) -> void:
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1c", LY.claw): return
+	e.v.L1s = -e.v.get("L1s", 1.0)
+	var a: float = P.DOWN + e.v.L1s * (0.62 + g.rng.randf() * 0.25)
+	var dir := Vector2.from_angle(a)
+	var nrm := Vector2(-dir.y, dir.x)
+	var tp = g.target_for(e.x, e.y)
+	var c := Vector2(tp.x, tp.y) + nrm * (17.0 + (g.rng.randf() - 0.5) * 18.0) * (1.0 if g.rng.randf() < 0.5 else -1.0)
+	for k in 3:
+		var m: Vector2 = c + nrm * (k - 1) * 34.0
+		var s0: Vector2 = m - dir * 320.0
+		g.beam(s0.x, s0.y, a, {"warn": 0.95, "life": 0.3, "width": 7.0, "len": 640.0, "color": "ffb050"})
+	# 이펙트: 발톱 자국이 할퀴어지는 자리에 불티 (보기용)
+	g.efx("efx-layer-igna-claw", c.x, c.y, {"rot": a, "sp": 1.0})
+
+## 이그나 겹 2 · 화룡의 그림자: 기체 위로 가로 예고선(날아갈 길)이 깜빡인 뒤, 그 줄을 한쪽 끝에서 다른 끝으로 훑으며 불씨가 떨어진다.
+## 떨어지지 않는 틈(54px)이 기체 근처에 하나 있다. 방향은 번갈아 바뀐다
+static func igna_flyover(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L2f", LY.flyover): return
+	e.v.L2d = -e.v.get("L2d", 1.0)
+	var ltr: bool = e.v.L2d > 0.0
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y - 76.0, 130.0, g.floor_y() - 80.0)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 80.0, 30.0, g.W - 30.0)
+	P.warn_line(g, -4.0 if ltr else g.W + 4.0, y, 0.0 if ltr else PI, 1.0, 10.0, "ffb050", g.W + 8.0)
+	g.efx("efx-gather-gold", gx, y, {"sp": 0.5})   # 이펙트: 틈 자리에 금빛 (불씨가 떨어지지 않는 곳)
+	for k in 14:
+		var x: float = 10.0 + k * 19.2
+		if not ltr: x = g.W - x
+		if abs(x - gx) < 27.0: continue
+		P.later(g, e, 1.0 + k * 0.07, func(g2, _e2):
+			if k % 3 == 0: g2.efx("efx-dragon-ash", x, y, {"a": 0.8})   # 이펙트: 지나간 자리에 재가 흩날린다
+			g2.shoot(x, y, P.DOWN, 34.0, "flame:red", {"acc": 1.6, "max": 150.0}))
+	g.efx("efx-layer-igna-shadow", -20.0 if ltr else g.W + 20.0, y, {"flip": not ltr})   # 이펙트: 날개 그림자가 줄을 따라 날아간다
+
+## 화산 거북 수인 겹 · 튕기는 바위: 양옆 벽을 향한 굴러갈 길(예고 띠) → 벽에 두 번 튕기며 내려오는 바위 둘
+static func turtle_boulder(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1b", LY.boulder): return
+	var ex: float = e.x
+	var ey: float = e.y
+	var tilt: float = 0.85 + g.rng.randf() * 0.25
+	for s in [-1.0, 1.0]:
+		var a: float = P.DOWN + s * tilt
+		var ln: float = ((g.W - 4.0 - ex) if s > 0.0 else (ex - 4.0)) / sin(tilt)
+		P.warn_line(g, ex, ey, a, 0.8, 14.0, "d86a30", ln)
+		P.later(g, e, 0.8, func(g2, _e2):
+			g2.efx("efx-dragon-ash", ex, ey + 8.0, {"a": 0.8})   # 이펙트: 바위가 굴러 나가며 재
+			g2.shoot(ex, ey, a, 104.0, "big:orange", {"bounce": 2}))
+
+## 불사조 수인 겹 · 재 속의 부활: 기체 위쪽 가로줄에 재 무더기 넷이 쌓이고(맺힘) 1.1초 뒤 불새로 깨어나 기체를 노려 세 갈래
+static func phoenix_rebirth(g, e) -> void:
+	P.run_later(g, e)
+	if e.hp / e.mx < 0.12: return
+	if not P.tick(g, e, "L1r", LY.rebirth): return
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clamp(tp.y - 96.0, 130.0, g.H - 90.0)
+	var x0: float = 34.0 + g.rng.randf() * 24.0
+	for k in 4:
+		var x: float = x0 + k * 66.0
+		if Vector2(x - tp.x, y - tp.y).length() < 50.0: continue
+		g.efx("efx-dragon-ash", x, y + 4.0, {"a": 0.9})   # 이펙트: 재가 쌓인다
+		P.mark(g, x, y, 1.1 + k * 0.12, "flame:red", func(g2, mx, my):
+			g2.efx("efx-dragon-wings", mx, my, {"sc": 0.6})   # 이펙트: 재에서 불새가 날개를 편다
+			var p = g2.target_for(mx, my)
+			var aa: float = atan2(p.y - my, p.x - mx)
+			for j in 3: g2.shoot(mx, my, aa + (j - 1) * 0.26, 92.0, "flame:gold"), false)
+
 var midbosses := [
 	{"id": "turtle", "name": "화산 거북 수인", "title": "등에 화산을 진 거북", "color": "d86a30",
 		"phase_t": [20, 24], "r": 13.0, "score": 2000, "phase_names": ["화산탄", "연쇄 분화"],
+		"layers": [func(g, e): turtle_boulder(g, e)],
 		"phases": [func(g, e): turtle_1(g, e), func(g, e): turtle_2(g, e)]},
 	{"id": "phoenix", "name": "불사조 수인", "title": "다시 타오르는 날개", "color": "ff8a40",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["타오르는 깃털", "불꽃 자취"],
+		"layers": [func(g, e): phoenix_rebirth(g, e)],
 		"phases": [func(g, e): phoenix_1(g, e), func(g, e): phoenix_2(g, e)]},
 ]
