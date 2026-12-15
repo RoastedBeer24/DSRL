@@ -8,6 +8,8 @@ const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 
 	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}}
 const DIRS := [Vector2(1, 0), Vector2(0.70710678, 0.70710678), Vector2(0, 1), Vector2(-0.70710678, 0.70710678),
 	Vector2(-1, 0), Vector2(-0.70710678, -0.70710678), Vector2(0, -1), Vector2(0.70710678, -0.70710678), Vector2.ZERO]
+# 직전에 고른 방향 (기체 번호별). 좌우 두 자리가 똑같이 안전할 때 매 걸음 방향을 뒤집으며 제자리에서 떨지 않게 한다
+static var PREV := {}
 
 # 다음 0.3초 동안 기체가 그 방향으로 움직인다고 보고, 가까이 올 탄의 위험을 더한다
 static func danger(g, pos: Vector2, hr: float) -> float:
@@ -68,8 +70,10 @@ static func decide(g, p, o := {}) -> Dictionary:
 			var np: Vector2 = Vector2(p.x, p.y) + dv * sp * 0.15
 			np.x = clamp(np.x, 8.0, C.W - 8.0); np.y = clamp(np.y, 20.0, C.H - 14.0)
 			var score: float = danger(g, np, hr) + np.distance_to(want) * 0.15 + (0.5 if f else 0.0)
+			if dv != Vector2.ZERO and dv.dot(PREV.get(p.idx, Vector2.ZERO)) < -0.5: score += 6.0
 			if score < best:
 				best = score; pick = dv; pick_focus = f
+	PREV[p.idx] = pick
 	c.ax = pick.x; c.ay = pick.y; c.focus = pick_focus
 	# 피할 곳이 없으면 대시 (위험이 가장 낮은 쪽으로)
 	if best >= 100.0 and here >= 100.0 and p.dash_cd <= 0.0:
