@@ -70,7 +70,9 @@ static func decide(g, p, o := {}) -> Dictionary:
 			var np: Vector2 = Vector2(p.x, p.y) + dv * sp * 0.15
 			np.x = clamp(np.x, 8.0, C.W - 8.0); np.y = clamp(np.y, 20.0, C.H - 14.0)
 			var score: float = danger(g, np, hr) + np.distance_to(want) * 0.15 + (0.5 if f else 0.0)
-			if dv != Vector2.ZERO and dv.dot(PREV.get(p.idx, Vector2.ZERO)) < -0.5: score += 6.0
+			var prev: Vector2 = PREV.get(p.idx, Vector2.ZERO)
+			if dv != Vector2.ZERO and dv.dot(prev) < -0.5: score += 6.0
+			elif dv != Vector2.ZERO and dv.dot(prev) > 0.5: score -= 1.0   # 같은 위험이면 가던 쪽을 이어 간다 (대각선을 번갈아 고르며 맴돌지 않게)
 			if score < best:
 				best = score; pick = dv; pick_focus = f
 	PREV[p.idx] = pick

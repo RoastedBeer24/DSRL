@@ -40,7 +40,7 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 		g.shoot(e.x, e.y + 6.0, a, sp, kind)
 
 # 용암 분화(2페이즈) 수치: 운석이 기체 x 에서 비끼는 최소·추가 폭, 용암 수면에서 띄울 높이
-const IG2 := {"mx_min": 30.0, "mx_add": 45.0, "my_floor": 80.0}
+const IG2 := {"mx_min": 30.0, "mx_add": 45.0, "my_floor": 80.0, "ring": 8, "m_iv": 1.8}   # m_iv: 운석 간격(용암이 차 공간이 좁다). ring: 운석 불꽃 수 (바닥에 붙은 기체가 빠질 틈)
 
 # ── 운석: 하늘에서 떨어져 내려 정한 자리에서 터진다. 떨어지는 동안은 하늘 위라 맞지 않고(흐림),
 #    떨어질 자리에 불빛이 모여 어디서 터질지 알려 준다. 맞는 것은 터지며 퍼지는 불꽃뿐
@@ -78,7 +78,7 @@ var boss := {
 			if P.tick(g, e, "b", 2.2): P.fan(g, e, P.aim(g, e), 4, 1.3, 92.0, "rice:red", {"bounce": 1}),
 		# 2) 용암 분화 (용암이 차오른다): 기체 근처로 떨어지는 운석 + 용암에서 솟는 불기둥
 		func(g, e):
-			if P.tick(g, e, "m", 1.5):
+			if P.tick(g, e, "m", IG2.m_iv):
 				g.boss_attack(e)
 				var tp = g.target_for(e.x, e.y)
 				# 운석은 기체 x 에서 IG2.mx_min 이상 비껴, 용암 위 IG2.my_floor 보다 높은 곳에서 터진다
@@ -87,7 +87,7 @@ var boss := {
 				var tx: float = tp.x + side * (IG2.mx_min + g.rng.randf() * IG2.mx_add)
 				if tx < 20.0 or tx > g.W - 20.0: tx = tp.x - side * (IG2.mx_min + g.rng.randf() * IG2.mx_add)
 				tx = clamp(tx, 20.0, g.W - 20.0)
-				meteor(g, tx, clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 130.0, g.floor_y() - IG2.my_floor), 10)
+				meteor(g, tx, clamp(tp.y - 50.0 - g.rng.randf() * 40.0, 130.0, g.floor_y() - IG2.my_floor), IG2.ring)
 			if P.tick(g, e, "p", 2.3):
 				var tp2 = g.target_for(e.x, e.y)
 				var x1: float = clamp(tp2.x, 10.0, g.W - 10.0)

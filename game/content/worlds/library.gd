@@ -92,7 +92,7 @@ const AS := {
 	"read_gap": 50.0,   # 글줄 빈칸 폭(px). 36 은 기체(판정)를 꿰기에 너무 좁았다
 	"read_step": 18.0,  # 글줄 안 글자 간격(px)
 	"read_sp": 70.0,    # 글줄이 내려오는 빠르기(px/s)
-	"read_move": 32.0,  # 다음 줄 빈칸이 옮겨 가는 거리(px)
+	"read_move": 24.0,  # 다음 줄 빈칸이 옮겨 가는 거리(px)
 	"read_aim": 2.4,    # 책갈피 조준탄 주기(초)
 	"net_burst": 4,     # 3페이즈 그물의 별 하나가 터질 때 뿌리는 별 조각 수
 	"seal_iv": 2.2,     # 3페이즈 느린 글줄 주기(초)
@@ -338,13 +338,15 @@ static func _tail(g, e) -> void:
 	var x: float = -8.0 if left else g.W + 8.0
 	var a: float = 0.0 if left else PI
 	P.warn_line(g, x, y, a, 0.9, 26.0, "60c080", 300.0)
+	e.v.tail_end = e.pt + 1.5   # 예고(0.9초)와 쓸기 첫머리 동안은 허물(겹)이 새로 맺히지 않는다
 	P.later(g, e, 0.9, func(g2, _e2):
 		g2.efx("efx-library-scales", x, y, {"rot": a, "a": 0.8})   # 이펙트: 꼬리가 쓸고 간 자리에 비늘 빛
 		for j in 8: g2.shoot(x, y - 12.0 + j * 3.4, a, 110.0 - j * 4.0, "rice:green", {"wa": 0.25, "wf": 5.0}))
 
 # ══ 구역에 따른 패턴 겹: 깊은 구역에서 나오면 페이즈 패턴 위에 함께 돈다 (docs/ARCHITECTURE.md '구역에 따른 패턴 겹')
 # 겹은 자기 타이머·이름("L…")만 쓰고 e.v.pos 를 건드리지 않는다. 바닥 패턴(체력 12% 아래) 중에는 쉰다
-const LY := {"strike": 4.4, "twinkle": 5.2, "blot": 4.8, "shed": 5.6}   # 겹 주기(초, 임시값)
+const LY := {"strike": 4.4, "twinkle": 5.2, "blot": 4.8, "shed": 5.6,   # 겹 주기(초, 임시값)
+	"strike_warn": [1.4, 1.0]}   # 취소선 예고(초): 1페이즈, 나머지 페이즈
 
 ## 아스트레아 겹 1 · 취소선: 기체 높이 근처를 가로지르는 예고선이 1초 깜빡인 뒤, 한쪽 끝에서 가는 보랏빛 광선이 그어진다
 static func astrea_strike(g, e) -> void:
@@ -354,9 +356,11 @@ static func astrea_strike(g, e) -> void:
 	var ltr: bool = e.v.L1d > 0.0
 	var tp = g.target_for(e.x, e.y)
 	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 30.0, 140.0, g.H - 16.0)
-	g.beam(-4.0 if ltr else g.W + 4.0, y, 0.0 if ltr else PI, {"warn": 1.0, "life": 0.35, "width": 6.0, "len": g.W + 8.0, "color": COL})
-	# 이펙트: 깃펜이 줄을 그어 지운다 (보기용, 광선이 나가는 순간에 맞춘 재생 속도)
-	g.efx("efx-layer-astrea-strike", g.W / 2.0, y, {"flip": not ltr})
+	# 1페이즈(낭독)는 내려오는 글줄이 위아래 길을 막아 비켜설 시간이 더 필요하다: 예고를 늘린다
+	var w: float = LY.strike_warn[0] if e.phase == 0 else LY.strike_warn[1]
+	g.beam(-4.0 if ltr else g.W + 4.0, y, 0.0 if ltr else PI, {"warn": w, "life": 0.35, "width": 6.0, "len": g.W + 8.0, "color": COL})
+	# 이펙트: 깃펜이 줄을 그어 지운다 (보기용, 광선이 나가는 순간에 맞춘 재생 속도. 이펙트는 예고 1초 기준)
+	g.efx("efx-layer-astrea-strike", g.W / 2.0, y, {"flip": not ltr, "sp": 1.0 / w})
 
 ## 아스트레아 겹 2 · 반짝이는 각주: 기체 위쪽 호를 따라 별 다섯이 차례로 반짝이며 맺히고(판정 없음), 맺힘이 끝나는 차례대로 기체를 노려 글자를 쏜다
 static func astrea_twinkle(g, e) -> void:
@@ -400,6 +404,7 @@ const SHED := {"sp": 46.0}   # 허물이 내려오는 빠르기 (임시값)
 ## 뱀 수인 겹 · 허물: 기체 위쪽에 물결 모양 허물(비늘 탄 줄)이 흐리게 맺혔다가 그대로 천천히 내려온다. 기체 근처에 틈 하나
 static func serpent_shed(g, e) -> void:
 	if e.hp / e.mx < 0.12: return
+	if e.pt < e.v.get("tail_end", -1.0): return   # 꼬리 휩쓸기 예고 중에는 미룬다 (둘이 한꺼번에 조여 오지 않게)
 	if not P.tick(g, e, "L1k", LY.shed): return
 	var tp = g.target_for(e.x, e.y)
 	var y0: float = clamp(tp.y - 120.0, 110.0, g.H - 200.0)
