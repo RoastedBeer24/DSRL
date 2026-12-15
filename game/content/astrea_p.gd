@@ -54,7 +54,7 @@ const BOOK := {"open": 0.8, "pages": 3, "gap": 0.6, "flip": 0.75, "band": 14.0, 
 
 # ── 고유 강화 수치 (임시값)
 const RECITE := {"gap": 0.5, "n": 5, "dmg": 7.1, "w": 12.0}                         # 낭독: 한 줄을 한꺼번에
-const MARK := {"gap": 0.45, "dmg": 27.0, "pen": 2, "turn": 5.0, "t": 2.0, "vuln": 0.08}   # 책갈피
+const MARK := {"gap": 0.45, "dmg": 28.5, "pen": 2, "turn": 5.0, "t": 2.0, "vuln": 0.08}   # 책갈피
 const ENGRAVE := {"need": [12, 10], "dmg": [10.0, 12.0], "keep": 3.0, "ray": 40.0, "ray_dmg": 6.0}   # 별 새김
 const WIDE := {"n": 2, "range": 1.55, "every": 0.8}                                  # 넓은 하늘
 const NET := {"t": 1.0, "dps": 8.0}                                                # 천구 그물: 선이 남는다

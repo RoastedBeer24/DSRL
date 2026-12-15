@@ -36,12 +36,12 @@ var dash := {"kind": "charge"}
 
 # ── 기본 공격: 불꽃 비늘. gap 초마다 어깨 양쪽에서 번갈아 하나씩. sp0 으로 바깥으로 흩어지다 hot 초 뒤 acc 로 sp 까지, turn0 → turn 으로 쫓는다
 #    kick 바깥으로 벌어지는 각(저속 focus) (임시값)
-const SCALE := {"gap": 0.1, "dmg": 6.5, "sp0": 210.0, "sp": 450.0, "acc": 1650.0, "turn0": 1.3, "turn": 6.2, "hot": 0.1,
+const SCALE := {"gap": 0.1, "dmg": 7.0, "sp0": 210.0, "sp": 450.0, "acc": 1650.0, "turn0": 1.3, "turn": 6.2, "hot": 0.1,
 	"kick": 0.5, "focus": 0.12, "range": 340.0, "life": 2.0}
 # ── 보조: 화염 숨결. cycle 초마다 inhale 초 동안 숨을 들이쉬고(입가로 불티가 모인다) on 초 동안 앞쪽 부채꼴로 불을 뿜는다.
 #    부채: 반지름 range, 반각 half. 가장 가까운 적 쪽(위에서 ±aim 까지)으로 turn 빠르기로 고개를 돌린다.
 #    tick 초마다 부채 안의 적에게 피해: 입에서 d0 까지 near, range 에서 far (가까울수록 셈) (임시값)
-const BREATH := {"cycle": 1.0, "inhale": 0.2, "on": 0.62, "tick": 0.1, "range": 112.0, "half": 0.42, "near": 4.4, "far": 1.1, "d0": 30.0,
+const BREATH := {"cycle": 1.0, "inhale": 0.2, "on": 0.62, "tick": 0.1, "range": 112.0, "half": 0.42, "near": 3.2, "far": 0.8, "d0": 30.0,
 	"aim": 0.7, "turn": 5.0, "mouth": 17.0}
 # ── 대시: 날개 돌진. 날개 폭 r 안에 닿은 적에게 dmg (돌진 한 번에 적마다 한 번)
 #    (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
@@ -56,13 +56,13 @@ const DRAGON := {"wind": 0.55, "sp": 520.0, "band": 30.0, "dmg": 170.0, "clear":
 	"meteor": 9, "iv": 0.13, "warn": 0.32, "fall": 0.3, "mr": 28.0, "mdmg": 30.0, "mclear": 30.0, "sky": 0.55}
 
 # ── 고유 강화 수치 (임시값)
-const REV := {"gap": 0.4, "dmg": 33.0, "pen": 2, "r": 16.0, "aoe": 10.0}                               # 역린: 큰 비늘이 꿰뚫고 터진다
-const LONE := {"r": 20.0, "w": 5.2, "gap_k": 0.7, "dmg_k": 0.88, "touch": 18.0, "fan": 0.55}                     # 외로운 불꽃: 곁을 도는 불꽃에서 비늘
-const EMBER := {"t": 2.0, "dps": [9.0, 24.0], "tick": 0.25, "r": 26.0, "dmg": 14.0}                 # 불씨: 타오름, 2단계 불탄 적이 쓰러지면 터진다
-const DEEPB := {"range": 1.25, "half": 1.15, "on": 0.82}                                           # 깊은 숨
+const REV := {"gap": 0.4, "dmg": 34.0, "pen": 2, "r": 16.0, "aoe": 9.0}                               # 역린: 큰 비늘이 꿰뚫고 터진다
+const LONE := {"r": 20.0, "w": 5.2, "gap_k": 0.7, "dmg_k": 0.8, "touch": 18.0, "fan": 0.55}                     # 외로운 불꽃: 곁을 도는 불꽃에서 비늘
+const EMBER := {"t": 2.0, "dps": [8.0, 15.0], "tick": 0.25, "r": 26.0, "dmg": 14.0}                 # 불씨: 타오름, 2단계 불탄 적이 쓰러지면 터진다
+const DEEPB := {"range": 1.25, "half": 1.15, "on": 0.76}                                           # 깊은 숨
 const BLUEF := {"half": 0.57, "range": 1.4, "dmg": 1.0, "far": 1.9}                                # 청염: 좁고 길고 센 푸른 불꽃
-const SWEEP := {"arc": 0.6, "half": 1.05, "dmg": 1.5}                                            # 불길 휩쓸기: 숨결이 좌우로 크게 휩쓴다
-const MELT := {"t": 1.2, "k": 0.07, "inner": 0.55}                                                  # 녹아내림: 숨결에 닿은 적 취약, 2단계 안쪽 탄을 녹인다
+const SWEEP := {"arc": 0.6, "half": 1.05, "dmg": 1.4}                                            # 불길 휩쓸기: 숨결이 좌우로 크게 휩쓴다
+const MELT := {"t": 1.2, "k": 0.05, "inner": 0.55}                                                  # 녹아내림: 숨결에 닿은 적 취약, 2단계 안쪽 탄을 녹인다
 const STORM := {"n": 1.8, "k": 0.62, "iv": 0.6, "mr": 0.85}                                        # 운석 폭풍
 const RETURN := {"k": 0.7, "dy": 46.0}                                                             # 되돌아오는 그림자: 그림자가 다른 줄로 한 번 더 가로지른다
 const PRIDE := {"t": 8.0, "k": 0.75}                                                               # 용의 긍지: 버스트 뒤 더 자주 쏜다
