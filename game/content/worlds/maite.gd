@@ -34,7 +34,9 @@ const K := {
 	#    앙크 쪽만 산다: 판결 hf_warn 초 전에 ✕ 쪽 반에 예고 띠 → 판결의 빛
 	"hf_warn": 1.0, "hf_life": 0.45,
 	#    마이트의 날개에서 맺혔다 날아가는 깃털 한 쌍 (좌우 대칭). 성역이 있는 동안은 쉰다
-	"pr_iv": 1.15, "pr_t": 0.35, "pr_sp": 96.0, "pr_dx": 22.0,
+	"pr_iv": 0.85, "pr_t": 0.35, "pr_sp": 96.0, "pr_dx": 22.0,
+	#    석판 사이 박자: 마이트에게서 맺혔다 퍼지는 깃털 고리 (왼쪽 반 금, 오른쪽 반 청금석 — 거울). 성역이 있거나 곧 생기면 쉰다
+	"r1_iv": 2.9, "r1_first": 2.2, "r1_n": 16, "r1_sp": 52.0, "r1_t": 0.4,
 	# 2) 천칭: 받침점 sc_y, 저울대 반 길이 sc_l, 접시까지 sc_h, 최대 기울기 sc_tilt
 	"sc_y": 104.0, "sc_l": 96.0, "sc_h": 36.0, "sc_tilt": 0.26,
 	#    두 접시의 대칭 깃털 (sw_iv 마다 한 쌍, 흔들리는 각)
@@ -45,9 +47,11 @@ const K := {
 	# 3) 수수께끼: rd_iv 마다. rd_reveal 에 틀린 칸 예고 띠, rd_v 에 판결. 판결 뒤 rd_ring 초에 집행 고리
 	"rd_iv": 5.6, "rd_first": 0.8, "rd_reveal": 2.5, "rd_v": 3.3, "rd_life": 0.5, "rd_y0": 128.0,
 	"rd_ring": 0.45, "rd_rn": 18, "rd_rsp": 54.0,
-	"rp_iv": 1.0, "rp_sp": 74.0,
+	"rp_iv": 0.8, "rp_sp": 74.0,
+	#    생각하는 동안 하늘에서 거울처럼 짝지어 흩날리는 모래알 (x 와 W - x)
+	"sd_iv": 0.24, "sd_sp": 58.0,
 	# 바닥(12% 아래) 최후의 심판: 석판 셋을 한꺼번에 띄우고 fn_v1 초 뒤부터 차례로. 규칙 사이 fn_gap
-	"fn_first": 1.4, "fn_v1": 2.0, "fn_gap": 0.45, "fn_rest": 1.3, "fn_pr": 0.95, "fn_ring": 3.1, "fn_rn": 16, "fn_rsp": 48.0,
+	"fn_first": 1.4, "fn_v1": 2.0, "fn_gap": 0.45, "fn_rest": 0.8, "fn_pr": 0.95, "fn_ring": 3.1, "fn_rn": 16, "fn_rsp": 48.0,
 	# 겹 1 증인의 석판(2구역부터): 기체 옆 L1_dx 에 작은 석판이 화살표를 보이고 L1_t 뒤 그쪽으로 석판 조각 줄
 	"L1_iv": 4.4, "L1_first": 2.4, "L1_dx": 74.0, "L1_t": 1.0, "L1_n": 5, "L1_gap": 0.07, "L1_sp": 150.0,
 	# 겹 2 매의 날개(3구역): 화면 위 두 귀퉁이에서 깃털 부채가 맺혀(L2_t) 서로 거울처럼 휘며 날아든다
@@ -160,6 +164,14 @@ static func _rule_len(sym: String) -> float:
 
 ## 다음 규칙 (네 가지를 섞은 주머니에서. '걸어라' 바로 뒤에는 '멈춰라'를 두지 않는다: 석주가 아직 떨어지는 중일 수 있다)
 static func _next_rule(g, e) -> String:
+	var s: String = _peek_rule(g, e)
+	var bag: Array = e.v.bag
+	bag.pop_front()
+	e.v.last = s
+	return s
+
+## 다음에 나올 규칙을 미리 본다 (겹이 '멈춰라' 직전에 쏘지 않게)
+static func _peek_rule(g, e) -> String:
 	var bag: Array = e.v.get("bag", [])
 	if bag.is_empty():
 		bag = ["still", "move", "left", "right"]
@@ -169,10 +181,8 @@ static func _next_rule(g, e) -> String:
 	var last: String = e.v.get("last", "")
 	if last == "move" and bag[0] == "still" and bag.size() > 1:
 		bag.append(bag.pop_front())
-	var s: String = bag.pop_front()
 	e.v.bag = bag
-	e.v.last = s
-	return s
+	return bag[0]
 
 ## 날개 깃털 한 쌍: 마이트의 두 날개 끝에 깃털이 맺혔다가(pr_t) 기체를 노린다 (좌우 대칭)
 static func _pair(g, e, sp: float = K.pr_sp) -> void:
@@ -198,6 +208,19 @@ static func phase1(g, e) -> void:
 		tablet(g, e, clamp(e.x + sd * K.tb_dx, 24.0, g.W - 24.0), e.y + K.tb_dy, sym, K.tb_v)
 		_rule(g, e, sym, K.tb_v)
 	if P.tick(g, e, "p", K.pr_iv): _pair(g, e)
+	if not e.cd.has("r"): e.cd["r"] = K.r1_first
+	if P.tick(g, e, "r", K.r1_iv):
+		var soon: bool = e.cd.get("t", 9.0) < 1.6 and _peek_rule(g, e) == "still"
+		if e.v.get("seal", []).is_empty() and not soon: _mirror_ring(g, e, K.r1_n, K.r1_sp, K.r1_t)
+
+## 거울 고리: 마이트에게서 맺혔다 퍼지는 깃털 고리. 왼쪽 반은 금, 오른쪽 반은 청금석이고 좌우가 꼭 대칭이다
+static func _mirror_ring(g, e, n: int, sp: float, t: float) -> void:
+	var off: float = (g.rng.randf() - 0.5) * PI / n
+	for i in n:
+		var a: float = P.DOWN + off + (i + 0.5) * TAU / n
+		if i >= n / 2: a = PI - (P.DOWN + off + (i - n / 2 + 0.5) * TAU / n)
+		P.charged(g, e.x, e.y, a, sp, "feather:gold" if cos(a) < 0.0 else "feather:blue", t, {"no_fx": true})
+	g.efx("efx-gather-gold", e.x, e.y, {"sp": 0.5 / t})
 
 # ══ 2) 천칭
 ## 저울의 기울기 (+ 이면 오른쪽 접시가 내려간다). 무게 달기 표시("x-mt-scale")의 진행으로 양쪽이 각자 구한다
@@ -361,11 +384,7 @@ static func _ask(g, e) -> void:
 		g2.efx("maite-break", g2.W / 2.0, 112.0, {"sc": 1.6, "a": 0.95})
 		# 집행: 판결 뒤 마이트에게서 맺혔다 퍼지는 깃털 고리 (두 색이 거울처럼 반씩)
 		P.later(g2, e2, 0.3, func(g3, e3):
-			var off: float = g3.rng.randf() * TAU
-			for i in K.rd_rn:
-				var a: float = off + i * TAU / K.rd_rn
-				P.charged(g3, e3.x, e3.y, a, K.rd_rsp, "feather:gold" if cos(a) < 0.0 else "feather:blue", K.rd_ring, {"no_fx": true})
-			g3.efx("efx-gather-gold", e3.x, e3.y, {"sp": 0.5 / K.rd_ring})))
+			_mirror_ring(g3, e3, K.rd_rn, K.rd_rsp, K.rd_ring)))
 
 static func phase3(g, e) -> void:
 	if finale(g, e): return
@@ -375,6 +394,9 @@ static func phase3(g, e) -> void:
 	if P.tick(g, e, "r", K.rd_iv): _ask(g, e)
 	# 생각하는 동안: 느린 날개 깃털 한 쌍 (판결 앞뒤는 쉰다)
 	if P.tick(g, e, "p", K.rp_iv) and not _busy(e, e.pt, e.pt + 1.2): _pair(g, e, K.rp_sp)
+	if P.tick(g, e, "sd", K.sd_iv) and not _busy(e, e.pt, e.pt + 0.3):
+		var x: float = 8.0 + g.rng.randf() * (g.W / 2.0 - 16.0)
+		for xx in [x, g.W - x]: g.shoot(xx, -4.0, P.DOWN, K.sd_sp, "grain:gold", {"wa": 0.12, "wf": 3.0})
 
 # ══ 바닥(체력 12% 아래) · 최후의 심판
 ## 마이트가 날개를 활짝 펴고, 석판 셋이 한꺼번에 떠오른다. 왼쪽부터 차례로 집행된다 (앞 판결이 끝나면 다음).
@@ -387,7 +409,7 @@ static func finale(g, e) -> bool:
 	if not e.v.has("down"):
 		e.v.down = true
 		g.boss_attack(e)
-		g.efx("maite-wings", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 1.3, "a": 1.0})
+		g.efx("maite-wings", 0.0, 22.0, {"follow": e.id, "under": true, "sc": 1.3, "a": 1.0})
 		g.shake = maxf(g.shake, 0.4)
 		g.sfx("warn", 0.2, 0.5, true)
 		e.v.fnext = e.pt + K.fn_first
@@ -407,10 +429,7 @@ static func finale(g, e) -> bool:
 		e.v.fnext = e.pt + v + K.fn_rest
 	if P.tick(g, e, "fp", K.fn_pr): _pair(g, e)
 	if P.tick(g, e, "fr", K.fn_ring) and e.v.get("seal", []).is_empty():
-		var off: float = g.rng.randf() * TAU
-		for i in K.fn_rn:
-			var a: float = off + i * TAU / K.fn_rn
-			P.charged(g, e.x, e.y, a, K.fn_rsp, "feather:gold" if cos(a) < 0.0 else "feather:blue", 0.45, {"no_fx": true})
+		_mirror_ring(g, e, K.fn_rn, K.fn_rsp, 0.45)
 	return true
 
 # ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
@@ -423,7 +442,8 @@ static func maite_l1(g, e) -> void:
 	if _lrest(e): return
 	if not e.cd.has("L1w"): e.cd["L1w"] = K.L1_first
 	if not P.tick(g, e, "L1w", K.L1_iv): return
-	if _busy(e, e.pt, e.pt + K.L1_t + 1.2) or not e.v.get("seal", []).is_empty():
+	var soon_still: bool = e.phase == 0 and e.cd.get("t", 9.0) < K.L1_t + 0.6 and _peek_rule(g, e) == "still"
+	if soon_still or _busy(e, e.pt, e.pt + K.L1_t + 1.2) or not e.v.get("seal", []).is_empty():
 		e.cd["L1w"] = 0.5
 		return
 	var tp = g.target_for(e.x, e.y)
@@ -445,7 +465,8 @@ static func maite_l2(g, e) -> void:
 	if _lrest(e): return
 	if not e.cd.has("L2w"): e.cd["L2w"] = K.L2_first
 	if not P.tick(g, e, "L2w", K.L2_iv): return
-	if _busy(e, e.pt, e.pt + K.L2_t + 1.5) or not e.v.get("seal", []).is_empty():
+	var soon_still: bool = e.phase == 0 and e.cd.get("t", 9.0) < K.L2_t + 1.0 and _peek_rule(g, e) == "still"
+	if soon_still or _busy(e, e.pt, e.pt + K.L2_t + 1.5) or not e.v.get("seal", []).is_empty():
 		e.cd["L2w"] = 0.6
 		return
 	for sd in [-1.0, 1.0]:
@@ -708,9 +729,10 @@ static func _draw_tablet(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 	var gc: Color = Color(GLY).lerp(Color.WHITE, hot * 0.8)
 	glyph(c, sym, p, (1.75 if not sym.begins_with("arw") else 1.05), gc, gk, t)
 	# 앙크|✕ 판결: 전장의 두 반쪽에도 커다란 앙크와 ✕ 가 흐리게 비친다
-	if (sym == "left" or sym == "right") and t < v + 0.1:
+	# (석판이 여럿이면 판결이 가까운 것만: 판결 hf_warn + 0.4 초 전부터)
+	if (sym == "left" or sym == "right") and t < v + 0.1 and t > v - K.hf_warn - 0.4:
 		var sd: float = -1.0 if sym == "left" else 1.0
-		var fk: float = clampf((t - 0.25) / 0.3, 0.0, 1.0) * a * (0.35 + 0.15 * sin(t * 9.0))
+		var fk: float = clampf((t - maxf(0.25, v - K.hf_warn - 0.4)) / 0.3, 0.0, 1.0) * a * (0.35 + 0.15 * sin(t * 9.0))
 		_ankh(c, Vector2(g.W / 2.0 + sd * g.W / 4.0, 300.0), 4.0, Color(GOLD), fk)
 		_cross(c, Vector2(g.W / 2.0 - sd * g.W / 4.0, 300.0), 4.0, Color(DOOM), fk)
 	if kout > 0.0:

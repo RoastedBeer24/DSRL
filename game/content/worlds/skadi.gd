@@ -24,8 +24,8 @@ const K := {
 	#    사이를 dr_w0 → dr_w1(반폭)으로 좁힌다(dr_t 초). 늑대는 번갈아 서리 입김(dr_b*), 스카디는 좁힌 길로 화살 줄(ca_*).
 	#    늑대는 쏴서 잡을 수 있다(aurora.gd 의 skadiwolf)
 	"dr_iv": 7.6, "dr_first": 0.6, "dr_warn": 1.0, "dr_t": 4.6, "dr_in": 0.55, "dr_w0": 64.0, "dr_w1": 38.0, "dr_vy": 62.0,
-	"dr_snarl": 1.7, "dr_bn": 3, "dr_bspread": 0.5, "dr_bsp": 74.0, "dr_bt": 0.5,
-	"ca_at": [1.4, 3.0], "ca_t": 0.6, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 270.0,
+	"dr_snarl": 2.0, "dr_bn": 3, "dr_bspread": 0.5, "dr_bsp": 66.0, "dr_bt": 0.6,
+	"ca_at": [1.4, 3.0], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0,
 	"r2_iv": 3.0, "r2_n": 12, "r2_sp": 50.0,
 	# 3) 덫과 화살비: 기체 둘레 tr_dist 에 덫 자리가 표시되고(tr_mark) 덫이 떨어져 걸린다(tr_arm). 걸린 덫에 tr_r 안으로 다가가면
 	#    이빨이 닫히고 tr_snap 뒤 얼음 조각 고리. 덫은 tr_life 뒤 저절로 닫힌다(그 전 tr_warn 초 떨린다).
@@ -39,7 +39,7 @@ const K := {
 	"fa_iv": 3.0, "fa_first": 1.9, "fr_iv": 2.6, "fr_n": 14, "fr_sp": 44.0,
 	# 겹 1 눈 속의 발자국(2구역부터): 보이지 않는 늑대가 기체 위(또는 아래) L1_dy 를 가로질러 달리며 발자국(L1_dx 간격)을 남기고,
 	#    발자국마다 L1_t 뒤 얼음 조각이 위아래로 튄다. 겹 2 앞질러 쏘기(3구역): 기체가 가는 쪽 L2_lead 초 앞에 표적 → 저격
-	"L1_iv": 5.8, "L1_first": 2.6, "L1_dy": 44.0, "L1_dx": 22.0, "L1_step": 0.04, "L1_t": 0.9, "L1_sp": 44.0,
+	"L1_iv": 5.8, "L1_first": 2.6, "L1_dy": 44.0, "L1_dx": 26.0, "L1_step": 0.04, "L1_t": 0.9, "L1_sp": 44.0,
 	"L2_iv": 6.4, "L2_first": 3.8, "L2_lead": 0.8, "L2_t": 0.95, "L2_bn": 6,
 }
 
@@ -232,7 +232,7 @@ static func _rain(g, e, spots: Array) -> void:
 		var s: Vector2 = spots[i]
 		P.later(g, e, i * 0.12, func(g2, e2):
 			g2.efx("skadi-mark", s.x, s.y, {"under": true, "sp": 1.0 / K.ar_t, "a": 1.0})
-			P.warn_line(g2, s.x, -10.0, P.DOWN, K.ar_t, 7.0, SNOW, s.y + 10.0 + K.ar_r * 0.5)
+			P.warn_line(g2, s.x, -10.0, P.DOWN, K.ar_t, 5.0, SNOW, s.y + 10.0 + K.ar_r * 0.5)
 			for j in 3:
 				var y0: float = -12.0 - j * 16.0
 				var tr: float = (s.y - y0) / K.ar_sp

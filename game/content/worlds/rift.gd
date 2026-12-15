@@ -551,7 +551,7 @@ static func _x_rakshasa(g, e, at: Vector2) -> void:
 static func _x_maite(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
 	var doom_left: bool = tp.x < g.W / 2
-	g.efx("maite-tablet-nihil", at.x, at.y + 14.0, {"flip": doom_left, "a": 1.0})
+	g.efx("maite-tablet-nihil", at.x, at.y + 62.0, {"flip": doom_left, "a": 1.0})
 	var cx: float = g.W * 0.25 if doom_left else g.W * 0.75
 	P.later(g, e, 0.3, func(g2, _e2):
 		g2.beam(cx, -10.0, P.DOWN, {"warn": 1.0, "life": 0.4, "width": g2.W / 2.0 - 2.0, "len": g2.H + 20.0, "color": "c8a0ff"}))

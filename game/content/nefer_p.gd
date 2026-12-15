@@ -49,8 +49,8 @@ const RA := {"y": 70.0, "open": 0.6, "aim": 0.25, "sweep": 3.0, "close": 0.6, "a
 const SCARAB := {"k": 0.6, "n": 3, "dmg": 1.4, "sp": 200.0}
 const KHEPRI := {"gap": 0.5, "dmg": 32.0, "r": 26.0, "blast": 10.0, "sp": 190.0}
 const SCORCH := {"t": 2.0, "dps": 3.0, "vuln": 0.08}
-const ZENITH := {"k": 1.3, "dmg": 1.25}
-const SUNDISC := {"n": 3, "x": 10.0, "side": 0.4}
+const ZENITH := {"len": 1.7, "w": 1.3, "dmg": 1.1}
+const SUNDISC := {"n": 3, "x": 10.0, "side": 0.3}
 const CORONA := {"n": 6, "r": 12.0, "hold": 0.35, "dmg": 2.0, "sp": 230.0}
 const BRAND := {"t": 2.0, "vuln": 0.1, "gap_k": 0.8}
 const DESCENT := {"t": 0.9, "n": 6, "spin": 2.4, "w": 12.0, "dmg": 24.0}
@@ -84,7 +84,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return "태양 구슬에 맞은 적이 %d초 동안 탄다(초당 %d)." % [SCORCH.t, SCORCH.dps] if lv == 1 \
 				else "타는 적은 받는 피해 +%d%%." % (SCORCH.vuln * 100)},
 		{"id": "zenith", "branch": "보조", "name": "정오의 빛", "max": 2, "cat": "atk",
-			"desc": func(lv): return "앙크 광선이 %.1f배 길고 굵어지며 피해 +%d%%." % [ZENITH.k, (ZENITH.dmg - 1.0) * 100] if lv == 1 \
+			"desc": func(lv): return "앙크 광선이 %.1f배 길어지고(멀리까지 닿는다) 굵어지며 피해 +%d%%." % [ZENITH.len, (ZENITH.dmg - 1.0) * 100] if lv == 1 \
 				else "앙크 광선이 닿은 탄을 지운다."},
 		{"id": "sundisc", "branch": "보조 · 변형", "name": "태양 원반", "max": 1, "cat": "atk", "excl": ["corona"],
 			"desc": func(_lv): return "후광 양옆에서도 광선이 나가 앙크 광선과 한곳에 모인다(%d갈래, 양옆 갈래 %d%%)." % [SUNDISC.n, SUNDISC.side * 100]},
@@ -252,9 +252,8 @@ func _ankh_pos(p) -> Vector2:
 func _ankh_fire(g, p) -> void:
 	var k: Dictionary = p.kit
 	var o: Vector2 = _ankh_pos(p)
-	var big: float = ZENITH.k if p.up.zenith > 0 else 1.0
-	var L: float = ANKH.len * big
-	var w: float = ANKH.w * big
+	var L: float = ANKH.len * (ZENITH.len if p.up.zenith > 0 else 1.0)
+	var w: float = ANKH.w * (ZENITH.w if p.up.zenith > 0 else 1.0)
 	var ang := UP
 	var tgt = g.nearest(o.x, o.y, L + 10.0)
 	if tgt and tgt.y < o.y: ang = UP + clamp(angle_difference(UP, atan2(tgt.y - o.y, tgt.x - o.x)), -ANKH.aim, ANKH.aim)
@@ -278,7 +277,7 @@ func _ankh_fire(g, p) -> void:
 			var rel := Vector2(e.x, e.y) - o
 			var along: float = rel.dot(dir)
 			if along < -e.r or along > L + e.r or absf(rel.cross(dir)) > w / 2.0 + e.r: continue
-			g.hurt(e, lerp(ANKH.near, ANKH.far, clamp(along / (ANKH.len * big), 0.0, 1.0)) * f * d[3], p.idx, "sub")
+			g.hurt(e, lerp(ANKH.near, ANKH.far, clamp(along / ANKH.len, 0.0, 1.0)) * f * d[3], p.idx, "sub")
 			if g.shots.size() < 320: _vfx(g, p, "neferp-orb-pop", o.x + dir.x * max(along - e.r, 0.0), o.y + dir.y * max(along - e.r, 0.0), 0.7)
 			if p.up.brand > 0: g.vuln(e, BRAND.t, BRAND.vuln)
 		if p.up.zenith >= 2:
