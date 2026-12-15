@@ -525,8 +525,8 @@ static func _draw_echo(c, g, e, q: Vector2, t: float) -> void:
 		var jx: float = sin(g.time * 17.0 + s * 1.7 + q.x) * (1.5 + 2.5 * float(s % 2))
 		var sr := Rect2(src.position + Vector2(0.0, src.size.y * s / n), Vector2(src.size.x, src.size.y / n))
 		var dr := Rect2(dst.position + Vector2(jx, dst.size.y * s / n), Vector2(dst.size.x, dst.size.y / n))
-		c.draw_texture_rect_region(B.white, dr, sr, Color(0.95, 0.94, 1.0, fa * 0.55))
-		c.draw_texture_rect_region(B.tex, dr, sr, Color(1.0, 1.0, 1.0, fa * 0.35))
+		c.draw_texture_rect_region(B.white, dr, sr, Color(0.95, 0.94, 1.0, fa * 0.3))
+		c.draw_texture_rect_region(B.tex, dr, sr, Color(1.6, 1.6, 1.8, fa * 0.4))
 
 var boss := {
 	"id": "meari", "name": "메아리", "title": "흉내 내는 흰 범", "color": COL, "music": "boss-meari",

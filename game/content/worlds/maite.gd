@@ -43,9 +43,9 @@ const K := {
 	"wg_iv": 5.3, "wg_first": 1.0, "wg_drop": 0.25, "wg_step": 0.24, "wg_tilt": 1.15, "wg_dump": 1.75, "wg_end": 2.9, "wg_warn": 1.1,
 	"dm_waves": 5, "dm_gap": 0.2, "dm_n": 8, "dm_sp": 84.0, "dm_acc": 0.6, "dm_max": 170.0, "dm_t": 0.3, "dm_light": [1, 4],
 	# 3) 수수께끼: rd_iv 마다. rd_reveal 에 틀린 칸 예고 띠, rd_v 에 판결. 판결 뒤 rd_ring 초에 집행 고리
-	"rd_iv": 6.2, "rd_first": 0.8, "rd_reveal": 2.5, "rd_v": 3.3, "rd_life": 0.5, "rd_y0": 128.0,
+	"rd_iv": 5.6, "rd_first": 0.8, "rd_reveal": 2.5, "rd_v": 3.3, "rd_life": 0.5, "rd_y0": 128.0,
 	"rd_ring": 0.45, "rd_rn": 18, "rd_rsp": 54.0,
-	"rp_iv": 1.25, "rp_sp": 74.0,
+	"rp_iv": 1.0, "rp_sp": 74.0,
 	# 바닥(12% 아래) 최후의 심판: 석판 셋을 한꺼번에 띄우고 fn_v1 초 뒤부터 차례로. 규칙 사이 fn_gap
 	"fn_first": 1.4, "fn_v1": 2.0, "fn_gap": 0.45, "fn_rest": 1.3, "fn_pr": 0.95, "fn_ring": 3.1, "fn_rn": 16, "fn_rsp": 48.0,
 	# 겹 1 증인의 석판(2구역부터): 기체 옆 L1_dx 에 작은 석판이 화살표를 보이고 L1_t 뒤 그쪽으로 석판 조각 줄

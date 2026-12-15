@@ -126,8 +126,9 @@ func init(g, p) -> void:
 		var dir := Vector2.from_angle(s.ang)
 		if s.sp > 0.0: D.streak(c, Vector2(s.x, s.y) - dir * 5.0, Vector2(s.x, s.y), GOLD, 0.6, 1.0)
 		var tw: float = 0.6 + 0.4 * sin(g.time * 20.0 + s.seed) if s.sp <= 0.0 else 1.0
-		D.dot(c, Rect2(roundf(s.x) - 1, roundf(s.y) - 1, 2, 2), PALE, 0.6 * tw)
-		c.draw_rect(Rect2(roundf(s.x) - 1, roundf(s.y) - 1, 2, 2), Color(PALE, tw))
+		D.dot(c, Rect2(s.x - 0.5, s.y - 0.5, 1, 1), GOLD, 0.6 * tw)
+		c.draw_circle(Vector2(s.x, s.y), 1.2, Color(GOLD, tw))
+		c.draw_circle(Vector2(s.x, s.y), 0.6, Color(1, 1, 1, tw))
 	k.draw_sheet = func(c, s):
 		var sh: Dictionary = fxs[s.fx]
 		D.fx_frame(c, sh, int(s.t * sh.fps), s.x, s.y, s.get("sc", 1.0), s.get("mod", Color.WHITE))
