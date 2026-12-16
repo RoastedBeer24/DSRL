@@ -39,6 +39,10 @@ const K := {
 	# 마지막 발악이 3페이즈보다 빈약해(평균 18) 늘렸다: 해골 고리 3.0초 12발 → 2.4초 14발(진홍, 청록 뱃길과 구분),
 	# 묶음의 맨 위·맨 아래 배는 지나가며 위아래로 포격한다. 포탄은 fx_vfuse 초 뒤 꺼진다(이웃 뱃길 너머까지만 간다)
 	"fx_vfuse": 1.5,
+	# 점검(사용자: "눈으로 보고 피하기엔 빡빡하지 않나"): 바닥에선 뱃길이 화면을 채워 멀리 피할 곳이 없는데, 맨 위·맨 아래 배의 포탄이
+	# 이웃 쉼터(뱃길 사이, 포탄이 생기는 자리에서 24px)에 0.3초 만에 닿았다(봇도 매번 여기서 맞음). 포탄이 포문에서 fx_vhold 초
+	# 흐리게 맺혔다가(맞지 않음) 나가게 해 반응 시간을 0.65초 안팎으로 늘린다
+	"fx_vhold": 0.3,
 	# 겹 1 앵무새 정찰(2구역부터): 앵무새가 기체 옆(L1_dx)에 화약통을 떨군다(L1_fly 뒤 떨어지기 시작, L1_boom 뒤 터짐).
 	# 겹 2 해적 깃발(3구역)
 	"L1_iv": 3.6, "L1_first": 2.5, "L1_dx": 54.0, "L1_fly": 0.45, "L1_boom": 1.12, "L1_n": 9, "L1_sp": 50.0,
@@ -202,7 +206,8 @@ static func phase2(g, e) -> void:
 
 # ══ 3) 유령 선단
 ## 작은 배 한 척: 뱃길 y 에 진행 방향으로 청록 예고(warn) → 배(맞는 선체)가 가로지른다. vol 이 참이면 지나가며 위아래로 포탄을 쏜다
-static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool, bfuse := 0.0) -> void:
+## bhold 가 0 보다 크면 포탄이 포문 앞에서 그만큼 흐리게 맺혔다가(맞지 않음) 나간다
+static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool, bfuse := 0.0, bhold := 0.0) -> void:
 	var x0: float = -6.0 if dir > 0 else g.W + 6.0
 	var ang: float = 0.0 if dir > 0 else PI
 	var L: float = K.fl_len
@@ -223,12 +228,16 @@ static func _sloop(g, e, y: float, dir: float, warn: float, sp: float, vol: bool
 			var cx: float = sx2 + dir * (L / 2.0 + sp * t)
 			if cx > 14.0 and cx < g2.W - 14.0:
 				var odd: bool = k % 2 == 1
+				var bo := {"ghost": 0.12}
+				if bfuse > 0.0: bo["fuse"] = bfuse + bhold
+				if bhold > 0.0:
+					bo["halt"] = 0.001; bo["hold"] = bhold; bo["ghost"] = bhold
 				P.later(g2, e2, t, func(g3, _e3):
 					# 포문 셋 중 번갈아 둘·하나에서 위아래로 (줄마다 틈이 엇갈린다)
 					for i in 3:
 						if (i == 1) == odd: continue
 						var px: float = cx + (i - 1) * 18.0
-						for s in [-1.0, 1.0]: g3.shoot(px, y + s * 7.0, s * P.DOWN, K.fl_bsp, "cannon:cyan", {"ghost": 0.12, "fuse": bfuse} if bfuse > 0.0 else {"ghost": 0.12})
+						for s in [-1.0, 1.0]: g3.shoot(px, y + s * 7.0, s * P.DOWN, K.fl_bsp, "cannon:cyan", bo)
 					if not odd:
 						for s in [-1.0, 1.0]: g3.efx("scarlet-muzzle", cx, y + s * 8.0, {"rot": s * P.DOWN, "a": 0.8}))
 			k += 1)
@@ -303,7 +312,7 @@ static func finale(g, e) -> bool:
 		for i in n:
 			var y: float = K.fx_y0 + i * K.fx_dy + (K.fx_dy / 2.0 if b else 0.0)
 			var dir: float = (1.0 if i % 2 == 0 else -1.0) * (1.0 if e.v.fw % 4 < 2 else -1.0)
-			_sloop(g, e, y, dir, K.fx_warn + i * 0.06, K.fx_sp, i == 0 or i == n - 1, K.fx_vfuse)
+			_sloop(g, e, y, dir, K.fx_warn + i * 0.06, K.fx_sp, i == 0 or i == n - 1, K.fx_vfuse, K.fx_vhold)
 	if P.tick(g, e, "fp", K.fx_pi): _pistol(g, e, K.fx_pisp, 2)
 	if P.tick(g, e, "fr", K.fx_ring):
 		P.charged_ring(g, e.x, e.y, K.fx_rn, K.fx_rsp, g.rng.randf() * TAU, "skull:red", 0.45)

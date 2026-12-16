@@ -245,23 +245,30 @@ static func _tentacle(g, e, n: int) -> void:
 # 수문 게 수인: 양옆 집게 문이 닫히며 가운데 틈만 남긴다. 문이 닫힌 동안 틈 가운데로 느린 거품 줄이 내려오고(틈 안에서 비켜야 한다),
 # 문이 열리면 두 집게가 엇갈리며 거품 줄기를 쓸어 낸다(집게 가위). 게 거품은 분홍·진홍: 청록 물의 문과 구분된다
 const CRAB := {
+	"gate_iv": 3.0, "gate2_iv": 2.9,   # 문 주기 (1·2페이즈). 2페이즈 2.6 → 2.9: 가위 줄기가 다음 문 닫힘과 겹치지 않게 (완화)
 	"fan_iv": 1.0, "fan_n": 7, "fan_spread": 1.1, "fan_sp": 90.0,   # 1페이즈 조준 부채 (1.2초 5발 82 → 단조로워 늘렸다)
-	"fan2_iv": 1.0, "fan2_n": 7, "fan2_spread": 1.2, "fan2_sp": 88.0,   # 2페이즈 조준 부채
-	"col_dy": 44.0, "col_sp": 34.0, "col_fuse": 1.6,   # 틈 거품 줄: 간격, 내려오는 빠르기, 꺼지는 시간 (문 예고 동안 흐리게 맺힌다)
+	"fan2_iv": 0.85, "fan2_n": 7, "fan2_spread": 1.2, "fan2_sp": 88.0,   # 2페이즈 조준 부채
+	# 틈 거품 줄: 간격, 내려오는 빠르기, 꺼지는 시간 (문 예고 동안 흐리게 맺힌다. 문이 닫힌 뒤부터 센다)
+	# 완화 (사용자: "지나치게 빡빡"): 간격 44 → 54, 꺼짐 1.6 → 0.9. 예전엔 문이 열린 뒤에도 1.1초 남아 집게 가위 예고와 겹쳤다
+	"col_dy": 54.0, "col_sp": 34.0, "col_fuse": 0.9,
 	"sc_at": 1.75, "sc_warn": 0.6, "sc_n": 7, "sc_gap": 0.07, "sc_sp": 112.0,   # 집게 가위: 문 시작 뒤 언제, 예고, 줄기당 발 수·간격·빠르기
 	"sc_a0": 0.85, "sc_a1": -0.45,   # 왼 집게가 쓰는 각도 (아래 기준 바깥 0.85 → 안쪽 넘어 -0.45). 오른 집게는 거울
 	"claw": Vector2(15.0, 7.0),   # 집게 자리 (보스 가운데에서)
+	"rest0": 0.5, "rest1": 1.6,   # 조준 부채를 쉬는 때 (문 시작 뒤 초)
+	# 겹 딱총 집게: 문 두 번에 한 번, 문 시작 뒤 L1_at 초에 조준 → 문이 닫힌 동안 날아가 문이 열린 뒤(약 2.2초) 그 자리에서 터진다.
+	# 예전엔 겹 박자가 문 닫힘과 겹쳐 틈에 갇힌 기체 발밑에서 고리가 터졌다 (완화)
+	"L1_at": 0.0, "L1_warn": 0.8, "L1_sp": 220.0, "L1_n": 8, "L1_rsp": 44.0,
 }
 
 static func crabgate_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "g", 3.0): _gate(g, e, false)
+	if P.tick(g, e, "g", CRAB.gate_iv): _gate(g, e, false)
 	if P.tick(g, e, "b", CRAB.fan_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan_n, CRAB.fan_spread, CRAB.fan_sp, "orb:pink")
 
 static func crabgate_2(g, e) -> void:
 	P.run_later(g, e)
 	# 가로 문도 함께 닫힌다 (번갈아)
-	if P.tick(g, e, "g", 2.6):
+	if P.tick(g, e, "g", CRAB.gate2_iv):
 		e.v.k = e.v.get("k", 0) + 1
 		_gate(g, e, e.v.k % 2 == 0)
 	if P.tick(g, e, "b", CRAB.fan2_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan2_n, CRAB.fan2_spread, CRAB.fan2_sp, "orb:red" if e.v.get("k", 0) % 3 == 0 else "orb:pink")
@@ -293,6 +300,7 @@ static func _scissors(g, e) -> void:
 static func _gate(g, e, flat: bool) -> void:
 	g.boss_attack(e)
 	e.v.gate_at = e.t
+	e.v.gn = e.v.get("gn", 0) + 1
 	var tp = g.target_for(e.x, e.y)
 	var o := {"warn": 1.1, "life": 0.5, "color": "ff7a50", "style": "water"}   # 물의 문 그림 (draw.gd _wall)
 	if not flat:
@@ -304,6 +312,7 @@ static func _gate(g, e, flat: bool) -> void:
 		g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw, "len": 520.0}))
 		_gap_column(g, gx, o.warn)
 		P.later(g, e, 1.1, func(g2, _e2):
+			_wash(g2, func(x, _y): return x < lw or x > g2.W - rw)
 			for y in [110.0, 230.0, 350.0]:
 				g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
 				g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
@@ -315,23 +324,30 @@ static func _gate(g, e, flat: bool) -> void:
 		g.beam(-10.0, 150.0 + top / 2.0, 0.0, o.merged({"width": top, "len": 300.0}))
 		g.beam(-10.0, g.H - bot / 2.0, 0.0, o.merged({"width": bot, "len": 300.0}))
 		P.later(g, e, 1.1, func(g2, _e2):
+			_wash(g2, func(_x, y): return (y > 150.0 and y < 150.0 + top) or y > g2.H - bot)
 			for x in [50.0, 135.0, 220.0]:
 				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
 				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
 	# 문이 다 열린 뒤 집게 가위
 	P.later(g, e, CRAB.sc_at, func(g2, e2): _scissors(g2, e2))
 
-## 문이 닫히기 직전부터 닫혀 있는 동안(예고 끝 0.6초 전 ~ 닫힘 끝)은 노리는 거품을 쉰다: 틈으로 거품이 몰려 피할 길이 막히지 않게
+## 문 예고가 시작되고 조금 뒤부터 닫혀 있는 동안은 노리는 거품을 쉰다: 틈으로 거품이 몰려 피할 길이 막히지 않게
 static func _gate_busy(g, e) -> bool:
 	var t0: float = e.v.get("gate_at", -99.0)
-	return e.t > t0 + 0.5 and e.t < t0 + 1.6
+	return e.t > t0 + CRAB.rest0 and e.t < t0 + CRAB.rest1
 
-## 문 틈 (세로 문의 가로 폭, 가로 문의 세로 폭). 임시값
-const CRAB_GAP := Vector2(54.0, 50.0)
+## 문이 닫히는 순간 문(물) 자리에 있던 탄은 물살에 쓸려 사라진다: 틈 밖의 거품이 문이 열린 뒤 그대로 덮치지 않게.
+## inside(x, y) 가 참인 자리가 문이다
+## 이름(tag) 붙은 탄(겹의 딱총 거품)은 쓸리지 않는다
+static func _wash(g, inside: Callable) -> void:
+	for b in g.bul:
+		if not b.dead and b.tag == "" and inside.call(b.x, b.y): g.clear_bullet(b)
+
+## 문 틈 (세로 문의 가로 폭, 가로 문의 세로 폭). 임시값. 완화: 54×50 → 68×62 (기체 그림 폭 32 가 거품 줄 양옆에 들어가게)
+const CRAB_GAP := Vector2(68.0, 62.0)
 
 # ── 중간보스 겹 (3구역에서만)
 const JELLY_BEAT := [2.6, 2.4]
-const CRAB_BEAT := [3.0, 2.6]
 
 ## 해파리 수인 겹 · 전류 사슬: 기체 높이 양쪽 벽에 전기 거품이 맺히고(1.1초 예고 띠) 그 사이로 가로 전류가 흐른다
 static func jellyfish_l1(g, e) -> void:
@@ -345,22 +361,25 @@ static func jellyfish_l1(g, e) -> void:
 		g2.efx("efx-temple-zap", 8.0, y, {"sc": 0.9, "a": 0.95})
 		g2.efx("efx-temple-zap", g2.W - 8.0, y, {"sc": 0.9, "a": 0.95, "flip": true}))
 
-## 수문 게 수인 겹 · 딱총 집게: 조준선(0.8초) 뒤 큰 거품이 쏜살같이 날아가 그 자리에서 꺼지며 느린 거품 고리
+## 수문 게 수인 겹 · 딱총 집게: 조준선(0.8초) 뒤 큰 거품이 쏜살같이 날아가 그 자리에서 꺼지며 느린 거품 고리.
+## 문 두 번에 한 번, 문 예고가 비칠 때(L1_at) 노린다: 터지는 때가 문이 열린 뒤라, 틈에 갇힌 동안 발밑에서 터지지 않는다
 static func crabgate_l1(g, e) -> void:
 	P.run_later(g, e)
-	if not _lbeat(g, e, "L1", 0, CRAB_BEAT): return
+	var gn: int = e.v.get("gn", 0)
+	if gn % 2 == 0 or gn == e.v.get("L1g", 0) or e.t < e.v.get("gate_at", 0.0) + CRAB.L1_at: return
+	e.v.L1g = gn
 	var tp = g.target_for(e.x, e.y)
 	var ex: float = e.x
 	var ey: float = e.y
 	var a: float = atan2(tp.y - ey, tp.x - ex)
 	var dist: float = clamp(Vector2(tp.x - ex, tp.y - ey).length(), 80.0, 400.0)
-	P.warn_line(g, ex, ey, a, 0.8, 7.0, "ff7a50", dist)
-	g.efx("efx-gather-cyan", ex + cos(a) * 10.0, ey + sin(a) * 10.0, {"sp": 0.5 / 0.8})
-	P.later(g, e, 0.8, func(g2, _e2):
+	P.warn_line(g, ex, ey, a, CRAB.L1_warn, 7.0, "ff7a50", dist)
+	g.efx("efx-gather-cyan", ex + cos(a) * 10.0, ey + sin(a) * 10.0, {"sp": 0.5 / CRAB.L1_warn})
+	P.later(g, e, CRAB.L1_warn, func(g2, _e2):
 		g2.efx("efx-temple-splash", ex + cos(a) * 10.0, ey + sin(a) * 10.0, {"sc": 0.8, "a": 0.8})
-		g2.shoot(ex, ey, a, 220.0, "bubblebig:cyan", {"fuse": dist / 220.0, "on_fuse": func(g3, b):
+		g2.shoot(ex, ey, a, CRAB.L1_sp, "bubblebig:cyan", {"tag": "Csnap", "fuse": dist / CRAB.L1_sp, "on_fuse": func(g3, b):
 			g3.efx("efx-temple-splash", b.x, b.y, {"sc": 1.3, "a": 0.9})
-			P.ring_at(g3, b.x, b.y, 8, 44.0, b.ang + PI / 8.0, "bubble:cyan", {"ghost": 0.3, "acc": 0.6, "max": 80.0})}))
+			P.ring_at(g3, b.x, b.y, CRAB.L1_n, CRAB.L1_rsp, b.ang + PI / 8.0, "bubble:cyan", {"ghost": 0.3, "acc": 0.6, "max": 80.0})}))
 
 # 두 번째 구역 보스: 유령선 선장 스칼렛 (scarlet.gd). 리라와 둘 중 하나가 나온다
 var more_bosses := [SC.new().boss]
