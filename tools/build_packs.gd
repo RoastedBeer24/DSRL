@@ -4,14 +4,27 @@
 # 그래서 플레이어는 내용이 바뀐 묶음만 받게 된다.
 extends SceneTree
 
-# 묶음 나누기: [이름, 경로 앞부분들]. 위에서부터 먼저 맞는 묶음에 들어간다. 브금은 곡마다 따로 나눈다.
-const GROUPS := [
-	["art", ["res://assets/characters/", "res://assets/bosses/"]],
-	["voice", ["res://assets/voice/"]],
-	["sfx", ["res://assets/audio/"]],
-	["font", ["res://assets/ui/fonts/"]],
-	["core", ["res://game/", "res://assets/"]],
+# 묶음 나누기. 한 파일만 바뀌어도 그 묶음을 통째로 다시 받으므로, 자주 바뀌는 것과 큰 것을 잘게 나눈다:
+#   code            game/ 전부 (스크립트·콘텐츠 데이터. 작고 자주 바뀐다)
+#   char-<id>       캐릭터 한 명의 도트·초상화·컷인 (assets/characters/<id>-…)
+#   skin-<id>       스킨 하나 (assets/characters/skins/<스킨 id>-…)
+#   boss-<id>       보스 한 명의 시트·초상화 (assets/bosses/<id>-…)
+#   fx-<앞말>       이펙트 시트를 이름의 첫 마디별로 (assets/fx/<앞말>-…, 공용 efx-<종류>-… 는 둘째 마디까지. 빛 번짐 glow/ 도 같은 묶음)
+#   music-<곡>      브금 곡마다
+#   bullets · enemies · ui · font · voice · sfx · misc   나머지는 폴더별
+# 파일이 새로 생기면 규칙대로 알아서 묶이므로, 캐릭터·보스·세계를 늘려도 이 파일은 고치지 않아도 된다.
+const DIRS := [
+	["font", "res://assets/ui/fonts/"],
+	["ui", "res://assets/ui/"],
+	["bullets", "res://assets/bullets/"],
+	["enemies", "res://assets/enemies/"],
+	["voice", "res://assets/voice/"],
+	["sfx", "res://assets/audio/"],
+	["code", "res://game/"],
+	["misc", "res://assets/"],
 ]
+# 인물 그림 파일 이름에서 인물 id 뒤에 붙는 말 (이 앞까지가 id)
+const PARTS := ["-sheet", "-portrait", "-cutin", "-idle"]
 
 func _init() -> void:
 	var args := {}
@@ -79,11 +92,26 @@ func _init() -> void:
 func _group(f: String) -> String:
 	if f.ends_with(".uid"): return ""
 	var name := f.get_file()
-	if f.begins_with("res://assets/audio/music-"): return name.trim_suffix(".import").get_basename()
-	for g in GROUPS:
-		for pre in g[1]:
-			if f.begins_with(pre): return g[0]
+	var stem := name.trim_suffix(".import").get_basename()
+	if f.begins_with("res://assets/audio/music-"): return stem
+	if f.begins_with("res://assets/characters/skins/"): return "skin-" + _who(name)
+	if f.begins_with("res://assets/characters/"): return "char-" + _who(name)
+	if f.begins_with("res://assets/bosses/"): return "boss-" + _who(name)
+	if f.begins_with("res://assets/fx/"):
+		# 공용 이펙트(efx-<세계 또는 종류>-…)는 둘째 마디까지, 나머지는 첫 마디(보스·캐릭터 id)별로
+		var a := stem.get_slice("-", 0)
+		return "fx-" + (a + "-" + stem.get_slice("-", 1) if a == "efx" else a)
+	for d in DIRS:
+		if f.begins_with(d[1]): return d[0]
 	return ""
+
+## 인물 그림 파일 이름 → 인물 id (예: fox-shrine-maiden-portrait-base.png → fox-shrine-maiden)
+func _who(name: String) -> String:
+	var best := -1
+	for p in PARTS:
+		var i := name.find(p)
+		if i > 0 and (best < 0 or i < best): best = i
+	return name.substr(0, best) if best > 0 else name.trim_suffix(".import").get_basename()
 
 func _walk(dir: String) -> Array:
 	var out: Array = []

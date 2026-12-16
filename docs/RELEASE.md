@@ -4,7 +4,7 @@
 
 1. 브랜치에 푸시하면 GitHub Actions(`build`)가 exe·apk·업데이트 묶음을 만들어 그 실행의 **Artifacts** 에 올린다 (확인용).
 2. `main` 에 푸시하면 같은 것을 배포 레포 **`dsrl-releases`** 의 Releases 에 `v<빌드 번호>` 로 올린다.
-3. 설치된 게임은 켤 때마다 `…/releases/latest/download/manifest.json` 을 보고, 바뀐 묶음만 받아 적용한다.
+3. 설치된 게임은 켤 때마다 `…/releases/latest/download/manifest.json` 을 보고, 바뀐 묶음만 받아 적용한다. 묶음은 코드·인물 한 명·이펙트 종류·곡 단위로 잘게 나뉘어 있다(`docs/ARCHITECTURE.md` '업데이트'). 바뀌지 않은 묶음은 지난 배포의 주소를 그대로 가리키므로 **지난 Releases 를 지우지 않는다.**
 
 빌드 번호는 Actions 실행 번호 + 100 이다. 코옵은 빌드 번호가 같은 기기끼리만 된다.
 

@@ -113,7 +113,7 @@ main.gd (Control, 창 전체)
 
 ## 자동 업데이트와 빌드
 
-- `tools/build_packs.gd` 가 내용을 묶음으로 나눈다: `core`(스크립트·작은 그림), `art`(캐릭터·보스), `sfx`, `font`, `voice`, 브금은 곡마다 하나. 묶음의 원본 해시가 지난 배포와 같으면 다시 만들지 않는다.
+- `tools/build_packs.gd` 가 내용을 묶음으로 잘게 나눈다(한 파일만 바뀌어도 그 묶음을 통째로 받으므로): `code`(game/ 전부), 캐릭터·스킨·보스는 한 명씩(`char-<id>`·`skin-<id>`·`boss-<id>`), 이펙트는 이름 첫 마디별(`fx-<보스·캐릭터 id>`, 공용은 `fx-efx-<종류>`), 브금은 곡마다, 나머지는 폴더별(`bullets`·`enemies`·`ui`·`font`·`voice`·`sfx`·`misc`). 새 파일은 규칙대로 알아서 묶이므로 캐릭터·보스를 늘려도 도구는 고치지 않는다. 묶음의 원본 해시가 지난 배포와 같으면 다시 만들지 않고 지난 주소를 그대로 쓴다(그래서 지난 Releases 를 지우면 안 된다). 묶음 이름을 바꾸면 그 묶음은 처음 한 번 새로 받는다.
 - `boot/boot.gd` 가 실행할 때 `manifest.json` 을 받아, 실행 파일에 든 것(`boot/build.json`)보다 새 묶음만 내려받고 `load_resource_pack` 으로 덮어씌운다.
 - `.github/workflows/build.yml` 이 exe·apk·묶음을 만들고, `main` 푸시 때 배포 레포의 Releases 에 올린다. 절차는 `docs/RELEASE.md`.
 
