@@ -17,6 +17,10 @@
    "face": "angry",
    "text": "하늘이 찢어진 자리. 성채로 밀려온 것들은 모두 여기서 나왔다."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "눈이 오지 않는 산이군. 이곳의 겨울은 누가 가져갔나."
+  },
   "temple": {
    "face": "base",
    "text": "물 아래로 성벽이 보인다. 가라앉은 왕국에도 끝까지 남은 파수가 있었겠지."
@@ -426,6 +430,100 @@
     "who": "me",
     "face": "soft",
     "text": "……이제 알겠다. 편지의 첫 줄은 받는 이의 이름이다."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "눈보라 냄새. 북쪽에서 왔구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "시그리다. 결투의 예로 이름을 묻겠다. 그대의 이름은."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "코하쿠. 흰 여우였던 거."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "였던, 이라. 지금은 무엇이지."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "지금은 배웅하는 쪽. 들어오는 건 다 보내."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "그렇다면 나를 보내 보아라. 이름은 새겼다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "예의 바르네. 그래도 베여."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불은 이름이 없어. 남의 거라서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "성채의 그 애도 언젠가 혼자 남아. 너처럼."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그래서 나는 성벽 위에서 기다리지 않는다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……베였네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "좋은 결투였다. 그대의 이름은 이미 새겼다. 하나 더 새겨도 되겠나."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "누구."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그대가 잃은 사람. 이름을 말해 다오."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……그건 내가 갖고 있을래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알겠다. 그럼 빈칸으로 새기마. 언젠가 그대가 채우도록."
    }
   ]
  },

@@ -17,6 +17,10 @@
    "face": "resolute",
    "text": "저 빛이다. 이 몸을 신전에서 끌어낸 빛. ……이번에는 눈을 돌리지 않겠다."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "해가 없는 하늘이로구나. 아니, 누가 꺼 버린 게야."
+  },
   "temple": {
    "face": "base",
    "text": "신전 계단이 물에 잠겼구나. 몇 칸이 남았는지 먼저 세게 된다."
@@ -451,6 +455,100 @@
     "who": "me",
     "face": "soft",
     "text": "닫거든 볕 쬐러 오너라. 신전 계단 셋째 칸, 해가 가장 오래 드는 자리다."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왕관이네. 무거워 보여."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "이 몸 앞에서 고개도 숙이지 않는구나. 그대가 이 하늘의 주인이냐?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "주인. 맞아. 다들 가서 나밖에 안 남았거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "해를 잃었구나. 이 몸도 잃었느니라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "나는 검은 해였어. 다시는 안 떠."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "해는 지면 다시 뜨느니라. 뜨지 않는 해는 누가 묶어 둔 해뿐이다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "고개 안 숙이네. 꺾어 줄까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불, 네 해보다 오래 탈걸."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "네 도둑도 언젠가 담장을 못 넘어."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그 녀석 이야기는 함부로 하지 말거라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……무릎이 꺾였어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꿇어도 좋으니라. 다만 다시 일어서거라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "일어서면 뭐가 있는데."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "아침이 있지. 이 몸은 내일 아침이 기한이라, 그것밖에 모르느니라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……가. 네 해 찾으러."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "고맙다는 말은 하지 않겠다. 그대가 웃을 때 하마."
    }
   ]
  },

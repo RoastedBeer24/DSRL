@@ -17,6 +17,10 @@
    "face": "angry",
    "text": "찢어진 하늘 아래로 이름 없는 혼이 흘러간다. 하나도 빠짐없이 따라간다."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "명부에 없는 하늘이다. 이곳의 혼은 내 소관이 아니다."
+  },
   "temple": {
    "face": "base",
    "text": "물밑에 가라앉은 혼이 많다. 노래에 붙잡혀 올라오지 못한다."
@@ -426,6 +430,100 @@
     "who": "boss",
     "face": "smile",
     "text": "……닫을게. 또 불리려면, 나는 따로 있어야 하니까."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "명부를 든 손님. 사신이구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "시오리다. 너는 산 자다. 명부에 없다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그 애는 있어? 네 명부에."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "다른 갈래의 명부는 내 소관이 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그럼 쓸모없네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "쓸모는 내가 정하지 않는다. 길을 막으면 지나간다. 그게 규칙이다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "차갑네. 나랑 비슷해."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불도 거둘 거야? 주인은 없는데."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "너도 혼자 다 떠안지? 그러다 먼저 가."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그래서 시끄러운 게 따라다닌다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……그 애는, 잘 갔을까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너는 한 번도 그 이름을 부르지 않는군."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "부르면 뭐가 달라져."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "이름을 불러 줘야 혼이 길을 찾는다. 그게 배웅이다."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……아직, 못 불러."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 부를 수 있을 때까지 살아라. 그것도 규칙이다."
    }
   ]
  },

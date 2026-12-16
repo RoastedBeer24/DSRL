@@ -17,6 +17,10 @@
    "face": "base",
    "text": "균열 중심부. 발령자 본 기체. 임무, 균열 봉쇄. 재확인 완료."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "진입. 하늘 봉합부 다수, 품질 불량. 수작업으로 추정."
+  },
   "temple": {
    "face": "base",
    "text": "해상 공역. 수면 아래에서 음향 신호. 같은 선율이 반복되고 있습니다."
@@ -344,6 +348,105 @@
     "who": "boss",
     "face": "smile",
     "text": "닫을게. 늦지 않게, 가져가."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "차가운 불빛. 이번엔 기계구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "본 기체는 FA-00. 균열 봉쇄 임무 중입니다. 귀 기체의 소속을 밝히십시오."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "소속. 없어. 같이 있던 애가 죽어서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……확인."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그 말, 버릴 때도 했지? 후속기 버릴 때. 확인, 한마디."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사실입니다. 해당 발화 이후 기록에 '사유 불명' 항목이 하나 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "사유 불명. 나도 그거 하나 있어. 이 웃음."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "정확하네. 그래도 맞아."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불은 기록에 없지? 남의 거라서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "후속기도 언젠가 멈춰. 그때도 확인, 할 거야?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "……응답 보류."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……멈췄네, 나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "보고. 귀 기체의 웃음은 표정과 체온이 일치하지 않습니다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그래서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "본 기체의 사유 불명 항목과 같은 종류로 분류합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……그 항목, 지우지 마. 나도 안 지울게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "확인. ……이번 확인은, 다른 뜻입니다."
    }
   ]
  },

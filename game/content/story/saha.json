@@ -17,6 +17,10 @@
    "face": "serious",
    "text": "여기서부턴 값을 못 매기겠다. 전부 섞여 있어."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "남의 집 같은데 문이 다 열려 있네. 지키는 사람도, 훔쳐 갈 것도 없나 봐."
+  },
   "temple": {
    "face": "grin",
    "text": "물밑에 배가 몇 척이야. 보물은 많겠는데, 건지러 내려가고 싶진 않네."
@@ -426,6 +430,100 @@
     "who": "me",
     "face": "serious",
     "text": "넌 내가 찾은 걸로 해 둘게. 또 잃어버리면, 또 찾으러 올게."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손이 가볍네. 도둑이지?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "칭찬으로 들을게. 근데 여기엔 훔칠 게 없어 보이는데."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "있어. 이 불. 훔쳐 갈래?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그건 네 것도 아니잖아. 남이 두고 간 거지."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "눈이 좋네. 그 눈, 감겨 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그건 사양할게. 매일 아침 담장 너머로 볼 얼굴이 있거든."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "빠르네. 근데 빈손이야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이건 못 훔쳐. 손을 데어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "담장 너머 그 사람도 언젠가 문을 닫아. 무화과는 썩고."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "그럼 문 열 때까지 또 가져가면 돼."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……매일 간다고? 대답 없어도?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "대답은 가끔 와. 대부분은 무화과만 없어지고."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그게 뭐가 좋아."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "없어졌다는 건, 누가 받았다는 거야."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "잃어버린 거 찾아 주는 게 도둑의 부업인데, 네 건 내가 못 찾겠다. 직접 찾아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……훔쳐 갈 줄 알았는데. 시시한 도둑이네."
    }
   ]
  },

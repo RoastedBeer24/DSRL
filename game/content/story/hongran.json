@@ -17,6 +17,10 @@
    "face": "serious",
    "text": "하늘 찢어지는 소리. 장 파하는 북소리보다 기분 나빠."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "손님 하나 없는 하늘이네. 장사하기엔 영 글렀다."
+  },
   "temple": {
    "face": "base",
    "text": "가라앉은 보물이 잔뜩이겠네. ……건질 사람이 없으면 그냥 바다 거지만."
@@ -426,6 +430,100 @@
     "who": "me",
     "face": "laugh",
     "text": "천천히 와. 빨리 갚으면 재미없어."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "장사꾼 손님이네. 돈 냄새가 나."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "어라, 유부 두 장 흥정하던 무녀 손님? ……아니네. 눈이 달라."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그건 다른 나야. 그때는 값을 깎을 줄도 알았지."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "지금은?"
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "지금은 안 깎아. 그냥 다 가져가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 장사가 아니라 강도야. 내 장터에선 그렇게 안 해."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "값이 얼마야, 네 목숨."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불은 공짜로 받았어. 남이 두고 간 거."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "사라진 손님들, 다시는 안 와. 장부 덮어."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "장부는 내가 덮을 때 덮어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……졌다."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "내기였으면 내 판돈은 뭐로 줄 건데?"
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "줄 게 없어. 다 보냈거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 외상으로 달아 둘게. 갚으러 와야지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……외상 받는 장사꾼도 있어?"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그 웃음은 얼마를 줘도 못 사겠더라. 그러니까 팔지 마. 그게 외상이야."
    }
   ]
  },

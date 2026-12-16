@@ -17,6 +17,10 @@
    "face": "angry",
    "text": "하늘 끝이 찢어진 자리. 내 하늘을 더럽힌 값은 여기서 받아 가마."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "불의 냄새가 난다. 내 불은 아니군. ……여우의 불이다."
+  },
   "temple": {
    "face": "base",
    "text": "바다 위 신전이라. 숨 쉴 때마다 불꽃이 쉿쉿거린다. 오래 있을 데는 못 되는군."
@@ -421,6 +425,100 @@
     "who": "me",
     "face": "base",
     "text": "……돌아가면 계단부터 고쳐야겠군. 넘어지는 소리가 너무 크다."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뜨겁다. 용이구나."
+   },
+   {
+    "who": "me",
+    "face": "proud",
+    "text": "화룡 이그나다. 내 하늘을 지나는 길을 막는 것이냐."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "혼자가 편하지? 높은 데 혼자."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……무엇이 하고 싶은 말이냐."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "곁에 둔 건 언젠가 먼저 가. 그러니까 처음부터 두지 마."
+   },
+   {
+    "who": "me",
+    "face": "lonely",
+    "text": "……그 말은, 아는 말이구나."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "큰 불이네. 그래도 안 뜨거워."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "봐, 내 불도 커. 남한테 받은 거지만."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "매일 떨어지는 그 애, 언젠가 안 일어나."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "루카를 입에 올리지 말거라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……불이 줄어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "빌린 불이라 했느냐. 빌린 불은 주인 흉내를 내지 않는다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그럼 내 불은 어디 있는데."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "꺼지지 않았다면 안에 있겠지. 작아도 네 것이다. 그걸로 타거라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……용한테 훈계 들을 줄은 몰랐네."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "서열 2위의 훈계다. 귀하게 들어라."
    }
   ]
  },

@@ -17,6 +17,10 @@
    "face": "angry",
    "text": "여기야. 그 목소리가 들리던 데. ……두 번은 안 넘어가."
   },
+  "rift_youkai": {
+   "face": "serious",
+   "text": "산꼭대기가 닫혀 있어. 꿰맨 자국이…… 서툴러. 그 바보 솜씨야."
+  },
   "temple": {
    "face": "base",
    "text": "물밑에서 노래가 올라와. 끝을 못 맺는 노래는 장례 때도 안 불러."
@@ -349,6 +353,125 @@
     "who": "me",
     "face": "smirk",
     "text": "한꺼번엔 못 해. 하나씩이야. ……귀찮게 됐네."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "……아. 냄새가 같네."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "……코하쿠?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 어서 와. 많이 늦었네."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그 머리. 그 불. ……내 거잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네가 두고 간 거야. 산꼭대기에. 반쯤 봉한 균열하고 같이."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "……그 갈래의 나는."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "아침에 찾았어. 전날 밤엔 내 방 앞에 한참 서 있었다며. 깨우지 그랬어."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "이번엔 안 보내. 여기 있어. 내 하늘에서, 영영."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……이 바보."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "봐, 네 불이야. 나한테 더 잘 어울리지?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "왜 혼자 갔어. ……대답하지 마. 알아. 나 때문이지."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "문만 두드렸으면 따라갔어. 같이 갔으면, 그게 나았어."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "안 나아. 하나도."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……불이 꺼져. 네 불인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가져. 그 갈래에 남은 내 몫이야."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "동정이야? 살아서 돌아온 쪽이."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "배웅이야. 그쪽의 내가 못 하고 간 거. ……혼자 두고 가서, 미안."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "그 말. 그 애한테 듣고 싶었어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그리고 내 일은 이제 그만해. 너는 맞이하는 쪽이잖아."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……쿠로하."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "응. 거기도 아침 오면, 웃어. 지금 그 얼굴 말고."
    }
   ]
  },

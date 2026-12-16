@@ -33,6 +33,10 @@
    "face": "base",
    "text": "주소가 지워진 봉투 같은 게 잔뜩 떠다녀. 다 어디로 가던 거였을까."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "우체통이 없어. 아니 우체통은커녕 문패도 없어. 여긴 누가 살아?"
+  },
   "dokkaebi": {
    "face": "base",
    "text": "장터 문에 '보름달 지면 파함'이라고 붙어 있어. 그 전에 지나가야지."
@@ -431,6 +435,105 @@
     "who": "boss",
     "face": "base",
     "text": "하늘은 닫을게. 편지는 찢어진 데로 가는 게 아니라, 길로 가는 거니까."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "편지 있…… 아, 아니다. 받는 사람이 없네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가방이 무겁네. 받을 사람 없는 편지는 어떻게 해?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "반송은 없어. 받을 사람이 없으면 받을 사람을 찾아."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "수취인 부재. 그 말, 익숙하지?"
+   },
+   {
+    "who": "me",
+    "face": "teary",
+    "text": "……열한 번 받았어. 그 말."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "열두 번째도 그럴 거야. 그만 써."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니. 열두 번째는 직접 들고 가. 그게 내 일이야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "빨리 나네. 편지보다 빨라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불로 편지를 태우면, 받을 사람이 없어도 되는데."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "문 앞까지 가도 안 열어 줄 수도 있어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그럼 문 밑으로 넣지 뭐."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……나도, 쓸 수 있어? 편지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "써. 받는 사람은 누구야?"
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "이제 없는 사람."
+   },
+   {
+    "who": "me",
+    "face": "teary",
+    "text": "그래도 써. 반송은 없어. 내가 틈 끝까지 들고 갈게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……첫 줄을 모르겠어."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "다들 그래. 첫 줄만 쓰고 못 부친 사람도 알아."
    }
   ]
  },

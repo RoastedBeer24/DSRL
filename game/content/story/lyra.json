@@ -17,6 +17,10 @@
    "face": "sad",
    "text": "소리가 멀어. 바로 앞에서 불러도 객석 끝에서 듣는 것 같아."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "관객이 한 명도 없어. ……아니, 한 명 있네. 웃고 있어."
+  },
   "temple": {
    "face": "base",
    "text": "셋째 계단까지 잠겼네. 마린은 오늘도 계단 끝에서 물을 재고 있겠지."
@@ -431,6 +435,100 @@
     "who": "me",
     "face": "smile",
     "text": "……오늘 공연은 여기까지예요. 끝까지 들어 줘서 고마워요."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "노래하는 사람이구나. 한 곡 해 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "신청곡 받아요~ 무슨 노래로 할까?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "장례 노래. 그 애 보낼 때 못 불렀어."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "……그런 노래도 불러. 근데 끝까지 들어 줘야 해."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "끝까지 듣고, 너도 보낼 거야."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "그럼 끝나지 않게 부를게. 관객이 일어날 때까지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "목소리가 떨려. 무서워?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불은 박자를 몰라. 그냥 태워."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "노래가 끝나면 다 가. 무대엔 너 혼자 남아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 남아. 객석에 한 명은 꼭 있어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……끝났어?"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "아직. 마지막 소절은 네가 울어야 끝나."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "안 울어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 계속 부를게. 다음 무대에서도, 그다음 무대에서도."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……시끄러운 가수네."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "응. 앙코르는 네가 진짜로 웃을 때 할게."
    }
   ]
  },

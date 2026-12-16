@@ -17,6 +17,10 @@
    "face": "serious",
    "text": "소리가 멀어요. 제 시위 소리까지요."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "여기는 기다리는 하늘이네요. 기다리는 사람이 없는데도요."
+  },
   "temple": {
    "face": "base",
    "text": "물 위에서는 거리가 가까워 보여요. 조금 더 멀리 겨눠야겠어요."
@@ -421,6 +425,100 @@
     "who": "boss",
     "face": "base",
     "text": "가. 그 나무한테 한 말, 지켜."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "활을 들었네. 겨누는 게 일이야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "겨누고, 기다려요. 그게 제 일이에요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "기다려 봤자 안 와. 그 애는 다녀온다는 말도 없이 갔어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그래서 저는 꼭 말하고 가요. 다녀올게요, 라고."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "말해도 못 돌아오면?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래도 말해요. 기다리는 사람한테는 그 말이 자리가 되니까요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "잘 겨누네. 숨도 안 흔들려."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불은 겨눌 필요가 없어. 다 태우니까."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "숲의 그 사람도 결국 붙잡지 못해. 너도 떠나."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "떠나는 거랑 버리는 건 달라요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……그 말, 들었으면 달랐을까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "모르겠어요. 그래도 그분이 말을 못 하고 간 건, 당신 탓은 아니에요."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그럼 누구 탓이야."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "아무 탓도 아니에요. 그래서 더 아픈 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……가. 다녀온다고 말하고 왔지?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 그러니까 돌아가야 해요."
    }
   ]
  },

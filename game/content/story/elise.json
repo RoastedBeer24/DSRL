@@ -17,6 +17,10 @@
    "face": "smug",
    "text": "균열 안쪽 시간 흐름, 측정 불가. 좋아. 모르는 게 남아 있다는 건 좋은 거다."
   },
+  "rift_youkai": {
+   "face": "base",
+   "text": "흥미롭군! 갈래끼리 맞닿은 경계야. 측정할 게 산더미지!"
+  },
   "temple": {
    "face": "base",
    "text": "바다가 노래로 움직인다고? 박자가 흔들리면 파도가 높아지는군. 비선형이다."
@@ -436,6 +440,100 @@
     "who": "me",
     "face": "flustered",
     "text": "……어째서 다들 그 소리를 하는 거지."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "박사님 손님이네. 시간을 만진 냄새가 나."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "잘 아는군! 내가 도시 시간을 3분 엉키게 한 천재지."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 하루만 되돌려 줘. 딱 하루. 그날 아침으로."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "하, 하루? 3분도 못 푼 걸 하루라니. ……못 해."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "천재라며."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "할 수 있었으면 나부터 했지. 되돌리고 싶은 3분, 나도 있으니까."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "계산 잘하네. 근데 늦어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이 불, 측정해 볼래? 손 넣어서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "네가 만든 인형도 언젠가 멈춰. 그건 못 되돌려."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그러니까 멈추기 전에 고치러 가는 거지!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "……되돌릴 수 없으면, 뭘 해."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "앞으로 가는 걸 고쳐. 되돌리는 건 이론상 불가능하지만, 고치는 건 가능하거든."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그게 위로야?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "위로 같은 건 할 줄 몰라! 이건 그냥…… 측정 결과야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……박사님 손님, 거짓말 못 하네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "측정은 거짓말 안 해. 네 웃음, 수치로는 0이야. 그거 고쳐."
    }
   ]
  },
