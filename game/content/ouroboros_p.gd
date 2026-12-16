@@ -5,7 +5,7 @@
 #       고유 구조 '여유'(천천히 움직이거나 서 있으면 차고, 빠르게 움직이면 천천히 준다. 찰수록 숨결이 크고 진해진다.
 #       기체 둘레의 뱀 고리가 여유만큼 이어지고, 가득 차면 제 꼬리를 문다) /
 #       날갯짓 도약(검은 날개를 한 번 치고 뛰어오른다. 날갯짓 바람이 떠난 자리 둘레의 적을 친다) /
-#       버스트 '한입'(검은 비늘의 뱀 고리가 기체 둘레에서 넓어지며 닿는 투사체를 전부 삼킨다: 적 탄, 제 탄, 아군의 탄.
+#       버스트 '순환의 종점'(검은 비늘의 뱀 고리가 기체 둘레에서 넓어지며 닿는 투사체를 전부 삼킨다: 적 탄, 제 탄, 아군의 탄.
 #       삼킬수록 고리가 굵어지고 꼬리부터 금빛이 차오른다. 마지막에 용의 턱이 위아래에서 닫혀 화면째 삼키고,
 #       한 박자 뒤 제 꼬리를 문 금빛 고리가 번쩍이며 화면의 적 모두에게 삼킨 만큼 돌려준다. 최소 피해는 없다).
 # 담뱃대·연기·금화는 쓰지 않는다(사용자 확정). 용의 숨결·발톱·날개(바람)·꼬리·꼬리 문 뱀 고리만 쓴다.
@@ -17,7 +17,7 @@ extends RefCounted
 const D = preload("res://game/run/draw.gd")
 const C = preload("res://game/core/cfg.gd")
 const UP := -PI / 2.0
-# 버스트 '한입'의 도트 그림 (scripts/make-ouro-art.py 가 만든다. 2배 밀도)
+# 버스트 '순환의 종점'의 도트 그림 (scripts/make-ouro-art.py 가 만든다. 2배 밀도)
 const T_SCALE = preload("res://assets/characters/ouroboros-maw-scale.png")   # 24×48: 위 칸 검은 비늘, 아래 칸 금빛 비늘
 const T_HEAD = preload("res://assets/characters/ouroboros-maw-head.png")     # 70×116: 위 칸 검은 머리, 아래 칸 금빛 머리 (오른쪽을 본다)
 const T_RING = preload("res://assets/characters/ouroboros-maw-ring.png")     # 336×336: 제 꼬리를 문 금빛 고리
@@ -37,7 +37,7 @@ var color := Color("e8b84a")
 var unlock := true
 var unlock_all := ["igna", "aurelia", "turtle", "phoenix"]   # 용의 둥지 보스 전부를 각 한 번 이상 쓰러뜨리면 해금 (index.gd 의 unlock_left)
 var price := 0
-var burst_name := "한입"
+var burst_name := "순환의 종점"
 # 대시: 날갯짓 도약 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
 var dash := {"kind": "leap"}
 
@@ -54,7 +54,7 @@ const BREATH := {"gap": 0.24, "near": 8.4, "far": 0.74, "d0": 100.0, "d1": 280.0
 const EASE := {"fill": 1.0, "drain": 2.2, "slow": 1.25, "dmg": 0.35, "size": 0.4, "start": 0.5}
 # ── 대시: 날갯짓 도약. 떠나는 자리 둘레 r 안의 적에게 dmg (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
 const FLAP := {"dmg": 26.0, "r": 30.0}
-# ── 버스트 '한입' (전부 임시값)
+# ── 버스트 '순환의 종점' (전부 임시값)
 #   ① 고리: 검은 비늘의 뱀이 제 꼬리를 문 채 기체 둘레를 돈다. 반지름 r0 → r1 로 넓어진다(dur × grow 초에 다 넓어지고, 그 뒤로는 그대로 돈다).
 #      고리(굵기의 절반 + band)에 닿은 것을 전부 삼킨다: 적 탄(하나에 per), 제 탄과 아군의 탄(그 탄의 피해를 그대로 품는다).
 #      고리에 닿은 적에게는 초당 touch 의 약한 피해(tick 초마다). 삼킬수록 고리가 굵어지고(w0 → w1) 꼬리부터 금빛이 차오른다.
@@ -88,7 +88,7 @@ var info := {
 	"skills": [
 		["기본 공격", "고리뱀. 제 꼬리를 문 작은 뱀 고리가 양옆에서 번갈아 굴러 나가 적을 쫓아가 물고, 주인에게 돌아온다."],
 		["보조", "용왕의 숨결. 느긋하게 내쉬는 금빛 숨결이 곧게 올라가며 적을 꿰뚫는다. 가까울수록 세다. 천천히 움직이거나 서 있으면 '여유'가 차서 숨결이 크고 진해진다(빠르게 움직이면 천천히 준다)."],
-		["버스트", "한입. 검은 뱀 고리가 둘레로 넓어지며 닿는 탄을 전부 삼킨다. 적의 탄도, 제 탄도, 아군의 탄도. 삼킬수록 고리에 금빛이 차오르고, 마지막에 용의 턱이 화면째 삼킨 뒤 삼킨 만큼 화면의 적 모두에게 돌려준다. 삼킨 것이 없으면 피해도 없다."],
+		["버스트", "순환의 종점. 검은 뱀 고리가 둘레로 넓어지며 닿는 탄을 전부 삼킨다. 적의 탄도, 제 탄도, 아군의 탄도. 삼킬수록 고리에 금빛이 차오르고, 마지막에 용의 턱이 화면째 삼킨 뒤 삼킨 만큼 화면의 적 모두에게 돌려준다. 삼킨 것이 없으면 피해도 없다."],
 		["대시", "날갯짓 도약. 검은 날개를 한 번 치고 뛰어오른다. 날갯짓 바람이 떠난 자리 둘레의 적을 친다."],
 	],
 }
@@ -387,7 +387,7 @@ func _update_dash_fx(_g, p, dt: float) -> void:
 		k.tail.t += dt
 		if k.tail.t > TAIL.t + 0.15: k.tail = {}
 
-# ══ 버스트: 한입
+# ══ 버스트: 순환의 종점
 func _cap(p) -> float:
 	return BU.cap * (HUN.cap if p.up.hunger > 0 else 1.0)
 
@@ -626,7 +626,7 @@ func _wing(c: CanvasItem, sh: Vector2, sd: float, L: float, base: float, open: f
 	c.draw_polyline(edge, Color(GOLD, 0.55 * a), 1.0, true)
 	for j in 4: c.draw_line(sh, tips[j], Color(GOLD, (0.6 if j == 0 else 0.3) * a), 1.5 if j == 0 else 1.0, true)
 
-# ── 버스트 '한입' 그리기
+# ── 버스트 '순환의 종점' 그리기
 ## 비늘 띠로 그린 뱀 고리: 머리(각도 ha)가 시계 방향으로 돌고, 몸은 그 뒤로 한 바퀴 이어져 꼬리 끝이 머리의 입가에 닿는다.
 ## w 굵기, grow 몸이 뻗어 나온 정도(0~1), gold 금빛이 꼬리부터 차오른 정도(0~1), bumps 삼킨 것이 몸을 타고 넘어가는 자리 [머리에서의 거리, 세기]
 func _serpent(c: CanvasItem, ctr: Vector2, r: float, w: float, ha: float, grow: float, gold: float, a: float, bumps: Array = []) -> void:
