@@ -8,6 +8,8 @@ const C = preload("res://game/core/cfg.gd")
 const UI = preload("res://game/core/ui.gd")
 const Content = preload("res://game/content/index.gd")
 const Shop = preload("res://game/content/shop.gd")
+const Story = preload("res://game/core/story.gd")
+const Inp = preload("res://game/core/inp.gd")
 
 var ui
 var bad: Array = []
@@ -81,6 +83,102 @@ func _init() -> void:
 	for c in Content.characters():
 		var bn: String = Shop.burst_name(c)
 		chk("컷인 버스트 이름", bn, ui.fit(bn, 128.0, ["l", "m"]), 128.0)
+	_screens()
 	for b in bad: print(b)
 	print("넘침 %d" % bad.size())
 	quit()
+
+## 화면별 점검: 결과·제목·정보창·강화·대화·HUD·설정·로비. 칸 폭은 각 화면 코드의 배치를 옮겨 적었다
+func _screens() -> void:
+	var chars: Array = Content.characters()
+	var ups: Array = Content.common_upgrades().duplicate()
+	for c in chars: ups += c.upgrades()
+	var longest_up := ""
+	for u in ups:
+		if ui.width(u.name, "s") > ui.width(longest_up, "s"): longest_up = u.name
+	for c in chars:
+		# 결과 (result.gd): 대사는 폭 C.W-24 작은 글씨로 감싸고 3줄까지
+		for q in [c.quotes.win, c.quotes.lose]:
+			var n: int = ui.wrap(q, C.W - 24.0, "s").count("\n") + 1
+			if n > 3: bad.append("결과 대사 %d줄: %s" % [n, q])
+		# 제목 (title.gd): '칭호  이름' 보통 글씨 한 줄, 잠김 메뉴 단추(폭 160), 해금 안내
+		chk("제목 칭호·이름", "%s  %s" % [c.title, c.name], "m", C.W - 8.0)
+		var need: String = str(c.get("unlock_boss")) if c.get("unlock_boss") else ""
+		if need != "":
+			var bd = Content.find_boss(need)
+			var bn: String = bd.name if bd != null else need
+			chk("제목 해금 단추", "%s 격파 후 해금" % bn, "m", 152.0)
+			chk("제목 해금 안내", "%s%s 한 번 쓰러뜨리면 해금할 수 있습니다" % [bn, Shop.josa(bn, "을", "를")], "s", C.W - 8.0)
+		chk("제목 해금 단추", "해금하기 (차원석 %d)" % Content.price(c), "m", 152.0)
+		chk("제목 해금 안내", "한 번 더 누르면 차원석 %d 개로 해금합니다" % Content.price(c), "s", C.W - 8.0)
+		# 캐릭터 정보창 (charinfo.gd): 칭호·이름은 x 122 부터 상자 안(오른쪽 끝 252)
+		chk("정보창 칭호", c.title, "s", 130.0)
+		chk("정보창 이름", c.name, ui.fit(c.name, 130.0, ["l", "m"]), 130.0)
+		for sk in c.info.skills: chk("정보창 기술 이름", sk[0], "s", C.W - 46.0)
+		# 상점: 스킨 해제 알림
+		chk("상점 알림", "%s%s 기본 모습으로 되돌렸습니다" % [c.name, Shop.josa(c.name, "을", "를")], "s", C.W - 12.0)
+		# 강화 화면 머리 상자 이름
+		chk("강화 화면 이름", c.name, "s", C.W - 132.0)
+		# 대화 (dialogue.gd): 보통 글씨 폭 C.W-32 로 4줄, 넘치면 작은 글씨 5줄까지
+		for bid in _story_bosses(c.id):
+			for sc in _story_scenes(c.id, bid):
+				for l in Story.lines(c.id, bid, sc):
+					var n: int = ui.wrap(l.text, C.W - 32.0, "m").count("\n") + 1
+					if n > 4:
+						var ns: int = ui.wrap(l.text, C.W - 32.0, "s").count("\n") + 1
+						if ns > 5: bad.append("대화 %s: 작은 글씨로도 %d줄" % [l.id, ns])
+		# 구역 시작 한마디 (hud.gd): 상자가 줄 수에 맞춰 자라므로 줄 수만 본다 (상자 130 + 22 + 줄마다 15 가 화면 아래 버스트 게이지 위)
+		var zs: Dictionary = Story._doc(c.id).get("_zones", {})
+		for wid in zs:
+			var n: int = ui.wrap(str(zs[wid].get("text", "")), C.W - 160.0, "m").count("\n") + 1
+			if n > 6: bad.append("구역 한마디 %s %s: %d줄" % [c.id, wid, n])
+	# 결과: 고른 강화 (4구역 × 2번을 가장 긴 이름으로) 가 단추 위까지
+	var picks: Array = []
+	for i in 8: picks.append(longest_up)
+	var pn: int = ui.wrap(" · ".join(picks), C.W - 40.0, "s").count("\n") + 1
+	if pn > 4: bad.append("결과 고른 강화 %d줄 (4줄까지)" % pn)
+	# 강화 카드: 실제 꼬리표
+	for u in ups:
+		for tag in ["공용", "새 강화", "바로 적용", "%d단계 → %d단계" % [int(u.max) - 1, int(u.max)]]:
+			if ui.width(u.branch, "s") + ui.width(tag, "s") + 8.0 > 238.0: bad.append("강화 갈래+꼬리표: %s %s %s" % [u.id, u.branch, tag])
+	# HUD: 보스 페이즈 한마디 상자 이름, 중간보스 이름표 (codex 항목에서 이미 봄)
+	# 설정 (settings.gd): 이름표(x 16) 와 오른쪽 값(C.W-16 에 오른쪽 맞춤) 사이 8 이상
+	var setting_rows := [
+		["터치 이동", ["◀ 조이스틱 ▶", "◀ 끌어서 이동 ▶"]], ["화면 맞춤", ["◀ 자동 ▶", "◀ 정수 배율 ▶", "◀ 꽉 채우기 ▶"]],
+		["빛 번짐", ["◀ 약하게 ▶", "◀ 보통 ▶", "◀ 강하게 ▶"]], ["글자 속도", ["◀ 느리게 ▶", "◀ 빠르게 ▶"]],
+		["이름 (같이 하기)", ["가나다라마바사아자차"]], ["두 번 눌러 버스트", ["켬"]], ["본 대화 건너뛰기", ["켬"]], ["초당 프레임 표시", ["켬"]],
+	]
+	for r in setting_rows:
+		for v in r[1]:
+			if ui.width(r[0], "m") + ui.width(v, "m") + 8.0 > C.W - 32.0: bad.append("설정 줄: %s / %s" % [r[0], v])
+	for l in ["전체 음량", "조이스틱 감도", "조이스틱 크기", "터치 이동 감도", "쓸기 감도"]: chk("설정 막대 이름", l, "m", 108.0)
+	for l in ["저속(집중)", "일시정지"]: chk("설정 키 이름", l, "m", 130.0)
+	for l in ["▶ 진행 초기화 (차원석·해금·스킨·기록)", "▶ 설정까지 전부 초기화", "▶ 키 설정 기본값으로"]: chk("설정 실행 줄", l, "m", C.W - 32.0)
+	# 키 이름 칸 52 (작은 글씨)
+	var kc: Array = [KEY_BACKSPACE, KEY_INSERT, KEY_DELETE, KEY_HOME, KEY_END, KEY_PAGEUP, KEY_PAGEDOWN, KEY_CAPSLOCK, KEY_NUMLOCK, KEY_SCROLLLOCK,
+		KEY_PRINT, KEY_PAUSE, KEY_MENU, KEY_KP_MULTIPLY, KEY_KP_SUBTRACT, KEY_KP_ADD, KEY_KP_DIVIDE, KEY_KP_PERIOD, KEY_KP_ENTER, KEY_META, KEY_BRACKETLEFT, KEY_SEMICOLON, KEY_APOSTROPHE]
+	for k in range(KEY_F1, KEY_F12 + 1): kc.append(k)
+	for k in range(KEY_KP_0, KEY_KP_9 + 1): kc.append(k)
+	for k in kc: chk("설정 키 칸", Inp.key_name(k), "s", 48.0)
+	# 로비 (lobby.gd): 이름은 10자까지. 방 줄 단추 폭 C.W-40, 요청 상자, 거절 단추 폭 180
+	var nm := "가나다라마바사아자차"
+	chk("로비 방 줄", "%s 님의 방  (60초 뒤)" % nm, "m", C.W - 48.0)
+	chk("로비 요청", "%s 님이" % nm, "m", C.W - 48.0)
+	chk("로비 연결", "%s 님과 연결됐습니다" % nm, "m", C.W - 8.0)
+	chk("로비 거절 단추", "거절 (1분간 다시 요청 못 함)", "s", 172.0)
+	for c in chars: chk("로비 내 캐릭터", "내 캐릭터  %s" % c.name, "s", C.W - 8.0)
+	# 같이 하기 머리 위 이름 (hud.gd): 기체 위에 가운데 맞춤. 화면 끝에서 잘리지 않게 밀어 넣는다 (폭만 본다)
+	chk("HUD 코옵 이름", nm, "s", C.W - 8.0)
+	# 일시정지·알림
+	chk("일시정지 안내", "같이 하는 중에는 멈추지 않습니다", "s", C.W - 8.0)
+	chk("HUD 알림", "상대가 나갔습니다. 혼자 이어 갑니다.", "s", C.W - 8.0)
+
+func _story_bosses(cid: String) -> Array:
+	return Story._doc(cid).keys().filter(func(k): return not str(k).begins_with("_"))
+
+func _story_scenes(cid: String, bid: String) -> Array:
+	var b = Story._doc(cid).get(bid, {})
+	if not b is Dictionary: return []
+	var out: Array = ["meet", "defeat"]
+	for i in b.get("shift", []).size(): out.append("shift%d" % (i + 1))
+	return out

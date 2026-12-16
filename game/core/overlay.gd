@@ -16,7 +16,17 @@ func _draw() -> void:
 			continue
 		var r: Rect2 = h[1]
 		var dst := Rect2(o + r.position * px, r.size * px)
-		draw_texture_rect(app.ui.fit_tex(h[0], dst.size), dst, false, h[2])
+		var t: Texture2D = app.ui.fit_tex(h[0], dst.size)
+		var cl: Rect2 = h[4] if h.size() > 4 else Rect2()
+		if cl.has_area() and not cl.encloses(r):
+			# 자르는 칸 밖은 빼고 그린다
+			var vis: Rect2 = r.intersection(cl)
+			if not vis.has_area(): continue
+			var ts := Vector2(t.get_size())
+			var src := Rect2((vis.position - r.position) / r.size * ts, vis.size / r.size * ts)
+			draw_texture_rect_region(t, Rect2(o + vis.position * px, vis.size * px), src, h[2])
+			continue
+		draw_texture_rect(t, dst, false, h[2])
 	if not (app.buttons_on and app.inp.touch_seen): return
 	_draw_stick(o, px)
 	var f: Font = app.ui.font_s

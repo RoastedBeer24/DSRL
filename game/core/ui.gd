@@ -5,7 +5,8 @@ extends RefCounted
 var c: CanvasItem
 var font: Font            # Galmuri11 (12px, 24px)
 var font_s: Font          # Galmuri9 (10px)
-var hires: Array = []     # [tex, Rect2(게임 좌표), Color]
+var hires: Array = []     # [tex, Rect2(게임 좌표), Color, flip, 자르는 칸(Rect2, 비면 안 자름)]
+var clip := Rect2()       # 이 칸이 있으면 hires 초상화를 그 안만 그린다 (스크롤 목록에서 칸 밖으로 걸친 초상화)
 var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
 var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
@@ -129,7 +130,7 @@ func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WH
 		c.draw_rect(Rect2(x - 1, y - 1, size + 2, size + 2), Color(0.06, 0.04, 0.1, mod.a))
 		c.draw_rect(Rect2(x - 0.5, y - 0.5, size + 1, size + 1), Color(border.r, border.g, border.b, mod.a), false, 1.0)
 	if tex == null: return
-	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip])
+	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip, clip])
 	else: c.draw_texture_rect(fit_tex(tex, Vector2(size, size) * 2.0), Rect2(x, y, size, size), false, mod)   # 게임 화면은 2배 밀도
 
 var _small := {}   # [그림, 폭, 높이] → 미리 부드럽게 줄인 그림

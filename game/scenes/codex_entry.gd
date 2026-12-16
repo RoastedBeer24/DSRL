@@ -24,6 +24,8 @@ var body: Array = []       # [글, x, 영역 안 y, 색]
 var hits: Array = []       # [영역 안 y0, y1, 페이즈 번호] 누르면 그 페이즈 미리보기
 var body_h := 0.0
 var scroll := 0.0
+var goal := 0.0          # 휠이 옮기는 목표 (스크롤이 부드럽게 따라간다)
+var vel := 0.0           # 끌다 놓았을 때의 관성
 var t := 0.0
 var _ptr := {}
 
@@ -39,6 +41,8 @@ func _pick(i: int) -> void:
 	col = Color(def.color)
 	body.clear(); hits.clear()
 	scroll = 0.0
+	goal = 0.0
+	vel = 0.0
 	t = 0.0
 	_layout()
 
@@ -132,19 +136,40 @@ func _preview(ph: int) -> void:
 func update(dt: float) -> void:
 	t += dt
 	var inp = app.inp
+	var ms: float = _max_scroll()
+	var drag := false
 	for id in inp.pointers:
 		var p: Dictionary = inp.pointers[id]
 		if not _ptr.has(id):
 			if view.has_point(p.start): _ptr[id] = p.pos.y
 			continue
-		scroll -= p.pos.y - _ptr[id]
+		var d: float = p.pos.y - _ptr[id]
+		scroll -= d
+		if dt > 0.0: vel = lerpf(vel, -d / dt, 0.5)
 		_ptr[id] = p.pos.y
 	for id in _ptr.keys():
 		if not inp.pointers.has(id): _ptr.erase(id)
-	scroll += inp.wheel * LH * 2.0
-	if inp.held("up"): scroll -= 160.0 * dt
-	if inp.held("down"): scroll += 160.0 * dt
-	scroll = clamp(scroll, 0.0, _max_scroll())
+	drag = not _ptr.is_empty()
+	if drag:
+		scroll = clamp(scroll, 0.0, ms)
+		goal = scroll
+	elif absf(vel) > 20.0:
+		scroll = clamp(scroll + vel * dt, 0.0, ms)
+		vel *= exp(-5.0 * dt)
+		if scroll <= 0.0 or scroll >= ms: vel = 0.0
+		goal = scroll
+	else:
+		vel = 0.0
+	if inp.wheel != 0.0:
+		vel = 0.0
+		goal = clamp(goal + inp.wheel * LH * 3.0, 0.0, ms)
+	# 위아래 키: 누르고 있는 동안 넘긴다
+	if inp.held("up"): goal = max(0.0, goal - 200.0 * dt); scroll = min(scroll, goal + 40.0)
+	if inp.held("down"): goal = min(ms, goal + 200.0 * dt); scroll = max(scroll, goal - 40.0)
+	if not drag and vel == 0.0:
+		scroll = lerpf(scroll, goal, 1.0 - exp(-14.0 * dt))
+		if absf(goal - scroll) < 0.3: scroll = goal
+	scroll = clamp(scroll, 0.0, ms)
 	var nv: Vector2i = inp.nav()
 	if nv.x != 0: _step(nv.x)
 	if inp.tapped(prev_btn): _step(-1)
@@ -204,8 +229,10 @@ func draw(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(view.position.x, ry - 1, view.size.x - 6, h[1] - h[0] + 2), Color(col, 0.15))
 	for b in body:
 		var y: float = view.position.y + b[2] - scroll
-		if y < view.position.y - 1.0 or y + LH > view.end.y + 1.0: continue
-		ui.text(b[0], b[1], y, {"size": "s", "color": b[3]})
+		# 칸 경계에 걸친 줄은 흐리게 (줄이 갑자기 나타나거나 사라지지 않게)
+		var a: float = clampf(minf(y - view.position.y, view.end.y - y - LH) / 6.0 + 1.0, 0.0, 1.0)
+		if a <= 0.0: continue
+		ui.text(b[0], b[1], y, {"size": "s", "color": Color(b[3], b[3].a * a)})
 	var ms := _max_scroll()
 	if ms > 0.0:
 		var tx: float = box.end.x - 7.0

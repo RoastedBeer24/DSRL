@@ -2,7 +2,8 @@
 # 세계마다 묶음(세계 이름 + 카드 줄). 한 줄에 들어가는 카드 수(COLS)를 넘으면 구역 보스·중간보스로 줄을 나누고,
 # 그래도 넘치면 다음 줄로 넘긴다 (세계·보스가 늘어도 화면 폭을 넘지 않는다). 맨 끝에 최종보스.
 # 만난 보스만 보이고, 콘솔의 /unlock all 이면 전부 보인다.
-# 카드를 누르면(또는 Enter) 상세(codex_entry.gd). 끌기·휠·위아래 키로 넘긴다
+# 카드를 누르면(또는 Enter) 상세(codex_entry.gd). 끌기(놓으면 관성)·휠·방향키로 넘긴다.
+# 스크롤은 목표 위치(goal)로 부드럽게 따라가고, 칸 밖으로 걸친 줄은 위아래를 배경으로 덮어 잘라 보인다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -23,10 +24,13 @@ var list: Array = []      # 모든 항목 (순서대로)
 var view := Rect2(0, 52, C.W, 388.0)
 var close_btn := Rect2(85, 446, 100, 24)
 var scroll := 0.0
+var goal := 0.0          # 스크롤이 따라가는 목표 (휠·키보드)
+var vel := 0.0           # 끌다 놓았을 때의 관성 (초당)
 var sel := 0
 var t := 0.0
 var _ptr := {}            # 끌기: 포인터 id → 지난 y
 var _drag := false
+const BG := Color(0.05, 0.03, 0.09)
 
 func _init(a) -> void:
 	app = a
@@ -82,15 +86,6 @@ func _card(it: Dictionary) -> Rect2:
 	var x0: float = (C.W - (n * CW + (n - 1) * CG)) / 2.0
 	return Rect2(x0 + it.col * (CW + CG), _row_y(it.row) + (HEAD if row.head else 0.0), CW, CH)
 
-## 스크롤 값을 가장 가까운 세계 머리줄 위치로 (초상화는 잘라 그릴 수 없어서 줄이 통째로 보이게,
-## 세계 이름 없이 카드만 남지 않게). 맨 끝은 그대로 둔다
-func _snap(v: float) -> float:
-	var ms: float = _max_scroll()
-	var best: float = ms
-	for row in rows:
-		if row.head and row.y < ms and absf(row.y - v) < absf(best - v): best = row.y
-	return clamp(best, 0.0, ms)
-
 func _open(i: int) -> void:
 	sel = i
 	if not known(list[i].def.id):
@@ -99,48 +94,68 @@ func _open(i: int) -> void:
 	app.snd.play("select")
 	app.push(load("res://game/scenes/codex_entry.gd").new(app, self, i))
 
-## 고른 카드가 보이도록 넘긴다. 되도록 그 세계 이름부터 보이게 머리줄에 맞춘다
+## 고른 카드가 보이도록 목표 스크롤을 옮긴다. 되도록 그 세계 이름부터 보이게
 func _show_sel() -> void:
 	var row: Dictionary = rows[list[sel].row]
 	var hy: float = row.y
 	for r in rows:
-		if r.world == row.world and r.head: hy = r.y
+		if r.world == row.world and r.head:
+			hy = r.y
+			break
 	var bottom: float = row.y + row.h
-	if row.y < scroll or bottom > scroll + view.size.y:
-		scroll = hy if bottom - hy <= view.size.y else row.y
-		if row.y < scroll or bottom > scroll + view.size.y: scroll = row.y
-	scroll = clamp(scroll, 0.0, _max_scroll())
+	if row.y < goal or bottom > goal + view.size.y:
+		goal = hy if bottom - hy <= view.size.y else (row.y if row.y < goal else bottom - view.size.y)
+	goal = clamp(goal, 0.0, _max_scroll())
+	vel = 0.0
 
 func update(dt: float) -> void:
 	t += dt
 	var inp = app.inp
-	# 끌어서 넘기기
+	var ms: float = _max_scroll()
+	# 끌어서 넘기기: 손가락을 그대로 따라가고, 놓으면 그 빠르기로 미끄러지다 멈춘다
 	for id in inp.pointers:
 		var p: Dictionary = inp.pointers[id]
 		if not _ptr.has(id):
 			if view.has_point(p.start): _ptr[id] = p.pos.y
 			continue
-		scroll -= p.pos.y - _ptr[id]
+		var d: float = p.pos.y - _ptr[id]
+		scroll -= d
+		if dt > 0.0: vel = lerpf(vel, -d / dt, 0.5)
 		_ptr[id] = p.pos.y
 	for id in _ptr.keys():
 		if not inp.pointers.has(id): _ptr.erase(id)
 	_drag = not _ptr.is_empty()
-	scroll += inp.wheel * CH * 0.5
-	# 키보드: 좌우는 한 칸, 위아래는 한 줄
+	if _drag:
+		scroll = clamp(scroll, 0.0, ms)
+		goal = scroll
+	elif absf(vel) > 20.0:
+		scroll = clamp(scroll + vel * dt, 0.0, ms)
+		vel *= exp(-5.0 * dt)
+		if scroll <= 0.0 or scroll >= ms: vel = 0.0
+		goal = scroll
+	else:
+		vel = 0.0
+	# 휠: 반 줄씩 (목표를 옮기고 부드럽게 따라간다)
+	if inp.wheel != 0.0:
+		vel = 0.0
+		goal = clamp(goal + inp.wheel * (CH + LG) * 0.5, 0.0, ms)
+	# 키보드: 좌우는 한 칸, 위아래는 화면에서 가장 가까운 줄의 가장 가까운 카드
 	var nv: Vector2i = inp.nav()
 	if nv != Vector2i.ZERO:
 		var it: Dictionary = list[sel]
 		if nv.x != 0: sel = clampi(sel + nv.x, 0, list.size() - 1)
 		elif nv.y != 0:
 			var r: int = clampi(it.row + nv.y, 0, rows.size() - 1)
-			var items: Array = rows[r].items
-			sel = items[mini(it.col, items.size() - 1)].i
+			var cx: float = _card(it).get_center().x
+			var best: Dictionary = rows[r].items[0]
+			for o in rows[r].items:
+				if absf(_card(o).get_center().x - cx) < absf(_card(best).get_center().x - cx): best = o
+			sel = best.i
+		app.snd.play("pop")
 		_show_sel()
-	scroll = clamp(scroll, 0.0, _max_scroll())
-	# 손을 떼면 줄 단위로 맞춘다 (초상화는 잘라 그릴 수 없어서 줄이 통째로 보이게)
-	if not _drag:
-		var snap: float = _snap(scroll)
-		scroll = move_toward(scroll, snap, max(2.0, absf(snap - scroll) * 12.0) * dt)
+	if not _drag and vel == 0.0:
+		scroll = lerpf(scroll, goal, 1.0 - exp(-14.0 * dt))
+		if absf(goal - scroll) < 0.3: scroll = goal
 	if inp.back() or inp.tapped(close_btn):
 		app.snd.play("select")
 		app.pop()
@@ -148,23 +163,22 @@ func update(dt: float) -> void:
 	if inp.confirm():
 		_open(sel)
 		return
-	for it in list:
-		if _visible(it.row) and inp.tapped(_card(it)):
-			_open(it.i)
-			return
+	for tp in inp.taps:
+		if not view.has_point(tp): continue
+		for it in list:
+			if _visible(it.row) and _card(it).has_point(tp):
+				_open(it.i)
+				return
 
+## 줄이 칸에 조금이라도 걸치는가 (걸친 줄은 그리고, 칸 밖 부분은 배경으로 덮는다)
 func _visible(r: int) -> bool:
 	var y: float = _row_y(r)
-	return y >= view.position.y - 1.0 and y + rows[r].h <= view.end.y + 1.0
+	return y + rows[r].h > view.position.y and y < view.end.y
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
-	c.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.05, 0.03, 0.09))
-	var found := 0
-	for it in list:
-		if known(it.def.id): found += 1
-	ui.text("보스 도감", C.W / 2, 10, {"size": "l", "align": "center", "color": Color("ffe9a0")})
-	ui.text("발견 %d / %d" % [found, list.size()], C.W / 2, 36, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+	c.draw_rect(Rect2(0, 0, C.W, C.H), BG)
+	ui.clip = view
 	for r in rows.size():
 		if not _visible(r): continue
 		var y: float = _row_y(r)
@@ -173,6 +187,19 @@ func draw(c: CanvasItem) -> void:
 			ui.text(w.name, 10, y, {"size": "s", "color": Color(w.bg[3])})
 			c.draw_rect(Rect2(10 + ui.width(w.name, "s") + 4, y + 6, C.W - 20 - ui.width(w.name, "s") - 4, 1), Color(w.bg[3], 0.35))
 		for it in rows[r].items: _draw_card(c, it)
+	ui.clip = Rect2()
+	# 칸 밖으로 걸친 부분은 배경으로 덮고, 경계는 살짝 흐리게 (잘린 줄이 갑자기 나타나거나 사라지지 않게)
+	c.draw_rect(Rect2(0, 0, C.W, view.position.y), BG)
+	c.draw_rect(Rect2(0, view.end.y, C.W, C.H - view.end.y), BG)
+	for i in 6:
+		var a: float = 0.85 * (1.0 - i / 6.0)
+		c.draw_rect(Rect2(0, view.position.y + i, C.W - 6, 1), Color(BG, a))
+		c.draw_rect(Rect2(0, view.end.y - 1 - i, C.W - 6, 1), Color(BG, a))
+	var found := 0
+	for it in list:
+		if known(it.def.id): found += 1
+	ui.text("보스 도감", C.W / 2, 10, {"size": "l", "align": "center", "color": Color("ffe9a0")})
+	ui.text("발견 %d / %d" % [found, list.size()], C.W / 2, 36, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 	# 넘치면 오른쪽에 스크롤 막대
 	var ms := _max_scroll()
 	if ms > 0.0:

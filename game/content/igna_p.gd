@@ -310,9 +310,9 @@ func _update_breath(g, p, dt: float, pride: bool) -> void:
 	if e0: want = UP + clamp(angle_difference(UP, atan2(e0.y - m.y, e0.x - m.x)), -BREATH.aim, BREATH.aim)
 	if p.up.firesweep > 0 and k.br_on: want += sin(k.br_t / on * TAU) * SWEEP.arc
 	k.br_a = rotate_toward(k.br_a, want, (BREATH.turn * (2.2 if p.up.firesweep > 0 else 1.0)) * dt)
+	# 숨결마다 효과음은 내지 않는다 (자주 나서 거슬린다는 사용자 피드백)
 	if k.br_on and not was:
 		k.br_tick = 0.0
-		_sfx(g, "shift", 0.3, 0.35)
 	if not k.br_on: return
 	k.br_tick -= dt
 	if k.br_tick > 0.0: return
