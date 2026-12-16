@@ -1523,8 +1523,10 @@ func _all_down() -> void:
 		if not p.gone: add_fx("boom", p.x, p.y)
 	emit("playerDown")
 
-## 버스트 게이지 충전.
-func gain(p: Player, v: float) -> void:
+## 버스트 게이지 충전. 캐릭터 스크립트에 gauge_kit_only 가 참이면 평소 충전(피해·처치·스침·대시 회피·피격)은 모두 막히고,
+## 캐릭터가 직접 부른 충전(kit 참)만 들어간다 (무명객: 예지가 발동할 때만)
+func gain(p: Player, v: float, kit := false) -> void:
+	if not kit and p.def.get("gauge_kit_only") == true: return
 	var was := p.gauge
 	p.gauge = min(100.0, p.gauge + v * p.mods.charge)
 	if was < 100.0 and p.gauge >= 100.0 and p.local: emit("gaugeFull")

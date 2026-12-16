@@ -26,6 +26,9 @@ var title := "이름 없는 수리"
 var asset := "mumyeong"        # assets/characters/mumyeong-sheet.png (없으면 임시 실루엣)
 var color := Color("8fe0c0")
 var unlock := true
+# 예지의 대가: 버스트 게이지는 평소 방법으로는 차지 않고, 예지가 발동(자동 추가 대시)할 때마다 FORE_GAIN 만큼만 찬다 (임시값: 다섯 번에 한 번)
+var gauge_kit_only := true
+const FORE_GAIN := 20.0
 var unlock_all := ["silva", "melissa", "beetle", "mushroom"]   # 세계수의 숲 보스 전부를 각 한 번 이상 쓰러뜨리면 해금 (index.gd 의 unlock_left)
 var burst_name := "폭풍의 눈"   # 임시 이름
 # 대시: 순풍 도약 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
@@ -71,7 +74,7 @@ var quotes := {"win": "\"끝났네. 가 봐야 안다더니, 와 보니 알겠�
 var info := {
 	"world": "세계수의 숲 하늘",
 	"intro": "세계수 꼭대기에 앉아 온 숲을 내려다보는, 이름 없는 수리. 날개를 가진 익인이고 바람과 폭풍을 다룬다. 머리 위에는 작은 새 베드르폴니르가 늘 앉아 있어, 무명객이 미처 보지 못한 것을 먼저 본다.",
-	"trait": "예지. 대시가 끝난 직후 잠깐 동안, 탄에 맞게 되면 베드르폴니르가 먼저 보고 안전한 쪽으로 한 번 더 대시시켜 준다(대시 한 번에 한 번). 예지가 켜져 있는 동안 바람 모습의 베드르폴니르가 둘레를 돈다.",
+	"trait": "예지. 대시가 끝난 직후 잠깐 동안, 탄에 맞게 되면 베드르폴니르가 먼저 보고 안전한 쪽으로 한 번 더 대시시켜 준다(대시 한 번에 한 번). 예지가 켜져 있는 동안 바람 모습의 베드르폴니르가 둘레를 돈다. 대신 버스트는 예지가 발동할 때만 찬다(다섯 번에 한 번).",
 	"skills": [
 		["기본 공격", "바람깃. 베드르폴니르가 날갯짓할 때마다 흰 깃이 양옆으로 번갈아 날아가 적을 쫓는다."],
 		["보조", "칼바람. 날갯짓이 초승달 바람 칼날 한 쌍을 위로 던진다. 적을 꿰뚫고, 가까울수록 세다."],
@@ -314,6 +317,7 @@ func on_hit(g, p, src) -> bool:
 	k.fore_t = 0.0
 	k.auto_next = true
 	var dir: Vector2 = _safe_dir(g, p, src)
+	if g.auth: g.gain(p, FORE_GAIN, true)   # 버스트는 예지가 발동할 때만 찬다 (게스트의 것은 호스트가 on_kit 에서 채운다)
 	g.kit_tell(p, ["fore"])        # 상대 화면에서도 이번 대시가 예지인 줄 알게 (대시 사건보다 먼저 간다)
 	g.extra_dash(p, dir)
 	if p.up.tailwind > 0: p.dash_cd = 0.0
@@ -322,6 +326,7 @@ func on_hit(g, p, src) -> bool:
 ## 상대 화면: 곧 올 대시가 예지의 자동 대시다
 func on_kit(_g, p, data) -> void:
 	if data is Array and data.size() > 0 and data[0] == "fore":
+		if _g.auth: _g.gain(p, FORE_GAIN, true)
 		p.kit.auto_next = true
 		p.kit.fore_n = max(0, p.kit.fore_n - 1)
 
