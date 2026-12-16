@@ -1,0 +1,435 @@
+{
+ "frames": [
+  {
+   "filename": "mumyeong-foresee 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 1",
+   "frame": {
+    "x": 76,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 2",
+   "frame": {
+    "x": 152,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 3",
+   "frame": {
+    "x": 228,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 4",
+   "frame": {
+    "x": 304,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 5",
+   "frame": {
+    "x": 0,
+    "y": 76,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 6",
+   "frame": {
+    "x": 76,
+    "y": 76,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 7",
+   "frame": {
+    "x": 152,
+    "y": 76,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 8",
+   "frame": {
+    "x": 228,
+    "y": 76,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 9",
+   "frame": {
+    "x": 304,
+    "y": 76,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 10",
+   "frame": {
+    "x": 0,
+    "y": 152,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 11",
+   "frame": {
+    "x": 76,
+    "y": 152,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 12",
+   "frame": {
+    "x": 152,
+    "y": 152,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 13",
+   "frame": {
+    "x": 228,
+    "y": 152,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 14",
+   "frame": {
+    "x": 304,
+    "y": 152,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 15",
+   "frame": {
+    "x": 0,
+    "y": 228,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 16",
+   "frame": {
+    "x": 76,
+    "y": 228,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mumyeong-foresee 17",
+   "frame": {
+    "x": 152,
+    "y": 228,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "mumyeong-foresee.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 380,
+   "h": 304
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "mumyeong-foresee",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/mumyeong-foresee",
+   "name": "DSRL mumyeong foresight",
+   "fps": 30,
+   "loop": false,
+   "frames": 18,
+   "frameSize": [
+    76,
+    76
+   ],
+   "pivot": [
+    38,
+    38
+   ],
+   "columns": 5
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+  "_설명": "무명객(플레이어) 이펙트 변형: 벼락(뇌수의 낙뢰를 흰 보랏빛으로), 회오리(사하의 모래 회오리를 옥빛 바람으로), 넓은 눈의 폭풍(강화 '눈벽': 눈 반지름 45)",
+  "mumyeong-storm-wide": {"from": "mumyeong-storm", "opts": {"eye": 45}},
+  "mumyeong-bolt": {"from": "efx-youkai-thunder", "opts": {"palette": ["#1c1a4a", "#5a5ad0", "#a8b4ff", "#e4ecff", "#ffffff"], "seed": 5}},
+  "mumyeong-cyclone": {"from": "saha-tornado", "opts": {"palette": ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"]}}
+}

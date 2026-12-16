@@ -88,7 +88,8 @@ const STORY_DELAY := 1.1
 const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
 const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45, "cutin": 0.6,
-	"ouro-gulp": 0.45, "ouro-snap": 0.8, "ouro-roar": 0.65}
+	"ouro-gulp": 0.45, "ouro-snap": 0.8, "ouro-roar": 0.65,
+	"mumyeong-cry": 0.6, "mumyeong-gust": 0.5, "mumyeong-thunder": 0.55, "mumyeong-storm": 0.7}
 
 # 버스트 컷인 (game/scenes/cutin.gd). 게임은 멈추지 않는다. time 전체 길이(초), open·close 띠가 열리고 닫히는 시간,
 # y 띠 가운데 높이(게임 좌표), h 띠 두께, tilt 기울기(라디안, 오른쪽이 올라간다), a 띠 바탕 불투명도, flash 시작 번쩍임 세기 (임시값)

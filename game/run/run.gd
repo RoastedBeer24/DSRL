@@ -268,6 +268,12 @@ func emit(ev_name: String, a = null, b = null) -> void:
 func kit_event(p, data) -> void:
 	if auth: out.append(["kv", p.idx, data])
 
+## 캐릭터 고유 사건을 어느 쪽에서든 상대에게 알린다: 자기 기체에서만 정해지는 일(무명객의 예지 회피)을 상대 화면에도 보일 때.
+## 호스트는 kit_event 와 같고, 게스트는 요청 "kv" 로 호스트에 보낸다. 받는 쪽은 똑같이 on_kit(g, p, data)
+func kit_tell(p, data) -> void:
+	if auth: out.append(["kv", p.idx, data])
+	else: req.append(["kv", data])
+
 ## 콘텐츠가 효과음을 낸다 (assets/audio/<이름>.mp3). 화면(play.gd)이 "sfx" 사건으로 받아 튼다.
 ## 캐릭터 코드는 양쪽에서 돌므로 각자 튼다(net 거짓). 보스·적 패턴처럼 호스트에서만 도는 코드는 net 참으로 게스트에도 보낸다
 func sfx(sfx_name: String, gap := 0.05, vol := 1.0, net := false) -> void:
@@ -641,12 +647,17 @@ func _dash_setup(p: Player) -> void:
 	p.dash_time = dd.get("time", C.DASH_KIND.get(p.dash_kind, C.DASH.time))
 	p.dash_t = p.dash_time
 
-func _start_dash(p: Player, dir: Vector2) -> void:
+## 캐릭터가 거는 추가 대시 (자기 기체에서만 부른다): 대기 시간을 쓰지 않고 dir 로 대시한다. 상대에게는 보통 대시처럼 전해진다
+func extra_dash(p: Player, dir: Vector2) -> void:
+	if p.local and not dead and not p.gone: _start_dash(p, dir, true)
+
+## free 면 대기 시간을 건드리지 않는다 (extra_dash)
+func _start_dash(p: Player, dir: Vector2, free := false) -> void:
 	if dir == Vector2.ZERO: dir = Vector2.UP     # 방향 입력이 없으면 위로
 	dir = dir.normalized()
 	_dash_setup(p)
 	p.dodge_n = 0
-	p.dash_cd = C.DASH.cd * p.mods.dash_cd
+	if not free: p.dash_cd = C.DASH.cd * p.mods.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
 	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - C.SPRITE_H * 0.45))
 	# 캐릭터가 도착점을 바꿀 수 있다 (강화). 바뀐 도착점은 상대에게도 그대로 간다
@@ -1040,7 +1051,7 @@ func _update_foes() -> void:
 		# 몸에 닿으면 피격 (자기 기체만 판정한다)
 		# 몸이 없는 졸개(정의 "nocontact": 스카디의 덫처럼 바닥에 놓인 것)는 닿아도 맞지 않는다
 		if not me.gone and not dead and me.contact_t <= 0.0 and (not e.boss or e.state == "fight") and not e.def.get("nocontact", false):
-			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0)
+			if Vector2(e.x - me.x, e.y - me.y).length() < e.r + 3.0: _local_hit(0, "body")
 	_shooter = null
 
 ## 적에게 피해. owner 는 플레이어 번호, src 는 출처("main" 기본·"sub" 보조·"burst" 버스트·"dash" 대시, 캐릭터가 정한 다른 이름도 된다).
@@ -1311,6 +1322,7 @@ func _update_bullets() -> void:
 				_graze(p, C.DODGE.n_up if dg > 0 else C.DODGE.n, b)
 		elif d < b.b.r + p.def.stats.hit_r:
 			if p.inv <= 0.0 and not god:
+				if _evade(p, b): continue   # 캐릭터가 이 탄을 피했다 (on_hit 훅). 탄은 그대로 날아간다
 				_drop_bullet(b)
 				if mode == "host": _cleared.append(b.id)   # 게스트 화면에서도 지운다
 				_local_hit(b.id)
@@ -1359,7 +1371,7 @@ func _update_beams() -> void:
 		var dy: float = p.y - b.y
 		var along: float = dx * cos(b.ang) + dy * sin(b.ang)
 		var side: float = abs(-dx * sin(b.ang) + dy * cos(b.ang))
-		if along > 0.0 and along < b.len and side < beam_w(b) / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0)
+		if along > 0.0 and along < b.len and side < beam_w(b) / 2.0 - 1.0 + p.def.stats.hit_r: _local_hit(0, "beam")
 
 ## 광선·벽의 지금 폭 (판정과 그림이 같이 쓴다). 광선은 끝으로 갈수록 가늘어지고, 불벽·덩굴벽은 켜질 때 벌어지고 꺼질 때 좁아진다.
 ## 물의 문은 처음부터 끝까지 제 폭
@@ -1457,13 +1469,20 @@ func clear_ring(x: float, y: float, speed: float, life: float) -> void:
 
 # ══ 피격
 ## 자기 기체가 맞았다. 호스트면 바로 처리하고, 게스트면 호스트에 알린다.
-func _local_hit(bullet_id: int) -> void:
+## what: 탄이 아닌 것에 맞았을 때의 종류 ("body" 적의 몸, "beam" 광선). 탄은 _update_bullets 가 먼저 on_hit 훅을 묻고 온다
+func _local_hit(bullet_id: int, what := "") -> void:
 	var p := me
 	if god or p.inv > 0.0 or p.dash_t > 0.0 or dead: return
+	if what != "" and _evade(p, what): return
 	if auth: hit_player(p)
 	else:
 		p.inv = C.INV_TIME + p.mods.inv
 		req.append(["hit", bullet_id])
+
+## 캐릭터의 피격 훅: 캐릭터 스크립트에 on_hit(g, p, src) -> bool 이 있고 참을 돌려주면 이번 피격은 없던 일이 된다.
+## src 는 맞은 탄(Bullet)이거나 "body"·"beam". 피격은 각자 자기 기체만 판정하므로 이 훅도 자기 기체에서만 불린다
+func _evade(p: Player, src) -> bool:
+	return p.def.has_method("on_hit") and p.def.on_hit(self, p, src)
 
 func hit_player(p: Player) -> void:
 	if dead: return
@@ -1788,6 +1807,8 @@ func apply_request(idx: int, r: Array) -> void:
 			hit_player(p)
 		"burst": do_burst(p)
 		"dash": remote_dash(idx, r[1], r[2], r[3], r[4])
+		"kv":   # 게스트가 알린 캐릭터 고유 사건 (kit_tell)
+			if p.def.has_method("on_kit"): p.def.on_kit(self, p, r[1])
 
 ## 게스트가 받은 사건.
 func apply_event(e: Array) -> void:

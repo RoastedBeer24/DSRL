@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "saha-tornado 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 1",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 2",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 3",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 4",
+   "frame": {
+    "x": 0,
+    "y": 88,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 5",
+   "frame": {
+    "x": 64,
+    "y": 88,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 6",
+   "frame": {
+    "x": 128,
+    "y": 88,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 7",
+   "frame": {
+    "x": 192,
+    "y": 88,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 8",
+   "frame": {
+    "x": 0,
+    "y": 176,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  },
+  {
+   "filename": "saha-tornado 9",
+   "frame": {
+    "x": 64,
+    "y": 176,
+    "w": 64,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 88
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "saha-tornado.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 264
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "saha-tornado",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/saha-tornado",
+   "name": "DSRL saha tornado",
+   "fps": 20,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    64,
+    88
+   ],
+   "pivot": [
+    32,
+    60
+   ],
+   "columns": 4
+  }
+ }
+}

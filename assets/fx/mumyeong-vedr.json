@@ -1,0 +1,237 @@
+{
+ "frames": [
+  {
+   "filename": "mumyeong-vedr 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 1",
+   "frame": {
+    "x": 38,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 2",
+   "frame": {
+    "x": 76,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 3",
+   "frame": {
+    "x": 0,
+    "y": 30,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 4",
+   "frame": {
+    "x": 38,
+    "y": 30,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 5",
+   "frame": {
+    "x": 76,
+    "y": 30,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 6",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 7",
+   "frame": {
+    "x": 38,
+    "y": 60,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  },
+  {
+   "filename": "mumyeong-vedr 8",
+   "frame": {
+    "x": 76,
+    "y": 60,
+    "w": 38,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 30
+   },
+   "duration": 40
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "mumyeong-vedr.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 114,
+   "h": 90
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "mumyeong-vedr",
+    "from": 0,
+    "to": 8,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/mumyeong-vedr",
+   "name": "DSRL mumyeong vedrfolnir",
+   "fps": 25,
+   "loop": true,
+   "frames": 9,
+   "frameSize": [
+    38,
+    30
+   ],
+   "pivot": [
+    20,
+    15
+   ],
+   "columns": 3
+  }
+ }
+}
