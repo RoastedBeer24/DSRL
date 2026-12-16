@@ -696,6 +696,32 @@ FLAKE = {'gold': ['#6a4808', '#ffc83a', '#fff6c8'], 'white': ['#5a5a7a', '#f0f0f
 for cn, col in FLAKE.items():
     sdf_sprite(f'bullets/flake-{cn}.png', 11, 7, poly([(-4.6, -1.2), (1.2, -2.6), (4.8, 0.4), (-1.6, 2.5)]), bright(col), cx=5.5, cy=3.5)
 
+# 균열의 코하쿠(음양): 양 구슬(흰 몸에 검은 점), 음 구슬(먹빛 몸에 분홍 테와 흰 점), 태극 구슬(흰 반·검은 반, 돈다), 흰 여우불
+def yy_paint(body, rim, dot, R=4.6, dr=1.3):
+    b, rm, dt = rgba(body), rgba(rim), rgba(dot)
+    def f(u, v):
+        r = math.hypot(u, v)
+        if r > R: return None
+        if r > R - 0.9: return rm
+        if math.hypot(u, v) < dr: return dt
+        return lerp(b, rgba('#ffffff'), 0.25) if (u + v) < -1.5 and body != '#1a0614' else b
+    return f
+uv_sprite('bullets/yang-white.png', 11, 11, yy_paint('#f4f0ff', '#ff9ac0', '#1a0614'))
+uv_sprite('bullets/yin-dark.png', 11, 11, yy_paint('#1a0614', '#ff5a8a', '#ffffff'))
+def taiji_paint(u, v, R=8.2):
+    r = math.hypot(u, v)
+    if r > R: return None
+    if r > R - 1.0: return rgba('#ff8ab4')                     # 분홍 테 (어두운 하늘에서도 보이게)
+    h = R / 2
+    if math.hypot(u, v + h) < R / 6.5: return rgba('#1a0614')   # 위 둥근 머리 안의 검은 점
+    if math.hypot(u, v - h) < R / 6.5: return rgba('#ffffff')   # 아래 둥근 머리 안의 흰 점
+    if math.hypot(u, v + h) < h: white = True
+    elif math.hypot(u, v - h) < h: white = False
+    else: white = u < 0
+    return rgba('#f4f0ff') if white else rgba('#1a0614')
+uv_sprite('bullets/taiji-white.png', 19, 19, taiji_paint)
+sdf_sprite('bullets/flame-white.png', 14, 11, teardrop(3.8, 8, 2.2), energy(['#8a7aa8', '#e8e6ff', '#ffffff'], 0.8))
+
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
 make('ui/heart-empty.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#4a3040'), P.disc(8.5, 4.5, 2.6, '#4a3040'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#4a3040')))
