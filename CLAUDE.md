@@ -81,7 +81,7 @@ assets/
 fx/dsrl/        pixelfx 이펙트 원본
 tools/          빌드 도구 (업데이트 묶음 만들기)
 scripts/        개발 보조 스크립트
-docs/           기획서, 코드 구조(ARCHITECTURE.md), 배포(RELEASE.md)
+docs/           기획서, 세계관·이야기·말투(STORY.md), 코드 구조(ARCHITECTURE.md), 배포(RELEASE.md)
 .github/workflows/  빌드·배포 자동화
 .claude/skills/ 프로젝트 스킬 (아래 '스킬' 참고)
 ```
