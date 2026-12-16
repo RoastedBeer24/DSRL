@@ -3,7 +3,7 @@
 # 컨셉은 '번식'과 '전파'. 페이즈마다 기믹 하나:
 #   1) 번식하는 잉크: 사슬 마도서가 잉크 덩이를 던져 기체 둘레에 잉크 웅덩이가 생기고(떨어질 자리에 윤곽이 조여 든다), 웅덩이는 물보라를 튀기고
 #      세포처럼 옆으로 새끼 웅덩이를 틔우며(잉크 줄기가 뻗어 나가는 예고) 바닥을 차지해 간다. 웅덩이 거품이 터지며 방울을 뱉는다.
-#   2) 사상 전파: 마도서에서 금서의 책장이 날아와 펼쳐지고, 깃펜이 잉크 글자(ㄹ·ㅎ·ㅅ·ㅊ)를 한 자씩 써 내려간다. 지나친 낱말은 하트로 쓰다가
+#   2) 사상 전파: 마도서에서 금서의 책장이 날아와 펼쳐지고, 깃펜이 잉크 글자(무작위 영어 대문자)를 한 자씩 써 내려간다. 지나친 낱말은 하트로 쓰다가
 #      금서가 검열 띠로 휙 덮어 버린다(개그). 문장이 다 쓰이면 책장이 흩어지며 글자가 기체 쪽으로 '확대되듯' 퍼지고(낱말 사이가 틈),
 #      검열 띠는 통째로 떨어진다.
 #   3) 매혹과 낙인: 기체 자리에 하트 낙인 — 하트 테두리의 하트 탄이 그려진 뒤 가운데로 끌려 들어온다(맨 위 오목한 곳이 틈). 유혹의 눈짓 하트 부채.
@@ -13,7 +13,7 @@
 # 색은 검정 + 보라 잉크 + 자홍. 이펙트는 fx/dsrl/asmo-*.js
 #   잉크 얼룩 asmo-ink(웅덩이 물보라·마도서), 하트 낙인 asmo-brand, 입맞춤 asmo-kiss, 사슬 마도서 asmo-tome(바닥 연출·니힐 메아리).
 #   웅덩이·책장·깃펜·검열 띠·책갈피는 그리기 훅이 코드로 그린다
-# 탄 모양 drop(잉크 방울: violet·pink), heart(하트: pink·violet), ltra·ltrb·ltrc·ltrd(잉크 글자 ㄹ·ㅎ·ㅅ·ㅊ: pink·violet),
+# 탄 모양 drop(잉크 방울: violet·pink), heart(하트: pink·violet), abca…abcz(잉크 글자 A~Z: pink·violet),
 # cbar(검열 띠 조각. 보이지 않는 판정이고 띠 그림은 그리기 훅이 그린다: pink). 수치는 전부 임시값
 #
 # 그리기 훅(draw_fx)이 표시 광선과 탄 이름(tag)을 보고 그린다 (호스트·게스트 각자. 니힐 메아리는 rift.gd 가 draw_marks 를 부른다):
@@ -34,7 +34,13 @@ const INK := "a070ff"     # 보라 잉크
 const DEEP := "1a0a26"    # 먹빛
 const BLACK := "0c0610"   # 검열 띠
 const NIHIL := "c8a0ff"   # 니힐 메아리의 보랏빛
-const LTR := ["ltra", "ltrb", "ltrc", "ltrd"]
+const LTR := ["abca", "abcb", "abcc", "abcd", "abce", "abcf", "abcg", "abch", "abci", "abcj", "abck", "abcl", "abcm", "abcn", "abco", "abcp", "abcq", "abcr", "abcs", "abct", "abcu", "abcv", "abcw", "abcx", "abcy", "abcz"]
+# 검열 띠 위 글자: 노골적인 영단어의 글자 순서를 섞어(애너그램) 띠마다 하나나 둘 늘어놓는다. 어차피 검열된 것이라 원래 단어로는 읽히지 않는다
+const WORDS := ["FUCK", "SEX", "SEXY", "CUM", "CUMSHOT", "DICK", "COCK", "PUSSY", "TITS", "TITTIES", "BOOBS", "NIPPLES", "CLIT", "ORGASM",
+	"HORNY", "DILDO", "VIBRATOR", "BONER", "PENIS", "VAGINA", "ANAL", "BLOWJOB", "HANDJOB", "RIMJOB", "THREESOME", "ORGY", "NAKED", "NUDES",
+	"MILF", "KINKY", "BDSM", "FETISH", "BONDAGE", "SPANKING", "STRIPPER", "LUST", "MOAN", "THRUST", "ERECTION", "SPERM", "SEMEN", "BUTT",
+	"ASS", "PORN", "HENTAI", "LEWD", "AROUSED", "CREAMPIE", "FOREPLAY", "SQUIRT", "BUTTPLUG", "DEEPTHROAT", "NSFW", "MASTURBATE", "JERKOFF",
+	"CONDOM", "LINGERIE", "PANTIES", "THONG", "CLEAVAGE", "HICKEY", "BREASTS", "SEXTING", "HUMP", "WANK", "QUICKIE", "STRAPON", "BOOTYCALL"]
 
 const K := {
 	# 잉크 웅덩이 (1페이즈·니힐 메아리 공용): 잉크 덩이가 pl_fly 초 날아가는 동안 떨어질 자리에 웅덩이 윤곽이 조여 들고, 떨어지면 웅덩이.
@@ -683,8 +689,8 @@ static func _draw_mark(c, g, bm) -> void:
 	_mini_heart(c, top + Vector2(0, -2.5), 0.22, Color(1, 0.85, 0.97, fall * al))
 	D.dot(c, Rect2(top + Vector2(-1, -3), Vector2(2, 2)), mag, 0.6 * fall * al)
 
-## 바닥 패턴의 검열 띠: 예고 동안 금서가 바깥 끝에서 틈 쪽으로 띠를 칠해 간다(밝은 붓끝, 점선 테, 옅은 '검열'),
-## 켜지면 두툼하게 내려앉으며 하얗게 번쩍이고 검은 띠(자홍 테 두 줄, 지나가는 반짝임, '검열' 글자)
+## 바닥 패턴의 검열 띠: 예고 동안 금서가 바깥 끝에서 틈 쪽으로 띠를 칠해 간다(밝은 붓끝, 점선 테, 옅은 섞인 단어),
+## 켜지면 두툼하게 내려앉으며 하얗게 번쩍이고 검은 띠(자홍 테 두 줄, 지나가는 반짝임, 섞인 단어)
 static func _draw_censor(c, g, bm) -> void:
 	var w: float = bm.width
 	var L: float = bm.len
@@ -712,19 +718,19 @@ static func _draw_censor(c, g, bm) -> void:
 		var hx: float = L * k
 		c.draw_line(Vector2(hx, -h - 2.0), Vector2(hx, h + 2.0), Color(1, 0.85, 0.97, 0.9), 1.5)
 		c.draw_circle(Vector2(hx, -h - 2.0), 1.0, Color(mag))
-		_labels(c, xf, L, flip, Color(Color("ffd8f4"), 0.25 + 0.35 * k))
+		_labels(c, xf, L, flip, Color(Color("ffd8f4"), 0.25 + 0.35 * k), _beam_seed(bm))
 		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 		D.dot(c, Rect2(Vector2(bm.x, bm.y) + Vector2.from_angle(bm.ang) * hx - Vector2(1.5, 1.5), Vector2(3, 3)), mag, 0.7)
 		return
 	var u: float = bm.t - bm.warn
 	var fade: float = clampf((bm.warn + bm.life - bm.t) / 0.12, 0.0, 1.0)
 	var sw: float = 1.0 + 0.35 * (1.0 - clampf(u / 0.08, 0.0, 1.0))
-	_band(c, xf, L, h * sw, fade, u, flip, 1.0 - clampf(u / 0.1, 0.0, 1.0))
+	_band(c, xf, L, h * sw, fade, u, flip, 1.0 - clampf(u / 0.1, 0.0, 1.0), _beam_seed(bm))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 검열 띠 한 장 (지금 변환의 (0, 0)에서 +x 쪽으로 길이 L, 두께 2h): 검은 띠, 먹지 사선 결, 자홍 테 두 줄, 양끝 꺾쇠,
-## 지나가는 반짝임과 반짝 별, '검열' 글자(양옆 작은 하트). u 는 켜진 뒤 초, flash 는 흰 번쩍임
-static func _band(c, xf: Transform2D, L: float, h: float, al: float, u: float, flip: bool, flash := 0.0) -> void:
+## 지나가는 반짝임과 반짝 별, 섞인 단어(양옆 작은 하트). u 는 켜진 뒤 초, flash 는 흰 번쩍임, seed 는 띠마다 고정된 수(글자 고르기)
+static func _band(c, xf: Transform2D, L: float, h: float, al: float, u: float, flip: bool, flash := 0.0, seed := 0) -> void:
 	var mag := Color(COL)
 	c.draw_rect(Rect2(0, -h, L, h * 2.0), Color(Color(BLACK), 0.96 * al))
 	var x := 3.0
@@ -749,7 +755,7 @@ static func _band(c, xf: Transform2D, L: float, h: float, al: float, u: float, f
 		var s: float = sin(ph * PI) * 3.0
 		c.draw_line(q - Vector2(s, 0), q + Vector2(s, 0), Color(1, 0.92, 1, al), 1.0)
 		c.draw_line(q - Vector2(0, s), q + Vector2(0, s), Color(1, 0.92, 1, al), 1.0)
-	_labels(c, xf, L, flip, Color(Color("ffd8f4"), al))
+	_labels(c, xf, L, flip, Color(Color("ffd8f4"), al), seed)
 	if flash > 0.0: c.draw_rect(Rect2(0, -h - 1.0, L, h * 2.0 + 2.0), Color(1, 1, 1, 0.85 * flash))
 	var gc := Color(mag.r * 0.3 * al, mag.g * 0.3 * al, mag.b * 0.3 * al)
 	D.glow.append(func(c2: CanvasItem):
@@ -757,20 +763,57 @@ static func _band(c, xf: Transform2D, L: float, h: float, al: float, u: float, f
 		c2.draw_rect(Rect2(0, -h, L, h * 2.0), gc, false, 4.0)
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 
-## 띠 위의 '검열' 글자 (70 마다 하나, 짧은 띠는 가운데 하나). flip 이면 글자를 뒤집어 늘 바로 읽히게
-static func _labels(c, xf: Transform2D, L: float, flip: bool, col: Color) -> void:
-	var txt := "검열"
+## 띠 위의 글자 (70 마다 하나, 짧은 띠는 가운데 하나): 노골적인 영단어를 섞은 것. flip 이면 글자를 뒤집어 늘 바로 읽히게.
+## 글자는 seed(띠마다 고정: 위치·이름에서 나온 수)로만 고르므로 프레임마다 바뀌지 않고 코옵 두 화면에서 같다
+static func _labels(c, xf: Transform2D, L: float, flip: bool, col: Color, seed := 0) -> void:
 	var sz := 10
-	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	if L < tw + 4.0: return
 	var n: int = maxi(1, int(L / 70.0))
 	for i in n:
+		var txt: String = _censor_text(seed + i * 7919, L / n - 4.0, sz)
+		if txt == "": continue
+		var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 		var x: float = L * (i + 0.5) / n
 		c.draw_set_transform_matrix(xf * Transform2D(PI if flip else 0.0, Vector2(x, 0)))
 		c.draw_string(FONT, Vector2(-tw / 2.0, 3.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
-		if L >= tw + 18.0:
+		if L / n >= tw + 18.0:
 			for sx in [-1.0, 1.0]: _mini_heart(c, Vector2(sx * (tw / 2.0 + 4.5), 0.0), 0.17, Color(Color(COL), col.a))
 	c.draw_set_transform_matrix(xf)
+
+## 바닥 검열 띠(광선)의 글자 seed: 위치·방향에서 (호스트·게스트가 같은 값)
+static func _beam_seed(bm) -> int:
+	return int(roundf(bm.x * 4.0)) * 73856093 ^ int(roundf(bm.y * 4.0)) * 19349663 ^ int(roundf(bm.ang * 100.0)) * 83492791
+
+## 그리기 전용 섞기 수 (g.rng 를 쓰지 않는다: 그리기가 게임 무작위를 건드리면 안 되고, 같은 seed 면 같은 결과여야 한다)
+static func _mix(h: int) -> int:
+	h = (h ^ (h >> 16)) * 0x45d9f3b
+	h = (h ^ (h >> 16)) * 0x45d9f3b
+	return (h ^ (h >> 16)) & 0x7fffffff
+
+## 단어의 글자 순서를 섞는다. 섞은 것이 원래 단어와 같으면 한 칸 돌린다
+static func _anagram(w: String, h: int) -> String:
+	var ch := PackedStringArray()
+	for i in w.length(): ch.append(w[i])
+	for i in range(ch.size() - 1, 0, -1):
+		h = _mix(h + i)
+		var j: int = h % (i + 1)
+		var t: String = ch[i]
+		ch[i] = ch[j]
+		ch[j] = t
+	var s := "".join(ch)
+	if s == w: s = w.substr(1) + w[0]
+	return s
+
+## 띠 글자 하나: 섞은 단어 하나, 자리가 넉넉하면 가끔 둘. 폭 maxw 에 맞는 것을 고른다(못 찾으면 빈 글)
+static func _censor_text(h: int, maxw: float, sz: int) -> String:
+	for k in 8:
+		h = _mix(h + k * 977)
+		var a: String = _anagram(WORDS[h % WORDS.size()], h)
+		if (h >> 9) % 3 == 0:
+			var h2: int = _mix(h ^ 0x5bd1e995)
+			var two: String = a + " " + _anagram(WORDS[h2 % WORDS.size()], h2)
+			if FONT.get_string_size(two, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x <= maxw: return two
+		if FONT.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x <= maxw: return a
+	return ""
 
 ## 작은 하트 (가운데 p, 크기 s)
 static func _mini_heart(c, p: Vector2, s: float, col: Color) -> void:
@@ -881,7 +924,7 @@ static func _draw_bars(c, g) -> void:
 			if L < 1.0: continue
 			var xf := Transform2D(0.0, Vector2(x0, roundf(y)) + D.off)
 			c.draw_set_transform_matrix(xf)
-			_band(c, xf, L, 6.5, al, b0.t, false, 1.0 - slap)
+			_band(c, xf, L, 6.5, al, b0.t, false, 1.0 - slap, tag.hash() ^ (int(x0) * 7919))
 		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 하트 낙인: 흐린 동안(그려지는 중) 하트 탄을 차례로 잇는 자홍 선. 맨 위 오목한 곳은 잇지 않는다(빠져나갈 틈)

@@ -600,7 +600,7 @@ def tal_paint(col, cheek):
 for cn, col, ck in (('white', MEARI_W, '#ff8aa0'), ('gold', MEARI_G, '#ff9a6a')): uv_sprite(f'bullets/tal-{cn}.png', 13, 14, tal_paint(col, ck))
 
 # 아스모(금서의 악마): 작은 잉크 방울 drop(오른쪽이 앞. 먹빛 몸에 빛나는 테·흰 반짝임. 웅덩이 물보라·거품),
-# 하트(자홍 빛 하트, 낙인·유혹), 잉크 글자 ltra·ltrb·ltrc·ltrd(마도서가 쓰는 손글씨 'ㄹ·ㅎ·ㅅ·ㅊ'. 돌지 않고 늘 바로 선다),
+# 하트(자홍 빛 하트, 낙인·유혹), 잉크 글자 abca…abcz(마도서가 쓰는 손글씨 영어 대문자 A~Z. 돌지 않고 늘 바로 선다),
 # 검열 띠 cbar(보이지 않는 판정 조각. 이어 놓으면 띠가 되고, 띠 그림은 보스 그리기 훅이 길이에 맞춰 그린다)
 ASMO_INK = {'violet': ['#c48cff', '#4a1c74', '#1e0c30'], 'pink': ['#ff5fd0', '#4a1040', '#200818']}
 def drip_paint(rim, sdf):
@@ -625,12 +625,42 @@ def strokes(segs, w=0.85, rings=()):
         for (cx, cy, r) in rings: d = min(d, abs(math.hypot(u - cx, v - cy) - r) - w)
         return d
     return f
-LETTERS = {
-    'ltra': strokes([(-3.2, -3.9, 3.2, -3.9), (3.2, -3.9, 3.2, -0.3), (3.2, -0.3, -3.2, -0.3), (-3.2, -0.3, -3.2, 3.6), (-3.2, 3.6, 3.6, 3.6)]),   # ㄹ
-    'ltrb': strokes([(-1.3, -4.4, 1.3, -4.4), (-3.6, -2.4, 3.6, -2.4)], rings=((0.0, 1.7, 2.3),)),                                                # ㅎ
-    'ltrc': strokes([(0.2, -4.2, -3.8, 3.8), (0.2, -1.2, 3.8, 3.8)]),                                                                             # ㅅ
-    'ltrd': strokes([(-1.2, -4.6, 1.2, -4.6), (-3.4, -2.6, 3.4, -2.6), (0.0, -2.6, -3.6, 4.0), (0.0, 0.4, 3.6, 4.0)]),                           # ㅊ
+def arc(cx, cy, r, a0, a1, n=10):
+    """원호를 선분 n 개로. 각도는 도, 0 = 오른쪽, 90 = 아래(v 가 아래로 커진다)"""
+    pts = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    return [(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]) for k in range(n)]
+def path(*pts): return [(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]) for k in range(len(pts) - 1)]
+# 마도서가 쓰는 손글씨 영어 대문자 abca…abcz (아스모가 무작위로 늘어놓는다)
+T, B, L, R = -4.2, 4.2, -3.1, 3.1
+GLYPHS = {
+    'a': path((-3.4, B), (0, -4.4), (3.4, B)) + path((-1.9, 1.3), (1.9, 1.3)),
+    'b': path((L, T), (L, B)) + path((L, T), (0.6, T)) + arc(0.6, -2.1, 2.1, -90, 90) + path((0.6, 0), (L, 0)) + path((0.8, 0), (L, 0)) + arc(0.8, 2.1, 2.1, -90, 90) + path((0.8, B), (L, B)),
+    'c': arc(0.5, 0, 3.9, 40, 320, 14),
+    'd': path((L, T), (L, B)) + path((L, T), (-0.9, T)) + arc(-0.9, 0, 4.2, -90, 90, 12) + path((-0.9, B), (L, B)),
+    'e': path((R, T), (L, T), (L, B), (R, B)) + path((L, 0), (1.8, 0)),
+    'f': path((R, T), (L, T), (L, B)) + path((L, 0), (1.8, 0)),
+    'g': arc(0.5, 0, 3.9, 40, 320, 14) + path((0.8, 0.6), (3.5, 0.6), (3.5, 2.4)),
+    'h': path((L, T), (L, B)) + path((R, T), (R, B)) + path((L, 0), (R, 0)),
+    'i': path((0, T), (0, B)) + path((-1.8, T), (1.8, T)) + path((-1.8, B), (1.8, B)),
+    'j': path((-0.4, T), (3.2, T)) + path((1.6, T), (1.6, 1.8)) + arc(-0.7, 1.8, 2.3, 0, 180, 8),
+    'k': path((L, T), (L, B)) + path((R, T), (L, 0.6)) + path((-1.0, -0.9), (3.4, B)),
+    'l': path((L, T), (L, B), (R, B)),
+    'm': path((-3.4, B), (-3.0, T), (0, 1.2), (3.0, T), (3.4, B)),
+    'n': path((L, B), (L, T), (R, B), (R, T)),
+    'o': arc(0, 0, 3.9, 0, 360, 16),
+    'p': path((L, B), (L, T), (0.6, T)) + arc(0.6, -2.0, 2.2, -90, 90) + path((0.6, 0.4), (L, 0.4)),
+    'q': arc(0, -0.2, 3.7, 0, 360, 16) + path((0.8, 1.6), (3.6, 4.4)),
+    'r': path((L, B), (L, T), (0.6, T)) + arc(0.6, -2.0, 2.2, -90, 90) + path((0.6, 0.4), (L, 0.4)) + path((0.0, 0.4), (3.4, B)),
+    's': arc(0, -2.1, 2.1, -15, -270, 10) + arc(0, 2.1, 2.1, -90, 165, 10),
+    't': path((-3.4, T), (3.4, T)) + path((0, T), (0, B)),
+    'u': path((L, T), (L, 1.2)) + arc(0, 1.2, 3.1, 180, 0, 10) + path((R, 1.2), (R, T)),
+    'v': path((-3.4, T), (0, B), (3.4, T)),
+    'w': path((-3.7, T), (-1.9, B), (0, -0.8), (1.9, B), (3.7, T)),
+    'x': path((-3.2, T), (3.2, B)) + path((3.2, T), (-3.2, B)),
+    'y': path((-3.3, T), (0, 0), (3.3, T)) + path((0, 0), (0, B)),
+    'z': path((L, T), (R, T), (L, B), (R, B)),
 }
+LETTERS = {'abc' + k: strokes(v, w=0.8) for k, v in GLYPHS.items()}
 ASMO_MAG = ['#7a1060', '#ff5fd0', '#ffd8f4']
 for nm, sdf in LETTERS.items():
     for cn, col in (('pink', ASMO_MAG), ('violet', COLORS['violet'])): sdf_sprite(f'bullets/{nm}-{cn}.png', 11, 11, sdf, bright(col))

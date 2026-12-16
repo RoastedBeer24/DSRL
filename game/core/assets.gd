@@ -31,7 +31,7 @@ const BULLET_SHAPES := {
 	"print": {"r": 3.0, "rot": true}, "knot": {"r": 2.6, "spin": 2.5}, "tal": {"r": 3.8},
 	"drop": {"r": 2.2, "rot": true}, "heart": {"r": 3.0}, "cbar": {"r": 3.2},
 	"yin": {"r": 2.6}, "yang": {"r": 2.6}, "taiji": {"r": 5.4, "spin": 3.0},
-	"ltra": {"r": 2.6}, "ltrb": {"r": 2.6}, "ltrc": {"r": 2.6}, "ltrd": {"r": 2.6},
+	"abca": {"r": 2.6}, "abcb": {"r": 2.6}, "abcc": {"r": 2.6}, "abcd": {"r": 2.6}, "abce": {"r": 2.6}, "abcf": {"r": 2.6}, "abcg": {"r": 2.6}, "abch": {"r": 2.6}, "abci": {"r": 2.6}, "abcj": {"r": 2.6}, "abck": {"r": 2.6}, "abcl": {"r": 2.6}, "abcm": {"r": 2.6}, "abcn": {"r": 2.6}, "abco": {"r": 2.6}, "abcp": {"r": 2.6}, "abcq": {"r": 2.6}, "abcr": {"r": 2.6}, "abcs": {"r": 2.6}, "abct": {"r": 2.6}, "abcu": {"r": 2.6}, "abcv": {"r": 2.6}, "abcw": {"r": 2.6}, "abcx": {"r": 2.6}, "abcy": {"r": 2.6}, "abcz": {"r": 2.6},
 	"cell": {"r": 6.0}, "honey": {"r": 2.4, "rot": true}, "sting": {"r": 1.6, "rot": true}, "pool": {"r": 9.0},
 	"gem": {"r": 3.0, "spin": 2.0}, "flake": {"r": 1.8, "rot": true},
 }
