@@ -56,6 +56,8 @@ class Beam:
 	var wave := 0              # 은실이 튕길 때의 정상파 반파 수 (마디마다 금 매듭). 0 이면 양끝만 고정
 	var deny := ""             # 조작 금지 구역(판정 없음): "dash" 안에서 대시를 시작할 수 없다, "focus" 안에서 저속이 안 된다 (균열의 시안)
 	var speed := 1.0           # 금지 구역 안에서의 이동 속도 배율
+	var push := 0.0            # 바람 구역(deny "wind", 판정 없음): 안에 있는 기체를 pa 쪽으로 초당 push 만큼 민다 (균열의 베드르폴니르)
+	var pa := 0.0              # 바람이 미는 방향
 	var noflash := false       # 켜지는 순간의 출발점 섬광(efx-flash)을 붙이지 않는다 (균열의 시안 삭제 칸처럼 보스가 직접 그리는 판정 칸)
 	var t := 0.0
 	var dead := false
@@ -120,6 +122,7 @@ class Player:
 	var deny_dash := false       # 지금 대시 금지 구역 안에 있다 (자기 기체만 따진다. HUD 와 그림이 본다)
 	var deny_focus := false      # 지금 저속 금지 구역 안에 있다
 	var zone_sp := 1.0           # 금지 구역의 이동 속도 배율
+	var zone_push := Vector2.ZERO  # 바람 구역이 미는 속도 (대시 중에는 밀리지 않는다)
 	var deny_t := 0.0            # 금지된 대시를 누른 뒤 남은 표시 시간
 	var dash_from := Vector2.ZERO
 	var dash_to := Vector2.ZERO
@@ -556,6 +559,9 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 				p.vel = Vector2(ax, ay) * sp
 				p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x * p.zone_sp, 8.0, W - 8.0)
 				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y * p.zone_sp, 20.0, floor_y() - C.SPRITE_H * 0.45)
+			if p.zone_push != Vector2.ZERO:
+				p.x = clamp(p.x + p.zone_push.x * dt, 8.0, W - 8.0)
+				p.y = clamp(p.y + p.zone_push.y * dt, 20.0, floor_y() - C.SPRITE_H * 0.45)
 			if ctrl.dash and p.dash_cd <= 0.0:
 				if p.deny_dash:
 					if p.deny_t <= 0.0: emit("deny", p)
@@ -591,6 +597,7 @@ func _ctrl_zone(p: Player) -> void:
 	p.deny_dash = false
 	p.deny_focus = false
 	p.zone_sp = 1.0
+	p.zone_push = Vector2.ZERO
 	p.deny_t = max(0.0, p.deny_t - dt)
 	for b in beams:
 		if b.dead or b.deny == "" or b.t < b.warn: continue
@@ -601,6 +608,7 @@ func _ctrl_zone(p: Player) -> void:
 		if along < 0.0 or along > b.len or side > b.width / 2.0: continue
 		if b.deny == "dash": p.deny_dash = true
 		elif b.deny == "focus": p.deny_focus = true
+		elif b.deny == "wind": p.zone_push += Vector2.from_angle(b.pa) * b.push
 		p.zone_sp = max(p.zone_sp, b.speed)
 
 func dash_k(p: Player) -> float:
@@ -1241,6 +1249,8 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.noflash = o.get("noflash", false)
 	b.deny = o.get("deny", "")
 	b.speed = o.get("speed", 1.0)
+	b.push = o.get("push", 0.0)
+	b.pa = o.get("pa", 0.0)
 	beams.append(b)
 
 func _update_bullets() -> void:

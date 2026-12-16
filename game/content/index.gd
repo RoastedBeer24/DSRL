@@ -18,6 +18,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/rift_youkai.gd"),
 	preload("res://game/content/worlds/rift_scifi.gd"),
 	preload("res://game/content/worlds/rift_dragon.gd"),
+	preload("res://game/content/worlds/rift_forest.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -189,7 +190,7 @@ static func locked(save_d: Dictionary, c) -> bool:
 static func price(c) -> int:
 	var p = c.get("price")
 	if p != null: return int(p)
-	return C.BOSS_UNLOCK_PRICE if c.get("unlock_boss") else C.UNLOCK_PRICE
+	return C.BOSS_UNLOCK_PRICE if c.get("unlock_boss") or c.get("unlock_all") else C.UNLOCK_PRICE
 
 ## 해금할 수 있는 모든 것의 id (콘솔의 /unlock all).
 static func lockables() -> Array:

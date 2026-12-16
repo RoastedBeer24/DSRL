@@ -36,7 +36,6 @@ var asset := "ouroboros"       # assets/characters/ouroboros-sheet.png (없으�
 var color := Color("e8b84a")
 var unlock := true
 var unlock_all := ["igna", "aurelia", "turtle", "phoenix"]   # 용의 둥지 보스 전부를 각 한 번 이상 쓰러뜨리면 해금 (index.gd 의 unlock_left)
-var price := 0
 var burst_name := "순환의 종점"
 # 대시: 날갯짓 도약 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
 var dash := {"kind": "leap"}
