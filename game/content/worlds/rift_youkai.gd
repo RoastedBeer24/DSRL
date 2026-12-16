@@ -138,6 +138,7 @@ static func finale(g, e) -> bool:
 
 var boss := {
 	"id": "kohaku_rift", "name": "균열의 코하쿠", "title": "균열을 삼킨 무녀", "color": PINK, "music": "boss-kohaku_rift",
+	"music_phase": {3: "boss-kohaku_rift-2"},   # 흑백 윤무부터 마지막 곡
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초 (니힐과 같은 급, 임시값)
 	"phase_t": [20, 22, 24, 26], "r": 16.0, "score": 30000,
 	"phase_names": ["백야의 부적", "빼앗은 흑염", "갈래의 틈", "흑백 윤무"],
