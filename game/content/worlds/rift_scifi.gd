@@ -63,6 +63,12 @@ const K := {
 	"sd_iv": 0.95, "sd_warn": 1.3, "sd_life": 0.45, "fn_iv": 0.4, "fn_sp": 66.0, "lkf_iv": 2.4,
 	#    오류 창 바둑판(원본 시안의 시스템 다운): 3×2 자리 중 한 색 칸에 빨간 오류 창이 열려 지워진 데이터 탄 고리
 	"ew_iv": 3.0, "ew_open": 0.7, "ew_n": 8, "ew_sp": 50.0,
+	# 회피(3페이즈부터, 플레이어블 FA-00 의 산데비스탄을 키운 것): 지난 회피 뒤 체력의 dv_dmg 만큼 맞고 dv_iv 초가 지났으면,
+	#    dv_warn 초 동안 몸이 지직거리고 갈 자리에 윤곽이 뜬 뒤 → dv_move 초 동안 옆으로 dv_dist 만큼 미끄러진다(그동안 무적, 잔상 dv_n 개)
+	#    → 잔상은 dv_ghost 초 동안 깜빡이다 깨지며 진홍 데이터 탄을 하나씩 기체로 쏜다(dv_sp). 4페이즈는 연달아 두 번(dv_hops).
+	#    회피한 자리에 dv_stay 초 머문 뒤 제자리로 돌아간다 (전부 임시값)
+	"dv_first": 3.0, "dv_iv": 6.0, "dv_dmg": 0.035, "dv_warn": 0.3, "dv_move": 0.25, "dv_dist": 84.0, "dv_n": 5,
+	"dv_ghost": 0.6, "dv_sp": 82.0, "dv_stay": 1.4, "dv_hops": [1, 2], "dv_k": 20.0,
 }
 # 감시 드론 자리 (화면 좌표, 조금씩 흔들린다)
 const DRONES := [Vector2(44.0, 120.0), Vector2(135.0, 36.0), Vector2(226.0, 120.0)]
@@ -319,6 +325,115 @@ static func finale(g, e) -> bool:
 	if P.tick(g, e, "ew", K.ew_iv): err_grid(g, e)
 	return true
 
+# ══ 회피 (3페이즈부터)
+## 매 갱신 부른다(페이즈 패턴 맨 끝에서: 패턴이 둔 e.v.pos 를 회피 중에만 덮어쓴다). hi 는 K.dv_hops 의 칸(3페이즈 0, 4페이즈 1).
+## 무적은 e.v.dodge(그 시각까지, run.gd boss_invuln), 게스트에게는 표시 광선 "x-dodge" 로 알린다(잔상·윤곽은 그 광선을 보고 그린다)
+static func dodge_step(g, e, hi: int) -> void:
+	if not e.v.has("dv_hp"):
+		e.v.dv_hp = e.hp
+		e.v.dv_cd = K.dv_first
+	e.v.dv_cd -= g.dt
+	if not e.v.has("dv"):
+		if e.v.dv_cd > 0.0 or e.v.dv_hp - e.hp < K.dv_dmg * e.mx: return
+		e.v.dv = {"t": 0.0, "hop": 0, "hops": K.dv_hops[hi], "to": Vector2(e.x, e.y), "moved": false, "had": e.v.has("pos")}
+		_dodge_aim(g, e)
+	var d: Dictionary = e.v.dv
+	d.t += g.dt
+	if d.t < K.dv_warn:
+		e.v.pos = d.from          # 예고: 제자리에서 지직거린다 (아직 맞는다)
+	elif d.t < K.dv_warn + K.dv_move + K.dv_stay or d.hop + 1 < d.hops:
+		if not d.moved:
+			d.moved = true
+			e.v.dodge = e.t + K.dv_move
+			e.v.move_k = K.dv_k
+			g.sfx("dash", 0.35, 0.3, true)
+			_dodge_shatter(g, e, d.from, d.to)
+		e.v.pos = d.to
+		if d.t >= K.dv_warn + K.dv_move:
+			e.v.move_k = 3.0
+			if d.hop + 1 < d.hops:   # 연달아 한 번 더 (예고부터 다시)
+				d.hop += 1
+				d.t = 0.0
+				d.moved = false
+				_dodge_aim(g, e)
+	else:
+		# 끝: 제자리로 돌아간다 (패턴이 자리를 정해 두지 않았으면 기본 흔들림으로)
+		if not d.had: e.v.erase("pos")
+		e.v.erase("move_k")
+		e.v.erase("dv")
+		e.v.dv_hp = e.hp
+		e.v.dv_cd = K.dv_iv
+
+## 갈 자리: 기체의 반대쪽 옆으로 dv_dist (화면 밖이면 반대로). 연달아 뛸 때는 조금 내려왔다 올라간다
+static func _dodge_aim(g, e) -> void:
+	var d: Dictionary = e.v.dv
+	var from: Vector2 = d.to
+	var tp = g.target_for(from.x, from.y)
+	var sd: float = -1.0 if tp.x > from.x else 1.0
+	if d.hop > 0: sd = -d.sd
+	var x: float = from.x + sd * K.dv_dist
+	if x < 36.0 or x > g.W - 36.0:
+		sd = -sd
+		x = from.x + sd * K.dv_dist
+	d.sd = sd
+	d.from = from
+	d.to = Vector2(clampf(x, 36.0, g.W - 36.0), clampf(from.y + g.rng.randf_range(-10.0, 16.0), 62.0, 104.0))
+	var v: Vector2 = d.to - d.from
+	_marker(g, d.from.x, d.from.y, v.angle(), K.dv_warn + K.dv_move + K.dv_ghost, "x-dodge", {"len": v.length()})
+	g.efx("cyan-band", from.x, from.y, {"a": 0.8, "sc": 0.5})
+
+## 잔상 i 의 자리 (지나온 길 위에 고르게. 도착한 자리에는 두지 않는다)
+static func _ghost_at(a: Vector2, b: Vector2, i: int) -> Vector2:
+	return a.lerp(b, float(i) / K.dv_n)
+
+## 잔상이 깨지며 한 발씩 쏜다 (잔상이 깜빡이는 dv_ghost 초가 예고)
+static func _dodge_shatter(g, e, a: Vector2, b: Vector2) -> void:
+	P.later(g, e, K.dv_move + K.dv_ghost, func(g2, _e2):
+		for i in K.dv_n:
+			var q: Vector2 = _ghost_at(a, b, i)
+			var tp = g2.target_for(q.x, q.y)
+			g2.shoot(q.x, q.y, atan2(tp.y - q.y, tp.x - q.x), K.dv_sp, "packet:red")
+			g2.efx("efx-flash-red", q.x, q.y, {"sc": 0.45})
+		g2.sfx("pop", 0.3, 0.3, true))
+
+## 회피 그리기 (표시 광선 "x-dodge": x,y 떠난 자리, ang·len 갈 자리, t 지난 시간). 몸 뒤에 그린다
+static func _draw_dodge(c: CanvasItem, g, e, b) -> void:
+	var B: Dictionary = g.A.bosses[e.def.id].sheet
+	var src: Rect2 = g.A.boss_src(B, g.boss_frame(e))
+	var ds: Vector2 = g.A.boss_size(B)
+	var a0 := Vector2(b.x, b.y)
+	var a1: Vector2 = a0 + Vector2.from_angle(b.ang) * b.len
+	var n := 6   # 가로 줄로 잘라 어긋나게 (지직거림)
+	var slices := func(q: Vector2, col: Color, jit: float, seed: float):
+		for s in n:
+			var jx: float = sin(g.time * 31.0 + s * 2.3 + seed) * jit
+			var sr := Rect2(src.position + Vector2(0.0, src.size.y * s / n), Vector2(src.size.x, src.size.y / n))
+			var dr := Rect2(q + D.off - ds / 2.0 + Vector2(jx, ds.y * s / n), Vector2(ds.x, ds.y / n))
+			c.draw_texture_rect_region(B.white, dr, sr, col)
+	if b.t < K.dv_warn:
+		# 예고: 몸 위로 청록·진홍 어긋난 그림자, 갈 자리에 깜빡이는 윤곽과 점선
+		var k: float = b.t / K.dv_warn
+		slices.call(a0 + Vector2(-2.0, 0.0), Color(Color(CYAN), 0.35 + 0.3 * k), 3.0, 0.0)
+		slices.call(a0 + Vector2(2.0, 0.0), Color(Color(RED), 0.35 + 0.3 * k), 3.0, 1.7)
+		_dash(c, a0, a1, Color(1.0, 0.6, 0.7, 0.3 + 0.5 * k), 1.0, 3.0, 3.0, -b.t * 60.0)
+		if int(b.t * 24.0) % 2 == 0: slices.call(a1, Color(Color(RED), 0.25 + 0.35 * k), 1.0, 3.1)
+		return
+	var tg: float = b.t - K.dv_warn
+	var left: float = K.dv_warn + K.dv_move + K.dv_ghost - b.t
+	for i in K.dv_n:
+		if tg < K.dv_move * float(i) / K.dv_n: continue   # 지나간 자리부터 차례로 남는다
+		var q: Vector2 = _ghost_at(a0, a1, i)
+		var al: float = 0.5
+		var jit := 0.8
+		if left < 0.25:   # 깨지기 직전: 빠르게 깜빡이며 하얗게
+			al = 0.85 if int(b.t * 30.0) % 2 == 0 else 0.25
+			jit = 3.0
+		var col: Color = Color(CYAN) if i % 2 == 0 else Color(RED)
+		if left < 0.25: col = col.lerp(Color.WHITE, 0.6)
+		slices.call(q, Color(col, al), jit, i * 1.3)
+		var gk: float = al * 0.5
+		D.glow.append([B.white, src, Rect2(-ds / 2.0, ds), Transform2D(0.0, q + D.off), Color(col.r * gk, col.g * gk, col.b * gk)])
+
 var boss := {
 	"id": "cyan_rift", "name": "균열의 시안", "title": "최고 권한자", "color": RED, "music": "boss-cyan_rift",
 	"music_phase": {2: "boss-cyan_rift-2"},   # 드래그 앤 드롭부터 두 번째 곡
@@ -357,7 +472,8 @@ var boss := {
 			var nk: int = int(e.v.get("cn", 0))
 			if e.pt >= K.cr_first + nk * K.cr_iv:
 				e.v.cn = nk + 1
-				crown_fire(g, e, nk),
+				crown_fire(g, e, nk)
+			dodge_step(g, e, 0),
 		# 4) 관리자 방화벽: 세 겹 방화벽 + 드론 포착 + 지워진 데이터 고리. 바닥은 강제 종료
 		func(g, e):
 			if finale(g, e): return
@@ -369,7 +485,8 @@ var boss := {
 				e.v.ro = e.v.get("ro", 0.0) + PI / K.r4_n
 				P.charged_ring(g, e.x, e.y, K.r4_n, K.r4_sp, e.v.ro, "packet:dark", 0.45)
 			if not e.cd.has("l"): e.cd["l"] = K.lk_first + 0.6
-			if P.tick(g, e, "l", K.lk4_iv): lock(g, e),
+			if P.tick(g, e, "l", K.lk4_iv): lock(g, e)
+			dodge_step(g, e, 1),
 	],
 	"draw_back": func(c, g, e): draw_rift(c, g, e),
 	"draw": func(c, g, e): draw_fx(c, g, e),
@@ -615,6 +732,8 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 ## 뒤에 그리는 것: 보라 균열(페이즈마다 벌어진다)과 진홍 회로 줄기, 둘레를 도는 작은 오류 창
 static func draw_rift(c: CanvasItem, g, e) -> void:
 	if e.state == "enter" or e.state == "leave": return
+	for b in g.beams:
+		if not b.dead and b.style == "x-dodge": _draw_dodge(c, g, e, b)
 	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
 	if a <= 0.0: return
 	var ctr := Vector2(e.x, e.y + 6.0)

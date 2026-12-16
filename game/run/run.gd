@@ -946,7 +946,7 @@ func phase_name(e: Foe) -> String:
 	return nm
 
 func boss_invuln(e: Foe) -> bool:
-	return e.state != "fight" or foe_away(e)
+	return e.state != "fight" or foe_away(e) or e.v.get("dodge", 0.0) > e.t
 
 ## 보스가 화면 밖으로 날아가 있는가 (몸 가운데가 화면 밖. 리베타처럼 날아갔다 다시 들어오는 보스). 그동안은 무적이고
 ## 몸에 닿지 않으며 유도탄이 쫓지 않는다(nearest·lock). 위치로만 판단하므로 게스트도 같은 답을 낸다. 화면 가장자리에 표시가 뜬다(draw.gd _away_mark)
