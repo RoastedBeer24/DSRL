@@ -6,7 +6,7 @@ const D = preload("res://game/run/draw.gd")
 const TZ = preload("res://game/content/worlds/tsuzura.gd")
 
 var id := "youkai"
-var name := "요괴의 하늘"
+var name := "요괴의 산 하늘"
 var final := false
 var music := "world-youkai"
 # 배경 색: [바탕, 먼 구름, 가까운 구름, 흩날리는 입자]
