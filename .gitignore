@@ -8,3 +8,4 @@ dist/
 .godot/
 build/
 *.translation
+__pycache__/
