@@ -113,12 +113,12 @@ func _audit(id: String, only: String) -> void:
 	for w in Content.all_worlds():
 		var bdef: Dictionary = w.boss
 		var n: int = bdef.phases.size()
-		if w.final:
+		if w.final and bdef.has("dims"):
 			for i in n:
 				if i == 0 or i == n - 1: specs.append([w, -1, i, false, "", bdef])
 			specs.append([w, -1, n - 1, true, "", bdef])
 			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id, bdef])
-		else:
+		else:   # 구역 보스, 히든 보스
 			for zd in Content.zone_bosses(w):
 				for i in zd.phases.size(): specs.append([w, -1, i, false, "", zd])
 				specs.append([w, -1, zd.phases.size() - 1, true, "", zd])

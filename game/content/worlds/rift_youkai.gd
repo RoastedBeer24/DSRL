@@ -27,20 +27,20 @@ const VIO := "b47aff"
 
 const K := {
 	# 1) 백야의 부적: 부채(장 수, 폭, 속도, 멈추는 시각, 멈춰 있는 시간 → 그 자리에서 기체를 겨눠 다시 출발), 흰 조각 고리
-	"fan_iv": 2.6, "fan_first": 0.9, "fan_n": 9, "fan_spread": 1.7, "fan_sp": 132.0, "fan_halt": 0.42, "fan_hold": 0.6,
-	"ring_iv": 1.9, "ring_n": 14, "ring_sp": 60.0,
+	"fan_iv": 2.2, "fan_first": 0.9, "fan_n": 11, "fan_spread": 1.7, "fan_sp": 132.0, "fan_halt": 0.42, "fan_hold": 0.6,
+	"ring_iv": 1.6, "ring_n": 16, "ring_sp": 60.0,
 	# 2) 빼앗은 흑염: 둘레를 도는 검은 여우불 넷(반지름, 도는 빠르기, 한 마리씩 차례로 쏘는 간격, 갈래, 폭, 탄속),
 	#    떨어지는 여우불(표식 시간, 터질 때 고리 수·속도), 쫓아오는 검은 부적
-	"wp_r": 34.0, "wp_w": 1.1, "wp_iv": 0.55, "wp_n": 3, "wp_spread": 0.34, "wp_sp": 96.0,
-	"drop_iv": 3.8, "drop_first": 1.6, "drop_t": 1.0, "drop_n": 12, "drop_sp": 64.0,
-	"hm_iv": 4.6, "hm_first": 3.4, "hm_n": 3, "hm_sp": 112.0, "hm_turn": 2.6, "hm_t": 0.9,
+	"wp_r": 34.0, "wp_w": 1.1, "wp_iv": 0.45, "wp_n": 3, "wp_spread": 0.34, "wp_sp": 96.0,
+	"drop_iv": 3.2, "drop_first": 1.6, "drop_t": 1.0, "drop_n": 14, "drop_sp": 64.0,
+	"hm_iv": 4.0, "hm_first": 3.4, "hm_n": 3, "hm_sp": 112.0, "hm_turn": 2.6, "hm_t": 0.9,
 	# 3) 갈래의 틈: 세 줄 할퀴기(줄 간격, 예고, 광선 시간, 폭), 가운데 틈에서 쏟아지는 조각(간격, 속도), 공허 고리, 노리는 흰 부적
-	"cl_iv": 3.6, "cl_first": 0.8, "cl_gap": 36.0, "cl_warn": 1.05, "cl_life": 0.35, "cl_w": 8.0, "cl_step": 30.0, "cl_sp": 34.0,
-	"vr_iv": 2.8, "vr_n": 10, "vr_sp": 46.0, "wf_iv": 1.6, "wf_sp": 118.0,
+	"cl_iv": 3.6, "cl_first": 0.8, "cl_gap": 36.0, "cl_warn": 1.05, "cl_life": 0.35, "cl_w": 8.0, "cl_step": 26.0, "cl_sp": 34.0,
+	"vr_iv": 2.4, "vr_n": 12, "vr_sp": 46.0, "wf_iv": 1.3, "wf_sp": 118.0,
 	# 4) 흑백 윤무: 서로 반대로 감기는 흰 부적·검은 여우불 나선(간격, 회전, 속도, 휨), 흑백 모아 쏘는 고리(맺힘)
-	"sp_iv": 0.24, "sp_rot": 0.29, "sp_sp": 78.0, "sp_av": 0.18, "cr_iv": 4.2, "cr_n": 9, "cr_sp": 70.0, "cr_t": 0.7,
+	"sp_iv": 0.2, "sp_rot": 0.29, "sp_sp": 78.0, "sp_av": 0.18, "cr_iv": 3.6, "cr_n": 10, "cr_sp": 70.0, "cr_t": 0.7,
 	# 바닥(체력 12% 아래) 그 밤의 봉인: 바깥에서 조여 드는 고리(반지름, 수, 기체 쪽 빈칸 수, 속도), 사이사이 퍼지는 흰 부적 고리
-	"seal_iv": 1.5, "seal_r": 210.0, "seal_n": 30, "seal_gap": 4, "seal_sp": 46.0, "seal_ghost": 0.6, "seal_fuse": 2.3, "out_n": 16, "out_sp": 66.0,
+	"seal_iv": 1.3, "seal_r": 210.0, "seal_n": 34, "seal_gap": 4, "seal_sp": 46.0, "seal_ghost": 0.6, "seal_fuse": 2.3, "out_n": 20, "out_sp": 66.0, "fin_iv": 0.3, "fin_sp": 60.0,
 }
 
 static func _tm(g, e) -> float:
@@ -78,7 +78,7 @@ static func wisp_drop(g, e) -> void:
 	var x: float = clampf(tp.x, 24.0, g.W - 24.0)
 	var y: float = clampf(tp.y - 10.0, 120.0, g.H - 40.0)
 	P.mark(g, x, y, K.drop_t, "flame:dark", func(g2, x2, y2):
-		P.ring_at(g2, x2, y2, K.drop_n, K.drop_sp, g2.rng.randf() * TAU, "flame:dark", {"acc": 0.5, "max": 110.0})
+		P.ring_at(g2, x2, y2, K.drop_n, K.drop_sp, g2.rng.randf() * TAU, "flame:dark", {"acc": 0.5, "max": 110.0, "ghost": 0.12})
 		g2.efx("kuroha-curse", x2, y2, {"sc": 1.2}))
 
 static func homing(g, e) -> void:
@@ -113,6 +113,10 @@ static func claw(g, e) -> void:
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
 	e.v.pos = Vector2(g.W / 2, 96.0)
+	# 느리게 도는 흰 부적 한 줄기 (봉인의 실)
+	if P.tick(g, e, "fn", K.fin_iv):
+		e.v.fa = e.v.get("fa", 0.0) + 0.43
+		g.shoot(e.x, e.y, e.v.fa, K.fin_sp, "ofuda:white")
 	if P.tick(g, e, "fs", K.seal_iv):
 		g.boss_attack(e)
 		e.v.fk = int(e.v.get("fk", 0)) + 1
@@ -171,7 +175,24 @@ var boss := {
 				g.efx("efx-youkai-foxfire-ring", e.x, e.y, {"sc": 1.1}),
 	],
 	"draw": func(c, g, e): draw_fx(c, g, e),
+	"shift_step": func(g, e): shift_fx(g, e),
 }
+
+## 페이즈 전환(무적) 연출: 다음 페이즈의 힘이 피어오른다 (한 번씩)
+static func shift_fx(g, e) -> void:
+	var key: String = "shf%d" % e.phase
+	if e.v.has(key) or e.st < 0.15: return
+	e.v[key] = true
+	match e.phase:
+		1:   # 빼앗은 흑염: 검은 여우불이 피어오른다
+			g.efx("efx-youkai-foxfire-ring-violet", 0.0, 0.0, {"follow": e.id, "sc": 1.6})
+			g.efx("kuroha-curse", 0.0, 0.0, {"follow": e.id, "sc": 1.4})
+		2:   # 갈래의 틈: 하늘에 금이 간다
+			for i in 3:
+				g.efx("efx-rift-tear", e.x + (i - 1) * 46.0, e.y + 30.0 + (i % 2) * 20.0, {"rot": 1.1 + i * 0.25, "sc": 1.6, "sp": 0.5, "col": "ffc0e0"})
+		3:   # 흑백 윤무: 흰 빛과 공허가 함께 핀다
+			g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "sc": 1.2})
+			g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "sc": 0.8})
 
 # ══ 연출 (보기용. 호스트·게스트가 각자 그린다)
 ## 탄 그림 하나를 키워 그린다 (빛 번짐 포함)
