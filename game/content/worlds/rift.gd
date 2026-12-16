@@ -828,15 +828,10 @@ static func _x_octopus(g, e, at: Vector2) -> void:
 		f.v = {"by": at.y + 6.0, "life": NX_SUM.life, "to": q, "slot": i, "kind": i}
 		f.cd["f"] = 0.9 + i * 0.25
 
-## 아스모 · 번식하는 잉크: 균열 너머 사슬 마도서가 펼쳐지며 보랏빛 잉크 방울 셋이 맺혔다가 기체 쪽으로 퍼져 날아가 멈춘다.
-## 멈춘 방울마다 갈라질 두 방향에 예고선(0.75초) → 둘로 갈라지고, 새끼가 조금 달려 한 번 더 둘로 갈라져 흘러간다 (asmo.gd 의 잉크 번식, 수 제한 그대로)
+## 아스모 · 잉크 웅덩이: 균열 앞에 사슬 마도서가 보랏빛으로 펼쳐지고, 잉크 덩이 둘이 포물선으로 날아와(0.9초, 떨어질 자리에 윤곽이 조여 든다)
+## 기체 자리와 그 옆에 보랏빛 웅덩이가 된다(물보라 여덟, 2.4초). 웅덩이 그림은 draw_fx 가 asmo.gd 의 draw_marks 로 그린다 (asmo.gd 의 echo)
 static func _x_asmo(g, e, at: Vector2) -> void:
-	g.efx("asmo-tome", at.x, at.y + 4.0, {"col": "c8a0ff", "a": 0.95})
-	var a: float = _aim_from(g, at)
-	var gens := [[0.55, 64.0, 0.5], [0.95, 44.0, 0.0]]
-	for i in 3:
-		ASM.ink(g, at.x, at.y + 6.0, a + (i - 1) * 0.5, 112.0, 0.5 + 0.6, gens, "blot:violet", "drop:violet",
-			{"halt": 0.001, "hold": 0.5, "ghost": 0.5})
+	ASM.echo(g, e, at)
 
 # ── 세계수의 숲
 ## 멜리사 · 벌집판: 균열 너머에서 보랏빛 "오~호호호" 가 울리고, 기체 둘레 9 × 4 칸 벌집판에 웃음 박자마다 위 띠부터 보랏빛 꿀이
@@ -940,6 +935,7 @@ static func finale(g, e) -> bool:
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 양쪽에서 각자. 메아리 일정이 시간으로 정해져 있어 같은 그림이 된다)
 static func draw_fx(c: CanvasItem, g, e) -> void:
 	if e.dead: return
+	ASM.draw_marks(c, g)   # 아스모 메아리의 잉크 웅덩이 (표시 광선 "x-asmo-…")
 	if e.state == "shift":
 		_draw_portal_ghosts(c, g, e)
 		return

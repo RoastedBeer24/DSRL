@@ -29,7 +29,8 @@ const BULLET_SHAPES := {
 	"feather": {"r": 2.2, "rot": true}, "slab": {"r": 3.0, "spin": 3.0},
 	"arrow": {"r": 1.8, "rot": true},
 	"print": {"r": 3.0, "rot": true}, "knot": {"r": 2.6, "spin": 2.5}, "tal": {"r": 3.8},
-	"blot": {"r": 3.4, "rot": true}, "drop": {"r": 2.2, "rot": true}, "heart": {"r": 3.0}, "censor": {"r": 3.2},
+	"drop": {"r": 2.2, "rot": true}, "heart": {"r": 3.0}, "cbar": {"r": 3.2},
+	"ltra": {"r": 2.6}, "ltrb": {"r": 2.6}, "ltrc": {"r": 2.6}, "ltrd": {"r": 2.6},
 	"cell": {"r": 6.0}, "honey": {"r": 2.4, "rot": true}, "sting": {"r": 1.6, "rot": true}, "pool": {"r": 9.0},
 	"gem": {"r": 3.0, "spin": 2.0}, "flake": {"r": 1.8, "rot": true},
 }

@@ -585,9 +585,10 @@ def tal_paint(col, cheek):
     return f
 for cn, col, ck in (('white', MEARI_W, '#ff8aa0'), ('gold', MEARI_G, '#ff9a6a')): uv_sprite(f'bullets/tal-{cn}.png', 13, 14, tal_paint(col, ck))
 
-# 아스모(금서의 악마): 잉크 방울(어미, 오른쪽이 앞. 먹빛 몸에 자홍 테·흰 반짝임), 작은 잉크 방울(갈라져 나온 새끼),
-# 하트(자홍 빛 하트, 낙인·유혹), 검열 막대(검은 띠에 자홍 테, 'ㅁㅁㅁ' 세 칸. 돌지 않는다), 자홍 글자(사상 전파)
-ASMO_INK = {'violet': ['#b06aff', '#3a1458', '#1a0a26'], 'pink': ['#ff5fd0', '#4a1040', '#200818']}
+# 아스모(금서의 악마): 작은 잉크 방울 drop(오른쪽이 앞. 먹빛 몸에 빛나는 테·흰 반짝임. 웅덩이 물보라·거품),
+# 하트(자홍 빛 하트, 낙인·유혹), 잉크 글자 ltra·ltrb·ltrc·ltrd(마도서가 쓰는 손글씨 'ㄹ·ㅎ·ㅅ·ㅊ'. 돌지 않고 늘 바로 선다),
+# 검열 띠 cbar(보이지 않는 판정 조각. 이어 놓으면 띠가 되고, 띠 그림은 보스 그리기 훅이 길이에 맞춰 그린다)
+ASMO_INK = {'violet': ['#c48cff', '#4a1c74', '#1e0c30'], 'pink': ['#ff5fd0', '#4a1040', '#200818']}
 def drip_paint(rim, sdf):
     r0, mid, ink = (rgba(c) for c in rim); wh = rgba('#ffffff')
     def f(u, v):
@@ -599,25 +600,27 @@ def drip_paint(rim, sdf):
         return lerp(mid, ink, min(1.0, (dd - 1.3) / 1.6))                             # 먹빛 속
     return f
 for cn, col in ASMO_INK.items():
-    uv_sprite(f'bullets/blot-{cn}.png', 13, 11, drip_paint(col, teardrop(4.4, 9.5, 2.6)))
     uv_sprite(f'bullets/drop-{cn}.png', 9, 7, drip_paint(col, teardrop(2.9, 6.2, 1.6)))
 def heart_sdf(u, v):
     v = -v + 0.6
     return min(math.hypot(u - 2.05, v - 1.0) - 2.6, math.hypot(u + 2.05, v - 1.0) - 2.6, poly([(-4.5, 0.4), (4.5, 0.4), (0, -5.2)])(u, v))
 for cn in ('pink', 'violet'): sdf_sprite(f'bullets/heart-{cn}.png', 13, 12, heart_sdf, energy(COLORS[cn]), cy=6.2)
-def censor_paint(rim):
-    r0 = rgba(rim); bk = rgba('#0c0610'); bk2 = rgba('#2a1830'); wh = rgba('#ffe8f6')
+def strokes(segs, w=0.85, rings=()):
     def f(u, v):
-        if abs(u) > 10 or abs(v) > 5: return None
-        if abs(u) > 9 or abs(v) > 4: return r0                                  # 자홍 테
-        # 'ㅁ' 세 칸: 가운데가 -5, 0, 5 인 4×4 네모 테 (속 2×2 는 비어 있다)
-        for cx in (-5.0, 0.0, 5.0):
-            du, dv = abs(u - cx), abs(v)
-            if du < 2.0 and dv < 2.0 and (du > 1.0 or dv > 1.0): return wh
-        return bk if v > -2.0 else bk2
+        d = min(seg_dist(u, v, *s) for s in segs) - w
+        for (cx, cy, r) in rings: d = min(d, abs(math.hypot(u - cx, v - cy) - r) - w)
+        return d
     return f
-uv_sprite('bullets/censor-pink.png', 20, 10, censor_paint('#ff5fd0'))
-sdf_sprite('bullets/glyph-pink.png', 12, 13, glyph_sdf, bright(COLORS['pink']), cy=6.5)
+LETTERS = {
+    'ltra': strokes([(-3.2, -3.9, 3.2, -3.9), (3.2, -3.9, 3.2, -0.3), (3.2, -0.3, -3.2, -0.3), (-3.2, -0.3, -3.2, 3.6), (-3.2, 3.6, 3.6, 3.6)]),   # ㄹ
+    'ltrb': strokes([(-1.3, -4.4, 1.3, -4.4), (-3.6, -2.4, 3.6, -2.4)], rings=((0.0, 1.7, 2.3),)),                                                # ㅎ
+    'ltrc': strokes([(0.2, -4.2, -3.8, 3.8), (0.2, -1.2, 3.8, 3.8)]),                                                                             # ㅅ
+    'ltrd': strokes([(-1.2, -4.6, 1.2, -4.6), (-3.4, -2.6, 3.4, -2.6), (0.0, -2.6, -3.6, 4.0), (0.0, 0.4, 3.6, 4.0)]),                           # ㅊ
+}
+ASMO_MAG = ['#7a1060', '#ff5fd0', '#ffd8f4']
+for nm, sdf in LETTERS.items():
+    for cn, col in (('pink', ASMO_MAG), ('violet', COLORS['violet'])): sdf_sprite(f'bullets/{nm}-{cn}.png', 11, 11, sdf, bright(col))
+Image.new('RGBA', (4, 4), (0, 0, 0, 0)).save(os.path.join(ROOT, 'bullets/cbar-pink.png'))
 
 # 멜리사(꿀벌 여왕): 꿀 칸 cell(꼭짓점이 위인 육각, 꿀이 찬 칸. 위가 번들거린다), 꿀 방울 honey(오른쪽이 앞인 물방울, 꼬리가 늘어진다),
 # 독침 sting(오른쪽이 뾰족한 가는 가시), 꿀 웅덩이 pool(물결진 가장자리의 둥근 꿀 덩이, 윤기 둘)
