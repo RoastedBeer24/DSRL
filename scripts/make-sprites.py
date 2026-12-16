@@ -530,6 +530,37 @@ def feather_sdf(u, v):
     notch = poly([(-7.2, -1.6), (-4.4, 0.2), (-7.2, 1.8)])(u, vb)
     return max(body, -notch)
 for cn in ('gold', 'blue', 'violet'): sdf_sprite(f'bullets/feather-{cn}.png', 15, 9, feather_sdf, energy(COLORS[cn]), cx=7.5, cy=4.5)
+# 균열의 베드르폴니르: 흰 깃(매), 수리 칼깃(길고 깃대가 흰 금빛 깃. 오른쪽이 앞), 눈동자(세로로 찢어진 눈. 보라는 매의 눈, 금은 삼킨 수리의 눈)
+VEDR_W = ['#6a5a9a', '#e8e4ff', '#ffffff']
+sdf_sprite('bullets/feather-white.png', 15, 9, feather_sdf, energy(VEDR_W, 0.7), cx=7.5, cy=4.5)
+def quill_paint(col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff')
+    def f(u, v):
+        vb = v + 0.007 * (u + 2.0) ** 2 - 0.3
+        t = (u + 6.4) / 16.0                                            # 0 깃촉 쪽 → 1 깃 끝(앞)
+        if u < -9.4 or t > 1: return None
+        if t < 0: return wh if abs(vb) < 0.5 else None                  # 깃촉(뒤로 나온 깃대)
+        hw = 3.6 * math.sin(math.pi * min(1.0, t * 1.25) ** 0.8 * 0.5) * (1 - max(0.0, t - 0.55) / 0.45) ** 0.7 + 0.25
+        av = abs(vb)
+        if av > hw: return None
+        if av < 0.5: return wh                                          # 깃대
+        if hw - av < 0.7: return d
+        barb = 0.5 + 0.5 * math.sin((u - av * 1.4) * 2.4)               # 비스듬한 깃가지 결
+        return lerp(m, l, 0.15 + 0.6 * barb)
+    return f
+for cn, col in (('gold', COLORS['gold']), ('white', VEDR_W)): uv_sprite(f'bullets/quill-{cn}.png', 21, 9, quill_paint(col))
+def eye_paint(col):
+    d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); ink = rgba('#0c0618')
+    def f(u, v):
+        r = math.hypot(u, v)
+        if r > 5.6: return None
+        if r > 4.7: return d                                            # 어두운 테
+        if r > 3.5: return lerp(l, wh, (4.7 - r) / 1.2)                 # 흰자
+        if math.hypot(u + 1.3, v + 1.4) < 0.85: return wh               # 반짝임
+        if abs(u) < 0.95 * (1 - (v / 3.3) ** 2) and abs(v) < 3.2: return ink   # 세로로 찢어진 눈동자
+        return lerp(m, d, max(0.0, (r - 1.2) / 2.6) * 0.7)             # 홍채
+    return f
+for cn in ('violet', 'gold'): uv_sprite(f'bullets/eye-{cn}.png', 12, 12, eye_paint(COLORS[cn]))
 def slab_paint(col):
     d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); st0, st1 = rgba('#6a4a28'), rgba('#c8a070')
     box = rbox(4.0, 1.0)

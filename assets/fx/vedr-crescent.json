@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "mumyeong-blade 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 1",
+   "frame": {
+    "x": 26,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 2",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 3",
+   "frame": {
+    "x": 78,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 4",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 5",
+   "frame": {
+    "x": 26,
+    "y": 40,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 6",
+   "frame": {
+    "x": 52,
+    "y": 40,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  },
+  {
+   "filename": "mumyeong-blade 7",
+   "frame": {
+    "x": 78,
+    "y": 40,
+    "w": 26,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 40
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "mumyeong-blade.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 104,
+   "h": 80
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "mumyeong-blade",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/mumyeong-blade",
+   "name": "DSRL mumyeong wind blade",
+   "fps": 20,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    26,
+    40
+   ],
+   "pivot": [
+    18,
+    20
+   ],
+   "columns": 4
+  }
+ }
+}

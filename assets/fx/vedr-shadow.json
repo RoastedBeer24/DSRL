@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "vedr-shadow 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 1",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 2",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 3",
+   "frame": {
+    "x": 0,
+    "y": 92,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 4",
+   "frame": {
+    "x": 132,
+    "y": 92,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 5",
+   "frame": {
+    "x": 264,
+    "y": 92,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 6",
+   "frame": {
+    "x": 0,
+    "y": 184,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  },
+  {
+   "filename": "vedr-shadow 7",
+   "frame": {
+    "x": 132,
+    "y": 184,
+    "w": 132,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 92
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "vedr-shadow.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 396,
+   "h": 276
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vedr-shadow",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/vedr-shadow",
+   "name": "DSRL vedrfolnir eagle shadow",
+   "fps": 16,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    132,
+    92
+   ],
+   "pivot": [
+    66,
+    46
+   ],
+   "columns": 3
+  }
+ }
+}

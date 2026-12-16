@@ -26,7 +26,7 @@ const BULLET_SHAPES := {
 	"tracer": {"r": 1.8, "rot": true}, "puff": {"r": 3.0}, "bomb": {"r": 3.0, "rot": true},
 	"ink": {"r": 2.6, "rot": true}, "weight": {"r": 5.0}, "seal": {"r": 3.2, "spin": 2.0}, "link": {"r": 2.2, "rot": true},
 	"cannon": {"r": 3.6}, "chain": {"r": 2.2, "rot": true}, "anchor": {"r": 5.5, "rot": true}, "skull": {"r": 3.2},
-	"feather": {"r": 2.2, "rot": true}, "slab": {"r": 3.0, "spin": 3.0},
+	"feather": {"r": 2.2, "rot": true}, "quill": {"r": 2.4, "rot": true}, "eye": {"r": 3.4}, "slab": {"r": 3.0, "spin": 3.0},
 	"arrow": {"r": 1.8, "rot": true},
 	"print": {"r": 3.0, "rot": true}, "knot": {"r": 2.6, "spin": 2.5}, "tal": {"r": 3.8},
 	"drop": {"r": 2.2, "rot": true}, "heart": {"r": 3.0}, "cbar": {"r": 3.2},

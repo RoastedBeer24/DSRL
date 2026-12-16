@@ -1,0 +1,73 @@
+{
+ "_설명": "균열의 베드르폴니르 이펙트 변형: 수리의 날갯짓 초승달(무명객 칼바람을 금빛으로), 삼킨 수리의 금빛 눈, 실 타일의 켜진 모습과 세 가닥 현(예고·켜짐), 급강하 줄(현의 켜진 모습을 금빛으로)",
+ "vedr-crescent": {
+  "from": "mumyeong-blade",
+  "opts": {
+   "palette": [
+    "#3a2608",
+    "#8a6410",
+    "#ffd24a",
+    "#fff4c4",
+    "#ffffff"
+   ]
+  }
+ },
+ "vedr-eye-gold": {
+  "from": "vedr-eye",
+  "opts": {
+   "palette": [
+    "#3a2608",
+    "#8a6410",
+    "#ffd24a",
+    "#fff4c4",
+    "#ffffff"
+   ]
+  }
+ },
+ "vedr-thread-on": {
+  "from": "vedr-thread",
+  "opts": {
+   "mode": "on"
+  }
+ },
+ "vedr-string": {
+  "from": "vedr-thread",
+  "opts": {
+   "strands": 3
+  }
+ },
+ "vedr-string-on": {
+  "from": "vedr-thread",
+  "opts": {
+   "mode": "on",
+   "strands": 3
+  }
+ },
+ "vedr-dive-on": {
+  "from": "vedr-thread",
+  "opts": {
+   "mode": "on",
+   "strands": 3,
+   "palette": [
+    "#3a2608",
+    "#8a6410",
+    "#ffd24a",
+    "#fff4c4",
+    "#ffffff"
+   ]
+  }
+ },
+ "vedr-dive": {
+  "from": "vedr-thread",
+  "opts": {
+   "strands": 3,
+   "palette": [
+    "#3a2608",
+    "#8a6410",
+    "#ffd24a",
+    "#fff4c4",
+    "#ffffff"
+   ]
+  }
+ }
+}
