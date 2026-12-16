@@ -21,6 +21,10 @@
    "face": "base",
    "text": "……조용하다. 노래가 없는 하늘이다."
   },
+  "rift_scifi": {
+   "face": "base",
+   "text": "……시끄럽다. 소리는 많은데 노래가 없다."
+  },
   "temple": {
    "face": "base",
    "text": "맨 앞줄 돌계단까지 물이 찼다. 내 자리다."
@@ -509,6 +513,110 @@
     "who": "me",
     "face": "smile",
     "text": "……있었으면 됐다. 다 불렀다는 거니까."
+   }
+  ]
+ },
+ "cyan_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "말 없는 기사. 객석에서 박수 한 번 안 치던 애지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……어떻게 안다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "다 봐. 가수님 무대도. 그 가수 목소리 좋더라. 녹음해 뒀어."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "지워라."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "싫은데. 우리 도시 스피커로 틀 거야. 못 나가는 손님들한테. 매일."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……리라의 노래는 붙잡으려고 부르는 노래가 아니다. 끝까지 들으면 보내 주는 노래다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "지금부턴 붙잡는 노래야. 내가 트니까."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "작살이 곧게 오네. 곧은 건 예측하기 쉬워."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "몇 마디 했어? 다섯. 오늘 최고 기록이네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "그 가수가 노래 끝내고 객석을 봤는데 빈자리면? 그거 재밌겠다."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "빈자리는 없다. 내가 있다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "다섯 마디짜리한테 졌네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "녹음. 지워라."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "안 지워. 재밌는 건 안 지워."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그럼 끝까지 들어라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "뭐?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끝까지 들으면 놓아주게 된다. 나는 그렇게 봤다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "끝까지는 안 들어. 중간에 끊는 게 내 장난이거든."
    }
   ]
  },
