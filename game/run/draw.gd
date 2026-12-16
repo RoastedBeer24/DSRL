@@ -102,6 +102,8 @@ static func field(c: CanvasItem, g) -> void:
 	_efx(c, g, false, true)
 	_bullets(c, g)
 	_env(c, g)
+	for p in g.players:   # 캐릭터가 탄 위에 그리는 것 (화면을 덮는 연출: 우로보로스의 턱)
+		if not p.gone and p.def.has_method("draw_over"): p.def.draw_over(c, g, p)
 	for p in g.players: _hitbox(c, g, p)
 
 ## 보스 페이즈에 딸린 환경: 모래 폭풍(가로로 흩날리는 모래), 어둠(내 기체 둘레만 보인다)

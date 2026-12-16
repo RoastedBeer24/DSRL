@@ -5,16 +5,24 @@
 #       고유 구조 '여유'(천천히 움직이거나 서 있으면 차고, 빠르게 움직이면 천천히 준다. 찰수록 숨결이 크고 진해진다.
 #       기체 둘레의 뱀 고리가 여유만큼 이어지고, 가득 차면 제 꼬리를 문다) /
 #       날갯짓 도약(검은 날개를 한 번 치고 뛰어오른다. 날갯짓 바람이 떠난 자리 둘레의 적을 친다) /
-#       버스트 '꼬리를 문 용'(잠깐 본모습을 드러낸다: 등 뒤로 거대한 날개와 뿔 달린 머리가 떠오르고 굵은 숨결 기둥을 위로 뿜는다.
-#       그동안 거대한 뱀의 용이 화면 가장자리를 따라 한 바퀴 돌며 몸에 닿은 적 탄을 삼키고, 제 꼬리를 무는 순간 화면의 적을 모두 친다).
+#       버스트 '한입'(검은 비늘의 뱀 고리가 기체 둘레에서 넓어지며 닿는 투사체를 전부 삼킨다: 적 탄, 제 탄, 아군의 탄.
+#       삼킬수록 고리가 굵어지고 꼬리부터 금빛이 차오른다. 마지막에 용의 턱이 위아래에서 닫혀 화면째 삼키고,
+#       한 박자 뒤 제 꼬리를 문 금빛 고리가 번쩍이며 화면의 적 모두에게 삼킨 만큼 돌려준다. 최소 피해는 없다).
 # 담뱃대·연기·금화는 쓰지 않는다(사용자 확정). 용의 숨결·발톱·날개(바람)·꼬리·꼬리 문 뱀 고리만 쓴다.
-# 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 탄과 이펙트는 코드로 그리고, 터짐만 공용 efx-pop-gold 를 쓴다.
+# 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 탄과 평소 이펙트는 코드로 그리고 터짐은 공용 efx-pop-gold 를 쓴다.
+# 버스트는 도트(assets/characters/ouroboros-maw-*.png, scripts/make-ouro-art.py 가 만든다)와 pixelfx 시트(fx/dsrl/ouro-*.js)로 그린다.
 # 캐릭터 update 는 양쪽 화면에서 돈다: 모습은 각자 그리고 피해·취약은 g.hurt·g.vuln 이 호스트에서만 준다. 탄을 지우는 것은 g.block_bullet.
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
 const C = preload("res://game/core/cfg.gd")
 const UP := -PI / 2.0
+# 버스트 '한입'의 도트 그림 (scripts/make-ouro-art.py 가 만든다. 2배 밀도)
+const T_SCALE = preload("res://assets/characters/ouroboros-maw-scale.png")   # 24×48: 위 칸 검은 비늘, 아래 칸 금빛 비늘
+const T_HEAD = preload("res://assets/characters/ouroboros-maw-head.png")     # 70×116: 위 칸 검은 머리, 아래 칸 금빛 머리 (오른쪽을 본다)
+const T_RING = preload("res://assets/characters/ouroboros-maw-ring.png")     # 336×336: 제 꼬리를 문 금빛 고리
+const T_UPPER = preload("res://assets/characters/ouroboros-maw-upper.png")   # 540×600: 위턱
+const T_LOWER = preload("res://assets/characters/ouroboros-maw-lower.png")   # 540×600: 아래턱
 const GOLD := Color("ffd45a")        # 외투의 금, 숨결 본색
 const PALE := Color("fff2c0")        # 달아오른 흰 금
 const AMBER := Color("ff9a2e")       # 숨결 가장자리
@@ -29,7 +37,7 @@ var color := Color("e8b84a")
 var unlock := true
 var unlock_all := ["igna", "aurelia", "turtle", "phoenix"]   # 용의 둥지 보스 전부를 각 한 번 이상 쓰러뜨리면 해금 (index.gd 의 unlock_left)
 var price := 0
-var burst_name := "꼬리를 문 용"
+var burst_name := "한입"
 # 대시: 날갯짓 도약 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
 var dash := {"kind": "leap"}
 
@@ -46,15 +54,16 @@ const BREATH := {"gap": 0.24, "near": 8.4, "far": 0.74, "d0": 100.0, "d1": 280.0
 const EASE := {"fill": 1.0, "drain": 2.2, "slow": 1.25, "dmg": 0.35, "size": 0.4, "start": 0.5}
 # ── 대시: 날갯짓 도약. 떠나는 자리 둘레 r 안의 적에게 dmg (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
 const FLAP := {"dmg": 26.0, "r": 30.0}
-# ── 버스트 '꼬리를 문 용' (임시값)
-#   wind 초 동안 본모습(거대한 날개·머리)이 떠오르고 화면이 어두워진다. 그 뒤 lap 초(버스트 지속 배율) 동안:
-#   ① 숨결 기둥: 기체 위로 폭 col_w 의 굵은 숨결. 기둥 안의 적에게 초당 col_dps, 기둥에 닿은 적 탄을 지운다.
-#   ② 뱀의 용: 화면 가장자리 타원 길(LOOP)을 아래에서 시작해 한 바퀴 돈다. 머리(head_r)에 닿은 적에게 bite(적마다 한 번),
-#      지나온 몸(body_r)에 닿은 적 탄을 삼키고 몸에 닿은 적에게 초당 body_dps.
-#   한 바퀴를 다 돌아 제 꼬리를 물면: 화면의 적 모두 fin, 남은 탄 모두 지움. 고리는 적장 쪽으로 조여 들며 사라진다(after 초, 보기용)
-const BU := {"wind": 0.45, "lap": 2.2, "col_w": 44.0, "col_dps": 55.0, "tick": 0.1, "head_r": 20.0, "bite": 50.0, "body_r": 9.0, "body_dps": 30.0,
-	"fin": 235.0, "after": 0.55, "veil": 0.42}
-const LOOP := {"cx": 135.0, "cy": 218.0, "rx": 112.0, "ry": 172.0, "a0": PI / 2.0}
+# ── 버스트 '한입' (전부 임시값)
+#   ① 고리: 검은 비늘의 뱀이 제 꼬리를 문 채 기체 둘레를 돈다. 반지름 r0 → r1 로 넓어진다(dur × grow 초에 다 넓어지고, 그 뒤로는 그대로 돈다).
+#      고리(굵기의 절반 + band)에 닿은 것을 전부 삼킨다: 적 탄(하나에 per), 제 탄과 아군의 탄(그 탄의 피해를 그대로 품는다).
+#      고리에 닿은 적에게는 초당 touch 의 약한 피해(tick 초마다). 삼킬수록 고리가 굵어지고(w0 → w1) 꼬리부터 금빛이 차오른다.
+#   ② 한입: dur 초 뒤 용의 턱이 위아래에서 닫힌다(close 초). 닫히는 순간 남은 적 탄을 지우고(삼킨 양에는 안 들어간다),
+#      dark 초 뒤 꼬리를 문 금빛 고리가 번쩍이며 화면의 적 모두에게 '삼킨 적 탄 × per (cap 까지) + 품은 탄 피해 × own_k'.
+#   최소 피해는 없다: 아무것도 못 삼키면 품은 제 탄만 돌아온다. after 는 번쩍임이 사라지는 시간, inv 는 그 뒤의 무적 여유.
+const BU := {"dur": 2.4, "grow": 0.75, "r0": 18.0, "r1": 64.0, "band": 3.0, "w0": 11.0, "w1": 20.0, "spin": 2.3, "touch": 12.0, "tick": 0.2,
+	"per": 21.0, "cap": 600.0, "own_k": 1.1, "close": 0.34, "dark": 0.3, "after": 0.85, "inv": 0.5}
+const MOTE_T := 0.45   # 삼킨 빛이 고리로 빨려드는 시간 (보기용)
 
 # ── 고유 강화 수치 (임시값)
 const JOR := {"gap": 0.5, "dmg": 18.8, "pen": 2, "r": 7.0, "sc": 1.9, "sp": 400.0, "turn": 5.5}             # 세계뱀: 큰 고리 하나가 꿰뚫는다
@@ -64,9 +73,9 @@ const LONG := {"size": 1.2, "far": 0.84, "gap": 0.92}                           
 const GALE := {"r": 1.5, "dmg": 1.15, "pen": 6}                                                              # 날개바람: 넓게 번지는 숨결
 const KING := {"sp": 1.7, "far": 0.92, "dmg": 1.0, "r": 0.8}                                                  # 용왕의 불: 좁고 빠르고 멀어도 거의 약해지지 않는다
 const CLAW := {"gap": 0.7, "dmg": 3.0, "range": 100.0, "t": 2.0, "k": 0.04}                                  # 발톱: 가까운 적을 할퀸다
-const REB := {"max": 30, "dmg": 5.0}                                                                         # 윤회: 삼킨 탄을 고리뱀으로 되돌린다
-const ROAR := {"w": 1.8, "dps": 1.25}                                                                        # 포효: 숨결 기둥이 넓고 뜨거워진다
-const MAJ := {"t": 8.0, "k": 0.78}                                                                           # 용왕의 여유
+const HUN := {"cap": 1.25, "dur": 1.25}                                                                                    # 끝없는 허기: 삼킬 수 있는 적 탄의 상한이 늘고, 고리가 더 오래 돈다
+const ROAR := {"r": 1.2, "grow": 0.55, "touch": 2.0}                                                         # 포효: 고리가 더 넓게, 더 빨리 퍼진다
+const MAJ := {"t0": 2.0, "t": 9.0, "k": 0.78}                                                                # 용왕의 여유: 한입 뒤 삼킨 양만큼(t0~t 초) 여유가 가득
 const TAIL := {"r": 34.0, "dmg": 22.0, "t": 0.26}                                                            # 꼬리 후리기
 const GUST := {"r": 1.4, "cd": 0.8}                                                                          # 돌풍
 
@@ -79,7 +88,7 @@ var info := {
 	"skills": [
 		["기본 공격", "고리뱀. 제 꼬리를 문 작은 뱀 고리가 양옆에서 번갈아 굴러 나가 적을 쫓아가 물고, 주인에게 돌아온다."],
 		["보조", "용왕의 숨결. 느긋하게 내쉬는 금빛 숨결이 곧게 올라가며 적을 꿰뚫는다. 가까울수록 세다. 천천히 움직이거나 서 있으면 '여유'가 차서 숨결이 크고 진해진다(빠르게 움직이면 천천히 준다)."],
-		["버스트", "꼬리를 문 용. 잠깐 본모습을 드러낸다. 굵은 숨결 기둥을 위로 뿜고, 거대한 뱀의 용이 화면을 한 바퀴 돌며 적 탄을 삼킨다. 제 꼬리를 무는 순간 화면의 적을 모두 친다."],
+		["버스트", "한입. 검은 뱀 고리가 둘레로 넓어지며 닿는 탄을 전부 삼킨다. 적의 탄도, 제 탄도, 아군의 탄도. 삼킬수록 고리에 금빛이 차오르고, 마지막에 용의 턱이 화면째 삼킨 뒤 삼킨 만큼 화면의 적 모두에게 돌려준다. 삼킨 것이 없으면 피해도 없다."],
 		["대시", "날갯짓 도약. 검은 날개를 한 번 치고 뛰어오른다. 날갯짓 바람이 떠난 자리 둘레의 적을 친다."],
 	],
 }
@@ -102,12 +111,12 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "날개바람에 실린 숨결이 넓게 번진다: 크기 %d%%, 피해 +%d%%, 적 %d명 꿰뚫음." % [roundi(GALE.r * 100.0), roundi((GALE.dmg - 1.0) * 100.0), GALE.pen + 1]},
 		{"id": "kingfire", "branch": "보조 · 변형", "name": "용왕의 불", "max": 1, "cat": "atk", "excl": ["gale"],
 			"desc": func(_lv): return "숨결이 가늘고 흰 불줄기가 된다: %d%% 빠르고, 멀어도 거의 약해지지 않는다(먼 곳 피해 %d%%)." % [roundi((KING.sp - 1.0) * 100.0), roundi(KING.far * 100.0)]},
-		{"id": "rebirth", "branch": "버스트 · 변형", "name": "윤회", "max": 1, "cat": "atk", "excl": ["roar"],
-			"desc": func(_lv): return "삼킨 적 탄을 품었다가, 꼬리를 무는 순간 고리뱀으로 되돌려 적을 쫓게 한다(최대 %d마리, 피해 %d)." % [REB.max, REB.dmg]},
-		{"id": "roar", "branch": "버스트 · 변형", "name": "포효", "max": 1, "cat": "atk", "excl": ["rebirth"],
-			"desc": func(_lv): return "숨결 기둥이 %d%% 넓어지고 피해 +%d%%." % [roundi((ROAR.w - 1.0) * 100.0), roundi((ROAR.dps - 1.0) * 100.0)]},
+		{"id": "hunger", "branch": "버스트 · 변형", "name": "끝없는 허기", "max": 1, "cat": "atk", "excl": ["roar"],
+			"desc": func(_lv): return "삼키는 고리가 %d%% 더 오래 돌고, 한입에 담을 수 있는 적 탄이 %d%% 는다(피해 상한 %d → %d)." % [roundi((HUN.dur - 1.0) * 100.0), roundi((HUN.cap - 1.0) * 100.0), roundi(BU.cap), roundi(BU.cap * HUN.cap)]},
+		{"id": "roar", "branch": "버스트 · 변형", "name": "포효", "max": 1, "cat": "atk", "excl": ["hunger"],
+			"desc": func(_lv): return "삼키는 고리가 %d%% 더 넓게, 더 빨리 퍼진다. 고리에 닿은 적이 받는 피해 %d배." % [roundi((ROAR.r - 1.0) * 100.0), roundi(ROAR.touch)]},
 		{"id": "majesty", "branch": "버스트", "name": "용왕의 여유", "max": 2, "cat": "atk",
-			"desc": func(lv): return ("버스트 뒤 %d초 동안 '여유'가 가득 찬 채로 줄지 않는다." % MAJ.t) if lv == 1 \
+			"desc": func(lv): return ("한입 뒤 삼킨 양만큼(%d~%d초) '여유'가 가득 찬 채로 줄지 않는다." % [MAJ.t0, MAJ.t]) if lv == 1 \
 				else "그동안 고리뱀도 %d%% 더 자주 나간다." % roundi((1.0 / MAJ.k - 1.0) * 100.0)},
 		{"id": "tailsweep", "branch": "대시 · 변형", "name": "꼬리 후리기", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "내려앉으며 꼬리로 둘레(반지름 %d)를 한 바퀴 후려친다(피해 %d, 닿은 적 탄 지움)." % [TAIL.r, TAIL.dmg]},
@@ -119,7 +128,7 @@ func upgrades() -> Array:
 
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "br_cd": 0.2, "bn": 0, "ease": EASE.start, "spd": 0.0, "last": Vector2(p.x, p.y), "full_t": 9.0,
-		"fang": {}, "coils": [], "claw_cd": 0.3, "slashes": [], "maj_t": 0.0, "flap": {}, "tail": {}, "bu": {}}
+		"fang": {}, "coils": [], "claw_cd": 0.3, "slashes": [], "maj_t": 0.0, "flap": {}, "tail": {}, "bu": {}, "last_bite": {}}
 	var k: Dictionary = p.kit
 	k.draw_ring = func(c, s): _draw_ring(c, g, s)
 	k.draw_puff = func(c, s): _draw_puff(c, g, s)
@@ -378,45 +387,79 @@ func _update_dash_fx(_g, p, dt: float) -> void:
 		k.tail.t += dt
 		if k.tail.t > TAIL.t + 0.15: k.tail = {}
 
-# ══ 버스트: 꼬리를 문 용
+# ══ 버스트: 한입
+func _cap(p) -> float:
+	return BU.cap * (HUN.cap if p.up.hunger > 0 else 1.0)
+
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	var lap: float = BU.lap * p.mods.bdur
-	k.bu = {"t": 0.0, "wind": BU.wind, "lap": lap, "shut": BU.wind + lap, "end": BU.wind + lap + BU.after, "closed": false,
-		"col_tick": 0.0, "body_tick": 0.0, "bit": {}, "eaten": [], "tx": LOOP.cx, "ty": 110.0}
-	g.clear_ring(p.x, p.y, 300.0, 0.5)
-	g.shake = max(g.shake, 0.18)
-	_sfx(g, "powerup", 0.1, 0.9)
-	_sfx(g, "shift", 0.1, 0.5)
-	if p.up.majesty > 0: k.maj_t = MAJ.t * p.mods.bdur + BU.wind + lap
+	var wide: bool = p.up.roar > 0
+	var dur: float = BU.dur * p.mods.bdur * (HUN.dur if p.up.hunger > 0 else 1.0)
+	k.bu = {"t": 0.0, "dur": dur, "snap": dur + BU.close, "bite": dur + BU.close + BU.dark, "end": dur + BU.close + BU.dark + BU.after,
+		"r1": BU.r1 * (ROAR.r if wide else 1.0), "grow": BU.grow * (ROAR.grow if wide else 1.0), "touch": BU.touch * (ROAR.touch if wide else 1.0),
+		"n": 0, "nb": 0, "gold": 0.0, "own": 0.0, "dealt": 0.0, "tick": 0.0, "snapped": false, "bitten": false, "first": true,
+		"pulse": 0.0, "gulp_t": 0.0, "fill": 0.0, "show": 0.0, "motes": [], "hits": [], "seed": k.n}
+	# 화면이 닫혀 있는 동안에도 맞지 않게 (공용 버스트 무적 3초보다 길다)
+	p.inv = max(p.inv, k.bu.bite + BU.inv)
+	g.shake = max(g.shake, 0.16)
+	_sfx(g, "ouro-roar", 0.3, 0.55)
+	_sfx(g, "powerup", 0.1, 0.6)
 
-## 뱀의 용이 도는 타원 길 위의 점 (a 는 타원 매개 각)
-func _loop_pt(a: float) -> Vector2:
-	return Vector2(LOOP.cx + cos(a) * LOOP.rx, LOOP.cy + sin(a) * LOOP.ry)
+## 고리의 중심(기체)과 지금 반지름
+func _ring_c(p) -> Vector2:
+	return Vector2(p.x, p.y - 2.0)
 
-## 한 바퀴 진행도 0~1
-func _lap_u(bu: Dictionary) -> float:
-	return clamp((bu.t - bu.wind) / bu.lap, 0.0, 1.0)
+func _ring_r(bu: Dictionary) -> float:
+	var u: float = clamp(bu.t / (bu.dur * bu.grow), 0.0, 1.0)
+	return lerp(BU.r0, bu.r1, 1.0 - (1.0 - u) * (1.0 - u))
 
-## q 가 지금까지 지나온 몸(진행도 u 까지)에 pad 안으로 닿았는가
-func _on_body(q: Vector2, u: float, pad: float) -> bool:
-	var a: float = atan2((q.y - LOOP.cy) / LOOP.ry, (q.x - LOOP.cx) / LOOP.rx)
-	if fposmod(a - LOOP.a0, TAU) > u * TAU: return false
-	return q.distance_to(_loop_pt(a)) < pad
+## 삼킨 양 0~1 (고리의 굵기와 금빛)
+func _fill(p, bu: Dictionary) -> float:
+	return clamp((min(bu.gold, _cap(p)) + bu.own * BU.own_k) / BU.cap, 0.0, 1.5)
 
-func _col_w(p) -> float:
-	return BU.col_w * (ROAR.w if p.up.roar > 0 else 1.0)
+## 고리 몸의 굵기 (화면 픽셀). 삼킬수록 굵어지고, 삼킨 순간 잠깐 부푼다
+func _ring_w(bu: Dictionary) -> float:
+	return BU.w0 + (BU.w1 - BU.w0) * min(1.0, bu.show) + 2.2 * bu.pulse
 
-func _eat(g, p, bu: Dictionary, b) -> void:
-	if p.up.rebirth > 0 and bu.eaten.size() < REB.max: bu.eaten.append(Vector2(b.x, b.y))
-	g.block_bullet(b)
+## 하나 삼켰다: 양을 쌓고 그 자리에 반짝임과 빨려드는 빛
+func _gulp(g, p, bu: Dictionary, x: float, y: float, gold: float, own: float) -> void:
+	bu.n += 1
+	if gold > 0.0: bu.nb += 1
+	bu.gold += gold
+	bu.own += own
+	bu.pulse = min(1.0, bu.pulse + 0.3)
+	if bu.motes.size() < 70:
+		var c: Vector2 = _ring_c(p)
+		bu.motes.append({"a": atan2(y - c.y, x - c.x), "t": 0.0, "own": own > 0.0, "sd": bu.n})
+	if bu.n % 2 == 0 and g.shots.size() < 380: _vfx(g, p, "ouro-gulp", x, y, 1.0 if gold > 0.0 else 0.7, Color.WHITE, 1.0)
+	if bu.gulp_t <= 0.0:
+		bu.gulp_t = 0.11
+		_sfx(g, "ouro-gulp", 0.09, 0.5 if gold > 0.0 else 0.25)
 
-func _strongest(g):
-	var best = null
-	for e in g.foes:
-		if e.dead or e.y < -4.0 or e.y > C.H or (e.boss and g.foe_away(e)): continue
-		if best == null or (e.boss and not best.boss) or (e.boss == best.boss and e.hp > best.hp): best = e
-	return best
+func _swallow(g, p, bu: Dictionary) -> void:
+	var c: Vector2 = _ring_c(p)
+	var r: float = _ring_r(bu)
+	var band: float = BU.band + _ring_w(bu) * 0.5
+	for b in g.bul:
+		if b.dead: continue
+		var d: float = Vector2(b.x - c.x, b.y - c.y).length()
+		if absf(d - r) < band + b.b.r or (bu.first and d < r):
+			_gulp(g, p, bu, b.x, b.y, BU.per, 0.0)
+			g.block_bullet(b)
+	# 제 탄과 아군의 탄도 가리지 않고 삼킨다 (피해는 품었다가 마지막 한입에 돌려준다). 보기용 탄(판정 없음)과 머무는 장판(pierce)은 지나친다
+	for s in g.shots:
+		if s.dead or s.get("pierce", false) or s.get("owner", -1) < 0: continue
+		var sr: float = s.get("r", 0.0)
+		var sd: float = s.get("dmg", 0.0)
+		if sr <= 0.0 or sd <= 0.0: continue
+		if absf(Vector2(s.x - c.x, s.y - c.y).length() - r) < band + sr:
+			_gulp(g, p, bu, s.x, s.y, 0.0, sd)
+			s.dead = true
+	bu.first = false
+
+## 한입의 피해: 삼킨 적 탄(상한까지) + 품어 둔 제 탄·아군 탄
+func _bite_dmg(p, bu: Dictionary) -> float:
+	return min(bu.gold, _cap(p)) + bu.own * BU.own_k
 
 func _update_burst(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
@@ -424,56 +467,76 @@ func _update_burst(g, p, dt: float) -> void:
 	if bu.is_empty(): return
 	bu.t += dt
 	var t: float = bu.t
-	if t >= bu.wind and not bu.closed:
-		var u: float = _lap_u(bu)
-		var head: Vector2 = _loop_pt(LOOP.a0 + u * TAU)
-		var hw: float = _col_w(p) * 0.5
-		# 삼키기: 숨결 기둥과 지나온 몸에 닿은 적 탄
+	bu.pulse = max(0.0, bu.pulse - dt * 3.0)
+	bu.gulp_t -= dt
+	bu.fill = _fill(p, bu)
+	bu.show = move_toward(bu.show, bu.fill, dt * 1.6)
+	for m in bu.motes: m.t += dt
+	bu.motes = bu.motes.filter(func(m): return m.t < MOTE_T)
+	for h in bu.hits: h.t += dt
+	if not bu.snapped:
+		_swallow(g, p, bu)
+		# 고리에 닿은 적: 약한 지속 피해
+		bu.tick -= dt
+		if bu.tick <= 0.0:
+			bu.tick += BU.tick
+			var c: Vector2 = _ring_c(p)
+			var r: float = _ring_r(bu)
+			var band: float = BU.band + _ring_w(bu) * 0.5
+			for e in g.foes:
+				if e.dead or absf(Vector2(e.x - c.x, e.y - c.y).length() - r) > band + e.r: continue
+				g.hurt(e, bu.touch * BU.tick, p.idx, "burst")
+				bu.dealt += bu.touch * BU.tick
+		if t >= bu.dur and not bu.get("closing", false):
+			# 턱이 닫히기 시작한다
+			bu.closing = true
+			_sfx(g, "shift", 0.1, 0.35)
+			# 빨려드는 빛(보기용): 남은 적 탄의 자리와 화면 곳곳에서 닫히는 턱 사이로
+			bu.suck = []
+			for b in g.bul:
+				if bu.suck.size() >= 26: break
+				if not b.dead: bu.suck.append({"x": b.x, "y": b.y, "dl": g.vrng.randf() * 0.12, "ox": g.vrng.randf_range(-70.0, 70.0), "sd": bu.suck.size()})
+			while bu.suck.size() < 34:
+				bu.suck.append({"x": g.vrng.randf_range(0.0, C.W), "y": g.vrng.randf_range(0.0, C.H), "dl": g.vrng.randf() * 0.16, "ox": g.vrng.randf_range(-90.0, 90.0), "sd": bu.suck.size()})
+	# 턱이 닫혔다: 남은 탄을 지운다 (이때 지운 탄은 삼킨 양에 넣지 않는다)
+	if not bu.snapped and t >= bu.snap:
+		bu.snapped = true
 		for b in g.bul:
-			if b.dead: continue
-			var q := Vector2(b.x, b.y)
-			if (absf(b.x - p.x) < hw + b.b.r and b.y < p.y - 12.0) or _on_body(q, u, BU.body_r + b.b.r) or q.distance_to(head) < BU.head_r + b.b.r:
-				_eat(g, p, bu, b)
-		# 머리: 닿은 적을 한 번 문다
+			if not b.dead: g.block_bullet(b)
+		g.shake = max(g.shake, 0.3)
+		_sfx(g, "ouro-snap", 0.2, 1.0)
+	# 한 박자 뒤, 꼬리를 문 금빛 고리가 번쩍이며 화면의 적을 모두 친다
+	if not bu.bitten and t >= bu.bite:
+		bu.bitten = true
+		var dmg: float = _bite_dmg(p, bu)
+		bu.total = dmg
+		bu.fill = _fill(p, bu)
+		bu.show = bu.fill
 		for e in g.foes:
-			if e.dead or bu.bit.has(e.id) or head.distance_to(Vector2(e.x, e.y)) > BU.head_r + e.r: continue
-			bu.bit[e.id] = true
-			g.hurt(e, BU.bite, p.idx, "burst")
-			_vfx(g, p, "efx-pop-gold", e.x, e.y, 1.0)
-		# 숨결 기둥
-		bu.col_tick -= dt
-		if bu.col_tick <= 0.0:
-			bu.col_tick += BU.tick
-			var dps: float = BU.col_dps * (ROAR.dps if p.up.roar > 0 else 1.0)
-			for e in g.foes:
-				if not e.dead and absf(e.x - p.x) < hw + e.r and e.y < p.y - 8.0: g.hurt(e, dps * BU.tick, p.idx, "burst")
-		# 몸에 닿은 적
-		bu.body_tick -= dt
-		if bu.body_tick <= 0.0:
-			bu.body_tick += 0.2
-			for e in g.foes:
-				if not e.dead and _on_body(Vector2(e.x, e.y), u, BU.body_r + e.r): g.hurt(e, BU.body_dps * 0.2, p.idx, "burst")
-	# 제 꼬리를 문다: 화면의 적을 모두 치고 남은 탄을 지운다
-	if not bu.closed and t >= bu.shut:
-		bu.closed = true
-		var tgt = _strongest(g)
-		if tgt:
-			bu.tx = tgt.x
-			bu.ty = tgt.y
-		g.shake = max(g.shake, 0.4)
-		if _flash_ok(g, p): g.flash = max(g.flash, 0.08)
-		_sfx(g, "boom", 0.1, 0.8)
-		_sfx(g, "clear", 0.1, 0.8)
-		for e in g.foes:
-			if e.dead or e.y < -10.0 or e.y > C.H + 10.0: continue
-			g.hurt(e, BU.fin, p.idx, "burst")
-			_vfx(g, p, "efx-pop-gold", e.x, e.y, 1.6 if e.boss else 1.0)
-		for b in g.bul: _eat(g, p, bu, b)
-		# 윤회: 삼킨 탄이 고리뱀으로 돌아와 적을 쫓는다
-		for i in bu.eaten.size():
-			var q: Vector2 = bu.eaten[i]
-			_ring(g, p, q.x, q.y, UP + sin(i * 2.3) * 1.2, {"dmg": REB.dmg, "src": "burst", "child": true, "range": 520.0, "life": 2.6, "sc": 0.8})
+			if e.dead or e.y < -10.0 or e.y > C.H + 10.0 or e.x < -10.0 or e.x > C.W + 10.0: continue
+			bu.hits.append({"x": e.x, "y": e.y, "t": 0.0, "big": e.boss})
+			if dmg > 0.0: g.hurt(e, dmg, p.idx, "burst")
+		for b in g.bul:
+			if not b.dead: g.block_bullet(b)
+		g.shake = max(g.shake, 0.25 + 0.3 * min(1.0, bu.fill))
+		if _flash_ok(g, p): g.flash = max(g.flash, 0.03 + 0.07 * min(1.0, bu.fill))
+		_sfx(g, "ouro-roar", 0.2, 0.6 + 0.4 * min(1.0, bu.fill))
+		_sfx(g, "boom", 0.1, 0.4 + 0.4 * min(1.0, bu.fill))
+		k.last_bite = {"n": bu.nb, "gold": min(bu.gold, _cap(p)), "own": bu.own, "total": dmg, "touch": bu.dealt}
+		# 용왕의 여유: 삼킨 양만큼 여유가 가득 찬 채로 남는다
+		if p.up.majesty > 0: k.maj_t = (MAJ.t0 + (MAJ.t - MAJ.t0) * min(1.0, bu.fill)) * p.mods.bdur
+		if g.auth: g.kit_event(p, ["bite", bu.fill])
 	if t >= bu.end: k.bu = {}
+
+## 게스트: 호스트가 센 삼킨 양으로 맞춘다 (탄을 지운 시점이 조금씩 달라 세는 수가 다를 수 있다)
+func on_kit(_g, p, data) -> void:
+	var k: Dictionary = p.kit
+	if not (data is Array) or data.size() < 2 or data[0] != "bite": return
+	var f: float = float(data[1])
+	if not k.bu.is_empty():
+		k.bu.fill = f
+		k.bu.show = f
+	if p.up.majesty > 0: k.maj_t = (MAJ.t0 + (MAJ.t - MAJ.t0) * min(1.0, f)) * p.mods.bdur
 
 # ══ 그리기
 ## 제 꼬리를 문 뱀 고리: 금 테를 두른 검은 몸이 구르고, 머리(금빛 점)가 꼬리를 물고 있다
@@ -563,90 +626,190 @@ func _wing(c: CanvasItem, sh: Vector2, sd: float, L: float, base: float, open: f
 	c.draw_polyline(edge, Color(GOLD, 0.55 * a), 1.0, true)
 	for j in 4: c.draw_line(sh, tips[j], Color(GOLD, (0.6 if j == 0 else 0.3) * a), 1.5 if j == 0 else 1.0, true)
 
-## 본모습의 머리: 위를 보는 뿔 달린 용 머리 (어두운 윤곽 + 금빛 눈)
-func _dragon_head(c: CanvasItem, h: Vector2, sc: float, a: float, lit := true) -> void:
-	var pts := PackedVector2Array()
-	for v in [Vector2(-9, 8), Vector2(-13, -2), Vector2(-7, -13), Vector2(-3, -22), Vector2(3, -22), Vector2(7, -13), Vector2(13, -2), Vector2(9, 8)]: pts.append(h + v * sc)
-	c.draw_colored_polygon(pts, Color(INK, 0.85 * a))
-	pts.append(pts[0])
-	c.draw_polyline(pts, Color(GOLD, 0.6 * a), 1.0, true)
-	for sd in [-1.0, 1.0]:
-		# 뒤로 휘어 뻗은 뿔
-		var b0: Vector2 = h + Vector2(sd * 7.0, 3.0) * sc
-		var b1: Vector2 = h + Vector2(sd * 12.5, 13.0) * sc
-		var b2: Vector2 = h + Vector2(sd * 10.0, 26.0) * sc
-		c.draw_polyline(PackedVector2Array([b0, b1, b2]), Color(GOLD, 0.7 * a), 3.4 * sc, true)
-		c.draw_polyline(PackedVector2Array([b0, b1, b2]), Color(INK, a), 2.0 * sc, true)
-		var ey: Vector2 = h + Vector2(sd * 5.5, -7.0) * sc
-		if lit: D.dot(c, Rect2(ey.x - 1.5, ey.y - 1.0, 3, 2), Color(GOLD, a), 0.7 * a)
-		else: c.draw_rect(Rect2(ey.x - 1.5, ey.y - 1.0, 3, 2), Color(GOLD, a))
-		c.draw_rect(Rect2(ey.x - 0.5, ey.y - 1.0, 1, 2), Color(INK, a))
-
-## 버스트의 밝기 0~1 (떠오르고 사라진다)
-func _bu_alpha(bu: Dictionary) -> float:
-	return clamp(bu.t / 0.3, 0.0, 1.0) * clamp((bu.end - bu.t) / 0.4, 0.0, 1.0)
-
-## 적 아래: 버스트의 어두운 하늘, 본모습(날개·머리), 화면을 도는 뱀의 용 (보스를 가리지 않게)
-func draw_back(c: CanvasItem, g, p) -> void:
-	var bu: Dictionary = p.kit.bu
-	if bu.is_empty(): return
-	var a: float = _bu_alpha(bu)
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(INK, BU.veil * a))
-	# 본모습: 등 뒤로 거대한 날개가 펼쳐지고(느릿하게 친다) 뿔 달린 머리가 떠오른다
-	var rise: float = clamp(bu.t / bu.wind, 0.0, 1.0)
-	var o := Vector2(p.x, p.y - 6.0)
-	var flap: float = sin(g.time * 2.6) * 0.07
-	for sd in [-1.0, 1.0]:
-		_wing(c, o + Vector2(sd * 7.0, -4.0), sd, 132.0 * (0.4 + 0.6 * rise), 0.5 + flap - 0.3 * (1.0 - rise), 0.36 + flap * 0.6, a)
-	var h: Vector2 = o + Vector2(0, -34.0 * rise)
-	c.draw_line(o, h, Color(INK, 0.85 * a), 15.0)
-	_dragon_head(c, h, 1.5, a)
-	_draw_loop(c, g, bu, a)
-
-## 화면을 도는 뱀의 용: 금 테를 두른 검은 몸, 안쪽 배 비늘, 뿔 달린 머리. 제 꼬리를 물면 흰 금으로 달아올라 적장 쪽으로 조여 든다
-func _draw_loop(c: CanvasItem, g, bu: Dictionary, a: float) -> void:
-	if bu.t < bu.wind: return
-	var u: float = _lap_u(bu)
-	var n: int = maxi(2, int(u * 90.0))
-	var k := 1.0          # 조여 드는 배율
-	var heat := 0.0
-	var ctr := Vector2(LOOP.cx, LOOP.cy)
-	if bu.closed:
-		var v: float = clamp((bu.t - bu.shut) / BU.after, 0.0, 1.0)
-		k = 1.0 - 0.93 * v * v
-		heat = 1.0
-		ctr = ctr.lerp(Vector2(bu.tx, bu.ty), v)
-		a *= 1.0 - v * v
-	var pts := PackedVector2Array()
+# ── 버스트 '한입' 그리기
+## 비늘 띠로 그린 뱀 고리: 머리(각도 ha)가 시계 방향으로 돌고, 몸은 그 뒤로 한 바퀴 이어져 꼬리 끝이 머리의 입가에 닿는다.
+## w 굵기, grow 몸이 뻗어 나온 정도(0~1), gold 금빛이 꼬리부터 차오른 정도(0~1), bumps 삼킨 것이 몸을 타고 넘어가는 자리 [머리에서의 거리, 세기]
+func _serpent(c: CanvasItem, ctr: Vector2, r: float, w: float, ha: float, grow: float, gold: float, a: float, bumps: Array = []) -> void:
+	if a <= 0.01 or r < 4.0: return
+	var total: float = TAU * r - w * 0.9
+	var vis: float = total * clamp(grow, 0.0, 1.0)
+	var step: float = w * 0.5
+	var n: int = int(ceil(vis / step))
+	var gl: float = gold * total            # 꼬리 끝에서 이만큼이 금빛
+	var po := PackedVector2Array()
+	var pi_ := PackedVector2Array()
+	var ga := PackedFloat32Array()
 	for i in n + 1:
-		var q: Vector2 = _loop_pt(LOOP.a0 + u * TAU * i / n)
-		pts.append(ctr + (q - Vector2(LOOP.cx, LOOP.cy)) * k)
-	var w: float = 11.0 * max(k, 0.45)
-	var bodyc: Color = INK.lerp(PALE, heat * 0.85)
-	c.draw_polyline(pts, Color(GOLD, 0.8 * a), w + 2.4, false)
-	c.draw_polyline(pts, Color(bodyc, 0.95 * a), w, false)
-	# 배 비늘: 안쪽(가운데 쪽)으로 짧은 금빛 눈금이 몸을 따라 흐른다
-	var ph: int = int(g.time * 14.0)
-	for i in range(1, n):
-		if (i + ph) % 3 != 0: continue
-		var inw: Vector2 = (ctr - pts[i]).normalized()
-		c.draw_line(pts[i] + inw * w * 0.1, pts[i] + inw * w * 0.48, Color(GOLD, 0.7 * a), 1.0)
-	# 꼬리 끝
-	c.draw_circle(pts[0], w * 0.35, Color(GOLD, 0.8 * a))
-	# 머리: 길의 접선 쪽을 본다
-	var hd: Vector2 = pts[n]
-	var dir: Vector2 = (pts[n] - pts[n - 1]).normalized()
-	if dir == Vector2.ZERO: dir = Vector2.LEFT
-	c.draw_set_transform(hd + D.off, dir.angle() + PI / 2.0, Vector2.ONE * max(k, 0.5))
-	_dragon_head(c, Vector2(0, -6), 1.35, a, false)
+		var sd: float = min(i * step, vis)
+		var td: float = total - sd          # 꼬리 끝까지 남은 길이
+		var wv: float = w * clamp(0.14 + 0.86 * pow(clamp(td / (w * 3.6), 0.0, 1.0), 0.8), 0.0, 1.0)
+		var bk := 0.0                        # 불룩함은 겹쳐도 가장 큰 것 하나만큼만
+		for b in bumps:
+			var dd: float = (sd - b[0]) / (w * 0.75)
+			if absf(dd) < 2.0: bk = max(bk, b[1] * exp(-dd * dd))
+		wv *= 1.0 + 0.45 * bk
+		var dir := Vector2.from_angle(ha - sd / r)
+		po.append(ctr + dir * (r + wv * 0.5))
+		pi_.append(ctr + dir * (r - wv * 0.5))
+		ga.append(clamp((gl - td) / (w * 1.2) + 0.5, 0.0, 1.0) if gold > 0.0 else 0.0)
+	var col := Color(1, 1, 1, a)
+	for i in n:
+		# 비늘 한 칸(24픽셀)을 반씩 나눠 휜 사각형 둘로 그린다 (작은 고리에서도 무늬가 덜 일그러진다)
+		var u0: float = 1.0 - (i % 2) * 0.5
+		var u1: float = u0 - 0.5
+		var pts := PackedVector2Array([po[i], po[i + 1], pi_[i + 1], pi_[i]])
+		c.draw_polygon(pts, PackedColorArray([col, col, col, col]), PackedVector2Array([Vector2(u0, 0.011), Vector2(u1, 0.011), Vector2(u1, 0.489), Vector2(u0, 0.489)]), T_SCALE)
+		if ga[i] > 0.01 or ga[i + 1] > 0.01:
+			var c0 := Color(1, 1, 1, a * ga[i])
+			var c1 := Color(1, 1, 1, a * ga[i + 1])
+			c.draw_polygon(pts, PackedColorArray([c0, c1, c1, c0]), PackedVector2Array([Vector2(u0, 0.511), Vector2(u1, 0.511), Vector2(u1, 0.989), Vector2(u0, 0.989)]), T_SCALE)
+	# 머리: 몸보다 조금 크다. 금빛은 가장 마지막에 머리까지 닿는다
+	var hs: float = w / 24.0 * 1.2
+	var hp: Vector2 = ctr + Vector2.from_angle(ha) * r
+	var hg: float = clamp((gold - 0.86) / 0.14, 0.0, 1.0)
+	c.draw_set_transform(hp + D.off, ha + PI / 2.0, Vector2(hs, hs))
+	c.draw_texture_rect_region(T_HEAD, Rect2(-30, -29, 70, 58), Rect2(0, 0, 70, 58), col)
+	if hg > 0.0: c.draw_texture_rect_region(T_HEAD, Rect2(-30, -29, 70, 58), Rect2(0, 58, 70, 58), Color(1, 1, 1, a * hg))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	if bu.closed:
-		var gp := PackedVector2Array()
-		for q in pts: gp.append(q + D.off)
-		var gk: float = 0.5 * a
+	# 금빛이 찬 만큼 둘레가 빛난다
+	if gold > 0.02:
+		var gp: Vector2 = ctr + D.off
+		var gk: float = 0.3 * a * min(1.0, gold)
+		var a1: float = ha - vis / r
+		var a0: float = a1 + min(gl, vis) / r
 		D.glow.append(func(c2: CanvasItem):
 			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			c2.draw_polyline(gp, Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk), w + 10.0, false))
+			c2.draw_arc(gp, r, a1, a0, 40, Color(GOLD.r * gk * 0.5, GOLD.g * gk * 0.5, GOLD.b * gk * 0.5), w + 8.0)
+			c2.draw_arc(gp, r, a1, a0, 40, Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk), w + 2.0))
+
+## 고리 머리의 각도 (시계 방향으로 돈다. 삼킬수록 조금 빨라진다)
+func _head_ang(bu: Dictionary) -> float:
+	return UP + bu.seed * 0.7 + bu.t * BU.spin * (1.0 + 0.3 * min(1.0, bu.show))
+
+## 기체 둘레를 도는 삼키는 고리 (턱이 닫히면 어둠에 묻힌다)
+func _draw_maw_ring(c: CanvasItem, g, p, bu: Dictionary) -> void:
+	if bu.snapped: return
+	var ctr: Vector2 = _ring_c(p)
+	var r: float = _ring_r(bu)
+	var w: float = _ring_w(bu)
+	var ha: float = _head_ang(bu)
+	var grow: float = clamp(bu.t / 0.28, 0.0, 1.0)
+	var a: float = clamp(bu.t / 0.1, 0.0, 1.0) * (1.0 if p.local else 0.8)
+	# 삼킨 것이 몸을 타고 꼬리 쪽으로 넘어간다 (불룩한 자리와 그 안의 빛)
+	var bumps: Array = []
+	var sh = g.A.fx.get("ouro-mote")
+	for m in bu.motes:
+		var u: float = m.t / MOTE_T
+		var sd: float = fposmod(ha - m.a, TAU) * r + 150.0 * m.t
+		if sd > TAU * r - w * 3.0: continue
+		if bumps.size() < 20: bumps.append([sd, 1.0 - u])
+	_serpent(c, ctr, r, w, ha, grow, min(1.0, bu.show), a, bumps)
+	if sh != null:
+		for b in bumps:
+			var ang: float = ha - b[0] / r
+			var q: Vector2 = ctr + Vector2.from_angle(ang) * r
+			D.fx_rot(c, sh, D.loop_frame(g, sh), ang - PI / 2.0, q.x, q.y, Color(1, 1, 1, 0.9 * b[1]), 0.5 + 0.2 * b[1])
+
+## 탄 위에 그리는 것: 화면을 삼키는 용의 턱, 어둠, 제 꼬리를 문 금빛 고리, 물린 자국.
+## 코옵에서 남의 버스트는 화면을 가리지 않게 옅게 그린다(자기는 무적이지만 상대는 아니다)
+func draw_over(c: CanvasItem, g, p) -> void:
+	var bu: Dictionary = p.kit.bu
+	if bu.is_empty() or bu.t < bu.dur: return
+	var va: float = 1.0 if p.local else 0.4
+	var tb: float = bu.t - bu.dur                    # 턱이 닫히기 시작한 뒤
+	var close: float = BU.close
+	var tc: float = bu.t - bu.bite                   # 번쩍인 뒤 (음수면 아직)
+	var seam := Vector2(C.W * 0.5, 227.0)
+	var mote = g.A.fx.get("ouro-mote")
+	# 닫히는 정도 0~1 (점점 빨라지며 닫힌다). 번쩍인 뒤에는 빠르게 다시 열리며 사라진다
+	var k: float = pow(clamp(tb / close, 0.0, 1.0), 2.6)
+	var ja := 1.0
+	var lit := 1.0
+	var dark: float = 0.9 * k * k
+	if tb >= close:
+		dark = 1.0
+		lit = 1.0 - clamp((tb - close - 0.07) / 0.12, 0.0, 1.0)     # 맞물린 이빨이 잠깐 보였다가 어둠에 잠긴다
+	if tc >= 0.0:
+		var o: float = clamp(tc / 0.3, 0.0, 1.0)
+		k = 1.0 - (1.0 - (1.0 - o) * (1.0 - o)) * 0.75
+		ja = 1.0 - o
+		dark = 1.0 - clamp(tc / 0.26, 0.0, 1.0)
+		lit = 0.3
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.02, 0.012, 0.03, dark * va))
+	# 빨려드는 빛: 화면 곳곳(남은 탄의 자리)에서 닫히는 턱 사이로
+	if tb < close and mote != null:
+		for sk in bu.get("suck", []):
+			var u: float = clamp((tb - sk.dl) / max(0.05, close - sk.dl), 0.0, 1.0)
+			if u <= 0.0 or u >= 1.0: continue
+			var from := Vector2(sk.x, sk.y)
+			var q: Vector2 = from.lerp(seam + Vector2(sk.ox, 0.0), u * u)
+			D.fx_rot(c, mote, D.loop_frame(g, mote, sk.sd), (seam - from).angle(), q.x, q.y, Color(1, 1, 1, va * min(1.0, u * 4.0)), 0.7 + 0.9 * u)
+	# 턱: 위에서 내려오고 아래에서 올라와 맞물린다 (닫힌 자리는 위턱 -30, 아래턱 184. 닫히는 순간 살짝 튄다)
+	var bounce: float = 0.0
+	if tb >= close and tc < 0.0: bounce = 3.0 * exp(-(tb - close) * 26.0) * cos((tb - close) * 60.0)
+	var uy: float = lerp(-322.0, -30.0, k) + bounce
+	var ly: float = lerp(486.0, 184.0, k) - bounce
+	var jm := Color(lit, lit, lit, ja * va)
+	if ja > 0.01:
+		c.draw_texture_rect(T_LOWER, Rect2(0, roundf(ly * 2.0) / 2.0, 270, 300), false, jm)
+		c.draw_texture_rect(T_UPPER, Rect2(0, roundf(uy * 2.0) / 2.0, 270, 300), false, jm)
+	# 닫히는 순간: 맞물린 틈의 섬광
+	var snap = g.A.fx.get("ouro-snap")
+	if snap != null and tb >= close and (tb - close) * snap.fps < snap.n:
+		D.fx_frame(c, snap, int((tb - close) * snap.fps), seam.x, seam.y, 1.0, Color(1, 1, 1, va))
+	# 제 꼬리를 문 금빛 고리: 어둠 속에서 머리부터 한 바퀴 불이 붙고, 다 이어지는 순간 번쩍인다. 삼킨 만큼 크다
+	var f: float = min(1.0, bu.show)
+	var es: float = lerp(0.5, 1.0, f)
+	var ec := Vector2(C.W * 0.5, 214.0)
+	var ig: float = clamp((tb - close - (BU.dark - 0.17)) / 0.17, 0.0, 1.0)
+	if ig > 0.0:
+		var ea := 1.0
+		var esc: float = es
+		var em := Color(0.62, 0.5, 0.36)
+		if tc >= 0.0:
+			esc = es * (1.0 + 0.1 * (1.0 - exp(-tc * 7.0)))
+			ea = 1.0 - clamp((tc - 0.3) / (BU.after - 0.3), 0.0, 1.0)
+			em = Color.WHITE
+		_emblem(c, ec, 168.0 * esc, ig, Color(em, ea))
+		var fl = g.A.fx.get("ouro-flash")
+		if tc >= 0.0 and fl != null and tc * fl.fps < fl.n: D.fx_frame(c, fl, int(tc * fl.fps), ec.x, ec.y, esc)
+		if tc >= 0.0:
+			var gk: float = 0.5 * ea * (0.4 + 0.6 * f)
+			var gr: float = 58.0 * esc
+			var gp: Vector2 = ec + D.off
+			D.glow.append(func(c2: CanvasItem):
+				c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				c2.draw_arc(gp, gr, 0.0, TAU, 48, Color(GOLD.r * gk * 0.5, GOLD.g * gk * 0.5, GOLD.b * gk * 0.5), 26.0)
+				c2.draw_arc(gp, gr, 0.0, TAU, 48, Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk), 12.0))
+	# 물린 자국: 화면의 적마다 이빨이 맞물린다
+	var ch = g.A.fx.get("ouro-chomp")
+	if ch != null:
+		for h in bu.hits:
+			if h.t * ch.fps < ch.n: D.fx_frame(c, ch, int(h.t * ch.fps), h.x, h.y, 1.7 if h.big else 1.0)
+
+## 금빛 고리 그림을 머리(맨 위)에서부터 몸을 따라 sweep(0~1)만큼만 드러낸다 (부채꼴로 잘라 그린다)
+func _emblem(c: CanvasItem, ctr: Vector2, size: float, sweep: float, mod: Color) -> void:
+	if mod.a <= 0.01: return
+	if sweep >= 0.999:
+		c.draw_texture_rect(T_RING, Rect2(ctr - Vector2(size, size) * 0.5, Vector2(size, size)), false, mod)
+		return
+	# 머리는 통째로 먼저 보이게 조금 앞(오른쪽)에서 시작해 반시계로 돈다
+	var a0: float = UP + 0.42
+	var n: int = maxi(4, int(48.0 * sweep))
+	var i := 0
+	while i < n:   # 볼록한 조각(90도 이하)으로 나눠 그린다
+		var j: int = mini(n, i + 8)
+		var pts := PackedVector2Array([ctr])
+		var uvs := PackedVector2Array([Vector2(0.5, 0.5)])
+		for q in range(i, j + 1):
+			var d := Vector2.from_angle(a0 - (TAU * sweep) * q / n) * 0.7
+			pts.append(ctr + d * size)
+			uvs.append(Vector2(0.5, 0.5) + d)
+		var cols := PackedColorArray()
+		cols.resize(pts.size())
+		cols.fill(mod)
+		c.draw_polygon(pts, cols, uvs, T_RING)
+		i = j
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -712,7 +875,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		c.draw_polyline(tp, Color(INK, ta), 3.0, true)
 		D.ring(c, to, TAIL.r, PALE, 0.6 * ta, hd - 1.2, hd, 1.5)
 	# 여유: 기체 둘레의 뱀 고리가 여유만큼 이어지고, 가득 차면 제 꼬리를 문다
-	if not g.dead and not p.gone:
+	if not g.dead and not p.gone and (k.bu.is_empty() or k.bu.bitten):
 		var ez: float = k.ease
 		if ez > 0.03:
 			var full: bool = ez >= 1.0
@@ -720,43 +883,5 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			_snake_ring(c, o + Vector2(0, 2.0), 14.0, UP + g.time * (0.9 if full else 0.0), ra, ez, 1.8)
 			if full and k.full_t < 0.35:
 				D.ring(c, o + Vector2(0, 2.0), 14.0 + k.full_t * 26.0, PALE, 0.9 * (1.0 - k.full_t / 0.35), 0.0, TAU, 1.5)
-	# 버스트: 숨결 기둥과 꼬리를 무는 순간의 물결
-	var bu: Dictionary = k.bu
-	if not bu.is_empty(): _draw_column(c, g, p, bu)
-
-## 본모습의 숨결 기둥: 기체 위로 화면 끝까지. 가장자리 호박빛 → 금 → 흰 심지, 위로 흐르는 결
-func _draw_column(c: CanvasItem, g, p, bu: Dictionary) -> void:
-	var t: float = bu.t
-	if bu.closed:
-		var v: float = t - bu.shut
-		if v < 0.4:
-			var q := Vector2(bu.tx, bu.ty)
-			D.ring(c, q, 20.0 + v * 700.0, PALE, 1.0 - v / 0.4, 0.0, TAU, 3.0)
-			D.ring(c, q, 10.0 + v * 480.0, GOLD, 0.7 * (1.0 - v / 0.4), 0.0, TAU, 2.0)
-		return
-	if t < bu.wind:
-		# 숨을 들이쉰다: 입가로 빛이 모인다
-		var u: float = t / bu.wind
-		D.ring(c, Vector2(p.x, p.y - 26.0), 22.0 * (1.0 - u) + 3.0, PALE, 0.8 * u, 0.0, TAU, 1.5)
-		return
-	var open: float = clamp((t - bu.wind) / 0.15, 0.0, 1.0) * clamp((bu.shut - t) / 0.12, 0.0, 1.0)
-	var hw: float = _col_w(p) * 0.5 * open
-	var y1: float = p.y - 40.0
-	var x: float = p.x
-	var fl: float = 1.0 + 0.06 * sin(g.time * 31.0)
-	for l in [[1.0, Color(AMBER, 0.28)], [0.78, Color(GOLD, 0.55)], [0.5, Color(PALE, 0.8)], [0.24, Color(1, 1, 1, 0.95)]]:
-		var w: float = hw * l[0] * fl
-		# 입가에서 벌어져 올라가는 기둥
-		c.draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.25, y1), Vector2(x - w, y1 - 26.0), Vector2(x - w, -8.0), Vector2(x + w, -8.0), Vector2(x + w, y1 - 26.0), Vector2(x + w * 0.25, y1)]), l[1])
-	# 위로 흐르는 결
-	for i in 9:
-		var sx: float = x + (fposmod(i * 0.37 + 0.11, 1.0) * 2.0 - 1.0) * hw * 0.8
-		var sy: float = y1 - 20.0 - fposmod(g.time * (260.0 + i * 31.0) + i * 67.0, max(40.0, y1))
-		c.draw_line(Vector2(sx, sy), Vector2(sx, sy - 14.0), Color(1, 1, 1, 0.5 * open), 1.0)
-	var gx: float = x + D.off.x
-	var gk: float = 0.3 * open
-	var gw: float = hw + 8.0
-	var gy: float = y1 + D.off.y
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_rect(Rect2(gx - gw, -8.0, gw * 2.0, gy + 8.0), Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk)))
+	# 버스트: 기체 둘레를 도는 삼키는 고리
+	if not k.bu.is_empty(): _draw_maw_ring(c, g, p, k.bu)

@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "ouro-flash 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 1",
+   "frame": {
+    "x": 260,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 2",
+   "frame": {
+    "x": 520,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 3",
+   "frame": {
+    "x": 780,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 4",
+   "frame": {
+    "x": 1040,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 5",
+   "frame": {
+    "x": 0,
+    "y": 260,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 6",
+   "frame": {
+    "x": 260,
+    "y": 260,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 7",
+   "frame": {
+    "x": 520,
+    "y": 260,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 8",
+   "frame": {
+    "x": 780,
+    "y": 260,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 9",
+   "frame": {
+    "x": 1040,
+    "y": 260,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 10",
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 11",
+   "frame": {
+    "x": 260,
+    "y": 520,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 12",
+   "frame": {
+    "x": 520,
+    "y": 520,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 13",
+   "frame": {
+    "x": 780,
+    "y": 520,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 14",
+   "frame": {
+    "x": 1040,
+    "y": 520,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 15",
+   "frame": {
+    "x": 0,
+    "y": 780,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 16",
+   "frame": {
+    "x": 260,
+    "y": 780,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 17",
+   "frame": {
+    "x": 520,
+    "y": 780,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-flash 18",
+   "frame": {
+    "x": 780,
+    "y": 780,
+    "w": 260,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 260
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ouro-flash.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1300,
+   "h": 1040
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ouro-flash",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ouro-flash",
+   "name": "DSRL ouro flash",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    260,
+    260
+   ],
+   "pivot": [
+    130,
+    130
+   ],
+   "columns": 5
+  }
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "frames": [
+  {
+   "filename": "ouro-snap 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 1",
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 2",
+   "frame": {
+    "x": 0,
+    "y": 76,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 3",
+   "frame": {
+    "x": 280,
+    "y": 76,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 4",
+   "frame": {
+    "x": 0,
+    "y": 152,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 5",
+   "frame": {
+    "x": 280,
+    "y": 152,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 6",
+   "frame": {
+    "x": 0,
+    "y": 228,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 7",
+   "frame": {
+    "x": 280,
+    "y": 228,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 8",
+   "frame": {
+    "x": 0,
+    "y": 304,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 9",
+   "frame": {
+    "x": 280,
+    "y": 304,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 10",
+   "frame": {
+    "x": 0,
+    "y": 380,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 11",
+   "frame": {
+    "x": 280,
+    "y": 380,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ouro-snap 12",
+   "frame": {
+    "x": 0,
+    "y": 456,
+    "w": 280,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 76
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ouro-snap.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 560,
+   "h": 532
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ouro-snap",
+    "from": 0,
+    "to": 12,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ouro-snap",
+   "name": "DSRL ouro snap",
+   "fps": 30,
+   "loop": false,
+   "frames": 13,
+   "frameSize": [
+    280,
+    76
+   ],
+   "pivot": [
+    140,
+    38
+   ],
+   "columns": 2
+  }
+ }
+}
