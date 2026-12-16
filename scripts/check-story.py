@@ -4,7 +4,7 @@
   python3 scripts/check-story.py [캐릭터 id ...]
 
 - JSON 이 읽히는지, 보스마다 meet/shift/defeat 가 있는지
-- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐·균열의 코하쿠·균열의 시안·균열의 우로보로스 3)
+- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐·균열의 코하쿠·균열의 시안·균열의 우로보로스·균열의 베드르폴니르 3)
 - face 가 그 인물에게 있는 표정인지
     보스: assets/bosses/<id>-portrait-<표정>.png
     플레이어: 초상화 파일 + 캐릭터 스크립트의 face_alias
@@ -23,6 +23,8 @@ STORY = os.path.join(ROOT, "game/content/story")
 PLANNED_FACES = {
     "ouroboros_rift": {"base", "cold", "laugh"},  # 균열의 우로보로스 (보스)
     "ouroboros": {"base", "smile", "serious", "yawn"},  # 우로보로스 (플레이어)
+    "vedrfolnir_rift": {"base", "cold", "weary", "sorrow"},  # 균열의 베드르폴니르 (보스)
+    "mumyeong": {"base", "smile", "serious", "wry"},  # 무명객 (플레이어)
 }
 
 
@@ -46,6 +48,7 @@ def me_faces(cid):
     m = re.search(r'var asset := "([^"]+)"', src)
     asset = m.group(1) if m else cid
     out = set()
+    drawn = False
     # 캐릭터 id 이름의 초상화도 본다 (스크립트의 asset 이 아직 임시값일 때)
     for name in {asset, cid}:
         for d in ("assets/characters", "assets/bosses"):
@@ -53,15 +56,19 @@ def me_faces(cid):
                 b = os.path.basename(f)[:-4]
                 face = b[len(name) + len("-portrait"):].lstrip("-")
                 out.add(face or "base")
+                drawn = True
     m = re.search(r"var face_alias := \{([^}]*)\}", src, re.S)
     if m:
         out |= set(re.findall(r'"(\w+)"\s*:', m.group(1)))
-    return out or set(PLANNED_FACES.get(cid, ()))
+    # 초상화가 아직 없으면 예정 표정을 더한다 (스크립트에 face_alias 만 먼저 들어온 경우에도)
+    if not drawn:
+        out |= set(PLANNED_FACES.get(cid, ()))
+    return out
 
 
 def phases():
     """보스 id → shift 개수. 니힐·히든 보스는 3, 나머지는 2."""
-    return {"nihil": 3, "kohaku_rift": 3, "cyan_rift": 3, "ouroboros_rift": 3}
+    return {"nihil": 3, "kohaku_rift": 3, "cyan_rift": 3, "ouroboros_rift": 3, "vedrfolnir_rift": 3}
 
 
 def main():

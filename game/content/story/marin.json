@@ -29,6 +29,10 @@
    "face": "base",
    "text": "……소리가 없다. 망자의 바다보다 조용하다."
   },
+  "rift_forest": {
+   "face": "base",
+   "text": "……바람이 없다. 새가 울지 않는다. 물이 있어도 물결이 없겠다."
+  },
   "temple": {
    "face": "base",
    "text": "맨 앞줄 돌계단까지 물이 찼다. 내 자리다."
@@ -725,6 +729,115 @@
     "who": "boss",
     "face": "base",
     "text": "……한 칸. 작네. 가."
+   }
+  ]
+ },
+ "vedrfolnir_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "인어 기사. '비켜라'라고 했어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말이 적네. 읽을 게 적어서 편해. 누굴 데리러 가는 걸음이고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "리라다."
+   },
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "데리러 가도 안 내려오는 애가 있어. 내 쪽에서는 많이 봤어."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "네 쪽 얘기다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "네 쪽도 읽어 줄게. 그럼 안 가도 돼."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "창을 물결처럼 돌렸어. 왼쪽으로. ……그러네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "weary",
+     "text": "한 자리를 지키네. 버릇이야. 그 애가 무대에서 내려오는지도 봐 줄게."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "보지 마라. 안 내려와도 간다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "이 바람은 수리 거야. 내 건 눈 하나뿐이야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "……안 보여. 그 애가 내려오는지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "상관없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "끝을 모르는데 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "리라가 처음 무대에 섰을 때 객석에는 나 혼자였다. 누가 더 올지 몰랐다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래도 앉았다. 끝까지 들었다. 알아서 앉은 게 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "sorrow",
+    "text": "……나는 수리 곁에 끝까지 앉아 있지 못했어. 끝을 먼저 봐서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그래."
+   },
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "그게 다야? ……그게 다구나. 가."
    }
   ]
  },
