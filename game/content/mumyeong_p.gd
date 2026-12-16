@@ -457,7 +457,7 @@ func _update_storm(g, p, dt: float) -> void:
 			k.born_t = bt
 
 # ══ 그리기
-## 바람 모습의 베드르폴니르 (오른쪽을 보는 시트를 날아가는 방향으로 돌린다. 왼쪽으로 갈 때는 뒤집어 등이 위로 오게)
+## 예지가 비춘 베드르폴니르의 상 (홀로그램. 오른쪽을 보는 시트를 날아가는 방향으로 돌린다. 왼쪽으로 갈 때는 뒤집어 등이 위로 오게)
 func _bird(c: CanvasItem, g, x: float, y: float, ang: float, a: float, sc := 1.0, seed_ := 0) -> void:
 	var sh = g.A.fx.get("mumyeong-vedr")
 	if sh == null or a <= 0.01: return
@@ -466,9 +466,21 @@ func _bird(c: CanvasItem, g, x: float, y: float, ang: float, a: float, sc := 1.0
 	var flip: float = -1.0 if cos(ang) < 0.0 else 1.0
 	var xf := Transform2D(ang, Vector2(sc, sc * flip), 0.0, Vector2(x, y) + D.off)
 	c.draw_set_transform_matrix(xf)
-	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, r.size), r, Color(1, 1, 1, a))
+	# 홀로그램처럼: 진짜 새는 머리 위에 있고 이것은 예지가 비춘 상이다.
+	# 푸른빛으로 물들이고, 가로 주사선(한 줄씩 밝기가 다르고 줄무늬가 흘러내린다), 가끔 한 줄이 옆으로 어긋나는 떨림, 색이 갈라진 겹상, 깜빡임
+	var fl: float = a * (0.82 + 0.18 * sin(g.time * 43.0 + seed_))
+	var scan: int = int(g.time * 14.0)
+	var gl: int = int(g.time * 9.0) + seed_
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot + Vector2(1.5, 0.0), r.size), r, Color(1.0, 0.35, 0.9, 0.22 * fl))
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot - Vector2(1.5, 0.0), r.size), r, Color(0.3, 0.6, 1.0, 0.3 * fl))
+	var rows: int = int(r.size.y)
+	for yy in rows:
+		var la: float = 1.0 if (yy + scan) % 3 != 0 else 0.4
+		var dx: float = 0.0
+		if (yy * 7 + gl * 13) % 23 == 0: dx = 2.0 if (yy + gl) % 2 == 0 else -2.0
+		c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot + Vector2(dx, yy), Vector2(r.size.x, 1.0)), Rect2(r.position + Vector2(0, yy), Vector2(r.size.x, 1.0)), Color(0.55, 0.95, 1.0, la * fl))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(sh, i, Rect2(-sh.pivot, r.size), xf, Color(1, 1, 1, a), 0.7)
+	D._glow(sh, i, Rect2(-sh.pivot, r.size), xf, Color(0.4, 0.85, 1.0, fl), 0.9)
 
 func _draw_feather(c: CanvasItem, g, s: Dictionary) -> void:
 	if s.get("bird", false):
