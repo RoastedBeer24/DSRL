@@ -415,6 +415,20 @@ func test(cmd: String) -> void:
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()
+		"fork":   # 마지막 일반 구역을 마친 것처럼 갈림길을 연다 (히든 세계는 조건 없이 전부)
+			g.zone = C.ZONES - 1
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g.ended = "zoneClear"
+			handled_end = true
+			app.push(load("res://game/scenes/fork.gd").new(app, self, preload("res://game/content/index.gd").hidden_worlds()))
+		"hidden":   # 첫 히든 세계의 최종 구역으로 바로
+			g.zone = C.ZONES
+			g.route = preload("res://game/content/index.gd").hidden_worlds()[0].id
+			g.foes.clear()
+			g.boss = null
+			g.begin_zone()
 		"youkai", "fantasy", "scifi", "temple", "clockwork", "underworld", "desert", "dokkaebi", "aurora", "dragon", "library", "forest":   # 그 세계의 보스로 바로
 			g.world = preload("res://game/content/index.gd").world(cmd)
 			g.queue.clear()

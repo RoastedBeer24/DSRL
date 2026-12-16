@@ -18,6 +18,8 @@ var final := true
 var music := "boss-nihil"     # 웨이브 없이 바로 보스라 처음부터 보스 곡
 var bg := ["14081c", "221030", "341848", "e0b0ff"]
 var enemies := {}
+# 갈림길 카드 글 (히든 세계가 열린 판에서만 갈림길이 나온다. game/scenes/fork.gd)
+var fork := {"name": "균열의 근원", "col": "b47aff", "hint": "모든 하늘길이 모이는 틈 한가운데. 균열의 소녀가 기다린다."}
 
 const VIO := "b47aff"
 

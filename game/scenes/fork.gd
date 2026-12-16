@@ -61,7 +61,7 @@ func update(dt: float) -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	var k: float = clampf(t / 0.6, 0.0, 1.0)
-	ui.dim(0.92 * k)
+	ui.dim(0.97 * k)
 	ui.text("갈림길", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
 	ui.text(ui.wrap("하늘이 두 갈래로 찢어져 있다. 어느 쪽으로 갈까?", C.W - 30, "s"), C.W / 2, 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
 	for i in opts.size():

@@ -20,7 +20,7 @@ var enemies := {}
 # 갈림길 카드 글 (아직 만나지 않았으면 hint, 만난 뒤에는 hint_known)
 var fork := {"name": "흔들리는 갈래의 틈", "col": "ff6a9a",
 	"hint": "지나오지 않은 하늘 하나가 흔들린다. 틈 너머에서 흰 여우불과 검은 여우불이 함께 일렁인다.",
-	"hint_known": "부서진 갈래의 무녀가 웃으며 기다린다. 흰 불과 검은 불을 한 손에 쥐고."}
+	"hint_known": "부서진 갈래의 무녀가 웃으며 기다린다. 흰 불과 검은 불을 함께 쥐고."}
 
 const PINK := "ff6a9a"
 const VIO := "b47aff"
