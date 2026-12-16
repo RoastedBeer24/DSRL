@@ -1,4 +1,6 @@
 # 제목 화면: 혼자 하기, 같이 하기(LAN), 보스 도감, 상점, 설정.
+# 캐릭터는 초상화 양옆 화살표(좌우 키)로 하나씩 넘기거나, 초상화 아래 얼굴 아이콘 줄에서 눌러 바로 고른다
+# (줄은 끌어서 넘겨 볼 수 있고, 고른 캐릭터가 가운데로 온다)
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -16,6 +18,12 @@ var items: Array = []
 var msg := ""
 var msg_t := 0.0
 var buy := false          # 해금: 한 번 더 누르면 산다
+var strip_o := 0.0        # 아이콘 줄에서 가운데에 오는 자리 (캐릭터 번호, 소수)
+var _sp := {}             # 아이콘 줄을 끄는 손가락: id → 지난 x
+var _sdrag := 0.0         # 끈 뒤 잠시 그 자리에 둔다 (남은 초)
+const STRIP := Rect2(8, 236, 254, 22)   # 아이콘 줄 칸
+const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
+const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
 
 func _init(a) -> void:
 	app = a
@@ -24,6 +32,7 @@ func _init(a) -> void:
 	bg = Bg.new(Content.final_world(), 3)
 	items = [["혼자 하기", "solo"], ["같이 하기 (LAN)", "coop"], ["보스 도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
+	strip_o = float(Content.characters().find(ch))
 	app.snd.music("title")
 	app.snd.duck(false)
 	app.backdrop = Color("221030")
@@ -39,7 +48,13 @@ func _arrow(dir: int) -> Rect2:
 ## 캐릭터를 바꾼다. 고른 캐릭터는 저장되고 같이 하기에서도 쓴다.
 func _pick(dir: int) -> void:
 	var all: Array = Content.characters()
-	ch = all[posmod(all.find(ch) + dir, all.size())]
+	_pick_to(posmod(all.find(ch) + dir, all.size()))
+
+func _pick_to(i: int) -> void:
+	var all: Array = Content.characters()
+	if all[i] == ch: return
+	ch = all[i]
+	_sdrag = 0.0
 	app.save.d["char"] = ch.id
 	app.save.flush()
 	app.snd.play("select")
@@ -95,6 +110,7 @@ func update(dt: float) -> void:
 	if inp.tapped(_arrow(-1)): turn = -1
 	elif inp.tapped(_arrow(1)): turn = 1
 	if turn != 0: _pick(turn)
+	_update_strip(dt)
 	# 초상화를 누르면 캐릭터 정보창
 	if inp.tapped(Rect2(71, 86, 128, 128)):
 		app.snd.play("select")
@@ -128,6 +144,61 @@ func update(dt: float) -> void:
 			app.snd.play("select")
 			app.push(load("res://game/scenes/settings.gd").new(app))
 		"quit": app.get_tree().quit()
+
+## 아이콘 i 의 칸 (게임 좌표)
+func _icon(i: int) -> Rect2:
+	var cx: float = STRIP.get_center().x + (i - strip_o) * SLOT
+	return Rect2(roundf(cx - 9.0), STRIP.position.y + 2.0, 18, 18)
+
+## 아이콘 줄: 끌면 넘겨 보고, 누르면 그 캐릭터. 손을 떼고 잠시 뒤(또는 캐릭터가 바뀌면) 고른 캐릭터가 가운데로
+func _update_strip(dt: float) -> void:
+	var inp = app.inp
+	var n: int = Content.characters().size()
+	for id in inp.pointers:
+		var p: Dictionary = inp.pointers[id]
+		if not _sp.has(id):
+			if STRIP.has_point(p.start): _sp[id] = p.pos.x
+			continue
+		strip_o = clampf(strip_o - (p.pos.x - _sp[id]) / SLOT, 0.0, n - 1.0)
+		_sp[id] = p.pos.x
+		_sdrag = 2.5
+	for id in _sp.keys():
+		if not inp.pointers.has(id): _sp.erase(id)
+	for tp in inp.taps:
+		if not STRIP.has_point(tp): continue
+		for i in n:
+			if _icon(i).grow(2.0).has_point(tp):
+				_pick_to(i)
+				break
+	_sdrag = maxf(0.0, _sdrag - dt)
+	if _sp.is_empty() and _sdrag <= 0.0:
+		var want := float(Content.characters().find(ch))
+		strip_o = lerpf(strip_o, want, 1.0 - exp(-12.0 * dt))
+		if absf(strip_o - want) < 0.01: strip_o = want
+
+func _draw_strip(c: CanvasItem) -> void:
+	var ui = app.ui
+	var all: Array = Content.characters()
+	c.draw_rect(STRIP, Color(0.06, 0.04, 0.1, 0.55))
+	ui.clip = STRIP
+	for i in all.size():
+		var r := _icon(i)
+		if r.end.x < STRIP.position.x or r.position.x > STRIP.end.x: continue
+		var cc = all[i]
+		var lk: bool = Content.locked(app.save.d, cc)
+		var on: bool = cc == ch
+		var por: Dictionary = app.assets.chars[Shop.look(app.save.d, cc.id)].portraits
+		var fr: Rect2 = r.grow(1.0).intersection(STRIP)
+		if fr.has_area(): c.draw_rect(fr, Color(0.04, 0.03, 0.08))
+		var mod: Color = Color(0.3, 0.28, 0.38) if lk else (Color.WHITE if on else Color(0.72, 0.7, 0.8))
+		ui.face(por.get("base"), r, FACE, mod)
+	ui.clip = Rect2()
+	# 고른 캐릭터 테 (아이콘 위, 창 해상도 층이 아니라 게임 층이라 초상화 층보다 먼저 그려진다 → 테는 아이콘 바깥에)
+	var rs := _icon(all.find(ch))
+	if STRIP.grow(1.0).encloses(rs): c.draw_rect(rs.grow(1.5), ch.color, false, 1.0)
+	# 양 끝이 더 있으면 흐린 화살
+	if strip_o > 5.0: ui.text("‹", STRIP.position.x + 1, STRIP.position.y + 4, {"size": "s", "color": Color(1, 1, 1, 0.5)})
+	if strip_o < all.size() - 6.0: ui.text("›", STRIP.end.x - 5, STRIP.position.y + 4, {"size": "s", "color": Color(1, 1, 1, 0.5)})
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
@@ -170,9 +241,11 @@ func draw(c: CanvasItem) -> void:
 	var bob: float = roundf(sin(t * 5.0))
 	ui.text("◀", 53 - bob, 142, {"align": "center", "color": ch.color})
 	ui.text("▶", 217 + bob, 142, {"align": "center", "color": ch.color})
-	ui.tex(app.assets.icons.stone, 88, 241)
-	ui.text("%d" % app.save.d.stones, 102, 242, {"size": "s", "color": Color("7fe8ff")})
-	ui.text("최고 %07d" % app.save.d.best, 190, 242, {"size": "s", "align": "right", "color": Color("b8a8c8")})
+	# 차원석·최고 점수는 위 양 귀퉁이 (가운데는 아이콘 줄)
+	ui.tex(app.assets.icons.stone, 6, 6)
+	ui.text("%d" % app.save.d.stones, 20, 7, {"size": "s", "color": Color("7fe8ff")})
+	ui.text("최고 %07d" % app.save.d.best, C.W - 6, 7, {"size": "s", "align": "right", "color": Color("b8a8c8")})
+	_draw_strip(c)
 	for i in items.size():
 		var label: String = items[i][0]
 		if lk and items[i][1] == "solo":

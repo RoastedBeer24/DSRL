@@ -5,7 +5,7 @@ extends RefCounted
 var c: CanvasItem
 var font: Font            # Galmuri11 (12px, 24px)
 var font_s: Font          # Galmuri9 (10px)
-var hires: Array = []     # [tex, Rect2(게임 좌표), Color, flip, 자르는 칸(Rect2, 비면 안 자름)]
+var hires: Array = []     # [tex, Rect2(게임 좌표), Color, flip, 자르는 칸(Rect2, 비면 안 자름), 그림의 쓸 부분(Rect2 원본 픽셀, 비면 전부)]
 var clip := Rect2()       # 이 칸이 있으면 hires 초상화를 그 안만 그린다 (스크롤 목록에서 칸 밖으로 걸친 초상화)
 var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
@@ -132,6 +132,19 @@ func portrait(tex: Texture2D, x: float, y: float, size := 128.0, mod := Color.WH
 	if tex == null: return
 	if top: hires.append([tex, Rect2(x, y, size, size), mod, flip, clip])
 	else: c.draw_texture_rect(fit_tex(tex, Vector2(size, size) * 2.0), Rect2(x, y, size, size), false, mod)   # 게임 화면은 2배 밀도
+
+## 초상화의 얼굴 부분(src, 원본 픽셀)만 작은 칸에 그린다 (캐릭터 고르는 아이콘 줄 등). clip 이 있으면 그 안만
+func face(tex: Texture2D, r: Rect2, src: Rect2, mod := Color.WHITE) -> void:
+	if tex == null: return
+	if top: hires.append([tex, r, mod, false, clip, src])
+	else:
+		var k: Vector2 = Vector2(tex.get_size()) / src.size
+		var t2: Texture2D = fit_tex(tex, r.size * 2.0 * k)
+		var f: Vector2 = Vector2(t2.get_size()) / Vector2(tex.get_size())
+		var vis: Rect2 = r.intersection(clip) if clip.has_area() else r
+		if not vis.has_area(): return
+		var s2 := Rect2((src.position + (vis.position - r.position) / r.size * src.size) * f, vis.size / r.size * src.size * f)
+		c.draw_texture_rect_region(t2, vis, s2, mod)
 
 var _small := {}   # [그림, 폭, 높이] → 미리 부드럽게 줄인 그림
 

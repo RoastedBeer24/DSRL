@@ -16,8 +16,19 @@ func _draw() -> void:
 			continue
 		var r: Rect2 = h[1]
 		var dst := Rect2(o + r.position * px, r.size * px)
-		var t: Texture2D = app.ui.fit_tex(h[0], dst.size)
 		var cl: Rect2 = h[4] if h.size() > 4 else Rect2()
+		var sr: Rect2 = h[5] if h.size() > 5 else Rect2()
+		if sr.has_area():
+			# 그림의 일부(얼굴)만: 찍힐 크기에 맞춰 줄인 그림에서 그 부분을 잘라 그린다
+			var k: Vector2 = Vector2(h[0].get_size()) / sr.size
+			var tf: Texture2D = app.ui.fit_tex(h[0], dst.size * k)
+			var f: Vector2 = Vector2(tf.get_size()) / Vector2(h[0].get_size())
+			var vr: Rect2 = r.intersection(cl) if cl.has_area() else r
+			if not vr.has_area(): continue
+			var s2 := Rect2((sr.position + (vr.position - r.position) / r.size * sr.size) * f, vr.size / r.size * sr.size * f)
+			draw_texture_rect_region(tf, Rect2(o + vr.position * px, vr.size * px), s2, h[2])
+			continue
+		var t: Texture2D = app.ui.fit_tex(h[0], dst.size)
 		if cl.has_area() and not cl.encloses(r):
 			# 자르는 칸 밖은 빼고 그린다
 			var vis: Rect2 = r.intersection(cl)
