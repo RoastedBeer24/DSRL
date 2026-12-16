@@ -17,6 +17,9 @@ const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const CY = preload("res://game/content/worlds/cyan.gd")
 const RY = preload("res://game/content/worlds/rift_youkai.gd")
+const FONT = preload("res://assets/ui/fonts/Galmuri9.ttf")
+const IC_DASH = preload("res://assets/ui/icon-dash.png")     # HUD·모바일 버튼과 같은 아이콘이라 무엇이 막혔는지 바로 읽힌다
+const IC_FOCUS = preload("res://assets/ui/icon-focus.png")
 
 var id := "rift_scifi"
 var name := "지워진 갈래의 틈"
@@ -69,6 +72,12 @@ const K := {
 	#    회피한 자리에 dv_stay 초 머문 뒤 제자리로 돌아간다 (전부 임시값)
 	"dv_first": 3.0, "dv_iv": 6.0, "dv_dmg": 0.035, "dv_warn": 0.3, "dv_move": 0.25, "dv_dist": 84.0, "dv_n": 5,
 	"dv_ghost": 0.6, "dv_sp": 82.0, "dv_stay": 1.4, "dv_hops": [1, 2], "dv_k": 20.0,
+	# 권한 박탈 구역(3페이즈부터, 패턴 사이에 끼운다): 화면을 세로로 가른 구역 안에서 조작 권한을 뺏는다. 판정은 없다(run.gd Beam.deny).
+	#    대시 금지(진홍): 안에서 대시를 시작할 수 없다. 저속 금지(청록): 안에서 저속이 안 되고 이동 속도가 zn_sp 배.
+	#    zn_warn 초 예고(테두리가 깜빡이며 위에서부터 채워진다) → zn_life 초 유지. 3페이즈: 기체가 있는 쪽 zn_w 폭 하나(종류 번갈아).
+	#    4페이즈: 두 종류가 양쪽에 생겨 zn4_vx 로 같은 쪽으로 흐른다(폭 zn4_w, 가운데 빈 띠가 옆으로 밀려간다). 바닥: 3페이즈 방식, 더 자주 (전부 임시값)
+	"zn_first": 3.0, "zn_iv": 7.5, "zn_warn": 1.3, "zn_life": 4.6, "zn_w": 185.0, "zn_sp": 1.5,
+	"zn4_iv": 9.0, "zn4_life": 6.2, "zn4_w": [112.0, 96.0], "zn4_vx": 5.0, "znf_iv": 6.4, "znf_life": 3.8,
 }
 # 감시 드론 자리 (화면 좌표, 조금씩 흔들린다)
 const DRONES := [Vector2(44.0, 120.0), Vector2(135.0, 36.0), Vector2(226.0, 120.0)]
@@ -323,7 +332,106 @@ static func finale(g, e) -> bool:
 		g.shoot(e.x, e.y, -e.v.fa + PI, K.fn_sp, "packet:red", {"av": -0.25})
 	if P.tick(g, e, "lk", K.lkf_iv): lock(g, e)
 	if P.tick(g, e, "ew", K.ew_iv): err_grid(g, e)
+	zone_step(g, e, 2)
 	return true
+
+# ══ 권한 박탈 구역 (3페이즈부터)
+## 세로 구역 하나: 왼쪽 끝 x0 에서 폭 w. kind 는 "dash"(대시 금지) / "focus"(저속 금지·가속). vx 로 가로로 움직인다
+static func deny_zone(g, kind: String, x0: float, w: float, life: float, vx := 0.0) -> void:
+	g.beam(x0 + w / 2.0, 0.0, P.DOWN, {"warn": K.zn_warn, "life": life, "width": w, "len": g.H, "vx": vx, "noflash": true,
+		"color": RED if kind == "dash" else CYAN, "style": "x-deny", "deny": kind, "speed": 1.0 if kind == "dash" else K.zn_sp})
+
+## 매 갱신 부른다. mode 0: 3페이즈(기체 쪽에 하나), 1: 4페이즈(두 종류가 다가온다), 2: 바닥
+static func zone_step(g, e, mode: int) -> void:
+	if not e.cd.has("z"): e.cd["z"] = K.zn_first
+	if not P.tick(g, e, "z", [K.zn_iv, K.zn4_iv, K.znf_iv][mode]): return
+	var k: int = int(e.v.get("zk", 0))
+	e.v.zk = k + 1
+	g.sfx("warn", 0.2, 0.4, true)
+	g.efx("cyan-band", g.W / 2, 150.0 + g.vrng.randf() * 120.0)
+	if mode == 1:
+		# 대시 금지와 저속 금지가 양쪽에 생겨 같은 쪽으로 천천히 흐른다: 가운데 빈 띠가 옆으로 밀려간다 (나올 때마다 자리를 바꾼다)
+		var flip: bool = k % 2 == 1
+		var wd: float = K.zn4_w[0]
+		var wf: float = K.zn4_w[1]
+		var vx: float = -K.zn4_vx if flip else K.zn4_vx
+		deny_zone(g, "dash", g.W - wd if flip else 0.0, wd, K.zn4_life, vx)
+		deny_zone(g, "focus", 0.0 if flip else g.W - wf, wf, K.zn4_life, vx)
+		return
+	var tp = g.target_for(g.W / 2, g.H)
+	var left: bool = tp.x < g.W / 2
+	deny_zone(g, "dash" if k % 2 == 0 else "focus", 0.0 if left else g.W - K.zn_w, K.zn_w, K.zn_life if mode == 0 else K.znf_life)
+
+## 구역 바탕(탄 아래): 옅은 빛, 흐르는 빗금, 금지 아이콘. 저속 금지 구역은 아래로 흐르는 속도선
+static func _draw_deny_back(c: CanvasItem, g, b) -> void:
+	var dash: bool = b.deny == "dash"
+	var col: Color = b.col
+	var on: bool = b.t >= b.warn
+	var kw: float = clampf(b.t / b.warn, 0.0, 1.0)
+	var out: float = clampf((b.warn + b.life - b.t) / 0.35, 0.0, 1.0)
+	var x0: float = b.x - b.width / 2.0
+	var h: float = g.H * (1.0 if on else kw)          # 예고: 위에서부터 채워진다
+	var a: float = (1.0 if on else 0.45 + 0.25 * sin(b.t * 22.0)) * out
+	c.draw_rect(Rect2(Vector2(x0, 0.0) + D.off, Vector2(b.width, h)), Color(col, 0.11 * a))
+	if dash:
+		# 진홍 빗금 (공사장 금지 띠)
+		var step := 18.0
+		var sh: float = fmod(g.time * 6.0, step)
+		var y: float = -b.width + sh
+		while y < h:
+			var p0 := Vector2(x0, y + b.width)
+			var p1 := Vector2(x0 + b.width, y)
+			if p0.y > h: p0 = Vector2(x0 + (p0.y - h), h)
+			if p1.y < 0.0: p1 = Vector2(x0 + b.width + p1.y, 0.0)
+			if p0.y >= 0.0 and p1.y <= h and p0.x < p1.x: c.draw_line(p0 + D.off, p1 + D.off, Color(col, 0.13 * a), 2.0)
+			y += step
+	else:
+		# 청록 속도선: 아래로 빠르게 흐른다
+		var n: int = int(b.width / 13.0)
+		for i in n:
+			var sx: float = x0 + (i + 0.5) * b.width / n
+			var ph: float = fmod(g.time * (210.0 + (i * 37) % 60) + i * 97.0, g.H + 60.0) - 60.0
+			var y0: float = ph
+			var y1: float = minf(ph + 34.0, h)
+			if y1 > y0 and y0 < h: c.draw_line(Vector2(sx, maxf(y0, 0.0)) + D.off, Vector2(sx, y1) + D.off, Color(col, 0.2 * a), 1.0)
+	# 금지 아이콘: 조작 아이콘 위에 빨간 금지 표시 (세로로 되풀이)
+	var ic: Texture2D = IC_DASH if dash else IC_FOCUS
+	var isz: Vector2 = ic.get_size()
+	var yy := 150.0
+	while yy < g.H - 20.0:
+		if yy < h:
+			var q := Vector2(b.x, yy) + D.off
+			var ia: float = 0.5 * a
+			c.draw_texture_rect(ic, Rect2(q - isz / 2.0, isz), false, Color(1, 1, 1, ia))
+			c.draw_arc(q, 15.0, 0.0, TAU, 28, Color(Color(RED), ia * 1.3), 2.0)
+			c.draw_line(q + Vector2(-10.6, -10.6), q + Vector2(10.6, 10.6), Color(Color(RED), ia * 1.3), 2.0)
+		yy += 105.0
+
+## 구역 테두리와 이름표(탄 위): 양옆 세로 테두리, 모서리 꺾쇠, '대시 금지' / '저속 금지 · 가속' 이름표
+static func _draw_deny_front(c: CanvasItem, g, b) -> void:
+	var dash: bool = b.deny == "dash"
+	var col: Color = b.col
+	var on: bool = b.t >= b.warn
+	var out: float = clampf((b.warn + b.life - b.t) / 0.35, 0.0, 1.0)
+	var blink: bool = not on and int(b.t * 9.0) % 2 == 0
+	var a: float = (0.35 if blink else 0.95) * out
+	var x0: float = b.x - b.width / 2.0
+	var x1: float = b.x + b.width / 2.0
+	for x in [x0, x1]:
+		if x <= 1.0 or x >= g.W - 1.0: continue
+		if on: c.draw_line(Vector2(x, 0.0) + D.off, Vector2(x, g.H) + D.off, Color(col, 0.75 * a), 1.0)
+		else: _dash(c, Vector2(x, 0.0) + D.off, Vector2(x, g.H) + D.off, Color(col, a), 1.0, 5.0, 4.0, g.time * 30.0)
+	# 이름표: 위(보스 체력 아래)와 아래(기체 높이)에 하나씩. 예고 중에는 '곧'을 붙여 깜빡인다
+	var txt: String = ("대시 금지" if dash else "저속 금지 · 가속") if on else ("곧 대시 금지" if dash else "곧 저속 금지")
+	var sz := 10
+	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	var bw: float = minf(tw + 10.0, b.width)
+	var cx: float = clampf(b.x, bw / 2.0, g.W - bw / 2.0)
+	for ty in [86.0, 434.0]:
+		var r := Rect2(Vector2(cx - bw / 2.0, ty - 7.0) + D.off, Vector2(bw, 14.0))
+		c.draw_rect(r, Color(0.04, 0.02, 0.06, 0.88 * out))
+		c.draw_rect(r, Color(col, a), false, 1.0)
+		c.draw_string(FONT, Vector2(cx - tw / 2.0, ty + 3.5) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(col.lightened(0.35), a))
 
 # ══ 회피 (3페이즈부터)
 ## 매 갱신 부른다(페이즈 패턴 맨 끝에서: 패턴이 둔 e.v.pos 를 회피 중에만 덮어쓴다). hi 는 K.dv_hops 의 칸(3페이즈 0, 4페이즈 1).
@@ -473,6 +581,7 @@ var boss := {
 			if e.pt >= K.cr_first + nk * K.cr_iv:
 				e.v.cn = nk + 1
 				crown_fire(g, e, nk)
+			zone_step(g, e, 0)
 			dodge_step(g, e, 0),
 		# 4) 관리자 방화벽: 세 겹 방화벽 + 드론 포착 + 지워진 데이터 고리. 바닥은 강제 종료
 		func(g, e):
@@ -486,6 +595,7 @@ var boss := {
 				P.charged_ring(g, e.x, e.y, K.r4_n, K.r4_sp, e.v.ro, "packet:dark", 0.45)
 			if not e.cd.has("l"): e.cd["l"] = K.lk_first + 0.6
 			if P.tick(g, e, "l", K.lk4_iv): lock(g, e)
+			zone_step(g, e, 1)
 			dodge_step(g, e, 1),
 	],
 	"draw_back": func(c, g, e): draw_rift(c, g, e),
@@ -704,6 +814,7 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 				locking[Vector2(b.x, b.y)] = clampf(b.t / b.warn, 0.0, 1.0)
 			"x-erase": _draw_erase(c, g, b)
 			"x-drag": _draw_drag(c, g, b)
+			"x-deny": _draw_deny_front(c, g, b)
 	_draw_blocks(c, g)
 	if e.state == "enter" or e.state == "leave": return
 	var fade: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.8)
@@ -733,7 +844,9 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 static func draw_rift(c: CanvasItem, g, e) -> void:
 	if e.state == "enter" or e.state == "leave": return
 	for b in g.beams:
-		if not b.dead and b.style == "x-dodge": _draw_dodge(c, g, e, b)
+		if b.dead: continue
+		if b.style == "x-dodge": _draw_dodge(c, g, e, b)
+		elif b.style == "x-deny": _draw_deny_back(c, g, b)
 	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
 	if a <= 0.0: return
 	var ctr := Vector2(e.x, e.y + 6.0)

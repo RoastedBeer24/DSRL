@@ -32,9 +32,12 @@ static func draw(app, g, play) -> void:
 		ui.rect(x0, gy, roundf(w0 * q.gauge / 100.0), 4, col)
 	# 대시: 다시 쓸 수 있을 때까지 차오르는 작은 막대
 	var dk: float = 1.0 - clamp(p.dash_cd / (C.DASH.cd * p.mods.dash_cd), 0.0, 1.0)
-	ui.tex(ic["dash"], gx - 14, gy - 12, Color(1, 1, 1, 1.0 if dk >= 1.0 else 0.4))
+	# 대시 금지 구역 안에서는 붉게 잠긴다 (금지된 대시를 누르면 깜빡인다)
+	var lock: bool = p.deny_dash
+	var lk: bool = lock and (p.deny_t <= 0.0 or int(g.time * 20.0) % 2 == 0)
+	ui.tex(ic["dash"], gx - 14, gy - 12, Color("ff4a6a") if lk else Color(1, 1, 1, 1.0 if dk >= 1.0 and not lock else 0.4))
 	ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
-	ui.rect(gx, gy - 8, roundf(40 * dk), 3, Color("9affc8") if dk >= 1.0 else Color("4a7a6a"))
+	ui.rect(gx, gy - 8, roundf(40 * dk), 3, (Color("ff4a6a") if lk else Color("5a1a2a")) if lock else (Color("9affc8") if dk >= 1.0 else Color("4a7a6a")))
 
 	if g.boss:
 		var e = g.boss

@@ -87,6 +87,7 @@ func _init(a, run) -> void:
 			cutin = Cutin.make(app, p)
 			if not cutin.is_empty(): snd.play("cutin"))
 	g.on("dash", func(p, _b): if p.local: snd.play("dash"))
+	g.on("deny", func(p, _b): if p.local: snd.play("tick"))
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
 	g.on("heal", func(_p, _b): snd.play("powerup"))

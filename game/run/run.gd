@@ -54,6 +54,8 @@ class Beam:
 	var vx := 0.0              # 시작점이 초당 가로로 움직이는 거리 (좁혀 오는 벽)
 	var style := ""            # 그림: "" 광선, "vine" 덩굴, "fire" 불벽, "silk" 은실(판정 없음. 예고선으로만 쓴다, 츠즈라)
 	var wave := 0              # 은실이 튕길 때의 정상파 반파 수 (마디마다 금 매듭). 0 이면 양끝만 고정
+	var deny := ""             # 조작 금지 구역(판정 없음): "dash" 안에서 대시를 시작할 수 없다, "focus" 안에서 저속이 안 된다 (균열의 시안)
+	var speed := 1.0           # 금지 구역 안에서의 이동 속도 배율
 	var noflash := false       # 켜지는 순간의 출발점 섬광(efx-flash)을 붙이지 않는다 (균열의 시안 삭제 칸처럼 보스가 직접 그리는 판정 칸)
 	var t := 0.0
 	var dead := false
@@ -115,6 +117,10 @@ class Player:
 	var dash_t := 0.0
 	var dash_cd := 0.0
 	var ward := 0               # 남은 수호 결계 (공용 강화 '수호 결계'). 구역마다 다시 채운다
+	var deny_dash := false       # 지금 대시 금지 구역 안에 있다 (자기 기체만 따진다. HUD 와 그림이 본다)
+	var deny_focus := false      # 지금 저속 금지 구역 안에 있다
+	var zone_sp := 1.0           # 금지 구역의 이동 속도 배율
+	var deny_t := 0.0            # 금지된 대시를 누른 뒤 남은 표시 시간
 	var dash_from := Vector2.ZERO
 	var dash_to := Vector2.ZERO
 	var dash_kind := "charge"   # 캐릭터의 dash.kind: teleport·charge·leap
@@ -522,6 +528,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 	p.dash_cd = max(0.0, p.dash_cd - dt)
 	if p.local and not dead:
 		var px := p.x
+		_ctrl_zone(p)
 		if p.dash_t > 0.0:
 			p.dash_t -= dt
 			var pos := _dash_pos(p)
@@ -535,22 +542,27 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var mv := Vector2(ctrl.ax, ctrl.ay).limit_length(1.0)
 			var ax: float = mv.x
 			var ay: float = mv.y
-			var sp: float = st.focus_speed if ctrl.focus else st.speed
+			var foc: bool = ctrl.focus and not p.deny_focus
+			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp
 			if ice > 0.0:
 				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
-				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag / dt
-				var grip: float = lerp(30.0, C.ICE.grip_focus if ctrl.focus else C.ICE.grip, ice)
+				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag * p.zone_sp / dt
+				var grip: float = lerp(30.0, C.ICE.grip_focus if foc else C.ICE.grip, ice)
 				p.vel = p.vel.lerp(want, min(1.0, dt * grip))
 				p.x = clamp(p.x + p.vel.x * dt, 8.0, W - 8.0)
 				p.y = clamp(p.y + p.vel.y * dt, 20.0, floor_y() - C.SPRITE_H * 0.45)
 			else:
 				# 키보드는 속도로, 드래그는 손가락이 움직인 만큼 그대로 옮긴다
 				p.vel = Vector2(ax, ay) * sp
-				p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x, 8.0, W - 8.0)
-				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y, 20.0, floor_y() - C.SPRITE_H * 0.45)
-			if ctrl.dash and p.dash_cd <= 0.0: _start_dash(p, ctrl.dash_dir)
+				p.x = clamp(p.x + ax * sp * dt + ctrl.drag.x * p.zone_sp, 8.0, W - 8.0)
+				p.y = clamp(p.y + ay * sp * dt + ctrl.drag.y * p.zone_sp, 20.0, floor_y() - C.SPRITE_H * 0.45)
+			if ctrl.dash and p.dash_cd <= 0.0:
+				if p.deny_dash:
+					if p.deny_t <= 0.0: emit("deny", p)
+					p.deny_t = 0.4
+				else: _start_dash(p, ctrl.dash_dir)
 		mvx = (p.x - px) / dt
-		p.focus_in = ctrl.focus and p.dash_t <= 0.0
+		p.focus_in = ctrl.focus and not p.deny_focus and p.dash_t <= 0.0
 		if ctrl.burst and (p.gauge >= 100.0 or god) and phase != "clear":
 			if auth: do_burst(p)
 			else: req.append(["burst"])
@@ -573,6 +585,24 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 	_animate(p, mvx)
 
 ## 진행도 0~1 (대시가 시작되면 0, 끝나면 1)
+## 조작 금지 구역(Beam.deny): 판정점이 켜진 구역 안에 있으면 대시·저속을 막고 이동 속도를 바꾼다.
+## 구역은 광선으로 양쪽에 똑같이 있으므로 각자 자기 기체만 따진다
+func _ctrl_zone(p: Player) -> void:
+	p.deny_dash = false
+	p.deny_focus = false
+	p.zone_sp = 1.0
+	p.deny_t = max(0.0, p.deny_t - dt)
+	for b in beams:
+		if b.dead or b.deny == "" or b.t < b.warn: continue
+		var dx: float = p.x - b.x
+		var dy: float = p.y - b.y
+		var along: float = dx * cos(b.ang) + dy * sin(b.ang)
+		var side: float = abs(-dx * sin(b.ang) + dy * cos(b.ang))
+		if along < 0.0 or along > b.len or side > b.width / 2.0: continue
+		if b.deny == "dash": p.deny_dash = true
+		elif b.deny == "focus": p.deny_focus = true
+		p.zone_sp = max(p.zone_sp, b.speed)
+
 func dash_k(p: Player) -> float:
 	return clamp(1.0 - max(0.0, p.dash_t) / p.dash_time, 0.0, 1.0)
 
@@ -1209,6 +1239,8 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.style = o.get("style", "")
 	b.wave = o.get("wave", 0)
 	b.noflash = o.get("noflash", false)
+	b.deny = o.get("deny", "")
+	b.speed = o.get("speed", 1.0)
 	beams.append(b)
 
 func _update_bullets() -> void:
@@ -1311,7 +1343,7 @@ func _update_beams() -> void:
 			if fs:
 				var ox: float = clampf(b.x, 0.0, W); var oy: float = clampf(b.y, 0.0, H)
 				fx.append({"s": fs, "x": ox, "y": oy, "t": 0.0, "dead": false, "b": true, "sc": clampf(b.width / 12.0, 0.8, 2.5), "rot": b.ang, "under": false, "mod": Color(1, 1, 1, C.EFX.a), "sp": 1.0})
-		if b.t < b.warn or b.style == "silk" or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
+		if b.t < b.warn or b.deny != "" or b.style == "silk" or p.gone or dead or p.inv > 0.0 or p.dash_t > 0.0 or god: continue
 		# 광선과 판정점 사이 거리
 		var dx: float = p.x - b.x
 		var dy: float = p.y - b.y
