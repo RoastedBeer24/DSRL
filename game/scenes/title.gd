@@ -70,7 +70,7 @@ func _need_boss() -> String:
 	if left.is_empty(): return ""
 	var d = Content.find_boss(str(left[0]))
 	var nm: String = d.name if d != null else str(left[0])
-	return nm if left.size() == 1 else "%s 외 %d" % [nm, left.size() - 1]
+	return nm if left.size() == 1 else "보스 %d명" % left.size()
 
 func _say(s: String) -> void:
 	msg = s
@@ -86,7 +86,9 @@ func _unlock() -> void:
 			var names: Array = left.map(func(id):
 				var d = Content.find_boss(str(id))
 				return d.name if d != null else str(id))
-			_say("아직 쓰러뜨리지 않은 보스: %s" % ", ".join(names))
+			# 한 줄에 다 안 들어가서 둘까지만 적는다
+			var more := names.size() - 2
+			_say("남은 보스 %d: %s%s" % [names.size(), ", ".join(names.slice(0, 2)), " 외 %d" % more if more > 0 else ""])
 		else:
 			_say("%s 을(를) 한 번 쓰러뜨리면 해금할 수 있습니다" % _need_boss())
 		return
@@ -236,14 +238,15 @@ func draw(c: CanvasItem) -> void:
 				var s10 := int(10 * k)
 				o2.draw_string(font, o + Vector2(110 * px, 139 * px + font.get_ascent(s12) * px / k), "잠김", HORIZONTAL_ALIGNMENT_CENTER, 65 * px, s12, Color("ffe9a0"))
 				if lock: o2.draw_texture_rect(lock, Rect2(o + Vector2(100, 143) * px, lock.get_size() * px), false)
-				o2.draw_texture_rect(stone, Rect2(o + Vector2(114, 153) * px, stone.get_size() * px), false)
-				o2.draw_string(font_s, o + Vector2(127 * px, 155 * px + font_s.get_ascent(s10) * px / k), "%d" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, s10, Color("7fe8ff")))
+				if price > 0: o2.draw_texture_rect(stone, Rect2(o + Vector2(114, 153) * px, stone.get_size() * px), false)
+				if price > 0: o2.draw_string(font_s, o + Vector2(127 * px, 155 * px + font_s.get_ascent(s10) * px / k), "%d" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, s10, Color("7fe8ff")))
 		else:
 			ui.panel(95, 136, 80, 34, col, Color(0.06, 0.04, 0.1, 0.9))
 			ui.text("잠김", 142, 139, {"align": "center", "color": Color("ffe9a0")})
 			if lock: ui.tex(lock, 100, 143)
-			ui.tex(stone, 114, 153)
-			ui.text("%d" % price, 127, 155, {"size": "s", "color": Color("7fe8ff")})
+			if price > 0:
+				ui.tex(stone, 114, 153)
+				ui.text("%d" % price, 127, 155, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
 	# 초상화를 누를 수 있다는 표시
 	ui.panel(186, 87, 12, 12, ch.color, Color(0.06, 0.04, 0.1, 0.85))
