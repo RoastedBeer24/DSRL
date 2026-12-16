@@ -25,6 +25,10 @@
    "face": "base",
    "text": "……시끄럽다. 소리는 많은데 노래가 없다."
   },
+  "rift_dragon": {
+   "face": "base",
+   "text": "……소리가 없다. 망자의 바다보다 조용하다."
+  },
   "temple": {
    "face": "base",
    "text": "맨 앞줄 돌계단까지 물이 찼다. 내 자리다."
@@ -617,6 +621,110 @@
     "who": "boss",
     "face": "smug",
     "text": "끝까지는 안 들어. 중간에 끊는 게 내 장난이거든."
+   }
+  ]
+ },
+ "ouroboros_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "물 냄새. 물은 마셨어. 용암도. 바다는 아직."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……마린이다. 비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "말이 짧네. 좋아. 시끄러운 건 먼저 먹거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "여기 있던 이들은."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "먹었어. 지금은 조용해. 너처럼."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "조용한 것과 없는 것은 다르다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "같아. 먹어 보면 알아."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "끌려오네. 물도 같이."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "뱉을게. 이건 누구 불이지."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "가장자리부터 지울게. 네가 돌아갈 바다 쪽부터."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그쪽에는 노래가 있다. 못 지운다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……배고파."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안다. 들린다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "뭐가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "빈 데서 나는 소리. 깊은 바다도 그렇다. 소리가 없어서 운다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 채워 줘. 너로."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니. 내 자리는 따로 있다. 객석 한 칸. 거기 앉아야 한다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……한 칸. 작네. 가."
    }
   ]
  },
