@@ -529,7 +529,7 @@ def feather_sdf(u, v):
     body = ellipse(6.4, 2.5)(u, vb)
     notch = poly([(-7.2, -1.6), (-4.4, 0.2), (-7.2, 1.8)])(u, vb)
     return max(body, -notch)
-for cn in ('gold', 'blue'): sdf_sprite(f'bullets/feather-{cn}.png', 15, 9, feather_sdf, energy(COLORS[cn]), cx=7.5, cy=4.5)
+for cn in ('gold', 'blue', 'violet'): sdf_sprite(f'bullets/feather-{cn}.png', 15, 9, feather_sdf, energy(COLORS[cn]), cx=7.5, cy=4.5)
 def slab_paint(col):
     d, m, l = (rgba(c) for c in col); wh = rgba('#ffffff'); st0, st1 = rgba('#6a4a28'), rgba('#c8a070')
     box = rbox(4.0, 1.0)

@@ -7,7 +7,7 @@ const Content = preload("res://game/content/index.gd")
 const D = preload("res://game/run/draw.gd")
 const CARD := {"x": 10.0, "w": 250.0, "h": 118.0, "y0": 118.0, "gap": 132.0}
 # 카드가 셋 이상이면 (히든 세계가 둘 이상 열림) 카드를 낮추고 위로 당겨 화면 안에 다 들어가게 한다
-const CARD_MANY := {"top": 80.0, "bottom": 430.0, "gap": 6.0}
+const CARD_MANY := {"top": 78.0, "bottom": 436.0, "gap": 5.0}
 
 var app
 var play
@@ -79,12 +79,22 @@ func draw(c: CanvasItem) -> void:
 		var on: bool = i == sel
 		var col: Color = o.col
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else col.darkened(0.35), Color(0.08, 0.05, 0.12, 0.95 * k) if on else Color(0.05, 0.03, 0.08, 0.92 * k))
-		_portal(c, Vector2(r.position.x + 40.0, r.get_center().y), col, o.id != "", on, i, o.orbs, r.size.y)
-		var tx: float = r.position.x + 82.0
+		# 카드가 다섯 장 이상이면 낮아진다: 틈 그림을 왼쪽으로 붙이고, '히든'과 이름을 한 줄에, 설명은 줄 간격을 좁혀 세 줄까지
+		var tight: bool = r.size.y < 80.0
+		_portal(c, Vector2(r.position.x + (30.0 if tight else 40.0), r.get_center().y), col, o.id != "", on, i, o.orbs, r.size.y)
+		var tx: float = r.position.x + (60.0 if tight else 82.0)
 		var top: float = 10.0 if r.size.y >= CARD.h else 6.0   # 낮은 카드(셋 이상)는 글을 조금 위로
-		ui.text("히든" if o.id != "" else "최종 구역", tx, r.position.y + top, {"size": "s", "color": Color("ff8aa8") if o.id != "" else Color("8ad4ff")})
-		ui.text(o.name, tx, r.position.y + top + 16.0, {"color": Color("ffe9a0") if on else Color.WHITE})
-		ui.text(ui.wrap(o.hint, r.end.x - tx - 8.0, "s"), tx, r.position.y + top + 38.0, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+		var tag: String = "히든" if o.id != "" else "최종 구역"
+		var tag_col: Color = Color("ff8aa8") if o.id != "" else Color("8ad4ff")
+		var name_col: Color = Color("ffe9a0") if on else Color.WHITE
+		if tight:
+			ui.text(o.name, tx, r.position.y + 5.0, {"color": name_col})
+			ui.text(tag, r.end.x - 8.0, r.position.y + 7.0, {"size": "s", "align": "right", "color": tag_col})
+			ui.text(ui.wrap(o.hint, r.end.x - tx - 6.0, "s"), tx, r.position.y + 24.0, {"size": "s", "color": Color("d8c8e8"), "lh": 12})
+		else:
+			ui.text(tag, tx, r.position.y + top, {"size": "s", "color": tag_col})
+			ui.text(o.name, tx, r.position.y + top + 16.0, {"color": name_col})
+			ui.text(ui.wrap(o.hint, r.end.x - tx - 8.0, "s"), tx, r.position.y + top + 38.0, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
 	ui.text("히든 길을 골라도 보상은 같습니다", C.W / 2, C.H - 40, {"size": "s", "align": "center", "color": Color(0.55, 0.48, 0.65, k)})
 
 ## 갈라진 하늘: 세로로 찢어진 틈. 히든 쪽은 그 세계의 두 빛(fork 의 orbs, 기본은 흰 여우불과 검은 여우불)이 틈 둘레를 돈다
