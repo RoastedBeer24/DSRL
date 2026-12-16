@@ -18,7 +18,7 @@ const K := {
 	#    다음 배는 반대쪽에서. 포문 사이(bs_gap)가 비는 줄이다
 	"bs_iv": 3.3, "bs_first": 0.6, "bs_in": 0.45, "bs_lamp": 0.5, "bs_fire": 1.35, "bs_step": 0.14, "bs_out": 0.5,
 	"bs_sp": [150.0, 128.0, 106.0, 86.0], "bs_x": 9.0,
-	"pi_iv": 2.9, "pi_first": 1.8, "pi_t": 0.45, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
+	"pi_iv": 2.9, "pi_first": 1.8, "pi_t": 0.6, "pi_n": 3, "pi_gap": 0.07, "pi_sp": 175.0,
 	"r1_iv": 3.3, "r1_first": 2.3, "r1_n": 14, "r1_sp": 50.0, "r1_t": 0.4,
 	# 2) 닻과 소용돌이: 기체 줄에 세로 예고(an_warn) → 사슬 달린 닻이 떨어져 박히고(an_sp) 소용돌이(mw_*)가 일어난다.
 	#    사슬은 an_hold 초 벽이 되었다가 깜빡이고(an_blink) 감겨 올라간다
@@ -32,7 +32,7 @@ const K := {
 	# 3) 유령 선단: 기체 가까운 두 뱃길(fl_dy 떨어짐)에 예고(fl_warn) → 작은 배 둘이 서로 반대로 가로지르며(fl_sp) 위아래로 포탄을 쏜다.
 	#    앵무새가 날아가 기체 자리를 찍으면(pr_t) 그 자리에 포탄이 터진다
 	"fl_iv": 4.6, "fl_first": 0.8, "fl_warn": 1.0, "fl_sp": 210.0, "fl_dy": 66.0, "fl_w": 18.0, "fl_len": 68.0, "fl_vol": 0.34, "fl_bsp": 66.0,
-	"pr_iv": 3.7, "pr_first": 2.4, "pr_t": 1.2, "pr_r": 12.0, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
+	"pr_iv": 3.7, "pr_first": 2.4, "pr_retry": 0.4, "pr_t": 1.2, "pr_r": 12.0, "pr_n": 10, "pr_sp": 62.0, "pr_n2": 5, "pr_sp2": 34.0,
 	"r3_iv": 3.2, "r3_n": 10, "r3_sp": 48.0,
 	# 바닥(12% 아래) 망자의 함대: 뱃길 묶음 A·B 가 번갈아 (A 사이 = B 뱃길). 배마다 예고 fx_warn, 선장의 권총·해골 고리
 	"fx_iv": 2.6, "fx_warn": 1.0, "fx_sp": 175.0, "fx_y0": 196.0, "fx_dy": 62.0, "fx_pi": 2.2, "fx_pisp": 130.0, "fx_ring": 2.4, "fx_rn": 14, "fx_rsp": 44.0,
@@ -82,7 +82,8 @@ static func _broadside(g, e) -> void:
 	e.v.bk = e.v.get("bk", 0) + 1
 	var left: bool = e.v.bk % 2 == 1
 	var tp = g.target_for(e.x, e.y)
-	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * PORT_GAP, 150.0 + SHIP_L * 0.5, g.H - 70.0)
+	# 맨 아래 포문 줄(가운데 + 2 × PORT_GAP)이 아래 HUD 글자(약 y 445) 위로 지나가지 않게 가운데는 H - 100 까지 (사용자 승인 제안)
+	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * PORT_GAP, 150.0 + SHIP_L * 0.5, g.H - 100.0)
 	var x: float = K.bs_x if left else g.W - K.bs_x
 	var ang: float = -PI / 2.0 if left else PI / 2.0
 	var ain: float = 0.0 if left else PI
@@ -255,6 +256,8 @@ static func _fleet(g, e) -> void:
 	g.sfx("warn", 0.2, 0.5, true)
 	_sloop(g, e, y1, dir, K.fl_warn, K.fl_sp, true)
 	_sloop(g, e, y2, -dir, K.fl_warn + 0.35, K.fl_sp, true)
+	# 배가 다 지나갈 때까지는 앵무새 포격을 미룬다 (표식이 뱃길 위에 찍혀 고리가 쉼터로 퍼지지 않게)
+	e.v.fl_until = e.pt + K.fl_warn + 0.35 + (g.W + K.fl_len) / K.fl_sp
 
 ## 앵무새 정찰: 앵무새가 선장 어깨에서 날아가 기체 자리 위를 맴돌고, 그 자리에 포격 표식(pr_t) → 포탄이 터져 두 겹 고리
 static func _parrot(g, e) -> void:
@@ -280,8 +283,10 @@ static func phase3(g, e) -> void:
 	if P.tick(g, e, "f", K.fl_iv): _fleet(g, e)
 	if not e.cd.has("pr"): e.cd["pr"] = K.pr_first
 	if P.tick(g, e, "pr", K.pr_iv):
-		g.boss_attack(e, "attack3")
-		_parrot(g, e)
+		if e.pt < e.v.get("fl_until", -1.0): e.cd["pr"] = K.pr_retry   # 배가 지나가는 중이면 조금 뒤 다시
+		else:
+			g.boss_attack(e, "attack3")
+			_parrot(g, e)
 	if P.tick(g, e, "r", K.r3_iv):
 		e.v.ro = e.v.get("ro", 0.0) + PI / K.r3_n
 		P.charged_ring(g, e.x, e.y, K.r3_n, K.r3_sp, e.v.ro, "skull:red", 0.4)
@@ -357,8 +362,9 @@ static func scarlet_l1(g, e) -> void:
 ## 겹 2 · 해적 깃발: 기체 옆 위쪽에 해골 깃발이 오르고, 해골 눈에 청록 불이 차오르면(L2_eye) 깃발에서 흔들리는 유령 해골 부채
 static func scarlet_l2(g, e) -> void:
 	if _lrest(e): return
-	# 2페이즈(닻과 소용돌이)는 사슬·물방울로 이미 청록이 많아 깃발은 쉰다
-	if e.phase == 1: return
+	# 2페이즈(닻과 소용돌이)는 사슬·물방울로 이미 청록이 많아 깃발은 쉰다.
+	# 3페이즈(유령 선단)도 선단·앵무새·해골 고리·화약통이 이미 겹쳐 쉰다 (사용자 승인 제안)
+	if e.phase == 1 or e.phase == 2: return
 	if not e.cd.has("L2f"): e.cd["L2f"] = K.L2_first
 	if not P.tick(g, e, "L2f", K.L2_iv): return
 	# 1페이즈: 부채가 나가는 순간(L2_eye + L2_t 뒤)이 포문이 불을 뿜는 때(지금 포격 또는 다음 포격)와 겹치면 미룬다
