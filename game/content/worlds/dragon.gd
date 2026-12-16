@@ -1,4 +1,4 @@
-# 용암 용의 둥지: 화산 속 용의 둥지 하늘. 보스는 화룡의 딸 이그나 (수치·패턴은 초안)
+# 용암 용의 둥지: 화산 속 용의 둥지 하늘. 보스는 화룡 이그나 (수치·패턴은 초안)
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
@@ -63,7 +63,7 @@ static func walls(g, sp: float, life: float, style := "fire", col := COL) -> voi
 		g.beam(x, -10.0, P.DOWN, {"warn": 0.8, "life": life, "width": 14.0, "len": 520.0, "vx": -sx * sp, "color": col, "style": style})
 
 var boss := {
-	"id": "igna", "name": "이그나", "title": "화룡의 딸", "color": COL, "music": "boss-igna",
+	"id": "igna", "name": "이그나", "title": "화룡", "color": COL, "music": "boss-igna",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 30], "r": 16.0, "score": 5000,
 	"phase_names": ["화염 숨결", "용암 분화", "외로운 불꽃"],

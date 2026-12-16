@@ -237,7 +237,7 @@ var more_bosses := [preload("res://game/content/worlds/tsuzura.gd").new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {
-	"name": "요괴",
+	"name": "요괴의 산",
 	"phase": func(g, e):
 		# 검은 부적이 부채꼴로 날아가다 허공에 멈추고, 다시 나를 노려 내리꽂힌다 + 보랏빛 여우불 고리
 		if P.tick(g, e, "d1", 1.2):
