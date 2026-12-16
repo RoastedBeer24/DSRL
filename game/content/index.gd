@@ -17,6 +17,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/rift.gd"),
 	preload("res://game/content/worlds/rift_youkai.gd"),
 	preload("res://game/content/worlds/rift_scifi.gd"),
+	preload("res://game/content/worlds/rift_dragon.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -44,6 +45,7 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/astrea_p.gd"),
 	preload("res://game/content/silva_p.gd"),
 	preload("res://game/content/cyan_p.gd"),
+	preload("res://game/content/ouroboros_p.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")
@@ -77,6 +79,7 @@ static func final_world():
 
 ## 히든 세계: 3구역을 지난 갈림길에서 최종 구역 대신 고를 수 있는 마지막 구역 (히든 보스).
 ## 세계 파일의 hidden := {"after": 먼저 쓰러뜨려야 하는 보스 id, "sway": 이번 판에 지나오지 않아야 하는 세계 id}.
+## "after_n": 그 보스를 쓰러뜨린 횟수(없으면 1. 균열의 우로보로스는 니힐 8번)
 ## 새 히든 보스도 같은 규칙(그 세계를 지나오지 않은 판에, 그 갈래가 흔들린다)으로 세계 파일을 하나 더 넣으면 된다.
 static func hidden_worlds() -> Array:
 	return all_worlds().filter(func(w): return w.final and w.get("hidden") and not w.get("wip"))
@@ -86,7 +89,7 @@ static func hidden_open(save_d: Dictionary, run_worlds: Dictionary, coop: bool) 
 	return hidden_worlds().filter(func(w):
 		if coop: return true
 		var h: Dictionary = w.hidden
-		if int(save_d.get("codex", {}).get(h.after, {}).get("down", 0)) <= 0: return false
+		if int(save_d.get("codex", {}).get(h.after, {}).get("down", 0)) < int(h.get("after_n", 1)): return false
 		return not run_worlds.has(h.sway))
 
 ## 세계의 구역 보스들. 세계 파일의 boss 와 more_bosses(있으면). 구역마다 이 중 하나가 무작위로 나온다
@@ -155,10 +158,18 @@ static func character(id: String):
 		if c.id == id: return c
 
 ## 보스였던 캐릭터: 그 보스를 한 번이라도 쓰러뜨려야(아무 캐릭터로, 코옵도 인정) 차원석으로 살 수 있다 (캐릭터 스크립트의 unlock_boss)
+## unlock_all := [보스 id, …] 이면 그 보스들을 모두 한 번 이상 쓰러뜨려야 한다(여러 판에 걸쳐 쌓인다. 우로보로스: 용의 둥지의 모든 보스)
 static func unlock_ready(save_d: Dictionary, c) -> bool:
+	return unlock_left(save_d, c).is_empty()
+
+## 해금까지 아직 쓰러뜨리지 않은 보스 id 들 (없으면 빈 배열)
+static func unlock_left(save_d: Dictionary, c) -> Array:
+	var need: Array = []
 	var b = c.get("unlock_boss")
-	if b == null or b == "": return true
-	return int(save_d.get("codex", {}).get(b, {}).get("down", 0)) > 0
+	if b != null and b != "": need.append(b)
+	var all = c.get("unlock_all")
+	if all != null: need.append_array(all)
+	return need.filter(func(id): return int(save_d.get("codex", {}).get(id, {}).get("down", 0)) <= 0)
 
 ## 모든 세계에서 id 로 보스 정의 찾기 (없으면 null)
 static func find_boss(id: String):
