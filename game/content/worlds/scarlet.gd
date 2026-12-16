@@ -98,7 +98,6 @@ static func _broadside(g, e) -> void:
 		P.later(g, e, K.bs_lamp + i * K.bs_step, func(g2, _e2): P.warn_line(g2, q.x, q.y, ain, K.bs_fire - K.bs_lamp, 6.0, RED, g2.W))
 		P.later(g, e, K.bs_fire + i * K.bs_step, func(g2, _e2):
 			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "a": 1.0, "over": true})
-			if i % 2 == 0: g2.sfx("boom", 0.12, 0.35, true)
 			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red", {"ghost": 0.1}))   # 예고선 자리라 맺힘은 짧게
 
 ## 선장의 권총: 가는 조준 예고 → 빠른 탄 셋이 줄지어

@@ -73,8 +73,7 @@ static func _print(g, e, q: Vector2, ang: float, show: float, act: float, tag: S
 				for s in [-1.0, 1.0]: g3.shoot(b.x, b.y, ang + s * PI / 2.0, K.fs_ssp, "soul:white", {"ghost": 0.1})
 		g2.shoot(q.x, q.y, ang, 0.0, kind, {"ghost": act - show, "fuse": act - show + K.fs_hold, "tag": tag, "nopop": true, "on_fuse": fin}))
 	P.later(g, e, act, func(g2, _e2):
-		g2.efx(stepfx, q.x, q.y + 2.0, {"a": 0.95})
-		g2.sfx("tick", 0.09, 0.25, true))
+		g2.efx(stepfx, q.x, q.y + 2.0, {"a": 0.95}))
 
 ## 메아리 발자국: 한 기체가 age0~age1 초 전에 지나온 길을 발자국으로 되짚는다 (코옵이면 번갈아)
 static func _footsteps(g, e, rate: float = K.fs_rate) -> void:
@@ -108,8 +107,7 @@ static func _footsteps(g, e, rate: float = K.fs_rate) -> void:
 				g2.shoot(q.x, q.y, a + PI / 2.0, 0.0, "print:white", {"ghost": act - show, "fuse": act - show + K.fs_hold, "tag": tag, "nopop": true,
 					"on_fuse": func(g3, b): g3.shoot(b.x, b.y, a + PI, K.st_sp, "soul:white", {"ghost": 0.1})}))
 			P.later(g, e, act, func(g2, _e2):
-				g2.efx("meari-step", q.x, q.y + 2.0, {"a": 0.95})
-				g2.sfx("tick", 0.09, 0.25, true))
+				g2.efx("meari-step", q.x, q.y + 2.0, {"a": 0.95}))
 		return
 	var t0: float = pts[0][1]
 	for i in pts.size():
@@ -302,8 +300,7 @@ static func _laugh(g, e) -> void:
 	for k in K.lb_beats.size():
 		var bt: float = K.lb_beats[k]
 		P.later(g, e, bt, func(g2, e2):
-			g2.efx("meari-laugh", e2.x, e2.y + 4.0, {"a": 1.0, "sc": 1.0 + 0.25 * k})
-			g2.sfx("tick", 0.05, 0.5, true))
+			g2.efx("meari-laugh", e2.x, e2.y + 4.0, {"a": 1.0, "sc": 1.0 + 0.25 * k}))
 		var last: bool = k == K.lb_beats.size() - 1
 		var spots: Array = []
 		if last: spots = [c]

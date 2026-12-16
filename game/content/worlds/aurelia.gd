@@ -85,7 +85,6 @@ static func _mirror(g, e, src: Vector2, q: Vector2, warn: float, rn: int) -> voi
 	g.beam(q.x, q.y, a_out, {"warn": warn, "life": K.mr_life, "width": K.mr_w, "len": 620.0, "color": PALE})
 	P.later(g, e, warn, func(g2, _e2):
 		g2.efx("aurelia-glint", q.x, q.y, {"sc": 1.2, "a": 1.0, "over": true})
-		g2.sfx("tick", 0.06, 0.5, true)
 		if rn > 0: P.ring_at(g2, q.x, q.y, rn, K.mr_rsp, a_out + PI / rn, "coin:gold", {"ghost": 0.15}))
 
 ## 1페이즈 거울 금화 둘: 기체 좌우 위쪽 (기체와 mr_min 이상 떨어지게). 반사광이 기체 자리에서 X 자로 엇갈린다
@@ -325,7 +324,6 @@ static func aurelia_l1(g, e) -> void:
 			_mk(g2, q.x, q.y, K.L1_t + 0.2, "x-au-toss:%.2f" % K.L1_t)
 			P.later(g2, e2, K.L1_t, func(g3, _e3):
 				g3.efx("aurelia-glint", q.x, q.y, {"sc": 0.9, "a": 1.0})
-				g3.sfx("tick", 0.05, 0.4, true)
 				P.ring_at(g3, q.x, q.y, K.L1_n, K.L1_sp, g3.rng.randf() * TAU, "coin:gold", {"ghost": 0.1})))
 
 ## 겹 2 · 보석 목걸이: 기체 둘레 고리에 루비·에메랄드가 흐리게 맺히고(걸쇠 자리 몇 칸은 비어 있다) 금 사슬로 이어진 채

@@ -61,7 +61,6 @@ static func _laugh(g, e, t0: float, n := 3) -> void:
 		g2.efx("melissa-ho", 6.0, -22.0, {"follow": e2.id, "sc": 1.5, "a": 1.0}))
 	for i in n:
 		P.later(g, e, t0 + HO[i + 1], func(g2, e2):
-			g2.sfx("tick", 0.05, 0.55, true)
 			g2.efx("melissa-ho", 10.0 + i * 7.0, -26.0 - i * 5.0, {"follow": e2.id, "sc": 0.9 + i * 0.1, "a": 1.0}))
 
 # ══ 벌집 (1페이즈·바닥·니힐 메아리가 같이 쓴다)
@@ -219,7 +218,6 @@ static func _bee_step(g, e) -> void:
 			"aim":
 				if f.t >= f.v.go:
 					f.v.st = "run"
-					g.sfx("dash", 0.08, 0.45, true)
 			"run":
 				f.x += cos(f.v.a) * K.bw_sp * g.dt
 				f.v.by += sin(f.v.a) * K.bw_sp * g.dt

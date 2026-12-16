@@ -66,7 +66,6 @@ static func _mk(g, x: float, y: float, t: float, style: String, o := {}) -> void
 static func tablet(g, e, x: float, y: float, sym: String, v: float) -> void:
 	_mk(g, x, y, v + 0.45, "x-mt-tab:%s:%.2f" % [sym, v])
 	g.efx("maite-rise", x, y, {"a": 0.95})
-	g.sfx("tick", 0.08, 0.35, true)
 	P.later(g, e, v, func(g2, _e2): g2.efx("maite-break", x, y, {"a": 0.95}))
 
 ## 판결이 겹치지 않게 쓰는 '조용한 때' (호스트): 성역이 있는 동안, 수수께끼 판결 앞뒤. 겹·날개 깃털이 이때를 피한다

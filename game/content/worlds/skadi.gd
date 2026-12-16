@@ -76,7 +76,6 @@ static func _lock(g, e, hold: float, n: int) -> void:
 	var fly: float = dist / K.sn_sp
 	_marker(g, q.x, q.y, a, hold + fly, "x-lock")
 	P.warn_line(g, b0.x, b0.y, a, hold, 2.0, COL, dist + 6.0)
-	g.sfx("tick", 0.05, 0.6, true)
 	P.later(g, e, hold, func(g2, e2):
 		g2.boss_attack(e2)
 		g2.efx("efx-flash-white", b0.x, b0.y, {"rot": a, "a": 0.9})
@@ -186,7 +185,6 @@ static func _wolf_step(g, e) -> void:
 			"aim":
 				if f.t - f.v.at >= K.wd_aim:
 					f.v.st = "run"
-					g.sfx("dash", 0.1, 0.5, true)
 			"run":
 				f.x += cos(f.v.a) * K.wd_sp * g.dt
 				f.v.by += sin(f.v.a) * K.wd_sp * g.dt

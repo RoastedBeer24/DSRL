@@ -113,7 +113,6 @@ static func pool(g, e, c: Vector2, r: float, col: String, o: Dictionary) -> void
 		var s: Vector2 = c - Vector2.from_angle(a) * hr
 		g.beam(s.x, s.y, a, {"warn": 0.0, "life": life - K.pl_dry, "width": hr * 0.94, "len": hr * 2.0, "color": col, "style": "x-asmo-hit"})
 	g.efx("asmo-ink", c.x, c.y, {"sc": r / 15.0, "a": 0.9, "under": true})
-	g.sfx("pop", 0.06, 0.5, true)
 	var kind: String = o.get("kind", "drop:violet")
 	var n: int = o.get("ring", 0)
 	var a0: float = g.rng.randf() * TAU
@@ -133,7 +132,6 @@ static func _bubble(g, e, c: Vector2, r: float, kind: String) -> void:
 	var a: float = atan2(tp.y - q.y, tp.x - q.x)
 	for i in K.bb_n:
 		P.charged(g, q.x, q.y, a + (float(i) / (K.bb_n - 1) - 0.5) * K.bb_spread, K.bb_sp, kind, K.bb_t, {"no_fx": true, "tag": "Ab%d" % e.v.bb})
-	P.later(g, e, K.bb_t, func(g2, _e2): g2.sfx("pop", 0.08, 0.3, true))
 
 ## 번식: 웅덩이 옆(기체 쪽으로 기울어, 화면 안·다른 웅덩이와 덜 겹치는 곳)으로 잉크 줄기가 뻗고 bd_t 초 뒤 새끼 웅덩이
 static func _bud(g, e, c: Vector2, r: float, col: String, kind: String) -> void:
@@ -159,7 +157,6 @@ static func _bud(g, e, c: Vector2, r: float, col: String, kind: String) -> void:
 	if bs == -INF: return
 	g.beam(best.x - rc, best.y, 0.0, {"warn": K.bd_t, "life": 0.0, "width": rc * 2.0, "len": rc * 2.0, "color": col,
 		"style": "x-asmo-bud:%d:%d" % [roundi(c.x), roundi(c.y)]})
-	g.sfx("tick", 0.08, 0.3, true)
 	P.later(g, e, K.bd_t, func(g2, e2): pool(g2, e2, best, rc, col, {"life": K.bd_life, "ring": K.bd_ring, "kind": kind}))
 
 ## 떨어질 자리: 기체 둘레 바닥 쪽 (화면 안)
@@ -189,8 +186,7 @@ static func _throw3(g, e) -> void:
 		var q: Vector2 = spots[i]
 		P.later(g, e, i * K.p1_gap, func(g2, e2):
 			throw_ink(g2, e2, _book(e2), q, K.p1_r, INK if col == "violet" else COL,
-				{"life": K.p1_life, "ring": K.p1_ring, "rsp": K.p1_rsp, "kind": "drop:" + col, "breed": true, "bub": [K.bb_at]})
-			g2.sfx("tick", 0.05, 0.35, true))
+				{"life": K.p1_life, "ring": K.p1_ring, "rsp": K.p1_rsp, "kind": "drop:" + col, "breed": true, "bub": [K.bb_at]}))
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
@@ -246,13 +242,9 @@ static func _write(g, e) -> void:
 	var t_slap: float = st + 0.05
 	var t_sc: float = st + K.wr_read
 	g.beam(pc.x - hw, pc.y, 0.0, {"warn": t_sc + 0.35, "life": 0.0, "width": K.wr_h, "len": K.wr_w, "color": COL, "style": "x-asmo-page:%d" % e.v.pk})
-	g.sfx("tick", 0.05, 0.4, true)
-	var ci := 0
 	for pl in plan:
 		var t0: float = pl[0]
 		var q: Vector2 = pl[1]
-		ci += 1
-		var tick: bool = ci % 4 == 0
 		if pl[2]:
 			# 지나친 낱말: 하트로 쓰다가 검열 띠가 덮으면 사라진다
 			P.later(g, e, t0, func(g2, _e2):
@@ -261,8 +253,7 @@ static func _write(g, e) -> void:
 		var v: Vector2 = (q - focus) * K.wr_k
 		var kind: String = _ltr(g, "pink")
 		P.later(g, e, t0, func(g2, _e2):
-			g2.shoot(q.x, q.y, v.angle(), v.length(), kind, {"halt": 0.001, "hold": t_sc - t0, "ghost": t_sc - K.wr_solid - t0, "tag": tag})
-			if tick: g2.sfx("tick", 0.03, 0.18, true))
+			g2.shoot(q.x, q.y, v.angle(), v.length(), kind, {"halt": 0.001, "hold": t_sc - t0, "ghost": t_sc - K.wr_solid - t0, "tag": tag}))
 	# 검열: 금서가 낱말을 휙 덮는다. 띠 길이는 낱말 길이대로
 	if cw >= 0:
 		var w0: float = x0 + words[cw][1] * K.wr_step - 6.0
@@ -276,8 +267,7 @@ static func _write(g, e) -> void:
 			g2.efx("efx-flash-pink", (w0 + w1) / 2.0, by, {"sc": 0.8, "a": 0.8})
 			g2.sfx("pop", 0.08, 0.45, true))
 	P.later(g, e, t_sc, func(g2, _e2):
-		g2.efx("efx-pop-pink", pc.x, pc.y, {"sc": 1.8})
-		g2.sfx("pop", 0.08, 0.5, true))
+		g2.efx("efx-pop-pink", pc.x, pc.y, {"sc": 1.8}))
 
 ## 주석 베끼기: 마도서에서 보랏빛 글자 셋이 맺혔다가 기체 쪽으로
 static func _copy_shot(g, e) -> void:
