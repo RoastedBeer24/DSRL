@@ -71,8 +71,8 @@ func _items() -> Array:
 	]
 
 func _row(i: int) -> Rect2:
-	# 줄이 많으면(조작 탭, 터치 항목까지) 돌아가기 버튼 위까지 들어가도록 줄 높이를 줄인다
-	var h: float = min(ROW_H, (_back_rect().position.y - 4.0 - Y0) / max(1, _items().size()))
+	# 줄이 많으면(조작 탭, 터치 항목까지) 아래 안내·알림 줄(C.H-52) 위까지 들어가도록 줄 높이를 줄인다
+	var h: float = min(ROW_H, (C.H - 54.0 - Y0) / max(1, _items().size()))
 	return Rect2(8, Y0 + i * h, C.W - 16, h - 2)
 
 func _tab_rect(i: int) -> Rect2:
@@ -281,7 +281,8 @@ func draw(_c: CanvasItem) -> void:
 					ui.text("…" if hot and waiting else Inp.key_name(int(keys[it.k][s])), kr.position.x + kr.size.x / 2, kr.position.y + 4, {"size": "s", "align": "center", "color": Color("ffe9a0") if hot else Color("d8c8e8")})
 	if msg != "": ui.text(msg, C.W / 2, C.H - 52, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back_rect(), "돌아가기", sel >= items.size())
-	if not app.inp.touch_seen: ui.text("Q / E  탭 바꾸기", C.W / 2, C.H - 50, {"size": "s", "align": "center", "color": Color("6a5a7a")})
+	# 알림이 있으면 탭 안내는 감춘다 (같은 자리)
+	if msg == "" and not app.inp.touch_seen: ui.text("Q / E  탭 바꾸기", C.W / 2, C.H - 50, {"size": "s", "align": "center", "color": Color("6a5a7a")})
 
 func state() -> Dictionary:
 	return {"screen": "settings", "tab": tab, "sel": sel}

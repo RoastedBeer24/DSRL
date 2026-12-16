@@ -67,7 +67,9 @@ static func draw(app, g, play) -> void:
 	if coop:
 		for q in g.players:
 			if q.gone or g.dead: continue
-			ui.text(q.name if q.name != "" else "P%d" % (q.idx + 1), q.x, q.y + 20, {"size": "s", "align": "center", "color": C.P_COLORS[q.idx], "alpha": 0.8 if q.local else 0.55})
+			var qn: String = q.name if q.name != "" else "P%d" % (q.idx + 1)
+			var qw: float = ui.width(qn, "s") / 2.0 + 2.0
+			ui.text(qn, clamp(q.x, qw, C.W - qw), q.y + 20, {"size": "s", "align": "center", "color": C.P_COLORS[q.idx], "alpha": 0.8 if q.local else 0.55})
 	if play.notice_t > 0.0: ui.text(play.notice, C.W / 2, 60, {"size": "s", "align": "center", "color": Color("ffd24a")})
 
 	if p.gauge >= 100.0 and g.phase != "intro":

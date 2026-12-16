@@ -228,4 +228,11 @@ static func key_name(k: int) -> String:
 	if k == 0: return "—"
 	var names := {KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_SPACE: "Space", KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_ESCAPE: "Esc", KEY_ENTER: "Enter", KEY_TAB: "Tab", KEY_QUOTELEFT: "`"}
 	if names.has(k): return names[k]
+	# 설정의 키 칸(폭 52)에 들어가게 짧게: 기호 키는 글자 그대로, 숫자판은 Num, 긴 이름은 줄임
+	if k >= 33 and k <= 126: return String.chr(k).to_upper()
+	var short := {KEY_BACKSPACE: "BkSp", KEY_SCROLLLOCK: "ScrLk", KEY_CAPSLOCK: "Caps", KEY_NUMLOCK: "NumLk", KEY_PAGEUP: "PgUp", KEY_PAGEDOWN: "PgDn",
+		KEY_INSERT: "Ins", KEY_DELETE: "Del", KEY_PRINT: "PrtSc", KEY_KP_MULTIPLY: "Num*", KEY_KP_SUBTRACT: "Num-", KEY_KP_ADD: "Num+",
+		KEY_KP_DIVIDE: "Num/", KEY_KP_PERIOD: "Num.", KEY_KP_ENTER: "NumEnt"}
+	if short.has(k): return short[k]
+	if k >= KEY_KP_0 and k <= KEY_KP_9: return "Num%d" % (k - KEY_KP_0)
 	return OS.get_keycode_string(k)

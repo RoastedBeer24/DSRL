@@ -136,7 +136,7 @@ func _screens() -> void:
 	var picks: Array = []
 	for i in 8: picks.append(longest_up)
 	var pn: int = ui.wrap(" · ".join(picks), C.W - 40.0, "s").count("\n") + 1
-	if pn > 4: bad.append("결과 고른 강화 %d줄 (4줄까지)" % pn)
+	if pn > 5: bad.append("결과 고른 강화 %d줄 (5줄까지, 넘치면 …로 줄인다)" % pn)
 	# 강화 카드: 실제 꼬리표
 	for u in ups:
 		for tag in ["공용", "새 강화", "바로 적용", "%d단계 → %d단계" % [int(u.max) - 1, int(u.max)]]:
@@ -162,7 +162,8 @@ func _screens() -> void:
 	for k in kc: chk("설정 키 칸", Inp.key_name(k), "s", 48.0)
 	# 로비 (lobby.gd): 이름은 10자까지. 방 줄 단추 폭 C.W-40, 요청 상자, 거절 단추 폭 180
 	var nm := "가나다라마바사아자차"
-	chk("로비 방 줄", "%s 님의 방  (60초 뒤)" % nm, "m", C.W - 48.0)
+	var room_s: String = "%s 님의 방  (60초 뒤)" % nm
+	chk("로비 방 줄", room_s, ui.fit(room_s, C.W - 48.0, ["m", "s"]), C.W - 48.0)
 	chk("로비 요청", "%s 님이" % nm, "m", C.W - 48.0)
 	chk("로비 연결", "%s 님과 연결됐습니다" % nm, "m", C.W - 8.0)
 	chk("로비 거절 단추", "거절 (1분간 다시 요청 못 함)", "s", 172.0)

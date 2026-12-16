@@ -95,7 +95,9 @@ func draw(c: CanvasItem) -> void:
 	var nx: float = 10.0 if mine else C.W - 10.0 - nw
 	ui.panel(nx, 324, nw, 15, col, Color(0.1, 0.06, 0.16, 1))
 	ui.text(nm, nx + 6, 326, {"size": "s", "color": col})
-	var full: String = ui.wrap(l.text, C.W - 32)
+	# 보통 글씨로 상자(4줄)를 넘기면 작은 글씨로
+	var big: bool = ui.wrap(l.text, C.W - 32).count("\n") < 4
+	var full: String = ui.wrap(l.text, C.W - 32, "m" if big else "s")
 	# 줄바꿈 위치가 글자가 찍히는 동안 바뀌지 않도록, 다 줄바꿈한 뒤 앞에서부터 보인다
 	var vis := ""
 	var left := int(shown)
@@ -105,7 +107,7 @@ func draw(c: CanvasItem) -> void:
 			vis += ch
 			left -= 1
 		else: break
-	ui.text(vis, 16, 352, {"lh": 17})
+	ui.text(vis, 16, 352, {"lh": 17} if big else {"size": "s", "lh": 13})
 	if shown >= l.text.length() and int(t * 2.5) % 2 == 0: ui.text("▼", C.W - 20, 406, {"size": "s", "color": col})
 	ui.button(skip_rect, "건너뛰기", false, {"size": "s"})
 	ui.button(auto_rect, "자동 켬" if app.save.d.dialogue.auto else "자동 끔", app.save.d.dialogue.auto, {"size": "s"})

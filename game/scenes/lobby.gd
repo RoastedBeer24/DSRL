@@ -215,7 +215,8 @@ func draw(_c: CanvasItem) -> void:
 				if left > 0.0: tag = "  (%d초 뒤)" % ceil(left)
 				elif h.build != app.build: tag = "  (버전 다름)"
 				elif h.full: tag = "  (가득 참)"
-				ui.button(_host_row(i), "%s 님의 방%s" % [h.name, tag], i == sel, {"color": Color("8a7a9a") if tag != "" else Color.WHITE})
+				var lb: String = "%s 님의 방%s" % [h.name, tag]
+				ui.button(_host_row(i), lb, i == sel, {"size": ui.fit(lb, C.W - 48, ["m", "s"]), "color": Color("8a7a9a") if tag != "" else Color.WHITE})
 			ui.text("방이 보이지 않으면 '주소로 참여'를 써 보세요.", C.W / 2, C.H - 76, {"size": "s", "align": "center", "color": Color("6a5a7a")})
 		"ip":
 			ui.text("방을 연 기기의 주소를 입력하세요", C.W / 2, 110, {"size": "s", "align": "center", "color": Color("b8a8c8")})

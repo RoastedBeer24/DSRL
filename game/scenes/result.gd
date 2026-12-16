@@ -28,7 +28,10 @@ func draw(c: CanvasItem) -> void:
 	ui.text("균열을 꿰맸다!" if r.won else "쓰러졌다…", C.W / 2, 22, {"size": "l", "align": "center", "color": Color("ffe46a") if r.won else Color("ff8a7a")})
 	var por: Dictionary = app.assets.chars[r.get("look", ch.id)].portraits
 	ui.portrait(por.get("laugh" if r.won else "sad", por.base), 71, 60, 128, Color.WHITE, ch.color)
-	ui.text(ch.quotes.win if r.won else ch.quotes.lose, C.W / 2, 196, {"size": "s", "align": "center", "color": ch.color})
+	# 대사는 폭에 맞춰 감싼다 (3줄까지 생각해 둔 자리). 아래 표·강화 목록은 대사 줄 수만큼 내려간다
+	var q: String = ui.wrap(ch.quotes.win if r.won else ch.quotes.lose, C.W - 24, "s")
+	ui.text(q, C.W / 2, 194, {"size": "s", "align": "center", "color": ch.color, "lh": 13})
+	var top: float = 194 + (q.count("\n") + 1) * 13 + 6
 	# 표: 왼쪽 이름, 오른쪽 값
 	var rows := [
 		["점수", "%07d" % r.score, Color.WHITE],
@@ -37,15 +40,35 @@ func draw(c: CanvasItem) -> void:
 		["차원석", "+%d" % r.stones, Color("7fe8ff")],
 		["보유 차원석", "%d" % app.save.d.stones, Color("7fe8ff")],
 	]
-	ui.panel(30, 218, C.W - 60, rows.size() * 20 + 12)
+	ui.panel(30, top, C.W - 60, rows.size() * 18 + 10)
 	for i in rows.size():
-		var y := 226 + i * 20
+		var y: float = top + 6 + i * 18
 		ui.text(rows[i][0], 42, y, {"color": Color("b8a8c8")})
 		ui.text(rows[i][1], C.W - 42, y, {"align": "right", "color": rows[i][2]})
 	if r.picked.size() > 0:
-		ui.text("고른 강화", C.W / 2, 344, {"size": "s", "align": "center", "color": Color("8ad4ff")})
-		ui.text(ui.wrap(" · ".join(r.picked), C.W - 40, "s"), C.W / 2, 358, {"size": "s", "align": "center", "color": Color("d8c8e8"), "lh": 13})
+		var py: float = top + rows.size() * 18 + 18
+		ui.text("고른 강화", C.W / 2, py, {"size": "s", "align": "center", "color": Color("8ad4ff")})
+		# 단추 위까지 들어가는 줄만 (넘치면 마지막 줄 끝을 …로)
+		var ls: Array = _wrap_items(ui, r.picked, C.W - 40)
+		var room: int = max(1, int((btn.position.y - 4 - (py + 14)) / 13))
+		if ls.size() > room:
+			ls = ls.slice(0, room)
+			ls[room - 1] += " …"
+		ui.text("\n".join(ls), C.W / 2, py + 14, {"size": "s", "align": "center", "color": Color("d8c8e8"), "lh": 13})
 	ui.button(btn, "제목으로", true)
+
+## 강화 이름을 " · " 로 잇되, 이름 가운데서는 줄을 바꾸지 않는다
+func _wrap_items(ui, names: Array, w: float) -> Array:
+	var out: Array = []
+	var line := ""
+	for n in names:
+		var t: String = n if line == "" else line + " · " + n
+		if line != "" and ui.width(t, "s") > w:
+			out.append(line)
+			t = n
+		line = t
+	if line != "": out.append(line)
+	return out
 
 func state() -> Dictionary:
 	return {"screen": "result", "won": r.won, "score": r.score, "stones": r.stones}
