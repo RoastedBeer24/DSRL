@@ -429,6 +429,16 @@ for cn in ('cyan', 'pink'): sdf_sprite(f'bullets/packet-{cn}.png', 10, 10, rbox(
 def cursor_sdf(u, v):
     return poly([(6.6, 0), (-5.6, -5.4), (-2.6, -0.2), (-6.2, 3.0), (-4.6, 4.8), (-1.2, 1.6)])(u, v)
 for cn in ('pink', 'cyan'): sdf_sprite(f'bullets/cursor-{cn}.png', 15, 12, cursor_sdf, bright(COLORS[cn]), cx=7.5, cy=5.5)
+# 균열의 시안: 진홍 데이터 탄, 지워진 데이터 탄(먹빛 속에 진홍 테와 붉은 심지), 진홍 커서 탄
+sdf_sprite('bullets/packet-red.png', 10, 10, rbox(3.9, 1.1), energy(COLORS['red']))
+def erased_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.7: return rgba('#ffc0cc')
+    if dd < 1.6: return lerp(rgba('#ff3a5a'), rgba('#7a0a22'), (dd - 0.7) / 0.9)
+    if dd < dmax - 1.0: return rgba('#12040a')
+    return lerp(rgba('#ff4a6a'), rgba('#ffd0d8'), min(1.0, (dd - dmax + 1.0) / 0.6))
+sdf_sprite('bullets/packet-dark.png', 10, 10, rbox(3.9, 1.1), erased_paint)
+sdf_sprite('bullets/cursor-red.png', 15, 12, cursor_sdf, bright(COLORS['red']), cx=7.5, cy=5.5)
 
 # 엔쥬(꼬마 염라 판관): 주묵 방울(붓끝에서 튄 먹, 오른쪽이 앞), 저울추(위에 고리), 도장(네모 인면에 안쪽 테), 사슬 고리(오른쪽이 앞)
 for cn in ('red', 'gold'): sdf_sprite(f'bullets/ink-{cn}.png', 12, 10, teardrop(3.6, 5.5, 2.0), energy(COLORS[cn]))

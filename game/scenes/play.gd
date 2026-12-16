@@ -423,9 +423,14 @@ func test(cmd: String) -> void:
 			g.ended = "zoneClear"
 			handled_end = true
 			app.push(load("res://game/scenes/fork.gd").new(app, self, preload("res://game/content/index.gd").hidden_worlds()))
-		"hidden":   # 첫 히든 세계의 최종 구역으로 바로
+		var hd when hd == "hidden" or hd.begins_with("hidden-"):   # 히든 세계의 최종 구역으로 바로. hidden 은 첫 히든, hidden-<세계 id 또는 보스 id> 는 그것 (예: hidden-cyan_rift)
+			var hws: Array = preload("res://game/content/index.gd").hidden_worlds()
+			var want: String = hd.trim_prefix("hidden").trim_prefix("-")
+			var hw = hws[0]
+			for w in hws:
+				if w.id == want or w.boss.id == want: hw = w
 			g.zone = C.ZONES
-			g.route = preload("res://game/content/index.gd").hidden_worlds()[0].id
+			g.route = hw.id
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()

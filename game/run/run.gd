@@ -54,6 +54,7 @@ class Beam:
 	var vx := 0.0              # 시작점이 초당 가로로 움직이는 거리 (좁혀 오는 벽)
 	var style := ""            # 그림: "" 광선, "vine" 덩굴, "fire" 불벽, "silk" 은실(판정 없음. 예고선으로만 쓴다, 츠즈라)
 	var wave := 0              # 은실이 튕길 때의 정상파 반파 수 (마디마다 금 매듭). 0 이면 양끝만 고정
+	var noflash := false       # 켜지는 순간의 출발점 섬광(efx-flash)을 붙이지 않는다 (균열의 시안 삭제 칸처럼 보스가 직접 그리는 판정 칸)
 	var t := 0.0
 	var dead := false
 
@@ -1207,6 +1208,7 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.vx = o.get("vx", 0.0)
 	b.style = o.get("style", "")
 	b.wave = o.get("wave", 0)
+	b.noflash = o.get("noflash", false)
 	beams.append(b)
 
 func _update_bullets() -> void:
@@ -1304,7 +1306,7 @@ func _update_beams() -> void:
 			b.dead = true
 			continue
 		# 광선이 나가는 순간: 출발점이 번쩍인다 (보기용이라 양쪽에서 각자)
-		if b.life > 0.0 and b.style != "silk" and b.t >= b.warn and b.t - dt < b.warn and fx.size() < C.EFX.max:
+		if b.life > 0.0 and b.style != "silk" and not b.noflash and b.t >= b.warn and b.t - dt < b.warn and fx.size() < C.EFX.max:
 			var fs = A.fx.get("efx-flash-" + efx_col(b.col))
 			if fs:
 				var ox: float = clampf(b.x, 0.0, W); var oy: float = clampf(b.y, 0.0, H)

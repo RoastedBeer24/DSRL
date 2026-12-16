@@ -6,6 +6,8 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const D = preload("res://game/run/draw.gd")
 const CARD := {"x": 10.0, "w": 250.0, "h": 118.0, "y0": 118.0, "gap": 132.0}
+# 카드가 셋 이상이면 (히든 세계가 둘 이상 열림) 카드를 낮추고 위로 당겨 화면 안에 다 들어가게 한다
+const CARD_MANY := {"top": 80.0, "bottom": 430.0, "gap": 6.0}
 
 var app
 var play
@@ -27,11 +29,17 @@ func _init(a, play_, hidden: Array) -> void:
 func _opt(w, id: String) -> Dictionary:
 	var f: Dictionary = w.get("fork") if w.get("fork") != null else {}
 	var known: bool = int(app.save.d.codex.get(w.boss.id, {}).get("met", 0)) > 0
+	# orbs: 틈 둘레를 도는 두 빛의 색 (없으면 균열의 코하쿠의 흰 불·검은 불)
+	var orbs: Array = f.get("orbs", ["f4f0ff", "2a1030"])
 	return {"world": w, "id": id, "name": f.get("name", w.name), "col": Color(f.get("col", w.boss.color)),
-		"hint": f.get("hint_known", f.get("hint", "")) if known else f.get("hint", ""), "known": known}
+		"hint": f.get("hint_known", f.get("hint", "")) if known else f.get("hint", ""), "known": known,
+		"orbs": [Color(orbs[0]), Color(orbs[1])]}
 
 func _rect(i: int) -> Rect2:
-	return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
+	var n: int = opts.size()
+	if n <= 2: return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
+	var h: float = minf(CARD.h, (CARD_MANY.bottom - CARD_MANY.top - (n - 1) * CARD_MANY.gap) / n)
+	return Rect2(CARD.x, CARD_MANY.top + i * (h + CARD_MANY.gap), CARD.w, h)
 
 func update(dt: float) -> void:
 	t += dt
@@ -63,24 +71,26 @@ func draw(c: CanvasItem) -> void:
 	var k: float = clampf(t / 0.6, 0.0, 1.0)
 	ui.dim(0.97 * k)
 	ui.text("갈림길", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
-	ui.text(ui.wrap("하늘이 두 갈래로 찢어져 있다. 어느 쪽으로 갈까?", C.W - 30, "s"), C.W / 2, 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
+	var nw: String = ["두", "세", "네", "다섯"][clampi(opts.size() - 2, 0, 3)]
+	ui.text(ui.wrap("하늘이 %s 갈래로 찢어져 있다. 어느 쪽으로 갈까?" % nw, C.W - 30, "s"), C.W / 2, 48 if opts.size() > 2 else 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var r := _rect(i)
 		var on: bool = i == sel
 		var col: Color = o.col
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else col.darkened(0.35), Color(0.08, 0.05, 0.12, 0.95 * k) if on else Color(0.05, 0.03, 0.08, 0.92 * k))
-		_portal(c, Vector2(r.position.x + 40.0, r.get_center().y), col, o.id != "", on, i)
+		_portal(c, Vector2(r.position.x + 40.0, r.get_center().y), col, o.id != "", on, i, o.orbs, r.size.y)
 		var tx: float = r.position.x + 82.0
-		ui.text("히든" if o.id != "" else "최종 구역", tx, r.position.y + 10, {"size": "s", "color": Color("ff8aa8") if o.id != "" else Color("8ad4ff")})
-		ui.text(o.name, tx, r.position.y + 26, {"color": Color("ffe9a0") if on else Color.WHITE})
-		ui.text(ui.wrap(o.hint, r.end.x - tx - 8.0, "s"), tx, r.position.y + 48, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+		var top: float = 10.0 if r.size.y >= CARD.h else 6.0   # 낮은 카드(셋 이상)는 글을 조금 위로
+		ui.text("히든" if o.id != "" else "최종 구역", tx, r.position.y + top, {"size": "s", "color": Color("ff8aa8") if o.id != "" else Color("8ad4ff")})
+		ui.text(o.name, tx, r.position.y + top + 16.0, {"color": Color("ffe9a0") if on else Color.WHITE})
+		ui.text(ui.wrap(o.hint, r.end.x - tx - 8.0, "s"), tx, r.position.y + top + 38.0, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
 	ui.text("히든 길을 골라도 보상은 같습니다", C.W / 2, C.H - 40, {"size": "s", "align": "center", "color": Color(0.55, 0.48, 0.65, k)})
 
-## 갈라진 하늘: 세로로 찢어진 틈. 히든 쪽은 흰 여우불과 검은 여우불이 틈 둘레를 돈다
-func _portal(c: CanvasItem, ctr: Vector2, col: Color, hidden: bool, on: bool, seed_i: int) -> void:
+## 갈라진 하늘: 세로로 찢어진 틈. 히든 쪽은 그 세계의 두 빛(fork 의 orbs, 기본은 흰 여우불과 검은 여우불)이 틈 둘레를 돈다
+func _portal(c: CanvasItem, ctr: Vector2, col: Color, hidden: bool, on: bool, seed_i: int, orbs: Array, card_h: float) -> void:
 	var tm: float = t * (1.6 if on else 0.7)
-	var h := 46.0
+	var h: float = minf(46.0, card_h * 0.4)
 	var pts := PackedVector2Array()
 	var n := 14
 	for side in [-1.0, 1.0]:
@@ -100,8 +110,8 @@ func _portal(c: CanvasItem, ctr: Vector2, col: Color, hidden: bool, on: bool, se
 	if hidden:
 		for s in 2:
 			var a: float = tm * 1.3 + s * PI
-			var q := ctr + Vector2(cos(a) * 22.0, sin(a) * 34.0)
-			var fc: Color = Color("f4f0ff") if s == 0 else Color("2a1030")
+			var q := ctr + Vector2(cos(a) * 22.0, sin(a) * h * 0.74)
+			var fc: Color = orbs[s]
 			c.draw_circle(q, 3.2, Color(fc, 0.95))
 			c.draw_circle(q + Vector2(0.0, -2.5), 2.0, Color(fc, 0.7))
 			D.ring(c, q, 4.5, Color("ff4a6a") if s == 1 else Color("ffb0c8"), 0.5)

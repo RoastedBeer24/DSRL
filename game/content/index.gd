@@ -16,6 +16,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/forest.gd"),
 	preload("res://game/content/worlds/rift.gd"),
 	preload("res://game/content/worlds/rift_youkai.gd"),
+	preload("res://game/content/worlds/rift_scifi.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
