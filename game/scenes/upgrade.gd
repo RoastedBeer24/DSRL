@@ -57,6 +57,13 @@ func _wait() -> void:
 		return
 	for q in g.players:
 		if not q.gone and int(q.get_meta("chose", -1)) != g.pick_n: return
+	# 마지막 일반 구역 뒤: 히든 세계가 열려 있으면 갈림길에서 고른다 (코옵은 호스트가 고른다)
+	if not mid and g.zone == C.ZONES - 1:
+		var opts: Array = preload("res://game/content/index.gd").hidden_open(app.save.d, g.run_worlds, play.coop)
+		if not opts.is_empty():
+			app.pop()
+			app.push(load("res://game/scenes/fork.gd").new(app, play, opts))
+			return
 	if mid: g.resume_mid()
 	else: g.next_zone()
 	play.pump_out()
@@ -77,7 +84,9 @@ func draw(c: CanvasItem) -> void:
 	ui.text(p.def.name, 116, 66, {"size": "s", "color": p.def.color})
 	ui.text(ui.wrap("기다리는 중…" if picked else "힘이 하나 더 깨어나려 해. 어느 걸로 할까?", C.W - 132), 116, 82)
 	if picked:
-		ui.text("상대가 고르는 중…" if play.coop else "", C.W / 2, 260, {"align": "center", "color": Color("b8a8c8")})
+		var wt := "상대가 고르는 중…" if play.coop else ""
+		if play.coop and g.mode == "guest" and not mid and g.zone == C.ZONES - 1: wt = "호스트가 고른 뒤 갈림길을 정합니다…"
+		ui.text(wt, C.W / 2, 260, {"align": "center", "color": Color("b8a8c8")})
 		return
 	ui.text("강화를 하나 고르세요", C.W / 2, 152, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 	for i in choices.size():

@@ -219,7 +219,7 @@ func _draw_card(c: CanvasItem, it: Dictionary) -> void:
 	# 카드 폭에 안 들어가는 이름은 두 줄로 쓰고, 그 자리를 위해 위의 종류 글자를 생략한다
 	var two: bool = kn and ui.width(def.name, "s") > CW - 10.0 and def.name.contains(" ")
 	if not two:
-		var kind: String = {"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind]
+		var kind: String = {"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스", "hidden": "히든 보스"}[it.kind]
 		ui.text(kind, r.get_center().x, r.position.y + 2, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 	var px: float = r.get_center().x - POR / 2.0
 	var py: float = r.position.y + (5.0 if two else 16.0)

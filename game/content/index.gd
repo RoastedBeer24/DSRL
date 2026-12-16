@@ -15,6 +15,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/library.gd"),
 	preload("res://game/content/worlds/forest.gd"),
 	preload("res://game/content/worlds/rift.gd"),
+	preload("res://game/content/worlds/rift_youkai.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -67,10 +68,24 @@ static func all_worlds() -> Array:
 static func worlds() -> Array:
 	return all_worlds().filter(func(w): return not w.final and not w.get("wip"))
 
-## 마지막 구역 전용 세계 (최종 보스).
+## 마지막 구역 전용 세계 (최종 보스). 히든 세계는 빠진다.
 static func final_world():
 	for w in all_worlds():
-		if w.final: return w
+		if w.final and not w.get("hidden"): return w
+
+## 히든 세계: 3구역을 지난 갈림길에서 최종 구역 대신 고를 수 있는 마지막 구역 (히든 보스).
+## 세계 파일의 hidden := {"after": 먼저 쓰러뜨려야 하는 보스 id, "sway": 이번 판에 지나오지 않아야 하는 세계 id}.
+## 새 히든 보스도 같은 규칙(그 세계를 지나오지 않은 판에, 그 갈래가 흔들린다)으로 세계 파일을 하나 더 넣으면 된다.
+static func hidden_worlds() -> Array:
+	return all_worlds().filter(func(w): return w.final and w.get("hidden") and not w.get("wip"))
+
+## 이번 판 갈림길에 나오는 히든 세계들. 코옵이면 조건 없이 전부 (확정)
+static func hidden_open(save_d: Dictionary, run_worlds: Dictionary, coop: bool) -> Array:
+	return hidden_worlds().filter(func(w):
+		if coop: return true
+		var h: Dictionary = w.hidden
+		if int(save_d.get("codex", {}).get(h.after, {}).get("down", 0)) <= 0: return false
+		return not run_worlds.has(h.sway))
 
 ## 세계의 구역 보스들. 세계 파일의 boss 와 more_bosses(있으면). 구역마다 이 중 하나가 무작위로 나온다
 static func zone_bosses(w) -> Array:
@@ -97,20 +112,23 @@ static func boss_ids(w) -> Array:
 		for m in ms: r.append(m.id)
 	return r
 
-## 도감에 싣는 보스 차례: [{def, world, kind("zone"·"mid"·"final")}, …]. 세계 차례대로 구역 보스 → 중간보스 둘, 맨 끝에 최종보스
+## 도감에 싣는 보스 차례: [{def, world, kind("zone"·"mid"·"final"·"hidden")}, …]. 세계 차례대로 구역 보스 → 중간보스 둘, 그다음 최종보스, 맨 끝에 히든 보스
 static func codex_entries() -> Array:
 	var out: Array = []
 	var fin = null
+	var hid: Array = []
 	for w in all_worlds():
 		if w.get("wip"): continue
 		if w.final:
-			fin = w
+			if w.get("hidden"): hid.append(w)
+			else: fin = w
 			continue
 		for d in zone_bosses(w): out.append({"def": d, "world": w, "kind": "zone"})
 		var ms = w.get("midbosses")
 		if ms != null:
 			for m in ms: out.append({"def": m, "world": w, "kind": "mid"})
 	if fin: out.append({"def": fin.boss, "world": fin, "kind": "final"})
+	for w in hid: out.append({"def": w.boss, "world": w, "kind": "hidden"})
 	return out
 
 static var _codex_text = null

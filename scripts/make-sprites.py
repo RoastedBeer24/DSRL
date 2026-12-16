@@ -249,6 +249,20 @@ def ofuda_sprite(path, w, h):
         im.putpixel((x, y), rgba('#c81a3a'))
     im.save(os.path.join(ROOT, path))
 ofuda_sprite('bullets/ofuda-dark.png', 16, 8)
+# 균열의 코하쿠: 흰 부적 — 하얗게 빛나는 종이에 붉은 먹 글씨 (오른쪽이 앞)
+sdf_sprite('bullets/ofuda-white.png', 16, 8, poly([(-6.8, -2.8), (6.8, -2.8), (6.8, 2.8), (-6.8, 2.8)]), energy(['#7a6a8a', '#ece6ff', '#ffffff'], 0.6))
+_im = Image.open(os.path.join(ROOT, 'bullets/ofuda-white.png'))
+for (x, y) in [(4, 3), (4, 4), (7, 3), (8, 4), (10, 3), (10, 4), (11, 4)]:
+    _im.putpixel((x, y), rgba('#e8243e'))
+_im.save(os.path.join(ROOT, 'bullets/ofuda-white.png'))
+# 균열의 코하쿠: 검은 여우불 — 붉게 빛나는 테와 먹빛 속, 가운데 붉은 눈 (쿠로하에게서 빼앗은 불. 오른쪽이 앞)
+def darkfire_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.7: return rgba('#ffb0c0')
+    if dd < 1.5: return lerp(rgba('#ff3a5a'), rgba('#6a1030'), (dd - 0.7) / 0.8)
+    if dd < dmax - 1.0: return rgba('#1a0614')
+    return rgba('#ff4a6a')
+sdf_sprite('bullets/flame-dark.png', 14, 11, teardrop(3.8, 8, 2.2), darkfire_paint)
 # 니힐: 공허 구체 — 빛나는 테두리 고리와 검은 속
 def void_paint(dd, dmax):
     if dd < 0: return None

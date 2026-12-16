@@ -4,7 +4,7 @@
   python3 scripts/check-story.py [캐릭터 id ...]
 
 - JSON 이 읽히는지, 보스마다 meet/shift/defeat 가 있는지
-- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐 3)
+- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐·균열의 코하쿠 3)
 - face 가 그 인물에게 있는 표정인지
     보스: assets/bosses/<id>-portrait-<표정>.png
     플레이어: 초상화 파일 + 캐릭터 스크립트의 face_alias
@@ -52,7 +52,7 @@ def me_faces(cid):
 
 def phases():
     """보스 id → shift 개수. 니힐은 3, 나머지는 2."""
-    return {"nihil": 3}
+    return {"nihil": 3, "kohaku_rift": 3}
 
 
 def main():

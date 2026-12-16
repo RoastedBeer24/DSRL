@@ -182,6 +182,7 @@ var world
 var zone_boss: Dictionary = {}  # 이번 구역에 나올 구역 보스 정의 (세계에 보스가 여럿이면 무작위, pick_zone_boss)
 var layer_force := -1           # 시험용: 보스 패턴 겹 수를 이 값으로 (play.gd 의 layers0~2, 도감 미리보기)
 var seen_worlds := {}        # 이번 런에 이미 나온 세계 id (다 나오면 비우고 다시 고른다)
+var route := ""             # 갈림길에서 고른 히든 세계 id (빈 문자열이면 균열의 근원·니힐)
 var run_worlds := {}         # 이번 런에 나온 세계 id 전부 (비우지 않는다. 니힐은 이 세계의 차원을 열지 않는다)
 var phase := "intro"
 var pt := 0.0
@@ -342,7 +343,7 @@ func begin_zone() -> void:
 	diff = 1.0 + zone * C.DIFF_SCALE
 	# 구역마다 아직 안 나온 세계 중에서 무작위로 뽑는다 (확정 사양). 다 나왔으면 처음부터 다시 고른다.
 	if is_final:
-		world = Content.final_world()
+		world = Content.world(route) if route != "" else Content.final_world()
 	else:
 		var ws: Array = Content.worlds().filter(func(w): return not seen_worlds.has(w.id))
 		if ws.is_empty():
@@ -494,8 +495,9 @@ func _end(result: String) -> void:
 	ended = result
 	out.append(["e", result, score])
 
-## 강화를 고른 뒤 다음 구역으로 (호스트).
-func next_zone() -> void:
+## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만)
+func next_zone(to := "") -> void:
+	if to != "": route = to
 	pick_n += 1
 	zone += 1
 	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()

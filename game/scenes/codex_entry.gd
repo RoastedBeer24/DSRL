@@ -197,7 +197,7 @@ func draw(c: CanvasItem) -> void:
 	ui.portrait(por.get("base"), 16, 18, 96, Color.WHITE, col)
 	var x := 120.0
 	var w = it.world
-	ui.text({"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스"}[it.kind], x, 18, {"size": "s", "color": Color("8a7a9a")})
+	ui.text({"zone": "구역 보스", "mid": "중간보스", "final": "최종 보스", "hidden": "히든 보스"}[it.kind], x, 18, {"size": "s", "color": Color("8a7a9a")})
 	ui.text(def.title, x, 31, {"size": "s", "color": Color("d8c8e8")})
 	# 긴 이름은 한 단계 작은 글씨로 (칸 안에서 세로 가운데)
 	var nsz: String = ui.fit(def.name, box.end.x - 6.0 - x, ["l", "m"])

@@ -1,0 +1,112 @@
+# 갈림길: 마지막 일반 구역의 강화를 고른 뒤, 히든 세계가 열려 있으면 나온다 (index.gd hidden_open).
+# 위는 균열의 근원(니힐), 아래로 열린 히든 세계들. 코옵에서는 호스트만 고르고, 게스트는 호스트가 연 구역을 따라간다.
+extends RefCounted
+
+const C = preload("res://game/core/cfg.gd")
+const Content = preload("res://game/content/index.gd")
+const D = preload("res://game/run/draw.gd")
+const CARD := {"x": 10.0, "w": 250.0, "h": 118.0, "y0": 118.0, "gap": 132.0}
+
+var app
+var play
+var g
+var opts: Array = []      # [{world, id(히든이 아니면 ""), name, hint, col, known}]
+var sel := 0
+var t := 0.0
+var done := false
+
+func _init(a, play_, hidden: Array) -> void:
+	app = a
+	play = play_
+	g = play.g
+	var fin = Content.final_world()
+	opts.append(_opt(fin, ""))
+	for w in hidden: opts.append(_opt(w, w.id))
+	app.snd.duck(true)
+
+func _opt(w, id: String) -> Dictionary:
+	var f: Dictionary = w.get("fork") if w.get("fork") != null else {}
+	var known: bool = int(app.save.d.codex.get(w.boss.id, {}).get("met", 0)) > 0
+	return {"world": w, "id": id, "name": f.get("name", w.name), "col": Color(f.get("col", w.boss.color)),
+		"hint": f.get("hint_known", f.get("hint", "")) if known else f.get("hint", ""), "known": known}
+
+func _rect(i: int) -> Rect2:
+	return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
+
+func update(dt: float) -> void:
+	t += dt
+	if play.coop:
+		play.pump_in()
+		play.pump_out()
+	if done or t < 0.6: return
+	var inp = app.inp
+	var ns: int = posmod(sel + inp.nav().y, opts.size())
+	if ns != sel:
+		sel = ns
+		app.snd.play("select", 0.05)
+	var go: bool = inp.confirm()
+	for i in opts.size():
+		if inp.tapped(_rect(i)):
+			sel = i
+			go = true
+	if go:
+		done = true
+		app.snd.play("powerup")
+		g.next_zone(opts[sel].id)
+		play.pump_out()
+		app.snd.duck(false)
+		play.handled_end = false
+		app.pop()
+
+func draw(c: CanvasItem) -> void:
+	var ui = app.ui
+	var k: float = clampf(t / 0.6, 0.0, 1.0)
+	ui.dim(0.92 * k)
+	ui.text("갈림길", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
+	ui.text(ui.wrap("하늘이 두 갈래로 찢어져 있다. 어느 쪽으로 갈까?", C.W - 30, "s"), C.W / 2, 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var r := _rect(i)
+		var on: bool = i == sel
+		var col: Color = o.col
+		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else col.darkened(0.35), Color(0.08, 0.05, 0.12, 0.95 * k) if on else Color(0.05, 0.03, 0.08, 0.92 * k))
+		_portal(c, Vector2(r.position.x + 40.0, r.get_center().y), col, o.id != "", on, i)
+		var tx: float = r.position.x + 82.0
+		ui.text("히든" if o.id != "" else "최종 구역", tx, r.position.y + 10, {"size": "s", "color": Color("ff8aa8") if o.id != "" else Color("8ad4ff")})
+		ui.text(o.name, tx, r.position.y + 26, {"color": Color("ffe9a0") if on else Color.WHITE})
+		ui.text(ui.wrap(o.hint, r.end.x - tx - 8.0, "s"), tx, r.position.y + 48, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+	ui.text("히든 길을 골라도 보상은 같습니다", C.W / 2, C.H - 40, {"size": "s", "align": "center", "color": Color(0.55, 0.48, 0.65, k)})
+
+## 갈라진 하늘: 세로로 찢어진 틈. 히든 쪽은 흰 여우불과 검은 여우불이 틈 둘레를 돈다
+func _portal(c: CanvasItem, ctr: Vector2, col: Color, hidden: bool, on: bool, seed_i: int) -> void:
+	var tm: float = t * (1.6 if on else 0.7)
+	var h := 46.0
+	var pts := PackedVector2Array()
+	var n := 14
+	for side in [-1.0, 1.0]:
+		for j in n + 1:
+			var u: float = float(j) / n if side < 0.0 else 1.0 - float(j) / n
+			var y: float = ctr.y - h + u * h * 2.0
+			var w: float = sin(u * PI) * (9.0 + 2.0 * sin(tm * 2.0 + u * 7.0))
+			var jag: float = (fmod(float(j * 7 + seed_i * 3), 5.0) - 2.0) * 1.2
+			pts.append(Vector2(ctr.x + side * (w + jag * sin(u * PI)), y))
+	c.draw_colored_polygon(pts, Color(0.02, 0.0, 0.05))
+	c.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(col, 0.9 if on else 0.55), 1.0)
+	# 틈 안의 별
+	for s in 7:
+		var u2: float = fposmod(s * 0.37 + tm * 0.12, 1.0)
+		var q := Vector2(ctr.x + sin(s * 2.3 + tm) * 4.0, ctr.y - h * 0.8 + u2 * h * 1.6)
+		c.draw_rect(Rect2(q.x - 0.5, q.y - 0.5, 1.0, 1.0), Color(col.lightened(0.5), 0.8))
+	if hidden:
+		for s in 2:
+			var a: float = tm * 1.3 + s * PI
+			var q := ctr + Vector2(cos(a) * 22.0, sin(a) * 34.0)
+			var fc: Color = Color("f4f0ff") if s == 0 else Color("2a1030")
+			c.draw_circle(q, 3.2, Color(fc, 0.95))
+			c.draw_circle(q + Vector2(0.0, -2.5), 2.0, Color(fc, 0.7))
+			D.ring(c, q, 4.5, Color("ff4a6a") if s == 1 else Color("ffb0c8"), 0.5)
+	else:
+		D.ring(c, ctr, 30.0 + sin(tm * 2.0) * 2.0, col, 0.35)
+
+func state() -> Dictionary:
+	return {"screen": "fork", "sel": sel, "opts": opts.map(func(o): return o.id if o.id != "" else o.world.id)}

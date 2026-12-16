@@ -58,7 +58,7 @@ func _build() -> void:
 	g.world = it.world
 	g.queue = []
 	g.mid_done = true
-	g.zone = C.ZONES if it.kind == "final" else zone
+	g.zone = C.ZONES if it.kind == "final" or it.kind == "hidden" else zone
 	g.diff = 1.0 + g.zone * C.DIFF_SCALE
 	var mid := -1
 	if it.kind == "mid": mid = it.world.midbosses.find(def)
@@ -113,7 +113,7 @@ func update(dt: float) -> void:
 	if dp != 0:
 		ph = posmod(ph + dp, _count())
 		rebuild = true
-	if it.kind != "final" and inp.tapped(b_zone):
+	if it.kind != "final" and it.kind != "hidden" and inp.tapped(b_zone):
 		zone = (zone + 1) % C.ZONES
 		rebuild = true
 	if dim != "" and (nv.y != 0 or inp.tapped(b_dim)):
@@ -163,7 +163,7 @@ func draw(c: CanvasItem) -> void:
 	c.draw_rect(bar, Color(0.04, 0.02, 0.08, 0.7))
 	ui.button(b_prev, "◀", false, {"size": "s"})
 	ui.button(b_next, "▶", false, {"size": "s"})
-	if it.kind != "final": ui.button(b_zone, "구역 %d" % (zone + 1), false, {"size": "s"})
+	if it.kind != "final" and it.kind != "hidden": ui.button(b_zone, "구역 %d" % (zone + 1), false, {"size": "s"})
 	if dim != "":
 		ui.button(b_dim, "차원 · " + Content.world(dim).nihil.name, false, {"size": "s", "color": Color(Content.world(dim).bg[3])})
 	ui.button(b_again, "다시", false, {"size": "s"})
