@@ -54,7 +54,7 @@ const K := {
 	"wd_iv": 6.2, "wd_first": 1.6, "wd_warn": 1.2, "wd_life": 3.2, "wd_push": 38.0, "wf_iv": 0.15, "wf_sp": 112.0,
 	"fs4_iv": 3.2, "fa4_iv": 3.0, "th4_iv": 6.2, "th4_first": 5.4,
 	# 바닥(체력 12% 아래): 모든 미래. 화면을 fn_n 줄로 나눈 현이 fn_warn 초 보인 뒤 fn_life 초 켜진다. 한 줄(보지 못한 실)만 비어 있다
-	"fn_iv": 3.1, "fn_first": 1.4, "fn_n": 9, "fn_warn": 1.25, "fn_life": 0.45, "fn_top": 104.0, "fnr_iv": 1.9, "fnr_n": 10, "fnr_sp": 44.0,
+	"fn_iv": 3.1, "fn_first": 1.4, "fn_n": 9, "fn_warn": 1.25, "fn_life": 0.45, "fn_top": 116.0, "fnr_iv": 1.9, "fnr_n": 10, "fnr_sp": 44.0,
 }
 
 static func _tm(g, e) -> float:
@@ -66,7 +66,11 @@ static func _marker(g, x: float, y: float, ang: float, t: float, style: String, 
 
 ## 실을 쥔 손 (든 손끝)
 static func hand(e) -> Vector2:
-	return Vector2(e.x + 15.0, e.y - 12.0)
+	return Vector2(e.x + 18.0, e.y - 34.0)
+
+## 키가 큰 그림이라 기본 자리(84)보다 조금 아래에서 좌우로 천천히 흔들린다 (머리가 HUD 에 가리지 않게)
+static func sway(g, e) -> void:
+	e.v.pos = Vector2(g.W / 2 + sin(e.t * 0.55) * 60.0, 98.0 + sin(e.t * 0.9) * 5.0)
 
 # ══ 지켜보기 (호스트): 기체마다 속도를 재고, 대시 시작을 알아챈다
 ## read 면 대시 도착점을 읽어 발톱을 내리꽂는다(간파)
@@ -104,7 +108,7 @@ static func future(g, e, lead: float) -> Array:
 # ══ 본다
 ## 기체가 갈 자리에 눈이 뜨이고, 깃이 그 자리로 모여든다
 static func foresee(g, e) -> void:
-	g.boss_attack(e, "attack")
+	g.boss_attack(e, "attack3")
 	var f: Array = future(g, e, K.fs_lead)
 	var now: Vector2 = f[0]
 	var q: Vector2 = f[1]
@@ -135,7 +139,7 @@ static func talon(g, e, q: Vector2) -> void:
 
 ## 미래의 실: 든 손에서 n 가닥. 가운데 가닥은 기체가 갈 자리를 지난다
 static func threads(g, e, n: int) -> void:
-	g.boss_attack(e, "attack3")
+	g.boss_attack(e, "attack")
 	var h: Vector2 = hand(e)
 	var q: Vector2 = future(g, e, K.th_lead)[1]
 	var a: float = (q - h).angle()
@@ -174,7 +178,7 @@ static func habit(g, e) -> void:
 		_marker(g, r0.get_center().x, r0.position.y, P.DOWN, 1.05, "x-stain", {"len": r0.size.y, "width": r0.size.x})
 	if not e.cd.has("hb"): e.cd["hb"] = K.hb_first
 	if not P.tick(g, e, "hb", K.hb_iv): return
-	g.boss_attack(e, "attack2")
+	g.boss_attack(e, "attack3")
 	var r: Rect2 = _cell(g, best)
 	g.beam(r.get_center().x, r.position.y, P.DOWN, {"warn": K.hb_warn, "life": K.hb_life, "width": r.size.x, "len": r.size.y, "color": VIO, "style": "x-seal", "noflash": true})
 	g.sfx("warn", 0.2, 0.35, true)
@@ -207,7 +211,7 @@ static func gust_feathers(g, e) -> void:
 # ══ 모든 미래
 ## 화면 전체에 현이 내려온다. 한 줄(보지 못한 실)만 비어 있다: 기체가 지금 선 줄은 아니고, 바로 옆 줄
 static func all_futures(g, e) -> void:
-	g.boss_attack(e, "attack3")
+	g.boss_attack(e, "attack4")
 	var n: int = K.fn_n
 	var cw: float = g.W / n
 	var tp = g.target_for(e.x, e.y)
@@ -231,7 +235,7 @@ static func all_futures(g, e) -> void:
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
 	P.run_later(g, e)
-	e.v.pos = Vector2(g.W / 2, 74.0)
+	e.v.pos = Vector2(g.W / 2, 96.0)
 	if not e.v.has("down"):
 		e.v.down = true
 		g.boss_attack(e, "attack4")
@@ -256,6 +260,7 @@ var boss := {
 		# 1) 본다: 갈 자리에 뜨는 눈 + 깃 부채 + 균열 조각 고리
 		func(g, e):
 			P.run_later(g, e)
+			sway(g, e)
 			watch(g, e, false)
 			if not e.cd.has("fs"): e.cd["fs"] = K.fs_first
 			if P.tick(g, e, "fs", K.fs_iv): foresee(g, e)
@@ -267,6 +272,7 @@ var boss := {
 		# 2) 간파: 대시 도착점을 읽는 발톱 + 미래의 실 + 틈 있는 깃 벽 + 눈
 		func(g, e):
 			P.run_later(g, e)
+			sway(g, e)
 			watch(g, e, true)
 			if not e.cd.has("th"): e.cd["th"] = K.th_first
 			if P.tick(g, e, "th", K.th_iv): threads(g, e, K.th_n)
@@ -276,6 +282,7 @@ var boss := {
 		# 3) 버릇: 오래 머문 칸이 봉해진다 + 실 + 눈 + 깃 부채 (발톱은 계속)
 		func(g, e):
 			P.run_later(g, e)
+			sway(g, e)
 			watch(g, e, true)
 			habit(g, e)
 			if P.tick(g, e, "th", K.th3_iv): threads(g, e, K.th_n)
@@ -286,7 +293,7 @@ var boss := {
 			if finale(g, e): return
 			P.run_later(g, e)
 			watch(g, e, true)
-			e.v.pos = Vector2(g.W / 2, 76.0)
+			e.v.pos = Vector2(g.W / 2, 96.0)
 			if not e.cd.has("wd"): e.cd["wd"] = K.wd_first
 			if P.tick(g, e, "wd", K.wd_iv): gust(g, e)
 			gust_feathers(g, e)
@@ -576,9 +583,10 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 	var spread: float = 0.0
 	if e.phase == 3: spread = clampf(_tm(g, e) / 0.8, 0.0, 1.0)
 	elif e.state == "shift" and e.phase == 2: spread = 0.0
-	if spread > 0.0 or e.phase >= 2:
-		var beat: float = sin(g.time * (5.0 if e.phase == 3 else 1.6))
-		var wa: float = a * (1.0 if e.phase == 3 else 0.35)
+	if spread > 0.0:
+		# 그림(시트)에 날개가 있으므로 이것은 뒤에 비치는 큰 그림자다
+		var beat: float = sin(g.time * 5.0)
+		var wa: float = a * 0.45 * spread
 		for sd in [-1.0, 1.0]: _wing(c, ctr, sd, spread, beat, wa)
 	# 미래의 실: 든 손에서 위로 부채처럼 뻗는 가는 실 (페이즈가 오를수록 많다)
 	var h: Vector2 = hand(e)
