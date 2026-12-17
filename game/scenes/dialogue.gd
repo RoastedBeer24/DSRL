@@ -1,4 +1,7 @@
 # 대화 장면: 초상화 두 장과 대사 상자. 눌러서 넘기고, 건너뛸 수 있다.
+# 줄의 who 가 "me" 면 내 캐릭터, 아니면 그 줄의 sp(말하는 이 { id, name, color }. play.gd 의 _speakers 가 붙인다)가 오른쪽에 선다.
+# 오른쪽에는 가장 최근에 말한 상대가 선다. 아직 아무도 말하지 않았으면 boss(있을 때)가 선다. 혼잣말이면 비어 있다.
+# opt: backdrop(화면을 덮을 배경, bg.gd), caption(위쪽 작은 글)
 # 줄마다 음성 파일(assets/voice/<줄 id>.mp3)이 있으면 함께 튼다. 넘기면 음성도 끊긴다.
 # 자동 진행을 켜면 음성이 끝난 뒤(음성이 없으면 글자 수에 맞춘 시간 뒤) 스스로 넘어간다.
 extends RefCounted
@@ -17,10 +20,14 @@ var t := 0.0
 var shown := 0.0
 var wait := 0.0
 var has_voice := false
+var backdrop = null       # 후일담: 전투 화면 대신 이 배경을 깐다
+var caption := ""
 var skip_rect := Rect2(C.W - 62, 44, 56, 18)
 var auto_rect := Rect2(C.W - 122, 44, 56, 18)
 
-func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable, look_ := "") -> void:
+func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable, look_ := "", opt := {}) -> void:
+	backdrop = opt.get("backdrop")
+	caption = opt.get("caption", "")
 	app = a
 	me = me_def
 	look = look_ if app.assets.chars.has(look_) else me.id
@@ -73,24 +80,34 @@ func update(dt: float) -> void:
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
-	ui.dim(0.45)
+	if backdrop:
+		backdrop.draw(c, t)
+		ui.dim(0.3)
+		if caption != "": ui.text(caption, C.W / 2, 84, {"size": "s", "align": "center", "color": Color("ffe2b8"), "alpha": clampf(t / 0.6, 0.0, 1.0) if i == 0 else 1.0})
+	else: ui.dim(0.45)
 	var l: Dictionary = lines[i]
 	var mine: bool = l.who == "me"
 	var mp: Dictionary = app.assets.chars[look].portraits
-	var bp: Dictionary = app.assets.bosses[boss.id].portraits
-	var bc := Color(boss.color)
 	# 지금 말하는 쪽 표정만 바뀐다. 듣는 쪽은 직전 표정을 유지한 채 어두워진다.
 	var mf := "base"
 	var bf := "base"
+	var sp: Dictionary = boss      # 오른쪽에 설 상대
 	for k in i + 1:
 		if lines[k].who == "me": mf = lines[k].face
-		else: bf = lines[k].face
+		else:
+			var s2: Dictionary = lines[k].get("sp", boss)
+			if s2.get("id", "") != sp.get("id", ""): bf = "base"
+			sp = s2
+			bf = lines[k].face
 	var dimc := Color(0.45, 0.45, 0.55)
+	var bc := Color(sp.color) if not sp.is_empty() else Color("3a3048")
 	ui.portrait(mp.get(mf, mp.base), 4, 190, 128, Color.WHITE if mine else dimc, me.color if mine else Color("3a3048"))
-	ui.portrait(bp.get(bf, bp.base), C.W - 132, 190, 128, dimc if mine else Color.WHITE, Color("3a3048") if mine else bc)
+	if not sp.is_empty():
+		var bp: Dictionary = app.assets.bosses[sp.id].portraits if app.assets.bosses.has(sp.id) else app.assets.chars[sp.id].portraits
+		ui.portrait(bp.get(bf, bp.base), C.W - 132, 190, 128, dimc if mine else Color.WHITE, Color("3a3048") if mine else bc)
 	var col: Color = me.color if mine else bc
 	ui.panel(6, 338, C.W - 12, 84, col)
-	var nm: String = me.name if mine else boss.name
+	var nm: String = me.name if mine else sp.name
 	var nw: float = ui.width(nm, "s") + 12
 	var nx: float = 10.0 if mine else C.W - 10.0 - nw
 	ui.panel(nx, 324, nw, 15, col, Color(0.1, 0.06, 0.16, 1))

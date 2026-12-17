@@ -86,8 +86,8 @@ static func draw(app, g, play) -> void:
 			ui.text("최종 구역" if g.is_final else "구역 %d" % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
 			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
-			if not coop:
-				# 초상화와 한마디
+			if not coop and not play.zone_talk:
+				# 초상화와 한마디 (옛 형식. 새 형식은 대화 장면으로 나온다)
 				var por: Dictionary = app.assets.chars[p.look].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
 				ui.portrait(por.get(zl.get("face", "base"), por.base), 8, 104, 128, Color(1, 1, 1, a * pk), p.def.color)
@@ -127,13 +127,14 @@ static func draw(app, g, play) -> void:
 	# 페이즈가 바뀔 때 보스의 한마디
 	var b = play.banner
 	if b:
-		var a2: float = clamp(min(b.t / 0.2, (3.2 - b.t) / 0.3), 0.0, 1.0)
-		var por2: Dictionary = app.assets.bosses[b.boss.id].portraits
-		var bc := Color(b.boss.color)
+		var a2: float = clamp(min(b.t / 0.2, (b.dur - b.t) / 0.3), 0.0, 1.0)
+		var mine2: bool = b.line.who == "me"
+		var por2: Dictionary = app.assets.chars[p.look].portraits if mine2 else app.assets.bosses[b.boss.id].portraits
+		var bc := Color(p.def.color) if mine2 else Color(b.boss.color)
 		ui.portrait(por2.get(b.line.face, por2.base), 8, 126, 56, Color(1, 1, 1, a2 * pk), bc)
 		# 상자 높이는 줄 수에 맞춘다 (이름 16 + 줄마다 13 + 아래 여백). 2줄보다 낮아지지는 않는다
 		var bt: String = ui.wrap(b.line.text, C.W - 88, "s")
 		var bn: int = max(2, bt.count("\n") + 1)
 		ui.panel(68, 130, C.W - 76, 16 + bn * 13 + 6, Color(bc, a2), Color(0.06, 0.04, 0.1, 0.88 * a2))
-		ui.text(b.boss.name, 73, 133, {"size": "s", "color": bc, "alpha": a2})
+		ui.text(p.def.name if mine2 else b.boss.name, 73, 133, {"size": "s", "color": bc, "alpha": a2})
 		ui.text(bt, 73, 146, {"size": "s", "alpha": a2})

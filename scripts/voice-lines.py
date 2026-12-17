@@ -11,6 +11,15 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
     char = os.path.basename(path)[:-5]
     if char == 'voices': continue
     doc = json.load(open(path, encoding='utf-8'))
+    extra = [(f'zone-{w}', ls) for w, ls in doc.get('_zones', {}).items() if isinstance(ls, list)]
+    if isinstance(doc.get('_ending'), list): extra.append(('ending', doc['_ending']))
+    for scene, lines in extra:
+        for i, l in enumerate(lines):
+            lid = f'{char}-{scene}-{i + 1:02d}'
+            who = char if l['who'] == 'me' else l['who']
+            v = voices.get(who, {})
+            rows.append([lid, v.get('name', who), v.get('voice_id', ''), l['face'], l['text'],
+                         'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', lid + '.mp3')) else ''])
     for boss, scenes in doc.items():
         if boss.startswith('_'): continue
         sets = [(k, scenes[k]) for k in ('meet', 'defeat') if k in scenes]

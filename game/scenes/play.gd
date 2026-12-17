@@ -23,14 +23,16 @@ var bg_t := 0.0           # 배경 시간 (시간 정지 중에는 서 있다)
 var tick_t := 0.0         # 시간 정지 중 초침 소리
 var coop := false
 var story_q = null        # 곧 띄울 대화 { t, lines, done }
-var banner = null         # 페이즈가 바뀔 때의 한마디 { line, t, boss }
+var banner = null         # 페이즈가 바뀔 때의 한마디 { lines, i, line, t, boss }. 여러 줄이면 차례로 넘어간다 (싸움은 멈추지 않는다)
 var mid_card = null       # 중간보스가 나올 때 이름표 { def, t }
 var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
 var notice_t := 0.0
+var zone_talk := false    # 이 구역의 입장 한마디가 대화 장면으로 나온다 (HUD 는 한마디 상자를 그리지 않는다)
 var handled_end := false
 var snap_t := 0
 var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
+var ending_done := false  # 후일담을 이미 띄웠다
 var cutin := {}           # 버스트 컷인 (cutin.gd). 내 버스트일 때만, 비어 있으면 없음. t 는 tick 이 센다
 
 func _init(a, run) -> void:
@@ -46,9 +48,10 @@ func _init(a, run) -> void:
 	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
 		_codex(e.def.id, "met")
-		# 중간보스: 이야기도 전용 곡도 없다. 세계 곡을 그대로 두고 이름표만 띄운다
+		# 중간보스: 전용 곡은 없다. 구역 곡을 그대로 두고 이름표를 띄운 뒤 짧은 대화
 		if e.def.get("mid", false):
 			mid_card = {"def": e.def, "t": 0.0}
+			_queue_story(e, "meet", Callable())
 			return
 		snd.music(e.def.get("music", "boss-" + e.def.id))
 		_queue_story(e, "meet", Callable()))
@@ -63,14 +66,12 @@ func _init(a, run) -> void:
 		if coop: return
 		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx)
 		if ls.size() > 0:
-			banner = {"line": ls[0], "t": 0.0, "boss": e.def}
-			snd.voice(ls[0].voice)
-			app.save.d.seen[ls[0].id] = true)
+			banner = {"lines": ls, "i": -1, "t": 0.0, "boss": e.def}
+			_banner_next())
 	g.on("bossDown", func(e, _b):
 		_codex(e.def.id, "down")
 		snd.play("boom")
-		if e.def.get("mid", false): return
-		snd.music("")
+		if not e.def.get("mid", false): snd.music("")
 		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
 	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
 	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
@@ -123,6 +124,14 @@ func _on_zone(w) -> void:
 	banner = null
 	mid_card = null
 	handled_end = false
+	# 구역 입장 대화 (대본의 _zones 가 줄 배열일 때). 코옵에서는 나오지 않는다
+	zone_talk = false
+	if not coop and not no_story and not g.test_tb:
+		var zls: Array = _speakers(Story.zone_lines(g.me.def.id, w.id), {})
+		if not zls.is_empty():
+			zone_talk = true
+			if not (app.save.d.dialogue.skip_seen and zls.all(func(l): return app.save.d.seen.has(l.id))):
+				story_q = {"t": C.ZONE_TALK_DELAY, "lines": zls, "boss": {}, "done": Callable()}
 
 ## 도감 기록: 보스를 만났다(met) / 쓰러뜨렸다(down, 쓰러뜨린 내 캐릭터도 적는다). 코옵에서도 각자 자기 기기에 적는다
 func _codex(id: String, kind: String) -> void:
@@ -143,8 +152,39 @@ func _queue_story(e, kind: String, done: Callable) -> bool:
 	var ls: Array = Story.lines(g.me.def.id, e.def.id, kind)
 	if ls.is_empty(): return false
 	if app.save.d.dialogue.skip_seen and ls.all(func(l): return app.save.d.seen.has(l.id)): return false
-	story_q = {"t": C.STORY_DELAY, "lines": ls, "boss": e.def, "done": done}
+	story_q = {"t": C.STORY_DELAY, "lines": _speakers(ls, e.def), "boss": e.def, "done": done}
 	return true
+
+## 줄마다 말하는 이(sp: { id, name, color })를 붙인다. who 가 "boss" 면 그 장면의 보스, 그 밖의 id 면 그 인물(보스·중간보스·캐릭터)
+func _speakers(ls: Array, boss_def: Dictionary) -> Array:
+	var Index = load("res://game/content/index.gd")
+	var out: Array = []
+	for l in ls:
+		if l.who == "me": out.append(l); continue
+		var sp: Dictionary = boss_def
+		if l.who != "boss":
+			var b = Index.find_boss(l.who)
+			var ch = Index.character(l.who)
+			if b != null: sp = {"id": b.id, "name": b.name, "color": b.color}
+			elif ch != null: sp = {"id": ch.id, "name": ch.name, "color": ch.color}
+			else: continue   # 모르는 인물의 줄은 뺀다
+			if not (app.assets.bosses.has(sp.id) or app.assets.chars.has(sp.id)): continue
+		l.sp = {"id": sp.id, "name": sp.name, "color": sp.color}
+		out.append(l)
+	return out
+
+## 페이즈 전환 한마디를 다음 줄로. 다 했으면 지운다
+func _banner_next() -> void:
+	banner.i += 1
+	if banner.i >= banner.lines.size():
+		banner = null
+		return
+	var l: Dictionary = banner.lines[banner.i]
+	banner.line = l
+	banner.t = 0.0
+	banner.dur = C.BANNER.base + l.text.length() * C.BANNER.per_char
+	app.snd.voice(l.voice)
+	app.save.d.seen[l.id] = true
 
 ## 이 장면을 떠날 때 부른다. 통신 신호와 런의 사건 연결을 끊는다 (안 끊으면 끝난 장면이 계속 반응한다).
 func leave() -> void:
@@ -229,7 +269,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	_tstop_sound(dt)
 	if banner:
 		banner.t += dt
-		if banner.t > 3.2: banner = null
+		if banner.t > banner.dur: _banner_next()
 	if mid_card:
 		mid_card.t += dt
 		if mid_card.t > C.MIDBOSS.card: mid_card = null
@@ -238,6 +278,7 @@ func tick(dt: float, c: Dictionary) -> void:
 		if story_q.t <= 0.0:
 			var q: Dictionary = story_q
 			story_q = null
+			mid_card = null   # 중간보스 이름표는 대화가 뜨면 거둔다
 			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, q.boss, q.lines, q.done, g.me.look))
 	if g.ended != "" and not handled_end:
 		handled_end = true
@@ -271,6 +312,19 @@ func _finish() -> void:
 		tt._say("테스트 전투 %s" % ("승리" if g.ended == "test" else "패배"))
 		app.replace(tt)
 		return
+	# 후일담: 혼자서 니힐을 쓰러뜨렸을 때, 결과 화면 앞에 고향 하늘에서
+	if g.ended == "won" and not coop and not no_story and g.route == "" and not ending_done:
+		ending_done = true
+		var els: Array = _speakers(Story.ending(g.me.def.id), {})
+		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
+			var Index = load("res://game/content/index.gd")
+			var hw = Index.world(Story.home(g.me.def.id))
+			var opt := {"caption": "그 뒤"}
+			if hw != null:
+				opt.backdrop = Bg.new(hw, 3)
+				app.snd.music(hw.music)
+			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, {}, els, _finish, g.me.look, opt))
+			return
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
 	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))

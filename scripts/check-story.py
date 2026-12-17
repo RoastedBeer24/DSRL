@@ -28,6 +28,12 @@ PLANNED_FACES = {
 }
 
 
+IDS = json.load(open(os.path.join(ROOT, "scripts/story-ids.json"), encoding="utf-8"))
+MIDS = {m[0] for z in IDS["zones"].values() for m in z["mids"]}
+BOSSES = {b[0] for z in IDS["zones"].values() for b in z["bosses"]}
+PEOPLE = MIDS | BOSSES | set(IDS["chars"])     # 입장 대화·후일담에 나올 수 있는 인물
+
+
 def boss_faces(bid):
     out = set()
     for f in glob.glob(os.path.join(ROOT, "assets/bosses", bid + "-portrait-*.png")):
@@ -88,46 +94,84 @@ def main():
             continue
         mf = me_faces(cid)
         opens = {}
+        own = IDS["chars"].get(cid, ["", "", ""])[2]
+        need_all = (BOSSES | MIDS) - {own}
+        new_fmt = "_ending" in doc          # 3차 개편 형식 (중간보스·입장 대화·후일담)
+        if new_fmt:
+            have = {k for k in doc if not k.startswith("_")}
+            if have != need_all:
+                print(f"[{cid}] 빠진 장면 {sorted(need_all - have)} / 없는 id {sorted(have - need_all)}")
+                bad += 1
+
+        def check_line(tag, l, other):
+            nonlocal bad, warn
+            who, face, text = l.get("who"), l.get("face"), l.get("text", "")
+            if who == "me": ok = mf
+            elif who == "boss" and other: ok = boss_faces(other)
+            elif who in PEOPLE and who != "boss" and not other: ok = boss_faces(who) or me_faces(who)
+            else:
+                print(f"[{cid}/{tag}] who 가 이상함: {who}"); bad += 1; return
+            if face not in ok:
+                print(f"[{cid}/{tag}] 없는 표정 {who}:{face} (있는 것: {', '.join(sorted(ok))})"); bad += 1
+            if len(text) > 60:
+                print(f"[{cid}/{tag}] 긴 줄 {len(text)}자: {text}"); warn += 1
+            if not text.strip():
+                print(f"[{cid}/{tag}] 빈 줄"); bad += 1
+            if re.search(r"[가-힣]ㅁ", text):
+                print(f"[{cid}/{tag}] 검열 ㅁ 이 낱말에 섞임: {text}"); warn += 1
+
+        total = 0; dots = 0
         for bid, sc in doc.items():
             if bid.startswith("_"):
                 continue
-            bf = boss_faces(bid)
-            need = phases().get(bid, 2)
+            mid = bid in MIDS
+            need = 0 if mid else phases().get(bid, 2)
             if len(sc.get("shift", [])) != need:
                 print(f"[{cid}/{bid}] shift {len(sc.get('shift', []))}개 (필요 {need})")
                 bad += 1
             parts = [("meet", sc.get("meet", []))] + [(f"shift{i+1}", s) for i, s in enumerate(sc.get("shift", []))] + [("defeat", sc.get("defeat", []))]
             for name, lines in parts:
-                lo, hi = (1, 4) if name.startswith("shift") else (4, 14)
+                if mid: lo, hi = (2, 6) if name == "meet" else (1, 5)
+                else: lo, hi = (1, 4) if name.startswith("shift") else (4, 14)
                 if not lo <= len(lines) <= hi:
                     print(f"[{cid}/{bid}/{name}] 줄 수 {len(lines)} (권장 {lo}~{hi})")
                     warn += 1
+                starts = 0
                 for i, l in enumerate(lines):
-                    who, face, text = l.get("who"), l.get("face"), l.get("text", "")
-                    if who not in ("me", "boss"):
-                        print(f"[{cid}/{bid}/{name}#{i+1}] who 가 이상함: {who}")
-                        bad += 1
-                    ok = mf if who == "me" else bf
-                    if face not in ok:
-                        print(f"[{cid}/{bid}/{name}#{i+1}] 없는 표정 {who}:{face} (있는 것: {', '.join(sorted(ok))})")
-                        bad += 1
-                    if len(text) > 60:
-                        print(f"[{cid}/{bid}/{name}#{i+1}] 긴 줄 {len(text)}자: {text}")
-                        warn += 1
-                    if re.search(r"[가-힣]ㅁ", text):
-                        print(f"[{cid}/{bid}/{name}#{i+1}] 검열 ㅁ 이 낱말에 섞임: {text}")
-                        warn += 1
-                    if i == 0 and name == "meet" and who == "boss":
+                    check_line(f"{bid}/{name}#{i+1}", l, bid)
+                    text = l.get("text", "")
+                    total += 1
+                    if text.startswith(("…", "...")): dots += 1; starts += 1
+                    if i == 0 and name == "meet" and l.get("who") == "boss":
                         w = text.split()[0] if text.split() else ""
                         opens[w] = opens.get(w, 0) + 1
+                if new_fmt and starts > 1:
+                    print(f"[{cid}/{bid}/{name}] 말줄임표로 여는 줄 {starts}개 (한 장면에 하나까지)"); warn += 1
         for w, n in opens.items():
             if n > 3 and w:
                 print(f"[{cid}] 보스 첫마디가 '{w}'로 시작하는 장면 {n}개")
                 warn += 1
-        for wid, z in doc.get("_zones", {}).items():
-            if z.get("face") not in mf:
-                print(f"[{cid}/_zones/{wid}] 없는 표정 {z.get('face')}")
-                bad += 1
+        if new_fmt and total and dots / total > 0.1:
+            print(f"[{cid}] 말줄임표로 여는 줄이 {dots}/{total} (열 줄에 하나까지)"); warn += 1
+        zs = doc.get("_zones", {})
+        if new_fmt and set(zs) != set(IDS["zones"]):
+            print(f"[{cid}/_zones] 구역 다름 {sorted(set(zs) ^ set(IDS['zones']))}"); bad += 1
+        for wid, z in zs.items():
+            if isinstance(z, dict):
+                if z.get("face") not in mf:
+                    print(f"[{cid}/_zones/{wid}] 없는 표정 {z.get('face')}")
+                    bad += 1
+                continue
+            if not 1 <= len(z) <= 7:
+                print(f"[{cid}/_zones/{wid}] 줄 수 {len(z)} (권장 1~7)"); warn += 1
+            for i, l in enumerate(z): check_line(f"_zones/{wid}#{i+1}", l, None)
+        if new_fmt:
+            e = doc["_ending"]
+            if not 5 <= len(e) <= 16:
+                print(f"[{cid}/_ending] 줄 수 {len(e)} (권장 5~16)"); warn += 1
+            for i, l in enumerate(e): check_line(f"_ending#{i+1}", l, None)
+            if doc.get("_home") not in IDS["zones"]:
+                print(f"[{cid}] _home 이 없음"); bad += 1
     print(f"오류 {bad}, 경고 {warn}")
     sys.exit(1 if bad else 0)
 

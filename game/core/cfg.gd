@@ -84,6 +84,8 @@ const MIDBOSS := {"hp_k": 0.8, "warn": 1.4, "card": 2.8}
 const LAYERS := {"zone": [0, 1, 2], "mid": [0, 0, 1]}
 const BOSS := {"enter": 1.6, "shift": 2.4, "down": 1.0, "leave": 1.4, "attack_anim_gap": 0.5}
 const STORY_DELAY := 1.1
+const ZONE_TALK_DELAY := 0.9   # 구역 이름이 뜬 뒤 입장 대화까지 (임시값)
+const BANNER := {"base": 1.6, "per_char": 0.055}   # 페이즈 전환 한마디 한 줄이 떠 있는 시간: 기본 + 글자당 (임시값)
 # 코옵 (LAN, 2인)
 const COOP := {"players": 2, "lives_bonus": 2, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
