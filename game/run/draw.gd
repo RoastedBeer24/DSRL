@@ -147,7 +147,9 @@ static func _env(c: CanvasItem, g) -> void:
 			c2.draw_rect(Rect2(0, gfy - 8.0, C.W, 14.0), Color(0.35, 0.12, 0.02)))
 	if g.dark > 0.0 and not g.me.gone:
 		var k2: float = g.dark
-		var ctr := Vector2(g.me.x, g.me.y)
+		# 빛의 중심: 보통은 기체(시야가 좁아진다). 보스 정의의 dark_light 가 "boss" 면 보스만 비춘다(네페르 일식: 기체는 어둠 속에 흐리게)
+		var on_boss: bool = g.boss != null and g.boss.def.get("dark_light", "") == "boss"
+		var ctr := Vector2(g.boss.x, g.boss.y) if on_boss else Vector2(g.me.x, g.me.y)
 		var r0: float = lerp(400.0, 88.0, k2)
 		# 가장자리가 부드러운 구멍: 안쪽부터 점점 진해지는 고리 몇 겹 + 바깥 전체
 		for j in 6:

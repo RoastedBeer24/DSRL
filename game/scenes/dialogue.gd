@@ -60,7 +60,7 @@ func update(dt: float) -> void:
 	if inp.tapped(skip_rect) or inp.back():
 		_finish()
 		return
-	if inp.tapped(auto_rect) or inp.key_hit(KEY_A):
+	if inp.tapped(auto_rect):
 		d.auto = not d.auto
 		inp.taps.clear()
 	var next: bool = inp.confirm() or inp.any_tap() or inp.hit("burst")

@@ -70,14 +70,14 @@ const K := {
 	#    dv_warn 초 동안 몸이 지직거리고 갈 자리에 윤곽이 뜬 뒤 → dv_move 초 동안 옆으로 dv_dist 만큼 미끄러진다(그동안 무적, 잔상 dv_n 개)
 	#    → 잔상은 dv_ghost 초 동안 깜빡이다 깨지며 진홍 데이터 탄을 하나씩 기체로 쏜다(dv_sp). 4페이즈는 연달아 두 번(dv_hops).
 	#    회피한 자리에 dv_stay 초 머문 뒤 제자리로 돌아간다 (전부 임시값)
-	"dv_first": 3.0, "dv_iv": 6.0, "dv_dmg": 0.035, "dv_warn": 0.3, "dv_move": 0.25, "dv_dist": 84.0, "dv_n": 5,
+	"dv_first": 3.0, "dv_iv": 3.5, "dv_dmg": 0.02, "dv_warn": 0.3, "dv_move": 0.25, "dv_dist": 84.0, "dv_n": 5,
 	"dv_ghost": 0.6, "dv_sp": 82.0, "dv_stay": 1.4, "dv_hops": [1, 2], "dv_k": 20.0,
 	# 권한 박탈 구역(3페이즈부터, 패턴 사이에 끼운다): 화면을 세로로 가른 구역 안에서 조작 권한을 뺏는다. 판정은 없다(run.gd Beam.deny).
 	#    대시 금지(진홍): 안에서 대시를 시작할 수 없다. 저속 금지(청록): 안에서 저속이 안 되고 이동 속도가 zn_sp 배.
-	#    zn_warn 초 예고(테두리가 깜빡이며 위에서부터 채워진다) → zn_life 초 유지. 3페이즈: 기체가 있는 쪽 zn_w 폭 하나(종류 번갈아).
-	#    4페이즈: 두 종류가 양쪽에 생겨 zn4_vx 로 같은 쪽으로 흐른다(폭 zn4_w, 가운데 빈 띠가 옆으로 밀려간다). 바닥: 3페이즈 방식, 더 자주 (전부 임시값)
-	"zn_first": 3.0, "zn_iv": 7.5, "zn_warn": 1.3, "zn_life": 4.6, "zn_w": 185.0, "zn_sp": 1.5,
-	"zn4_iv": 9.0, "zn4_life": 6.2, "zn4_w": [112.0, 96.0], "zn4_vx": 5.0, "znf_iv": 6.4, "znf_life": 3.8,
+	#    zn_warn 초 예고(위에서부터 채워진다) → zn_life 초 유지. 3페이즈: 화면 전체에 한 종류(무작위).
+	#    4페이즈: 화면 전체에 두 종류가 함께(zn4_life). 바닥: 3페이즈 방식, 더 자주 (전부 임시값)
+	"zn_first": 3.0, "zn_iv": 7.5, "zn_warn": 1.3, "zn_life": 4.6, "zn_sp": 1.5,
+	"zn4_iv": 9.0, "zn4_life": 6.2, "znf_iv": 6.4, "znf_life": 3.8,
 }
 # 감시 드론 자리 (화면 좌표, 조금씩 흔들린다)
 const DRONES := [Vector2(44.0, 120.0), Vector2(135.0, 36.0), Vector2(226.0, 120.0)]
@@ -341,26 +341,17 @@ static func deny_zone(g, kind: String, x0: float, w: float, life: float, vx := 0
 	g.beam(x0 + w / 2.0, 0.0, P.DOWN, {"warn": K.zn_warn, "life": life, "width": w, "len": g.H, "vx": vx, "noflash": true,
 		"color": RED if kind == "dash" else CYAN, "style": "x-deny", "deny": kind, "speed": 1.0 if kind == "dash" else K.zn_sp})
 
-## 매 갱신 부른다. mode 0: 3페이즈(기체 쪽에 하나), 1: 4페이즈(두 종류가 다가온다), 2: 바닥
+## 매 갱신 부른다. mode 0: 3페이즈(화면 전체에 한 종류, 무작위), 1: 4페이즈(화면 전체에 두 종류를 함께), 2: 바닥(3페이즈 방식, 더 자주)
 static func zone_step(g, e, mode: int) -> void:
 	if not e.cd.has("z"): e.cd["z"] = K.zn_first
 	if not P.tick(g, e, "z", [K.zn_iv, K.zn4_iv, K.znf_iv][mode]): return
-	var k: int = int(e.v.get("zk", 0))
-	e.v.zk = k + 1
 	g.sfx("warn", 0.2, 0.4, true)
 	g.efx("cyan-band", g.W / 2, 150.0 + g.vrng.randf() * 120.0)
 	if mode == 1:
-		# 대시 금지와 저속 금지가 양쪽에 생겨 같은 쪽으로 천천히 흐른다: 가운데 빈 띠가 옆으로 밀려간다 (나올 때마다 자리를 바꾼다)
-		var flip: bool = k % 2 == 1
-		var wd: float = K.zn4_w[0]
-		var wf: float = K.zn4_w[1]
-		var vx: float = -K.zn4_vx if flip else K.zn4_vx
-		deny_zone(g, "dash", g.W - wd if flip else 0.0, wd, K.zn4_life, vx)
-		deny_zone(g, "focus", 0.0 if flip else g.W - wf, wf, K.zn4_life, vx)
+		deny_zone(g, "dash", 0.0, g.W, K.zn4_life)
+		deny_zone(g, "focus", 0.0, g.W, K.zn4_life)
 		return
-	var tp = g.target_for(g.W / 2, g.H)
-	var left: bool = tp.x < g.W / 2
-	deny_zone(g, "dash" if k % 2 == 0 else "focus", 0.0 if left else g.W - K.zn_w, K.zn_w, K.zn_life if mode == 0 else K.znf_life)
+	deny_zone(g, "dash" if g.rng.randf() < 0.5 else "focus", 0.0, g.W, K.zn_life if mode == 0 else K.znf_life)
 
 ## 구역 바탕(탄 아래): 옅은 빛, 흐르는 빗금, 금지 아이콘. 저속 금지 구역은 아래로 흐르는 속도선
 static func _draw_deny_back(c: CanvasItem, g, b) -> void:
@@ -397,10 +388,11 @@ static func _draw_deny_back(c: CanvasItem, g, b) -> void:
 	# 금지 아이콘: 조작 아이콘 위에 빨간 금지 표시 (세로로 되풀이)
 	var ic: Texture2D = IC_DASH if dash else IC_FOCUS
 	var isz: Vector2 = ic.get_size()
+	var ix: float = b.x + ((-48.0 if dash else 48.0) if b.width >= g.W - 1.0 else 0.0)
 	var yy := 150.0
 	while yy < g.H - 20.0:
 		if yy < h:
-			var q := Vector2(b.x, yy) + D.off
+			var q := Vector2(ix, yy) + D.off
 			var ia: float = 0.5 * a
 			c.draw_texture_rect(ic, Rect2(q - isz / 2.0, isz), false, Color(1, 1, 1, ia))
 			c.draw_arc(q, 15.0, 0.0, TAU, 28, Color(Color(RED), ia * 1.3), 2.0)
@@ -427,7 +419,9 @@ static func _draw_deny_front(c: CanvasItem, g, b) -> void:
 	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	var bw: float = minf(tw + 10.0, b.width)
 	var cx: float = clampf(b.x, bw / 2.0, g.W - bw / 2.0)
-	for ty in [86.0, 434.0]:
+	var dy: float = (0.0 if dash else 16.0) if b.width >= g.W - 1.0 else 0.0
+	for ty0 in [86.0, 418.0 if b.width >= g.W - 1.0 else 434.0]:
+		var ty: float = ty0 + dy
 		var r := Rect2(Vector2(cx - bw / 2.0, ty - 7.0) + D.off, Vector2(bw, 14.0))
 		c.draw_rect(r, Color(0.04, 0.02, 0.06, 0.88 * out))
 		c.draw_rect(r, Color(col, a), false, 1.0)

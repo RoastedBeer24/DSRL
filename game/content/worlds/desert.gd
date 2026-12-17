@@ -177,6 +177,7 @@ var boss := {
 	"layers": [func(g, e): nefer_l1(g, e), func(g, e): nefer_l2(g, e)],
 	"sand": [1],     # 이 페이즈에서는 모래 폭풍이 분다 (탄이 바람에 밀린다)
 	"dark": [2],     # 일식: 이 페이즈에서는 화면이 어두워진다 (사용자 확정)
+	"dark_light": "boss",   # 일식의 빛은 네페르만 비춘다 (사용자 확정)
 	"phases": [
 		# 1) 태양 원반에서 갈래 광선 + 금빛 고리
 		func(g, e):
