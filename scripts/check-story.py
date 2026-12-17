@@ -9,7 +9,7 @@
     보스: assets/bosses/<id>-portrait-<표정>.png
     플레이어: 초상화 파일 + 캐릭터 스크립트의 face_alias
     초상화가 아직 없는 인물은 PLANNED_FACES 에 적은 표정으로 검사한다 (그림이 들어오면 그림이 기준)
-- 줄 수 (meet·defeat 4~9, shift 하나에 1~2)
+- 줄 수 (meet·defeat 4~14, shift 하나에 1~4. 사이에 따른 권장 폭은 docs/STORY.md 11.1)
 - 긴 줄 (60자 넘음), 반복되는 여는 말("어머")
 - 아스모 검열: ㅁ 바로 앞에 글자가 붙어 있으면 경고 (가린 낱말은 통째로 ㅁ)
 문제가 있으면 끝에 개수를 출력하고 1 로 끝난다.
@@ -98,7 +98,7 @@ def main():
                 bad += 1
             parts = [("meet", sc.get("meet", []))] + [(f"shift{i+1}", s) for i, s in enumerate(sc.get("shift", []))] + [("defeat", sc.get("defeat", []))]
             for name, lines in parts:
-                lo, hi = (1, 2) if name.startswith("shift") else (4, 9)
+                lo, hi = (1, 4) if name.startswith("shift") else (4, 14)
                 if not lo <= len(lines) <= hi:
                     print(f"[{cid}/{bid}/{name}] 줄 수 {len(lines)} (권장 {lo}~{hi})")
                     warn += 1
