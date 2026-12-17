@@ -106,8 +106,16 @@ main.gd (Control, 창 전체)
 
 ## 대사와 더빙
 
-- 대본: `game/content/story/<캐릭터>.json`. 보스 id 아래 `meet`, `shift`(페이즈 전환 순서대로), `defeat`.
-- `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
+- 대본: `game/content/story/<캐릭터>.json`. 보스 id 아래 `meet`, `shift`(페이즈 전환 순서대로), `defeat`. 중간보스도 같은 자리에 id 로 두고 `meet`·`defeat` 만 쓴다.
+  - `_zones`: 구역 id → 줄 배열(구역 입장 대화. `who` 는 `me` 또는 인물 id). `_ending`: 후일담 줄 배열. `_home`: 후일담 배경이 될 구역 id.
+  - 초안은 줄 형식으로 쓰고 `scripts/story-build.py <초안> <캐릭터 id>` 로 만든다. 검사는 `scripts/check-story.py`. 보스·구역 id 목록은 `scripts/story-ids.json`(보스나 구역을 추가하면 다시 뽑는다).
+- 나오는 곳 (`scenes/play.gd`, 코옵에서는 전부 나오지 않는다):
+  - 구역 입장: `_on_zone` 이 `Story.zone_lines` 를 예약한다(`C.ZONE_TALK_DELAY` 뒤). 줄 배열이 아니라 옛 형식(`{face, text}`)이면 HUD 가 한마디 상자로 그린다.
+  - 조우·격파: `bossSpawn`·`bossDown` 에서 `_queue_story`. 중간보스도 같다(이름표는 대화가 뜨면 거둔다).
+  - 페이즈 전환: 싸움을 멈추지 않고 HUD 위쪽에 한 줄씩 지나간다(`banner`, `_banner_next`, 한 줄 시간은 `C.BANNER`). 내 캐릭터의 줄이면 내 초상화가 나온다.
+  - 후일담: `_finish` 에서, 이긴 판이고 갈림길에서 니힐 쪽(`g.route == ""`)이었을 때 `Story.ending` 을 `_home` 구역의 배경·곡과 함께 띄운 뒤 결과 화면으로 간다.
+- 말하는 이: `play.gd` 의 `_speakers` 가 줄마다 `sp`({id, name, color})를 붙인다. `who` 가 `boss` 면 그 장면의 보스, 그 밖의 id 면 `Index.find_boss`·`Index.character` 로 찾는다. `dialogue.gd` 는 오른쪽에 가장 최근에 말한 상대를 세운다.
+- `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`, 구역 입장은 `<캐릭터>-zone-<구역>-<번호>`, 후일담은 `<캐릭터>-ending-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
 - `scenes/dialogue.gd` 는 음성 파일이 있으면 튼다. 넘기면 끊고, 자동 진행은 음성이 끝나기를 기다린다. 음량은 Voice 버스.
 - `scripts/voice-lines.py` 가 녹음 목록(`docs/voice-lines.csv`)을 만든다: id, 화자, 표정, 대사, 파일 유무.
 
