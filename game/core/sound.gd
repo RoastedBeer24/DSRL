@@ -11,6 +11,7 @@ var _last := {}            # 이름 → 마지막 재생 시각 (같은 소리�
 var _mus: Array = []       # 플레이어 2개를 번갈아 쓴다
 var _cur := 0
 var _track := ""
+var _tw := {}              # 브금 플레이어 → 걸려 있는 음량 트윈 (새 곡을 틀 때 끄기 예약을 지운다)
 var _voice: AudioStreamPlayer
 var _duck := 1.0
 var _duck_to := 1.0
@@ -74,13 +75,19 @@ func music(track: String) -> void:
 	_start(_mus[_cur], s, 0.5)
 
 func _start(p: AudioStreamPlayer, s: AudioStream, t: float) -> void:
+	# 0.6초 안에 곡이 다시 바뀌면 이 플레이어에 앞 곡의 끄기 예약이 남아 있다. 지우고, 시간 정지가 남긴 멈춤·빠르기도 되돌린다
+	if _tw.has(p) and _tw[p].is_valid(): _tw[p].kill()
+	p.stream_paused = false
+	p.pitch_scale = 1.0
 	p.stream = s
 	p.volume_db = -40.0
 	p.play()
 	_fade(p, 0.0, t, false)
 
 func _fade(p: AudioStreamPlayer, db: float, t: float, stop: bool) -> void:
+	if _tw.has(p) and _tw[p].is_valid(): _tw[p].kill()
 	var tw := create_tween()
+	_tw[p] = tw
 	tw.tween_property(p, "volume_db", db, t)
 	if stop: tw.tween_callback(p.stop)
 

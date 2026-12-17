@@ -86,7 +86,7 @@ static func draw(app, g, play) -> void:
 			ui.text("최종 구역" if g.is_final else "구역 %d" % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
 			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
-			if not coop and not play.zone_talk:
+			if not coop and not play.zone_talk and Story.zone_line(p.def.id, w.id).get("text", "") != "":
 				# 초상화와 한마디 (옛 형식. 새 형식은 대화 장면으로 나온다)
 				var por: Dictionary = app.assets.chars[p.look].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)
