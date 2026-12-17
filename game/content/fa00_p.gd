@@ -1,6 +1,6 @@
 # FA-00 — 군사용 안드로이드 (보스였던 캐릭터, GDD 3.4·3.8). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 어깨 발사관에서 소형 미사일을 쉬지 않고 쏘아 올린다(유도). 저속 중에는 붉은 예고선을 먼저 긋고 그 선을 따라 정밀 빔을 쏜다.
-# 대시는 산데비스탄풍 고속 돌진: 초록·자홍 색수차 잔상이 길게 남는다(탄은 느려지지 않는다).
+# 대시는 잔상을 남기는 고속 돌진: 초록·자홍 색수차 잔상이 길게 남는다(탄은 느려지지 않는다). 거리는 그 순간의 이동 빠르기에 비례한다.
 # 버스트는 드론 편대: 여섯 대가 날아가 V자로 서서 조준선으로 표적을 찍고 일제히 빔을 쏜 뒤, 표적을 둘러싼 고리로 돌며 미사일을 퍼붓는다.
 # 동생 기체 FA-01(충전 빔·펄스탄)과 겹치지 않게: 기본이 미사일, 빔은 저속 중의 정밀 사격이다.
 # 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/fa00p-*.js → assets/fx/). 코옵: update·burst·on_dash 는 양쪽에서 돌고, 피해는 g.hurt 가 호스트에서만 준다.
@@ -13,7 +13,7 @@ const UP := -PI / 2.0
 const CYAN := Color("5ff0ff")
 const ICE := Color("c8fbff")
 const WARN := Color("ff4a6a")        # 예고선·조준선 (적 광선 예고와 구분되는 붉은 실선)
-const GREEN := Color("3dff8a")       # 산데비스탄 잔상
+const GREEN := Color("3dff8a")       # 돌진 잔상
 const MAG := Color("ff3df0")
 const SANDE_HUES := [Color("3dff8a"), Color("3dffd8"), Color("6aa8ff"), Color("b46aff"), Color("ff3df0")]
 
@@ -29,8 +29,9 @@ var boss_of := "fa00"                # 혼자 할 때는 보스 FA-00 이 나오
 var face_alias := {"smile": "base", "laugh": "base", "grin": "base", "smug": "base", "smirk": "base", "soft": "base",
 	"serious": "base", "resolute": "base", "pout": "base", "flustered": "base", "surprised": "base", "angry": "base",
 	"sad": "damaged", "teary": "damaged", "cry": "damaged", "shock": "damaged"}
-# 대시: 산데비스탄풍 돌진 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
+# 대시: 잔상 돌진 (거리·시간은 cfg.gd 의 DASH·DASH_KIND). 거리는 빠르기 비례: 기본 거리 × (지금 빠르기 ÷ 평소 빠르기), lo~hi 배로 묶는다 (임시값)
 var dash := {"kind": "charge"}
+const DASH_SP := {"base": 160.0, "lo": 0.5, "hi": 1.8}
 
 # ── 기본 공격: 소형 미사일 (임시값. scripts/balance-sim.gd 의 dps 로 맞춘다)
 # gap 발사 간격(좌우 번갈아 한 발), dmg 한 발, sp0 튀어나오는 속도 → ignite 초 뒤 점화해 acc 로 max 까지, turn0 점화 전·turn 점화 뒤 유도, kick 바깥으로 튀는 각
@@ -70,7 +71,7 @@ var info := {
 		["기본 공격", "소형 미사일. 어깨 발사관에서 좌우로 번갈아 튀어나와 점화한 뒤 적을 쫓는다."],
 		["보조", "정밀 빔. 저속 중에 붉은 예고선을 먼저 긋고, 그 선을 따라 꿰뚫는 빔을 쏜다."],
 		["버스트", "드론 편대. 여섯 대가 V자로 서서 표적을 찍고 일제히 빔을 쏜 뒤, 표적을 둘러싸고 돌며 미사일을 퍼붓는다. 쓰는 순간 화면의 탄을 지운다."],
-		["대시", "산데비스탄 기동. 초록·자홍 잔상을 길게 남기며 고속으로 돌진한다. 대시 중에는 무적이다."],
+		["대시", "잔상을 남기며 고속으로 돌진한다. 그 순간의 이동 빠르기에 비례해 저속이면 짧게, 빨라진 상태면 멀리 간다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -350,7 +351,7 @@ func _update_marks(g, p, dt: float) -> void:
 # ══ 매 갱신
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
-	p.trail.clear()          # 기본 대시 잔상(푸른 그림자) 대신 아래 산데비스탄 잔상을 그린다
+	p.trail.clear()          # 기본 대시 잔상(푸른 그림자) 대신 아래 돌진 잔상을 그린다
 	k.cab = max(0.0, k.cab - dt)
 	k.accel_t = max(0.0, k.accel_t - dt)
 	for gh in k.ghosts: gh.t += dt
@@ -572,7 +573,13 @@ func _draw_drone_shot(c: CanvasItem, g, s: Dictionary) -> void:
 	var sh: Dictionary = g.A.fx["fa00p-drone"]
 	D.fx_rot(c, sh, D.loop_frame(g, sh), s.ang, s.x, s.y, Color(1.3, 1.3, 1.3))
 
-# ══ 대시: 산데비스탄
+# ══ 대시: 잔상 돌진
+## 도착점: 그 순간의 이동 빠르기에 비례한 거리 (평소 그대로, 저속이면 짧게, 가속 구역·빠르기가 오른 상태면 멀리)
+func dash_target(_g, p, to: Vector2) -> Vector2:
+	var sp: float = (p.def.stats.focus_speed if p.focus_in else p.def.stats.speed) * p.zone_sp   # focus_in 은 직전 갱신의 저속 여부
+	var k: float = clampf(sp / DASH_SP.base, DASH_SP.lo, DASH_SP.hi)
+	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * k if to != p.dash_from else to
+
 ## 양쪽 화면에서 불린다. 잔상은 진행도로 찍으므로 상대 화면에서도 같은 길에 남는다
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
@@ -633,7 +640,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		_draw_beam_col(c, g, Vector2(s.x, -8.0), PI / 2.0, 10.0 * a, s.y + 8.0, a)
 	_draw_cab(c, g, p)
 
-## 산데비스탄 잔상: 진행도마다 찍힌 그림자가 초록 → 청록 → 파랑 → 보라 → 자홍으로 이어지고, 갓 생긴 것일수록 좌우로 색이 갈라진다.
+## 돌진 잔상: 진행도마다 찍힌 그림자가 초록 → 청록 → 파랑 → 보라 → 자홍으로 이어지고, 갓 생긴 것일수록 좌우로 색이 갈라진다.
 ## 잔상은 흰 실루엣에 색을 입혀 밝게 그리고(어두운 몸 색에 묻히지 않게), 원래 그림을 옅게 겹쳐 형태를 살린다
 static var _white := {}
 func _silhouette(g, sheet: Dictionary) -> Texture2D:

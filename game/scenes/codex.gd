@@ -22,7 +22,8 @@ var rows: Array = []      # 카드 줄 [{world, head(세계 첫 줄인가), y(�
 var total_h := 0.0        # 내용 전체 높이
 var list: Array = []      # 모든 항목 (순서대로)
 var view := Rect2(0, 52, C.W, 388.0)
-var close_btn := Rect2(85, 446, 100, 24)
+var close_btn := Rect2(140, 446, 100, 24)
+var cards_btn := Rect2(30, 446, 100, 24)   # 공용 강화 카드 목록
 var scroll := 0.0
 var goal := 0.0          # 스크롤이 따라가는 목표 (휠·키보드)
 var vel := 0.0           # 끌다 놓았을 때의 관성 (초당)
@@ -160,6 +161,11 @@ func update(dt: float) -> void:
 		app.snd.play("select")
 		app.pop()
 		return
+	if inp.tapped(cards_btn):
+		app.snd.play("select")
+		var Ct = preload("res://game/content/index.gd")
+		app.push(load("res://game/scenes/cardlist.gd").new(app, "공용 강화 카드", Color("ffe9a0"), Ct.common_upgrades()))
+		return
 	if inp.confirm():
 		_open(sel)
 		return
@@ -206,6 +212,7 @@ func draw(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(C.W - 4, view.position.y, 2, view.size.y), Color(0.25, 0.2, 0.35))
 		var th: float = max(16.0, view.size.y * view.size.y / total_h)
 		c.draw_rect(Rect2(C.W - 4, view.position.y + (view.size.y - th) * scroll / ms, 2, th), Color("ffd24a"))
+	ui.button(cards_btn, "공용 카드", false, {"size": "s"})
 	ui.button(close_btn, "닫기", false, {"size": "s"})
 
 func _draw_card(c: CanvasItem, it: Dictionary) -> void:

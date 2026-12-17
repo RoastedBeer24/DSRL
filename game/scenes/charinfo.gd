@@ -10,7 +10,8 @@ const PAD := 10.0         # 상자 안쪽 여백
 var app
 var ch
 var box := Rect2(10, 24, C.W - 20, 432)
-var close_btn := Rect2(85, 424, 100, 24)
+var close_btn := Rect2(140, 424, 100, 24)
+var cards_btn := Rect2(30, 424, 100, 24)   # 이 캐릭터의 고유 강화 카드 목록
 var head: Array = []      # 머리 부분 줄 [글, x, y, 색]
 var body: Array = []      # 스크롤 영역 줄 [글, x, 영역 안 y, 색]
 var view := Rect2()       # 스크롤 영역 (게임 좌표)
@@ -78,6 +79,10 @@ func update(dt: float) -> void:
 	if inp.held("up"): scroll -= 160.0 * dt
 	if inp.held("down"): scroll += 160.0 * dt
 	scroll = clamp(scroll, 0.0, _max_scroll())
+	if inp.tapped(cards_btn):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/cardlist.gd").new(app, "%s · 강화 카드" % ch.name, ch.color, ch.upgrades()))
+		return
 	var out := false
 	for t in inp.taps:
 		if not box.has_point(t): out = true
@@ -113,6 +118,7 @@ func draw(_c: CanvasItem) -> void:
 		var th: float = max(16.0, view.size.y * view.size.y / body_h)
 		var ty: float = view.position.y + (view.size.y - th) * scroll / ms
 		ui.c.draw_rect(Rect2(tx, ty, 2, th), ch.color)
+	ui.button(cards_btn, "강화 카드", false, {"size": "s"})
 	ui.button(close_btn, "닫기", true, {"size": "s"})
 
 ## 능력치 막대: 이름, 값, 막대가 가득 찼을 때의 값

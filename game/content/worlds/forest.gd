@@ -180,9 +180,12 @@ static func _charge(g, e, turn: bool) -> void:
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
 	var p0 := Vector2(e.x, e.y)
-	var p1 := Vector2(clamp(tp.x, 30.0, g.W - 30.0), clamp(tp.y - 40.0, 150.0, 300.0))
+	# 기체를 겨눈 선을 따라 더 멀리(1.35배) 나가고, 화면 아래쪽(400)까지 들어온다 (사용자 요청. 수치는 임시값)
+	var aim := Vector2(tp.x, tp.y - 40.0) - p0
+	var p1 := p0 + aim * 1.35
+	p1 = Vector2(clamp(p1.x, 30.0, g.W - 30.0), clamp(p1.y, 150.0, 400.0))
 	P.warn_line(g, p0.x, p0.y, (p1 - p0).angle(), 0.9, 22.0, "6fc46a", (p1 - p0).length())
-	var p2 := Vector2(g.W - p1.x, p1.y - 70.0)
+	var p2 := Vector2(g.W - p1.x, clamp(p1.y - 95.0, 130.0, 360.0))
 	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, 22.0, "6fc46a", (p2 - p1).length())
 	g.efx("efx-gather-green", 0.0, 10.0, {"follow": e.id, "sp": 0.5 / 0.9, "sc": 1.3})   # 이펙트: 뿔에 힘이 모인다 (돌진 예고)
 	P.later(g, e, 0.9, func(g2, e2):
