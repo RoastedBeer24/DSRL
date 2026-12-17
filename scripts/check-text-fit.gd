@@ -130,8 +130,13 @@ func _screens() -> void:
 		# 구역 시작 한마디 (hud.gd): 상자가 줄 수에 맞춰 자라므로 줄 수만 본다 (상자 130 + 22 + 줄마다 15 가 화면 아래 버스트 게이지 위)
 		var zs: Dictionary = Story._doc(c.id).get("_zones", {})
 		for wid in zs:
-			var n: int = ui.wrap(str(zs[wid].get("text", "")), C.W - 160.0, "m").count("\n") + 1
-			if n > 6: bad.append("구역 한마디 %s %s: %d줄" % [c.id, wid, n])
+			if zs[wid] is Dictionary:
+				var n: int = ui.wrap(str(zs[wid].get("text", "")), C.W - 160.0, "m").count("\n") + 1
+				if n > 6: bad.append("구역 한마디 %s %s: %d줄" % [c.id, wid, n])
+				continue
+			# 구역 입장 대화는 대화 상자와 같은 기준
+			for l in Story.zone_lines(c.id, wid): _fit_talk(l)
+		for l in Story.ending(c.id): _fit_talk(l)
 	# 결과: 고른 강화 (4구역 × 2번을 가장 긴 이름으로) 가 단추 위까지
 	var picks: Array = []
 	for i in 8: picks.append(longest_up)
@@ -173,6 +178,11 @@ func _screens() -> void:
 	# 일시정지·알림
 	chk("일시정지 안내", "같이 하는 중에는 멈추지 않습니다", "s", C.W - 8.0)
 	chk("HUD 알림", "상대가 나갔습니다. 혼자 이어 갑니다.", "s", C.W - 8.0)
+
+## 대화 상자 한 줄: 보통 글씨 4줄, 넘치면 작은 글씨 5줄까지
+func _fit_talk(l: Dictionary) -> void:
+	var n: int = ui.wrap(l.text, C.W - 32.0, "m").count("\n") + 1
+	if n > 4 and ui.wrap(l.text, C.W - 32.0, "s").count("\n") + 1 > 5: bad.append("대화 %s: 작은 글씨로도 넘침" % l.id)
 
 func _story_bosses(cid: String) -> Array:
 	return Story._doc(cid).keys().filter(func(k): return not str(k).begins_with("_"))
