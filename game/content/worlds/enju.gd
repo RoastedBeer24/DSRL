@@ -368,7 +368,7 @@ static func enju_l2(g, e) -> void:
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "saja": sj.append(f)
 	if not e.cd.has("L2e"): e.cd["L2e"] = K.L2_first
-	if sj.is_empty() and P.tick(g, e, "L2e", K.L2_iv):
+	if sj.is_empty() and g.summon_ok() and P.tick(g, e, "L2e", K.L2_iv):
 		var tp = g.target_for(e.x, e.y)
 		var cx: float = clamp(tp.x, K.L2_dx + 14.0, g.W - K.L2_dx - 14.0)
 		var life: float = 2.6 + K.L2_cast * K.L2_casts + 2.6

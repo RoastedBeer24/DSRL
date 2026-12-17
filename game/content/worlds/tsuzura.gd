@@ -131,7 +131,7 @@ static func spider(g, e) -> void:
 	var alive := 0
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "spiderling": alive += 1
-	if alive >= K.spd_cap: return
+	if alive >= K.spd_cap or not g.summon_ok(): return
 	var tp = g.target_for(e.x, e.y)
 	e.v.sd = -e.v.get("sd", 1.0)
 	var x: float = clamp(tp.x + e.v.sd * (48.0 + g.rng.randf() * 24.0), 14.0, g.W - 14.0)

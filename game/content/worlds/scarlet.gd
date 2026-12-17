@@ -174,7 +174,7 @@ static func _mimics(g, e) -> void:
 	var alive := 0
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "mimic": alive += 1
-	if alive >= K.mm_cap: return
+	if alive >= K.mm_cap or not g.summon_ok(): return
 	e.v.ms = -e.v.get("ms", 1.0)
 	var x: float = g.W / 2.0 + e.v.ms * (60.0 + g.rng.randf() * 50.0)
 	var y: float = 132.0 + g.rng.randf() * 56.0
