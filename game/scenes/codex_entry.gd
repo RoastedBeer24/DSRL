@@ -1,5 +1,5 @@
 # 보스 도감: 한 보스의 상세. 초상화·이름·칭호·세계·전적, 도트 모션, 소개·페이즈·바닥 패턴 설명.
-# 페이즈 줄을 누르면 그 페이즈부터 패턴 미리보기(codex_preview.gd). 좌우 키나 도트 양옆 화살표로 앞뒤 보스
+# 페이즈 줄을 누르면 그 페이즈부터 패턴 미리보기(codex_preview.gd). [도트·초상화](Tab)는 모션·표정 보기(codex_art.gd). 좌우 키나 도트 양옆 화살표로 앞뒤 보스
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -18,8 +18,9 @@ var stage := Rect2(14, 122, C.W - 28, 100)
 var view := Rect2()
 var prev_btn := Rect2(14, 122, 26, 100)
 var next_btn := Rect2(C.W - 40, 122, 26, 100)
-var pv_btn := Rect2(14, 442, 150, 24)
-var close_btn := Rect2(170, 442, 86, 24)
+var pv_btn := Rect2(14, 442, 96, 24)
+var art_btn := Rect2(114, 442, 86, 24)    # 도트·초상화 보기 (codex_art.gd). 키: Tab
+var close_btn := Rect2(204, 442, 52, 24)
 var body: Array = []       # [글, x, 영역 안 y, 색]
 var hits: Array = []       # [영역 안 y0, y1, 페이즈 번호] 누르면 그 페이즈 미리보기
 var body_h := 0.0
@@ -181,6 +182,10 @@ func update(dt: float) -> void:
 	if inp.confirm() or inp.tapped(pv_btn):
 		_preview(0)
 		return
+	if inp.key_hit(KEY_TAB) or inp.tapped(art_btn):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/codex_art.gd").new(app, it))
+		return
 	for tp in inp.taps:
 		if not view.has_point(tp): continue
 		var yy: float = tp.y - view.position.y + scroll
@@ -240,6 +245,7 @@ func draw(c: CanvasItem) -> void:
 		var th: float = max(16.0, view.size.y * view.size.y / body_h)
 		c.draw_rect(Rect2(tx, view.position.y + (view.size.y - th) * scroll / ms, 2, th), col)
 	ui.button(pv_btn, "패턴 미리보기", true, {"size": "s"})
+	ui.button(art_btn, "도트·초상화", false, {"size": "s"})
 	ui.button(close_btn, "닫기", false, {"size": "s"})
 
 ## 도트 무대: 그 세계 하늘색 위에서 대기 모션, 몇 초마다 공격 모션
