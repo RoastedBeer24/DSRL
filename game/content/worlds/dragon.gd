@@ -285,7 +285,7 @@ static func _chicks(g, e) -> void:
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "chick": have += 1
 	var n: int = mini(CHICK.n, CHICK.max - have)
-	if n <= 0: return
+	if n <= 0 or not g.summon_ok(): return
 	g.boss_attack(e)
 	g.efx("efx-dragon-wings", 0.0, 0.0, {"follow": e.id})   # 이펙트: 날개를 털어 불씨를 떨군다
 	for i in n:

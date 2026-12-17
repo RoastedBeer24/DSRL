@@ -248,7 +248,7 @@ static func _call_drones(g, e) -> bool:
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "pdrone": alive += 1
 	var n: int = mini(2, ML.dr_cap - alive)
-	if n <= 0: return false
+	if n <= 0 or not g.summon_ok(): return false
 	g.boss_attack(e)
 	g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.6, "a": 0.8})   # 이펙트: 호출 신호
 	e.v.ds = -e.v.get("ds", 1.0)

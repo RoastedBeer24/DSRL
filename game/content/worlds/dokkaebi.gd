@@ -80,7 +80,7 @@ static func pouch(g, e, gold: bool, tx: float, ty: float) -> void:
 	var n := 0
 	for f in g.foes:
 		if not f.dead and not f.boss and String(f.key).begins_with("pouch_"): n += 1
-	if n >= POUCH.max: return
+	if n >= POUCH.max or not g.summon_ok(): return
 	var d := Vector2(tx - e.x, ty - e.y)
 	# 날아가는 주머니(그림만): 흐리고 맞지 않으며, 자리에 닿으면 사라지고 그 자리에 졸개가 선다
 	g.shoot(e.x, e.y, d.angle(), d.length() * 3.2, "big:gold" if gold else "big:blue",
@@ -358,7 +358,7 @@ static func gseundae_double(g, e) -> void:
 	var n := 0
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "shade": n += 1
-	if n >= SHADE.max: return
+	if n >= SHADE.max or not g.summon_ok(): return
 	g.efx("efx-dokkaebi-shade", x, y + 6.0, {"under": true, "a": 0.95})   # 이펙트: 그림자가 고인다
 	g.efx("efx-dokkaebi-poof-dark", x, y, {"sc": 1.1})
 	var f2 = g.spawn_enemy("shade", x, y, "hold", "dokkaebi")

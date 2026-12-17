@@ -304,7 +304,7 @@ func _pick_nodes(g, p) -> Array:
 		var best = null
 		var bd: float = rng if i == 0 else LINK.hop
 		for e in g.foes:
-			if e.dead or e.y < -4.0 or nodes.has(e) or (e.boss and g.foe_away(e)): continue
+			if e.dead or e.nohome or e.y < -4.0 or nodes.has(e) or (e.boss and g.foe_away(e)): continue
 			var d: float = Vector2(e.x, e.y).distance_to(at)
 			if d < bd:
 				bd = d

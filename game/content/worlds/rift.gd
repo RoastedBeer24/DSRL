@@ -765,7 +765,7 @@ static func _x_phoenix(g, e, at: Vector2) -> void:
 	var a: float = _aim_from(g, at)
 	g.efx("efx-dragon-wings", at.x, at.y, {"sc": 1.1})
 	for i in 7: P.charged(g, at.x, at.y, a + (float(i) / 6.0 - 0.5) * 1.0, 118.0, "flame:gold", 0.55, {"no_fx": true})
-	if _count(g, "chick") >= 3: return
+	if _count(g, "chick") >= 3 or not g.summon_ok(): return
 	for i in 2:
 		var s: float = -1.0 if i == 0 else 1.0
 		var to := Vector2(clamp(at.x + s * 46.0, 24.0, g.W - 24.0), at.y + 90.0 + i * 20.0)
@@ -820,7 +820,7 @@ static func _x_astrea(g, e, at: Vector2) -> void:
 ## 문어 수인 · 펼친 마법서: 균열 너머 촉수가 마법서 세 권을 균열 밖으로 펼쳐 띄운다. 책은 도서관의 졸개 그대로(잡을 수 있다)라
 ## 저마다 마법진을 띄운 뒤 부채·고리·조준 중 제 탄을 쏜다. 메아리의 책은 일찍 덮인다
 static func _x_octopus(g, e, at: Vector2) -> void:
-	if _count(g, "book") >= 3: return
+	if _count(g, "book") >= 3 or not g.summon_ok(): return
 	var offs := [Vector2(-44.0, 40.0), Vector2(0.0, 58.0), Vector2(44.0, 40.0)]
 	for i in 3:
 		var q: Vector2 = at + offs[i]
@@ -845,7 +845,7 @@ static func _x_melissa(g, e, at: Vector2) -> void:
 ## 네 박을 센 뒤 포자로 터지고, 그 전에 잡으면 터지지 않는다
 static func _x_mushroom(g, e, at: Vector2) -> void:
 	g.efx("efx-forest-spore-violet", at.x, at.y, {"sc": 0.8, "a": 0.8})
-	var n: int = mini(3, 6 - _count(g, "sprout"))
+	var n: int = mini(3, 6 - _count(g, "sprout")) if g.summon_ok() else 0
 	var tp = g.target_for(at.x, at.y)
 	var rot: float = g.rng.randf() * TAU
 	for i in n:

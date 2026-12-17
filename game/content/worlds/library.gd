@@ -229,10 +229,12 @@ static func _books(g, e, n: int) -> void:
 	var have := {}
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "book": have[int(f.v.get("slot", -1))] = f
+	var can: bool = g.summon_ok()   # 새 책은 떠 있던 책이 다 덮이고 잠시 뒤에만 (C.SUMMON)
 	for i in n:
 		if have.has(i):
 			_book_warn(g, have[i])
 			continue
+		if not can: continue
 		var to := _book_slot(g, e, i, n)
 		var f = g.spawn_enemy("book", e.x, e.y + 10.0, "hold", "library")
 		f.v = {"by": e.y + 10.0, "life": BOOK.life, "to": to, "slot": i, "kind": (i + e.v.get("bk", 0)) % 3}

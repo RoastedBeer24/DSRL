@@ -21,7 +21,7 @@ var enemies := {
 	"sprout": {"spr": "mushling", "hp": 20.0, "r": 6.0, "score": 100, "fire": func(g, e): sprout_tick(g, e)},
 	# 멜리사의 일벌 근위병 (졸개. 쏴서 잡을 수 있고 몸에 닿으면 맞는다). 움직임·돌격은 melissa.gd 의 _bee_step,
 	# 그림은 멜리사 그리기(melissa-bee). 적 그림 skadiwolf 는 투명한 자리표
-	"mlbee": {"spr": "skadiwolf", "hp": 28.0, "r": 7.0, "score": 100, "death": func(g, e): g.efx("melissa-beepop", e.x, e.y, {"a": 1.0})},
+	"mlbee": {"nohome": true, "spr": "skadiwolf", "hp": 28.0, "r": 7.0, "score": 100, "death": func(g, e): g.efx("melissa-beepop", e.x, e.y, {"a": 1.0})},
 }
 
 const COL := "6fc46a"
@@ -241,7 +241,7 @@ static func _sprout(g, e, n: int) -> void:
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "sprout": have += 1
 	n = mini(n, SPR.max - have)
-	if n <= 0: return
+	if n <= 0 or not g.summon_ok(): return
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
 	var rot: float = g.rng.randf() * TAU

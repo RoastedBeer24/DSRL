@@ -92,6 +92,7 @@ class Foe:
 	var atk_cd := 0.0
 	var tx := 0.0              # 게스트: 호스트가 알려 준 위치
 	var ty := 0.0
+	var nohome := false         # 유도 공격(nearest)이 노리지 않는다: 부르자마자 돌진하는 졸개·덫 (맞으면 피해는 그대로)
 	var stun_t := 0.0           # 묶임: 움직이지도 쏘지도 않는다 (보스는 안 묶임)
 	var slow_t := 0.0           # 느려짐: slow_k 만큼 느리게 움직이고 쏜다
 	var slow_k := 0.0
@@ -208,6 +209,7 @@ var req: Array = []            # 게스트 → 호스트 요청
 var _cleared: Array = []
 var _bid := 0
 var _fid := 0
+var _sum_t := -1e9             # 보스가 부른 졸개(move "hold", nohome 아님)가 마지막으로 살아 있던 때 (summon_ok)
 var _foe_by_id := {}
 var _bul_by_id := {}
 var _handlers := {}
@@ -818,6 +820,7 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = e.def.r
+	e.nohome = e.def.get("nohome", false)   # 정의에 nohome: 돌진형 졸개·덫 (유도 공격이 노리지 않고, 소환 제한도 받지 않는다)
 	e.move = move
 	foes.append(e)
 	_foe_by_id[e.id] = e
@@ -1005,6 +1008,7 @@ func foe_away(e: Foe) -> bool:
 func _update_foes() -> void:
 	for e in foes:
 		if e.dead: continue
+		if e.move == "hold" and not e.boss and not e.nohome: _sum_t = time
 		if frozen and e.id != tstop.caster: continue   # 멈춘 시간: 시전자만 움직인다
 		e.t += dt
 		e.flash = max(0.0, e.flash - dt)
@@ -1177,12 +1181,19 @@ func _pick_heart(h: Dictionary, p: Player) -> void:
 	out.append(["hp", h.id, lives, p.idx])
 	emit("heal", p)
 
-## 가장 가까운 적 (없으면 null).
+## 보스가 졸개를 새로 불러도 되는가 (호스트): 부른 졸개가 하나도 없고, 마지막 졸개가 쓰러진 지 C.SUMMON.gap 초가 지났다.
+## 졸개를 부르는 패턴은 이것이 거짓이면 부르지 않는다 (같은 패턴의 다른 탄은 그대로 쏜다)
+func summon_ok() -> bool:
+	for e in foes:
+		if not e.dead and not e.boss and e.move == "hold" and not e.nohome: return false
+	return time - _sum_t >= C.SUMMON.gap
+
+## 가장 가까운 적 (없으면 null). 돌진형 졸개(nohome)는 고르지 않는다
 func nearest(x: float, y: float, max_d := 1e9) -> Foe:
 	var best: Foe = null
 	var bd := max_d
 	for e in foes:
-		if e.dead or e.y < -4.0 or (e.boss and foe_away(e)): continue
+		if e.dead or e.nohome or e.y < -4.0 or (e.boss and foe_away(e)): continue
 		var d := Vector2(e.x - x, e.y - y).length()
 		if d < bd:
 			bd = d
@@ -1835,6 +1846,7 @@ func apply_event(e: Array) -> void:
 			f.id = e[1]; f.key = e[3]; f.def = w.enemies[e[3]]
 			f.x = e[4]; f.y = e[5]; f.tx = f.x; f.ty = f.y
 			f.r = f.def.r
+			f.nohome = f.def.get("nohome", false)
 			f.hp = 1e9; f.mx = 1.0
 			foes.append(f)
 			_foe_by_id[f.id] = f

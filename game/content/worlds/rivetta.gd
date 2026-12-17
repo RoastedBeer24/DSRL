@@ -370,7 +370,7 @@ static func _para(g, e, x: float) -> void:
 	var n := 0
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "paratrooper": n += 1
-	if n >= K.para_cap: return
+	if n >= K.para_cap or not g.summon_ok(): return
 	g.efx("rivetta-puff", x, 14.0, {"sc": 1.2, "a": 0.8})   # 이펙트: 상자가 떨어지며 낙하산이 펼쳐지는 김
 	var f = g.spawn_enemy("paratrooper", x, 12.0, "hold", "clockwork")
 	f.v = {"by": 12.0, "hy": 150.0 + g.rng.randf() * 50.0, "life": K.para_life, "ph": g.rng.randf() * TAU}
@@ -545,6 +545,7 @@ static func rivetta_l1(g, e) -> void:
 	if not P.tick(g, e, "L1w", K.L1_iv): return
 	for f in g.foes:
 		if not f.dead and not f.boss and f.key == "wingdrone": return
+	if not g.summon_ok(): return
 	var tp = g.target_for(g.W / 2, 300.0)
 	var cx: float = clamp(tp.x, K.L1_out + 16.0, g.W - K.L1_out - 16.0)
 	g.efx("rivetta-puff", cx, 14.0, {"sc": 1.6, "a": 0.7})
