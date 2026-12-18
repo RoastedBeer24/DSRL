@@ -221,10 +221,12 @@ var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
 var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
+var rush := false              # 보스 러시: 웨이브 없이 보스만 잇는다. 도감·해금 기록 없음, 내 캐릭터였던 보스도 나온다
 
 ## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
-func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := []) -> void:
+func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := [], rush_ := false) -> void:
 	app = app_
+	rush = rush_
 	A = app.assets
 	mode = mode_
 	auth = mode != "guest"
@@ -371,7 +373,7 @@ func begin_zone() -> void:
 		seen_worlds[world.id] = true
 		run_worlds[world.id] = true
 	pick_zone_boss()
-	queue = [] if is_final else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
+	queue = [] if is_final or rush else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
 	mid_done = is_final
 	_enter_zone()
 	out.append(["z", zone, world.id, zone_boss.id])
@@ -379,7 +381,7 @@ func begin_zone() -> void:
 ## 이번 구역의 보스를 고른다. 세계에 구역 보스가 여럿이면 무작위 (확정). 혼자 할 때는 내 캐릭터였던 보스(캐릭터의 boss_of)는 빠진다. 코옵에서는 빠지지 않는다
 func pick_zone_boss() -> void:
 	var cands: Array = Content.zone_bosses(world)
-	if players.size() == 1:
+	if players.size() == 1 and not rush:
 		var mine = players[0].def.get("boss_of")
 		if mine != null and mine != "":
 			var left: Array = cands.filter(func(d): return d.id != mine)
@@ -413,6 +415,18 @@ func _update_director() -> void:
 		"intro":
 			if pt > C.INTRO_TIME:
 				if queue.size() > 0: phase = "waves"
+				elif rush and not is_final and test_mid < 0:
+					# 보스 러시: 웨이브 없이 중간보스, 강화, 구역 보스 차례
+					mid_done = true
+					var rm = world.get("midbosses")
+					if rm != null and not rm.is_empty():
+						phase = "midwarn"
+						emit("midWarn")
+						out.append(["mw"])
+					else:
+						phase = "warn"
+						emit("bossWarn")
+						out.append(["w"])
 				elif test_mid >= 0:
 					spawn_boss(test_mid)
 					phase = "mid"
@@ -466,6 +480,9 @@ func _update_director() -> void:
 			elif boss == null:
 				phase = "waves"; pt = 0.0
 				clear_all()
+				if rush:   # 보스를 쓰러뜨릴 때마다 체력을 최대까지
+					lives = max_lives
+					out.append(["hl", lives])
 				_end("midPick")
 		"warn":
 			if pt > 1.8:
@@ -1920,6 +1937,7 @@ func apply_event(e: Array) -> void:
 		"c":
 			if e.size() > 1: lives = e[1]
 			emit("zoneClear")
+		"hl": lives = e[1]
 		"e":
 			ended = e[1]
 			score = e[2]

@@ -30,7 +30,7 @@ func _init(a) -> void:
 	ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
 	bg = Bg.new(Content.final_world(), 3)
-	items = [["혼자 하기", "solo"], ["같이 하기 (LAN)", "coop"], ["보스 도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
+	items = [["혼자 하기", "solo"], ["보스 러시", "rush"], ["같이 하기 (LAN)", "coop"], ["보스 도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
 	strip_o = float(Content.characters().find(ch))
 	app.snd.music("title")
@@ -40,7 +40,7 @@ func _init(a) -> void:
 
 ## 메뉴 줄. 줄이 여섯 개(PC: 끝내기까지)면 간격을 조금 줄여 아래 안내 글자 자리를 남긴다
 func _row(i: int) -> Rect2:
-	return Rect2(55, 262 + i * (30 if items.size() <= 5 else 27), 160, 24)
+	return Rect2(55, 262 + i * (30 if items.size() <= 5 else 27 if items.size() <= 6 else 25), 160, 24)
 
 func _arrow(dir: int) -> Rect2:
 	return Rect2(39, 124, 28, 52) if dir < 0 else Rect2(203, 124, 28, 52)
@@ -134,15 +134,23 @@ func update(dt: float) -> void:
 		if inp.tapped(_row(i)):
 			sel = i
 			go = items[i][1]
-	if _locked() and go in ["solo", "coop"]:
+	if go == "rush" and not Content.rush_open(app.save.d):
+		app.snd.play("select")
+		_say("니힐을 한 번 쓰러뜨리면 열립니다")
+		return
+	if _locked() and go in ["solo", "coop", "rush"]:
 		if go == "solo": _unlock()
-		else: _say("먼저 해금해야 같이 할 수 있습니다")
+		else: _say("먼저 해금해야 같이 할 수 있습니다" if go == "coop" else "먼저 해금해야 합니다")
 		return
 	match go:
 		"solo":
 			app.snd.play("select")
 			var Play = load("res://game/scenes/play.gd")
 			app.replace(Play.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]])))
+		"rush":
+			app.snd.play("select")
+			var PlayR = load("res://game/scenes/play.gd")
+			app.replace(PlayR.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], true)))
 		"coop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/lobby.gd").new(app))
@@ -263,7 +271,8 @@ func draw(c: CanvasItem) -> void:
 		var label: String = items[i][0]
 		if lk and items[i][1] == "solo":
 			label = ("해금하기 (차원석 %d)" % Content.price(ch) if Content.price(ch) > 0 else "해금하기") if Content.unlock_ready(app.save.d, ch) else "%s 격파 후 해금" % _need_boss()
-		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if lk and items[i][1] == "coop" else {})
+		if items[i][1] == "rush" and not Content.rush_open(app.save.d): label = "보스 러시 (니힐 격파 후)"
+		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if (lk and items[i][1] == "coop") or (items[i][1] == "rush" and (lk or not Content.rush_open(app.save.d))) else {})
 	var help: String
 	if app.inp.touch_seen: help = "조이스틱으로 이동 · 빈 곳을 쓸거나 대시 버튼으로 대시\n버스트 버튼으로 버스트"
 	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · %s 버스트\n키는 설정에서 바꿀 수 있습니다" % app.inp.key_name(int(app.save.d["keys"].burst[0]))

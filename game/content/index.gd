@@ -174,6 +174,10 @@ static func unlock_left(save_d: Dictionary, c) -> Array:
 	return need.filter(func(id): return int(save_d.get("codex", {}).get(id, {}).get("down", 0)) <= 0)
 
 ## 모든 세계에서 id 로 보스 정의 찾기 (없으면 null)
+## 보스 러시가 열렸나: 니힐을 한 번 쓰러뜨렸거나 /unlock all 을 썼다
+static func rush_open(d: Dictionary) -> bool:
+	return bool(d.get("codex_all", false)) or int(d.codex.get("nihil", {}).get("down", 0)) >= 1
+
 static func find_boss(id: String):
 	for w in all_worlds():
 		for d in zone_bosses(w):

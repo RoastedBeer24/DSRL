@@ -126,7 +126,7 @@ func _on_zone(w) -> void:
 	handled_end = false
 	# 구역 입장 대화 (대본의 _zones 가 줄 배열일 때). 코옵에서는 나오지 않는다
 	zone_talk = false
-	if not coop and not no_story and not g.test_tb:
+	if not coop and not no_story and not g.test_tb and not g.rush:
 		var zls: Array = _speakers(Story.zone_lines(g.me.def.id, w.id), {})
 		if not zls.is_empty():
 			zone_talk = true
@@ -135,7 +135,7 @@ func _on_zone(w) -> void:
 
 ## 도감 기록: 보스를 만났다(met) / 쓰러뜨렸다(down, 쓰러뜨린 내 캐릭터도 적는다). 코옵에서도 각자 자기 기기에 적는다
 func _codex(id: String, kind: String) -> void:
-	if g.test_tb: return   # 콘솔 테스트 전투는 도감·격파(해금 조건)에 적지 않는다
+	if g.test_tb or g.rush: return   # 콘솔 테스트 전투와 보스 러시는 도감·격파(해금 조건)에 적지 않는다
 	var cx: Dictionary = app.save.d.codex
 	if not cx.has(id): cx[id] = {"met": 0, "down": 0, "by": []}
 	var r: Dictionary = cx[id]
@@ -313,7 +313,7 @@ func _finish() -> void:
 		app.replace(tt)
 		return
 	# 후일담: 혼자서 니힐을 쓰러뜨렸을 때, 결과 화면 앞에 고향 하늘에서
-	if g.ended == "won" and not coop and not no_story and g.route == "" and not ending_done:
+	if g.ended == "won" and not coop and not no_story and not g.rush and g.route == "" and not ending_done:
 		ending_done = true
 		var els: Array = _speakers(Story.ending(g.me.def.id), {})
 		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
@@ -328,9 +328,10 @@ func _finish() -> void:
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
 	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))
-	var best: bool = g.score > int(s.best)
+	if g.rush: stones = int(stones * C.RUSH.stones)
+	var best: bool = g.score > int(s.best) and not g.rush
 	s.stones = int(s.stones) + stones
-	s.best = max(int(s.best), g.score)
+	if not g.rush: s.best = max(int(s.best), g.score)
 	app.save.flush()
 	if coop:
 		# 호스트는 종료 알림이 게스트에게 닿은 뒤에 닫는다
