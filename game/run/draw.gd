@@ -358,9 +358,11 @@ static func _player(c: CanvasItem, g, p) -> void:
 
 ## 판정점. 저속 이동 중에만 보이고, 탄 위에 그린다.
 static func _hitbox(c: CanvasItem, g, p) -> void:
-	if p.gone or g.dead or p.focus <= 0.3 or not p.local: return
+	var dbg: bool = g.app != null and g.app.dbg.hitbox   # 콘솔 /hitbox: 저속이 아니어도 보이고 피격 반경도 그린다
+	if p.gone or g.dead or not p.local or (p.focus <= 0.3 and not dbg): return
 	var x := roundf(p.x)
 	var y := roundf(p.y)
+	if dbg: c.draw_arc(Vector2(x, y), p.def.stats.hit_r, 0.0, TAU, 24, Color("ff5a6a"), 1.0)
 	c.draw_rect(Rect2(x - 2, y - 3, 4, 6), Color("e0344a"))
 	c.draw_rect(Rect2(x - 3, y - 2, 6, 4), Color("e0344a"))
 	c.draw_rect(Rect2(x - 1, y - 2, 2, 4), Color.WHITE)

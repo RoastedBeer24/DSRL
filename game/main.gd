@@ -45,6 +45,7 @@ var burst_fill := 0.0             # 버스트 버튼 충전 표시 (0~1)
 var burst_icon := ""              # 버스트 버튼 아이콘 (assets/ui 의 이름)
 var backdrop := Color("0c0814")
 var tester
+var dbg := {"god": false, "hitbox": false}   # 콘솔 테스트 켜짐 (/god 무적, /hitbox 판정 표시). 저장하지 않는다
 
 func _ready() -> void:
 	mobile = OS.has_feature("mobile")
@@ -282,6 +283,7 @@ func draw_game(c: CanvasItem) -> void:
 		gm.set_shader_parameter("rad", float(ui.gray.r))
 		gm.set_shader_parameter("band", float(ui.gray.get("band", 14.0)))
 	if save.d.display.fps: ui.text("%d" % Engine.get_frames_per_second(), 2, C.H - 12, {"size": "s", "color": Color("8a8aa0")})
+	if dbg.god: ui.text("무적", 2, C.H - 24, {"size": "s", "color": Color("9affc8")})
 
 ## 글자 입력칸 (이름·콘솔). 글자를 직접 받으면 한글처럼 조합하는 입력(PC 입력기, 휴대폰 키보드)이
 ## 깨지므로 Godot 의 LineEdit 에 맡긴다. 입력하는 동안만 게임 화면의 그 자리에 게임 글꼴로 띄운다.

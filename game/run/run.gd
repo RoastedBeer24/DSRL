@@ -1497,6 +1497,7 @@ func _evade(p: Player, src) -> bool:
 
 func hit_player(p: Player) -> void:
 	if dead: return
+	if app != null and app.dbg.god: return   # 콘솔 /god
 	if p.ward > 0:
 		# 수호 결계가 대신 맞는다: 체력은 그대로, 무적과 탄 지우기는 똑같이
 		p.ward -= 1
