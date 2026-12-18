@@ -497,7 +497,7 @@ static func _thorn(g, e, n: int) -> void:
 var more_bosses := [MR.new().boss]
 
 var midbosses := [
-	{"id": "gseusae", "name": "그슨새", "title": "밤바람을 타는 새", "color": "8a7ad8",
+	{"id": "gseusae", "name": "그슨새", "title": "주젱이를 쓴 그림자", "color": "8a7ad8",
 		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["검은 깃 바람", "밤바람 소용돌이"],
 		"layers": [func(g, e): gseusae_gust(g, e)],
 		"phases": [func(g, e): gseusae_1(g, e), func(g, e): gseusae_2(g, e)],
