@@ -60,6 +60,8 @@ const BOSS_UNLOCK_PRICE := 300
 const SKIN_PRICE := 300
 const BUNDLE_OFF := 0.15
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
+# 보스 러시: 웨이브 없이 보스만 잇는 모드. 니힐을 한 번 쓰러뜨리면 열린다. 차원석은 일반 모드의 이 비율 (임시값). 도감·해금 조건에는 적지 않는다
+const RUSH := {"stones": 0.4}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).
 const DASH := {"dist": 58.0, "time": 0.16, "cd": 1.1, "inv_after": 0.08, "contact_after": 0.6}
 # 대시 이동 방식별 걸리는 시간(초). 거리는 모두 DASH.dist 로 같다 (임시값).

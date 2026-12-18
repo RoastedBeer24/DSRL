@@ -99,8 +99,8 @@ def main():
         new_fmt = "_ending" in doc          # 3차 개편 형식 (중간보스·입장 대화·후일담)
         if new_fmt:
             have = {k for k in doc if not k.startswith("_")}
-            if have != need_all:
-                print(f"[{cid}] 빠진 장면 {sorted(need_all - have)} / 없는 id {sorted(have - need_all)}")
+            if have - {own} != need_all:
+                print(f"[{cid}] 빠진 장면 {sorted(need_all - have)} / 없는 id {sorted(have - need_all - {own})}")
                 bad += 1
 
         def check_line(tag, l, other):

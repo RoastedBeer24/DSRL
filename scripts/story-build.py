@@ -56,7 +56,8 @@ for n, raw in enumerate(open(src, encoding="utf-8"), 1):
     except (ValueError, KeyError, TypeError) as e:
         sys.exit(f"{n}: 형식 오류 ({e}): {line}")
 need = (bosses | mids) - {own}
-if set(scenes) != need: sys.exit(f"빠진 장면: {sorted(need - set(scenes))}  없는 id: {sorted(set(scenes) - need)}")
+# 내 캐릭터였던 보스 장면(own)은 있어도 되고 없어도 된다: 보스 러시에서 자기 자신과 만날 때만 나온다
+if set(scenes) - ({own} if own else set()) != need: sys.exit(f"빠진 장면: {sorted(need - set(scenes))}  없는 id: {sorted(set(scenes) - need - {own})}")
 if set(zones) != set(ids["zones"]): sys.exit(f"구역 다름: {sorted(set(zones) ^ set(ids['zones']))}")
 if home not in ids["zones"]: sys.exit("H 고향 구역이 없음")
 if not ending: sys.exit("E 후일담이 없음")

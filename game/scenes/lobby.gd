@@ -16,6 +16,7 @@ var msg := ""
 var req := {}             # 호스트: 지금 답해야 하는 참여 요청
 var ip_text := ""
 var t := 0.0
+var rush := false         # 호스트가 고른 모드 (보스 러시)
 
 func _init(a) -> void:
 	app = a
@@ -60,7 +61,7 @@ func _on_lost() -> void:
 
 func _on_message(kind: String, data) -> void:
 	if kind == "cancel": req = {}
-	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []))
+	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)))
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
 func _chars() -> Array:
@@ -70,7 +71,7 @@ func _chars() -> Array:
 func _looks() -> Array:
 	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char]
 
-func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = []) -> void:
+func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [], rush_ := false) -> void:
 	_leave()
 	var chs: Array = []
 	for cid in char_ids:
@@ -79,7 +80,7 @@ func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [
 	var Play = load("res://game/scenes/play.gd")
 	# 모습 id 는 캐릭터 순서와 같다. 받은 값이 이상하면(옛 버전·모르는 스킨) Run 이 캐릭터 기본 모습으로 되돌린다
 	var lk: Array = looks.slice(0, chs.size()) if looks.size() >= chs.size() else []
-	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk)))
+	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk, rush_)))
 
 func _btn(i: int) -> Rect2:
 	return Rect2(45, 150 + i * 32, 180, 26)
@@ -169,11 +170,14 @@ func update(dt: float) -> void:
 				net.browse_start()
 				mode = "browse"
 		"ready":
-			if net.role == "host" and (inp.confirm() or inp.tapped(_btn(3))):
+			if net.role == "host" and Content.rush_open(app.save.d) and inp.tapped(_btn(2)):
+				rush = not rush
+				app.snd.play("select")
+			elif net.role == "host" and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
-				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks()})
-				_start(seed_, names, 0, _chars(), _looks())
+				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush})
+				_start(seed_, names, 0, _chars(), _looks(), rush)
 			elif back:
 				net.close()
 				mode = "menu"
@@ -229,7 +233,9 @@ func draw(_c: CanvasItem) -> void:
 			ui.text("%s 님과 연결됐습니다" % net.partner_name, C.W / 2, 150, {"align": "center", "color": Color("9affc8")})
 			var mine = Content.character(app.save.d["char"])
 			ui.text("내 캐릭터  %s" % (mine.name if mine else ""), C.W / 2, 172, {"size": "s", "align": "center", "color": Color("b8a8c8")})
-			if net.role == "host": ui.button(_btn(3), "시작하기", true)
+			if net.role == "host":
+				if Content.rush_open(app.save.d): ui.button(_btn(2), "모드: " + ("보스 러시" if rush else "일반"), false)
+				ui.button(_btn(3), "시작하기", true)
 			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 200, {"size": "s", "align": "center"})
 	if msg != "": ui.text(ui.wrap(msg, C.W - 40, "s"), C.W / 2, C.H - 100, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back(), "뒤로", false)
