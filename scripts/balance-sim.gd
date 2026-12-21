@@ -16,6 +16,7 @@ const Bot = preload("res://game/run/bot.gd")
 
 class FakeApp:
 	var assets
+	var dbg := {"god": false, "hitbox": false}   # 콘솔 /god·/hitbox (런이 본다)
 
 var app := FakeApp.new()
 var dash_farm := false     # 세 번째 인자 dash: 대시가 준비되면 탄 사이로 적극적으로 대시한다 (게이지 측정용)
