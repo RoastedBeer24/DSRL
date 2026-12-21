@@ -575,6 +575,8 @@ static func _wall(c: CanvasItem, g, b) -> void:
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
 
 static func _bullets(c: CanvasItem, g) -> void:
+	var sv = g.app.get("save") if g.app != null else null
+	var hl: bool = sv != null and bool(sv.d.display.get("outline", false))   # 설정: 탄 테두리 강조
 	for b in g.bul:
 		var d: Dictionary = b.b
 		var t: Texture2D = d.tex
@@ -588,11 +590,23 @@ static func _bullets(c: CanvasItem, g) -> void:
 			c.draw_texture(t, -half, Color(1, 1, 1, 0.18 + 0.3 * b.t / b.ghost))
 			continue
 		# 어두운 테두리: 밝은 배경(사막·용암 등)에서도 탄 윤곽이 보이게, 조금 크게 그린 검은 그림자를 먼저 깐다
+		if hl:   # 밝은 테 → 어두운 테 → 탄: 어떤 배경에서도 윤곽이 또렷하다
+			c.draw_set_transform(pos, ang, Vector2(C.BULLET_RIM + 0.35, C.BULLET_RIM + 0.35))
+			c.draw_texture(t, -half, Color(1, 1, 1, 0.55))
 		c.draw_set_transform(pos, ang, Vector2(C.BULLET_RIM, C.BULLET_RIM))
-		c.draw_texture(t, -half, Color(0, 0, 0, C.BULLET_RIM_A))
+		c.draw_texture(t, -half, Color(0, 0, 0, 1.0 if hl else C.BULLET_RIM_A))
 		c.draw_set_transform(pos, ang, Vector2.ONE)
 		if b.blink > 0.0 and int(b.blink * 16.0) % 2 == 0: c.draw_texture(t, -half, Color(2.2, 2.2, 2.2))
 		else: c.draw_texture(t, -half)
+		# 음양 탄은 색에 더해 모양으로도 나눈다: 흰 탄은 바깥 고리, 검은 탄은 가운데 검은 점과 마름모 테
+		if b.pol != 0:
+			c.draw_set_transform(pos, 0.0, Vector2.ONE)
+			var rr: float = maxf(half.x, half.y) + 1.5
+			if b.pol > 0: c.draw_arc(Vector2.ZERO, rr, 0.0, TAU, 16, Color(1, 1, 1, 0.9), 1.0)
+			else:
+				c.draw_circle(Vector2.ZERO, maxf(1.5, rr * 0.35), Color(0.02, 0, 0.05))
+				var dm := PackedVector2Array([Vector2(0, -rr), Vector2(rr, 0), Vector2(0, rr), Vector2(-rr, 0), Vector2(0, -rr)])
+				c.draw_polyline(dm, Color(0.75, 0.45, 1.0, 0.9), 1.0)
 		if d.glow: glow.append([d.glow, Rect2(Vector2.ZERO, d.glow.get_size()), Rect2(-half - Vector2(PAD, PAD), d.glow.get_size()), Transform2D(ang, pos), C.GLOW.bullet])
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
 

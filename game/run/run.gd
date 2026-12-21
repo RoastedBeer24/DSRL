@@ -152,6 +152,10 @@ class Player:
 	var contact_t := 0.0           # 대시가 끝난 뒤 적 몸에 닿아도 맞지 않는 남은 시간
 	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
+	var curses: Array = []         # 받은 저주 id (갈림길의 위험한 거래. 그 판 끝까지)
+	var rerolls := 0               # 남은 다시 뽑기·제외 (자기 화면에서만 쓴다)
+	var banish := 0
+	var banned := {}               # 제외한 강화 id: 이 판에서 다시 나오지 않는다
 
 var _tl_t := 0.0
 var _final_stats: Array = []   # 게스트: 호스트가 끝에 보낸 기록
@@ -232,11 +236,19 @@ var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
 var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
 var rush := false              # 보스 러시: 웨이브 없이 보스만 잇는다. 도감·해금 기록 없음, 내 캐릭터였던 보스도 나온다
+var depth := 0                 # 심도 (0 이면 없음). 양쪽이 같은 값으로 시작한다
+var dep := {}                  # 심도가 붙이는 조건을 모은 것 (depth_rules)
+var practice := {}             # 보스 연습: { boss 보스 id, phase 시작 페이즈, zone 구역 1~, ups 강화를 받나 }. 비어 있으면 아님
+var practice_phase := 0
 
 ## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
-func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := [], rush_ := false) -> void:
+## opt: { depth 심도, practice 보스 연습(위 practice 참고) }
+func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := [], rush_ := false, opt := {}) -> void:
 	app = app_
 	rush = rush_
+	practice = opt.get("practice", {})
+	depth = 0 if not practice.is_empty() else clampi(int(opt.get("depth", 0)), 0, C.DEPTH.max)
+	dep = depth_rules(depth)
 	A = app.assets
 	mode = mode_
 	auth = mode != "guest"
@@ -258,17 +270,55 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		p.name = names[i] if i < names.size() else ""
 		# 공용 강화가 바꾸는 배율. dmg 모든 피해, rate 기본 공격 발사 간격, sub 보조 피해, burst 버스트 피해, bdur 버스트 지속,
 		# finish 약한 적 추가 피해, boss 보스 추가 피해, mom 대시 뒤 추가 피해
-		p.mods = {"charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0,
+		p.mods = {"spd": 1.0, "charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0,
 			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0}
 		p.upgrades = p.def.upgrades() + Content.common_upgrades()
 		for u in p.upgrades: p.up[u.id] = 0
+		if not dep.noreroll:
+			p.rerolls = C.REROLL.reroll
+			p.banish = C.REROLL.banish
 		players.append(p)
 	me = players[me_idx]
 	# 코옵은 공용 목숨 C.COOP.lives 로 시작한다 (강화로 얻는 체력은 공용에 더해진다)
-	max_lives = C.COOP.lives if players.size() > 1 else me.def.stats.max_hp
+	max_lives = maxi(1, (C.COOP.lives if players.size() > 1 else me.def.stats.max_hp) + int(dep.lives))
 	lives = max_lives
 	for p in players: p.def.init(self, p)
 	if auth: begin_zone()
+	if not practice.is_empty(): _setup_practice()
+
+## 심도 d 의 조건을 모은다 (cfg DEPTH.rules: 단계 lv 이하의 것을 모두)
+static func depth_rules(d: int) -> Dictionary:
+	var r := {"bspd": 0.0, "mid_hp": 1.0, "heart": 1.0, "foe_rate": 1.0, "boss_hp": 1.0, "charge": 1.0, "noreroll": false, "lives": 0, "cards": 3}
+	for ru in C.DEPTH.rules:
+		if ru.lv > d: continue
+		match ru.k:
+			"bspd": r.bspd += ru.v
+			"lives": r.lives += ru.v
+			"noreroll": r.noreroll = true
+			"cards": r.cards = mini(r.cards, int(ru.v))
+			_: r[ru.k] *= ru.v
+	return r
+
+## 보스 id 로 싸울 상대를 찾는다: { def, world, mid(중간보스 번호, 아니면 -1) }. 없으면 빈 사전
+static func find_fight(id: String) -> Dictionary:
+	for w in Content.all_worlds():
+		for d in Content.zone_bosses(w):
+			if d.id == id: return {"def": d, "world": w, "mid": -1}
+		var ms = w.get("midbosses")
+		if ms == null: continue
+		for i in ms.size():
+			if ms[i].id == id: return {"def": ms[i], "world": w, "mid": i}
+	return {}
+
+## 보스 연습: 그 보스와 바로 싸운다. 호스트가 판을 세우고, 게스트는 끝난 뒤 보상이 없도록 표시만 한다
+func _setup_practice() -> void:
+	test_tb = true
+	practice_phase = int(practice.get("phase", 0))
+	if not auth: return
+	var f := find_fight(str(practice.get("boss", "")))
+	if f.is_empty(): return
+	var zn: int = C.ZONES + 1 if f.world.final else clampi(int(practice.get("zone", 1)), 1, C.ZONES)
+	setup_test_battle(f.def, f.world, f.mid, zn, bool(practice.get("ups", false)) and players.size() == 1)
 
 # ── 사건 (콘텐츠가 구독한다): kill, midWarn, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
 #    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze, ward
@@ -529,7 +579,7 @@ func _update_director() -> void:
 
 ## 콘솔 /tb: 웨이브 없이 그 보스와 바로 싸운다. zone_n 은 1부터 (C.ZONES + 1 이면 최종 구역).
 ## 그 구역의 보스 앞까지 골랐을 강화 수만큼 무작위로 골라 준다 (구역마다 두 번: 중간·끝. 구역 보스는 그 구역 중간 것까지)
-func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
+func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int, ups := true) -> void:
 	test_tb = true
 	test_mid = mid_i
 	for e in foes: e.dead = true
@@ -544,7 +594,7 @@ func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
 	seen_worlds = {w.id: true}
 	run_worlds = {w.id: true}
 	if mid_i < 0: zone_boss = def
-	var picks: int = zone * 2 + (1 if mid_i < 0 and not is_final else 0)
+	var picks: int = (zone * 2 + (1 if mid_i < 0 and not is_final else 0)) if ups else 0
 	for k in picks:
 		for p in players:
 			var offer: Array = roll_upgrades(p, 3)
@@ -554,6 +604,7 @@ func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
 	spawner = null
 	mid_done = true
 	_enter_zone()
+	out.append(["z", zone, world.id, zone_boss.id if not zone_boss.is_empty() else ""])
 
 ## 결과 화면 기록: 사람마다 st 에 스침 수를 더한 사전
 func stats() -> Array:
@@ -620,7 +671,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var ax: float = mv.x
 			var ay: float = mv.y
 			var foc: bool = ctrl.focus and not p.deny_focus
-			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp
+			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.mods.spd
 			if ice > 0.0:
 				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
 				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag * p.zone_sp / dt
@@ -916,7 +967,12 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 	e.x = W / 2; e.y = -40.0
 	var base: float = def.hp if def.has("hp") else Array(def.phase_t).reduce(func(a, b): return a + b, 0.0) * C.BOSS_REF_DPS
 	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0) * (C.MIDBOSS.hp_k if mid >= 0 else 1.0)
+	e.hp *= dep.mid_hp if mid >= 0 else dep.boss_hp
 	e.mx = e.hp
+	# 보스 연습: 고른 페이즈의 체력에서 시작한다 (싸움이 시작되면 그 페이즈로 넘어간다)
+	if test_tb and practice_phase > 0:
+		var pm := phase_marks(def)
+		e.hp = e.mx * (1.0 - pm[clampi(practice_phase, 0, pm.size() - 1)]) - 0.01
 	e.r = def.r
 	e.state = "enter"
 	# 최종보스: 페이즈 2부터 열 차원을 미리 무작위로 고른다 (같은 세계는 한 번만).
@@ -1108,7 +1164,9 @@ func _update_foes() -> void:
 			else:
 				var gone_: bool = _move_enemy(e)
 				# 화면 아래쪽까지 내려온 적은 쏘지 않는다 (피할 틈이 없어서)
-				if not gone_ and dt > 0.0 and e.def.has("fire") and e.y > 8.0 and e.y < H * 0.68 and not dead: e.def.fire.call(self, e)
+				if not gone_ and dt > 0.0 and e.def.has("fire") and e.y > 8.0 and e.y < H * 0.68 and not dead:
+					dt *= dep.foe_rate   # 심도: 일반 적이 더 자주 쏜다 (쏘는 타이머만 빨리 흐른다)
+					e.def.fire.call(self, e)
 				dt = keep_dt
 				if gone_:
 					e.dead = true
@@ -1223,7 +1281,7 @@ func kill(e: Foe, owner := -1) -> void:
 	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
 	emit("kill", e, owner)
 	out.append(["k", e.id])
-	if not summon and rng.randf() < C.HEART.chance: _drop_heart(e.x, e.y)
+	if not summon and rng.randf() < C.HEART.chance * dep.heart: _drop_heart(e.x, e.y)
 
 # ══ 하트: 일반 적이 가끔 떨어뜨린다. 주우면 체력 1 회복, 가득이면 점수
 func _drop_heart(x: float, y: float) -> void:
@@ -1252,7 +1310,7 @@ func _update_hearts() -> void:
 
 func _pick_heart(h: Dictionary, p: Player) -> void:
 	h.dead = true
-	if lives < max_lives: lives += 1
+	if lives < max_lives and not p.curses.has("noheal"): lives += 1
 	else: score += C.HEART.score
 	out.append(["hp", h.id, lives, p.idx])
 	emit("heal", p)
@@ -1288,6 +1346,11 @@ func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> 
 				o = o.duplicate()
 				o["ghost"] = C.SPAWN_GHOST
 				break
+	if dep.bspd > 0.0:   # 심도: 적 탄이 빨라진다
+		sp *= 1.0 + dep.bspd
+		if o.has("max"):
+			o = o.duplicate()
+			o["max"] = float(o.max) * (1.0 + dep.bspd)
 	_bid += 1
 	var b := _mk_bullet(_bid, x, y, ang, sp, kind, o)
 	if _shooter and not _shooter.dead:
@@ -1630,7 +1693,7 @@ func _all_down() -> void:
 func gain(p: Player, v: float, kit := false) -> void:
 	if not kit and p.def.get("gauge_kit_only") == true: return
 	var was := p.gauge
-	p.gauge = min(100.0, p.gauge + v * p.mods.charge)
+	p.gauge = min(100.0, p.gauge + v * p.mods.charge * dep.charge)
 	if was < 100.0 and p.gauge >= 100.0 and p.local: emit("gaugeFull")
 
 # ══ 플레이어 탄
@@ -1789,7 +1852,7 @@ static func efx_col(c) -> String:
 # ══ 강화
 ## 지금 고를 수 있는 강화인가: 최대 단계 전이고, 조건(available)이 맞고, 이미 고른 카드와 부딪치지 않는다(excl).
 func can_pick(p: Player, u: Dictionary) -> bool:
-	if p.up[u.id] >= u.max: return false
+	if p.up[u.id] >= u.max or p.banned.has(u.id): return false
 	if u.has("available") and not u.available.call(self, p): return false
 	for x in u.get("excl", []):
 		if p.up.get(x, 0) > 0: return false
@@ -1797,9 +1860,10 @@ func can_pick(p: Player, u: Dictionary) -> bool:
 
 ## 이번에 보여 줄 강화 (확정: 구역마다 두 번). 고유 C.PICK.uniq 장 + 공용 C.PICK.common 장.
 ## 공격 카드(cat "atk")는 1장 이상, 수비(cat "def")는 C.PICK.def_max 장까지. 모자라면 다른 쪽에서 채운다.
-func roll_upgrades(p: Player, n: int) -> Array:
+## salt: 같은 차례에 다시 뽑을 때(다시 뽑기·위험한 거래) 다른 장이 나오게 바꾸는 값
+func roll_upgrades(p: Player, n: int, salt := 0) -> Array:
 	var r := RandomNumberGenerator.new()
-	r.seed = hash([rng.seed, zone, p.idx, pick_n])
+	r.seed = hash([rng.seed, zone, p.idx, pick_n, salt])
 	var mine: Array = []
 	var com: Array = []
 	for u in p.upgrades:
@@ -1830,7 +1894,24 @@ func roll_upgrades(p: Player, n: int) -> Array:
 				break
 	return out_
 
+## 강화 고르기 화면의 고른 것을 적용한다 (양쪽에서 같은 id 로 부른다).
+## 갈림길: "ev:rest" 쉼터(목숨 +1, 호스트가 정한다), "ev:deal:<저주 id>" 위험한 거래(저주를 받고 강화를 하나 더 고른다. 아직 고르는 중)
 func apply_upgrade(p: Player, id: String) -> void:
+	if id == "ev:rest":
+		if auth and lives < max_lives:
+			lives += 1
+			out.append(["hl", lives])
+			emit("heal", p)
+		p.set_meta("chose", pick_n)
+		return
+	if id.begins_with("ev:deal:"):
+		add_curse(p, id.substr(8))
+		return
+	# "pre:<id>": 강화는 적용하되 아직 고르는 중 (뒤에 갈림길이 남았다)
+	if id.begins_with("pre:"):
+		apply_upgrade(p, id.substr(4))
+		p.remove_meta("chose")
+		return
 	for u in p.upgrades:
 		if u.id != id: continue
 		if not u.get("instant", false):
@@ -1839,6 +1920,28 @@ func apply_upgrade(p: Player, id: String) -> void:
 		if u.has("apply"): u.apply.call(self, p, p.up[id])
 		p.set_meta("chose", pick_n)
 		emit("upgrade", u, p)
+
+## 저주를 건다 (cfg CURSES). 양쪽에서 같은 순서로 불린다
+func add_curse(p: Player, cid: String) -> void:
+	if p.curses.has(cid): return
+	var cu: Dictionary = {}
+	for c in C.CURSES:
+		if c.id == cid: cu = c
+	if cu.is_empty(): return
+	p.curses.append(cid)
+	p.picked.append("저주: " + cu.name)
+	match cid:
+		"dash_cd": p.mods.dash_cd *= cu.v
+		"slow": p.mods.spd *= cu.v
+		"charge": p.mods.charge *= cu.v
+		"inv": p.mods.inv -= C.INV_TIME * cu.v
+	emit("curse", cu, p)
+
+## 위험한 거래에서 받을 저주: 아직 없는 것 중 하나 (판의 시드·구역·사람으로 정해져 양쪽이 같다). 다 받았으면 빈 문자열
+func deal_curse(p: Player) -> String:
+	var left: Array = C.CURSES.filter(func(c): return not p.curses.has(c.id))
+	if left.is_empty(): return ""
+	return left[absi(hash([rng.seed, zone, p.idx, "curse"])) % left.size()].id
 
 # ══ 코옵 동기화
 ## 호스트 → 게스트: 자주 바뀌는 상태.

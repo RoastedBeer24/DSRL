@@ -312,9 +312,11 @@ func _place_field() -> void:
 	field.size = field_rect.size * px
 
 ## 입력칸을 연다. r 는 게임 좌표, align 은 HORIZONTAL_ALIGNMENT_*.
-func field_open(text: String, max_len: int, r: Rect2, align := HORIZONTAL_ALIGNMENT_LEFT, color := Color("9affc8")) -> void:
+## keep: 엔터로 확정해도 편집을 끝내지 않는다 (콘솔처럼 이어서 입력하는 곳)
+func field_open(text: String, max_len: int, r: Rect2, align := HORIZONTAL_ALIGNMENT_LEFT, color := Color("9affc8"), keep := false) -> void:
 	field_rect = r
 	field_done = false
+	field.keep_editing_on_text_submit = keep
 	field.max_length = max_len
 	field.text = text
 	field.alignment = align
@@ -322,7 +324,14 @@ func field_open(text: String, max_len: int, r: Rect2, align := HORIZONTAL_ALIGNM
 	_place_field()
 	field.visible = true
 	field.grab_focus.call_deferred()
+	field.edit.call_deferred()
 	field.caret_column = text.length()
+
+## 확정 뒤 다시 입력을 받는다 (편집이 끝났으면 다시 켠다. 휴대폰 키보드도 다시 뜬다)
+func field_resume() -> void:
+	if not field.visible: return
+	if not field.has_focus(): field.grab_focus()
+	if not field.is_editing(): field.edit()
 
 func field_close() -> void:
 	field.release_focus()

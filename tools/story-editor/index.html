@@ -66,6 +66,43 @@ main{max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 60px}
 #msg.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
 .hide{display:none!important}
+#csel{display:none}
+.lore h3{cursor:pointer;display:flex;align-items:center;gap:6px}
+.lore h3::before{content:"▸";font-size:14px;color:var(--dim);transition:transform .15s}
+.lore.open h3::before{transform:rotate(90deg)}
+.lore .lbody{margin-top:8px}
+.lore:not(.open) .lbody{display:none}
+@media(max-width:760px){
+  header{padding:10px 12px 0;position:sticky;top:0;z-index:5}
+  header h1{font-size:24px}
+  header p{display:none}
+  nav button{flex:1;padding:10px 6px;font-size:15px}
+  main{padding:10px 10px 80px}
+  .side{display:none!important}
+  #csel{display:block;flex:2 1 0!important;font-size:16px}
+  .tools{position:sticky;top:var(--hh,86px);z-index:4;background:var(--bg);padding:6px 0;margin:0 0 6px;gap:6px}
+  .tools input,.tools select{min-height:40px;padding:6px 8px}
+  .tools input{flex:1 1 100%;order:3}
+  .tools select#kind{flex:1 1 0}
+  .tools button{min-height:40px;padding:6px 10px}
+  #v-lore .tools input{flex:1 1 0;order:0}
+  #v-lore .tools{position:static}
+  .ln .who{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+  .ln .who small,.ln .kind{display:inline}
+  .lore:not(.open) h3{margin:0}
+  .scene>h3{font-size:19px;padding:10px 12px 2px}
+  .scene>.sub{padding:0 12px 8px}
+  .ln{padding:10px 12px;gap:6px}
+  .ln .acts button{min-height:40px}
+  .form .row>*{flex:1 1 100%}
+  .form button{min-height:46px}
+  textarea{min-height:120px}
+  .lore{padding:12px}
+  .lore h3{font-size:18px}
+  .lore.l3 h3{font-size:16px}
+  .lore pre{max-height:none;font-size:15px}
+  #msg{bottom:24px}
+}
 </style>
 </head>
 <body>
@@ -84,6 +121,7 @@ main{max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 60px}
       <div class="side" id="chars"></div>
       <div>
         <div class="tools">
+          <select id="csel" aria-label="캐릭터"></select>
           <input id="q" type="search" placeholder="이 캐릭터의 대사 찾기 (글자·보스 이름)">
           <select id="kind"><option value="">모든 장면</option><option value="b">보스</option><option value="m">중간보스</option><option value="z">구역 입장</option><option value="e">후일담</option><option value="ed">고친 줄만</option></select>
         </div>
@@ -117,6 +155,8 @@ main{max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 60px}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let meta=null,lore=[],cur='',rows=[],db=null;
+const shown=new Set();   // 설정 탭에서 펼친 칸
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');addEventListener('resize',hh);hh();
 const edits={},lored={},lnew={};
 const cache={};
 let openKey='',openLore='';
@@ -134,10 +174,13 @@ async function load(){
   tab(t);
 }
 function drawChars(){
+  $('csel').innerHTML=meta.chars.map(c=>{const n=Object.values(edits).filter(e=>e.cid===c.id).length;
+    return `<option value="${esc(c.id)}"${c.id===cur?' selected':''}>${esc(c.n)} · ${esc(c.t)}${n?' ('+n+' 고침)':''}</option>`}).join('');
   $('chars').innerHTML=meta.chars.map(c=>{const n=Object.values(edits).filter(e=>e.cid===c.id).length;
     return `<button data-c="${esc(c.id)}" aria-current="${c.id===cur}"><span>${esc(c.n)}<br><small>${esc(c.t)}</small></span><small>${n?n+' 고침':''}</small></button>`}).join('');
 }
 $('chars').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)};
+$('csel').onchange=e=>pick(e.target.value);
 async function pick(c){
   cur=c;openKey='';try{localStorage.setItem('dsrl-char',c)}catch(e){}
   drawChars();$('scenes').innerHTML='<p class="empty">불러오는 중…</p>';
@@ -181,7 +224,7 @@ function line(r){
 $('scenes').onclick=async ev=>{
   const b=ev.target.closest('button[data-act]');if(!b)return;
   const ln=b.closest('.ln'),k=ln.dataset.k,id=kid(cur,k),r=rows.find(x=>x.k===k);
-  if(b.dataset.act==='edit'){openKey=openKey===id?'':id;drawScenes();if(openKey)$('f-text')?.focus();return}
+  if(b.dataset.act==='edit'){openKey=openKey===id?'':id;drawScenes();if(openKey){const f=$('f-text');f?.focus({preventScroll:true});f?.closest('.ln')?.scrollIntoView({block:'center',behavior:'smooth'})}return}
   if(!db){toast('저장소에 연결되지 않았습니다');return}
   if(b.dataset.act==='save'){
     const text=$('f-text').value.trim(),face=$('f-face').value.trim(),note=$('f-note').value.trim();
@@ -196,22 +239,24 @@ $('q').oninput=drawScenes;$('kind').onchange=drawScenes;
 function drawLore(){
   const q=$('lq').value.trim();
   const news=Object.entries(lnew).sort((a,b)=>(a[1].at||'').localeCompare(b[1].at||''));
-  let h=news.filter(([i,n])=>!q||(n.h+n.b).includes(q)).map(([i,n])=>`<div class="lore ed" data-n="${esc(i)}"><h3>${esc(n.h)}<span class="tag${n.status==='applied'?' done':''}">${n.status==='applied'?'반영됨':'새 설정'}</span></h3><pre>${esc(n.b)}</pre><div class="row" style="display:flex;gap:8px;margin-top:8px"><button data-act="ndel">지우기</button></div></div>`).join('');
+  let h=news.filter(([i,n])=>!q||(n.h+n.b).includes(q)).map(([i,n])=>`<div class="lore ed${q||shown.has('n:'+i)?' open':''}" data-n="${esc(i)}"><h3 data-act="fold">${esc(n.h)}<span class="tag${n.status==='applied'?' done':''}">${n.status==='applied'?'반영됨':'새 설정'}</span></h3><div class="lbody"><pre>${esc(n.b)}</pre><div class="row" style="display:flex;gap:8px;margin-top:8px"><button data-act="ndel">지우기</button></div></div></div>`).join('');
   h+=lore.filter(s=>{const e=lored[s.id];return !q||(s.h+s.b+(e?.body||'')+(e?.note||'')).includes(q)}).map(s=>{
     const e=lored[s.id],open=openLore===s.id,body=e&&e.body?e.body:s.b;
-    let x=`<div class="lore l${s.l}${e?' ed':''}" data-s="${esc(s.id)}"><h3>${esc(s.h)}${e?`<span class="tag${e.status==='applied'?' done':''}">${e.status==='applied'?'반영됨':'고침'}</span>`:''}</h3>`;
+    const isOpen=open||!!q||shown.has(s.id);
+    let x=`<div class="lore l${s.l}${e?' ed':''}${isOpen?' open':''}" data-s="${esc(s.id)}"><h3 data-act="fold">${esc(s.h)}${e?`<span class="tag${e.status==='applied'?' done':''}">${e.status==='applied'?'반영됨':'고침'}</span>`:''}</h3><div class="lbody">`;
     if(open)x+=`<div class="form"><textarea id="l-body" style="min-height:260px" aria-label="설정 내용">${esc(body)}</textarea><input id="l-note" value="${esc(e?e.note:'')}" placeholder="변경 메모 (선택)" aria-label="변경 메모"><div class="row"><button class="pri" data-act="lsave">저장</button><button data-act="ledit">닫기</button>${e?'<button data-act="ldel">변경안 지우기</button>':''}</div></div>`;
     else x+=`<pre>${esc(body)}</pre>${e&&e.note?`<div class="note" style="color:var(--vio);font-size:13px;margin-top:6px">메모: ${esc(e.note)}</div>`:''}<div style="margin-top:8px"><button data-act="ledit">고치기</button></div>`;
-    return x+'</div>'}).join('');
+    return x+'</div></div>'}).join('');
   $('lores').innerHTML=h||'<p class="empty">맞는 설정이 없습니다.</p>';
 }
 $('lq').oninput=drawLore;
 $('lores').onclick=async ev=>{
-  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act;
+  if(a==='fold'){const box=b.closest('.lore'),key=box.dataset.s||('n:'+box.dataset.n);if(shown.has(key))shown.delete(key);else shown.add(key);box.classList.toggle('open');return}
   if(a==='ndel'){const i=b.closest('[data-n]').dataset.n;if(!db)return;try{await db.doc('lorenew/'+i).delete();delete lnew[i];drawLore();count();toast('지웠습니다')}catch(e){toast('지우지 못했습니다')}return}
   const id=b.closest('[data-s]').dataset.s,s=lore.find(x=>x.id===id);
-  if(a==='ledit'){openLore=openLore===id?'':id;drawLore();if(openLore)$('l-body')?.focus();return}
+  if(a==='ledit'){openLore=openLore===id?'':id;shown.add(id);drawLore();if(openLore)$('l-body')?.focus();return}
   if(!db){toast('저장소에 연결되지 않았습니다');return}
   if(a==='lsave'){
     const body=$('l-body').value,note=$('l-note').value.trim();

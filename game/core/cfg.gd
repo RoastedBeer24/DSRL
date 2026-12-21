@@ -109,3 +109,51 @@ const COL_BG := Color("0c0814")
 const GLOW_LEVELS := [0.35, 0.6, 0.9]
 const GLOW := {"bullet": Color(0.85, 0.85, 0.85)}
 const P_COLORS := [Color("ff8ab8"), Color("7fd4ff")]   # 플레이어 1, 2 구분 색
+
+# ── 심도 (니힐 격파 뒤 열리는 단계형 난이도). 단계 lv 이상이면 그 조건이 붙는다 (아래 단계 조건은 모두 포함). 수치는 임시값
+# k: bspd 적 탄 속도(더함), mid_hp 중간보스 체력 배율, heart 하트 확률 배율, foe_rate 일반 적 공격 빠르기 배율,
+#    boss_hp 보스 체력 배율, charge 버스트 충전 배율, noreroll 다시 뽑기·제외 불가, lives 시작 목숨(더함), cards 강화 선택지 수
+const DEPTH := {
+	"max": 10,
+	"stones": 0.1,      # 차원석 × (1 + stones × 심도)
+	"rules": [
+		{"lv": 1, "k": "bspd", "v": 0.10, "text": "적 탄 속도 +10%"},
+		{"lv": 2, "k": "mid_hp", "v": 1.25, "text": "중간보스 체력 +25%"},
+		{"lv": 3, "k": "heart", "v": 0.5, "text": "회복 하트가 절반만 나온다"},
+		{"lv": 4, "k": "foe_rate", "v": 1.2, "text": "일반 적이 20% 더 자주 쏜다"},
+		{"lv": 5, "k": "boss_hp", "v": 1.2, "text": "보스 체력 +20%"},
+		{"lv": 6, "k": "charge", "v": 0.75, "text": "버스트 충전 -25%"},
+		{"lv": 7, "k": "noreroll", "v": 1, "text": "다시 뽑기·제외를 쓸 수 없다"},
+		{"lv": 8, "k": "bspd", "v": 0.10, "text": "적 탄 속도 +10% 더"},
+		{"lv": 9, "k": "lives", "v": -1, "text": "시작 목숨 -1"},
+		{"lv": 10, "k": "cards", "v": 2, "text": "강화 선택지 3장 → 2장"},
+	],
+}
+
+# ── 강화 고르기 편의: 한 판에 다시 뽑기·제외 횟수 (심도 7 이상에서는 없음). 임시값
+const REROLL := {"reroll": 2, "banish": 1}
+
+# ── 갈림길 (구역 중간 강화 뒤): 쉼터(목숨 +1) 또는 위험한 거래(강화 하나 더 + 무작위 저주). 저주는 그 판 끝까지. 임시값
+const CURSES := [
+	{"id": "dash_cd", "name": "무거운 발", "text": "대시 대기 시간 +30%", "v": 1.3},
+	{"id": "slow", "name": "족쇄", "text": "이동 속도 -10%", "v": 0.9},
+	{"id": "noheal", "name": "메마른 손", "text": "하트를 주워도 회복되지 않는다", "v": 0},
+	{"id": "charge", "name": "흐린 마음", "text": "버스트 충전 -30%", "v": 0.7},
+	{"id": "inv", "name": "얇은 몸", "text": "맞은 뒤 무적 시간 -30%", "v": 0.3},
+]
+
+# ── 배지: 보스 하나 × 캐릭터 하나마다. 처음 딸 때 차원석 (임시값)
+const BADGES := [
+	{"id": "down", "name": "격파", "color": "ffd24a"},
+	{"id": "nohit", "name": "노히트", "color": "9affc8"},
+	{"id": "noburst", "name": "버스트 없이", "color": "ff9ad8"},
+	{"id": "nodash", "name": "대시 없이", "color": "8ad4ff"},
+]
+const BADGE_STONES := 10
+
+# ── 판 기록: 최근 몇 개까지 (1구역 이상 돌파한 판만)
+const HISTORY_MAX := 20
+
+# ── 손맛: 페이즈를 끊을 때 잠깐 멈추는 시간(초), 피해 숫자를 모아 띄우는 간격
+const HITSTOP := 0.12
+const DMGNUM := {"gap": 0.25, "life": 0.7, "rise": 18.0}

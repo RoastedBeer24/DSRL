@@ -21,6 +21,8 @@ var next_btn := Rect2(C.W - 40, 122, 26, 100)
 var pv_btn := Rect2(14, 442, 96, 24)
 var art_btn := Rect2(114, 442, 86, 24)    # 도트·초상화 보기 (codex_art.gd). 키: Tab
 var close_btn := Rect2(204, 442, 52, 24)
+var prac_btn := Rect2(14, 414, 120, 22)    # 보스 연습 (한 번 쓰러뜨린 보스만, practice.gd)
+var badge_btn := Rect2(138, 414, 118, 22)  # 이 보스의 배지 (badges.gd 보스별)
 var body: Array = []       # [글, x, 영역 안 y, 색]
 var hits: Array = []       # [영역 안 y0, y1, 페이즈 번호] 누르면 그 페이즈 미리보기
 var body_h := 0.0
@@ -50,7 +52,7 @@ func _pick(i: int) -> void:
 func _layout() -> void:
 	var ui = app.ui
 	var tx: Dictionary = Content.codex_text().get(def.id, {})
-	view = Rect2(box.position.x + 4.0, 230.0, box.size.x - 8.0, pv_btn.position.y - 236.0)
+	view = Rect2(box.position.x + 4.0, 230.0, box.size.x - 8.0, prac_btn.position.y - 236.0)
 	var bx: float = box.position.x + PAD
 	var bw: float = box.size.x - PAD * 2.0 - 6.0
 	var y := 0.0
@@ -182,6 +184,16 @@ func update(dt: float) -> void:
 	if inp.confirm() or inp.tapped(pv_btn):
 		_preview(0)
 		return
+	if inp.tapped(prac_btn):
+		if _beaten():
+			app.snd.play("select")
+			app.push(load("res://game/scenes/practice.gd").new(app, {"boss": def.id, "phase": 0, "zone": 1, "ups": false}))
+		else: app.snd.play("pop")
+		return
+	if inp.tapped(badge_btn):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/badges.gd").new(app, def.id))
+		return
 	if inp.key_hit(KEY_TAB) or inp.tapped(art_btn):
 		app.snd.play("select")
 		app.push(load("res://game/scenes/codex_art.gd").new(app, it))
@@ -244,6 +256,8 @@ func draw(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(tx, view.position.y, 2, view.size.y), Color(0.25, 0.2, 0.35))
 		var th: float = max(16.0, view.size.y * view.size.y / body_h)
 		c.draw_rect(Rect2(tx, view.position.y + (view.size.y - th) * scroll / ms, 2, th), col)
+	ui.button(prac_btn, "보스 연습" if _beaten() else "연습 (격파 후)", false, {"size": "s"} if _beaten() else {"size": "s", "color": Color("8a7a9a")})
+	ui.button(badge_btn, "배지", false, {"size": "s"})
 	ui.button(pv_btn, "패턴 미리보기", true, {"size": "s"})
 	ui.button(art_btn, "도트·초상화", false, {"size": "s"})
 	ui.button(close_btn, "닫기", false, {"size": "s"})
@@ -288,3 +302,7 @@ func _draw_stage(c: CanvasItem, w) -> void:
 
 func state() -> Dictionary:
 	return {"screen": "codex_entry", "id": def.id, "scroll": scroll, "body_h": body_h}
+
+## 한 번이라도 쓰러뜨린 보스인가 (연습은 그 뒤에 열린다)
+func _beaten() -> bool:
+	return int(app.save.d.codex.get(def.id, {}).get("down", 0)) > 0

@@ -65,6 +65,14 @@ main.gd (Control, 창 전체)
 보스 상태: `enter`(등장, 무적) → `fight` ⇄ `shift`(페이즈 전환, 무적) → `down`(쓰러짐. 격파 대화가 끝날 때까지 남는다) → `leave`(물러남).
 `fight` 중이어도 화면 밖에 나가 있으면 무적이다(`boss_invuln(e)` = `e.state != "fight" or foe_away(e) or e.v.dodge > e.t` — 뒤의 것은 보스의 회피: 패턴이 `e.v.dodge` 에 무적이 끝날 시각(`e.t` 기준)을 적는다. 균열의 시안이 쓴다(`rift_scifi.gd` `dodge_step`). 게스트는 `e.v` 를 모르므로 체력 막대의 무적 색은 호스트 화면에만 나오고, 잔상·윤곽은 표시 광선 `"x-dodge"` 를 보고 양쪽이 그린다, 아래 '화면 밖으로 나가는 보스'). `down` 상태의 보스가 화면 밖·가장자리에 있었으면 화면 안(x 40~W-40, y 50~H/2)으로 끌려 들어와 쓰러지는 모습이 보인다.
 
+## 심도·저주·배지·연습·판 기록
+
+- **심도:** `Run.new(..., opt)` 의 `opt.depth`. `Run.depth_rules(d)` 가 `cfg.gd` DEPTH 표를 모아 `g.dep` 로 둔다 — 탄 속도(`shoot`), 보스·중간보스 체력(`spawn_boss`), 하트(`kill`), 일반 적 쏘는 빠르기(`_update_foes` 에서 fire 를 부를 때만 dt 를 늘린다), 버스트 충전(`gain`), 시작 목숨, 다시 뽑기, 강화 장 수(upgrade.gd). 코옵은 호스트가 시작 신호에 실어 보내 양쪽이 같은 값으로 만든다. 열기는 play.gd `_finish`.
+- **강화 고르기의 특수 id** (`apply_upgrade`, 코옵 "up" 으로 그대로 오간다): `pre:<id>` 강화는 적용하되 아직 고르는 중(갈림길이 남음), `ev:rest` 쉼터(호스트가 목숨 +1), `ev:deal:<저주>` 저주(`add_curse`, 받을 저주는 `deal_curse` 가 시드로 정해 양쪽이 같다). 다시 뽑기·제외는 자기 화면에서만 (`roll_upgrades` 의 salt, `p.banned`).
+- **배지:** play.gd 가 보스가 나올 때 `bf` 를 비우고 내 기체의 피격·결계·버스트·대시 사건을 적어 두었다가 `bossDown` 에서 `save.d.badges[보스][캐릭터][배지] = 심도` 로 남긴다.
+- **보스 연습:** `opt.practice` = { boss, phase, zone, ups }. `_setup_practice` 가 `setup_test_battle` 을 쓰고(호스트), 시작 페이즈는 `spawn_boss` 가 체력을 그 페이즈 경계로 깎아 시작한다. 게스트는 `test_tb` 만 켠다. 끝나면 practice.gd(코옵은 방)로 돌아간다.
+- **판 기록:** play.gd `_history`. `save.d.history` 앞에 넣고 20개까지.
+
 ## 빛 번짐 (VFX)
 
 탄·이펙트는 망점 없는 매끈한 그림(흰 심지 → 밝은 색 → 본색 → 옅어지는 테)이고, 둘레의 빛은 게임이 더한다.

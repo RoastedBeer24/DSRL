@@ -16,7 +16,11 @@ var msg := ""
 var req := {}             # 호스트: 지금 답해야 하는 참여 요청
 var ip_text := ""
 var t := 0.0
-var rush := false         # 호스트가 고른 모드 (보스 러시)
+var rush := false         # 호스트가 고른 모드가 보스 러시인가 (lmode 와 같이 움직인다)
+var lmode := "normal"     # 호스트가 고른 모드: normal 일반, rush 보스 러시, practice 보스 연습
+var depth := 0            # 호스트가 고른 심도 (일반·러시)
+var pr := {}              # 보스 연습: { boss, phase } (호스트가 고른다. 고를 수 있는 보스는 호스트가 쓰러뜨린 보스)
+var host_cfg := {}        # 게스트: 호스트가 알려 준 모드 요약 { text }
 var peer_in := true       # 상대도 방(로비)에 있다. 한 판이 끝나고 돌아오면 상대가 올 때까지 false
 var peer_char := ""       # 방: 상대가 고른 캐릭터 id 와 모습 (서로 "char" 로 알린다)
 var peer_look := ""
@@ -25,10 +29,15 @@ var away := false         # 방: 내가 그런 화면을 열었다 (돌아오면
 const TOOLS := [["정보", "info"], ["상점", "shop"], ["도감", "codex"], ["설정", "settings"]]
 
 ## room: 한 판이 끝나고 연결을 유지한 채 방으로 돌아왔다
-func _init(a, room := false, rush_ := false) -> void:
+func _init(a, room := false, rush_ := false, prac := {}) -> void:
 	app = a
 	net = app.net
 	rush = rush_
+	lmode = "rush" if rush_ else "normal"
+	depth = clampi(int(app.save.d.get("depth", 0)), 0, int(app.save.d.get("depth_max", 0)))
+	if not prac.is_empty():
+		lmode = "practice"
+		pr = {"boss": str(prac.get("boss", "")), "phase": int(prac.get("phase", 0))}
 	if room:
 		if net.coop():
 			mode = "ready"
@@ -65,6 +74,7 @@ func _on_joined(_info: Dictionary) -> void:
 		peer_char = net.partner_char
 		peer_look = net.partner_look
 	_send_char()
+	if net.role == "host": _send_cfg()
 	msg = ""
 	app.snd.play("powerup")
 
@@ -93,6 +103,7 @@ func _on_message(kind: String, data) -> void:
 		peer_busy = false
 		if kind == "room": net.send("room2", null)
 		_send_char()
+		if net.role == "host": _send_cfg()
 	elif kind == "char" and data is Dictionary:
 		peer_char = str(data.get("char", ""))
 		peer_look = str(data.get("look", peer_char))
@@ -100,7 +111,8 @@ func _on_message(kind: String, data) -> void:
 			net.partner_char = peer_char
 			net.partner_look = peer_look
 	elif kind == "busy": peer_busy = bool(data)
-	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)))
+	elif kind == "cfg" and data is Dictionary: host_cfg = data
+	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)), {"depth": int(data.get("depth", 0)), "practice": data.get("practice", {})})
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
 func _chars() -> Array:
@@ -149,7 +161,7 @@ func _open_tool(what: String) -> void:
 	net.send("busy", true)
 	app.push(sc)
 
-func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [], rush_ := false) -> void:
+func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [], rush_ := false, opt := {}) -> void:
 	_leave()
 	# 지난 판에 받아 두고 못 꺼낸 것을 비운다
 	net.in_events.clear(); net.in_reqs.clear()
@@ -161,7 +173,43 @@ func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [
 	var Play = load("res://game/scenes/play.gd")
 	# 모습 id 는 캐릭터 순서와 같다. 받은 값이 이상하면(옛 버전·모르는 스킨) Run 이 캐릭터 기본 모습으로 되돌린다
 	var lk: Array = looks.slice(0, chs.size()) if looks.size() >= chs.size() else []
-	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk, rush_)))
+	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk, rush_, opt)))
+
+## 호스트가 연습에 고를 수 있는 보스 (호스트가 한 번 쓰러뜨린 보스, 도감 차례)
+func _prac_list() -> Array:
+	return Content.codex_entries().map(func(en): return en.def).filter(func(d): return int(app.save.d.codex.get(d.id, {}).get("down", 0)) > 0)
+
+## 고를 수 있는 모드 차례
+func _modes() -> Array:
+	var m := ["normal"]
+	if Content.rush_open(app.save.d): m.append("rush")
+	if not _prac_list().is_empty(): m.append("practice")
+	return m
+
+static func _mode_name(m: String) -> String:
+	return {"normal": "일반", "rush": "보스 러시", "practice": "보스 연습"}.get(m, m)
+
+## 모드 줄 아래의 고르기 칸 (심도, 또는 연습할 보스·페이즈)
+func _opt(i: int) -> Rect2:
+	return Rect2(20, 332 + i * 26, C.W - 40, 22)
+
+func _oarr(i: int, dir: int) -> Rect2:
+	var r := _opt(i)
+	return Rect2(r.position.x + 2 if dir < 0 else r.end.x - 28, r.position.y, 26, 22)
+
+func _prac_def() -> Dictionary:
+	for d in _prac_list():
+		if d.id == str(pr.get("boss", "")): return d
+	return {}
+
+## 호스트: 고른 모드를 상대 화면에 알린다
+func _send_cfg() -> void:
+	var tx: String = _mode_name(lmode)
+	if lmode == "practice":
+		var d := _prac_def()
+		if not d.is_empty(): tx += " · %s %d페이즈" % [d.name, int(pr.get("phase", 0)) + 1]
+	elif depth > 0: tx += " · 심도 %d" % depth
+	net.send("cfg", {"text": tx})
 
 func _btn(i: int) -> Rect2:
 	return Rect2(45, 150 + i * 32, 180, 26)
@@ -268,17 +316,48 @@ func update(dt: float) -> void:
 				if inp.tapped(_tool(i)):
 					_open_tool(TOOLS[i][1])
 					return
-			if net.role == "host" and Content.rush_open(app.save.d) and inp.tapped(_btn(2)):
-				rush = not rush
+			var modes: Array = _modes()
+			if not modes.has(lmode): lmode = "normal"
+			if net.role == "host" and lmode == "practice" and _prac_def().is_empty(): pr = {"boss": _prac_list()[0].id, "phase": 0}
+			if net.role == "host" and modes.size() > 1 and inp.tapped(_btn(2)):
+				lmode = modes[posmod(modes.find(lmode) + 1, modes.size())]
+				rush = lmode == "rush"
 				app.snd.play("select")
+				_send_cfg()
+			elif net.role == "host" and _host_opts(inp):
+				_send_cfg()
 			elif net.role == "host" and peer_in and not peer_busy and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
-				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush})
-				_start(seed_, names, 0, _chars(), _looks(), rush)
+				var prac: Dictionary = {"boss": pr.boss, "phase": int(pr.phase), "zone": 1, "ups": false} if lmode == "practice" else {}
+				var dp: int = depth if lmode != "practice" else 0
+				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush, "depth": dp, "practice": prac})
+				_start(seed_, names, 0, _chars(), _looks(), rush, {"depth": dp, "practice": prac})
 			elif back:
 				net.close()
 				mode = "menu"
+
+## 호스트: 심도·연습 보스·페이즈의 ◀▶. 바뀌었으면 true
+func _host_opts(inp) -> bool:
+	var ch := false
+	if lmode == "practice":
+		var ls: Array = _prac_list()
+		var bi: int = maxi(0, ls.map(func(d): return d.id).find(str(pr.get("boss", ""))))
+		for d in [-1, 1]:
+			if inp.tapped(_oarr(0, d)):
+				pr = {"boss": ls[posmod(bi + d, ls.size())].id, "phase": 0}
+				ch = true
+			if inp.tapped(_oarr(1, d)):
+				var pd := _prac_def()
+				if not pd.is_empty(): pr.phase = posmod(int(pr.phase) + d, pd.phases.size())
+				ch = true
+	elif int(app.save.d.get("depth_max", 0)) > 0:
+		for d in [-1, 1]:
+			if inp.tapped(_oarr(0, d)):
+				depth = posmod(depth + d, int(app.save.d.depth_max) + 1)
+				ch = true
+	if ch: app.snd.play("pop")
+	return ch
 
 func _host_row(i: int) -> Rect2:
 	return Rect2(20, 120 + i * 30, C.W - 40, 26)
@@ -340,10 +419,28 @@ func draw(_c: CanvasItem) -> void:
 			for i in TOOLS.size(): ui.button(_tool(i), TOOLS[i][0], false, {"size": "s"})
 			if peer_busy: ui.text("%s 님이 메뉴를 보는 중%s" % [net.partner_name, dots], C.W / 2, 280, {"size": "s", "align": "center", "color": Color("ffb8a0")})
 			if net.role == "host":
-				if Content.rush_open(app.save.d): ui.button(_btn(2), "모드: " + ("보스 러시" if rush else "일반"), false)
+				if _modes().size() > 1: ui.button(_btn(2), "모드: " + _mode_name(lmode), false)
+				var rows: Array = []
+				if lmode == "practice":
+					var pd := _prac_def()
+					if not pd.is_empty():
+						var pn: Array = pd.get("phase_names", [])
+						var ph: int = int(pr.get("phase", 0))
+						rows = [["보스", pd.name, Color(pd.color)], ["시작 페이즈", "%d %s" % [ph + 1, pn[ph] if ph < pn.size() else ""], Color.WHITE]]
+				elif int(app.save.d.get("depth_max", 0)) > 0:
+					rows = [["심도", "%d" % depth if depth > 0 else "끔", Color("ff9a6a")]]
+				for i in rows.size():
+					var r := _opt(i)
+					ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("5a4a7a"))
+					ui.text("◀", _oarr(i, -1).get_center().x, r.position.y + 5, {"size": "s", "align": "center", "color": rows[i][2]})
+					ui.text("▶", _oarr(i, 1).get_center().x, r.position.y + 5, {"size": "s", "align": "center", "color": rows[i][2]})
+					var lb: String = "%s  %s" % [rows[i][0], rows[i][1]]
+					ui.text(lb, C.W / 2, r.position.y + 5, {"size": "s", "align": "center", "color": rows[i][2]})
 				if peer_in and not peer_busy: ui.button(_btn(3), "시작하기", true)
 				else: ui.text("%s 님이 방으로 돌아오기를 기다리는 중%s" % [net.partner_name, dots], C.W / 2, 254, {"size": "s", "align": "center", "color": Color("b8a8c8")})
-			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 254, {"size": "s", "align": "center"})
+			else:
+				ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 254, {"size": "s", "align": "center"})
+				if host_cfg.has("text"): ui.text("모드: " + str(host_cfg.text), C.W / 2, 222, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 	if msg != "": ui.text(ui.wrap(msg, C.W - 40, "s"), C.W / 2, C.H - 100, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back(), "뒤로", false)
 

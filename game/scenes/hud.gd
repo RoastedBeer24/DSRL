@@ -57,7 +57,13 @@ static func draw(app, g, play) -> void:
 		if inv and e.state != "down": hc = Color.WHITE if int(g.time * 8.0) % 2 == 0 else Color("b8b8d8")
 		ui.rect(10, 32, roundf(bw * hpk), 4, hc)
 		var marks: Array = g.phase_marks(e.def)
-		for i in range(1, pn): ui.rect(10 + roundf(bw * (1.0 - marks[i])), 32, 1, 4, Color("08060c"))
+		# 페이즈 경계 눈금: 아직 남은 경계는 막대 위아래로 튀어나온 금색, 지난 경계는 어두운 금
+		for i in range(1, pn):
+			var mx: float = 10 + roundf(bw * (1.0 - marks[i]))
+			if i > e.phase:
+				ui.rect(mx - 1, 28, 3, 12, Color("08060c"))
+				ui.rect(mx, 29, 1, 10, Color("ffd24a"))
+			else: ui.rect(mx, 32, 1, 4, Color("08060c"))
 		if e.state == "shift": ui.text("무적", C.W / 2, 40, {"size": "s", "align": "center", "color": Color.WHITE, "alpha": 0.6 + 0.4 * sin(g.time * 10.0)})
 		# 차원이 열릴 때: 가운데에 연 세계의 이름
 		if g.portal > 0.35:

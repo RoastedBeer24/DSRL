@@ -14,7 +14,8 @@ static func defaults() -> Dictionary:
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
 		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true},
-		"display": {"fullscreen": false, "fit": "auto", "shake": true, "flash": true, "glow": 1, "fps": false, "cutin": true},
+		"display": {"fullscreen": false, "fit": "auto", "shake": true, "shake_lv": 2, "flash": true, "glow": 1, "fps": false, "cutin": true,
+			"dim": 0.0, "outline": false, "dmgnum": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
@@ -22,6 +23,12 @@ static func defaults() -> Dictionary:
 		"codex": {}, "codex_all": false,
 		# 상점: 산 상품 id (스킨 등. 세트는 묶은 상품들로 풀어서 적는다), 캐릭터 id → 장착한 스킨 id (없으면 기본 모습)
 		"owned": [], "skin": {},
+		# 심도: 연 단계(0 이면 아직 없음)와 지금 고른 단계
+		"depth_max": 0, "depth": 0, "rush_open": false,
+		# 배지: 보스 id → 캐릭터 id → 배지 종류(down·nohit·noburst·nodash) → 딴 가장 높은 심도
+		"badges": {},
+		# 판 기록: 최근 것이 앞. 1구역 이상 돌파한 판만, 최대 C.HISTORY_MAX 개
+		"history": [],
 	}
 
 func _init() -> void:
@@ -56,6 +63,7 @@ func flush() -> void:
 func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
 	d.owned = []; d.skin = {}
+	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
 	flush()
 
 func reset_all() -> void:
