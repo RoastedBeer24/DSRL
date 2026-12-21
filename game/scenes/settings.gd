@@ -59,6 +59,7 @@ func _items() -> Array:
 			out2.append({"t": "slider", "label": "배경 어둡게", "d": d.display, "k": "dim", "min": 0.0, "max": 0.5})
 			out2.append({"t": "toggle", "label": "탄 테두리 강조", "d": d.display, "k": "outline"})
 			out2.append({"t": "toggle", "label": "피해 숫자", "d": d.display, "k": "dmgnum"})
+			out2.append({"t": "toggle", "label": "설명 강조 (색·밑줄)", "d": d.display, "k": "kw"})
 			out2.append({"t": "toggle", "label": "번쩍임 효과", "d": d.display, "k": "flash"})
 			out2.append({"t": "toggle", "label": "버스트 컷인", "d": d.display, "k": "cutin"})
 			out2.append({"t": "choice", "label": "빛 번짐", "d": d.display, "k": "glow", "vals": [0, 1, 2], "names": ["약하게", "보통", "강하게"]})

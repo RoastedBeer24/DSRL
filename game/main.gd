@@ -14,6 +14,7 @@ const Title = preload("res://game/scenes/title.gd")
 const Tester = preload("res://game/core/tester.gd")
 const D = preload("res://game/run/draw.gd")
 const Console = preload("res://game/scenes/console.gd")
+const Keywords = preload("res://game/content/keywords.gd")
 const Shop = preload("res://game/content/shop.gd")
 
 ## 시간 정지 화면: 물결(반지름 r, 게임 좌표) 안쪽은 차가운 잿빛, 물결 띠는 색이 뒤집힌다
@@ -56,6 +57,7 @@ func _ready() -> void:
 	ui.inp = inp
 	ui.load_fonts()
 	ui.load_frames()
+	ui.kw = Keywords.table()
 	assets = Assets.new()
 	assets.load_all()
 	for ch in Content.characters(): assets.load_char(ch.id, ch.asset, ch.get("face_alias") if ch.get("face_alias") != null else {})
@@ -259,6 +261,7 @@ func _step() -> void:
 func draw_game(c: CanvasItem) -> void:
 	ui.c = c
 	ui.hires.clear()
+	ui.rich_on = bool(save.d.display.get("kw", true))
 	ui.glow.clear()
 	ui.under.clear()
 	ui.post.clear()

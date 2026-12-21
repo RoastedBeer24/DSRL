@@ -61,7 +61,7 @@ func _init(a, title_: String, color: Color, cards: Array, seen = null) -> void:
 			var pre: String = ("%d단계  " % lv) if int(u.max) > 1 else ""
 			var lines: PackedStringArray = ui.wrap(pre + d, w - 8.0, "s").split("\n")
 			for ln in lines:
-				body.append([ln, x + 8.0, y, Color.WHITE])
+				body.append([ln, x + 8.0, y, Color.WHITE, true])
 				y += LH
 		var ex: Array = u.get("excl", [])
 		if not ex.is_empty():
@@ -112,7 +112,7 @@ func draw(_c: CanvasItem) -> void:
 			continue
 		var y: float = view.position.y + b[2] - scroll
 		if y < view.position.y - 1.0 or y + LH > view.end.y + 1.0: continue
-		ui.text(b[0], b[1], y, {"size": "s", "color": b[3]})
+		ui.text(b[0], b[1], y, {"size": "s", "color": b[3], "rich": b.size() > 4})
 	var ms := _max_scroll()
 	if ms > 0.0:
 		var tx: float = box.end.x - 7.0
