@@ -288,21 +288,92 @@ static func _burrow(g, e) -> void:
 		e2.v.pos = Vector2(x, y)
 		e2.v.move_k = 7.0)
 
-# 모래 정령 소녀: 모래 흐름(예고선)을 따라 회오리가 가로지르며 느린 모래알을 남긴다
+# 모래 정령 소녀: 모래 흐름(예고선)을 따라 회오리가 가로지르며 느린 모래알을 남긴다.
+# 2페이즈 모래폭풍 (사용자: 쌍둥이 회오리가 과해 베드르폴니르 돌풍을 응용해 바꿈): 예고 뒤 화면 전체에 옆바람이 불어
+# 기체를 옆으로 밀고, 바람을 타는 모래알("sw")이 그쪽으로 흐른다. 바람이 불어오는 가장자리에서 모래알이 실려 온다. 수치는 임시값
+const SST := {
+	"o_iv": 1.6,   # 1페이즈 도는 모래 구슬 간격 (1.2 → 1.6)
+	"st_iv": 7.0, "st_first": 1.0, "st_warn": 1.2, "st_life": 3.0, "st_push": 28.0, "st_wx": 34.0,   # 모래폭풍 (돌풍 38·40 보다 약하게)
+	"sf_iv": 0.3, "sf_sp": 96.0,   # 폭풍 동안 실려 오는 모래알
+	"w_iv": 3.2,   # 폭풍 사이 회오리 (폭풍 예고·부는 동안은 쉰다)
+	"f_iv": 2.0, "f_n": 5, "f_sp": 84.0,   # 조준 모래 부채 (1.4 → 2.0, 바람을 탄다)
+}
+const SAND_WIND := "b08a5a"   # 모래폭풍의 탁한 황토 (탄의 금빛 모래알과 헷갈리지 않게 반투명 줄무늬로만 그린다)
+const FONT = preload("res://assets/ui/fonts/Galmuri9.ttf")
+
 static func sandspirit_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "w", 2.8): _whirl(g, e)
 	# 도는 모래 구슬
-	if P.tick(g, e, "o", 1.2):
+	if P.tick(g, e, "o", SST.o_iv):
 		e.v.k = e.v.get("k", 0) + 1
 		P.ring(g, e, 8, 56.0, e.t, "grain:gold", {"av": 1.2 if e.v.k % 2 else -1.2})
 
 static func sandspirit_2(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "w", 2.6):
-		_whirl(g, e)
-		P.later(g, e, 0.9, func(g2, e2): _whirl(g2, e2))
-	if P.tick(g, e, "f", 1.4): P.fan(g, e, P.aim(g, e), 5, 0.8, 88.0, "grain:gold")
+	if not e.cd.has("st"): e.cd["st"] = SST.st_first
+	if P.tick(g, e, "st", SST.st_iv): _storm(g, e)
+	var t0: float = e.v.get("st_at", -99.0)
+	var storm: bool = e.t > t0 - 0.3 and e.t < t0 + SST.st_warn + SST.st_life
+	var blowing: bool = e.t >= t0 + SST.st_warn and e.t < t0 + SST.st_warn + SST.st_life - 0.4
+	if blowing and P.tick(g, e, "sf", SST.sf_iv): _storm_grain(g, e)
+	if not storm and P.tick(g, e, "w", SST.w_iv): _whirl(g, e)
+	if P.tick(g, e, "f", SST.f_iv): P.fan(g, e, P.aim(g, e), SST.f_n, 0.8, SST.f_sp, "grain:gold", {"tag": "sw", "wx": e.v.get("wx", 0.0)})
+
+## 모래폭풍: 화면 전체 바람 구역(판정 없음, deny "wind"). 예고 뒤 부는 동안 기체를 밀고 "sw" 모래알을 흘린다. 방향은 번갈아
+static func _storm(g, e) -> void:
+	g.boss_attack(e)
+	e.v.st_at = e.t
+	e.v.sk = int(e.v.get("sk", g.rng.randi() % 2)) + 1
+	var right: bool = e.v.sk % 2 == 0
+	e.v.sright = right
+	g.beam(-10.0, g.H / 2.0, 0.0, {"warn": SST.st_warn, "life": SST.st_life, "width": g.H + 20.0, "len": g.W + 20.0, "color": SAND_WIND,
+		"style": "x-sandstorm", "noflash": true, "deny": "wind", "push": SST.st_push, "pa": 0.0 if right else PI})
+	g.sfx("warn", 0.2, 0.35, true)
+	var wx: float = SST.st_wx if right else -SST.st_wx
+	P.later(g, e, SST.st_warn, func(g2, e2):
+		e2.v.wx = wx
+		g2.morph("sw", {"wx": wx}))
+	P.later(g, e, SST.st_warn + SST.st_life, func(g2, e2):
+		e2.v.wx = 0.0
+		g2.morph("sw", {"wx": 0.0}))
+
+## 폭풍이 부는 동안 바람이 불어오는 가장자리에서 모래알이 실려 온다 (높이는 줄을 나눠 고르게)
+static func _storm_grain(g, e) -> void:
+	e.v.sfi = (int(e.v.get("sfi", 0)) + 5) % 12
+	var y: float = 108.0 + (e.v.sfi + g.rng.randf()) * (g.H - 120.0) / 12.0
+	var right: bool = e.v.get("sright", true)
+	g.shoot(-8.0 if right else g.W + 8.0, y, (0.0 if right else PI) + g.rng.randf_range(-0.06, 0.06), SST.sf_sp, "grain:orange")
+
+## 모래폭풍 그림 (몸 뒤): 예고 동안은 옅고 느린 황토 줄무늬 + 흐르는 화살표와 '곧 모래폭풍', 부는 동안은 진하고 빠르게
+static func sandspirit_back(c, g, _e) -> void:
+	for b in g.beams:
+		if b.dead or b.style != "x-sandstorm": continue
+		var right: bool = cos(b.pa) > 0.0
+		var sgn: float = 1.0 if right else -1.0
+		var on: bool = b.t >= b.warn
+		var a: float = clampf(b.t / 0.3, 0.0, 1.0) * clampf((b.warn + b.life - b.t) / 0.4, 0.0, 1.0)
+		var col := Color(SAND_WIND)
+		c.draw_rect(Rect2(D.off, Vector2(g.W, g.H)), Color(col, (0.1 if on else 0.04) * a))
+		var sp: float = 260.0 if on else 70.0
+		for i in 26:
+			var y: float = 100.0 + fposmod(i * 37.0, g.H - 100.0)
+			var ln: float = 18.0 + fposmod(i * 13.0, 26.0)
+			var x: float = fposmod(i * 71.0 + g.time * sp * sgn, g.W + ln) - ln * 0.5
+			c.draw_line(Vector2(x, y) + D.off, Vector2(x + ln * sgn, y + sin(g.time * 3.0 + i) * 1.5) + D.off, Color(col, (0.4 if on else 0.2) * a), 1.0)
+		var ka: float = (0.9 if not on else 0.45) * a
+		for j in 3:
+			var u: float = fposmod(g.time * (0.9 if not on else 1.8) + j * 0.33, 1.0)
+			var ax: float = (g.W * 0.5) + sgn * (u - 0.5) * 120.0
+			for yy in [150.0, 330.0]:
+				var tip := Vector2(ax + 6.0 * sgn, yy)
+				var fa: float = ka * (1.0 - absf(u - 0.5) * 2.0)
+				c.draw_line(tip + Vector2(-8.0 * sgn, -8.0) + D.off, tip + D.off, Color(Color("e0c090"), fa), 2.0)
+				c.draw_line(tip + Vector2(-8.0 * sgn, 8.0) + D.off, tip + D.off, Color(Color("e0c090"), fa), 2.0)
+		var txt: String = ("곧 모래폭풍 ▶" if not on else "모래폭풍 ▶") if right else ("◀ 곧 모래폭풍" if not on else "◀ 모래폭풍")
+		var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var ta: float = a * (1.0 if on or int(b.t * 8.0) % 2 == 0 else 0.5)
+		c.draw_string(FONT, Vector2(g.W / 2.0 - tw / 2.0, 240.0) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Color("e0c090"), 0.9 * ta))
 
 ## 회오리 하나: 가로 예고선 → 물결치며 가로지르는 모래, 지나가며 멈춰 서는 모래알. 들어오는 화면 끝에서 모래 먼지가 인다
 static func _whirl(g, e) -> void:
@@ -404,8 +475,9 @@ var midbosses := [
 		"draw": func(c, g, e): scorpion_draw(c, g, e),
 		"layers": [func(g, e): scorpion_l1(g, e)]},
 	{"id": "sandspirit", "name": "모래 정령 소녀", "title": "흩날리는 모래", "color": "f0d090",
-		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["모래 회오리", "쌍둥이 회오리"],
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["모래 회오리", "모래폭풍"],
 		"phases": [func(g, e): sandspirit_1(g, e), func(g, e): sandspirit_2(g, e)],
 		"draw": func(c, g, e): sandspirit_draw(c, g, e),
+		"draw_back": func(c, g, e): sandspirit_back(c, g, e),
 		"layers": [func(g, e): sandspirit_l1(g, e)]},
 ]

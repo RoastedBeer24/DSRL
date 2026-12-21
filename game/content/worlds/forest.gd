@@ -168,12 +168,13 @@ var nihil := {
 static func beetle_1(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "c", 4.0): _charge(g, e, false)
-	if P.tick(g, e, "w", 1.4): P.ring(g, e, 12, 56.0, e.t, "spore:gold", {"wa": 0.3, "wf": 8.0})
+	# 포자 고리 (사용자: 난잡하게 퍼져 헷갈림): 1.4초 12발 물결 0.3 → 2.2초 9발 물결 0.12 (임시값)
+	if P.tick(g, e, "w", 2.2): P.ring(g, e, 9, 56.0, e.t, "spore:gold", {"wa": 0.12, "wf": 8.0})
 
 static func beetle_2(g, e) -> void:
 	P.run_later(g, e)
 	if P.tick(g, e, "c", 4.2): _charge(g, e, true)
-	if P.tick(g, e, "w", 1.2): P.ring(g, e, 14, 58.0, e.t, "spore:gold", {"wa": 0.3, "wf": 8.0})
+	if P.tick(g, e, "w", 1.9): P.ring(g, e, 10, 58.0, e.t, "spore:gold", {"wa": 0.12, "wf": 8.0})   # 1.2초 14발 → 1.9초 10발 (임시값)
 
 ## 돌진: 예고선 0.9초 → 그 끝으로 빠르게 돌진하며 잎을 남기고 → 제자리로. turn 이면 한 번 꺾는다
 static func _charge(g, e, turn: bool) -> void:

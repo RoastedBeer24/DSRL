@@ -242,109 +242,88 @@ static func _tentacle(g, e, n: int) -> void:
 		g.beam(e.x, e.y, a + i * 0.55, {"warn": 1.0, "life": 0.6, "width": 10.0, "color": "c8a0ff", "len": 420.0})
 	P.later(g, e, 1.0, func(g2, e2): g2.efx("efx-temple-zap", 0.0, 0.0, {"follow": e2.id, "under": true, "sc": 1.6, "a": 0.95}))
 
-# 수문 게 수인: 양옆 집게 문이 닫히며 가운데 틈만 남긴다. 문이 닫힌 동안 틈 가운데로 느린 거품 줄이 내려오고(틈 안에서 비켜야 한다),
-# 문이 열리면 두 집게가 엇갈리며 거품 줄기를 쓸어 낸다(집게 가위). 게 거품은 분홍·진홍: 청록 물의 문과 구분된다
+# 수문 게 수인 (리메이크, 사용자: "문 닫는 패턴을 게스럽게"): 화면 위를 옆걸음으로 오가며 두 집게로 기체 앞을 X 자로 싹둑 자르고(옆걸음 가위),
+# 입에서 큰 거품이 흔들리며 내려온다. 2페이즈는 두 집게가 기체 좌우를 세로로 내려찍는다(틈은 넉넉히 남긴다). 수치는 임시값
 const CRAB := {
-	"gate_iv": 3.0, "gate2_iv": 2.9,   # 문 주기 (1·2페이즈). 2페이즈 2.6 → 2.9: 가위 줄기가 다음 문 닫힘과 겹치지 않게 (완화)
-	"fan_iv": 1.0, "fan_n": 7, "fan_spread": 1.1, "fan_sp": 90.0,   # 1페이즈 조준 부채 (1.2초 5발 82 → 단조로워 늘렸다)
-	"fan2_iv": 0.85, "fan2_n": 7, "fan2_spread": 1.2, "fan2_sp": 88.0,   # 2페이즈 조준 부채
-	# 틈 거품 줄: 간격, 내려오는 빠르기, 꺼지는 시간 (문 예고 동안 흐리게 맺힌다. 문이 닫힌 뒤부터 센다)
-	# 완화 (사용자: "지나치게 빡빡"): 간격 44 → 54, 꺼짐 1.6 → 0.9. 예전엔 문이 열린 뒤에도 1.1초 남아 집게 가위 예고와 겹쳤다
-	"col_dy": 54.0, "col_sp": 34.0, "col_fuse": 0.9,
-	"sc_at": 1.75, "sc_warn": 0.6, "sc_n": 7, "sc_gap": 0.07, "sc_sp": 112.0,   # 집게 가위: 문 시작 뒤 언제, 예고, 줄기당 발 수·간격·빠르기
-	"sc_a0": 0.85, "sc_a1": -0.45,   # 왼 집게가 쓰는 각도 (아래 기준 바깥 0.85 → 안쪽 넘어 -0.45). 오른 집게는 거울
+	# 옆걸음 가위: 주기(1·2페이즈), 옆걸음 폭, 걸음 뒤 예고까지, 예고, 날 폭·켜짐, 교차점 너머로 더 긋는 길이, 교차점에서 튀는 거품
+	"sn_iv": 2.6, "sn2_iv": 3.4, "walk": 64.0, "walk_t": 0.4, "sn_warn": 0.9, "sn_w": 8.0, "sn_life": 0.2, "sn_over": 50.0,
+	"sn_n": 8, "sn_sp": 48.0,
 	"claw": Vector2(15.0, 7.0),   # 집게 자리 (보스 가운데에서)
-	"rest0": 0.5, "rest1": 1.6,   # 조준 부채를 쉬는 때 (문 시작 뒤 초)
-	# 겹 딱총 집게: 문 두 번에 한 번, 문 시작 뒤 L1_at 초에 조준 → 문이 닫힌 동안 날아가 문이 열린 뒤(약 2.2초) 그 자리에서 터진다.
-	# 예전엔 겹 박자가 문 닫힘과 겹쳐 틈에 갇힌 기체 발밑에서 고리가 터졌다 (완화)
-	"L1_at": 0.0, "L1_warn": 0.8, "L1_sp": 220.0, "L1_n": 8, "L1_rsp": 44.0,
+	# 게 거품: 주기(1·2페이즈), 개수, 빠르기 (가위 예고 동안은 쉰다)
+	"fr_iv": 1.6, "fr2_iv": 2.3, "fr_n": 4, "fr_sp": 44.0,
+	# 집게 내려찍기 (2페이즈): 주기, 처음, 예고, 집게 띠 폭, 두 띠 사이 틈, 켜짐, 찍은 뒤 바깥으로 튀는 거품 (줄 수·빠르기)
+	"sl_iv": 4.4, "sl_first": 1.6, "sl_warn": 0.9, "sl_w": 36.0, "sl_gap": 72.0, "sl_life": 0.35, "sl_rows": 4, "sl_sp": 64.0,
+	# 겹 딱총 집게: 가위 두 번에 한 번, 가위 시작 뒤 L1_at 초(가위가 끝난 뒤)에 조준 → 날아가 그 자리에서 터진다
+	"L1_at": 1.4, "L1_warn": 0.8, "L1_sp": 220.0, "L1_n": 8, "L1_rsp": 44.0,
 }
 
 static func crabgate_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "g", CRAB.gate_iv): _gate(g, e, false)
-	if P.tick(g, e, "b", CRAB.fan_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan_n, CRAB.fan_spread, CRAB.fan_sp, "orb:pink")
+	if P.tick(g, e, "g", CRAB.sn_iv): _snip(g, e)
+	if P.tick(g, e, "b", CRAB.fr_iv) and not _snip_busy(g, e): _froth(g, e)
 
 static func crabgate_2(g, e) -> void:
 	P.run_later(g, e)
-	# 가로 문도 함께 닫힌다 (번갈아)
-	if P.tick(g, e, "g", CRAB.gate2_iv):
-		e.v.k = e.v.get("k", 0) + 1
-		_gate(g, e, e.v.k % 2 == 0)
-	if P.tick(g, e, "b", CRAB.fan2_iv) and not _gate_busy(g, e): P.fan(g, e, P.aim(g, e), CRAB.fan2_n, CRAB.fan2_spread, CRAB.fan2_sp, "orb:red" if e.v.get("k", 0) % 3 == 0 else "orb:pink")
+	if not e.cd.has("s"): e.cd["s"] = CRAB.sl_first
+	if P.tick(g, e, "s", CRAB.sl_iv): _slam(g, e)
+	# 내려찍기 예고·찍는 동안은 가위를 미룬다 (두 큰 공격이 겹치지 않게)
+	var sl_busy: bool = e.t < e.v.get("sl_at", -99.0) + CRAB.sl_warn + CRAB.sl_life + 0.3
+	if not sl_busy and P.tick(g, e, "g", CRAB.sn2_iv): _snip(g, e)
+	if P.tick(g, e, "b", CRAB.fr2_iv) and not _snip_busy(g, e) and not sl_busy: _froth(g, e)
 
-## 틈 거품 줄: 세로 문 틈 가운데(gx)에 위에서 아래까지 거품이 문 예고 동안 흐리게 맺혔다가, 문이 닫히는 순간 천천히 내려온다
-static func _gap_column(g, gx: float, warn: float) -> void:
-	var y := 128.0
-	while y < g.H - 6.0:
-		g.shoot(gx, y, P.DOWN, CRAB.col_sp, "orb:pink", {"ghost": warn, "fuse": warn + CRAB.col_fuse})
-		y += CRAB.col_dy
-
-## 집게 가위: 두 집게에 빛이 모이고 쓸 길(처음·끝)에 예고선 → 바깥에서 안쪽으로 쓸며 엇갈리는 진홍 거품 줄기
-static func _scissors(g, e) -> void:
-	for sd in [-1.0, 1.0]:
-		var cx: float = e.x + sd * CRAB.claw.x
-		var cy: float = e.y + CRAB.claw.y
-		g.efx("efx-gather-red", cx, cy, {"sp": 0.5 / CRAB.sc_warn})
-		for a in [CRAB.sc_a0, CRAB.sc_a1]: P.warn_line(g, cx, cy, P.DOWN - sd * a, CRAB.sc_warn, 3.0, "ff4a64", 220.0)
-	P.later(g, e, CRAB.sc_warn, func(g2, e2):
-		for i in CRAB.sc_n:
-			var u: float = float(i) / (CRAB.sc_n - 1)
-			P.later(g2, e2, i * CRAB.sc_gap, func(g3, e3):
-				for sd in [-1.0, 1.0]:
-					var a: float = P.DOWN - sd * lerpf(CRAB.sc_a0, CRAB.sc_a1, u)
-					g3.shoot(e3.x + sd * CRAB.claw.x, e3.y + CRAB.claw.y, a, CRAB.sc_sp, "orb:red", {"ghost": 0.1})))
-
-## 문: 깜빡이는 예고 뒤 틈을 남기고 양쪽이 닫힌다. flat 이면 가로 문(위·아래가 닫힘)
-## 닫히는 순간 두 문의 안쪽 가장자리를 따라 물마루가 틈 쪽으로 부서진다(efx-temple-wave)
-static func _gate(g, e, flat: bool) -> void:
+## 옆걸음 가위: 기체 쪽으로 옆걸음 한 번 → 두 집게에서 기체 자리로 모이는 예고선 둘(X) → 싹둑. 교차점에서 거품이 튄다
+static func _snip(g, e) -> void:
 	g.boss_attack(e)
 	e.v.gate_at = e.t
 	e.v.gn = e.v.get("gn", 0) + 1
-	var tp = g.target_for(e.x, e.y)
-	var o := {"warn": 1.1, "life": 0.5, "color": "ff7a50", "style": "water"}   # 물의 문 그림 (draw.gd _wall)
-	if not flat:
-		var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 120.0, 40.0, g.W - 40.0)
-		var gw: float = CRAB_GAP.x
-		var lw: float = gx - gw / 2.0
-		var rw: float = g.W - (gx + gw / 2.0)
-		g.beam(lw / 2.0, -10.0, P.DOWN, o.merged({"width": lw, "len": 520.0}))
-		g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw, "len": 520.0}))
-		_gap_column(g, gx, o.warn)
-		P.later(g, e, 1.1, func(g2, _e2):
-			_wash(g2, func(x, _y): return x < lw or x > g2.W - rw)
-			for y in [110.0, 230.0, 350.0]:
-				g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
-				g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
-	else:
-		var gy: float = clamp(tp.y + (g.rng.randf() - 0.5) * 80.0, 200.0, g.H - 50.0)
-		var gh: float = CRAB_GAP.y
-		var top: float = gy - gh / 2.0 - 150.0
-		var bot: float = g.H - (gy + gh / 2.0)
-		g.beam(-10.0, 150.0 + top / 2.0, 0.0, o.merged({"width": top, "len": 300.0}))
-		g.beam(-10.0, g.H - bot / 2.0, 0.0, o.merged({"width": bot, "len": 300.0}))
-		P.later(g, e, 1.1, func(g2, _e2):
-			_wash(g2, func(_x, y): return (y > 150.0 and y < 150.0 + top) or y > g2.H - bot)
-			for x in [50.0, 135.0, 220.0]:
-				g2.efx("efx-temple-wave", x, 150.0 + top, {"rot": P.DOWN, "a": 0.8, "over": true})
-				g2.efx("efx-temple-wave", x, g2.H - bot, {"rot": -P.DOWN, "a": 0.8, "over": true}))
-	# 문이 다 열린 뒤 집게 가위
-	P.later(g, e, CRAB.sc_at, func(g2, e2): _scissors(g2, e2))
+	var tp0 = g.target_for(e.x, e.y)
+	var sd: float = 1.0 if tp0.x > e.x else -1.0
+	e.v.pos = Vector2(clamp(e.x + sd * CRAB.walk, 40.0, g.W - 40.0), e.y)
+	e.v.move_k = 5.0
+	g.efx("efx-temple-splash", e.x, e.y + 14.0, {"sc": 0.6, "a": 0.7})   # 이펙트: 옆걸음에 물이 튄다
+	P.later(g, e, CRAB.walk_t, func(g2, e2):
+		var tp = g2.target_for(e2.x, e2.y)
+		var at := Vector2(tp.x, tp.y)
+		for s in [-1.0, 1.0]:
+			var c := Vector2(e2.x + s * CRAB.claw.x, e2.y + CRAB.claw.y)
+			var d: Vector2 = at - c
+			g2.efx("efx-gather-red", c.x, c.y, {"sp": 0.5 / CRAB.sn_warn})
+			g2.beam(c.x, c.y, d.angle(), {"warn": CRAB.sn_warn, "life": CRAB.sn_life, "width": CRAB.sn_w, "color": "ff7a50", "len": d.length() + CRAB.sn_over})
+		P.later(g2, e2, CRAB.sn_warn, func(g3, _e3):
+			g3.efx("efx-temple-splash", at.x, at.y, {"sc": 1.0, "a": 0.9})   # 이펙트: 싹둑 잘린 자리에서 물보라
+			P.ring_at(g3, at.x, at.y, CRAB.sn_n, CRAB.sn_sp, g3.rng.randf() * TAU, "orb:pink", {"ghost": 0.25})))
 
-## 문 예고가 시작되고 조금 뒤부터 닫혀 있는 동안은 노리는 거품을 쉰다: 틈으로 거품이 몰려 피할 길이 막히지 않게
-static func _gate_busy(g, e) -> bool:
+## 가위 예고부터 자르기까지는 거품을 쉰다 (예고선을 가리지 않게)
+static func _snip_busy(g, e) -> bool:
 	var t0: float = e.v.get("gate_at", -99.0)
-	return e.t > t0 + CRAB.rest0 and e.t < t0 + CRAB.rest1
+	return e.t > t0 - 0.2 and e.t < t0 + CRAB.walk_t + CRAB.sn_warn + 0.2
 
-## 문이 닫히는 순간 문(물) 자리에 있던 탄은 물살에 쓸려 사라진다: 틈 밖의 거품이 문이 열린 뒤 그대로 덮치지 않게.
-## inside(x, y) 가 참인 자리가 문이다
-## 이름(tag) 붙은 탄(겹의 딱총 거품)은 쓸리지 않는다
-static func _wash(g, inside: Callable) -> void:
-	for b in g.bul:
-		if not b.dead and b.tag == "" and inside.call(b.x, b.y): g.clear_bullet(b)
+## 게 거품: 입에서 큰 거품 몇 개가 흔들리며 느리게 내려온다
+static func _froth(g, e) -> void:
+	var tp = g.target_for(e.x, e.y)
+	var a0: float = atan2(tp.y - e.y, tp.x - e.x)
+	for i in CRAB.fr_n:
+		var a: float = a0 + (i - (CRAB.fr_n - 1) / 2.0) * 0.38
+		g.shoot(e.x, e.y + 6.0, a, CRAB.fr_sp + i * 3.0, "bubblebig:cyan", {"wa": 0.25, "wf": 3.0 + i})
 
-## 문 틈 (세로 문의 가로 폭, 가로 문의 세로 폭). 임시값. 완화: 54×50 → 68×62 (기체 그림 폭 32 가 거품 줄 양옆에 들어가게)
-const CRAB_GAP := Vector2(68.0, 62.0)
+## 집게 내려찍기: 기체 좌우 위로 집게 띠 둘(사이 틈 sl_gap)이 예고된 뒤 내려찍고, 찍은 띠에서 바깥쪽으로 거품이 튄다
+static func _slam(g, e) -> void:
+	g.boss_attack(e)
+	e.v.sl_at = e.t
+	var tp = g.target_for(e.x, e.y)
+	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 40.0, 20.0, g.W - 20.0)
+	var off: float = CRAB.sl_gap / 2.0 + CRAB.sl_w / 2.0
+	for s in [-1.0, 1.0]:
+		var x: float = gx + s * off
+		if x < -CRAB.sl_w / 2.0 or x > g.W + CRAB.sl_w / 2.0: continue
+		g.beam(x, 100.0, P.DOWN, {"warn": CRAB.sl_warn, "life": CRAB.sl_life, "width": CRAB.sl_w, "color": "ff7a50", "len": g.H})
+		g.efx("efx-gather-red", x, 110.0, {"sp": 0.5 / CRAB.sl_warn, "sc": 1.2})
+		P.later(g, e, CRAB.sl_warn, func(g2, _e2):
+			g2.shake = maxf(g2.shake, 0.25)
+			for r in CRAB.sl_rows:
+				var y: float = 170.0 + r * (g2.H - 220.0) / (CRAB.sl_rows - 1)
+				g2.efx("efx-temple-splash", x, y, {"sc": 0.8, "a": 0.8})   # 이펙트: 집게가 찍은 자리에서 물보라
+				g2.shoot(x + s * CRAB.sl_w / 2.0, y, 0.0 if s > 0.0 else PI, CRAB.sl_sp, "orb:pink", {"ghost": 0.15}))
 
 # ── 중간보스 겹 (3구역에서만)
 const JELLY_BEAT := [2.6, 2.4]
@@ -362,7 +341,7 @@ static func jellyfish_l1(g, e) -> void:
 		g2.efx("efx-temple-zap", g2.W - 8.0, y, {"sc": 0.9, "a": 0.95, "flip": true}))
 
 ## 수문 게 수인 겹 · 딱총 집게: 조준선(0.8초) 뒤 큰 거품이 쏜살같이 날아가 그 자리에서 꺼지며 느린 거품 고리.
-## 문 두 번에 한 번, 문 예고가 비칠 때(L1_at) 노린다: 터지는 때가 문이 열린 뒤라, 틈에 갇힌 동안 발밑에서 터지지 않는다
+## 가위 두 번에 한 번, 가위가 잘린 뒤(L1_at) 노린다: 가위 교차점과 같은 때 터지지 않게
 static func crabgate_l1(g, e) -> void:
 	P.run_later(g, e)
 	var gn: int = e.v.get("gn", 0)
@@ -390,7 +369,7 @@ var midbosses := [
 		"phases": [func(g, e): jellyfish_1(g, e), func(g, e): jellyfish_2(g, e)],
 		"layers": [func(g, e): jellyfish_l1(g, e)]},
 	{"id": "crabgate", "name": "수문 게 수인", "title": "수문을 지키는 게", "color": "ff7a50",
-		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["집게 수문", "겹친 수문"],
+		"phase_t": [20, 24], "r": 12.0, "score": 2000, "phase_names": ["옆걸음 가위", "집게 내려찍기"],
 		"phases": [func(g, e): crabgate_1(g, e), func(g, e): crabgate_2(g, e)],
 		"layers": [func(g, e): crabgate_l1(g, e)]},
 ]

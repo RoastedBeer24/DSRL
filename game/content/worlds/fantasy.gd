@@ -280,7 +280,7 @@ static func _slash(g, e, n: int, spread: float, sp: float) -> void:
 # 별창 기사: 예고선을 따라 창을 찌르고, 별이 쏟아진다
 static func starlancer_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "l", 2.2):
+	if P.tick(g, e, "l", 2.8):   # 찌르기 간격 2.2 → 2.8 (사용자: 찌르기가 잦아 과함. 임시값)
 		g.boss_attack(e)
 		var a: float = P.aim(g, e)
 		var ex: float = e.x
@@ -302,7 +302,7 @@ static func starlancer_2(g, e) -> void:
 	P.run_later(g, e)
 	# 유성 돌격: 자리를 옮기며 찌르기 + 위에서 표식이 깜빡인 줄로 별똥별
 	if P.tick(g, e, "mv", 3.0): e.v.pos = Vector2(40.0 + g.rng.randf() * (g.W - 80.0), 70.0 + g.rng.randf() * 30.0)
-	if P.tick(g, e, "l", 1.8):
+	if P.tick(g, e, "l", 2.6):   # 찌르기 간격 1.8 → 2.6 (임시값)
 		g.boss_attack(e)
 		var a: float = P.aim(g, e)
 		g.beam(e.x, e.y, a, {"warn": 0.85, "life": 0.22, "width": 10.0, "color": "ffd86a", "len": 600.0})
