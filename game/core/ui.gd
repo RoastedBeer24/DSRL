@@ -17,7 +17,7 @@ var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 �
 # 있으면 panel·button 이 그 그림으로 그리고, 없으면 코드로 그린 사각형을 쓴다.
 var frames := {}
 # 설명 강조 (o.rich): 낱말 표 [[낱말, 색, 뒤 글자까지 이어 칠하기]] 는 콘텐츠(game/content/keywords.gd)가 main 을 거쳐 넘긴다.
-# rich_on 은 설정 > 화면 '설명 강조'. 수치(숫자+단위)는 NUM 색, '→' 뒤의 다음 단계 수치는 UP 색
+# rich_on 은 설정 > 화면 '설명 강조'. 수치는 숫자(부호·%까지)만 NUM 색 (단위 글자는 칠하지 않는다), '→' 뒤의 다음 단계 수치는 UP 색
 var kw: Array = []
 var rich_on := true
 const NUM := Color("8fe4ff")
@@ -114,7 +114,7 @@ func _rich_line(f: Font, sz: int, p: Vector2, line: String, col: Color) -> void:
 	# 수치: 숫자(+소수) 와 붙은 단위·부호
 	if _num_re == null:
 		_num_re = RegEx.new()
-		_num_re.compile("[+\\-]?\\d+(\\.\\d+)?(%|초|배|장|발|개|겹|명|번|칸|단계|px)?")
+		_num_re.compile("[+\\-]?\\d+(\\.\\d+)?%?")
 	for m in _num_re.search_all(line):
 		var up: bool = m.get_start() > 0 and line[m.get_start() - 1] == "→"
 		for i in range(m.get_start() - (1 if up else 0), m.get_end()):
