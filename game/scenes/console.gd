@@ -10,8 +10,8 @@ const Shop = preload("res://game/content/shop.gd")
 ## 새 명령은 여기에 한 줄 넣고 run() 의 match 에 분기를 더한다.
 const CMDS := [
 	{"n": "/help", "u": "/help [명령]", "d": "명령 목록. 명령 이름을 주면 그 사용법", "e": "/help tb"},
-	{"n": "/unlock", "u": "/unlock all|1|2|이름", "d": "해금. all 전부, 1 캐릭터 전부, 2 스킨 전부, 이름은 하나", "e": "/unlock 여우귀 무녀 코하쿠"},
-	{"n": "/lock", "u": "/lock all|1|2|이름", "d": "/unlock 을 되돌린다", "e": "/lock 2"},
+	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
+	{"n": "/lock", "u": "/lock <종류> [대상|all] · /lock all · /lock 이름", "d": "/unlock 을 되돌린다. /lock 심도 3 은 심도를 3까지로 낮춘다", "e": "/lock 격파 이그나"},
 	{"n": "/stones", "u": "/stones 수", "d": "차원석을 그 수로 맞춘다", "e": "/stones 1000"},
 	{"n": "/tb", "u": "/tb 보스 [구역]", "d": "지금 고른 캐릭터로 그 보스와 테스트 전투. 구역 1~3, 최종보스는 4. 보상·도감 기록 없음", "e": "/tb 메아리 2"},
 	{"n": "/god", "u": "/god [on|off]", "d": "무적. 피해를 받지 않는다. 껐다 켜지 않으면 게임을 닫을 때까지 유지", "e": "/god on"},
@@ -33,7 +33,7 @@ var cands: Array = []     # 지금 입력에 맞는 후보 (입력줄 위에 보
 func _init(a) -> void:
 	app = a
 	_out("명령을 입력하세요. /help 로 목록을 봅니다.", Color("8a7a9a"))
-	app.field_open("", 40, Rect2(20, 207, C.W - 28, 18), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE)
+	app.field_open("", 40, Rect2(20, 207, C.W - 28, 18), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE, true)
 
 func _out(s: String, col := Color("d8c8e8")) -> void:
 	for ln in app.ui.wrap(s, C.W - 16, "s").split("\n"): lines.append([ln, col])
@@ -73,6 +73,7 @@ func update(dt: float) -> void:
 		if cmd != "":
 			_out("> " + cmd, Color("ffe9a0"))
 			run(cmd)
+		if app.scenes.size() > 0 and app.scenes[-1] == self: app.field_resume.call_deferred()
 
 ## on/off 인자를 읽는다. 없으면 지금 값을 뒤집는다.
 func _flag(w: PackedStringArray, cur: bool) -> bool:
@@ -95,7 +96,7 @@ func _help(q: String) -> void:
 	_out("그런 명령이 없습니다: %s" % q, Color("ff8a7a"))
 
 ## 이름 후보: 명령별로 인자에 들어갈 수 있는 것
-func _arg_names(cmd: String) -> Array:
+func _arg_names(cmd: String, q := "") -> Array:
 	var out: Array = []
 	match cmd:
 		"/help":
@@ -104,8 +105,7 @@ func _arg_names(cmd: String) -> Array:
 			for b in _bosses():
 				if not out.has(b.def.name): out.append(b.def.name)
 		"/unlock", "/lock":
-			out = ["all", "1", "2"]
-			for tg in _targets(): out.append(tg.name)
+			out = _unlock_names(q)
 		"/god", "/fps", "/hitbox":
 			out = ["on", "off"]
 	return out
@@ -124,7 +124,7 @@ func _cands(text: String) -> Array:
 	var q := _norm(t.substr(sp + 1))
 	var first: Array = []
 	var rest: Array = []
-	for nm in _arg_names(cmd):
+	for nm in _arg_names(cmd, q):
 		var n := _norm(str(nm))
 		if q == "" or n.begins_with(q): first.append(nm)
 		elif n.contains(q): rest.append(nm)
@@ -170,7 +170,7 @@ func run(cmd: String) -> void:
 			var on: bool = w[0] == "/unlock"
 			var arg: String = " ".join(cmd.split(" ", false).slice(1)).strip_edges()
 			if arg == "":
-				_out("쓰는 법: %s all · 1 · 2 · 이름" % w[0], Color("ff8a7a"))
+				_out("쓰는 법: %s <종류> [대상|all] · all · 이름 (/help %s)" % [w[0], w[0].substr(1)], Color("ff8a7a"))
 				return
 			_unlock(arg, on)
 		"/tb":
@@ -267,47 +267,223 @@ func _apply(tg: Dictionary, on: bool) -> void:
 	app.save.flush()
 	_out("%s: %s" % [tg.name, "해금했습니다" if on else "되돌렸습니다"], Color("9affc8"))
 
-func _unlock(arg: String, on: bool) -> void:
-	var d: Dictionary = app.save.d
-	var q := _norm(arg)
-	if q in ["all", "1", "2"]:
-		if q != "2":
-			if on:
-				for id in Content.lockables():
-					if not d.unlocked.has(id): d.unlocked.append(id)
-			else: d.unlocked = []
-		if q != "1":
-			if on:
-				for it in Shop.skins(): Shop.grant(d, it)
-			else:
-				d.owned = []
-				d.skin = {}
-		if q == "all": d.codex_all = on
-		app.save.flush()
-		var what: String = {"all": "모든 요소(캐릭터·스킨·도감)를", "1": "모든 캐릭터를", "2": "모든 스킨을"}[q]
-		_out("%s %s" % [what, "해금했습니다" if on else "되돌렸습니다"], Color("9affc8"))
-		return
-	var all: Array = _targets()
-	# 1) 풀네임이 그대로 맞으면 그것 2) 이름 일부가 맞는 후보가 하나면 그것, 여럿이면 후보를 보여 준다 3) 없으면 비슷한 이름을 권한다
+## 해금 종류: 입력 낱말 → 종류 id
+const KINDS := {"캐릭터": "char", "char": "char", "스킨": "skin", "skin": "skin", "도감": "codex", "codex": "codex",
+	"격파": "down", "down": "down", "러시": "rush", "rush": "rush", "심도": "depth", "depth": "depth", "배지": "badge", "badge": "badge"}
+const KIND_KO := ["캐릭터", "스킨", "도감", "격파", "러시", "심도", "배지"]
+
+## 보스 대상: [{id, name(칭호 이름), short(이름)}] (도감 차례)
+func _boss_targets() -> Array:
+	return Content.codex_entries().map(func(en): return {"id": en.def.id, "name": ("%s %s" % [en.def.get("title", ""), en.def.name]).strip_edges(), "short": en.def.name})
+
+## 배지 이름 대상
+static func _badge_targets() -> Array:
+	return C.BADGES.map(func(b): return {"id": b.id, "name": b.name, "short": b.id})
+
+## /unlock·/lock 의 자동완성 후보 (q: 지금까지 쓴 인자, 띄어쓰기 뺀 소문자). 종류를 쓰면 그 종류의 대상이 이어진다
+func _unlock_names(q: String) -> Array:
+	var out: Array = ["all"] + KIND_KO
+	for tg in _targets(): out.append(tg.name)
+	for ko in KIND_KO:
+		var kn := _norm(ko)
+		if not q.begins_with(kn): continue
+		var kid: String = KINDS[ko]
+		match kid:
+			"char":
+				out.append(ko + " all")
+				for tg in _targets(): if tg.kind == "char": out.append("%s %s" % [ko, tg.name])
+			"skin":
+				out.append(ko + " all")
+				for tg in _targets(): if tg.kind != "char": out.append("%s %s" % [ko, tg.name])
+			"codex", "down":
+				out.append(ko + " all")
+				for b in _boss_targets(): out.append("%s %s" % [ko, b.short])
+			"depth":
+				out.append(ko + " all")
+				for i in range(1, C.DEPTH.max + 1): out.append("%s %d" % [ko, i])
+			"badge":
+				out.append(ko + " all")
+				var rest := q.substr(kn.length())
+				for b in _boss_targets():
+					out.append("%s %s" % [ko, b.short])
+					var bn := _norm(b.short)
+					if rest.begins_with(bn):
+						var r2 := rest.substr(bn.length())
+						for ch in Content.characters():
+							out.append("%s %s %s" % [ko, b.short, ch.name])
+							if r2.begins_with(_norm(ch.name)):
+								for bd in C.BADGES: out.append("%s %s %s %s" % [ko, b.short, ch.name, bd.name])
+	return out
+
+## 이름 하나를 고른다: 1) 풀네임(또는 이름만)이 그대로 맞으면 그것 2) 일부가 맞는 후보가 하나면 그것, 여럿이면 후보를 보여 준다
+## 3) 없으면 비슷한 이름을 권한다. 못 고르면 빈 사전
+func _choose(all: Array, q: String, arg: String) -> Dictionary:
 	for tg in all:
-		if _norm(tg.name) == q:
-			_apply(tg, on)
-			return
+		if _norm(tg.name) == q or _norm(tg.short) == q: return tg
 	var hit: Array = all.filter(func(tg): return _norm(tg.name).contains(q))
-	if hit.size() == 1:
-		_apply(hit[0], on)
-		return
+	if hit.size() == 1: return hit[0]
 	if hit.size() > 1:
 		_out("후보가 여럿입니다: " + ", ".join(hit.map(func(tg): return tg.name)), Color("ffd24a"))
-		return
+		return {}
 	var best: Array = []
 	for tg in all:
-		var last: String = tg.name.split(" ", false)[-1]   # 마지막 말(이름)과도 견준다: "코하구" → 코하쿠 둘 다
+		var last: String = tg.name.split(" ", false)[-1]
 		var dist: int = mini(mini(_dist(q, _norm(tg.name)), _dist(q, _norm(tg.short))), _dist(q, _norm(last)))
 		if dist <= maxi(1, q.length() / 3): best.append([dist, tg.name])
 	best.sort_custom(func(x, y): return x[0] < y[0])
 	if best.is_empty(): _out("그런 이름이 없습니다: %s" % arg, Color("ff8a7a"))
 	else: _out("그런 이름이 없습니다. 혹시: " + ", ".join(best.slice(0, 4).map(func(b): return b[1])), Color("ff8a7a"))
+	return {}
+
+## 붙여 쓴 글(q)의 앞에서 대상 이름을 떼어 낸다: 가장 길게 맞는 것. [대상, 남은 글]. 없으면 [{}, q]
+static func _take(all: Array, q: String) -> Array:
+	var best: Dictionary = {}
+	var bl := 0
+	for tg in all:
+		for nm in [tg.name, tg.short]:
+			var n := _norm(str(nm))
+			if n != "" and q.begins_with(n) and n.length() > bl:
+				best = tg
+				bl = n.length()
+	return [best, q.substr(bl)]
+
+func _done(what: String, on: bool) -> void:
+	app.save.flush()
+	_out("%s %s" % [what, "해금했습니다" if on else "되돌렸습니다"], Color("9affc8"))
+
+## 종류별 해금. rest: 종류 뒤에 쓴 글 (원문)
+func _unlock_kind(kind: String, rest: String, on: bool) -> void:
+	var d: Dictionary = app.save.d
+	var q := _norm(rest)
+	var all_: bool = q == "" or q == "all"
+	match kind:
+		"char":
+			if all_:
+				if on:
+					for id in Content.lockables():
+						if not d.unlocked.has(id): d.unlocked.append(id)
+				else: d.unlocked = []
+				_done("모든 캐릭터를", on)
+				return
+			var tg := _choose(_targets().filter(func(x): return x.kind == "char"), q, rest)
+			if not tg.is_empty(): _apply(tg, on)
+		"skin":
+			if all_:
+				if on:
+					for it in Shop.skins(): Shop.grant(d, it)
+				else:
+					d.owned = []
+					d.skin = {}
+				_done("모든 스킨을", on)
+				return
+			var tg := _choose(_targets().filter(func(x): return x.kind != "char"), q, rest)
+			if not tg.is_empty(): _apply(tg, on)
+		"codex", "down":
+			var ids: Array = []
+			if all_: ids = _boss_targets().map(func(b): return b.id)
+			else:
+				var tg := _choose(_boss_targets(), q, rest)
+				if tg.is_empty(): return
+				ids = [tg.id]
+			if kind == "codex" and all_: d.codex_all = on
+			for id in ids:
+				var r: Dictionary = d.codex.get(id, {"met": 0, "down": 0, "by": []})
+				if kind == "codex":
+					r.met = maxi(1, int(r.get("met", 0))) if on else 0
+					if not on: r.down = 0
+				else:
+					if on:
+						r.met = maxi(1, int(r.get("met", 0)))
+						r.down = maxi(1, int(r.get("down", 0)))
+					else:
+						r.down = 0
+						r.by = []
+				d.codex[id] = r
+			var nm: String = "모든 보스" if all_ else str(Content.find_boss(ids[0]).name if Content.find_boss(ids[0]) != null else ids[0])
+			_done("%s%s" % [nm, " 도감을" if kind == "codex" else " 격파 기록을"], on)
+		"rush":
+			d.rush_open = on
+			app.save.flush()
+			if on: _out("보스 러시를 열었습니다", Color("9affc8"))
+			else: _out("보스 러시 해금을 되돌렸습니다 (니힐을 쓰러뜨린 기록이 있으면 그대로 열립니다)", Color("9affc8"))
+		"depth":
+			var n: int = C.DEPTH.max if all_ else int(q) if q.is_valid_int() else -1
+			if n < 0 or n > C.DEPTH.max:
+				_out("쓰는 법: %s 심도 1~%d 또는 all" % ["/unlock" if on else "/lock", C.DEPTH.max], Color("ff8a7a"))
+				return
+			if on: d.depth_max = maxi(int(d.depth_max), n)
+			else: d.depth_max = 0 if all_ else mini(int(d.depth_max), n)
+			d.depth = mini(int(d.depth), int(d.depth_max))
+			app.save.flush()
+			_out("심도: %d 까지 열림" % int(d.depth_max), Color("9affc8"))
+		"badge":
+			# 배지 [보스] [캐릭터] [배지]: 생략하면 그 아래 전부
+			var bosses: Array = _boss_targets()
+			var chars: Array = Content.characters().map(func(c): return {"id": c.id, "name": c.name, "short": c.name})
+			var kinds: Array = _badge_targets()
+			var rq := q if not all_ else ""
+			if rq != "":
+				var tb: Array = _take(bosses, rq)
+				if tb[0].is_empty():
+					_choose(bosses, rq, rest)
+					return
+				bosses = [tb[0]]
+				rq = tb[1]
+			if rq != "":
+				var tc: Array = _take(chars, rq)
+				if tc[0].is_empty():
+					_out("그런 캐릭터가 없습니다: %s" % rq, Color("ff8a7a"))
+					return
+				chars = [tc[0]]
+				rq = tc[1]
+			if rq != "" and rq != "all":
+				var tk: Array = _take(kinds, rq)
+				if tk[0].is_empty():
+					_out("배지는 %s 중 하나입니다" % ", ".join(C.BADGES.map(func(b): return b.name)), Color("ff8a7a"))
+					return
+				kinds = [tk[0]]
+			var n := 0
+			for b in bosses:
+				var byb: Dictionary = d.badges.get(b.id, {})
+				for ch in chars:
+					var mine: Dictionary = byb.get(ch.id, {})
+					for k in kinds:
+						if on and not mine.has(k.id):
+							mine[k.id] = 0
+							n += 1
+						elif not on and mine.has(k.id):
+							mine.erase(k.id)
+							n += 1
+					if mine.is_empty(): byb.erase(ch.id)
+					else: byb[ch.id] = mine
+				if byb.is_empty(): d.badges.erase(b.id)
+				else: d.badges[b.id] = byb
+			app.save.flush()
+			var what: String = "%s × %s × %s" % ["모든 보스" if bosses.size() > 1 else bosses[0].short, "모든 캐릭터" if chars.size() > 1 else chars[0].short, "모든 배지" if kinds.size() > 1 else kinds[0].name]
+			_out("배지 %d개 %s: %s" % [n, "해금" if on else "되돌림", what], Color("9affc8"))
+
+func _unlock(arg: String, on: bool) -> void:
+	var d: Dictionary = app.save.d
+	var q := _norm(arg)
+	var words: PackedStringArray = arg.split(" ", false)
+	var k0: String = words[0].to_lower() if words.size() > 0 else ""
+	if KINDS.has(k0):
+		_unlock_kind(KINDS[k0], " ".join(words.slice(1)), on)
+		return
+	if q == "1":
+		_unlock_kind("char", "all", on)
+		return
+	if q == "2":
+		_unlock_kind("skin", "all", on)
+		return
+	if q == "all":
+		for kd in ["char", "skin", "codex", "down", "rush", "depth", "badge"]:
+			_unlock_kind(kd, "all", on)
+		_out("모든 요소를 %s" % ("해금했습니다" if on else "되돌렸습니다"), Color("ffe9a0"))
+		return
+	# 종류 없이 이름만: 캐릭터·스킨에서 찾는다
+	var tg := _choose(_targets(), q, arg)
+	if not tg.is_empty(): _apply(tg, on)
 
 ## 편집 거리 (글자 넣기·빼기·바꾸기 수)
 static func _dist(a: String, b: String) -> int:

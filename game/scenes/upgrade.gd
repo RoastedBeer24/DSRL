@@ -1,8 +1,12 @@
 # 강화 고르기 (구역마다 두 번: 중간 mid, 보스 뒤). 코옵에서는 각자 고르고, 모두 고르면 이어 가거나 다음 구역으로 간다.
+# 다시 뽑기·제외 (한 판에 C.REROLL 번, 심도 7 이상은 없음). 구역 중간 강화 뒤에는 갈림길: 쉼터(목숨 +1) 또는 위험한 거래(저주를 받고 강화 하나 더)
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const CARD := {"x": 8.0, "w": 254.0, "h": 84.0, "y0": 170.0, "gap": 92.0}
+const REROLL_BTN := Rect2(8, 448, 124, 24)
+const BANISH_BTN := Rect2(138, 448, 124, 24)
+const FORK := [Rect2(8, 176, 254, 100), Rect2(8, 286, 254, 120)]
 
 var app
 var play
@@ -13,6 +17,12 @@ var sel := 0
 var t := 0.0
 var picked := false
 var mid := false
+var stage := "pick"      # pick 강화 고르기 → (구역 중간이면) fork 갈림길 → (거래면) extra 한 장 더
+var fork := false        # 고른 뒤 갈림길이 남았다
+var salt := 0            # 다시 뽑을 때마다 늘린다
+var banning := false     # 제외할 카드를 누르는 중
+var curse := ""          # 거래에서 받을 저주 id
+var n_cards := 3
 
 func _init(a, play_, mid_ := false) -> void:
 	app = a
@@ -20,7 +30,9 @@ func _init(a, play_, mid_ := false) -> void:
 	mid = mid_
 	g = play.g
 	p = g.me
-	choices = g.roll_upgrades(p, 3)
+	n_cards = int(g.dep.cards)
+	fork = mid and not g.rush and not g.test_tb
+	choices = g.roll_upgrades(p, n_cards)
 	app.snd.duck(true)
 
 func _rect(i: int) -> Rect2:
@@ -31,24 +43,100 @@ func update(dt: float) -> void:
 	if play.coop:
 		play.pump_in()
 		play.pump_out()
+	if stage == "extra" and choices.is_empty() and not picked:
+		_send("ev:rest")   # 더 고를 카드가 없으면 그대로 마친다
+		picked = true
 	if picked or choices.is_empty():
 		_wait()
 		return
 	if t < 0.4: return
 	var inp = app.inp
+	if stage == "fork":
+		_update_fork()
+		return
+	# 다시 뽑기·제외 (첫 고르기에서만. Q 다시 뽑기, E 제외)
+	if stage == "pick" and p.rerolls > 0 and (inp.tapped(REROLL_BTN) or inp.key_hit(KEY_Q)):
+		p.rerolls -= 1
+		salt += 1
+		banning = false
+		choices = g.roll_upgrades(p, n_cards, salt)
+		sel = 0
+		app.snd.play("select")
+		return
+	if stage == "pick" and p.banish > 0 and (inp.tapped(BANISH_BTN) or inp.key_hit(KEY_E)):
+		banning = not banning
+		app.snd.play("pop")
+		return
 	sel = posmod(sel + inp.nav().y, choices.size())
 	var go: bool = inp.confirm()
 	for i in choices.size():
 		if inp.tapped(_rect(i)):
 			sel = i
 			go = true
+	if go and banning:
+		_ban(sel)
+		return
 	if go:
 		var u: Dictionary = choices[sel]
-		g.apply_upgrade(p, u.id)
+		if stage == "pick" and fork:
+			_send("pre:" + u.id)
+			stage = "fork"
+			curse = g.deal_curse(p)
+			sel = 0
+			t = 0.2
+			return
+		_send(u.id)
 		picked = true
-		if play.coop and app.net.coop():
-			if g.mode == "host": app.net.send("ev", [["up", p.idx, u.id]])
-			else: app.net.send("req", [["up", u.id]])
+
+## 고른 것을 적용하고 상대에게 알린다
+func _send(id: String) -> void:
+	g.apply_upgrade(p, id)
+	if play.coop and app.net.coop():
+		if g.mode == "host": app.net.send("ev", [["up", p.idx, id]])
+		else: app.net.send("req", [["up", id]])
+
+## 카드 하나를 이 판에서 빼고 그 자리에 다른 카드를 채운다
+func _ban(i: int) -> void:
+	var u: Dictionary = choices[i]
+	p.banned[u.id] = true
+	p.banish -= 1
+	banning = false
+	salt += 1
+	var ids: Array = choices.map(func(x): return x.id)
+	var put = null
+	for c in g.roll_upgrades(p, n_cards + 4, salt):
+		if not ids.has(c.id):
+			put = c
+			break
+	if put != null: choices[i] = put
+	else: choices.remove_at(i)
+	sel = clampi(sel, 0, maxi(0, choices.size() - 1))
+	app.snd.play("pop")
+
+## 갈림길: 0 쉼터, 1 위험한 거래
+func _update_fork() -> void:
+	var inp = app.inp
+	sel = posmod(sel + inp.nav().y, 2)
+	var go: bool = inp.confirm()
+	for i in 2:
+		if inp.tapped(FORK[i]):
+			sel = i
+			go = true
+	if not go: return
+	if sel == 1 and curse == "":
+		app.snd.play("pop")
+		return
+	app.snd.play("select")
+	if sel == 0:
+		_send("ev:rest")
+		picked = true
+		return
+	_send("ev:deal:" + curse)
+	stage = "extra"
+	salt += 100
+	choices = g.roll_upgrades(p, n_cards, salt)
+	sel = 0
+	t = 0.2
 
 func _wait() -> void:
 	if g.mode == "guest":
@@ -82,13 +170,25 @@ func draw(c: CanvasItem) -> void:
 	ui.portrait(por.get("smile", por.base), 8, 50, 96, Color.WHITE, p.def.color)
 	ui.panel(110, 60, C.W - 118, 76, p.def.color)
 	ui.text(p.def.name, 116, 66, {"size": "s", "color": p.def.color})
-	ui.text(ui.wrap("기다리는 중…" if picked else "힘이 하나 더 깨어나려 해. 어느 걸로 할까?", C.W - 132), 116, 82)
+	var say := "힘이 하나 더 깨어나려 해. 어느 걸로 할까?"
+	if stage == "fork": say = "길이 둘로 갈라져 있어. 쉬어 갈까, 대가를 치르고 힘을 더 얻을까?"
+	elif stage == "extra": say = "대가는 치렀어. 하나 더 고르자."
+	ui.text(ui.wrap("기다리는 중…" if picked else say, C.W - 132), 116, 82)
 	if picked:
 		var wt := "상대가 고르는 중…" if play.coop else ""
 		if play.coop and g.mode == "guest" and not mid and g.zone == C.ZONES - 1: wt = "호스트가 고른 뒤 갈림길을 정합니다…"
 		ui.text(wt, C.W / 2, 260, {"align": "center", "color": Color("b8a8c8")})
 		return
-	ui.text("강화를 하나 고르세요", C.W / 2, 152, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+	if stage == "fork":
+		_draw_fork()
+		return
+	var head := "강화를 하나 고르세요"
+	if banning: head = "이 판에서 뺄 카드를 누르세요"
+	elif stage == "extra": head = "위험한 거래: 강화를 하나 더 고르세요"
+	ui.text(head, C.W / 2, 152, {"size": "s", "align": "center", "color": Color("ff8a7a") if banning else Color("b8a8c8")})
+	if stage == "pick" and not g.dep.noreroll:
+		ui.button(REROLL_BTN, "다시 뽑기 (%d)" % p.rerolls, false, {"size": "s", "color": Color("8a7a9a")} if p.rerolls <= 0 else {"size": "s"})
+		ui.button(BANISH_BTN, ("취소" if banning else "제외 (%d)" % p.banish), banning, {"size": "s", "color": Color("8a7a9a")} if p.banish <= 0 else {"size": "s"})
 	for i in choices.size():
 		var u: Dictionary = choices[i]
 		var r := _rect(i)
@@ -103,5 +203,32 @@ func draw(c: CanvasItem) -> void:
 		ui.text(u.name, r.position.x + 8, r.position.y + 22, {"color": Color("ffe9a0") if on else Color.WHITE})
 		ui.text(ui.wrap(u.desc.call(lv + 1), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
 
+func _draw_fork() -> void:
+	var ui = app.ui
+	ui.text("갈림길", C.W / 2, 152, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+	var full: bool = g.lives >= g.max_lives
+	var r0: Rect2 = FORK[0]
+	ui.panel(r0.position.x, r0.position.y, r0.size.x, r0.size.y, Color("ffd24a") if sel == 0 else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.96) if sel == 0 else Color(0.07, 0.05, 0.11, 0.94))
+	ui.text("쉼터", r0.position.x + 8, r0.position.y + 7, {"size": "s", "color": Color("9affc8")})
+	ui.text("목숨 +1", r0.position.x + 8, r0.position.y + 24, {"color": Color("ffe9a0") if sel == 0 else Color.WHITE})
+	ui.text(ui.wrap("잠시 숨을 돌린다. 목숨이 하나 늘어난다 (최대를 넘지 않는다)." + (" 지금은 목숨이 가득해서 얻는 것이 없다." if full else ""), r0.size.x - 16, "s"), r0.position.x + 8, r0.position.y + 46, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+	var r1: Rect2 = FORK[1]
+	var cu: Dictionary = {}
+	for c in C.CURSES:
+		if c.id == curse: cu = c
+	ui.panel(r1.position.x, r1.position.y, r1.size.x, r1.size.y, (Color("ff6a5a") if sel == 1 else Color("5a4a7a")) if curse != "" else Color("3a2a4a"), Color(0.16, 0.06, 0.1, 0.96) if sel == 1 else Color(0.07, 0.05, 0.11, 0.94))
+	ui.text("위험한 거래", r1.position.x + 8, r1.position.y + 7, {"size": "s", "color": Color("ff8a7a")})
+	ui.text("강화 하나 더 + 저주", r1.position.x + 8, r1.position.y + 24, {"color": Color("ffe9a0") if sel == 1 else Color.WHITE})
+	if cu.is_empty():
+		ui.text("받을 수 있는 저주가 더 없다", r1.position.x + 8, r1.position.y + 46, {"size": "s", "color": Color("8a7a9a")})
+	else:
+		ui.text("받을 저주: %s" % cu.name, r1.position.x + 8, r1.position.y + 46, {"size": "s", "color": Color("ff8a7a")})
+		ui.text(ui.wrap(cu.text + " (이 판 끝까지)", r1.size.x - 16, "s"), r1.position.x + 8, r1.position.y + 62, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+	if not p.curses.is_empty():
+		var names: Array = []
+		for c in C.CURSES:
+			if p.curses.has(c.id): names.append(c.name)
+		ui.text("지금 저주: " + ", ".join(names), C.W / 2, 418, {"size": "s", "align": "center", "color": Color("ff8a7a")})
+
 func state() -> Dictionary:
-	return {"screen": "upgrade", "choices": choices.map(func(u): return u.id), "picked": picked}
+	return {"screen": "upgrade", "stage": stage, "choices": choices.map(func(u): return u.id), "picked": picked}

@@ -24,6 +24,9 @@ var _sdrag := 0.0         # 끈 뒤 잠시 그 자리에 둔다 (남은 초)
 const STRIP := Rect2(8, 236, 254, 22)   # 아이콘 줄 칸
 const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
+const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
+const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
+const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누를 때마다 다음 단계 (연 단계까지, 0 은 끔). 키 [ ]
 
 func _init(a) -> void:
 	app = a
@@ -60,6 +63,10 @@ func _pick_to(i: int) -> void:
 	app.snd.play("select")
 	buy = false
 	msg = ""
+
+## 고른 심도 (연 단계를 넘지 않게)
+func _depth() -> int:
+	return clampi(int(app.save.d.get("depth", 0)), 0, int(app.save.d.get("depth_max", 0)))
 
 func _locked() -> bool:
 	return Content.locked(app.save.d, ch)
@@ -128,6 +135,25 @@ func update(dt: float) -> void:
 		app.snd.play("select")
 		app.push(load("res://game/scenes/charinfo.gd").new(app, ch))
 		return
+	if inp.tapped(BADGE_BTN):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/badges.gd").new(app))
+		return
+	if inp.tapped(HIST_BTN):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/history.gd").new(app))
+		return
+	var dmax: int = int(app.save.d.get("depth_max", 0))
+	if dmax > 0:
+		var dd := 0
+		if inp.tapped(DEPTH_BTN) or inp.key_hit(KEY_BRACKETRIGHT): dd = 1
+		elif inp.key_hit(KEY_BRACKETLEFT): dd = -1
+		if dd != 0:
+			app.save.d.depth = posmod(int(app.save.d.get("depth", 0)) + dd, dmax + 1)
+			app.save.flush()
+			app.snd.play("pop")
+			var rules: Array = C.DEPTH.rules.filter(func(ru): return ru.lv == int(app.save.d.depth))
+			_say("심도 %d: %s" % [app.save.d.depth, rules[0].text] if not rules.is_empty() else "심도 끔")
 	var go := ""
 	if inp.confirm(): go = items[sel][1]
 	for i in items.size():
@@ -146,11 +172,11 @@ func update(dt: float) -> void:
 		"solo":
 			app.snd.play("select")
 			var Play = load("res://game/scenes/play.gd")
-			app.replace(Play.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]])))
+			app.replace(Play.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": _depth()})))
 		"rush":
 			app.snd.play("select")
 			var PlayR = load("res://game/scenes/play.gd")
-			app.replace(PlayR.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], true)))
+			app.replace(PlayR.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], true, {"depth": _depth()})))
 		"coop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/lobby.gd").new(app))
@@ -267,6 +293,11 @@ func draw(c: CanvasItem) -> void:
 	ui.text("%d" % app.save.d.stones, 20, 7, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("최고 %07d" % app.save.d.best, C.W - 6, 7, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	_draw_strip(c)
+	ui.button(BADGE_BTN, "배지", false, {"size": "s"})
+	ui.button(HIST_BTN, "기록", false, {"size": "s"})
+	if int(app.save.d.get("depth_max", 0)) > 0:
+		var dv: int = _depth()
+		ui.button(DEPTH_BTN, "심도 %d" % dv if dv > 0 else "심도 끔", dv > 0, {"size": "s", "color": Color("ff9a6a") if dv > 0 else Color("8a7a9a")})
 	for i in items.size():
 		var label: String = items[i][0]
 		if lk and items[i][1] == "solo":

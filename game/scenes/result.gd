@@ -70,13 +70,15 @@ func _draw_result(ui) -> void:
 	ui.text(q, C.W / 2, 194, {"size": "s", "align": "center", "color": ch.color, "lh": 13})
 	var top: float = 194 + (q.count("\n") + 1) * 13 + 6
 	# 표: 왼쪽 이름, 오른쪽 값
-	var rows := [
+	var rows: Array = [
 		["점수", "%07d" % r.score, Color.WHITE],
 		["최고 점수", "새 기록!" if r.best else "%07d" % app.save.d.best, Color("ffd24a") if r.best else Color("b8a8c8")],
 		["도달", "끝까지" if r.won else ("최종 구역" if r.final else "구역 %d" % (r.zone + 1)), Color.WHITE],
 		["차원석", "+%d" % r.stones, Color("7fe8ff")],
 		["보유 차원석", "%d" % app.save.d.stones, Color("7fe8ff")],
 	]
+	if int(r.get("depth", 0)) > 0: rows.insert(3, ["심도", "%d" % int(r.depth), Color("ff9a6a")])
+	if int(r.get("depth_up", 0)) > 0: rows.append(["새 심도", "심도 %d 열림!" % int(r.depth_up), Color("ffd24a")])
 	ui.panel(30, top, C.W - 60, rows.size() * 18 + 10)
 	for i in rows.size():
 		var y: float = top + 6 + i * 18
@@ -143,7 +145,7 @@ func _draw_stats(ui) -> void:
 	ui.text("진한 칸 보스 · 옅은 칸 일반 적", C.W / 2, y - 2, {"size": "s", "align": "center", "color": Color("6a5a7a")})
 	# 표
 	y += 16.0
-	var rows := [["받은 피해", "hit"], ["결계로 막음", "ward"], ["지운 탄", "clr"], ["스침", "graze"], ["대시", "dash"], ["버스트", "burst"]]
+	var rows: Array = [["받은 피해", "hit"], ["결계로 막음", "ward"], ["지운 탄", "clr"], ["스침", "graze"], ["대시", "dash"], ["버스트", "burst"]]
 	ui.panel(16, y - 6, C.W - 32, rows.size() * 18 + (24 if n > 1 else 8))
 	var cx: Array = [C.W - 28.0] if n == 1 else [C.W - 92.0, C.W - 28.0]
 	if n > 1:

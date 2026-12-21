@@ -35,6 +35,12 @@ var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
 var ending_done := false  # 후일담을 이미 띄웠다
 var cutin := {}           # 버스트 컷인 (cutin.gd). 내 버스트일 때만, 비어 있으면 없음. t 는 tick 이 센다
+var bf := {}              # 지금 보스전에서 내 기체의 기록 (배지): { id, hit, burst, dash }
+var route_ws: Array = []  # 이번 판에 지난 세계 id 차례 (판 기록)
+var hstop := 0.0          # 페이즈를 끊을 때 잠깐 멈춤 (남은 초)
+var dn: Array = []        # 피해 숫자 { x, y, v, t }
+var dn_hp := {}           # 적 id → 지난번에 본 체력
+var dn_t := 0.0
 
 func _init(a, run) -> void:
 	app = a
@@ -49,6 +55,7 @@ func _init(a, run) -> void:
 	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
 		_codex(e.def.id, "met")
+		bf = {"id": e.def.id, "hit": false, "burst": false, "dash": false}
 		# 중간보스: 전용 곡은 없다. 구역 곡을 그대로 두고 이름표를 띄운 뒤 짧은 대화
 		if e.def.get("mid", false):
 			mid_card = {"def": e.def, "t": 0.0}
@@ -63,6 +70,7 @@ func _init(a, run) -> void:
 		if mp.has(idx): snd.music(mp[idx])
 		if app.save.d.display.flash: g.flash = 0.2
 		g.shake = 0.4
+		hstop = C.HITSTOP
 		g.add_fx("burst", e.x, e.y)
 		if coop: return
 		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx)
@@ -71,24 +79,34 @@ func _init(a, run) -> void:
 			_banner_next())
 	g.on("bossDown", func(e, _b):
 		_codex(e.def.id, "down")
+		_badges(e.def.id)
 		snd.play("boom")
 		if not e.def.get("mid", false): snd.music("")
 		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
 	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
 	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
 	g.on("zoneClear", func(_a, _b): snd.play("clear"))
-	g.on("playerHit", func(_p, _b): snd.play("hurt"))
-	g.on("ward", func(_p, _b): snd.play("powerup"))
+	g.on("playerHit", func(p, _b):
+		if p.local: bf.hit = true
+		snd.play("hurt"))
+	g.on("ward", func(p, _b):
+		if p.local: bf.hit = true
+		snd.play("powerup"))
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
 	g.on("burst", func(p, _b):
+		if p.local: bf.burst = true
 		snd.play("burst")
 		# 컷인은 내 화면에서 내 버스트에만 (코옵의 상대 버스트는 소리만)
 		if p.local:
 			cutin = Cutin.make(app, p)
 			if not cutin.is_empty(): snd.play("cutin"))
-	g.on("dash", func(p, _b): if p.local: snd.play("dash"))
+	g.on("dash", func(p, _b):
+		if p.local:
+			bf.dash = true
+			snd.play("dash"))
+	g.on("curse", func(_c, p): if p.local: snd.play("hurt"))
 	g.on("deny", func(p, _b): if p.local: snd.play("tick"))
 	g.on("gaugeFull", func(_a, _b): snd.play("ready"))
 	g.on("upgrade", func(_u, p): if p.local: snd.play("powerup"))
@@ -117,6 +135,7 @@ func _dim_bg() -> void:
 	dim_old_a = move_toward(dim_old_a, 0.0, dt * 1.2)
 
 func _on_zone(w) -> void:
+	if route_ws.is_empty() or route_ws[-1] != w.id: route_ws.append(w.id)
 	bg = Bg.new(w, g.zone + 1)
 	app.backdrop = Color(w.bg[1])
 	app.queue_redraw()
@@ -148,6 +167,35 @@ func _codex(id: String, kind: String) -> void:
 		if not by.has(g.me.def.id): by.append(g.me.def.id)
 		r.by = by
 	app.save.flush()
+
+## 배지: 보스를 쓰러뜨렸을 때 내 기체의 이번 보스전 기록으로 (보스 러시·연습·테스트 전투는 빼고, 코옵은 넣는다).
+## 같은 배지는 더 높은 심도에서 따면 심도만 갱신된다. 처음 딴 배지마다 차원석
+func _badges(id: String) -> void:
+	if g.test_tb or g.rush or bf.get("id", "") != id: return
+	var d: Dictionary = app.save.d
+	var me_id: String = g.me.def.id
+	var byb: Dictionary = d.badges.get(id, {})
+	var mine: Dictionary = byb.get(me_id, {})
+	var got: Array = []
+	var fresh := 0
+	for b in C.BADGES:
+		var ok: bool = b.id == "down" or (b.id == "nohit" and not bf.hit) or (b.id == "noburst" and not bf.burst) or (b.id == "nodash" and not bf.dash)
+		if not ok: continue
+		if not mine.has(b.id):
+			fresh += 1
+			got.append(b.name)
+			mine[b.id] = g.depth
+		elif g.depth > int(mine[b.id]):
+			got.append("%s ★%d" % [b.name, g.depth])
+			mine[b.id] = g.depth
+	byb[me_id] = mine
+	d.badges[id] = byb
+	bf = {}
+	if got.is_empty(): return
+	d.stones = int(d.stones) + fresh * C.BADGE_STONES
+	app.save.flush()
+	notice = "배지: %s%s" % [", ".join(got), " (+%d 차원석)" % (fresh * C.BADGE_STONES) if fresh > 0 else ""]
+	notice_t = 4.0
 
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:
@@ -278,6 +326,11 @@ func tick(dt: float, c: Dictionary) -> void:
 	if g.world == null:
 		pump_out()
 		return
+	if hstop > 0.0:   # 페이즈를 끊는 순간 잠깐 멈춘다
+		hstop -= dt
+		pump_out()
+		return
+	_dmg_numbers(dt)
 	if track:
 		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
@@ -303,6 +356,24 @@ func tick(dt: float, c: Dictionary) -> void:
 		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
 		else: _finish()
 
+## 피해 숫자: 일정 간격마다 적 체력이 줄어든 만큼을 띄운다 (설정에서 켠다. 게스트도 받은 체력으로 똑같이)
+func _dmg_numbers(dt: float) -> void:
+	for n in dn: n.t += dt
+	dn = dn.filter(func(n): return n.t < C.DMGNUM.life)
+	if not app.save.d.display.get("dmgnum", false): return
+	dn_t += dt
+	if dn_t < C.DMGNUM.gap: return
+	dn_t = 0.0
+	var seen := {}
+	for e in g.foes:
+		if e.dead: continue
+		seen[e.id] = true
+		var was: float = dn_hp.get(e.id, e.mx)
+		if was - e.hp >= 0.5 and dn.size() < 40: dn.append({"x": e.x + randf_range(-6.0, 6.0), "y": e.y - e.r, "v": was - e.hp, "t": 0.0})
+		dn_hp[e.id] = e.hp
+	for id in dn_hp.keys():
+		if not seen.has(id): dn_hp.erase(id)
+
 ## 시간 정지의 소리: 물결이 덮는 동안 브금이 늘어지다 멈추고, 멈춘 동안 초침이 똑딱이고, 다시 흐르면 제 빠르기로
 func _tstop_sound(dt: float) -> void:
 	var v: Dictionary = g.tstop_view()
@@ -323,6 +394,12 @@ func _tstop_sound(dt: float) -> void:
 	else: app.snd.tempo(lerpf(C.TSTOP.pitch, 1.0, clampf((v.t - ti - hold) / C.TSTOP.out, 0.0, 1.0)))
 
 func _finish() -> void:
+	if not g.practice.is_empty():   # 보스 연습: 보상 없이 연습 고르기로 (다시 하기·나가기). 코옵은 방으로
+		leave()
+		app.replace(load("res://game/scenes/title.gd").new(app))
+		if coop: app.push(load("res://game/scenes/lobby.gd").new(app, true, false, g.practice))
+		else: app.push(load("res://game/scenes/practice.gd").new(app, g.practice, "승리" if g.ended == "test" else "패배"))
+		return
 	if g.test_tb:   # 콘솔 테스트 전투: 보상 없이 제목 화면으로
 		leave()
 		var tt = load("res://game/scenes/title.gd").new(app)
@@ -346,26 +423,67 @@ func _finish() -> void:
 	var s: Dictionary = app.save.d
 	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))
 	if g.rush: stones = int(stones * C.RUSH.stones)
+	stones = int(stones * (1.0 + C.DEPTH.stones * g.depth))
+	# 심도: 지금 연 가장 깊은 단계로 끝까지 가면 다음 단계가 열린다 (처음 끝까지 가면 심도 1). 보스 러시로는 열리지 않는다
+	var depth_up := 0
+	if won and not g.rush and g.depth >= int(s.depth_max) and int(s.depth_max) < C.DEPTH.max:
+		s.depth_max = int(s.depth_max) + 1
+		depth_up = s.depth_max
 	var best: bool = g.score > int(s.best) and not g.rush
 	s.stones = int(s.stones) + stones
 	if not g.rush: s.best = max(int(s.best), g.score)
+	_history(won, stones)
 	app.save.flush()
 	# 코옵은 연결을 끊지 않는다: 결과 화면에서 둘 다 방으로 돌아가 다시 시작할 수 있다
 	leave()
 	var who: Array = []
 	for p in g.players: who.append({"name": p.name if p.name != "" else p.def.name, "color": p.def.color, "me": p.local})
-	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who}))
+	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who, "depth": g.depth, "depth_up": depth_up}))
+
+## 판 기록: 1구역 이상 돌파한 판만 남긴다 (최근 것이 앞, C.HISTORY_MAX 개까지)
+func _history(won: bool, stones: int) -> void:
+	if g.zone < 1 and not won: return
+	var Index = load("res://game/content/index.gd")
+	var killer := ""
+	if not won:
+		if g.boss: killer = g.boss.def.name
+		elif g.world: killer = "%s의 적" % g.world.name
+	var mine: Dictionary = {}
+	var st: Array = g.stats()
+	if g.me.idx < st.size(): mine = st[g.me.idx].duplicate()
+	mine.erase("tl")
+	var mate := ""
+	for p in g.players:
+		if not p.local: mate = "%s (%s)" % [p.name if p.name != "" else p.def.name, p.def.name]
+	var ent := {
+		"at": int(Time.get_unix_time_from_system()), "mode": "rush" if g.rush else ("coop" if coop else "solo"),
+		"char": g.me.def.id, "look": g.me.look, "depth": g.depth, "worlds": route_ws.duplicate(),
+		"picked": g.me.picked.duplicate(), "won": won, "killer": killer, "zone": g.zone, "final": g.is_final,
+		"score": g.score, "stones": stones, "time": int(g.time), "st": mine, "mate": mate,
+	}
+	var h: Array = app.save.d.get("history", [])
+	h.push_front(ent)
+	while h.size() > C.HISTORY_MAX: h.pop_back()
+	app.save.d.history = h
+
+func _draw_dmg(_c: CanvasItem) -> void:
+	for n in dn:
+		var k: float = n.t / C.DMGNUM.life
+		app.ui.text(str(int(round(n.v))), n.x, n.y - k * C.DMGNUM.rise, {"size": "s", "align": "center", "color": Color("ffe9a0"), "alpha": 1.0 - k * k})
 
 func draw(c: CanvasItem) -> void:
 	if bg == null:
 		app.ui.text("연결 중…", C.W / 2, 220, {"align": "center"})
 		return
 	var sh := Vector2.ZERO
-	if g.shake > 0.0 and app.save.d.display.shake: sh = Vector2(randi_range(-2, 2), randi_range(-2, 2))
+	if g.shake > 0.0 and app.save.d.display.shake:
+		var sa: int = 1 if int(app.save.d.display.get("shake_lv", 2)) <= 1 else 2
+		sh = Vector2(randi_range(-sa, sa), randi_range(-sa, sa))
 	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
 	var bgt: float = bg_t
 	_dim_bg()
 	var db = dim_bg; var da := dim_a; var dob = dim_old; var doa := dim_old_a
+	var bdim: float = clampf(float(app.save.d.display.get("dim", 0.0)), 0.0, 0.5)
 	app.ui.under.append(func(c2: CanvasItem):
 		c2.draw_set_transform(sh, 0.0, Vector2.ONE)
 		bg.draw(c2, bgt)
@@ -374,10 +492,12 @@ func draw(c: CanvasItem) -> void:
 			db.draw(c2, bgt, da)
 			# 균열의 보랏빛이 옅게 남는다
 			c2.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.42, 0.18, 0.62, 0.12 * da))
+		if bdim > 0.0: c2.draw_rect(Rect2(-4, -4, C.W + 8, C.H + 8), Color(0, 0, 0, bdim))   # 설정: 배경 어둡게
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	D.off = sh
 	c.draw_set_transform(sh, 0.0, Vector2.ONE)
 	D.field(c, g)
+	_draw_dmg(c)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	D.off = Vector2.ZERO
 	if g.flash > 0.0 and app.save.d.display.flash: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, g.flash * 2.0))
