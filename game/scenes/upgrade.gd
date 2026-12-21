@@ -221,7 +221,7 @@ func draw(c: CanvasItem) -> void:
 		elif lv > 0: tag = "%d단계 → %d단계" % [lv, lv + 1]
 		ui.text(tag, r.end.x - 8, r.position.y + 7, {"size": "s", "align": "right", "color": Color("ffd24a") if lv == 0 else Color("9affc8")})
 		ui.text(u.name, r.position.x + 8, r.position.y + 22, {"color": Color("ffe9a0") if on else Color.WHITE})
-		ui.text(ui.wrap(_cmp(u, lv), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+		ui.text(ui.wrap(_cmp(u, lv), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13, "rich": true})
 
 func _draw_fork() -> void:
 	var ui = app.ui
@@ -231,7 +231,7 @@ func _draw_fork() -> void:
 	ui.panel(r0.position.x, r0.position.y, r0.size.x, r0.size.y, Color("ffd24a") if sel == 0 else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.96) if sel == 0 else Color(0.07, 0.05, 0.11, 0.94))
 	ui.text("쉼터", r0.position.x + 8, r0.position.y + 7, {"size": "s", "color": Color("9affc8")})
 	ui.text("목숨 +1", r0.position.x + 8, r0.position.y + 24, {"color": Color("ffe9a0") if sel == 0 else Color.WHITE})
-	ui.text(ui.wrap("잠시 숨을 돌린다. 목숨이 하나 늘어난다 (최대를 넘지 않는다)." + (" 지금은 목숨이 가득해서 얻는 것이 없다." if full else ""), r0.size.x - 16, "s"), r0.position.x + 8, r0.position.y + 46, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+	ui.text(ui.wrap("잠시 숨을 돌린다. 목숨이 하나 늘어난다 (최대를 넘지 않는다)." + (" 지금은 목숨이 가득해서 얻는 것이 없다." if full else ""), r0.size.x - 16, "s"), r0.position.x + 8, r0.position.y + 46, {"size": "s", "color": Color("d8c8e8"), "lh": 13, "rich": true})
 	var r1: Rect2 = FORK[1]
 	var cu: Dictionary = {}
 	for c in C.CURSES:
@@ -243,7 +243,7 @@ func _draw_fork() -> void:
 		ui.text("받을 수 있는 저주가 더 없다", r1.position.x + 8, r1.position.y + 46, {"size": "s", "color": Color("8a7a9a")})
 	else:
 		ui.text("받을 저주: %s" % cu.name, r1.position.x + 8, r1.position.y + 46, {"size": "s", "color": Color("ff8a7a")})
-		ui.text(ui.wrap(cu.text + " (이 판 끝까지)", r1.size.x - 16, "s"), r1.position.x + 8, r1.position.y + 62, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+		ui.text(ui.wrap(cu.text + " (이 판 끝까지)", r1.size.x - 16, "s"), r1.position.x + 8, r1.position.y + 62, {"size": "s", "color": Color("d8c8e8"), "lh": 13, "rich": true})
 	if not p.curses.is_empty():
 		var names: Array = []
 		for c in C.CURSES:

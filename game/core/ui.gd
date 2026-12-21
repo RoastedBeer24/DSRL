@@ -16,6 +16,13 @@ var top := true          # 지금 그리는 장면이 맨 위인지 (main 이 �
 # 9칸 분할 틀 그림: assets/ui/frames.json 의 { 이름: { "file": "frame-panel.png", "margin": [왼, 위, 오른, 아래], "stretch": 늘림 여부 } }.
 # 있으면 panel·button 이 그 그림으로 그리고, 없으면 코드로 그린 사각형을 쓴다.
 var frames := {}
+# 설명 강조 (o.rich): 낱말 표 [[낱말, 색, 뒤 글자까지 이어 칠하기]] 는 콘텐츠(game/content/keywords.gd)가 main 을 거쳐 넘긴다.
+# rich_on 은 설정 > 화면 '설명 강조'. 수치(숫자+단위)는 NUM 색, '→' 뒤의 다음 단계 수치는 UP 색
+var kw: Array = []
+var rich_on := true
+const NUM := Color("8fe4ff")
+const UP := Color("9affa0")
+var _num_re: RegEx
 
 func load_fonts() -> void:
 	font = load("res://assets/ui/fonts/Galmuri11.ttf")
@@ -76,8 +83,60 @@ func text(s: String, x: float, y: float, o := {}) -> void:
 		var p := Vector2(roundf(xx), roundf(yy) + f.get_ascent(sz))
 		if o.get("outline", true):
 			c.draw_string_outline(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 2 if sz >= 24 else 1, Color(0.04, 0.02, 0.07, col.a))
-		c.draw_string(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+		if o.get("rich", false) and rich_on: _rich_line(f, sz, p, line, col)
+		else: c.draw_string(f, p, line, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 		yy += lh
+
+## 한 줄을 조각으로 나눠 그린다: 낱말 표에 있는 말은 그 색 + 밑줄, 수치는 NUM 색('→' 뒤는 UP), 나머지는 col
+func _rich_line(f: Font, sz: int, p: Vector2, line: String, col: Color) -> void:
+	var n := line.length()
+	var cols: Array = []      # 글자마다 색
+	var kind: Array = []      # 0 보통, 1 낱말(밑줄), 2 수치
+	for i in n:
+		cols.append(col)
+		kind.append(0)
+	# 낱말 (긴 것부터, 이미 칠한 자리는 건너뜀)
+	for w in kw:
+		var word: String = w[0]
+		var at := line.find(word)
+		while at >= 0:
+			var e := at + word.length()
+			if w[2]:
+				while e < n and _hangul(line.unicode_at(e)): e += 1
+			var free := true
+			for i in range(at, e):
+				if kind[i] != 0: free = false
+			if free:
+				for i in range(at, e):
+					cols[i] = Color(w[1], col.a)
+					kind[i] = 1
+			at = line.find(word, at + word.length())
+	# 수치: 숫자(+소수) 와 붙은 단위·부호
+	if _num_re == null:
+		_num_re = RegEx.new()
+		_num_re.compile("[+\\-]?\\d+(\\.\\d+)?(%|초|배|장|발|개|겹|명|번|칸|단계|px)?")
+	for m in _num_re.search_all(line):
+		var up: bool = m.get_start() > 0 and line[m.get_start() - 1] == "→"
+		for i in range(m.get_start() - (1 if up else 0), m.get_end()):
+			if kind[i] == 0:
+				cols[i] = Color(UP if up else NUM, col.a)
+				kind[i] = 2
+	# 같은 색끼리 묶어 그린다
+	var x := p.x
+	var i := 0
+	while i < n:
+		var j := i + 1
+		while j < n and kind[j] == kind[i] and cols[j] == cols[i]: j += 1
+		var seg := line.substr(i, j - i)
+		var cc: Color = cols[i]
+		c.draw_string(f, Vector2(x, p.y), seg, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, cc)
+		var sw := f.get_string_size(seg, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		if kind[i] == 1: c.draw_rect(Rect2(x, p.y + 1.0, sw, 1.0), Color(cc, cc.a * 0.75))
+		x += sw
+		i = j
+
+static func _hangul(u: int) -> bool:
+	return u >= 0xAC00 and u <= 0xD7A3
 
 func width(s: String, size := "m") -> float:
 	var fs := _f(size)
