@@ -18,6 +18,11 @@ var ip_text := ""
 var t := 0.0
 var rush := false         # 호스트가 고른 모드 (보스 러시)
 var peer_in := true       # 상대도 방(로비)에 있다. 한 판이 끝나고 돌아오면 상대가 올 때까지 false
+var peer_char := ""       # 방: 상대가 고른 캐릭터 id 와 모습 (서로 "char" 로 알린다)
+var peer_look := ""
+var peer_busy := false    # 방: 상대가 정보·상점·도감·설정 화면을 보는 중 (방장은 시작할 수 없다)
+var away := false         # 방: 내가 그런 화면을 열었다 (돌아오면 상대에게 알린다)
+const TOOLS := [["정보", "info"], ["상점", "shop"], ["도감", "codex"], ["설정", "settings"]]
 
 ## room: 한 판이 끝나고 연결을 유지한 채 방으로 돌아왔다
 func _init(a, room := false, rush_ := false) -> void:
@@ -29,6 +34,8 @@ func _init(a, room := false, rush_ := false) -> void:
 			mode = "ready"
 			peer_in = false
 			net.send("room", null)   # 상대가 방에 와 있으면 "room2" 로 답한다
+			peer_char = net.partner_char
+			peer_look = net.partner_look
 		elif net.role == "host":
 			mode = "host"
 			msg = "상대와 연결이 끊어졌습니다."
@@ -53,6 +60,11 @@ func _on_request(info: Dictionary) -> void:
 func _on_joined(_info: Dictionary) -> void:
 	mode = "ready"
 	peer_in = true
+	peer_busy = false
+	if net.role == "host":
+		peer_char = net.partner_char
+		peer_look = net.partner_look
+	_send_char()
 	msg = ""
 	app.snd.play("powerup")
 
@@ -78,7 +90,16 @@ func _on_message(kind: String, data) -> void:
 	if kind == "cancel": req = {}
 	elif kind == "room" or kind == "room2":
 		peer_in = true
+		peer_busy = false
 		if kind == "room": net.send("room2", null)
+		_send_char()
+	elif kind == "char" and data is Dictionary:
+		peer_char = str(data.get("char", ""))
+		peer_look = str(data.get("look", peer_char))
+		if net.role == "host":
+			net.partner_char = peer_char
+			net.partner_look = peer_look
+	elif kind == "busy": peer_busy = bool(data)
 	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)))
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
@@ -88,6 +109,45 @@ func _chars() -> Array:
 ## 시작 신호에 실어 보낼 두 사람의 모습 id (장착한 스킨, 없으면 캐릭터 id). 받는 쪽은 Shop.valid_look 으로 확인하고, 그림이 없으면 기본 그림
 func _looks() -> Array:
 	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char]
+
+## 내 캐릭터와 모습을 상대에게 알린다 (방에서 바꿀 때마다)
+func _send_char() -> void:
+	var cid := str(app.save.d["char"])
+	net.my_look = Shop.look(app.save.d, cid)
+	net.send("char", {"char": cid, "look": net.my_look})
+
+## 해금된 캐릭터 중에서 dir 쪽으로 넘긴다
+func _pick(dir: int) -> void:
+	var all: Array = Content.characters().filter(func(c): return not Content.locked(app.save.d, c))
+	if all.is_empty(): return
+	var cur = Content.character(str(app.save.d["char"]))
+	var i: int = all.find(cur)
+	app.save.d["char"] = all[posmod(i + dir, all.size()) if i >= 0 else 0].id
+	app.save.flush()
+	app.snd.play("select")
+	_send_char()
+
+func _tool(i: int) -> Rect2:
+	return Rect2(14 + i * 62, 300, 58, 22)
+
+func _arrow(dir: int) -> Rect2:
+	return Rect2(20, 166, 26, 26) if dir < 0 else Rect2(C.W - 46, 166, 26, 26)
+
+## 방에서 정보·상점·도감·설정을 연다. 여는 동안 상대에게 알려 방장이 시작하지 못하게 한다
+func _open_tool(what: String) -> void:
+	var sc = null
+	match what:
+		"info":
+			var ch = Content.character(str(app.save.d["char"]))
+			if ch: sc = load("res://game/scenes/charinfo.gd").new(app, ch)
+		"shop": sc = load("res://game/scenes/shop.gd").new(app)
+		"codex": sc = load("res://game/scenes/codex.gd").new(app)
+		"settings": sc = load("res://game/scenes/settings.gd").new(app)
+	if sc == null: return
+	app.snd.play("select")
+	away = true
+	net.send("busy", true)
+	app.push(sc)
 
 func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [], rush_ := false) -> void:
 	_leave()
@@ -191,10 +251,27 @@ func update(dt: float) -> void:
 				net.browse_start()
 				mode = "browse"
 		"ready":
+			if away:   # 정보·상점 등에서 돌아왔다: 바뀐 캐릭터·모습을 알린다
+				away = false
+				net.send("busy", false)
+				_send_char()
+			# 상점에서 해금·초기화로 저장된 캐릭터가 잠겼으면 해금된 첫 캐릭터로
+			var cur = Content.character(str(app.save.d["char"]))
+			if cur == null or Content.locked(app.save.d, cur): _pick(0)
+			var turn: int = inp.nav().x
+			if inp.tapped(_arrow(-1)): turn = -1
+			elif inp.tapped(_arrow(1)): turn = 1
+			if turn != 0:
+				_pick(turn)
+				return
+			for i in TOOLS.size():
+				if inp.tapped(_tool(i)):
+					_open_tool(TOOLS[i][1])
+					return
 			if net.role == "host" and Content.rush_open(app.save.d) and inp.tapped(_btn(2)):
 				rush = not rush
 				app.snd.play("select")
-			elif net.role == "host" and peer_in and (inp.confirm() or inp.tapped(_btn(3))):
+			elif net.role == "host" and peer_in and not peer_busy and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
 				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush})
@@ -251,14 +328,22 @@ func draw(_c: CanvasItem) -> void:
 		"asking":
 			ui.text("방 주인의 수락을 기다리는 중" + dots, C.W / 2, 180, {"align": "center"})
 		"ready":
-			ui.text("%s 님과 연결됐습니다" % net.partner_name, C.W / 2, 150, {"align": "center", "color": Color("9affc8")})
+			ui.text("%s 님과 연결됐습니다" % net.partner_name, C.W / 2, 130, {"align": "center", "color": Color("9affc8")})
 			var mine = Content.character(app.save.d["char"])
-			ui.text("내 캐릭터  %s" % (mine.name if mine else ""), C.W / 2, 172, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+			ui.button(_arrow(-1), "◀", false)
+			ui.button(_arrow(1), "▶", false)
+			var mn: String = mine.name if mine else ""
+			ui.text("내 캐릭터", C.W / 2, 158, {"size": "s", "align": "center", "color": Color("8a7a9a")})
+			ui.text(mn, C.W / 2, 172, {"size": ui.fit(mn, C.W - 104, ["m", "s"]), "align": "center", "color": mine.color if mine else Color.WHITE})
+			var pc = Content.character(peer_char)
+			if pc: ui.text("%s 님  %s" % [net.partner_name, pc.name], C.W / 2, 194, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+			for i in TOOLS.size(): ui.button(_tool(i), TOOLS[i][0], false, {"size": "s"})
+			if peer_busy: ui.text("%s 님이 메뉴를 보는 중%s" % [net.partner_name, dots], C.W / 2, 280, {"size": "s", "align": "center", "color": Color("ffb8a0")})
 			if net.role == "host":
 				if Content.rush_open(app.save.d): ui.button(_btn(2), "모드: " + ("보스 러시" if rush else "일반"), false)
-				if peer_in: ui.button(_btn(3), "시작하기", true)
+				if peer_in and not peer_busy: ui.button(_btn(3), "시작하기", true)
 				else: ui.text("%s 님이 방으로 돌아오기를 기다리는 중%s" % [net.partner_name, dots], C.W / 2, 254, {"size": "s", "align": "center", "color": Color("b8a8c8")})
-			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 200, {"size": "s", "align": "center"})
+			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 254, {"size": "s", "align": "center"})
 	if msg != "": ui.text(ui.wrap(msg, C.W - 40, "s"), C.W / 2, C.H - 100, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back(), "뒤로", false)
 
