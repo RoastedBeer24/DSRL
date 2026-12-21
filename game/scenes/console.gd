@@ -10,7 +10,7 @@ const Shop = preload("res://game/content/shop.gd")
 ## 새 명령은 여기에 한 줄 넣고 run() 의 match 에 분기를 더한다.
 const CMDS := [
 	{"n": "/help", "u": "/help [명령]", "d": "명령 목록. 명령 이름을 주면 그 사용법", "e": "/help tb"},
-	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
+	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all. all 은 캐릭터·스킨·도감·격파·러시만(배지·심도는 따로)", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
 	{"n": "/lock", "u": "/lock <종류> [대상|all] · /lock all · /lock 이름", "d": "/unlock 을 되돌린다. /lock 심도 3 은 심도를 3까지로 낮춘다", "e": "/lock 격파 이그나"},
 	{"n": "/stones", "u": "/stones 수", "d": "차원석을 그 수로 맞춘다", "e": "/stones 1000"},
 	{"n": "/tb", "u": "/tb 보스 [구역]", "d": "지금 고른 캐릭터로 그 보스와 테스트 전투. 구역 1~3, 최종보스는 4. 보상·도감 기록 없음", "e": "/tb 메아리 2"},
@@ -477,9 +477,10 @@ func _unlock(arg: String, on: bool) -> void:
 		_unlock_kind("skin", "all", on)
 		return
 	if q == "all":
-		for kd in ["char", "skin", "codex", "down", "rush", "depth", "badge"]:
+		# 요소(캐릭터·스킨·도감·격파·러시)만. 배지·심도는 따로 (/unlock 심도 all, /unlock 배지 all)
+		for kd in ["char", "skin", "codex", "down", "rush"]:
 			_unlock_kind(kd, "all", on)
-		_out("모든 요소를 %s" % ("해금했습니다" if on else "되돌렸습니다"), Color("ffe9a0"))
+		_out("캐릭터·스킨·도감·격파·러시를 %s (배지·심도는 따로)" % ("해금했습니다" if on else "되돌렸습니다"), Color("ffe9a0"))
 		return
 	# 종류 없이 이름만: 캐릭터·스킨에서 찾는다
 	var tg := _choose(_targets(), q, arg)
