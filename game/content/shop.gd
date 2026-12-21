@@ -37,6 +37,12 @@ const ITEMS := [
 		"color": "ff9a3c", "cutin": ["101826", "2a4a7a", "ffb050"]},
 	{"id": "fa00-elite", "kind": "skin", "char": "fa00", "name": "엘리트 안드로이드 FA-00", "asset": "fa00-elite",
 		"color": "6fe0f0", "cutin": ["14182a", "2a5ab0", "7af0ff"]},
+	{"id": "ghost-set", "kind": "bundle", "name": "귀곡 세트", "items": ["shiori-ghost", "lingling-ghost"], "off": C.BUNDLE_OFF,
+		"art": "ghost-set", "color": "8ab4ff"},
+	{"id": "shiori-ghost", "kind": "skin", "char": "shiori", "name": "귀곡의 사자 시오리", "asset": "shiori-ghost",
+		"color": "e05a5a", "cutin": ["120c14", "5a1a24", "ff8a8a"]},
+	{"id": "lingling-ghost", "kind": "skin", "char": "lingling", "name": "귀곡의 강시 링링", "asset": "lingling-ghost",
+		"color": "8ab4ff", "cutin": ["10122a", "34306a", "ffc860"]},
 ]
 
 static func all() -> Array:
