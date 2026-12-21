@@ -9,3 +9,4 @@ dist/
 build/
 *.translation
 __pycache__/
+tools/story-editor/out/

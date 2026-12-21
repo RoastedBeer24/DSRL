@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSRL 이야기 편집실</title>
+<meta name="claude:search" content="게임 대사와 세계관 설정을 캐릭터별·장면별로 읽고, 줄마다 고친 대사와 변경 메모를 남기는 편집 도구. 설정 문서의 항목을 고치거나 새 설정을 적을 수 있고, 남긴 변경안을 한곳에서 모아 본다. 대본 검토판, 시나리오 리뷰 보드와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0fb,#120b20);--panel:light-dark(#fff,#1d1430);--ink:light-dark(#1d1430,#efe8fb);--dim:light-dark(#6b5d84,#a898c4);--line:light-dark(#ddd3ee,#33264d);--acc:light-dark(#b8860b,#ffd24a);--vio:light-dark(#5b3fa6,#9b7cf0);--edit:light-dark(#fff4d0,#3a2e10);--me:light-dark(#2f6fb0,#8ad4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--vio);border-color:var(--vio);color:#fff}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+textarea{min-height:84px;resize:vertical}
+header{background:var(--vio);color:#fff;padding:18px clamp(16px,4vw,40px) 0}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:4px 0 12px;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;border-radius:10px 10px 0 0;color:#fff;opacity:.75;padding:10px 18px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 60px}
+.cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.side{max-height:none!important;position:static!important}}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:4px}
+.side button{text-align:left;display:flex;justify-content:space-between;gap:8px;border-color:transparent;background:transparent}
+.side button[aria-current=true]{background:var(--panel);border-color:var(--acc)}
+.side small{color:var(--dim)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 220px;width:auto}
+.tools select{width:auto}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.scene>h3{font-size:22px;padding:12px 16px 2px}
+.scene>.sub{color:var(--dim);font-size:13px;padding:0 16px 8px;border-bottom:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;padding:8px 16px;border-top:1px solid var(--line);align-items:start}
+.ln:first-of-type{border-top:0}
+.ln .who{font-size:13px;font-weight:600}
+.ln .who.me{color:var(--me)}
+.ln .who small{display:block;font-weight:400;color:var(--dim)}
+.ln .kind{font-size:12px;color:var(--acc);display:block}
+.ln.ed{background:var(--edit)}
+.ln .old{text-decoration:line-through;color:var(--dim);font-size:14px}
+.ln .note{font-size:13px;color:var(--vio);margin-top:2px}
+.ln .acts button{min-height:36px;padding:4px 10px;font-size:14px}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto}.ln .who{grid-column:1/-1}}
+.form{grid-column:1/-1;display:grid;gap:8px;padding:8px 0 4px}
+.form .row{display:flex;gap:8px;flex-wrap:wrap}
+.form .row>*{flex:1 1 140px}
+.lore{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.lore h3{font-size:22px;margin-bottom:6px}
+.lore.l3 h3{font-size:19px}
+.lore pre{white-space:pre-wrap;font:15px/1.6 "Noto Sans KR",sans-serif;margin:0;max-height:340px;overflow:auto}
+.lore.ed{border-color:var(--acc);background:var(--edit)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink);margin-left:6px;vertical-align:middle}
+.tag.done{background:#2c7a4b;color:#fff}
+.empty{color:var(--dim);padding:20px 0}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px;font-size:14px;color:var(--dim)}
+.stat b{font-size:26px;color:var(--ink);font-family:"Do Hyeon",sans-serif;font-weight:400;margin-right:4px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#msg.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#msg{transition:none}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>DSRL 이야기 편집실</h1>
+  <p>대사를 줄마다 고치거나 메모를 남기고, 세계관 설정을 바꾸거나 새로 적습니다. 남긴 변경안은 Claude 가 점검 도구를 거쳐 게임에 반영합니다.</p>
+  <nav>
+    <button id="t-lines" aria-current="true">대사</button>
+    <button id="t-lore">설정</button>
+    <button id="t-list">변경안 <span id="cnt"></span></button>
+  </nav>
+</header>
+<main>
+  <section id="v-lines">
+    <div class="cols">
+      <div class="side" id="chars"></div>
+      <div>
+        <div class="tools">
+          <input id="q" type="search" placeholder="이 캐릭터의 대사 찾기 (글자·보스 이름)">
+          <select id="kind"><option value="">모든 장면</option><option value="b">보스</option><option value="m">중간보스</option><option value="z">구역 입장</option><option value="e">후일담</option><option value="ed">고친 줄만</option></select>
+        </div>
+        <div id="scenes"><p class="empty">불러오는 중…</p></div>
+      </div>
+    </div>
+  </section>
+  <section id="v-lore" class="hide">
+    <div class="tools">
+      <input id="lq" type="search" placeholder="설정 찾기">
+      <button class="pri" id="lnew">새 설정 적기</button>
+    </div>
+    <div id="newlore" class="lore hide">
+      <h3>새 설정</h3>
+      <div class="form">
+        <input id="nl-h" placeholder="제목 (예: 와카모의 과거)">
+        <textarea id="nl-b" placeholder="설정 내용" style="min-height:140px"></textarea>
+        <div class="row"><button class="pri" id="nl-save">저장</button><button id="nl-cancel">취소</button></div>
+      </div>
+    </div>
+    <div id="lores"><p class="empty">불러오는 중…</p></div>
+  </section>
+  <section id="v-list" class="hide">
+    <div class="stat" id="stats"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<div id="msg" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meta=null,lore=[],cur='',rows=[],db=null;
+const edits={},lored={},lnew={};
+const cache={};
+let openKey='',openLore='';
+const kid=(c,k)=>c+'~'+k.replace(/\//g,'~');
+function toast(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),1800)}
+function tab(n){for(const t of['lines','lore','list']){$('t-'+t).setAttribute('aria-current',t===n);$('v-'+t).classList.toggle('hide',t!==n)}if(n==='list')drawList();if(n==='lore')drawLore();try{localStorage.setItem('dsrl-tab',n)}catch(e){}}
+for(const t of['lines','lore','list'])$('t-'+t).onclick=()=>tab(t);
+
+async function load(){
+  meta=await (await fetch('data/meta.json')).json();
+  lore=await (await fetch('data/lore.json')).json();
+  let c='';try{c=localStorage.getItem('dsrl-char')||''}catch(e){}
+  drawChars();pick(meta.chars.some(x=>x.id===c)?c:meta.chars[0].id);
+  let t='lines';try{t=localStorage.getItem('dsrl-tab')||'lines'}catch(e){}
+  tab(t);
+}
+function drawChars(){
+  $('chars').innerHTML=meta.chars.map(c=>{const n=Object.values(edits).filter(e=>e.cid===c.id).length;
+    return `<button data-c="${esc(c.id)}" aria-current="${c.id===cur}"><span>${esc(c.n)}<br><small>${esc(c.t)}</small></span><small>${n?n+' 고침':''}</small></button>`}).join('');
+}
+$('chars').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)};
+async function pick(c){
+  cur=c;openKey='';try{localStorage.setItem('dsrl-char',c)}catch(e){}
+  drawChars();$('scenes').innerHTML='<p class="empty">불러오는 중…</p>';
+  if(!cache[c])cache[c]=await (await fetch('data/'+c+'.json')).json();
+  if(cur!==c)return;rows=cache[c];drawScenes();
+}
+function secInfo(s){return meta.secs[s]||{n:s,t:'',z:''}}
+function drawScenes(){
+  const q=$('q').value.trim(),k=$('kind').value,ch=meta.chars.find(x=>x.id===cur);
+  const groups=[];let g=null;
+  for(const r of rows){
+    if(!g||g.s!==r.s){g={s:r.s,rs:[]};groups.push(g)}
+    g.rs.push(r);
+  }
+  const out=[];
+  for(const g of groups){
+    const si=secInfo(g.s);
+    const type=g.s[0]==='b'?(si.m?'m':'b'):g.s[0];
+    if(k&&k!=='ed'&&k!==type)continue;
+    let rs=g.rs;
+    if(k==='ed')rs=rs.filter(r=>edits[kid(cur,r.k)]);
+    if(q)rs=(si.n+si.z).includes(q)?rs:rs.filter(r=>r.x.includes(q)||r.sp.includes(q)||(edits[kid(cur,r.k)]?.text||'').includes(q));
+    if(!rs.length)continue;
+    const own=g.s==='b:'+ch.own?' · 보스 러시에서 자기 자신과 만나는 장면':'';
+    out.push(`<div class="scene"><h3>${esc(si.n)}</h3><div class="sub">${esc([si.t,si.z].filter(Boolean).join(' · '))}${esc(own)}</div>${rs.map(line).join('')}</div>`);
+  }
+  $('scenes').innerHTML=out.join('')||'<p class="empty">맞는 대사가 없습니다.</p>';
+}
+function line(r){
+  const id=kid(cur,r.k),e=edits[id],open=openKey===id;
+  const txt=e&&e.text?e.text:r.x;
+  let h=`<div class="ln${e?' ed':''}" data-k="${esc(r.k)}"><div class="who${r.w==='me'?' me':''}">${esc(r.sp)}<small>${esc(e&&e.face?e.face:r.f)}</small><span class="kind">${esc(r.t)}</span></div><div>`;
+  h+=`<div>${esc(txt)}</div>`;
+  if(e&&e.text&&e.text!==r.x)h+=`<div class="old">${esc(r.x)}</div>`;
+  if(e&&e.note)h+=`<div class="note">메모: ${esc(e.note)}</div>`;
+  if(e&&e.status==='applied')h+=`<span class="tag done">반영됨</span>`;
+  h+=`</div><div class="acts"><button data-act="edit">${open?'닫기':e?'고친 것 보기':'고치기'}</button></div>`;
+  if(open)h+=`<div class="form"><textarea id="f-text" aria-label="고친 대사">${esc(txt)}</textarea><div class="row"><input id="f-face" value="${esc(e&&e.face?e.face:r.f)}" aria-label="표정" placeholder="표정"><input id="f-note" value="${esc(e?e.note:'')}" placeholder="변경 메모 (선택)" aria-label="변경 메모"></div><div class="row"><button class="pri" data-act="save">저장</button>${e?'<button data-act="del">변경안 지우기</button>':''}</div></div>`;
+  return h+'</div>';
+}
+$('scenes').onclick=async ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const ln=b.closest('.ln'),k=ln.dataset.k,id=kid(cur,k),r=rows.find(x=>x.k===k);
+  if(b.dataset.act==='edit'){openKey=openKey===id?'':id;drawScenes();if(openKey)$('f-text')?.focus();return}
+  if(!db){toast('저장소에 연결되지 않았습니다');return}
+  if(b.dataset.act==='save'){
+    const text=$('f-text').value.trim(),face=$('f-face').value.trim(),note=$('f-note').value.trim();
+    if(text===r.x&&face===r.f&&!note){toast('바뀐 것이 없습니다');return}
+    const d={cid:cur,key:k,orig:r.x,origFace:r.f,who:r.w,speaker:r.sp,scene:secInfo(r.s).n,kind:r.t,text:text===r.x?'':text,face:face===r.f?'':face,note,status:'open',at:new Date().toISOString()};
+    try{await db.doc('edits/'+id).set(d);edits[id]=d;openKey='';drawScenes();drawChars();count();toast('저장했습니다')}catch(e){toast('저장하지 못했습니다')}
+  }
+  if(b.dataset.act==='del'){try{await db.doc('edits/'+id).delete();delete edits[id];openKey='';drawScenes();drawChars();count();toast('지웠습니다')}catch(e){toast('지우지 못했습니다')}}
+};
+$('q').oninput=drawScenes;$('kind').onchange=drawScenes;
+
+function drawLore(){
+  const q=$('lq').value.trim();
+  const news=Object.entries(lnew).sort((a,b)=>(a[1].at||'').localeCompare(b[1].at||''));
+  let h=news.filter(([i,n])=>!q||(n.h+n.b).includes(q)).map(([i,n])=>`<div class="lore ed" data-n="${esc(i)}"><h3>${esc(n.h)}<span class="tag${n.status==='applied'?' done':''}">${n.status==='applied'?'반영됨':'새 설정'}</span></h3><pre>${esc(n.b)}</pre><div class="row" style="display:flex;gap:8px;margin-top:8px"><button data-act="ndel">지우기</button></div></div>`).join('');
+  h+=lore.filter(s=>{const e=lored[s.id];return !q||(s.h+s.b+(e?.body||'')+(e?.note||'')).includes(q)}).map(s=>{
+    const e=lored[s.id],open=openLore===s.id,body=e&&e.body?e.body:s.b;
+    let x=`<div class="lore l${s.l}${e?' ed':''}" data-s="${esc(s.id)}"><h3>${esc(s.h)}${e?`<span class="tag${e.status==='applied'?' done':''}">${e.status==='applied'?'반영됨':'고침'}</span>`:''}</h3>`;
+    if(open)x+=`<div class="form"><textarea id="l-body" style="min-height:260px" aria-label="설정 내용">${esc(body)}</textarea><input id="l-note" value="${esc(e?e.note:'')}" placeholder="변경 메모 (선택)" aria-label="변경 메모"><div class="row"><button class="pri" data-act="lsave">저장</button><button data-act="ledit">닫기</button>${e?'<button data-act="ldel">변경안 지우기</button>':''}</div></div>`;
+    else x+=`<pre>${esc(body)}</pre>${e&&e.note?`<div class="note" style="color:var(--vio);font-size:13px;margin-top:6px">메모: ${esc(e.note)}</div>`:''}<div style="margin-top:8px"><button data-act="ledit">고치기</button></div>`;
+    return x+'</div>'}).join('');
+  $('lores').innerHTML=h||'<p class="empty">맞는 설정이 없습니다.</p>';
+}
+$('lq').oninput=drawLore;
+$('lores').onclick=async ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='ndel'){const i=b.closest('[data-n]').dataset.n;if(!db)return;try{await db.doc('lorenew/'+i).delete();delete lnew[i];drawLore();count();toast('지웠습니다')}catch(e){toast('지우지 못했습니다')}return}
+  const id=b.closest('[data-s]').dataset.s,s=lore.find(x=>x.id===id);
+  if(a==='ledit'){openLore=openLore===id?'':id;drawLore();if(openLore)$('l-body')?.focus();return}
+  if(!db){toast('저장소에 연결되지 않았습니다');return}
+  if(a==='lsave'){
+    const body=$('l-body').value,note=$('l-note').value.trim();
+    if(body===s.b&&!note){toast('바뀐 것이 없습니다');return}
+    const d={sec:id,h:s.h,body:body===s.b?'':body,note,status:'open',at:new Date().toISOString()};
+    try{await db.doc('lore/'+id).set(d);lored[id]=d;openLore='';drawLore();count();toast('저장했습니다')}catch(e){toast('저장하지 못했습니다')}
+  }
+  if(a==='ldel'){try{await db.doc('lore/'+id).delete();delete lored[id];openLore='';drawLore();count();toast('지웠습니다')}catch(e){toast('지우지 못했습니다')}}
+};
+$('lnew').onclick=()=>{$('newlore').classList.remove('hide');$('nl-h').focus()};
+$('nl-cancel').onclick=()=>$('newlore').classList.add('hide');
+$('nl-save').onclick=async()=>{
+  const h=$('nl-h').value.trim(),b=$('nl-b').value.trim();
+  if(!h||!b){toast('제목과 내용을 적어 주세요');return}
+  if(!db){toast('저장소에 연결되지 않았습니다');return}
+  const id='n'+Date.now().toString(36),d={h,b,status:'open',at:new Date().toISOString()};
+  try{await db.doc('lorenew/'+id).set(d);lnew[id]=d;$('nl-h').value='';$('nl-b').value='';$('newlore').classList.add('hide');drawLore();count();toast('저장했습니다')}catch(e){toast('저장하지 못했습니다')}
+};
+
+function count(){
+  const n=[...Object.values(edits),...Object.values(lored),...Object.values(lnew)].filter(e=>e.status!=='applied').length;
+  $('cnt').textContent=n?'('+n+')':'';
+  if(!$('v-list').classList.contains('hide'))drawList();
+}
+function drawList(){
+  const es=Object.values(edits),ls=Object.values(lored),ns=Object.values(lnew);
+  const all=[...es,...ls,...ns],open=all.filter(e=>e.status!=='applied').length;
+  $('stats').innerHTML=`<span><b>${open}</b>반영 기다림</span><span><b>${all.length-open}</b>반영됨</span><span><b>${es.length}</b>대사</span><span><b>${ls.length+ns.length}</b>설정</span>`;
+  const cn=id=>meta.chars.find(c=>c.id===id)?.n||id;
+  const by=(a,b)=>(b.at||'').localeCompare(a.at||'');
+  let h='';
+  if(es.length)h+='<h2 style="font-size:26px;margin:8px 0">대사</h2>'+es.sort(by).map(e=>`<div class="scene"><div class="ln ed" style="grid-template-columns:minmax(0,1fr)"><div><span class="kind" style="color:var(--acc);font-size:12px">${esc(cn(e.cid))} · ${esc(e.scene)} · ${esc(e.kind)} · ${esc(e.speaker)}</span>${e.status==='applied'?'<span class="tag done">반영됨</span>':''}<div>${esc(e.text||e.orig)}</div>${e.text?`<div class="old">${esc(e.orig)}</div>`:''}${e.face?`<div class="note">표정: ${esc(e.origFace)} → ${esc(e.face)}</div>`:''}${e.note?`<div class="note">메모: ${esc(e.note)}</div>`:''}</div></div></div>`).join('');
+  if(ls.length||ns.length)h+='<h2 style="font-size:26px;margin:16px 0 8px">설정</h2>'+[...ns.map(n=>({...n,_n:1})),...ls].sort(by).map(e=>`<div class="lore ed"><h3>${esc(e.h)}<span class="tag${e.status==='applied'?' done':''}">${e.status==='applied'?'반영됨':e._n?'새 설정':'고침'}</span></h3>${e.note?`<div class="note" style="color:var(--vio);font-size:13px">메모: ${esc(e.note)}</div>`:''}<pre>${esc(e._n?e.b:(e.body||'(내용은 그대로, 메모만)'))}</pre></div>`).join('');
+  $('list').innerHTML=h||'<p class="empty">아직 남긴 변경안이 없습니다. 대사나 설정 탭에서 "고치기"를 눌러 보세요.</p>';
+}
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...Object.values(edits).map(x=>({종류:'대사',캐릭터:x.cid,장면:x.scene,화자:x.speaker,원래:x.orig,고친:x.text,표정:x.face,메모:x.note,상태:x.status})),...Object.values(lored).map(x=>({종류:'설정',제목:x.h,고친:x.body,메모:x.note,상태:x.status})),...Object.values(lnew).map(x=>({종류:'새 설정',제목:x.h,고친:x.b,상태:x.status}))]));
+
+load().catch(()=>{$('scenes').innerHTML='<p class="empty">대사를 불러오지 못했습니다.</p>'});
+(async()=>{
+  db=await window.claude?.use?.('db').catch(()=>null);
+  if(!db){toast('저장소 없이 읽기 전용으로 엽니다');return}
+  const sub=(col,obj)=>db.collection(col).onSnapshot(s=>{for(const k in obj)delete obj[k];for(const d of s.docs)obj[d.id]=d.data();count();if(meta){drawChars();if(!openKey)drawScenes();if(!openLore)drawLore()}},()=>{});
+  sub('edits',edits);sub('lore',lored);sub('lorenew',lnew);
+})();
+}
+</script>
+</body>
+</html>
