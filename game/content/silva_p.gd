@@ -74,6 +74,7 @@ const RING := {"gap": 0.5, "R": 90.0, "t": 0.5, "dmg": 16.0}                    
 const BLESS := {"t": 8.0, "k": 0.75, "more": 2}                                   # 만개의 축복
 const PATH := {"n": 3, "delay": 0.4, "r": 20.0, "dmg": 16.0}                      # 꽃길
 const DANCE := {"r_k": 1.4, "cd": 0.8}                                            # 꽃잎 춤
+const MYC := {"t": 2.0, "r": 26.0, "dps": 12.0, "bind": 0.4, "max": 6}            # 진화 균사밭: 포자가 터진 자리에 남는 덩굴밭 (임시값)
 
 var stats := {"speed": 155.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"다들 다친 데는 없지요? 그럼 됐어요. 숲에 들러 쉬었다 가요.\"", "lose": "\"……괜찮아요. 씨앗은 땅에 떨어져야 다시 싹이 튼답니다.\""}
@@ -121,11 +122,14 @@ func upgrades() -> Array:
 			"desc": func(lv): return "내려앉는 꽃이 %.1f배 커지고, 그 안의 적 탄을 꽃잎으로 바꾼다(지우고 피한 것으로 센다)." % DANCE.r_k if lv == 1 \
 				else "대시 대기 -%d%%." % roundi((1.0 - DANCE.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= DANCE.cd},
+		# 진화: 포자 씨앗 + 가시 덩굴을 모두 최대로 모으면 나온다
+		{"id": "evo_silva", "branch": "진화", "name": "균사밭", "max": 1, "cat": "atk", "evo": ["spore", "thornvine"],
+			"desc": func(_lv): return "포자가 터진 자리에 덩굴밭이 %d초 남는다. 위의 적을 묶고(보스는 느려짐) 초당 %d." % [MYC.t, MYC.dps]},
 	]
 
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sum_cd": VINE.first, "vines": [], "vid": 0, "lashes": [], "binds": {}, "spores": {},
-		"petals": [], "wt": {}, "bless_t": 0.0, "wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "pflowers": [], "dtrail_k": 0.0}
+		"petals": [], "wt": {}, "myc": [], "bless_t": 0.0, "wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "pflowers": [], "dtrail_k": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	# 꽃씨: 지나온 길에 연분홍 빛줄기
@@ -253,6 +257,7 @@ func _update_spores(g, p, dt: float) -> void:
 					if lv >= 1: _bind(g, p, f, SPORE.bind, -1)
 				_vfx(g, p, "efx-forest-spore", e.x, e.y, 0.8 if e.boss else 0.6)
 				_sfx(g, "pop", 0.08, 0.45)
+				if p.up.get("evo_silva", 0) > 0 and k.myc.size() < MYC.max: k.myc.append({"x": e.x, "y": e.y, "t": MYC.t, "sd": e.id % 7})
 			continue
 		m.t -= dt
 		if m.t <= 0.0: k.spores.erase(eid)
@@ -281,6 +286,7 @@ func update(g, p, dt: float) -> void:
 			_seed(g, p, p.x + sd * 7.0, p.y - 17.0, UP + sd * kick * [0.8, 1.0, 1.2][k.n % 3])
 	_update_seeds(g, p, dt)
 	_update_spores(g, p, dt)
+	_update_myc(g, p, dt)
 	# ── 보조: 덩굴 포탑
 	_update_vines(g, p, dt)
 	_update_lashes(g, p, dt)
@@ -298,6 +304,18 @@ func _update_seeds(g, p, dt: float) -> void:
 		if s.t >= SEED.hot:
 			s.sp = min(SEED.sp, s.sp + SEED.acc * dt)
 			s.turn = SEED.turn
+
+## 진화 균사밭: 터진 포자 자리에 남은 덩굴밭이 위의 적을 묶고 긁는다 (모습은 양쪽, 피해·묶음은 호스트)
+func _update_myc(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	for m in k.myc:
+		m.t -= dt
+		var q := Vector2(m.x, m.y)
+		for e in g.foes:
+			if e.dead or q.distance_to(Vector2(e.x, e.y)) > MYC.r + e.r: continue
+			g.hurt(e, MYC.dps * dt, p.idx, "main")
+			if not k.binds.has(e.id): _bind(g, p, e, MYC.bind, -1)
+	k.myc = k.myc.filter(func(m): return m.t > 0.0)
 
 # ══ 보조: 덩굴 포탑
 func _max_vines(p) -> int:
@@ -818,6 +836,15 @@ func draw_under(c: CanvasItem, g, p) -> void:
 				_vine_line(c, g, pts[i - 1], pts[i], 7.0, 1.6, Color(LEAF, 0.85), i * 3, 0.5 + 0.5 * hp)
 			if k.wall_fl > 0.0:
 				for q in pts: D.ring(c, q, 5.0, PALE, k.wall_fl / 0.15, 0.0, TAU, 1.0)
+	# 균사밭 (진화): 옅은 이끼 바닥과 둘레 덩굴 고리, 돋아난 잎
+	for m in k.myc:
+		var fa: float = clamp(m.t / 0.4, 0.0, 1.0) * clamp((MYC.t - m.t) / 0.2 + 0.3, 0.0, 1.0)
+		var q := Vector2(m.x, m.y)
+		c.draw_circle(q, MYC.r, Color(MOSS, 0.18 * fa))
+		D.ring(c, q, MYC.r, LEAF, 0.6 * fa, 0.0, TAU, 1.0)
+		for i in 5:
+			var th: float = i * TAU / 5.0 + m.sd + sin(g.time * 2.0 + i) * 0.2
+			_leaf_shape(c, q + Vector2.from_angle(th) * MYC.r * 0.6, th, 4.0, 0.8 * fa)
 	# 묶인 적: 덩굴이 감겨 조여 든다 (포탑에서 이어진 줄)
 	for eid in k.binds:
 		var b: Dictionary = k.binds[eid]

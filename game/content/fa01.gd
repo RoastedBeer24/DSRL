@@ -36,6 +36,9 @@ const ORBIT := {"t": 2.2, "n": 3, "w": 20.0, "dps": 300.0}
 const VENT := {"per": 0.35, "extra": 2}
 const OVERLOAD := {"step": 0.08, "cap": 0.8, "k": 1.2}
 const SEEKER := {"turn": 6.0, "extra": 2, "life": 1.2}
+# 진화 '열폭주'(피드백 회로 + 과부하): 빔에 닿은 적에 열이 쌓이고(최대 cap 초), 빔이 끝나면 터진다.
+# 닿은 1초당 피해 per, 터지는 자리 반지름 r 안의 탄을 지운다 (임시값)
+const MELT := {"per": 38.0, "cap": 1.5, "r": 18.0}
 var stats := {"speed": 162.0, "focus_speed": 74.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"해냈어…! 나, 실패작 아니지?\"", "lose": "\"미안해… 조금만 쉬었다가, 다시 일어날게.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -77,11 +80,14 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "도약 산탄이 적을 쫓는 유도탄이 되고, 한 번에 2발씩 더 나간다."},
 		{"id": "overload", "branch": "특성", "cat": "atk", "name": "과부하", "max": 2,
 			"desc": func(lv): return "빔을 쏘는 동안 탄을 스치면 빔이 더 오래 나간다(최대 +0.8초)." + (" 늘어난 동안 빔이 붉어지고 피해 1.2배·폭 +4." if lv >= 2 else "")},
+		# 진화: 피드백 회로와 과부하를 모두 최대로 모으면 나온다
+		{"id": "evo_fa01", "branch": "진화", "cat": "atk", "name": "열폭주", "max": 1, "evo": ["feedback", "overload"],
+			"desc": func(_lv): return "빔에 닿은 적이 달아올라 빔이 끝날 때 터진다. 닿은 1초당 피해 %d, 둘레 탄을 지운다." % MELT.per},
 	]
 
 func init(g, p) -> void:
 	p.kit = {"charge": 0.0, "beam_t": 0.0, "burst_t": 0.0, "pulse_cd": 0.0, "over": 0.0, "od_t": 0.0, "orb_t": 0.0,
-		"ang": 0.0, "rail_t": 0.0, "rail_x": 0.0, "fire_cd": 0.0, "msl_cd": 0.0}
+		"ang": 0.0, "rail_t": 0.0, "rail_x": 0.0, "fire_cd": 0.0, "msl_cd": 0.0, "heat": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_pulse = func(c, s): D.fx_rot(c, fxs["fa01-pulse"], D.loop_frame(g, fxs["fa01-pulse"]), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -149,6 +155,7 @@ func update(g, p, dt: float) -> void:
 		if t and t.y < p.y: want = clamp(atan2(t.x - p.x, p.y - t.y), -TRACK.max, TRACK.max)
 		k.ang = move_toward(k.ang, want, TRACK.turn * dt)
 	var beaming: bool = k.beam_t > 0.0 or k.od_t > 0.0
+	if not beaming and not k.heat.is_empty(): _melt(g, p)
 	if k.od_t > 0.0:
 		k.od_t -= dt
 		if p.firing:
@@ -197,6 +204,31 @@ func _beams(g, p) -> void:
 	for a in _beam_angles(p):
 		var side: bool = p.up.prism > 0 and a != 0.0
 		_burn(g, p, (PRISM.w if side else _width(p)) / 2.0, _beam_dps(p) * (PRISM.k if side else 1.0), a)
+	# 열폭주: 빔(가운데 줄)에 닿은 시간만큼 열이 쌓인다. 적의 자리는 양쪽 화면이 같아 열도 같게 쌓인다
+	if p.up.get("evo_fa01", 0) > 0:
+		var a0: float = 0.0 if p.up.prism > 0 else p.kit.ang
+		var o := Vector2(p.x, p.y - 16.0)
+		var dir := Vector2(sin(a0), -cos(a0))
+		for e in g.foes:
+			if e.dead: continue
+			var rel := Vector2(e.x, e.y) - o
+			if rel.dot(dir) < 0.0 or absf(rel.cross(dir)) >= _width(p) / 2.0 + e.r: continue
+			var h: Dictionary = p.kit.heat.get(e.id, {"e": e, "t": 0.0})
+			h.t = min(MELT.cap, h.t + g.dt)
+			p.kit.heat[e.id] = h
+
+## 열폭주: 빔이 끝나면 달아오른 적이 터진다
+func _melt(g, p) -> void:
+	for id in p.kit.heat:
+		var h: Dictionary = p.kit.heat[id]
+		var e = h.e
+		if e.dead: continue
+		g.add_fx("fa01-spark", e.x, e.y)
+		if g.fx.size() < 60: g.add_fx("pop", e.x, e.y)
+		for b in g.bul:
+			if not b.dead and Vector2(b.x - e.x, b.y - e.y).length() < MELT.r + b.b.r: g.block_bullet(b)
+		g.hurt(e, MELT.per * h.t, p.idx, "main")
+	p.kit.heat = {}
 
 ## 방열 충격: 포구 둘레의 탄을 지운다
 func _purge(g, p, r: float) -> void:

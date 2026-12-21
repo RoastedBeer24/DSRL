@@ -61,6 +61,7 @@ const HASTE := {"t": 5.0, "rate": 0.6}                              # 시간 가
 const RAIN := {"more": 3, "max": 40, "dmg": 5.0}                   # 시곗바늘 비: 1단계 바늘 +more, 2단계 멈춘 적 탄이 톱니 조각으로
 const BLAST := {"r": 28.0, "dmg": 34.0}                            # 증기 폭발: 돌진 끝 폭발
 const VEIL := {"cd": 0.8, "t": 0.9, "r": 10.0}                     # 증기 장막: 1단계 대시 대기 배율, 2단계 길의 증기가 탄을 지운다
+const EVO := {"k": 1.5, "r": 26.0, "splash": 0.5, "cog": 2}        # 진화 '태엽 해머': 주먹이 감긴 태엽을 단숨에 푼다(피해 k 배), 둘레 r 에 splash 배 증기. 회전 톱날은 cog 번 감는다
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -110,6 +111,8 @@ func upgrades() -> Array:
 			"apply": func(_g, p, lv): if lv == 1: p.mods.dash_cd *= VEIL.cd,
 			"desc": func(lv): return "대시 대기 시간 -%d%%." % roundi((1.0 - VEIL.cd) * 100.0) if lv == 1 \
 				else "지나간 길에 증기가 %.1f초 남아 닿는 적 탄을 지운다." % VEIL.t},
+		{"id": "evo_elise", "branch": "진화", "name": "태엽 해머", "max": 1, "cat": "atk", "evo": ["precision", "piston"],
+			"desc": func(_lv): return "주먹이 감긴 태엽을 단숨에 푼다(피해 %.1f배, 둘레에 절반). 회전 톱날도 태엽을 감는다." % EVO.k},
 	]
 
 ## 런 시작 때 한 번. 상태는 전부 p.kit 에 둔다 (같은 캐릭터를 둘이 골라도 섞이지 않게)
@@ -144,6 +147,8 @@ func init(g, p) -> void:
 	k.gear_hit = func(s, e): _gear_hit(g, p, s, e)
 	k.cog_hit = func(s, e):
 		k.grinds.append({"e": e, "t": BIGCOG.grind, "ox": s.x - e.x, "oy": s.y - e.y, "seed": s.seed})
+		# 진화 태엽 해머: 회전 톱날도 태엽을 감는다 (톱니 여러 개 몫)
+		if p.up.get("evo_elise", 0) > 0 and p.up.precision >= 2: _wind(g, p, e, EVO.cog)
 		_vfx(g, p, "elisep-gear-hit", s.x, s.y, 0.0, 1.2)
 	k.hand_hit = func(s, _e):
 		_vfx(g, p, "elisep-gear-hit", s.x, s.y, 0.0, 1.1)
@@ -213,16 +218,20 @@ func _gear_hit(g, p, s: Dictionary, e) -> void:
 			if other: ex.lock = other.id
 			_gear(g, p, s.x, s.y, a, ex)
 	# 정밀 가공 2단계: 태엽 감기
-	if p.up.precision >= 2:
-		var w: Dictionary = k.wind.get(e.id, {"e": e, "n": 0, "fl": 0.0})
-		w.n += 1
-		k.wind[e.id] = w
-		if w.n >= PREC.need:
-			w.n = 0
-			w.fl = 0.3
-			_vfx(g, p, "elisep-punch", e.x, e.y + 4.0, UP, 0.7)
-			_vfx(g, p, "elisep-gear-hit", e.x, e.y, 0.0, 1.6)
-			_hit(g, p, e, PREC.spring, "main")
+	if p.up.precision >= 2: _wind(g, p, e, 1)
+
+## 정밀 가공 2단계: 적에 태엽을 n 번 감는다. 다 감기면 풀리며 피해
+func _wind(g, p, e, n: int) -> void:
+	var k: Dictionary = p.kit
+	var w: Dictionary = k.wind.get(e.id, {"e": e, "n": 0, "fl": 0.0})
+	w.n += n
+	k.wind[e.id] = w
+	if w.n >= PREC.need:
+		w.n = 0
+		w.fl = 0.3
+		_vfx(g, p, "elisep-punch", e.x, e.y + 4.0, UP, 0.7)
+		_vfx(g, p, "elisep-gear-hit", e.x, e.y, 0.0, 1.6)
+		_hit(g, p, e, PREC.spring, "main")
 
 func _fire_main(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
@@ -339,6 +348,7 @@ func _punch_land(g, p, pu: Dictionary) -> void:
 			_punch_extra(g, p, e, tip)
 			hit_any = true
 	if not hit_any: return
+	if p.up.get("evo_elise", 0) > 0 and pu.e and not pu.e.dead: _evo_unwind(g, p, pu.e)
 	if p.up.piston > 0:
 		_vfx(g, p, "elisep-steam", tip.x, tip.y, 0.0, 1.2)
 		for f in g.foes:
@@ -346,6 +356,19 @@ func _punch_land(g, p, pu: Dictionary) -> void:
 	if p.up.overheat >= 2:
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - tip.x, b.y - tip.y).length() < HEAT.clear + b.b.r: g.block_bullet(b)
+
+## 진화 태엽 해머: 톱니가 감아 둔 태엽(정밀 가공 2단계)을 주먹이 한꺼번에 푼다
+func _evo_unwind(g, p, e) -> void:
+	var k: Dictionary = p.kit
+	var w = k.wind.get(e.id)
+	if w == null or w.n <= 0: return
+	var dmg: float = PREC.spring * float(w.n) / PREC.need * EVO.k
+	w.n = 0
+	w.fl = 0.3
+	_vfx(g, p, "elisep-gear-hit", e.x, e.y, 0.0, 1.4)
+	_hit(g, p, e, dmg, "sub")
+	for f in g.foes:
+		if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r: _hit(g, p, f, dmg * EVO.splash, "sub")
 
 func _punch_extra(g, p, e, _at: Vector2) -> void:
 	if p.up.overheat > 0: g.vuln(e, HEAT.t, HEAT.k)

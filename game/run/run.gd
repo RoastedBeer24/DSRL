@@ -8,6 +8,8 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Pat = preload("res://game/run/patterns.gd")
 const Shop = preload("res://game/content/shop.gd")
+const Loot = preload("res://game/content/loot.gd")
+const Relics = preload("res://game/content/relics.gd")
 
 class Bullet:
 	var id := 0
@@ -143,6 +145,7 @@ class Player:
 	var mods := {}             # 강화가 바꾸는 배율
 	var picked: Array = []
 	var upgrades: Array = []
+	var relics: Array = []     # 유물 효과 (전리품·공용 진화. relics.gd)
 	var graze_n := 0
 	# 결과 화면 기록 (호스트가 센다): 보스·일반 적에게 준 피해, 맞은 수, 결계로 막은 수, 지운 탄, 대시·버스트 수
 	var tl: Array = []         # 딜량 그래프: 일정 간격마다 그때까지 준 피해 합
@@ -271,8 +274,8 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		# 공용 강화가 바꾸는 배율. dmg 모든 피해, rate 기본 공격 발사 간격, sub 보조 피해, burst 버스트 피해, bdur 버스트 지속,
 		# finish 약한 적 추가 피해, boss 보스 추가 피해, mom 대시 뒤 추가 피해
 		p.mods = {"spd": 1.0, "charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0,
-			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0}
-		p.upgrades = p.def.upgrades() + Content.common_upgrades()
+			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0, "fin_th": 0.3, "mom_t": 1.5}
+		p.upgrades = p.def.upgrades() + Content.common_upgrades() + Loot.list()
 		for u in p.upgrades: p.up[u.id] = 0
 		if not dep.noreroll:
 			p.rerolls = C.REROLL.reroll
@@ -283,6 +286,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 	max_lives = maxi(1, (C.COOP.lives if players.size() > 1 else me.def.stats.max_hp) + int(dep.lives))
 	lives = max_lives
 	for p in players: p.def.init(self, p)
+	Relics.init(self)
 	if auth: begin_zone()
 	if not practice.is_empty(): _setup_practice()
 
@@ -712,7 +716,9 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 		p.trail.push_front(Vector2(p.x, p.y))
 		if p.trail.size() > 6: p.trail.pop_back()
 	elif p.trail.size() > 0: p.trail.pop_back()
-	if not dead: p.def.update(self, p, dt)
+	if not dead:
+		p.def.update(self, p, dt)
+		Relics.update(self, p, dt)
 	_animate(p, mvx)
 
 ## 진행도 0~1 (대시가 시작되면 0, 끝나면 1)
@@ -761,7 +767,8 @@ func _dash_tick(p: Player) -> void:
 	if p.def.has_method("dash_tick"): p.def.dash_tick(self, p, k)
 	if p.dash_t <= 0.0:
 		p.hop = 0.0
-		if p.mods.mom > 0.0: p.mom_t = 1.5
+		if p.mods.mom > 0.0: p.mom_t = p.mods.mom_t
+		Relics.dash_end(self, p)
 		if p.def.has_method("on_dash_end"): p.def.on_dash_end(self, p)
 
 func _dash_setup(p: Player) -> void:
@@ -1204,7 +1211,7 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		k = m.dmg
 		if src == "sub": k *= m.sub
 		elif src == "burst": k *= m.burst
-		if e.hp < e.mx * 0.3: k *= 1.0 + m.finish
+		if e.hp < e.mx * m.fin_th: k *= 1.0 + m.finish
 		if e.boss: k *= 1.0 + m.boss
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
 	if e.vuln_t > 0.0: k *= 1.0 + e.vuln_k
@@ -1213,6 +1220,7 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		players[owner].st["dmg_b" if e.boss else "dmg_f"] += min(dmg, max(e.hp, 0.0))
 	e.hp -= dmg
 	e.last_src = src
+	if owner >= 0 and owner < players.size() and not players[owner].relics.is_empty(): Relics.after_hurt(self, e, players[owner], src)
 	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)
 	if owner >= 0 and src != "burst": gain(players[owner], dmg * C.GAUGE.per_damage)
 	if e.hp <= 0.0: kill(e, owner)
@@ -1853,21 +1861,40 @@ static func efx_col(c) -> String:
 ## 지금 고를 수 있는 강화인가: 최대 단계 전이고, 조건(available)이 맞고, 이미 고른 카드와 부딪치지 않는다(excl).
 func can_pick(p: Player, u: Dictionary) -> bool:
 	if p.up[u.id] >= u.max or p.banned.has(u.id): return false
+	# 진화: 재료 카드를 모두 최대 단계로 모았을 때만
+	if u.has("evo"):
+		for x in u.evo:
+			var xd = _up_def(p, x)
+			if xd == null or p.up.get(x, 0) < xd.max: return false
 	if u.has("available") and not u.available.call(self, p): return false
 	for x in u.get("excl", []):
 		if p.up.get(x, 0) > 0: return false
 	return true
 
+func _up_def(p: Player, id: String):
+	for u in p.upgrades:
+		if u.id == id: return u
+	return null
+
 ## 이번에 보여 줄 강화 (확정: 구역마다 두 번). 고유 C.PICK.uniq 장 + 공용 C.PICK.common 장.
 ## 공격 카드(cat "atk")는 1장 이상, 수비(cat "def")는 C.PICK.def_max 장까지. 모자라면 다른 쪽에서 채운다.
 ## salt: 같은 차례에 다시 뽑을 때(다시 뽑기·위험한 거래) 다른 장이 나오게 바꾸는 값
-func roll_upgrades(p: Player, n: int, salt := 0) -> Array:
+## loot: 방금 쓰러뜨린 구역 보스 id (그 보스의 전리품 카드가 한 장 끼어 나온다). 고를 수 있는 진화가 있으면 그것도 한 장 반드시 넣는다
+func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([rng.seed, zone, p.idx, pick_n, salt])
 	var mine: Array = []
 	var com: Array = []
+	var must: Array = []
 	for u in p.upgrades:
-		if can_pick(p, u): (com if u.get("common", false) else mine).append(u)
+		if not can_pick(p, u): continue
+		if u.has("loot"):
+			if u.loot == loot: must.append(u)
+			continue
+		if u.has("evo"):
+			must.append(u)
+			continue
+		(com if u.get("common", false) else mine).append(u)
 	for arr in [mine, com]:
 		for i in range(arr.size() - 1, 0, -1):
 			var j := r.randi() % (i + 1)
@@ -1892,6 +1919,16 @@ func roll_upgrades(p: Player, n: int, salt := 0) -> Array:
 			if not atk.is_empty() and not out_.is_empty():
 				out_[out_.size() - 1] = atk[0]
 				break
+	# 전리품·진화는 뒤에서부터 자리를 바꿔 넣는다 (진화가 여럿이면 판마다 다른 하나)
+	if must.size() > 1:
+		var lt: Array = must.filter(func(u): return u.has("loot"))
+		var ev: Array = must.filter(func(u): return u.has("evo"))
+		must = lt
+		if not ev.is_empty(): must.append(ev[r.randi() % ev.size()])
+	for i in must.size():
+		var at := out_.size() - 1 - i
+		if at < 0: out_.append(must[i])
+		else: out_[at] = must[i]
 	return out_
 
 ## 강화 고르기 화면의 고른 것을 적용한다 (양쪽에서 같은 id 로 부른다).

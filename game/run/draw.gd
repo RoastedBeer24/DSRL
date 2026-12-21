@@ -2,6 +2,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Relics = preload("res://game/content/relics.gd")
 
 # 빛 번짐(블룸) 층. main 이 ui.glow 를 넣어 준다. 여기 쌓인 것은 더하기 합성 층에 그려져 본체 아래에서 빛난다.
 #   항목: [텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, Color] 또는 Callable(c) (선 같은 것을 직접 그린다)
@@ -93,6 +94,7 @@ static func field(c: CanvasItem, g) -> void:
 		if not p.gone and p.def.has_method("draw_back"): p.def.draw_back(c, g, p)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
+	Relics.draw(c, g)
 	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
 	for f in g.fx:
@@ -599,7 +601,7 @@ static func _bullets(c: CanvasItem, g) -> void:
 		if b.blink > 0.0 and int(b.blink * 16.0) % 2 == 0: c.draw_texture(t, -half, Color(2.2, 2.2, 2.2))
 		else: c.draw_texture(t, -half)
 		# 음양 탄은 색에 더해 모양으로도 나눈다: 흰 탄은 바깥 고리, 검은 탄은 가운데 검은 점과 마름모 테
-		if b.pol != 0:
+		if b.pol != 0 and hl:   # 탄 테두리 강조를 켰을 때만
 			c.draw_set_transform(pos, 0.0, Vector2.ONE)
 			var rr: float = maxf(half.x, half.y) + 1.5
 			if b.pol > 0: c.draw_arc(Vector2.ZERO, rr, 0.0, TAU, 16, Color(1, 1, 1, 0.9), 1.0)

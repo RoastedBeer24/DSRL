@@ -45,6 +45,8 @@ const EMBERS := {"t": 2.0, "n": 16, "dmg": 12.0}
 const CHAIN := {"win": 0.6, "max": 3, "k": 0.8, "cd_k": 1.5}
 const FLANCE := {"t": 1.2, "w": 12.0, "dps": 40.0, "excite": 1.2, "fast": 0.2, "burn": 10.0, "burn_t": 2.0}
 const GRIT := {"max": 5, "per": 0.05, "decay": 2.5}
+# 진화 '화룡창' (합격 + 불붙은 창): 창이 맞으면 창이 지나간 줄에 불길이 남고, 맞은 적 둘레로 불꽃이 터진다 (임시값)
+const EVO := {"t": 0.5, "w": 10.0, "dps": 12.0, "r": 26.0, "dmg": 4.0, "len": 60.0}
 var stats := {"speed": 154.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"이겼다! 봤지, 불씨야? 우리 진짜 용기사 같았어!\"", "lose": "\"또 넘어졌다. ……괜찮아, 일어나는 건 잘하니까.\""}
 var info := {
@@ -85,6 +87,8 @@ func upgrades() -> Array:
 			"desc": func(lv): return "돌진 찌르기가 지나간 줄에 1.2초 불길." + (" 꿰뚫린 적은 타고, 용이 신난다." if lv >= 2 else "")},
 		{"id": "grit", "branch": "특성", "cat": "atk", "name": "투지", "max": 1,
 			"desc": func(_lv): return "창·돌진이 맞을 때마다 투지(최대 5층): 층마다 불꽃 간격 -5%. 5층이면 불꽃이 커지고 꿰뚫는다."},
+		{"id": "evo_luka", "branch": "진화", "cat": "atk", "name": "화룡창", "max": 1, "evo": ["joint", "flamelance"],
+			"desc": func(_lv): return "창이 맞으면 맞은 자리 둘레로 불꽃이 터지고(%d), 창이 지나간 줄에 불길이 %.1f초 남는다(초당 %d)." % [EVO.dmg, EVO.t, EVO.dps]},
 	]
 
 func init(g, p) -> void:
@@ -119,6 +123,7 @@ func init(g, p) -> void:
 		if not once.get("hit", false):
 			once.hit = true
 			_grit(p)
+			if p.up.get("evo_luka", 0) > 0: _evo_flame(g, p, s, e)
 			if p.up.joint > 0:
 				var dr: Vector2 = _perch(g, p)
 				for i in JOINT.n:
@@ -131,6 +136,18 @@ func init(g, p) -> void:
 		if k.hit.has(e.id) and g.time - k.hit[e.id] < 0.3:
 			k.kills += 1
 		k.hit.erase(e.id))
+
+## 진화 화룡창: 창이 지나간 줄(맞은 적에서 창 뿌리 쪽으로)에 불길을 남기고, 맞은 자리 둘레 적에게 불꽃 (피해는 g.hurt 가 호스트만 준다)
+func _evo_flame(g, p, s: Dictionary, e) -> void:
+	var k: Dictionary = p.kit
+	var a := Vector2(s.get("x0", p.x - 3.0), s.get("y0", p.y - 16.0))
+	if s.get("jav", false): a = Vector2(p.x - 3.0, p.y - 16.0)
+	var b := Vector2(e.x, e.y)
+	if a.distance_to(b) > EVO.len: a = b + (a - b).normalized() * EVO.len   # 불길은 맞은 자리에서 EVO.len 까지만 (화면을 가로지르지 않게)
+	k.lines.append({"a": a, "b": b, "w": EVO.w, "t": EVO.t, "dps": EVO.dps, "clear": false, "src": "sub"})
+	for f in g.foes:
+		if not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r: g.hurt(f, EVO.dmg, p.idx, "sub")
+	if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
 
 func _excite(p, t: float, fast: float) -> void:
 	var k: Dictionary = p.kit

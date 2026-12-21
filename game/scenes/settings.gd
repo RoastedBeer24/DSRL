@@ -47,6 +47,8 @@ func _items() -> Array:
 			out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
 			out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
 			out.append({"t": "toggle", "label": "두 번 눌러 버스트", "d": d.touch, "k": "double_tap"})
+			if app.mobile: out.append({"t": "toggle", "label": "진동", "d": d.touch, "k": "vibrate"})
+			if not app.mobile: out.append({"t": "info", "id": "pad", "label": "패드: 스틱·십자키 이동, A·RB·RT 대시, B·X 버스트, LB·LT 저속"})
 			return out
 		2:
 			var out2: Array = []
@@ -69,6 +71,7 @@ func _items() -> Array:
 		]
 	return [
 		{"t": "text", "label": "이름 (같이 하기)", "d": d, "k": "name"},
+		{"t": "action", "label": "첫 플레이 안내 다시 보기", "id": "tutorial"},
 		{"t": "action", "label": "진행 초기화 (차원석·해금·스킨·기록)", "id": "progress"},
 		{"t": "action", "label": "설정까지 전부 초기화", "id": "all"},
 		{"t": "info", "id": "build", "label": "빌드 %d · Godot %s" % [app.build, Engine.get_version_info().string.split(" ")[0]]},
@@ -145,6 +148,9 @@ func _activate(it: Dictionary) -> void:
 				"keys":
 					app.save.d["keys"] = Save.defaults()["keys"]
 					msg = "키 설정을 기본값으로 되돌렸습니다"
+				"tutorial":
+					app.save.d.tut_done = false
+					msg = "다음 판에서 안내가 다시 나옵니다"
 				"progress":
 					app.save.reset_progress()
 					msg = "진행을 초기화했습니다"

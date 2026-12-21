@@ -38,6 +38,10 @@ var cutin := {}           # 버스트 컷인 (cutin.gd). 내 버스트일 때만
 var bf := {}              # 지금 보스전에서 내 기체의 기록 (배지): { id, hit, burst, dash }
 var route_ws: Array = []  # 이번 판에 지난 세계 id 차례 (판 기록)
 var hstop := 0.0          # 페이즈를 끊을 때 잠깐 멈춤 (남은 초)
+var fin := {}             # 보스 격파 연출: { x, y, t } (느려지는 동안 빛 고리)
+var fights: Array = []    # 이번 판의 보스전 기록 (통계): [보스 id, 걸린 초]
+var last_life := false    # 마지막 목숨 경고를 울렸다
+var tut = null            # 첫 플레이 안내 (tutorial.gd)
 var dn: Array = []        # 피해 숫자 { x, y, v, t }
 var dn_hp := {}           # 적 id → 지난번에 본 체력
 var dn_t := 0.0
@@ -49,13 +53,15 @@ func _init(a, run) -> void:
 	var snd = app.snd
 	snd.duck(false)
 	g.on("zoneStart", func(w, _b): _on_zone(w))
+	if not coop and not g.rush and g.practice.is_empty() and not g.test_tb and not bool(app.save.d.get("tut_done", false)):
+		tut = load("res://game/scenes/tutorial.gd").new(app, self)
 	g.on("bossWarn", func(_a, _b):
 		snd.music("")
 		snd.play("warn"))
 	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
 		_codex(e.def.id, "met")
-		bf = {"id": e.def.id, "hit": false, "burst": false, "dash": false}
+		bf = {"id": e.def.id, "hit": false, "burst": false, "dash": false, "t0": g.time}
 		# 중간보스: 전용 곡은 없다. 구역 곡을 그대로 두고 이름표를 띄운 뒤 짧은 대화
 		if e.def.get("mid", false):
 			mid_card = {"def": e.def, "t": 0.0}
@@ -78,6 +84,9 @@ func _init(a, run) -> void:
 			banner = {"lines": ls, "i": -1, "t": 0.0, "boss": e.def}
 			_banner_next())
 	g.on("bossDown", func(e, _b):
+		if bf.get("id", "") == e.def.id: fights.append([e.def.id, g.time - float(bf.get("t0", g.time))])
+		# 마지막 일격: 잠깐 느려지며 빛 고리가 퍼진다 (중간보스는 짧게)
+		fin = {"x": e.x, "y": e.y, "t": 0.0, "dur": C.FINISH.time * (0.5 if e.def.get("mid", false) else 1.0)}
 		_codex(e.def.id, "down")
 		_badges(e.def.id)
 		snd.play("boom")
@@ -87,7 +96,9 @@ func _init(a, run) -> void:
 	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
 	g.on("zoneClear", func(_a, _b): snd.play("clear"))
 	g.on("playerHit", func(p, _b):
-		if p.local: bf.hit = true
+		if p.local:
+			bf.hit = true
+			_vibrate(C.DANGER.vib_hit)
 		snd.play("hurt"))
 	g.on("ward", func(p, _b):
 		if p.local: bf.hit = true
@@ -330,11 +341,26 @@ func tick(dt: float, c: Dictionary) -> void:
 		hstop -= dt
 		pump_out()
 		return
+	# 보스 격파 연출: 처음엔 느리게, 점점 제 빠르기로
+	var gdt := dt
+	if not fin.is_empty():
+		fin.t += dt
+		var k: float = clampf(fin.t / fin.dur, 0.0, 1.0)
+		gdt = dt * lerpf(C.FINISH.scale, 1.0, k * k)
+		app.snd.tempo(lerpf(0.7, 1.0, k))
+		if k >= 1.0:
+			fin = {}
+			app.snd.tempo(1.0)
+	_danger()
+	dt = gdt
 	_dmg_numbers(dt)
 	if track:
 		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
 	g.update(dt, c)
+	if tut != null:
+		tut.update(dt, c)
+		if tut.done: tut = null
 	pump_out()
 	_tstop_sound(dt)
 	if banner:
@@ -433,12 +459,78 @@ func _finish() -> void:
 	s.stones = int(s.stones) + stones
 	if not g.rush: s.best = max(int(s.best), g.score)
 	_history(won, stones)
+	_stats(won)
+	var rr := _rush_rec(won) if g.rush and not coop else {}
 	app.save.flush()
 	# 코옵은 연결을 끊지 않는다: 결과 화면에서 둘 다 방으로 돌아가 다시 시작할 수 있다
 	leave()
 	var who: Array = []
 	for p in g.players: who.append({"name": p.name if p.name != "" else p.def.name, "color": p.def.color, "me": p.local})
-	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who, "depth": g.depth, "depth_up": depth_up}))
+	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who, "depth": g.depth, "depth_up": depth_up, "rush_rec": rr, "time": int(g.time), "again": [g.me.def.id, g.depth, g.rush] if can_restart() else []}))
+
+## 위험 신호: 마지막 목숨이 되는 순간 경고음과 진동 (가장자리 붉은 빛은 draw)
+func _danger() -> void:
+	var on: bool = g.lives == 1 and g.ended == "" and not g.dead
+	if on and not last_life:
+		app.snd.play("danger")
+		_vibrate(C.DANGER.vib_last)
+	last_life = on
+
+## 휴대폰 진동 (설정에서 끌 수 있다)
+func _vibrate(ms: int) -> void:
+	if not OS.has_feature("mobile") or not bool(app.save.d.touch.get("vibrate", true)): return
+	Input.vibrate_handheld(ms)
+
+## 같은 캐릭터·심도·모드로 바로 다시 (혼자 하는 일반 판·보스 러시만)
+static func restart(app, ch_id: String, depth: int, rush: bool) -> void:
+	var Index = load("res://game/content/index.gd")
+	var Run = load("res://game/run/run.gd")
+	var ch = Index.character(ch_id)
+	app.replace(load("res://game/scenes/play.gd").new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], rush, {"depth": depth})))
+
+func can_restart() -> bool:
+	return not coop and g.practice.is_empty() and not g.test_tb
+
+## 보스 러시 기록: 캐릭터·심도마다 최고 점수와 가장 빠른 완주. 새 기록이면 사전에 표시
+func _rush_rec(won: bool) -> Dictionary:
+	var d: Dictionary = app.save.d
+	var byc: Dictionary = d.rush_rec.get(g.me.def.id, {})
+	var key := str(g.depth)
+	var rec: Dictionary = byc.get(key, {})
+	var out_ := {"score": int(rec.get("score", 0)), "time": int(rec.get("time", 0)), "new_score": false, "new_time": false}
+	if g.score > out_.score:
+		rec.score = g.score
+		out_.new_score = true
+	if won and (out_.time <= 0 or int(g.time) < out_.time):
+		rec.time = int(g.time)
+		out_.new_time = true
+	byc[key] = rec
+	d.rush_rec[g.me.def.id] = byc
+	return out_
+
+## 통계: 1구역 이상 돌파한 판만 (일반·코옵. 러시도 보스전 시간은 센다)
+func _stats(won: bool) -> void:
+	if g.zone < 1 and not won: return
+	var d: Dictionary = app.save.d
+	var st: Dictionary = d.stats.get(g.me.def.id, {})
+	if not g.rush:
+		st.runs = int(st.get("runs", 0)) + 1
+		st.clears = int(st.get("clears", 0)) + (1 if won else 0)
+		st.zones = int(st.get("zones", 0)) + g.zone
+		st.time = int(st.get("time", 0)) + int(g.time)
+	var bs: Dictionary = st.get("boss", {})
+	for f in fights:
+		var b: Dictionary = bs.get(f[0], {"n": 0, "sum": 0.0, "max": 0.0})
+		b.n = int(b.n) + 1
+		b.sum = float(b.sum) + f[1]
+		b.max = maxf(float(b.max), f[1])
+		bs[f[0]] = b
+	st.boss = bs
+	var pk: Dictionary = st.get("picks", {})
+	for id in g.me.up:
+		if int(g.me.up[id]) > 0: pk[id] = int(pk.get(id, 0)) + 1
+	st.picks = pk
+	d.stats[g.me.def.id] = st
 
 ## 판 기록: 1구역 이상 돌파한 판만 남긴다 (최근 것이 앞, C.HISTORY_MAX 개까지)
 func _history(won: bool, stones: int) -> void:
@@ -501,6 +593,8 @@ func draw(c: CanvasItem) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	D.off = Vector2.ZERO
 	if g.flash > 0.0 and app.save.d.display.flash: c.draw_rect(Rect2(0, 0, C.W, C.H), Color(1, 1, 1, g.flash * 2.0))
+	_draw_fin(c)
+	_draw_danger(c)
 	# 시간 정지: 화면을 잿빛으로 하고(main.gd gray), 시계판·시전자·기체·HUD 는 그 위에 색 그대로
 	var tv: Dictionary = g.tstop_view()
 	if not tv.is_empty() and app.ui.top:
@@ -518,6 +612,7 @@ func draw(c: CanvasItem) -> void:
 			app.ui.c = oc)
 		return
 	Hud.draw(app, g, self)
+	if tut != null: tut.draw()
 	_draw_cutin(c)
 	if host_paused:
 		app.ui.dim(0.55)
@@ -675,3 +770,31 @@ func state() -> Dictionary:
 	var s: Dictionary = g.state()
 	s.screen = "play"
 	return s
+
+## 보스 격파: 빛 고리 두 겹이 퍼지고 화면 가장자리가 하얗게
+func _draw_fin(c: CanvasItem) -> void:
+	if fin.is_empty(): return
+	var k: float = clampf(fin.t / fin.dur, 0.0, 1.0)
+	var at := Vector2(fin.x, fin.y)
+	for i in 2:
+		var kk: float = clampf(k * 1.4 - i * 0.25, 0.0, 1.0)
+		if kk <= 0.0: continue
+		c.draw_arc(at, 12.0 + kk * 260.0, 0.0, TAU, 64, Color(1, 0.95, 0.8, (1.0 - kk) * 0.9), 3.0 - i)
+	if app.save.d.display.flash:
+		var a: float = (1.0 - k) * 0.35
+		for j in 6:
+			var w: float = 6.0 + j * 4.0
+			c.draw_rect(Rect2(0, 0, C.W, w), Color(1, 1, 1, a / 6.0))
+			c.draw_rect(Rect2(0, C.H - w, C.W, w), Color(1, 1, 1, a / 6.0))
+
+## 마지막 목숨: 화면 가장자리가 천천히 붉게 숨쉰다
+func _draw_danger(c: CanvasItem) -> void:
+	if not last_life: return
+	var a: float = C.DANGER.alpha * (0.6 + 0.4 * sin(t * 4.0))
+	for j in 8:
+		var w: float = 3.0 + j * 3.0
+		var col := Color(1, 0.1, 0.15, a / 8.0)
+		c.draw_rect(Rect2(0, 0, C.W, w), col)
+		c.draw_rect(Rect2(0, C.H - w, C.W, w), col)
+		c.draw_rect(Rect2(0, 0, w, C.H), col)
+		c.draw_rect(Rect2(C.W - w, 0, w, C.H), col)

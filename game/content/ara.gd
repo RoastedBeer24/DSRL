@@ -45,6 +45,8 @@ const CURVE := {"max": 0.52, "rate": 1.05, "dmg": 8.0}
 const HOLD := {"cap": 20, "guard_at": 4}
 const LONG := {"r": 18.0, "min": 3, "late": 0.5, "late_r": 14.0}
 const TOLL := {"every": 10, "n": 8, "dmg": 9.0}
+# 진화 '업화 기둥'(불기둥 + 불씨 곳간): 불기둥이 t 초 타고 반지름 r 로 커진다. 사라질 때 터져 반지름 blast_r 안의 탄을 지우고 적에게 dmg (임시값)
+const HELLFIRE := {"t": 1.0, "r": 16.0, "blast_r": 26.0, "dmg": 15.0}
 var stats := {"speed": 148.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"문 앞은 지켰어. 법도대로, 통행세는 안 받아.\"", "lose": "\"문지기가 문을 비우다니. ……다시 선다.\""}
 var info := {
@@ -85,6 +87,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return "돌진하며 더 넓게 삼키고, 화염탄이 적어도 3발은 나간다." + (" 끝난 뒤 0.5초 더 둘레 탄을 삼켜 뒤늦게 내뿜는다." if lv >= 2 else "")},
 		{"id": "toll", "branch": "특성", "cat": "atk", "name": "통행세", "max": 1,
 			"desc": func(_lv): return "방패·돌진으로 막거나 삼킨 탄 10발마다 금빛 불꽃 구슬 8발을 일제히 쏜다."},
+		# 진화: 불기둥과 불씨 곳간을 모두 최대로 모으면 나온다
+		{"id": "evo_ara", "branch": "진화", "cat": "atk", "name": "업화 기둥", "max": 1, "evo": ["ember_pillar", "ember_store"],
+			"desc": func(_lv): return "불기둥이 더 크고 %.1f초 동안 탄다. 꺼질 때 터져 둘레 탄을 지우고 적에게 %d." % [HELLFIRE.t, HELLFIRE.dmg]},
 	]
 
 func init(g, p) -> void:
@@ -107,7 +112,8 @@ func init(g, p) -> void:
 		# 불기둥: 불씨 구슬 한 번에 하나
 		if s.has("pillar") and not s.pillar.used:
 			s.pillar.used = true
-			k.pillars.append({"x": e.x, "y": e.y, "t": PILLAR.t})
+			var hf: bool = p.up.get("evo_ara", 0) > 0
+			k.pillars.append({"x": e.x, "y": e.y, "t": HELLFIRE.t if hf else PILLAR.t, "life": HELLFIRE.t if hf else PILLAR.t, "r": HELLFIRE.r if hf else PILLAR.r})
 	k.bell_hit = func(s, _e):
 		if p.up.bell_orb >= 2:
 			for b in g.bul:
@@ -289,12 +295,20 @@ func _update_guard(g, p, dt: float) -> void:
 ## 불기둥·불씨 곳간 불·인과응보·끈질긴 삼킴
 func _update_extras(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
+	var hf: bool = p.up.get("evo_ara", 0) > 0
 	for pl in k.pillars:
 		pl.t -= dt
 		for e in g.foes:
-			if not e.dead and Vector2(e.x - pl.x, e.y - pl.y).length() < PILLAR.r + e.r: g.hurt(e, PILLAR.dps * dt, p.idx, "main")
+			if not e.dead and Vector2(e.x - pl.x, e.y - pl.y).length() < pl.r + e.r: g.hurt(e, PILLAR.dps * dt, p.idx, "main")
 		for b in g.bul:
-			if not b.dead and Vector2(b.x - pl.x, b.y - pl.y).length() < PILLAR.r + b.b.r: g.block_bullet(b)
+			if not b.dead and Vector2(b.x - pl.x, b.y - pl.y).length() < pl.r + b.b.r: g.block_bullet(b)
+		# 업화 기둥: 꺼지는 순간 터진다
+		if hf and pl.t <= 0.0:
+			g.add_fx("hit", pl.x, pl.y)
+			for b in g.bul:
+				if not b.dead and Vector2(b.x - pl.x, b.y - pl.y).length() < HELLFIRE.blast_r + b.b.r: g.block_bullet(b)
+			for e in g.foes:
+				if not e.dead and Vector2(e.x - pl.x, e.y - pl.y).length() < HELLFIRE.blast_r + e.r: g.hurt(e, HELLFIRE.dmg, p.idx, "main")
 	k.pillars = k.pillars.filter(func(pl): return pl.t > 0.0)
 	if k.has("bells_ring"):
 		k.bells_ring.t -= dt
@@ -408,11 +422,12 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.fx_rot(c, orb, D.loop_frame(g, orb, int(q.x0) % 6), atan2(p.y - q.y, p.x - q.x), q.x, q.y)
 	# 불기둥: 아래에서 솟는 불꽃 기둥
 	for pl in k.pillars:
-		var a0: float = clamp(pl.t / PILLAR.t, 0.0, 1.0)
+		var a0: float = clamp(pl.t / pl.life, 0.0, 1.0)
+		var wk: float = pl.r / PILLAR.r     # 업화 기둥은 넓게
 		for j in 4:
-			var hy: float = fmod(g.time * 90.0 + j * 7.0, 28.0)
-			D.fx_rot(c, orb, D.loop_frame(g, orb, j), UP, pl.x + (j - 1.5) * 4.0, pl.y + 6.0 - hy, Color(1, 1, 1, a0), 1.2)
-		D.ring(c, Vector2(pl.x, pl.y + 4.0), PILLAR.r, FIRE, a0 * 0.6, 0.0, TAU, 1.0)
+			var hy: float = fmod(g.time * 90.0 + j * 7.0, 28.0 * wk)
+			D.fx_rot(c, orb, D.loop_frame(g, orb, j), UP, pl.x + (j - 1.5) * 4.0 * wk, pl.y + 6.0 - hy, Color(1, 1, 1, a0), 1.2 * wk)
+		D.ring(c, Vector2(pl.x, pl.y + 4.0), pl.r, FIRE, a0 * 0.6, 0.0, TAU, 1.0)
 	if k.has("bells_ring"):
 		var br: Dictionary = k.bells_ring
 		D.ring(c, Vector2(br.x, br.y), lerp(BELL.r, 6.0, br.t / 0.3), Color("ffd060"), br.t / 0.3, 0.0, TAU, 1.0)

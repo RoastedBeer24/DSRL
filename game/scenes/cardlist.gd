@@ -18,7 +18,8 @@ var scroll := 0.0
 var _ptr := {}
 
 ## cards: 강화 정의 배열 (upgrades.gd 형식: branch·name·max·desc(lv))
-func _init(a, title_: String, color: Color, cards: Array) -> void:
+## seen: 카드 도감으로 열 때 저장의 cards (얻은 카드 id). 주면 얻지 않은 카드는 이름 대신 ??? 와 얻는 법만 보인다
+func _init(a, title_: String, color: Color, cards: Array, seen = null) -> void:
 	app = a
 	title = title_
 	col = color
@@ -32,10 +33,29 @@ func _init(a, title_: String, color: Color, cards: Array) -> void:
 		if i > 0:
 			body.append(["_line", y - 4.0])
 			y += 4.0
-		var head: String = "%s  ·  %s" % [u.get("branch", ""), u.name]
+		var got: bool = seen == null or seen.has(u.id)
+		var head: String = "%s  ·  %s" % [u.get("branch", ""), u.name if got else "???"]
 		if int(u.max) > 1: head += "  (최대 %d단계)" % int(u.max)
-		body.append([head, x, y, col])
+		if seen != null and got: head = "✓ " + head
+		body.append([head, x, y, col if got else Color("8a7a9a")])
 		y += LH + 1.0
+		# 진화: 재료 (얻기 전에도 보인다)
+		if u.has("evo"):
+			var ms: Array = []
+			for id in u.evo:
+				var nm: String = id
+				for c in cards:
+					if c.id == id: nm = c.name
+				ms.append(nm)
+			body.append(["재료: " + " + ".join(ms) + " (둘 다 최대 단계)", x + 8.0, y, Color("ffb0ff")])
+			y += LH
+		if u.has("loot"):
+			var bd = preload("res://game/content/index.gd").find_boss(u.loot)
+			body.append(["%s을(를) 쓰러뜨린 뒤의 강화에서" % (bd.name if bd != null else u.loot), x + 8.0, y, Color("ffd24a")])
+			y += LH
+		if not got:
+			y += 6.0
+			continue
 		for lv in range(1, int(u.max) + 1):
 			var d: String = str(u.desc.call(lv))
 			var pre: String = ("%d단계  " % lv) if int(u.max) > 1 else ""

@@ -33,6 +33,9 @@ const WHALE := {"t": 1.2, "w": 60.0, "dps": 900.0, "sp": 420.0}
 const SPRING := {"t": 6.0, "k": 1.9, "twin": 0.75}
 const BIGWAVE := {"r": 22.0, "push": 40.0}
 const CLEAVE := {"n": 7, "fan": 0.9, "k": 1.9}
+# 진화 '심해 와류'(소용돌이 작살 + 깊은 관통): 소용돌이가 커지고(반지름 k 배),
+# 사라질 때 안쪽으로 무너져 반지름 r 안의 적에게 dmg, 탄을 지운다 (임시값)
+const MAELSTROM := {"k": 1.3, "r": 26.0, "dmg": 6.0}
 var stats := {"speed": 152.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"끝났다. ……리라에게 들려줄 이야기가 하나 늘었군.\"", "lose": "\"……아직이다. 파도는 다시 온다.\""}
 var info := {
@@ -73,6 +76,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return "파도가 커지고 파도 머리에 닿은 탄을 지운다." + (" 돌진이 끝나도 파도가 앞으로 밀려가며 적에게 %d." % BIGWAVE.push if lv >= 2 else "")},
 		{"id": "cleave", "branch": "대시 · 변형", "cat": "atk", "name": "물살 가르기", "max": 1,
 			"desc": func(_lv): return "돌진이 끝나는 순간 진행 방향으로 산탄 작살 7발. 이 작살은 거리와 상관없이 1.9배."},
+		# 진화: 소용돌이 작살과 깊은 관통을 모두 최대로 모으면 나온다
+		{"id": "evo_marin", "branch": "진화", "cat": "atk", "name": "심해 와류", "max": 1, "evo": ["whirl", "deeppierce"],
+			"desc": func(_lv): return "소용돌이가 커지고, 사라질 때 안으로 무너지며 둘레 적에게 %d 피해, 탄을 지운다." % MAELSTROM.dmg},
 	]
 
 func init(g, p) -> void:
@@ -120,6 +126,10 @@ func init(g, p) -> void:
 				for f in g.foes:
 					if not f.dead and f != e and Vector2(f.x - e.x, f.y - e.y).length() < DEEP.splash_r + f.r: g.hurt(f, DEEP.splash, p.idx, "main")
 		if p.up.whirl > 0 and k.whirls.size() < WHIRL.max: k.whirls.append({"x": e.x, "y": e.y, "t": WHIRL.t})
+
+## 소용돌이 반지름 (심해 와류면 커진다)
+func _whirl_r(p) -> float:
+	return WHIRL.r * (MAELSTROM.k if p.up.get("evo_marin", 0) > 0 else 1.0)
 
 func _harpoon(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
@@ -204,12 +214,21 @@ func update(g, p, dt: float) -> void:
 ## 소용돌이·미늘·고래
 func _update_extras(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
+	var deep: bool = p.up.get("evo_marin", 0) > 0
+	var wr: float = _whirl_r(p)
 	for v in k.whirls:
 		v.t -= dt
 		for b in g.bul:
-			if not b.dead and Vector2(b.x - v.x, b.y - v.y).length() < WHIRL.r: g.block_bullet(b)
+			if not b.dead and Vector2(b.x - v.x, b.y - v.y).length() < wr: g.block_bullet(b)
 		for e in g.foes:
-			if not e.dead and Vector2(e.x - v.x, e.y - v.y).length() < WHIRL.r + e.r: g.hurt(e, WHIRL.dps * dt, p.idx, "main")
+			if not e.dead and Vector2(e.x - v.x, e.y - v.y).length() < wr + e.r: g.hurt(e, WHIRL.dps * dt, p.idx, "main")
+		# 심해 와류: 사라지는 순간 안쪽으로 무너진다
+		if deep and v.t <= 0.0:
+			if g.fx.size() < 60: g.add_fx("hit", v.x, v.y)
+			for b in g.bul:
+				if not b.dead and Vector2(b.x - v.x, b.y - v.y).length() < MAELSTROM.r + b.b.r: g.block_bullet(b)
+			for e in g.foes:
+				if not e.dead and Vector2(e.x - v.x, e.y - v.y).length() < MAELSTROM.r + e.r: g.hurt(e, MAELSTROM.dmg, p.idx, "main")
 	k.whirls = k.whirls.filter(func(v): return v.t > 0.0)
 	for b in k.barbs:
 		b.t -= dt
@@ -289,7 +308,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for v in k.whirls:
 		for j in 3:
 			var a0: float = g.time * 7.0 + j * TAU / 3.0
-			D.ring(c, Vector2(v.x, v.y), WHIRL.r * (0.45 + 0.25 * j), Color(0.5, 0.9, 1.0), clamp(v.t, 0.0, 1.0) * 0.7, a0, a0 + 2.2, 1.0)
+			D.ring(c, Vector2(v.x, v.y), _whirl_r(p) * (0.45 + 0.25 * j), Color(0.5, 0.9, 1.0), clamp(v.t, 0.0, 1.0) * 0.7, a0, a0 + 2.2, 1.0)
 	# 미늘: 박힌 적 위에 작은 점
 	for b in k.barbs:
 		var e = g._foe_by_id.get(b.id)

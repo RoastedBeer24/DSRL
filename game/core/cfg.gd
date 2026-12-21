@@ -95,7 +95,7 @@ const BANNER := {"base": 1.6, "per_char": 0.055}   # 페이즈 전환 한마디 
 const STATS := {"step": 5.0}
 const COOP := {"players": 2, "lives": 3, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
-const SFX_VOL := {"pop": 0.3, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45, "cutin": 0.6,
+const SFX_VOL := {"pop": 0.3, "danger": 0.6, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45, "cutin": 0.6,
 	"ouro-gulp": 0.45, "ouro-snap": 0.8, "ouro-roar": 0.65,
 	"mumyeong-cry": 0.6, "mumyeong-gust": 0.5, "mumyeong-thunder": 0.55, "mumyeong-storm": 0.7}
 
@@ -156,4 +156,8 @@ const HISTORY_MAX := 20
 
 # ── 손맛: 페이즈를 끊을 때 잠깐 멈추는 시간(초), 피해 숫자를 모아 띄우는 간격
 const HITSTOP := 0.12
+# 보스 격파 연출: 마지막 일격 뒤 time 초 동안 느려졌다가(처음 빠르기 × scale) 돌아온다 (임시값. 중간보스는 절반)
+const FINISH := {"time": 0.9, "scale": 0.2}
+# 위험 신호: 마지막 목숨일 때 가장자리 붉은 빛 세기, 휴대폰 진동 길이(ms: 맞을 때, 마지막 목숨이 될 때) (임시값)
+const DANGER := {"alpha": 0.5, "vib_hit": 60, "vib_last": 250}
 const DMGNUM := {"gap": 0.25, "life": 0.7, "rise": 18.0}

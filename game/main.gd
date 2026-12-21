@@ -345,6 +345,16 @@ func open_console() -> void:
 	if net.role != "": return
 	push(Console.new(self))
 
+## 휴대폰에서 앱을 내리면(다른 앱으로 가거나 화면을 끄면) 게임을 멈춘다. 코옵 게스트는 멈출 수 없으므로 그대로
+func _notification(what: int) -> void:
+	if not OS.has_feature("mobile"): return
+	if what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_APPLICATION_FOCUS_OUT: return
+	if scenes.is_empty(): return
+	var top = scenes[-1]
+	if not top.has_method("can_restart") or top.g == null or top.g.ended != "" or top.host_paused: return
+	if top.coop and top.g.mode != "host": return
+	push(load("res://game/scenes/pause.gd").new(self, top))
+
 func push(s) -> void:
 	scenes.append(s)
 

@@ -54,6 +54,8 @@ const SPANNER := {"r": 24.0, "dmg": 45.0, "tune_r": 60.0, "boost": 3.0}
 const SPRING := {"delay": 1.0, "dmg": 15.0, "clear_r": 8.0, "boom_r": 12.0}
 # 정비 모드: 저속 중 정비하는 거리
 const MAINT_R := 70.0
+# 진화 '자력 회로'(자석 리벳 + 구리선 연결): 포탑마다 len 안의 가장 가까운 자석 표지 적에게 구리선을 걸어 초당 dps (임시값)
+const TETHER := {"len": 170.0, "dps": 7.0}
 var stats := {"speed": 155.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완료. ……이 기분은, '기쁘다'로 기록해 둘게요.\"", "lose": "\"태엽이… 풀렸습니다. 다시 감아 주세요.\""}
 var info := {
@@ -99,6 +101,9 @@ func upgrades() -> Array:
 				else "스프링이 떨어진 자리의 탄을 지우고, 맞으면 반경 %d로 터진다." % SPRING.boom_r},
 		{"id": "maint_mode", "branch": "특성 · 변형", "name": "정비 모드", "max": 1, "cat": "atk", "excl": ["recover"],
 			"desc": func(_lv): return "저속 중 곁(%d)의 포탑은 태엽이 안 풀리고 두 배로 쏜다. 저속 연사는 없어진다." % MAINT_R},
+		# 진화: 자석 리벳과 구리선 연결을 모두 모으면 나온다
+		{"id": "evo_neji", "branch": "진화", "cat": "atk", "name": "자력 회로", "max": 1, "evo": ["magnet_rivet", "copper_wire"],
+			"desc": func(_lv): return "포탑마다 가까운 자석 표지 적에게 구리선을 건다. 선에 닿은 적 초당 %d." % TETHER.dps},
 	]
 
 func init(g, p) -> void:
@@ -276,6 +281,23 @@ func update(g, p, dt: float) -> void:
 				if e.dead: continue
 				var cp: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(e.x, e.y), w[0], w[1])
 				if cp.distance_to(Vector2(e.x, e.y)) < e.r + 3.0: g.hurt(e, WIRE.dps * dt, p.idx, "sub")
+		# 자력 회로: 포탑에서 가장 가까운 자석 표지 적까지 선을 건다 (표지는 양쪽 화면에서 같게 붙는다)
+		if p.up.get("evo_neji", 0) > 0:
+			var teth: Array = []
+			for t in tl:
+				var best = null
+				var bd: float = TETHER.len
+				for e in g.foes:
+					if e.dead or k.mag.get(e.id, 0.0) < g.time: continue
+					var d: float = Vector2(e.x - t.x, e.y - t.y).length()
+					if d < bd: bd = d; best = e
+				if best: teth.append([Vector2(t.x, t.y), Vector2(best.x, best.y), t.life - t.t])
+			for w in teth:
+				for e in g.foes:
+					if e.dead: continue
+					var cp2: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(e.x, e.y), w[0], w[1])
+					if cp2.distance_to(Vector2(e.x, e.y)) < e.r + 3.0: g.hurt(e, TETHER.dps * dt, p.idx, "sub")
+			k.wires.append_array(teth)
 	# 회수 정비: 저속 중 포탑에 닿으면 회수해 게이지로 바꾼다
 	if p.up.recover > 0 and p.focus_in and p.firing:
 		for t in k.turrets:

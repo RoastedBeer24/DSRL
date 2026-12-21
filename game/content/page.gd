@@ -33,6 +33,8 @@ const CONST := {"n": 8, "t": 2.5, "dps": 240.0, "min": 60.0, "w": 4.0, "quills":
 const EPI := {"per": 6, "max": 24}
 const HOP := {"dist": 87.0, "cone": 0.52, "k": 1.5, "cd": 0.7}
 const SPARK := {"r": 30.0, "max": 10, "dmg": 35.0}
+# 진화 '퇴고' (문장 완성 + 덧쓰기): 덫이 터지면 맞은 적마다 글자가 쌓이고, 완성된 문장 자리에 덫이 하나 새로 써진다 (임시값)
+const EVO := {"letters": 2, "layer": 1}
 # 대시: 반짝이는 빛과 함께 순간이동. 출발점과 도착점에 반짝임 (page-blink)
 var dash := {"kind": "teleport"}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -75,6 +77,8 @@ func upgrades() -> Array:
 			"desc": func(lv): return "떠나는 자리의 반짝임이 터지며 둘레 탄을 지운다." + (" 나타나는 자리도 터져 적에게 %d, 덫 하나를 남긴다." % SPARK.dmg if lv >= 2 else "")},
 		{"id": "winged", "branch": "특성", "cat": "atk", "name": "날개 단 글자", "max": 1,
 			"desc": func(_lv): return "떠오르는 덫이 깃펜에 닿으면 깃펜에 실려 날아가 맞은 적에게 터진다."},
+		{"id": "evo_page", "branch": "진화", "cat": "atk", "name": "퇴고", "max": 1, "evo": ["sentence", "overwrite"],
+			"desc": func(_lv): return "덫이 터지면 맞은 적에게 글자 %d개가 적힌다. 문장이 완성된 자리에는 덫이 하나 새로 써진다." % EVO.letters},
 	]
 
 func init(g, p) -> void:
@@ -106,6 +110,8 @@ func init(g, p) -> void:
 				g.add_fx("talisman-hit", e.x, e.y)
 				for f in g.foes:
 					if not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < SENT.r + f.r: g.hurt(f, SENT.dmg, p.idx, "main")
+				# 진화 퇴고: 완성된 문장 자리에 덫을 하나 써 둔다 (그 자리에 머문다)
+				if p.up.get("evo_page", 0) > 0: _glyph(g, p, e.x, e.y, true, {"layer": EVO.layer})
 				if p.up.sentence >= 2:
 					var nx = null
 					var bd: float = SENT.carry_r
@@ -155,6 +161,8 @@ func _pop(g, p, gl: Dictionary, mul := 1.0) -> void:
 	for e in g.foes:
 		if e.dead or Vector2(e.x - gl.x, e.y - gl.y).length() >= rr + e.r: continue
 		g.hurt(e, dmg, p.idx, "sub")
+		# 진화 퇴고: 터진 덫이 맞은 적에게 글자를 적는다 (다음 깃펜이 맞을 때 문장이 완성된다)
+		if p.up.get("evo_page", 0) > 0 and p.up.sentence > 0: k.letters[e.id] = mini(SENT.n, k.letters.get(e.id, 0) + EVO.letters)
 		if p.up.question > 0 and g.time >= k.qcd.get(e.id, -99.0):
 			k.qcd[e.id] = g.time + QUEST.t + QUEST.again
 			if e.boss: g.slow(e, QUEST.t, QUEST.boss_slow)

@@ -38,6 +38,7 @@ const SNOWFIELD := {"life": 4.0, "guard": 6, "r": 12.0, "letters": 16}    # 설�
 const ROLL := {"dmg": 24.0, "body": 10.0, "dist": 140.0, "sp": 260.0, "guard": 5, "ball_dmg": 20.0, "r": 9.0}   # 데굴데굴
 const TAIL := {"life": 0.5, "w": 12.0, "back": 20.0, "guard": 8, "letters": 4, "dmg": 1.5}   # 눈보라 꼬리
 const JOG := {"want": 0.8, "rise": 0.5}                                    # 제자리 뜀박질
+const FROSTBALL := {"half": 26.0, "share": 1.3}                            # 진화 '서리 눈덩이': 터진 자리 서리 길 반길이, 눈덩이 쌓이는 양 배율 (임시값)
 var stats := {"speed": 176.0, "focus_speed": 80.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"배달 완료! 서명은 여기, 아 여기도, 그리고 여기!\"", "lose": "\"편지가 다 젖었네. ……다시 쓰면 돼. 반송은 없으니까.\""}
 var info := {
@@ -78,6 +79,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return ("돌진한 길에 눈보라가 %.1f초 남아 탄 %d발까지 지운다." % [TAIL.life, TAIL.guard]) if lv < 2 else ("눈보라가 가라앉으며 편지 %d통이 되어 적을 쫓는다." % TAIL.letters)},
 		{"id": "jog", "branch": "특성 · 변형", "name": "제자리 뜀박질", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "저속 중에는 제자리에서 뛰어 기세가 %d%%까지 오른다." % roundi(JOG.want * 100)},
+		# 진화: 눈덩이 굴리기와 서리 길을 모두 최대로 모으면 나온다
+		{"id": "evo_tobi", "branch": "진화", "cat": "atk", "name": "서리 눈덩이", "max": 1, "evo": ["snowball", "frostpath"],
+			"desc": func(_lv): return "눈덩이가 %d%% 빨리 쌓이고, 터진 자리에 서리 길이 깔려 적을 느리게 하고 태운다." % roundi((FROSTBALL.share - 1.0) * 100)},
 	]
 
 func init(g, p) -> void:
@@ -106,6 +110,10 @@ func init(g, p) -> void:
 	# 던진 눈덩이: 쌓인 피해 전부, 둘레 적에게 절반
 	k.snow_hit = func(s, e):
 		g.add_fx("pop", s.x, s.y)
+		# 서리 눈덩이: 터진 자리에 가로로 서리 길 (서리 길 강화의 피해·감속을 그대로 쓴다)
+		if p.up.get("evo_tobi", 0) > 0:
+			k.frost.append({"a": Vector2(e.x - FROSTBALL.half, e.y), "b": Vector2(e.x + FROSTBALL.half, e.y), "t": 0.0})
+			if k.frost.size() > FROST.n + 1: k.frost.pop_front()
 		for f in g.foes:
 			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < SNOWBALL.splash + f.r: g.hurt(f, s.dmg * 0.5, p.idx, "main")
 
@@ -156,7 +164,7 @@ func update(g, p, dt: float) -> void:
 		g.add_shot(_letter(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * (0.03 if p.focus_in else 0.12)))
 		# 눈덩이 굴리기: 달리는 동안 편지 피해의 일부가 머리 위 눈덩이에 쌓인다
 		if p.up.snowball > 0 and k.mom >= SNOWBALL.from:
-			k.snow = min(SNOWBALL.cap, k.snow + LETTER_DMG * SNOWBALL.share * k.mom)
+			k.snow = min(SNOWBALL.cap, k.snow + LETTER_DMG * SNOWBALL.share * k.mom * (FROSTBALL.share if p.up.get("evo_tobi", 0) > 0 else 1.0))
 	if p.up.snowball > 0:
 		k.snow_full = k.snow_full + dt if k.snow >= SNOWBALL.cap else 0.0
 		if k.snow > 0.0 and p.firing and (k.mom < SNOWBALL.from or k.snow_full > 0.4): _throw_snow(g, p)

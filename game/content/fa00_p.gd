@@ -59,6 +59,7 @@ const WING := {"t": 7.0, "gap": 0.3, "beam_dps": 60.0}               # 호위 �
 const ESCORT := {"t": 10.0, "gap": 0.35, "block": 1.2, "dive": 90.0} # 잔류 드론: 버스트 뒤 곁에 남는다
 const GHOST := {"every": 2, "dmg": 7.0}                             # 잔상 사격: 잔상 every 개마다 미사일 한 발
 const ACCEL := {"cd": 0.8, "r": 8.0, "t": 1.5, "rate": 0.6}          # 가속 회로
+const EVO := {"need": 8, "r": 30.0, "k": 0.5, "msl": 1.08}         # 진화 '소이 표지': 표지 need 개면 불이 붙고(이 불에는 잔열 2단계 미사일 배율 대신 msl), 포격이 둘레 r 에 k 배로 번진다
 
 var stats := {"speed": 160.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완료. 피해 경미. ……다음 지시는, 본 기체가 정합니다.\"", "lose": "\"기능 저하. 재기동까지 대기합니다.\""}
@@ -107,6 +108,8 @@ func upgrades() -> Array:
 			"apply": func(_g, p, lv): if lv == 1: p.mods.dash_cd *= ACCEL.cd,
 			"desc": func(lv): return "대시 대기 시간 -%d%%. 돌진하는 길의 탄을 지운다." % roundi((1.0 - ACCEL.cd) * 100.0) if lv == 1 \
 				else "대시가 끝난 뒤 %.1f초 동안 미사일이 %.1f배 빨리 나간다." % [ACCEL.t, 1.0 / ACCEL.rate]},
+		{"id": "evo_fa00", "branch": "진화", "cat": "atk", "name": "소이 표지", "max": 1, "evo": ["tagging", "afterburn"],
+			"desc": func(_lv): return "표지가 %d개 쌓인 적은 미사일만으로도 불이 붙는다(잔열). 포격이 둘레 적에게도 번진다(%d%%)." % [EVO.need, roundi(EVO.k * 100.0)]},
 	]
 
 ## 런 시작 때 한 번. 상태는 전부 p.kit 에 둔다 (같은 캐릭터를 둘이 골라도 섞이지 않게)
@@ -147,7 +150,7 @@ func _msl_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	var big: bool = s.get("big", false)
 	# 잔열 2단계: 타는 적에게 더 세다 (on_hit 은 피해보다 먼저 불린다)
-	if p.up.afterburn >= 2 and k.burns.has(e.id) and s.get("src", "") == "main": s.dmg *= BURN.msl
+	if p.up.afterburn >= 2 and k.burns.has(e.id) and s.get("src", "") == "main": s.dmg *= EVO.msl if k.burns[e.id].get("evo", false) else BURN.msl
 	if big:
 		if g.fx.size() < 60: g.add_fx("fa00p-blast", s.x, s.y)
 		g.shake = max(g.shake, 0.06)
@@ -327,12 +330,19 @@ func _tag(g, p, e, n: int) -> void:
 	m.n = min(TAG.max, m.n + n)
 	m.t = TAG.keep
 	k.tags[e.id] = m
+	# 진화 소이 표지: 표지가 쌓이면 빔 없이도 불이 붙는다
+	if p.up.get("evo_fa00", 0) > 0 and m.n >= EVO.need and not (k.burns.has(e.id) and not k.burns[e.id].get("evo", false)): k.burns[e.id] = {"e": e, "t": BURN.t, "evo": true}
 	if p.up.tagging >= 2 and m.n >= TAG.max:
 		k.tags.erase(e.id)
 		k.strikes.append({"x": e.x, "y": e.y, "t": 0.0})
 		g.add_fx("fa00p-blast", e.x, e.y)
 		g.shake = max(g.shake, 0.1)
 		g.hurt(e, TAG.strike, p.idx, "main")
+		if p.up.get("evo_fa00", 0) > 0:
+			for f in g.foes:
+				if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r:
+					g.hurt(f, TAG.strike * EVO.k, p.idx, "main")
+					if not k.burns.has(f.id): k.burns[f.id] = {"e": f, "t": BURN.t, "evo": true}
 
 func _update_marks(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit

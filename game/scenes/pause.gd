@@ -8,12 +8,14 @@ var play
 var sel := 0
 var items := [["계속하기", "resume"], ["설정", "settings"], ["그만두기", "quit"]]
 var confirm_quit := false
+var confirm_again := false
 
 func _init(a, p) -> void:
 	app = a
 	play = p
 	if not play.coop or host(): app.snd.duck(true)
 	if host(): play.send_pause(true)
+	if play.can_restart(): items.insert(1, ["다시 시작", "again"])
 
 ## 코옵의 방장: 게임을 멈출 수 있다
 func host() -> bool:
@@ -53,10 +55,18 @@ func update(dt: float) -> void:
 			# 코옵에서는 설정을 보는 동안에도 게임이 돌아야 한다
 			if live(): st.under = func(dt2): play.tick(dt2, play.IDLE)
 			app.push(st)
+		"again":
+			if not confirm_again:
+				confirm_again = true
+				items[sel][0] = "정말 다시 시작"
+			else:
+				app.snd.duck(false)
+				play.leave()
+				play.restart(app, play.g.me.def.id, play.g.depth, play.g.rush)
 		"quit":
 			if not confirm_quit:
 				confirm_quit = true
-				items[2][0] = "정말 그만두기"
+				items[sel][0] = "정말 그만두기"
 			else:
 				app.snd.duck(false)
 				play.leave()

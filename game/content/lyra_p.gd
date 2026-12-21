@@ -52,6 +52,8 @@ const ENCORE2 := {"more": 2.0}
 const CHORUS := {"t": 10.0, "gap": 0.5, "dmg": 6.0}
 const PEARL := {"n": 6, "hold": 0.35, "step": 0.06, "dmg": 9.0, "sp": 300.0}
 const STAGE := {"r_k": 1.5, "t": 1.5, "rate": 0.7}
+# 진화 '열광' (매료 + 포르테): 음파 고리가 매료된 적에 닿으면 그 적이 울려 작은 고리가 퍼진다(반지름 R, 피해 dmg. 그 적도 맞는다) (임시값)
+const EVO := {"R": 46.0, "grow": 0.25, "dmg": 9.0}
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 158.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
@@ -98,6 +100,8 @@ func upgrades() -> Array:
 		{"id": "stage", "branch": "대시", "name": "물방울 무대", "max": 2, "cat": "util",
 			"desc": func(lv): return "내려앉는 거품이 %.1f배 커지고 닿은 탄을 지운다." % STAGE.r_k if lv == 1 \
 				else "내려앉은 뒤 %.1f초 동안 하트 음표를 %d%% 더 빨리 쏜다." % [STAGE.t, (1.0 / STAGE.rate - 1.0) * 100]},
+		{"id": "evo_lyra", "branch": "진화", "name": "열광", "max": 1, "cat": "atk", "evo": ["charm", "forte"],
+			"desc": func(_lv): return "음파 고리가 매료된 적에 닿으면 그 적이 울려 둘레로 작은 음파가 퍼진다(피해 %d, 그 적도 맞는다)." % EVO.dmg},
 	]
 
 func init(g, p) -> void:
@@ -271,6 +275,10 @@ func _update_rings(g, p, dt: float) -> void:
 				if p.up.forte >= 2: g.vuln(e, FORTE.vuln_t, FORTE.vuln)
 				if p.up.prison > 0 and not _bubbed(k, e): k.bubs.append({"e": e, "t": PRISON.t})
 				if p.up.prison > 0 and not e.boss: g.stun(e, PRISON.stun)
+				# 진화 열광: 매료된 적이 울려 작은 고리 (이 고리는 sub 표시가 없어 다시 울리지 않는다)
+				var ch = k.charm.get(e.id)
+				if p.up.get("evo_lyra", 0) > 0 and ch != null and ch.on > 0.0:
+					k.rings.append({"x": e.x, "y": e.y, "t": 0.0, "R": EVO.R, "grow": EVO.grow, "near": EVO.dmg, "far": EVO.dmg, "hit": {}, "src": "sub", "col": PINK, "small": true})
 		if rg.get("clear", false):
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - rg.x, b.y - rg.y).length() < r + b.b.r: g.block_bullet(b)
