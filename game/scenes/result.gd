@@ -19,12 +19,14 @@ func _init(a, res: Dictionary) -> void:
 	app.snd.music("title" if r.won else "")
 	if r.won: app.snd.play("clear")
 	if r.get("coop", false): btns = [[Rect2(14, 430, 76, 26), "page"], [Rect2(97, 430, 76, 26), "room"], [Rect2(180, 430, 76, 26), "quit"]]
+	elif not r.get("again", []).is_empty(): btns = [[Rect2(14, 430, 76, 26), "page"], [Rect2(97, 430, 76, 26), "again"], [Rect2(180, 430, 76, 26), "title"]]
 	else: btns = [[Rect2(20, 430, 110, 26), "page"], [Rect2(140, 430, 110, 26), "title"]]
 
 func _label(what: String) -> String:
 	match what:
 		"page": return "결과" if page == 1 else "기록"
 		"room": return "방으로"
+		"again": return "다시 하기"
 		"quit": return "나가기"
 	return "제목으로"
 
@@ -48,6 +50,9 @@ func update(dt: float) -> void:
 			# 로비는 제목 화면 위에 쌓인다 (로비의 '뒤로'가 제목으로 돌아간다)
 			app.replace(load("res://game/scenes/title.gd").new(app))
 			app.push(load("res://game/scenes/lobby.gd").new(app, true, r.get("rush", false)))
+		"again":
+			var ag: Array = r.again
+			load("res://game/scenes/play.gd").restart(app, ag[0], int(ag[1]), bool(ag[2]))
 		"quit":
 			app.net.close()
 			app.replace(load("res://game/scenes/title.gd").new(app))
@@ -72,12 +77,15 @@ func _draw_result(ui) -> void:
 	# 표: 왼쪽 이름, 오른쪽 값
 	var rows: Array = [
 		["점수", "%07d" % r.score, Color.WHITE],
-		["최고 점수", "새 기록!" if r.best else "%07d" % app.save.d.best, Color("ffd24a") if r.best else Color("b8a8c8")],
+		["최고 점수", "새 기록!" if r.best else "%07d" % app.save.d.best, Color("ffd24a") if r.best else Color("b8a8c8")] if not r.get("rush", false) else _rush_row(),
 		["도달", "끝까지" if r.won else ("최종 구역" if r.final else "구역 %d" % (r.zone + 1)), Color.WHITE],
 		["차원석", "+%d" % r.stones, Color("7fe8ff")],
 		["보유 차원석", "%d" % app.save.d.stones, Color("7fe8ff")],
 	]
 	if int(r.get("depth", 0)) > 0: rows.insert(3, ["심도", "%d" % int(r.depth), Color("ff9a6a")])
+	var rr: Dictionary = r.get("rush_rec", {})
+	if not rr.is_empty() and r.won:
+		rows.insert(2, ["러시 완주", "%s%s" % [_clock(int(r.get("time", 0))), "  새 기록!" if rr.new_time else "  (최고 %s)" % _clock(rr.time)], Color("ffd24a") if rr.new_time else Color("b8a8c8")])
 	if int(r.get("depth_up", 0)) > 0: rows.append(["새 심도", "심도 %d 열림!" % int(r.depth_up), Color("ffd24a")])
 	ui.panel(30, top, C.W - 60, rows.size() * 18 + 10)
 	for i in rows.size():
@@ -175,3 +183,13 @@ func _wrap_items(ui, names: Array, w: float) -> Array:
 
 func state() -> Dictionary:
 	return {"screen": "result", "won": r.won, "score": r.score, "stones": r.stones}
+
+## 보스 러시는 일반 최고 점수와 따로 (캐릭터·심도마다)
+func _rush_row() -> Array:
+	var rr: Dictionary = r.get("rush_rec", {})
+	if rr.is_empty(): return ["러시 최고", "-", Color("b8a8c8")]
+	if rr.new_score: return ["러시 최고", "새 기록!", Color("ffd24a")]
+	return ["러시 최고", "%07d" % int(rr.score), Color("b8a8c8")]
+
+func _clock(sec: int) -> String:
+	return "%d:%02d" % [sec / 60, sec % 60]

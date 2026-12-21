@@ -54,6 +54,9 @@ const AFTER := {"more": 1.4, "vuln_t": 4.0, "vuln": 0.2}
 const FAMILIAR := {"t": 12.0, "gap": 0.3, "dmg": 5.0}
 const RAIN := {"n": 8}
 const DUST := {"extra": 2, "k": 1.5, "clear_r": 8.0}
+# 진화 '원소 별' (통통 별 + 특제 배합): 물약이 깨진 자리에 t 초 기운이 남아, 지나는 별이 원소를 머금는다(피해 k 배, 맞으면 둘레 r 에 splash 배로 터짐) (임시값)
+const EVO := {"t": 1.5, "r_aura": 24.0, "k": 1.25, "r": 18.0, "splash": 0.35}
+const EVO_COL := {"fire": Color("ff8a3a"), "ice": Color("8ae8ff"), "poison": Color("9aff6a"), "bolt": Color("ffe46a"), "hex": Color("c08aff")}
 
 var stats := {"speed": 162.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"헤헤, 노엘 님의 대승리~! 박수, 박수!\"", "lose": "\"으앗, 물약 배합을 틀렸나…? 다시 한 번!\""}
@@ -97,16 +100,18 @@ func upgrades() -> Array:
 			"desc": func(lv): return "지나간 길의 별이 %d개 늘고 피해 %.1f배." % [DUST.extra, DUST.k] if lv == 1 else "남은 별이 닿은 탄을 지운다."},
 		{"id": "dashpotion", "branch": "대시 · 변형", "name": "출발 물약", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "돌진할 때마다 떠난 자리에 무작위 물약이 하나 깨진다."},
+		{"id": "evo_noel", "branch": "진화", "name": "원소 별", "max": 1, "cat": "atk", "evo": ["bounceup", "special"],
+			"desc": func(_lv): return "물약이 깨진 자리에 기운이 %.1f초 남아, 지나는 별이 원소를 머금는다: 피해 %.1f배, 맞으면 둘레로 터짐." % [EVO.t, EVO.k]},
 	]
 
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "pot_cd": 0.3, "n": 0, "pot_n": 0, "bag": [], "stars": [], "pots": [], "puddles": [], "bolts": [], "dstars": [],
-		"dash_d": 0.0, "met": {}, "fam_t": 0.0, "fam_cd": 0.0, "rain": false}
+		"dash_d": 0.0, "met": {}, "fam_t": 0.0, "fam_cd": 0.0, "rain": false, "auras": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_star = func(c, s):
 		var sh: Dictionary = fxs["noel-star"]
-		var m := Color(1.0 + 0.25 * s.get("bn", 0), 1.0, 1.0)
+		var m: Color = s.get("ec", Color(1.0 + 0.25 * s.get("bn", 0), 1.0, 1.0))
 		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, m, s.get("sc", 1.0))
 	k.draw_twinkle = func(c, s):
 		var sh: Dictionary = fxs["noel-twinkle"]
@@ -149,6 +154,11 @@ func _star_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	if (k.n % 2 == 0 or s.get("big", false)) and g.shots.size() < 300: _vfx(g, p, "noel-star-hit", s.x, s.y, 0.0, 1.4 if s.get("big", false) else 1.0)
 	if s.get("big", false): _bits(g, p, s.x, s.y, BIG.bits, BIG.bit_dmg, e)
+	# 진화 원소 별: 원소를 머금은 별은 맞은 자리 둘레로 터진다
+	if s.has("ec"):
+		_vfx(g, p, "noel-star-hit", s.x, s.y, 0.0, 1.3, s.ec)
+		for f in g.foes:
+			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < EVO.r + f.r: g.hurt(f, s.dmg * EVO.splash, p.idx, "main")
 	if p.up.bounceup >= 2 and not s.get("big", false):
 		k.hit3 = k.get("hit3", 0) + 1
 		if k.hit3 % BOUNCE.every == 0: _bits(g, p, s.x, s.y, 2, s.base * 0.5, e)
@@ -194,6 +204,7 @@ func update(g, p, dt: float) -> void:
 				var e2 = _other_foe(g, p, e)
 				if e2: _throw(g, p, p.x, p.y - 10.0, e2, 0.08)
 	_update_pots(g, p, dt)
+	_update_auras(g, p, dt)
 	_update_dash_stars(g, p, dt)
 	_update_meteors(g, p, dt)
 	# 고양이 사역마: 곁에서 별을 쏜다
@@ -345,6 +356,22 @@ func _break(g, p, x: float, y: float, kinds: Array, tgt = null) -> void:
 					g.vuln(e, HEX.t, HEX.k)
 					_vfx(g, p, "noel-hex", e.x, e.y, 0.0, 0.8 if not e.boss else 1.1)
 	if p.up.special >= 2: _bits(g, p, x, y, SPECIAL.bits, 4.0, null, "sub")
+	if p.up.get("evo_noel", 0) > 0: k.auras.append({"x": x, "y": y, "t": EVO.t, "r": EVO.r_aura * rk, "col": EVO_COL.get(kinds[0], Color.WHITE)})
+
+## 진화 원소 별: 물약 기운 자리를 지나는 별이 원소를 머금는다 (한 번만. 튕김으로 다시 세져도 배율이 남도록 base 도 키운다)
+func _update_auras(_g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if k.auras.is_empty(): return
+	for au in k.auras: au.t -= dt
+	k.auras = k.auras.filter(func(au): return au.t > 0.0)
+	for s in k.stars:
+		if s.dead or s.has("ec"): continue
+		for au in k.auras:
+			if Vector2(s.x - au.x, s.y - au.y).length() < au.r:
+				s.ec = au.col
+				s.base *= EVO.k
+				s.dmg *= EVO.k
+				break
 
 func _aoe(g, p, x: float, y: float, r: float, dmg: float) -> Array:
 	var out: Array = []
@@ -492,6 +519,10 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for pd in k.puddles:
 		var a: float = clamp(pd.t / 0.4, 0.0, 1.0) * clamp((pd.t0 - pd.t) / 0.15, 0.0, 1.0)
 		D.fx_frame(c, pf, D.loop_frame(g, pf), pd.x, pd.y, pd.sc, Color(1, 1, 1, a))
+	# 진화 원소 별: 물약 기운 자리 (옅은 고리)
+	for au in k.auras:
+		var aa: float = clamp(au.t / 0.4, 0.0, 1.0)
+		D.ring(c, Vector2(au.x, au.y), au.r, au.col, 0.35 * aa, 0.0, TAU, 1.0)
 	# 번개 연쇄: 들쭉날쭉한 번개 줄기
 	for bo in k.bolts:
 		var pts := PackedVector2Array()

@@ -58,6 +58,8 @@ const NOON := {"more": 0.5}
 const BARQUE := {"t": 10.0, "gap": 0.5, "dmg": 6.0}
 const MIRAGE := {"t": 1.5, "r": 30.0, "dmg": 30.0}
 const SUNRISE := {"r_k": 1.5, "t": 1.5, "rate": 0.7}
+# 진화 백열 낙인: 앙크 광선이 타는 적에 닿으면 태양 불꽃이 터져 반지름 r 안 적(그 적 포함)에게 dmg 를 주고 작열을 옮긴다 (임시값)
+const FLARE := {"r": 34.0, "dmg": 12.0}
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 155.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -104,6 +106,9 @@ func upgrades() -> Array:
 		{"id": "sunrise", "branch": "대시", "name": "해돋이", "max": 2, "cat": "util",
 			"desc": func(lv): return "나타나는 섬광이 %.1f배 커지고 닿은 탄을 지운다." % SUNRISE.r_k if lv == 1 \
 				else "나타난 뒤 %.1f초 동안 태양 구슬을 %d%% 더 빨리 쏜다." % [SUNRISE.t, (1.0 / SUNRISE.rate - 1.0) * 100]},
+		# 진화: 작열 + 태양 낙인을 모두 최대로 모으면 나온다
+		{"id": "evo_nefer", "branch": "진화", "name": "백열 낙인", "max": 1, "cat": "atk", "evo": ["scorch", "brand"],
+			"desc": func(_lv): return "앙크 광선이 타는 적에 닿으면 불꽃이 터져 그 적과 둘레 적에게 피해 %d, 작열을 옮겨 붙인다." % FLARE.dmg},
 	]
 
 func init(g, p) -> void:
@@ -280,6 +285,7 @@ func _ankh_fire(g, p) -> void:
 			g.hurt(e, lerp(ANKH.near, ANKH.far, clamp(along / ANKH.len, 0.0, 1.0)) * f * d[3], p.idx, "sub")
 			if g.shots.size() < 320: _vfx(g, p, "neferp-orb-pop", o.x + dir.x * max(along - e.r, 0.0), o.y + dir.y * max(along - e.r, 0.0), 0.7)
 			if p.up.brand > 0: g.vuln(e, BRAND.t, BRAND.vuln)
+			if p.up.get("evo_nefer", 0) > 0 and d[3] >= 1.0 and k.burn.has(e.id): _flare(g, p, e)
 		if p.up.zenith >= 2:
 			for b in g.bul:
 				if b.dead: continue
@@ -296,6 +302,14 @@ func _ankh_fire(g, p) -> void:
 					{"hold": CORONA.hold + i * 0.02, "r": -999.0}))
 				k.grains.append(s)
 	_sfx(g, "tick", 0.35)
+
+## 진화 백열 낙인: 타는 적에서 불꽃이 터져 둘레 적에게 피해를 주고 작열을 옮긴다
+func _flare(g, p, e) -> void:
+	_vfx(g, p, "neferp-flare", e.x, e.y, 0.4)
+	for f in g.foes:
+		if f.dead or Vector2(f.x - e.x, f.y - e.y).length() > FLARE.r + f.r: continue
+		g.hurt(f, FLARE.dmg, p.idx, "sub")
+		if f != e: _scorch(g, p, f)
 
 ## 코로나 모래알: 맺혀 있다가 차례로 퍼지며 쫓는다 (맺힌 동안은 판정 없음)
 func _update_grains(g, p, _dt: float) -> void:

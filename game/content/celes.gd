@@ -35,6 +35,8 @@ const TRIPLE := {"gap": 0.25, "k": 0.45, "tilt": 0.35}
 const OATH := {"t": 7.0, "extra_max": 4.0}
 const PATH := {"t": 1.2, "w": 10.0, "dps": 50.0}
 const DOUBLE := {"win": 0.6, "k": 1.5}
+# 진화 '심판의 초승달'(초승달 베기 + 되받아치기): 초승달이 적을 벨 때마다 빛의 화살 n 발이 양옆으로 튀어나와 적을 쫓는다 (임시값)
+const JUDGE := {"n": 2, "dmg": 10.0, "pen": 2}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완수. 경과는 보고서에 정확히 적어 두겠습니다.\"", "lose": "\"수련이 부족했습니다. 원인을 정리해 다시 출격하겠습니다.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -76,6 +78,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "돌진한 길에 빛의 띠가 1.2초 남아 닿은 탄을 지우고 적에게 초당 50."},
 		{"id": "doublecharge", "branch": "대시 · 변형", "cat": "atk", "name": "연속 돌진", "max": 1,
 			"desc": func(_lv): return "돌진이 끝나고 0.6초 안에 한 번 더 돌진할 수 있다. 두 번째 돌진의 피해 1.5배."},
+		# 진화: 초승달 베기와 되받아치기를 모두 최대로 모으면 나온다
+		{"id": "evo_celes", "branch": "진화", "cat": "atk", "name": "심판의 초승달", "max": 1, "evo": ["crescent", "reflect"],
+			"desc": func(_lv): return "초승달이 적을 벨 때마다 빛의 화살 %d발이 양옆으로 튀어 적을 쫓는다(피해 %d, 꿰뚫음)." % [JUDGE.n, JUDGE.dmg]},
 	]
 
 func init(g, p) -> void:
@@ -91,6 +96,13 @@ func init(g, p) -> void:
 	# 버스트 '빛의 일섬': 큰 초승달 검기
 	k.draw_burst = func(c, s): D.fx_rot(c, fxs["celes-burst"], D.loop_frame(g, fxs["celes-burst"]), s.ang + PI / 2.0, s.x + cos(s.ang) * 42.0, s.y + sin(s.ang) * 42.0, Color.WHITE, s.get("sc", 1.0))
 	k.draw_none = func(_c, _s): pass
+	# 진화 '심판의 초승달': 벤 자리에서 빛의 화살이 양옆으로 튀어나와 휘어 든다
+	k.cres_hit = func(s, _e):
+		if g.fx.size() < 60: g.add_fx("celes-shield-hit", s.x, s.y)
+		for i in JUDGE.n:
+			var side: float = -1.0 if i % 2 == 0 else 1.0
+			g.add_shot({"x": s.x, "y": s.y, "ang": UP + side * (1.1 + 0.3 * (i / 2)), "sp": 380.0, "dmg": JUDGE.dmg, "r": 4.0, "turn": 5.0, "range": 360.0,
+				"pen": JUDGE.pen, "life": 1.6, "owner": p.idx, "src": "main", "draw": k.draw_bolt})
 
 func _shield_max(p) -> int:
 	return AEGIS.max if p.up.aegis > 0 else 3
@@ -146,6 +158,7 @@ func update(g, p, dt: float) -> void:
 		if cl > 0 and k.volley % CRESC.every[cl - 1] == 0:
 			var cs := {"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": CRESC.dmg, "r": 17.0, "pen": 99, "owner": p.idx, "src": "main", "draw": k.draw_crescent}
 			if cl >= 2: cs.clear = CRESC.clear
+			if p.up.get("evo_celes", 0) > 0: cs.on_hit = k.cres_hit
 			g.add_shot(cs)
 	# 방패: 저속 이동 중에 앞을 막는다. 막을 수 있는 수가 정해져 있고 시간이 지나면 회복된다.
 	var mx: int = _shield_max(p)

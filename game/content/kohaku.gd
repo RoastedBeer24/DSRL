@@ -47,6 +47,9 @@ const LINGER := {"t": 12.0, "R": 30.0, "dps": 40.0, "clear_cd": 1.0, "fly": 120.
 const DOUBLE := {"t": 1.5}
 # 벚꽃 회오리: 나타나는 자리 반지름 r 의 탄을 지운다. 2단계 t 초 머물며 초당 dps
 const STORM := {"r": 26.0, "t": 1.0, "dps": 60.0}
+# 진화 '여우불 부적'(갈래 부적 + 여우불 행렬): 부적이 맞힌 적을 burn_t 초 동안 태운다(초당 burn, 겹치지 않는다).
+# 갈라진 작은 부적은 여우불 불씨가 되어 피해 k 배, 맞은 적을 같이 태운다 (임시값)
+const FOXCHARM := {"k": 1.5, "burn_t": 2.0, "burn": 10.0}
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 158.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"해냈다. ……쿠로하, 이번엔 내가 데리러 갈게.\"", "lose": "\"아직이야. 한 번 더 갈게.\""}
@@ -94,6 +97,9 @@ func upgrades() -> Array:
 		{"id": "sakurastorm", "branch": "대시", "name": "벚꽃 회오리", "max": 2, "cat": "util",
 			"desc": func(lv): return "나타나는 자리(반지름 %d)의 탄을 지운다." % STORM.r if lv == 1 \
 				else "회오리가 %d초 머물며 탄을 지우고 적에게 초당 %d." % [STORM.t, STORM.dps]},
+		# 진화: 갈래 부적과 여우불 행렬을 모두 최대로 모으면 나온다
+		{"id": "evo_kohaku", "branch": "진화", "cat": "atk", "name": "여우불 부적", "max": 1, "evo": ["splitcharm", "foxparade"],
+			"desc": func(_lv): return "부적이 맞힌 적을 %d초 태운다(초당 %d). 갈라진 부적은 여우불 불씨가 되어 피해 %.1f배." % [FOXCHARM.burn_t, FOXCHARM.burn, FOXCHARM.k]},
 	]
 
 ## 런 시작 때 한 번. 캐릭터 전용 상태는 p.kit 에 둔다.
@@ -121,6 +127,11 @@ func init(g, p) -> void:
 		var sk: Dictionary = fxs["kohaku-sakura"]
 		D.fx_frame(c, sk, D.loop_frame(g, sk), s.x, s.y, 1.0, Color(1, 1, 1, fade))
 	k.talisman_hit = func(s, e): _talisman_hit(g, p, s, e)
+	# 진화 '여우불 부적': 불씨가 된 작은 부적은 맞은 적을 태운다 (화상은 호스트만 센다)
+	k.foxcharm_hit = func(s, e):
+		if g.fx.size() < 60 and k.hit_n % 3 == 0: g.add_fx("talisman-hit", s.x, s.y)
+		k.hit_n += 1
+		if g.auth: k.burn[e.id] = {"e": e, "t": FOXCHARM.burn_t, "dps": FOXCHARM.burn}
 	# 쓰러뜨린 적 (호스트에서만 온다): 번지는 여우불
 	g.on("kill", func(e, owner):
 		if owner != p.idx or p.up.spreadflame <= 0: return
@@ -153,10 +164,15 @@ func _talisman_hit(g, p, s: Dictionary, e) -> void:
 		g.add_fx("pop", s.x, s.y)
 		for f in g.foes:
 			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < GREAT.blast_r + f.r: g.hurt(f, GREAT.blast, p.idx, "main")
+	if p.up.get("evo_kohaku", 0) > 0 and g.auth and not s.get("child", false):
+		k.burn[e.id] = {"e": e, "t": FOXCHARM.burn_t, "dps": FOXCHARM.burn}
 	if p.up.splitcharm > 0 and not s.get("child", false):
+		var fc: bool = p.up.get("evo_kohaku", 0) > 0
 		for i in SPLIT.n:
 			var d: float = (i - (SPLIT.n - 1) / 2.0) * SPLIT.spread * 2.0
-			g.add_shot(talisman(g, p, s.x, s.y, s.ang + PI + d, {"child": true, "sp": 300.0, "dmg": SPLIT.dmg, "r": 3.0, "sc": 0.8, "skip": {e.id: true}}))
+			var o := {"child": true, "sp": 300.0, "dmg": SPLIT.dmg, "r": 3.0, "sc": 0.8, "skip": {e.id: true}}
+			if fc: o.merge({"dmg": SPLIT.dmg * FOXCHARM.k, "sc": 0.7, "draw": k.draw_ember, "on_hit": k.foxcharm_hit}, true)
+			g.add_shot(talisman(g, p, s.x, s.y, s.ang + PI + d, o))
 	if p.up.sealcharm > 0 and g.auth and not s.get("child", false):
 		_seal_add(g, p, e, SEAL.big if big else 1, true)
 
@@ -231,7 +247,7 @@ func update(g, p, dt: float) -> void:
 		var b: Dictionary = k.burn[id]
 		b.t -= dt
 		if b.t <= 0.0 or b.e.dead: k.burn.erase(id)
-		else: g.hurt(b.e, EMBER.burn * dt, p.idx, "sub")
+		else: g.hurt(b.e, b.get("dps", EMBER.burn) * dt, p.idx, "sub")
 	# 구미 강림: 몸 둘레의 탄을 지운다
 	if k.nine > 0.0:
 		for b in g.bul:

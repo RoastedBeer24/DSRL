@@ -78,6 +78,7 @@ const ROAR := {"r": 1.2, "grow": 0.55, "touch": 2.0}                            
 const MAJ := {"t0": 2.0, "t": 9.0, "k": 0.78}                                                                # 용왕의 여유: 한입 뒤 삼킨 양만큼(t0~t 초) 여유가 가득
 const TAIL := {"r": 34.0, "dmg": 22.0, "t": 0.26}                                                            # 꼬리 후리기
 const GUST := {"r": 1.4, "cd": 0.8}                                                                          # 돌풍
+const VENOM := {"k": 0.05}                                                                                   # 진화 맹독 숨결: 숨결도 이빨 자국을 남기고, 자국 하나마다 숨결 피해 +k (임시값)
 
 var stats := {"speed": 148.0, "focus_speed": 66.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"음, 끝났나. 서두를 것 없다고 했잖나. 자, 돌아가서 한숨 자야겠군.\"", "lose": "\"허, 이거 참. 오랜만에 몸을 썼더니…… 조금만 누웠다 가지.\""}
@@ -124,6 +125,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return ("날갯짓 바람이 %d%% 넓어지고, 그 안의 적 탄을 날려 지운다(피한 것으로 센다)." % roundi((GUST.r - 1.0) * 100.0)) if lv == 1 \
 				else "대시 대기 시간 -%d%%." % roundi((1.0 - GUST.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= GUST.cd},
+		# 진화: 이빨 자국 + 긴 숨을 모두 최대로 모으면 나온다
+		{"id": "evo_ouroboros", "branch": "진화", "name": "맹독 숨결", "max": 1, "cat": "atk", "evo": ["fang", "longbreath"],
+			"desc": func(_lv): return "숨결도 이빨 자국을 남긴다. 자국 하나마다 그 적이 받는 숨결 피해 +%d%%." % roundi(VENOM.k * 100.0)},
 	]
 
 func init(g, p) -> void:
@@ -137,6 +141,7 @@ func init(g, p) -> void:
 		if sh == null: return
 		D.fx_frame(c, sh, int(s.t * sh.fps * s.get("spd", 1.0)), s.x, s.y, s.get("sc", 1.0), s.get("mod", Color.WHITE))
 	k.ring_hit = func(s, e): _ring_hit(g, p, s, e)
+	k.breath_hit = func(s, e): _breath_hit(g, p, s, e)
 	g.on("kill", func(e, _o): k.fang.erase(e.id))
 
 ## 보기용 이펙트 한 번 (판정 없음)
@@ -282,7 +287,7 @@ func _update_breath(g, p, dt: float) -> void:
 	for s in g.shots:
 		if s.dead or not s.get("br", false) or s.owner != p.idx: continue
 		var d: float = s.t * s.sp
-		s.dmg = s.d0 * lerp(1.0, s.far, clamp((d - BREATH.d0) / (BREATH.d1 - BREATH.d0), 0.0, 1.0))
+		s.dmg = _breath_dmg(s)
 		s.r = s.r0 * (1.0 + BREATH.grow * clamp(d / 200.0, 0.0, 1.0))
 	k.br_cd -= dt
 	if not p.firing:
@@ -311,9 +316,25 @@ func _update_breath(g, p, dt: float) -> void:
 		kind = 2
 	r = min(r, BREATH.r_max)   # 강화가 겹쳐도 적 탄을 가릴 만큼 커지지 않게
 	var m: Vector2 = _mouth(p)
-	g.add_shot({"x": m.x, "y": m.y, "ang": UP + sin(k.bn * 1.7) * BREATH.sway * (0.4 if kind == 2 else 1.0), "sp": sp, "dmg": dmg, "d0": dmg, "far": far,
+	var puff := {"x": m.x, "y": m.y, "ang": UP + sin(k.bn * 1.7) * BREATH.sway * (0.4 if kind == 2 else 1.0), "sp": sp, "dmg": dmg, "d0": dmg, "far": far,
 		"r": r, "r0": r, "pen": pen, "turn": BREATH.turn, "range": BREATH.range, "life": BREATH.life * BREATH.sp / sp, "owner": p.idx, "src": "sub", "br": true, "heat": ez, "kind": kind,
-		"seed": k.bn % 8, "draw": k.draw_puff})
+		"seed": k.bn % 8, "draw": k.draw_puff}
+	if p.up.get("evo_ouroboros", 0) > 0: puff.on_hit = k.breath_hit
+	g.add_shot(puff)
+
+## 숨결 덩이의 피해: 날아간 거리 d0 까지 그대로, d1 에서 far 배 (가까울수록 셈)
+func _breath_dmg(s: Dictionary) -> float:
+	var d: float = s.t * s.sp
+	return s.d0 * lerp(1.0, s.far, clamp((d - BREATH.d0) / (BREATH.d1 - BREATH.d0), 0.0, 1.0))
+
+## 진화 맹독 숨결: 그 적의 이빨 자국만큼 숨결이 세지고, 숨결도 자국을 남긴다 (엔진이 이 뒤에 s.dmg 로 피해를 준다)
+func _breath_hit(_g, p, s: Dictionary, e) -> void:
+	var k: Dictionary = p.kit
+	var f: Dictionary = k.fang.get(e.id, {"n": 0, "t": 0.0, "e": e})
+	s.dmg = _breath_dmg(s) * (1.0 + f.n * VENOM.k)
+	f.n = mini(FANG.max, f.n + 1)
+	f.t = FANG.t
+	k.fang[e.id] = f
 
 # ══ 발톱 (보조 강화): 가까운 적을 할퀸다
 func _update_claw(g, p, dt: float) -> void:

@@ -5,6 +5,7 @@
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
 #   audit [보스 id 일부] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
 #   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
+#   relic: 보스 전리품·진화 카드를 하나씩(진화는 재료 최대 포함) 고른 화력과, 진화·전리품이 제시에 꼭 들어가는지 본다
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
 extends SceneTree
 
@@ -43,6 +44,10 @@ func _init() -> void:
 		return
 	if args.size() > 2 and args[2] == "mid":
 		for id in ids: _mid(id, args[3] if args.size() > 3 else "")
+		quit()
+		return
+	if args.size() > 2 and args[2] == "relic":
+		for id in ids: _relic(id)
 		quit()
 		return
 	if args.size() > 2 and args[2].begins_with("dps"):
@@ -265,6 +270,26 @@ func _dps1(id: String) -> void:
 		var f: float = _measure(id, "far", picks, 1000)
 		var n: float = _measure(id, "near", picks, 1000)
 		print("  %-9s %-14s far %5.1f (%+4.0f%%)  near %5.1f (%+4.0f%%)" % [id, u.id + "x" + str(u.get("max", 1)), f, (f / base.far - 1.0) * 100.0, n, (n / base.near - 1.0) * 100.0])
+
+func _relic(id: String) -> void:
+	var b: float = _measure(id, "far", [], 1000)
+	var g0 = Run.new(app, [_char(id)], 1000)
+	for u in g0.me.upgrades:
+		if not (u.has("evo") or u.has("loot")): continue
+		var picks: Array = []
+		for m in u.get("evo", []):
+			for i in g0._up_def(g0.me, m).get("max", 1): picks.append(m)
+		var mb: float = _measure(id, "far", picks, 1000) if picks.size() > 0 else b
+		picks.append(u.id)
+		var f: float = _measure(id, "far", picks, 1000)
+		var n: float = _measure(id, "near", picks, 1000)
+		# 제시 확인: 진화는 재료를 채운 뒤, 전리품은 그 보스 이름으로 뽑는다
+		var g1 = Run.new(app, [_char(id)], 1000)
+		for pid in picks.slice(0, picks.size() - 1): g1.apply_upgrade(g1.me, pid)
+		var roll: Array = g1.roll_upgrades(g1.me, 3, 0, u.get("loot", ""))
+		var ok := false
+		for r in roll: ok = ok or r.id == u.id
+		print("  %-9s %-16s far %5.1f (%+4.0f%% 재료 대비)  near %5.1f  제시 %s" % [id, u.id, f, (f / max(mb, 0.01) - 1.0) * 100.0, n, "O" if ok else "X"])
 
 func _dps6(id: String, seeds: int) -> void:
 	var sum := {"far": 0.0, "near": 0.0, "sway": 0.0}

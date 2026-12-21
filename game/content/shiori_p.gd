@@ -63,6 +63,7 @@ const LROW := {"t": 10.0, "gap": 0.35, "dmg": 6.0}                          # �
 const LEDGER := {"per": 8, "k": 0.05, "cap": 0.5, "per2": 20, "k2": 0.03, "cap2": 0.18}   # 저승 장부 (성장형)
 const STEP := {"max": 6, "r": 14.0, "dmg": 9.0}                             # 사신의 발
 const DEEPC := {"k": 1.6, "w": 1.5, "stay": 1.5, "dps": 30.0}               # 깊게 벤 자리
+const EVO := {"wait": 0.4, "self": 0.6, "r": 30.0, "k": 0.5}              # 진화 '넋 터뜨리기': 표식이 가득 찬 채 wait 초면 저절로 터진다(표식 피해 self 배, 낙인), 둘레 r 에 k 배
 
 var stats := {"speed": 154.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"…거둘 혼은 다 거뒀다. 장부에 적어 두지.\"", "lose": "\"…내 차례가 아니었던 모양이다. 다음엔 놓치지 않는다.\""}
@@ -109,6 +110,8 @@ func upgrades() -> Array:
 		{"id": "deepcut", "branch": "대시", "name": "깊게 벤 자리", "max": 2, "cat": "atk",
 			"desc": func(lv): return "베인 자리의 피해 %.1f배, 폭 %.1f배." % [DEEPC.k, DEEPC.w] if lv == 1 \
 				else "베인 자리가 %.1f초 동안 남아 닿은 탄을 지우고 적에게 초당 %d." % [DEEPC.stay, DEEPC.dps]},
+		{"id": "evo_shiori", "branch": "진화", "name": "넋 터뜨리기", "max": 1, "cat": "atk", "evo": ["soulmark", "brand"],
+			"desc": func(_lv): return "넋 표식이 가득 찬 채 %.1f초면 저절로 터진다(표식 피해 %d%%, 낙인). 둘레 적에게도 %d%%." % [EVO.wait, roundi(EVO.self * 100.0), roundi(EVO.k * 100.0)]},
 	]
 
 func init(g, p) -> void:
@@ -189,6 +192,18 @@ func _wisp_hit(g, p, s: Dictionary, e) -> void:
 	# 저승 장부 2단계: 거둔 혼만큼 혼불이 세진다 (on_hit 은 피해보다 먼저 불린다)
 	if p.up.ledger >= 2 and s.get("src", "main") == "main": s.dmg *= 1.0 + _ledger2(p)
 	if p.up.soulmark > 0 and not s.get("child", false): _mark(p, e, 3 if s.get("big", false) else 1)
+
+## 진화 넋 터뜨리기: 가득 찬 넋 표식이 낫 없이 터진다 (양쪽에서 같은 시점). 낫으로 거둘 때보다 약하고(EVO.self) 혼불은 돌아오지 않는다. 낙인은 찍힌다
+func _evo_pop(g, p, e, m: Dictionary) -> void:
+	var dmg: float = MARK.dmg[mini(p.up.soulmark, 2) - 1] * m.n
+	m.n = 0
+	m.full = 0.0
+	if p.up.brand > 0: g.vuln(e, BRAND.t, BRAND.k)
+	g.hurt(e, dmg * EVO.self, p.idx, "sub")
+	for f in g.foes:
+		if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r: g.hurt(f, dmg * EVO.k, p.idx, "sub")
+	_vfx(g, p, "shiorip-soulburst", e.x, e.y, 0.0, 1.1)
+	for i in 3: _mote(g, p, e.x, e.y, "p", i)
 
 func _ledger1(p) -> float:
 	return minf(LEDGER.cap, LEDGER.k * floorf(p.kit.souls / float(LEDGER.per)))
@@ -271,7 +286,15 @@ func update(g, p, dt: float) -> void:
 	for eid in k.marks.keys():
 		var m: Dictionary = k.marks[eid]
 		m.t -= dt
-		if m.e.dead or m.t <= 0.0: k.marks.erase(eid)
+		if m.e.dead or m.t <= 0.0:
+			k.marks.erase(eid)
+			continue
+		# 진화 넋 터뜨리기: 가득 찬 채 낫이 닿지 않으면 저절로 터진다
+		if p.up.get("evo_shiori", 0) > 0:
+			if m.n >= MARK.max[mini(p.up.soulmark, 2) - 1]:
+				m.full = m.get("full", 0.0) + dt
+				if m.full >= EVO.wait: _evo_pop(g, p, m.e, m)
+			else: m.full = 0.0
 	_update_cuts(g, p, dt)
 	_update_motes(g, p, dt)
 	_update_harvest(g, p, dt)

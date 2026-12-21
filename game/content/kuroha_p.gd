@@ -49,6 +49,8 @@ const BLOOD := {"marks": 2, "cap": 80}
 const CRESC := {"t": 10.0, "gap": 0.45, "dmg": 7.0}
 const WISPS := {"n": 3, "sp": 210.0, "dmg": 26.0, "r": 18.0}
 const STEP := {"clear_r": 24.0, "r_k": 1.6}
+# 진화 '먹물 저주' (깊은 저주 + 번지는 먹): 먹이 스민 적에게 터지는 저주는 피해 +more, 터지면 둘레 r 로 먹이 튀어 k 배 피해 (임시값)
+const EVO := {"more": 0.5, "r": 34.0, "k": 0.5}
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -77,6 +79,8 @@ func upgrades() -> Array:
 		{"id": "inkspread", "branch": "보조", "name": "번지는 먹", "max": 2, "cat": "atk",
 			"desc": func(lv): return "먹물에 맞은 적이 %.1f초 느려진다." % SPREAD.slow_t if lv == 1 \
 				else "먹이 스며 %d초 동안 초당 %d 피해." % [SPREAD.dot_t, SPREAD.dot]},
+		{"id": "evo_kuroha", "branch": "진화", "name": "먹물 저주", "max": 1, "cat": "atk", "evo": ["deepcurse", "inkspread"],
+			"desc": func(_lv): return "먹이 스민 적에게는 저주 피해 +%d%%. 저주가 터지면 둘레 적에게 먹이 튀어 %d%% 피해, 먹이 스민다." % [EVO.more * 100, EVO.k * 100]},
 		{"id": "inkcloud", "branch": "보조 · 변형", "name": "먹구름", "max": 1, "cat": "atk", "excl": ["inkwave"],
 			"desc": func(_lv): return "먹물 방울이 멎는 자리에 먹구름이 %.1f초 머물며 닿은 적을 태운다(초당 %d)." % [CLOUD.t, CLOUD.dps]},
 		{"id": "inkwave", "branch": "보조 · 변형", "name": "먹물 파도", "max": 1, "cat": "atk", "excl": ["inkcloud"],
@@ -177,7 +181,15 @@ func _mark(g, p, e, n: int, pop := true) -> void:
 	m.n = 0
 	m.fl = 0.25
 	_vfx(g, p, "kuroha-curse", e.x, e.y, 0.0, 0.9 if e.boss else 0.75)
-	g.hurt(e, CURSE.dmg, p.idx, "main")
+	# 진화 먹물 저주: 먹이 스민 적(번지는 먹 2단계)에게 더 세게 터지고, 둘레로 먹을 튀겨 번지게 한다
+	var evo: bool = p.up.get("evo_kuroha", 0) > 0
+	g.hurt(e, CURSE.dmg * (1.0 + EVO.more if evo and k.dots.has(e.id) else 1.0), p.idx, "main")
+	if evo:
+		if g.shots.size() < 300: _vfx(g, p, "kuroha-inksplat", e.x, e.y, UP, 1.5)
+		for f in g.foes:
+			if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r:
+				g.hurt(f, CURSE.dmg * EVO.k, p.idx, "main")
+				k.dots[f.id] = {"e": f, "t": SPREAD.dot_t}
 	if p.up.deepcurse >= 2:
 		g.vuln(e, DEEP.vuln_t, DEEP.vuln)
 		for f in g.foes:

@@ -73,6 +73,26 @@ main.gd (Control, 창 전체)
 - **보스 연습:** `opt.practice` = { boss, phase, zone, ups }. `_setup_practice` 가 `setup_test_battle` 을 쓰고(호스트), 시작 페이즈는 `spawn_boss` 가 체력을 그 페이즈 경계로 깎아 시작한다. 게스트는 `test_tb` 만 켠다. 끝나면 practice.gd(코옵은 방)로 돌아간다.
 - **판 기록:** play.gd `_history`. `save.d.history` 앞에 넣고 20개까지.
 
+## 진화·전리품·유물
+
+- **진화 카드:** 강화 카드에 `evo: [재료 id, 재료 id]`. 두 재료가 모두 최대 단계일 때만 고를 수 있고(`can_pick`, `_up_def`), 그때는 `roll_upgrades` 가 제시에 반드시 넣는다(여럿이면 하나를 무작위로). 공용 진화 6종은 `upgrades.gd`(갈래 "진화"), 캐릭터 진화는 캐릭터 파일의 `upgrades` 에 같은 형식으로 둔다.
+- **보스 전리품:** `game/content/loot.gd` 의 `T`(구역 보스 id → 이름·설명·효과). 카드 id 는 `loot_<보스 id>`, 갈래 "전리품", 카드에 `loot: 보스 id`. `roll_upgrades(p, n, salt, loot)` 의 `loot` 가 그 보스면 제시에 꼭 들어간다. upgrade.gd `_loot()` 가 구역 보스 뒤(중간보스·최종보스 제외)에만 넘긴다.
+- **유물(지속 효과):** `game/content/relics.gd`. 카드의 `apply` 에서 `R.add(p, {kind, ...})` 로 `p.relics` 에 붙인다. run.gd 가 `Relics.update`(매 프레임, 양쪽), `Relics.after_hurt`(호스트, 적이 맞을 때), `Relics.dash_end` 를 부르고, `Relics.init` 이 처치·대시·버스트·피격·결계 사건을 잇는다. 그리기는 draw.gd 의 `Relics.draw`. 피해와 적에게 거는 상태는 `g.auth` 일 때만 계산하고, 탄은 플레이어 탄이라 양쪽이 같은 규칙으로 쏜다. 피해 출처는 "relic". 종류: orbit·volley·drone·onhit·chain·killburst·killshard·heartkill·dashtrail·dashnova·dashshot·graze·hitguard·mark·execute·aura·mine·refund·vulnsub·hunt·counter·gust.
+- 측정: `balance-sim.gd -- <캐릭터> 1 relic` 이 전리품·진화를 하나씩(진화는 재료 최대 포함) 고른 화력과 제시 여부를 찍는다.
+
+## 편의·연출 (play.gd 중심)
+
+- **첫 플레이 안내:** `game/scenes/tutorial.gd`. 혼자 하는 일반 판(러시·연습·`/tb` 아님)에서 `save.d.tut_done` 이 거짓이면 play.gd 가 만든다. 이동 → 저속 → 대시 → 공격 → 버스트 → 강화 순서, 안내 중에는 웨이브 시간(`g.pt`)을 붙잡는다. 설정 > 기타 '첫 플레이 안내 다시 보기'.
+- **카드 도감:** `cards.gd`(묶음 목록) → `cardlist.gd`(`seen` 을 주면 얻지 않은 카드는 ???). 얻은 카드는 upgrade.gd `_send` 가 `save.d.cards` 에 적는다.
+- **통계:** `stats.gd`(기록 화면 STATS). play.gd `_stats` 가 1구역 이상 돌파한 판만 `save.d.stats[캐릭터]` 에 쌓는다(판 수·완주·구역·시간·고른 카드·보스별 걸린 시간). 러시는 판·완주는 세지 않고 보스 시간만.
+- **러시 기록:** `save.d.rush_rec["캐릭터:심도"]` = 최고 점수·가장 빠른 완주 시간(`_rush_rec`). 일반 최고 점수와 따로.
+- **빠른 재시작:** 결과 화면 '다시 하기', 일시정지 '다시 시작'(두 번 확인). `play.gd` 의 `restart`·`can_restart`(혼자 하는 일반·러시만).
+- **격파 연출:** 보스 `bossDown` 때 `C.FINISH`(시간·배율) 만큼 느리게(갱신 dt 와 `snd.tempo`), `_draw_fin` 의 고리·흰 테두리. 중간보스는 절반.
+- **위험 신호:** 목숨이 1이 되면 `danger` 효과음과 붉은 테두리(`_draw_danger`), 모바일 진동(`C.DANGER`, 설정 > 조작 '진동').
+- **자동 일시정지:** main.gd `_notification` — 모바일에서 앱이 내려가거나 초점을 잃으면 일시정지를 연다(코옵 게스트 제외).
+- **게임패드:** `inp.gd` 의 `PAD`. 십자키·왼쪽 스틱 이동, A 대시·확인, B 버스트·뒤로, X 버스트, LB·LT 저속, RB·RT 대시, Start 일시정지. 키 설정 화면에서는 바꾸지 않는다.
+- **강화 비교:** upgrade.gd `_cmp` 가 설명의 숫자를 지금 단계와 다음 단계로 견줘 '지금→다음' 으로 보인다. 진화 재료는 '★ 진화 재료'.
+
 ## 빛 번짐 (VFX)
 
 탄·이펙트는 망점 없는 매끈한 그림(흰 심지 → 밝은 색 → 본색 → 옅어지는 테)이고, 둘레의 빛은 게임이 더한다.

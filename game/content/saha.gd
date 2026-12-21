@@ -38,6 +38,9 @@ const PIT := {"t": 4.0, "r": 40.0, "pull": 30.0, "dps": 200.0}
 const PLUNDER := {"gauge": 0.3, "gauge_max": 30.0, "per": 5, "max": 12, "dmg": 15.0, "coin": 10}
 const SHADOW := {"cd": 0.15, "chain": 3, "dmg": 38.0}
 const TRAIL := {"t": 2.0, "w": 10.0, "push": 80.0, "k": 1.4}
+# 진화 '도적의 칼춤'(표식 단검 + 받아 던지기): 표식이 터지면 그 적에게서 칼날이 튀어나와 사하에게 돌아오며 벤다(피해 dmg).
+# 표식 덤 피해도 k 배 (임시값)
+const DANCE := {"dmg": 4.0, "k": 1.2}
 var stats := {"speed": 166.0, "focus_speed": 76.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"보물은 내 거~ 아, 네페르 몫도 조금은 남겨 둘게.\"", "lose": "\"쳇, 오늘은 운이 없네. 다음엔 털어 간다?\""}
 var info := {
@@ -78,6 +81,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "돌진으로 적을 베면 곧바로 다시 돌진할 수 있다(연속 세 번까지). 돌진 피해는 조금 준다."},
 		{"id": "sand_trail", "branch": "대시", "cat": "util", "name": "모래 발자국", "max": 2,
 			"desc": func(lv): return "돌진한 길에 모래바람이 2초 남아 적 탄을 옆으로 밀어낸다." + (" 모래바람을 지난 단검·칼날은 피해 +40%." if lv >= 2 else "")},
+		# 진화: 표식 단검과 받아 던지기를 모두 최대로 모으면 나온다
+		{"id": "evo_saha", "branch": "진화", "cat": "atk", "name": "도적의 칼춤", "max": 1, "evo": ["mark", "catch_throw"],
+			"desc": func(_lv): return "표식이 터지면 그 적에게서 칼날이 튀어나와 사하에게 돌아오며 벤다(%d). 표식 피해 +%d%%." % [DANCE.dmg, roundi((DANCE.k - 1.0) * 100.0)]},
 	]
 
 func init(g, p) -> void:
@@ -102,9 +108,11 @@ func init(g, p) -> void:
 			m.t = MARK.t
 			if m.n >= MARK.n:
 				m.n = 0
-				g.hurt(e, MARK.dmg, p.idx, "main")
+				var dance: bool = p.up.get("evo_saha", 0) > 0
+				g.hurt(e, MARK.dmg * (DANCE.k if dance else 1.0), p.idx, "main")
 				g.add_fx("hit", e.x, e.y)
 				if g.auth: g.score += MARK.coin
+				if dance: _dance_blade(g, p, e)
 			k.marks[e.id] = m
 		# 마무리 판정 (호스트 기준. 게스트는 피해를 주지 않으므로 같은 일을 해도 탄 지우기·처치는 호스트가 정한다)
 		if e.hp - s.dmg <= 0.0 and not e.boss:
@@ -153,6 +161,16 @@ func _throw(g, p, ang: float, side: float) -> void:
 		s.out *= 1.8
 		s.life = s.out + SAW.t
 		s.on_hit = k.saw_hit
+	g.add_shot(s)
+	k.blades.append(s)
+
+## 도적의 칼춤: 표식이 터진 적에게서 칼날 하나가 돌아오는 길로 튀어나온다 (받으면 받아 던지기가 걸린다)
+func _dance_blade(g, p, e) -> void:
+	var k: Dictionary = p.kit
+	if k.blades.size() >= 12: return    # 화면이 칼날로 덮이지 않게
+	k.n += 1
+	var s := {"x": e.x, "y": e.y, "ang": atan2(p.y - e.y, p.x - e.x), "sp": 160.0, "dmg": DANCE.dmg, "r": 5.5, "pen": 99, "sc": 1.0, "seed": k.n % 6,
+		"owner": p.idx, "src": "sub", "draw": k.draw_blade, "out": 0.0, "back": true, "life": 3.0, "side": 1.0, "skip": {}}
 	g.add_shot(s)
 	k.blades.append(s)
 

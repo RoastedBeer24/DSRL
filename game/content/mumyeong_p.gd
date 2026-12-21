@@ -68,6 +68,7 @@ const BORN := {"t": 6.0, "k": 0.83}                                     # 폭풍
 const EYE := {"win": 1.3}                                               # 밝은 눈: 예지가 길어지고, 한 번 더 이어진다
 const FLURRY := {"n": 3}                                                # 깃보라: 도약의 깃이 늘고, 예지로 피할 때도 뿌린다
 const TAIL := {"cd": 0.85}                                              # 순풍: 예지로 피하면 대시가 바로 돌아온다
+const GALEBEAK := {"dps": 10.0, "r": 9.0}                                # 진화 질풍 부리: 부리가 쫀 자리에 이는 작은 회오리 (머무는 시간·느림은 CYC, 임시값)
 
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"끝났네. 가 봐야 안다더니, 와 보니 알겠더라. (삐.) ……얘는 진작 알았대.\"", "lose": "\"……이건 얘도 못 봤대. 잠깐만 앉았다 가자.\""}   # 말투는 docs/STORY.md 10.1
@@ -117,6 +118,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return "예지로 피하면 대시 대기 시간이 바로 풀린다." if lv == 1 \
 				else "대시 대기 시간 -%d%%." % roundi((1.0 - TAIL.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= TAIL.cd},
+		# 진화: 매서운 부리 + 긴 날개를 모두 최대로 모으면 나온다
+		{"id": "evo_mumyeong", "branch": "진화", "name": "질풍 부리", "max": 1, "cat": "atk", "evo": ["beak", "longwing"],
+			"desc": func(_lv): return "부리가 쫀 자리에 작은 회오리가 일어 %.1f초 머물며 휘감는다(초당 %d, 느리게 함)." % [CYC.stay, GALEBEAK.dps]},
 	]
 
 func init(g, p) -> void:
@@ -166,6 +170,11 @@ func _feather_hit(g, p, s: Dictionary) -> void:
 	var k: Dictionary = p.kit
 	var big: bool = s.get("bird", false) or s.get("big", false)
 	if (big or k.n % 3 == 0) and g.shots.size() < 320: _vfx(g, p, "mumyeong-puff", s.x, s.y, 1.0 if big else 0.75)
+	# 진화 질풍 부리: 쫀 자리에 작은 회오리 (회오리 움직임·느림은 _update_blades 의 cy 가 맡는다)
+	if s.get("bird", false) and p.up.get("evo_mumyeong", 0) > 0 and not s.get("whirl", false):
+		s.whirl = true   # 꿰뚫어도 회오리는 한 번만
+		g.add_shot({"x": s.x, "y": s.y, "ang": s.ang, "sp": CYC.drift, "dmg": GALEBEAK.dps, "r": GALEBEAK.r, "pierce": true, "life": CYC.stay, "turn": 2.5,
+			"range": 300.0, "owner": p.idx, "src": "main", "cy": true, "seed": k.n % 8, "draw": k.draw_cyc})
 
 func _fire_main(g, p) -> void:
 	var k: Dictionary = p.kit

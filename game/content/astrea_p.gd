@@ -65,6 +65,7 @@ const UNSEAL := {"n": 20, "dmg": 7.0}                                           
 const HUSH := {"t": 3.0, "k": 0.4, "after": 8.0, "rate": 0.8}                       # 정숙
 const LINES := {"n": 5, "hold": 0.3, "dmg": 8.0}                                    # 행간
 const NEXT := {"r_k": 1.4, "cd": 0.8}                                               # 다음 장
+const ATLAS := {"stack": 5, "n": 2, "hop": 120.0, "dmg": 9.0}                         # 진화 별자리 지도: 선이 별을 새기고, 박힌 별에서 선이 이어진다 (임시값)
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"…기록 끝. 이 장은 여기서 덮겠습니다.\"", "lose": "\"…여백이 모자랐군요. 이 결말은 고쳐 쓰겠습니다.\""}
@@ -112,6 +113,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return "펼쳐지는 책장이 %.1f배 커지고 닿은 탄을 지운다(피한 것으로 센다)." % NEXT.r_k if lv == 1 \
 				else "대시 대기 시간 -%d%%." % roundi((1.0 - NEXT.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= NEXT.cd},
+		# 진화: 별 새김 + 넓은 하늘을 모두 최대로 모으면 나온다
+		{"id": "evo_astrea", "branch": "진화", "name": "별자리 지도", "max": 1, "cat": "atk", "evo": ["engrave", "widesky"],
+			"desc": func(_lv): return "별자리 선이 별을 %d개씩 새긴다. 별이 박히면 가까운 적 %d명에게 선이 이어진다(피해 %d)." % [ATLAS.stack, ATLAS.n, ATLAS.dmg]},
 	]
 
 func init(g, p) -> void:
@@ -183,6 +187,7 @@ func _engrave(g, p, e, n: int) -> void:
 	g.hurt(e, ENGRAVE.dmg[lv], p.idx, "main")
 	_vfx(g, p, "astreap-star", e.x, e.y, 0.9 if e.boss else 0.7)
 	_sfx(g, "tick", 0.08, 0.5)
+	if p.up.get("evo_astrea", 0) > 0: _atlas(g, p, e)
 	if lv >= 1:
 		# 네 갈래 빛살: 박힌 별에서 위아래·좌우로 뻗어 다른 적을 친다
 		var q := Vector2(e.x, e.y)
@@ -357,10 +362,35 @@ func _link_fire(g, p, cast: Dictionary) -> void:
 			var dmg: float = lerp(LINK.near, LINK.far, clamp((d - LINK.d0) / (LINK.d1 - LINK.d0), 0.0, 1.0)) * (PENTA.k if cast.penta else 1.0)
 			g.hurt(e, dmg, p.idx, "sub")
 			if p.up.brand > 0: g.vuln(e, BRAND.t, BRAND.vuln)
+			# 진화 별자리 지도: 선이 별을 새긴다 (오망성이어도 한 번 그을 때 적마다 한 번)
+			if p.up.get("evo_astrea", 0) > 0 and p.up.engrave > 0 and not hit.has("atlas:" + str(e.id)):
+				hit["atlas:" + str(e.id)] = true
+				_engrave(g, p, e, ATLAS.stack)
 	for e in cast.nodes:
 		if not e.dead: _vfx(g, p, "astreap-glyph-pop", e.x, e.y, 1.3)
 	g.shake = max(g.shake, 0.03)
 	_sfx(g, "tick", 0.2, 0.45)
+
+## 진화 별자리 지도: 박힌 별에서 가까운 적 n 명에게 별자리 선이 곧바로 이어진다 (앞 적에게서 다음 적으로)
+func _atlas(g, p, e) -> void:
+	var k: Dictionary = p.kit
+	var at := Vector2(e.x, e.y)
+	var done: Array = [e]
+	for i in ATLAS.n:
+		var best = null
+		var bd: float = ATLAS.hop
+		for f in g.foes:
+			if f.dead or f.nohome or f.y < -4.0 or done.has(f) or (f.boss and g.foe_away(f)): continue
+			var d: float = Vector2(f.x, f.y).distance_to(at)
+			if d < bd:
+				bd = d
+				best = f
+		if best == null: break
+		var q := Vector2(best.x, best.y)
+		k.beams.append({"a": at, "b": q, "t": 0.0})
+		g.hurt(best, ATLAS.dmg, p.idx, "sub")
+		done.append(best)
+		at = q
 
 ## 성좌 낙인 2: 별이 박힐 때 둘레 탄을 지운다
 func _brand_clear(g, nodes: Array) -> void:

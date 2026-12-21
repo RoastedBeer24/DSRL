@@ -32,8 +32,13 @@ func _init(a, play_, mid_ := false) -> void:
 	p = g.me
 	n_cards = int(g.dep.cards)
 	fork = mid and not g.rush and not g.test_tb
-	choices = g.roll_upgrades(p, n_cards)
+	choices = g.roll_upgrades(p, n_cards, 0, _loot())
 	app.snd.duck(true)
+
+## 방금 쓰러뜨린 구역 보스 (그 보스의 전리품 카드가 섞인다). 구역 중간·최종 구역은 없다
+func _loot() -> String:
+	if mid or g.is_final or g.zone_boss.is_empty(): return ""
+	return String(g.zone_boss.id)
 
 func _rect(i: int) -> Rect2:
 	return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
@@ -59,7 +64,7 @@ func update(dt: float) -> void:
 		p.rerolls -= 1
 		salt += 1
 		banning = false
-		choices = g.roll_upgrades(p, n_cards, salt)
+		choices = g.roll_upgrades(p, n_cards, salt, _loot())
 		sel = 0
 		app.snd.play("select")
 		return
@@ -91,6 +96,13 @@ func update(dt: float) -> void:
 ## 고른 것을 적용하고 상대에게 알린다
 func _send(id: String) -> void:
 	g.apply_upgrade(p, id)
+	# 카드 도감: 고른 카드를 적어 둔다 (연습·시험 전투도 센다)
+	var cid := id.substr(4) if id.begins_with("pre:") else id
+	if not cid.begins_with("ev:"):
+		if not app.save.d.has("cards"): app.save.d.cards = {}
+		if not app.save.d.cards.has(cid):
+			app.save.d.cards[cid] = true
+			app.save.flush()
 	if play.coop and app.net.coop():
 		if g.mode == "host": app.net.send("ev", [["up", p.idx, id]])
 		else: app.net.send("req", [["up", id]])
@@ -104,7 +116,7 @@ func _ban(i: int) -> void:
 	salt += 1
 	var ids: Array = choices.map(func(x): return x.id)
 	var put = null
-	for c in g.roll_upgrades(p, n_cards + 4, salt):
+	for c in g.roll_upgrades(p, n_cards + 4, salt, _loot()):
 		if not ids.has(c.id):
 			put = c
 			break
@@ -195,13 +207,21 @@ func draw(c: CanvasItem) -> void:
 		var on: bool = i == sel
 		var lv: int = p.up[u.id]
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.96) if on else Color(0.07, 0.05, 0.11, 0.94))
-		ui.text(u.branch, r.position.x + 8, r.position.y + 7, {"size": "s", "color": Color("8ad4ff")})
+		var spec: bool = u.has("evo") or u.has("loot")
+		if spec:   # 진화·전리품은 테두리를 한 번 더 빛나게
+			var pc: Color = Color("ffb0ff") if u.has("evo") else Color(u.get("col", "ffd24a"))
+			c.draw_rect(Rect2(r.position - Vector2(2, 2), r.size + Vector2(4, 4)), Color(pc.r, pc.g, pc.b, 0.35 + 0.25 * sin(t * 5.0)), false, 1.0)
+		ui.text(u.branch, r.position.x + 8, r.position.y + 7, {"size": "s", "color": Color("ffb0ff") if u.has("evo") else Color("ffd24a") if u.has("loot") else Color("8ad4ff")})
+		if _is_mat(u):
+			ui.text("★ 진화 재료", r.position.x + 12 + ui.width(u.branch, "s"), r.position.y + 7, {"size": "s", "color": Color("ffb0ff")})
 		var tag := "공용" if u.get("common", false) else "새 강화"
-		if u.get("instant", false): tag = "바로 적용"
+		if u.has("evo"): tag = "진화!"
+		elif u.has("loot"): tag = "보스 전리품"
+		elif u.get("instant", false): tag = "바로 적용"
 		elif lv > 0: tag = "%d단계 → %d단계" % [lv, lv + 1]
 		ui.text(tag, r.end.x - 8, r.position.y + 7, {"size": "s", "align": "right", "color": Color("ffd24a") if lv == 0 else Color("9affc8")})
 		ui.text(u.name, r.position.x + 8, r.position.y + 22, {"color": Color("ffe9a0") if on else Color.WHITE})
-		ui.text(ui.wrap(u.desc.call(lv + 1), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
+		ui.text(ui.wrap(_cmp(u, lv), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13})
 
 func _draw_fork() -> void:
 	var ui = app.ui
@@ -232,3 +252,30 @@ func _draw_fork() -> void:
 
 func state() -> Dictionary:
 	return {"screen": "upgrade", "stage": stage, "choices": choices.map(func(u): return u.id), "picked": picked}
+
+## 이 카드가 아직 못 얻은 진화의 재료인가
+func _is_mat(u: Dictionary) -> bool:
+	for v in p.upgrades:
+		if v.has("evo") and v.evo.has(u.id) and p.up.get(v.id, 0) == 0: return true
+	return false
+
+## 효과 글: 이미 가진 카드면 바뀌는 숫자를 '지금→다음'으로 (글의 나머지가 같을 때만)
+func _cmp(u: Dictionary, lv: int) -> String:
+	var nxt: String = u.desc.call(lv + 1)
+	if lv <= 0: return nxt
+	var now: String = u.desc.call(lv)
+	var re := RegEx.new()
+	re.compile("\\d+(\\.\\d+)?")
+	var a := re.search_all(now)
+	var b := re.search_all(nxt)
+	if a.size() != b.size() or a.is_empty(): return nxt
+	if re.sub(now, "#", true) != re.sub(nxt, "#", true): return nxt
+	var out_ := ""
+	var at := 0
+	for i in b.size():
+		out_ += nxt.substr(at, b[i].get_start() - at)
+		var x: String = a[i].get_string()
+		var y: String = b[i].get_string()
+		out_ += y if x == y else x + "→" + y
+		at = b[i].get_end()
+	return out_ + nxt.substr(at)

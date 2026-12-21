@@ -13,7 +13,7 @@ static func defaults() -> Dictionary:
 			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
-		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true},
+		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true, "vibrate": true},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "shake_lv": 2, "flash": true, "glow": 1, "fps": false, "cutin": true,
 			"dim": 0.0, "outline": false, "dmgnum": false},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
@@ -29,6 +29,14 @@ static func defaults() -> Dictionary:
 		"badges": {},
 		# 판 기록: 최근 것이 앞. 1구역 이상 돌파한 판만, 최대 C.HISTORY_MAX 개
 		"history": [],
+		# 카드 도감: 한 번이라도 고른 강화 카드 id (진화·전리품 포함)
+		"cards": {},
+		# 보스 러시 기록: 캐릭터 id → 심도(글자) → { score 최고 점수, time 가장 빠른 완주 초 }
+		"rush_rec": {},
+		# 통계 (1구역 이상 돌파한 판만): 캐릭터 id → { runs, clears, zones, kills, time, boss: {보스 id: {n, sum, max}}, picks: {카드 id: 횟수} }
+		"stats": {},
+		# 첫 플레이 안내를 마쳤는가
+		"tut_done": false,
 	}
 
 func _init() -> void:
@@ -64,6 +72,7 @@ func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
 	d.owned = []; d.skin = {}
 	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
+	d.cards = {}; d.rush_rec = {}; d.stats = {}
 	flush()
 
 func reset_all() -> void:

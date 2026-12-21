@@ -17,6 +17,7 @@ var _moved := 0.0
 const VIEW := Rect2(0, 44, C.W, 362)
 const RH := 40.0
 const CLOSE := Rect2(85, 446, 100, 24)
+const STATS := Rect2(218, 12, 48, 18)    # 통계 (stats.gd)
 
 func _init(a) -> void:
 	app = a
@@ -61,6 +62,10 @@ func update(dt: float) -> void:
 		if r.position.y < VIEW.position.y: scroll -= VIEW.position.y - r.position.y
 		if r.end.y > VIEW.end.y: scroll += r.end.y - VIEW.end.y
 	scroll = clampf(scroll, 0.0, _max_scroll())
+	if inp.tapped(STATS):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/stats.gd").new(app))
+		return
 	if inp.back() or inp.tapped(CLOSE):
 		app.snd.play("select")
 		app.pop()
@@ -119,6 +124,7 @@ func draw(c: CanvasItem) -> void:
 		ui.text(res, r.position.x + 38, r.position.y + 19, {"size": ui.fit(res, 130, ["m", "s"]), "color": Color("ffe46a") if h.get("won", false) else Color("ff9a8a")})
 		ui.text("%07d" % int(h.get("score", 0)), r.end.x - 6, r.position.y + 19, {"size": "s", "align": "right", "color": Color("d8c8e8")})
 	ui.clip = Rect2()
+	ui.button(STATS, "통계", false, {"size": "s"})
 	ui.button(CLOSE, "닫기", false, {"size": "s"})
 
 func _draw_detail(c: CanvasItem, h: Dictionary) -> void:

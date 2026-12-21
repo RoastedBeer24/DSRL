@@ -64,6 +64,7 @@ const BIFROST := {"t": 3.0, "dps": 40.0}                                        
 const WARCRY := {"t": 8.0, "k": 0.75}                                             # 전쟁의 함성
 const GLACIER := {"len": 56.0, "w": 8.0, "dmg": 26.0}                             # 빙하 돌진: 돌진 끝에 앞으로 뻗는 얼음 창날
 const HONOR := {"t": 3.0, "k": 0.12, "max": 6, "r": 14.0, "dmg": 8.0}             # 명예로운 결투
+const FROSTBLOOM := {"stack": 4}                                                  # 진화 서리꽃: 창이 박히면 서리 stack 겹 (임시값)
 
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"훌륭한 결투였다. 오늘 겨룬 이름은 모두 창자루에 새기마.\"", "lose": "\"……여기까지인가. 하지만 등을 보이고 쓰러지지는 않는다.\""}
@@ -110,6 +111,9 @@ func upgrades() -> Array:
 		{"id": "honor", "branch": "대시", "name": "명예로운 결투", "max": 2, "cat": "atk",
 			"desc": func(lv): return "돌진에 찔린 적에게 결투 표식: %d초 동안 받는 피해 +%d%%." % [HONOR.t, roundi(HONOR.k * 100.0)] if lv == 1 \
 				else "돌진하는 창이 닿은 탄을 쳐낸다(지우고 피한 것으로 센다). 쳐낸 탄마다 깃털 하나(최대 %d)." % HONOR.max},
+		# 진화: 서리 표식 + 얼음 꽃을 모두 최대로 모으면 나온다
+		{"id": "evo_sigri", "branch": "진화", "name": "서리꽃", "max": 1, "cat": "atk", "evo": ["rime", "icebloom"],
+			"desc": func(_lv): return "창이 박히면 서리가 %d겹 쌓인다. 서리가 깨지는 자리에도 얼음 꽃이 핀다." % FROSTBLOOM.stack},
 	]
 
 func init(g, p) -> void:
@@ -179,6 +183,8 @@ func _rime(g, p, e, n: int) -> void:
 	m.n = 0
 	g.hurt(e, RIME.dmg[lv], p.idx, "main")
 	_vfx(g, p, "sigrip-shatter", e.x, e.y, 0.0, 0.9 if e.boss else 0.7)
+	# 진화 서리꽃: 깨진 자리에 얼음 꽃이 맺힌다
+	if p.up.get("evo_sigri", 0) > 0 and k.blooms.size() < 12: k.blooms.append({"x": e.x, "y": e.y, "t": 0.0, "eid": e.id, "e": e})
 	_sfx(g, "pop", 0.08, 0.5)
 	if lv >= 1:
 		for i in RIME.shards:
@@ -287,6 +293,7 @@ func _spear_hit(g, p, s: Dictionary, e) -> void:
 		s.dmg = lerp(SPEAR.near, SPEAR.far, clamp((d - SPEAR.d0) / (SPEAR.d1 - SPEAR.d0), 0.0, 1.0)) * s.mul
 	if g.shots.size() < 340: _vfx(g, p, "sigrip-shatter", s.x, s.y, 0.0, 0.55 * s.get("sc", 1.0))
 	g.shake = max(g.shake, 0.04)
+	if p.up.get("evo_sigri", 0) > 0 and p.up.rime > 0: _rime(g, p, e, FROSTBLOOM.stack)
 	if p.up.icebloom > 0 and k.blooms.size() < 12 and (not k.blooms.any(func(b): return b.eid == e.id and b.t < 0.25)):
 		k.blooms.append({"x": e.x, "y": e.y, "t": 0.0, "eid": e.id, "e": e})
 

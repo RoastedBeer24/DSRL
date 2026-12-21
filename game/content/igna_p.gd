@@ -69,6 +69,7 @@ const RETURN := {"k": 0.7, "dy": 46.0}                                          
 const PRIDE := {"t": 8.0, "k": 0.75}                                                               # 용의 긍지: 버스트 뒤 더 자주 쏜다
 const BLAZE := {"t": 1.6, "dps": 30.0, "tick": 0.2, "w": 10.0}                                     # 불타는 궤적: 돌진한 길이 불탄다
 const DREAD := {"t": 3.0, "k": 0.15, "r": 40.0, "dmg": 20.0}                                       # 용의 위압: 찔린 적 취약, 2단계 돌진 끝 포효
+const KARMA := {"k": 0.5}                                                                          # 진화 업화: 숨결이 불씨를 붙이고, 타오르는 적에게 숨결 피해 +k (임시값)
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"흥, 당연한 결과다. 화룡에게 덤빈 대가를 치렀을 뿐.\"", "lose": "\"……이 내가 무릎을 꿇다니. 착각하지 마라. 내 불은 아직 꺼지지 않았다.\""}
@@ -115,6 +116,9 @@ func upgrades() -> Array:
 		{"id": "dread", "branch": "대시", "name": "용의 위압", "max": 2, "cat": "atk",
 			"desc": func(lv): return "돌진에 닿은 적이 겁에 질린다: %d초 동안 받는 피해 +%d%%." % [DREAD.t, roundi(DREAD.k * 100.0)] if lv == 1 \
 				else "돌진 끝에 포효한다: 둘레(반지름 %d)의 적에게 피해 %d, 둘레의 적 탄을 지운다." % [DREAD.r, DREAD.dmg]},
+		# 진화: 불씨 + 깊은 숨을 모두 최대로 모으면 나온다
+		{"id": "evo_igna", "branch": "진화", "name": "업화", "max": 1, "cat": "atk", "evo": ["ember", "deepbreath"],
+			"desc": func(_lv): return "숨결에 닿은 적에도 불씨가 붙는다. 타오르는 적은 숨결 피해 +%d%%." % roundi(KARMA.k * 100.0)},
 	]
 
 func init(g, p) -> void:
@@ -334,6 +338,10 @@ func _breath_hit(g, p, m: Vector2, sh: Array) -> void:
 		if e.boss and g.boss_invuln(e): continue
 		var q: float = clamp((max(d - e.r, 0.0) - BREATH.d0) / (rng - BREATH.d0), 0.0, 1.0)
 		var dmg: float = lerp(BREATH.near, BREATH.far * sh[3], q) * sh[2]
+		# 진화 업화: 타오르는 적은 더 뜨겁게, 숨결이 불씨를 붙인다
+		if p.up.get("evo_igna", 0) > 0:
+			if k.burn.has(e.id): dmg *= 1.0 + KARMA.k
+			if p.up.ember > 0: _ignite(p, e)
 		g.hurt(e, dmg, p.idx, "sub")
 		if p.up.melt > 0: g.vuln(e, MELT.t, MELT.k)
 	if p.up.melt >= 2:

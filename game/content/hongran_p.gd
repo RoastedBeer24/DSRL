@@ -61,6 +61,7 @@ const TWIN := {"t": 10.0, "gap": 0.4, "dmg": 6.0}                           # �
 const INTEREST := {"per": 3, "cap": 20.0, "per2": 50, "k2": 0.03, "cap2": 0.15}   # 이자 (성장형)
 const CLUB := {"n": 6, "dmg": 8.0}                                         # 뚝딱 방망이
 const SHIFT := {"r": 34.0, "max": 6, "dmg": 6.0, "cd": 0.8}                 # 둔갑 발걸음
+const SHINMYEONG := {"dmg": 3.5}                                           # 진화 도깨비 신명: 복전에 맞춰 도깨비불마다 덧쏘는 불덩이 (피해 고정, 임시값)
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -109,6 +110,9 @@ func upgrades() -> Array:
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= SHIFT.cd,
 			"desc": func(lv): return "내려앉은 자리 둘레 탄을 엽전으로 바꿔(지우고 피한 것으로 센다) 적에게 되던진다(최대 %d닢, 각 %d)." % [SHIFT.max, SHIFT.dmg] if lv == 1 \
 				else "대시 대기 -%d%%." % roundi((1.0 - SHIFT.cd) * 100.0)},
+		# 진화: 복전 + 홀림불을 모두 최대로 모으면 나온다
+		{"id": "evo_hongran", "branch": "진화", "name": "도깨비 신명", "max": 1, "cat": "atk", "evo": ["lucky", "bewitch"],
+			"desc": func(_lv): return "복전이 맞으면 곁의 도깨비불이 모두 장단을 맞춰 그 적에게 불덩이를 한 발씩 더 쏜다(피해 %.1f)." % SHINMYEONG.dmg},
 	]
 
 func init(g, p) -> void:
@@ -177,6 +181,7 @@ func _coin_hit(g, p, s: Dictionary, e) -> void:
 	if s.get("lucky", false):
 		_vfx(g, p, "hongranp-coin-pop", s.x, s.y, 1.3, Color(1.2, 0.8, 0.7))
 		if p.up.lucky >= 2: _blast(g, p, s.x, s.y, LUCKY.r, LUCKY.dmg, "main", e.id, 0.8)
+		if p.up.get("evo_hongran", 0) > 0: _volley(g, p, e)
 	elif (k.n % 3 == 0 or s.get("child", false)) and g.shots.size() < 300:
 		_vfx(g, p, "hongranp-coin-pop", s.x, s.y, 0.8)
 
@@ -292,6 +297,18 @@ func _update_fires(g, p, dt: float) -> void:
 		if s.dead or not s.get("bolt", false) or s.owner != p.idx: continue
 		var u: float = clamp((s.t - FIRE_K.flat) / (FIRE_K.slow - FIRE_K.flat), 0.0, 1.0)
 		s.dmg = lerp(FIRE_K.near, FIRE_K.far, u)
+
+## 진화 도깨비 신명: 곁의 도깨비불마다 그 적에게 불덩이를 한 발씩 (피해는 거리와 상관없이 SHINMYEONG.dmg)
+func _volley(g, p, e) -> void:
+	var k: Dictionary = p.kit
+	for f in k.fires:
+		if f.t < 0.25 or f.t >= f.life - 0.2: continue
+		f.fl = 0.15
+		var a: float = atan2(e.y - f.y, e.x - f.x)
+		k.n += 1
+		g.add_shot({"x": f.x + cos(a) * 5.0, "y": f.y + sin(a) * 5.0, "ang": a, "sp": FIRE_K.sp, "dmg": SHINMYEONG.dmg, "r": 4.0, "turn": FIRE_K.turn,
+			"lock": e.id, "range": FIRE_K.range, "life": 1.6, "trail_len": 4, "seed": k.n % 4, "owner": p.idx, "src": "sub",
+			"draw": k.draw_bolt, "on_hit": k.bolt_hit})
 
 ## 방망이를 휘둘러 도깨비불 하나를 불러낸다 (빈 자리에)
 func _summon(g, p) -> void:

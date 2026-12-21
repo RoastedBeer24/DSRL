@@ -39,6 +39,8 @@ const ECHO := {"n": 16, "dmg": 12.0, "stun": 0.8}
 const LANDING := {"k": 0.8}
 const WFEATHER := {"clear": 6.0, "pull": 0.15}
 const VTRAIL := {"t": 3.0, "w": 10.0, "slow": 0.5, "dps": 20.0}
+# 진화 '월광 사냥' (사냥꾼의 박자 + 만월 시위): 모아 쏜 화살이 적을 꿰뚫을 때마다 깃 화살로 갈라진다. 깃 화살 피해 +k (임시값)
+const EVO := {"n": 3, "dmg": 7.0, "r": 160.0, "feather": 0.25}
 var stats := {"speed": 156.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"……명중이에요. 숲으로 돌아가요.\"", "lose": "\"숨을 고를게요. 다음 화살은 빗나가지 않아요.\""}
 var info := {
@@ -79,6 +81,8 @@ func upgrades() -> Array:
 			"desc": func(lv): return "대시로 쏜 화살이 지나는 길의 탄을 지운다." + (" 맞을 때마다 시위가 15% 당겨진다." if lv >= 2 else "")},
 		{"id": "vinetrail", "branch": "대시", "cat": "util", "name": "덩굴 발자취", "max": 1,
 			"desc": func(_lv): return "돌진한 길에 덩굴이 3초 자라, 그 위를 지나는 적 탄을 절반으로 늦추고 닿은 적을 조인다."},
+		{"id": "evo_elly", "branch": "진화", "cat": "atk", "name": "월광 사냥", "max": 1, "evo": ["rhythm", "fullmoon"],
+			"desc": func(_lv): return "모아 쏜 화살이 꿰뚫을 때마다 깃 화살 %d발(각 %d)로 갈라져 다른 적을 쫓는다. 깃 화살 피해 +%d%%." % [EVO.n, EVO.dmg, EVO.feather * 100]},
 	]
 
 func init(g, p) -> void:
@@ -114,6 +118,7 @@ func init(g, p) -> void:
 		if p.up.vine > 0:
 			if e.boss and g.time < k.boss_vine.get(e.id, -99.0): s.dmg *= 1.0 + VINE.boss_k
 			elif not e.boss and (k.vines.get(e.id, 0) > 0 or g.time < k.vine_no.get(e.id, -99.0)): s.dmg *= 1.0 + VINE.k
+		if p.up.get("evo_elly", 0) > 0: _evo_split(g, p, s, e)
 		if s.get("stake", false):
 			var old: Array = k.stakes.filter(func(st): return st.id == e.id)
 			for st in old: st.t = 0.0
@@ -124,6 +129,24 @@ func init(g, p) -> void:
 			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
 	g.on("kill", func(e, _o = null):
 		k.vines.erase(e.id); k.vine_no.erase(e.id); k.boss_vine.erase(e.id))
+
+## 진화 월광 사냥: 모아 쏜 화살이 맞은 자리에서 깃 화살이 갈라진다. 가까운 다른 적을 노리고, 없으면 맞은 적에게 되돌아간다
+func _evo_split(g, p, s: Dictionary, e) -> void:
+	var tgt = e
+	var bd: float = EVO.r
+	for f in g.foes:
+		if f.dead or f == e or f.y < -4.0: continue
+		var d: float = Vector2(f.x - e.x, f.y - e.y).length()
+		if d < bd:
+			bd = d
+			tgt = f
+	for i in EVO.n:
+		var a: float = s.ang + (i - (EVO.n - 1) / 2.0) * 0.9
+		# 갈라진 화살은 시위를 당기지 않는다 (feather 표시 없음: 모아 쏘기가 끝없이 이어지지 않게)
+		var o := {"dmg": EVO.dmg, "sp": 420.0, "turn": 8.0, "range": 400.0, "life": 1.2, "lock": tgt.id, "src": "sub", "sc": 1.1, "mod": Color(0.8, 1.3, 0.7)}
+		if tgt != e: o.skip = {e.id: true}
+		g.add_shot(_arrow(g, p, s.x, s.y, a, o))
+	if g.fx.size() < 60: g.add_fx("hit", s.x, s.y)
 
 func _arrow(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
@@ -181,7 +204,7 @@ func update(g, p, dt: float) -> void:
 		k.shots += 1
 		var o := {}
 		if p.up.rhythm > 0 and k.shots % RHYTHM.every == 0:
-			o = {"dmg": ARROW[0] * RHYTHM.k, "pen": RHYTHM.pen, "feather": true, "sc": 1.3, "mod": Color(0.8, 1.3, 0.7)}
+			o = {"dmg": ARROW[0] * RHYTHM.k * (1.0 + EVO.feather if p.up.get("evo_elly", 0) > 0 else 1.0), "pen": RHYTHM.pen, "feather": true, "sc": 1.3, "mod": Color(0.8, 1.3, 0.7)}
 		if p.up.lob > 0: _lob(g, p, o)
 		else:
 			var s := _arrow(g, p, p.x, p.y - 14.0, UP, o)

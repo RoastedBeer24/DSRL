@@ -23,6 +23,19 @@ var stick := Vector2.ZERO # 조이스틱 기울기 (-1~1)
 var btn_hit := {}         # 이번 갱신에 눌린 화면 버튼
 var capture: Callable     # 키 설정 화면이 다음 키 입력을 가로챌 때
 var text_input := ""      # 이번 갱신에 들어온 글자 (이름·IP 입력용)
+# 게임패드: 버튼 → 동작 (고정 배치. 십자키는 이동·메뉴, A 대시·확인, B 버스트·뒤로, X 버스트, LB 저속, RB 대시, Start 일시정지)
+const PAD := {
+	JOY_BUTTON_DPAD_UP: ["up"], JOY_BUTTON_DPAD_DOWN: ["down"], JOY_BUTTON_DPAD_LEFT: ["left"], JOY_BUTTON_DPAD_RIGHT: ["right"],
+	JOY_BUTTON_A: ["dash", "confirm"], JOY_BUTTON_B: ["burst", "back"], JOY_BUTTON_X: ["burst"],
+	JOY_BUTTON_LEFT_SHOULDER: ["focus"], JOY_BUTTON_RIGHT_SHOULDER: ["dash"], JOY_BUTTON_START: ["pause"],
+}
+const PAD_DEAD := 0.25
+var pad := {}             # 눌려 있는 패드 동작
+var pad_hit := {}         # 이번 갱신에 눌린 패드 동작
+var pad_axis := Vector2.ZERO   # 왼쪽 스틱
+var _pad_dir := Vector2i.ZERO  # 스틱을 메뉴 이동으로 쓸 때의 이전 방향
+var _lt := false
+var _rt := false
 var _last_tap_t := -9.0
 var _last_tap_pos := Vector2.ZERO
 var now := 0.0
@@ -47,6 +60,14 @@ func handle(ev: InputEvent) -> void:
 		elif not ev.pressed:
 			down.erase(k)
 		if ev.pressed and ev.unicode >= 32: text_input += char(ev.unicode)
+	elif ev is InputEventJoypadButton:
+		for a in PAD.get(ev.button_index, []):
+			if ev.pressed:
+				pad[a] = true
+				pad_hit[a] = true
+			else: pad.erase(a)
+	elif ev is InputEventJoypadMotion:
+		_pad_motion(ev.axis, ev.axis_value)
 	elif ev is InputEventScreenTouch:
 		touch_seen = true
 		if ev.pressed: _ptr_down(ev.index, ev.position, false)
@@ -60,6 +81,27 @@ func handle(ev: InputEvent) -> void:
 		else: _ptr_up(-1, ev.position)
 	elif ev is InputEventMouseMotion and pointers.has(-1):
 		_ptr_move(-1, ev.position)
+
+func _pad_motion(axis: int, v: float) -> void:
+	match axis:
+		JOY_AXIS_LEFT_X: pad_axis.x = v
+		JOY_AXIS_LEFT_Y: pad_axis.y = v
+		JOY_AXIS_TRIGGER_LEFT:   # 왼쪽 트리거: 저속
+			var on := v > 0.5
+			if on != _lt:
+				_lt = on
+				if on: pad.focus_t = true
+				else: pad.erase("focus_t")
+		JOY_AXIS_TRIGGER_RIGHT:  # 오른쪽 트리거: 대시
+			var on2 := v > 0.5
+			if on2 and not _rt: pad_hit.dash = true
+			_rt = on2
+	# 스틱을 크게 기울이면 메뉴에서 한 칸 이동
+	var d := Vector2i(0 if absf(pad_axis.x) < 0.6 else int(signf(pad_axis.x)), 0 if absf(pad_axis.y) < 0.6 else int(signf(pad_axis.y)))
+	if d != _pad_dir:
+		if d.x != 0 and d.x != _pad_dir.x: pad_hit["nav_r" if d.x > 0 else "nav_l"] = true
+		if d.y != 0 and d.y != _pad_dir.y: pad_hit["nav_d" if d.y > 0 else "nav_u"] = true
+		_pad_dir = d
 
 func _ptr_down(id: int, sp: Vector2, mouse: bool) -> void:
 	# 손가락의 역할: 화면 버튼 / stick(왼쪽 절반, 떠오르는 조이스틱) / swipe(오른쪽 빈 곳, 쓸어서 대시) / drag(상대 드래그 방식)
@@ -157,16 +199,18 @@ func stick_draw() -> Array:
 	return []
 
 func end_step() -> void:
-	hit_keys.clear(); taps.clear(); btn_hit.clear()
+	hit_keys.clear(); taps.clear(); btn_hit.clear(); pad_hit.clear()
 	drag = Vector2.ZERO; flick = Vector2.ZERO; double_tap = false; text_input = ""; wheel = 0.0
 
 # ── 동작 조회 (키 설정 반영)
 func held(action: String) -> bool:
+	if pad.has(action) or (action == "focus" and pad.has("focus_t")): return true
 	for k in save.d["keys"][action]:
 		if k and down.has(int(k)): return true
 	return false
 
 func hit(action: String) -> bool:
+	if pad_hit.has(action): return true
 	for k in save.d["keys"][action]:
 		if k and hit_keys.has(int(k)): return true
 	return false
@@ -186,13 +230,17 @@ func nav() -> Vector2i:
 	if key_hit(KEY_DOWN) or key_hit(KEY_S): v.y += 1
 	if key_hit(KEY_LEFT) or key_hit(KEY_A): v.x -= 1
 	if key_hit(KEY_RIGHT) or key_hit(KEY_D): v.x += 1
-	return v
+	if pad_hit.has("up") or pad_hit.has("nav_u"): v.y -= 1
+	if pad_hit.has("down") or pad_hit.has("nav_d"): v.y += 1
+	if pad_hit.has("left") or pad_hit.has("nav_l"): v.x -= 1
+	if pad_hit.has("right") or pad_hit.has("nav_r"): v.x += 1
+	return Vector2i(clampi(v.x, -1, 1), clampi(v.y, -1, 1))
 
 func confirm() -> bool:
-	return key_hit(KEY_ENTER) or key_hit(KEY_KP_ENTER) or key_hit(KEY_SPACE) or key_hit(KEY_Z)
+	return key_hit(KEY_ENTER) or key_hit(KEY_KP_ENTER) or key_hit(KEY_SPACE) or key_hit(KEY_Z) or pad_hit.has("confirm")
 
 func back() -> bool:
-	return key_hit(KEY_ESCAPE) or key_hit(KEY_BACKSPACE)
+	return key_hit(KEY_ESCAPE) or key_hit(KEY_BACKSPACE) or pad_hit.has("back")
 
 func tapped(r: Rect2) -> bool:
 	for t in taps:
@@ -210,6 +258,10 @@ func controls() -> Dictionary:
 	if stick != Vector2.ZERO:
 		ax = clamp(ax + stick.x, -1.0, 1.0)
 		ay = clamp(ay + stick.y, -1.0, 1.0)
+	if pad_axis.length() > PAD_DEAD:   # 패드 왼쪽 스틱 (데드존 밖을 0~1 로 다시 편다)
+		var pv: Vector2 = pad_axis.normalized() * clampf((pad_axis.length() - PAD_DEAD) / (1.0 - PAD_DEAD), 0.0, 1.0)
+		ax = clamp(ax + pv.x, -1.0, 1.0)
+		ay = clamp(ay + pv.y, -1.0, 1.0)
 	# 대시 버튼은 조이스틱(없으면 키) 방향으로
 	var dash := hit("dash") or btn_hit.has("dash")
 	var dir := Vector2(ax, ay)

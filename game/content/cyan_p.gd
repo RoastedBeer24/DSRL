@@ -68,6 +68,7 @@ const RESTORE := {"max": 30, "dmg": 5.0}                                        
 const OC := {"t": 8.0, "k": 0.75, "sub": 0.7}                                          # 오버클럭
 const ERR := {"delay": 0.45, "n": 10, "dmg": 4.0, "r": 22.0, "turn": 3.0, "range": 180.0, "sc": 0.5}   # 오류 잔상
 const LOSS := {"r": 30.0, "dmg": 18.0, "cd": 0.8}                                       # 패킷 손실
+const BACKDOOR := {"every": 2, "r": 48.0}                                              # 진화 백도어: 해킹된 적에게는 랙이 every 개마다, 쓰러지면 반지름 r 로 해킹이 옮는다 (임시값)
 
 var stats := {"speed": 160.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"킥킥, 로그 확인 끝~ 이번 판도 내 승리로 저장해 둘게?\"", "lose": "\"……에이, 랙 걸렸어. 방금 건 무효야, 무효! 다시 접속할 거거든?\""}
@@ -115,6 +116,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return ("나타나는 자리의 색 분리 표식이 둘레(반지름 %d)의 적 탄을 지우고(피한 것으로 센다) 적에게 %d." % [LOSS.r, LOSS.dmg]) if lv == 1 \
 				else "대시 대기 시간 -%d%%." % roundi((1.0 - LOSS.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= LOSS.cd},
+		# 진화: 랙 + 해킹 표식을 모두 최대로 모으면 나온다
+		{"id": "evo_cyan", "branch": "진화", "name": "백도어", "max": 1, "cat": "atk", "evo": ["lag", "hackmark"],
+			"desc": func(_lv): return "해킹된 적을 맞힌 커서는 %d개 중 하나가 되감긴다. 해킹된 적이 쓰러지면 둘레 적에게 해킹이 옮는다." % BACKDOOR.every},
 	]
 
 func init(g, p) -> void:
@@ -140,7 +144,10 @@ func init(g, p) -> void:
 	k.packet_hit = func(s, e):
 		if k.n % 3 == 0: _vfx(g, p, "efx-pop-cyan", s.x, s.y, 0.45)
 		if p.up.hackmark > 0: _hack(g, p, e, 1)
-	g.on("kill", func(e, _o): k.hack.erase(e.id))
+	g.on("kill", func(e, _o):
+		# 진화 백도어: 해킹된 채 쓰러지면 둘레로 옮는다
+		if p.up.get("evo_cyan", 0) > 0 and k.hack.has(e.id) and k.hack[e.id].t > 0.0: _infect(g, p, e)
+		k.hack.erase(e.id))
 
 ## 보기용 이펙트 한 번 (판정 없음). spd 재생 빠르기
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE, spd := 1.0) -> void:
@@ -176,7 +183,10 @@ func _cursor_hit(g, p, s: Dictionary, e) -> void:
 	if p.up.lag > 0 and not s.get("child", false):
 		var lv: int = mini(p.up.lag, 2) - 1
 		k.lag_n += 1
-		if k.lag_n % LAG.every[lv] == 0:
+		# 진화 백도어: 해킹된 적에게는 더 자주 되감긴다
+		var every: int = LAG.every[lv]
+		if p.up.get("evo_cyan", 0) > 0 and k.hack.has(e.id) and k.hack[e.id].t > 0.0: every = BACKDOOR.every
+		if k.lag_n % every == 0:
 			var dir := Vector2.from_angle(s.ang)
 			var q := Vector2(s.x, s.y) - dir * LAG.back
 			_cursor(g, p, q.x, q.y, s.ang, {"dmg": s.dmg * LAG.k[lv], "hold": LAG.hold, "child": true, "lag": true, "sp0": 220.0,
@@ -386,6 +396,18 @@ func _hack(g, p, e, n: int) -> void:
 	if fresh:
 		_vfx(g, p, "efx-scifi-lockon-cyan", e.x, e.y, 0.9 if e.boss else 0.6, Color(1.3, 0.7, 1.2))
 		_sfx(g, "select", 0.15, 0.35)
+
+## 진화 백도어: 쓰러진 적 둘레(반지름 r)의 적이 곧바로 해킹된다
+func _infect(g, p, e) -> void:
+	var k: Dictionary = p.kit
+	var q := Vector2(e.x, e.y)
+	_vfx(g, p, "cyan-glitch", e.x, e.y, 0.9, Color(1.3, 0.7, 1.2), 1.4)
+	for f in g.foes:
+		if f.dead or f == e or q.distance_to(Vector2(f.x, f.y)) > BACKDOOR.r + f.r: continue
+		var h: Dictionary = k.hack.get(f.id, {"n": 0, "t": 0.0, "e": f, "keep": 0.0})
+		h.n = HACK.need - 1
+		k.hack[f.id] = h
+		_hack(g, p, f, 1)
 
 func _update_hack(_g, p, dt: float) -> void:
 	var k: Dictionary = p.kit

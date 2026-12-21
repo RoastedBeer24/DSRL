@@ -36,6 +36,8 @@ const FEAST := {"t": 5.0, "every": 0.6, "soul": 0.5, "clear_cd": 0.2, "orb": 6.0
 const HOP3 := {"r": 13.0, "dmg": 22.0}
 const HEAVY := {"r": 26.0, "pool_t": 1.5, "pool_r": 20.0, "soul": 0.03}
 const STIFF := {"still": 1.0, "cd": 6.0, "soul": 0.15}
+# 진화 '혼백 폭발'(넘치는 혼 + 혼 사슬): 큰 혼불 피해 k 배. 맞으면 터져 혼 조각 n 개가 다른 적을 쫓는다(한 조각 = 큰 혼불 피해 × share) (임시값)
+const SHATTER := {"k": 1.15, "n": 4, "share": 0.25, "range": 200.0}
 
 var id := "lingling"
 var name := "링링"
@@ -85,6 +87,9 @@ func upgrades() -> Array:
 			"desc": func(lv): return "착지 충격이 넓어지고 그 안의 적 탄을 지운다." + (" 착지 자리에 혼 웅덩이가 남아 들어온 탄을 혼으로 바꾼다." if lv >= 2 else "")},
 		{"id": "stiff", "branch": "특성", "cat": "def", "name": "강시 경직", "max": 1,
 			"desc": func(_lv): return "저속으로 1초 가만히 있으면 몸이 굳어 탄 한 발을 버티고 혼 +0.15. 다시 굳기까지 6초."},
+		# 진화: 넘치는 혼과 혼 사슬을 모두 최대로 모으면 나온다
+		{"id": "evo_lingling", "branch": "진화", "cat": "atk", "name": "혼백 폭발", "max": 1, "evo": ["overflow", "soul_chain"],
+			"desc": func(_lv): return "큰 혼불 피해 +%d%%. 맞으면 터져 혼 조각 %d개가 다른 적을 쫓는다(조각마다 %d%%)." % [roundi((SHATTER.k - 1.0) * 100.0), SHATTER.n, roundi(SHATTER.share * 100.0)]},
 	]
 
 func init(g, p) -> void:
@@ -117,6 +122,20 @@ func init(g, p) -> void:
 		if s.has("dmg_next"): s.dmg = s.dmg_next
 	k.big_hit = func(s, e):
 		k.hit[e.id] = g.time
+		# 혼백 폭발: 터지며 혼 조각이 흩어져 가까운 다른 적들을 나눠 쫓는다 (맞은 적은 건너뛴다. 다른 적이 없으면 조각도 없다)
+		if p.up.get("evo_lingling", 0) > 0:
+			g.add_fx("hit", e.x, e.y)
+			var others: Array = []
+			for f in g.foes:
+				if f.dead or f == e or f.y < -4.0: continue
+				var d: float = Vector2(f.x - e.x, f.y - e.y).length()
+				if d < SHATTER.range: others.append([d, f])
+			others.sort_custom(func(a, b): return a[0] < b[0])
+			if not others.is_empty():
+				for i in SHATTER.n:
+					var f = others[i % others.size()][1]
+					g.add_shot(_orb(g, p, s.x, s.y, UP + TAU * (i + 0.5) / SHATTER.n, {"sp": 240.0, "dmg": s.dmg * SHATTER.share, "turn": 6.0, "range": SHATTER.range,
+						"life": 1.6, "sc": 1.1, "src": "sub", "bounced": true, "on_hit": k.orb_hit2, "skip": {e.id: true}, "lock": f.id}))
 		if p.up.soul_chain > 0:
 			var ids: Array = [e.id]
 			g.stun(e, CHAIN.t); g.vuln(e, CHAIN.t, CHAIN.vuln)
@@ -161,7 +180,7 @@ func _orb(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 func _big(g, p, sv: float) -> void:
 	var k: Dictionary = p.kit
 	var mul: float = SLEEVE.k if p.up.sleeve > 0 else 1.0
-	var total: float = (ORB_DMG + SOUL_DMG * sv) * mul
+	var total: float = (ORB_DMG + SOUL_DMG * sv) * mul * (SHATTER.k if p.up.get("evo_lingling", 0) > 0 else 1.0)
 	if p.up.soul_rain > 0:
 		var n: int = clampi(int(sv * 10.0), 1, RAIN.max)
 		for i in n:
