@@ -37,18 +37,24 @@ func _items() -> Array:
 		]
 		1:
 			var out: Array = []
-			for a in [["up", "위"], ["down", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["focus", "저속(집중)"], ["dash", "대시"], ["burst", "버스트"], ["pause", "일시정지"], ["mute", "음소거"], ["console", "콘솔"]]:
-				out.append({"t": "key", "label": a[1], "k": a[0]})
-			out.append({"t": "action", "label": "키 설정 기본값으로", "id": "keys"})
-			out.append({"t": "choice", "label": "터치 이동", "d": d.touch, "k": "move", "vals": ["stick", "drag"], "names": ["조이스틱", "끌어서 이동"]})
-			if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 감도", "d": d.touch, "k": "stick", "min": 0.5, "max": 1.5})
-			if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 크기", "d": d.touch, "k": "stick_size", "min": 0.7, "max": 1.6})
-			else: out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
-			out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
-			out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
-			out.append({"t": "toggle", "label": "두 번 눌러 버스트", "d": d.touch, "k": "double_tap"})
+			# 키보드 키는 PC 에서만, 터치 항목은 휴대폰이나 화면을 만진 적 있는 PC 에서만 (안 쓰는 줄로 칸이 좁아지지 않게)
+			if not app.mobile:
+				for a in [["up", "위"], ["down", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["focus", "저속(집중)"], ["dash", "대시"], ["burst", "버스트"], ["pause", "일시정지"], ["mute", "음소거"], ["console", "콘솔"]]:
+					out.append({"t": "key", "label": a[1], "k": a[0]})
+				out.append({"t": "action", "label": "키 설정 기본값으로", "id": "keys"})
+			if app.mobile or app.inp.touch_seen:
+				out.append({"t": "choice", "label": "터치 이동", "d": d.touch, "k": "move", "vals": ["stick", "drag"], "names": ["조이스틱", "끌어서 이동"]})
+				if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 감도", "d": d.touch, "k": "stick", "min": 0.5, "max": 1.5})
+				if d.touch.get("move", "stick") == "stick": out.append({"t": "slider", "label": "조이스틱 크기", "d": d.touch, "k": "stick_size", "min": 0.7, "max": 1.6})
+				else: out.append({"t": "slider", "label": "터치 이동 감도", "d": d.touch, "k": "drag", "min": 0.5, "max": 2.0})
+				out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
+				out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
+				out.append({"t": "toggle", "label": "두 번 눌러 버스트", "d": d.touch, "k": "double_tap"})
 			if app.mobile: out.append({"t": "toggle", "label": "진동", "d": d.touch, "k": "vibrate"})
-			if not app.mobile: out.append({"t": "info", "id": "pad", "label": "패드: 스틱·십자키 이동, A·RB·RT 대시, B·X 버스트, LB·LT 저속"})
+			if not app.mobile:
+				# 패드 안내는 한 줄에 다 안 들어가서 두 줄로
+				out.append({"t": "info", "id": "pad", "label": "패드  이동 스틱·십자키 · 저속 LB·LT"})
+				out.append({"t": "info", "id": "pad2", "label": "대시 A·RB·RT · 버스트 B·X · 일시정지 Start"})
 			return out
 		2:
 			var out2: Array = []
@@ -289,7 +295,7 @@ func draw(_c: CanvasItem) -> void:
 					var kr := Rect2(150 + s * 56, r.position.y + 2, 52, r.size.y - 4)
 					var hot: bool = on and slot == s
 					ui.panel(kr.position.x, kr.position.y, kr.size.x, kr.size.y, Color("ffd24a") if hot else Color("3a3048"))
-					ui.text("…" if hot and waiting else Inp.key_name(int(keys[it.k][s])), kr.position.x + kr.size.x / 2, kr.position.y + 4, {"size": "s", "align": "center", "color": Color("ffe9a0") if hot else Color("d8c8e8")})
+					ui.text("…" if hot and waiting else Inp.key_name(int(keys[it.k][s])), kr.position.x + kr.size.x / 2, kr.position.y + floorf((kr.size.y - 10.0) / 2.0) - 1.0, {"size": "s", "align": "center", "color": Color("ffe9a0") if hot else Color("d8c8e8")})
 	if msg != "": ui.text(msg, C.W / 2, C.H - 52, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back_rect(), "돌아가기", sel >= items.size())
 	# 알림이 있으면 탭 안내는 감춘다 (같은 자리)
