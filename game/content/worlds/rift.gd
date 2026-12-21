@@ -387,20 +387,17 @@ static func _x_wirewalker(g, e, at: Vector2) -> void:
 			for j in 8: g2.shoot(x, 30.0, a, 90.0 + j * 14.0, "rice:cyan"))
 
 # ── 가라앉은 신전
-## 수문 게 수인 · 수문: 기체 근처 틈 하나만 남기고 양쪽 문이 닫힌다 (깜빡이는 예고 뒤)
+## 수문 게 수인 · 옆걸음 가위: 균열 양옆에서 두 집게 날이 기체 자리로 모여 X 자로 싹둑 (깜빡이는 예고 뒤). 잘린 자리에서 거품이 튄다
 static func _x_crabgate(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
-	var gx: float = clamp(tp.x + (g.rng.randf() - 0.5) * 110.0, 40.0, g.W - 40.0)
-	var gw := 48.0
-	var lw: float = gx - gw / 2.0
-	var rw: float = g.W - (gx + gw / 2.0)
-	var o := {"warn": 1.15, "life": 0.45, "color": "ff7a50", "len": 520.0}
-	g.beam(lw / 2.0, -10.0, P.DOWN, o.merged({"width": lw}))
-	g.beam(g.W - rw / 2.0, -10.0, P.DOWN, o.merged({"width": rw}))
-	P.later(g, e, 1.15, func(g2, _e2):
-		for y in [130.0, 250.0, 370.0]:
-			g2.efx("efx-temple-wave", lw, y, {"a": 0.8, "over": true})
-			g2.efx("efx-temple-wave", g2.W - rw, y, {"rot": PI, "a": 0.8, "over": true}))
+	var x := Vector2(tp.x, tp.y)
+	for s in [-1.0, 1.0]:
+		var c := Vector2(at.x + s * 26.0, at.y)
+		var d: Vector2 = x - c
+		g.beam(c.x, c.y, d.angle(), {"warn": 1.0, "life": 0.2, "width": 8.0, "color": "ff7a50", "len": d.length() + 50.0})
+	P.later(g, e, 1.0, func(g2, _e2):
+		g2.efx("efx-temple-splash", x.x, x.y, {"sc": 1.0, "a": 0.9})
+		P.ring_at(g2, x.x, x.y, 6, 48.0, g2.rng.randf() * TAU, "orb:pink", {"ghost": 0.25}))
 
 ## 리라 · 음파: 균열 너머의 노래. 물결치는 음표 고리 둘이 반 박자 엇갈려 맺혔다 퍼진다 (두 고리는 반 칸 비껴 선다)
 static func _x_lyra(g, e, at: Vector2) -> void:

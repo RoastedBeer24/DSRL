@@ -214,7 +214,7 @@ var nihil := {
 # 화산 거북 수인: 연기 표식 자리로 용암이 떨어지고, 몸을 말아 굴러간다
 static func turtle_1(g, e) -> void:
 	P.run_later(g, e)
-	if P.tick(g, e, "m", 1.7):
+	if P.tick(g, e, "m", 2.5):   # 화산탄 간격 1.7 → 2.5 (사용자: 화산탄이 잦아 과함. 임시값)
 		g.boss_attack(e)
 		g.efx("efx-dragon-erupt", 0.0, -14.0, {"follow": e.id, "sc": 1.1})   # 이펙트: 등의 화산이 화산탄을 뿜어 올린다
 		var tp = g.target_for(e.x, e.y)
