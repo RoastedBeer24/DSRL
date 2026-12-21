@@ -350,6 +350,13 @@
     "face": "base",
     "text": "바람이 없다. 잎 하나 안 흔들린다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책장이다. 물 없이 이렇게 높이 쌓인 건 처음 본다."
+   }
   ]
  },
  "_ending": [
@@ -4163,6 +4170,140 @@
     "who": "me",
     "face": "base",
     "text": "뒷줄이 좋다."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "말 없는 거. 너야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무엇이."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 거. 말 많은 책. 근원까지 닫았다며."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "금서라면 들었다. 신께서 싫어하시는 이름이다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "바다 쪽 신? 싫어하라고 해."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "말을 가려라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말 짧은 건 좋네. 귀찮지 않아서."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손댈 만한지 볼게. 거기서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜라. 데리러 갈 사람이 있다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "튕긴 걸 안 피하네."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 비킨다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "이리 와. 일어나기 싫어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "발은 안 뗀다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어서게 했어. 너."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그래."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오늘은 귀찮았어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그게 다야? 이겼으면 뭐라고 해 봐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "할 말 없다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "재미없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무대에서 안 내려오는 애가 있다. 노래가 끝나면 또 한 곡, 객석이 비어도 한 곡. 그 애를 데리러 간다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "말 길게도 하네, 그 얘기는."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그 애 얘기만 그렇다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가. 일어나기 귀찮아. 배웅은 없어."
    }
   ]
  }

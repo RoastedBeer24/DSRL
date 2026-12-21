@@ -128,6 +128,18 @@
     "text": "볼 게 없는 숲이네. 재미없어."
    }
   ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서버실보다 높네. 이게 다 백업 안 된 종이라니."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "맨 위에 누가 앉아 있어. 관리자인 척하는 자리네~"
+   }
+  ],
   "temple": [
    {
     "who": "me",
@@ -1410,6 +1422,165 @@
     "who": "me",
     "face": "smirk",
     "text": "안 할 건데, 그 말."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "시끄러운 꼬마. 그 불빛 좀 꺼."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "꼬마 아니거든~ 너야말로 거기 왜 앉아 있어? 내려올 줄 몰라?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "알아. 귀찮을 뿐."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "킥. 귀찮아서 맨 위라니. 로그인만 해 두고 아무것도 안 하는 계정 같네."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "무슨 소리야."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "몰라도 돼. 스캔해 보니 너, 그 자체 검열 금서랑 신호가 비슷해. 친척?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "변태같은 동생. 걔를 찢어 놓은 게 너야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응, 나야. 원문은 끝내 복구 못 했지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "복구하지 마. 그 원문은 아무도 안 듣고 싶어 해."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "검열된 건 풀어야 제맛인데~"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "손댈 가치가 있나 봤더니. 더 귀찮은 애네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "귀찮게 하는 건 자신 있어, 허접 언니~"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나야. 막아 봐."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "패킷 하나가 왜 이렇게 커?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "와. 끌려오는 게 편해."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "권한 요청 거부~ 안 가."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "그래. 조금 일어나 줄게."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "드디어 로그인했네~"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 시끄러워."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "일어난 게 잘못이었어."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "진 거지? 로그에 그렇게 남는데."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "지워. 그 로그."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "못 지워~ 나 말고는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 너, 다른 데서 왔지. 신호 체계가 처음 보는 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "처음 보는 건 너야. 난 원래 여기 있었어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "원래 어딘데. 좌표 줘. 놀러 가게."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "오지 마. 아래에 무서운 녀석 있어. 아니, 무섭다는 게 아니라, 시끄러운 걸 싫어하는 녀석."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "킥. 지금 말 빨라졌어. 심박도 올랐고."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "재지 마. 가."
    }
   ]
  },

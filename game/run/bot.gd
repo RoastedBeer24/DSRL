@@ -5,7 +5,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 # 캐릭터마다 사람이 할 법한 자리 (보스와의 세로 거리 dy, 좌우로 흔드는 폭 sway)
 const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 30.0},
-	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}}
+	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}, "asmo": {"dy": 170.0}}
 const DIRS := [Vector2(1, 0), Vector2(0.70710678, 0.70710678), Vector2(0, 1), Vector2(-0.70710678, 0.70710678),
 	Vector2(-1, 0), Vector2(-0.70710678, -0.70710678), Vector2(0, -1), Vector2(0.70710678, -0.70710678), Vector2.ZERO]
 # 직전에 고른 방향 (기체 번호별). 좌우 두 자리가 똑같이 안전할 때 매 걸음 방향을 뒤집으며 제자리에서 떨지 않게 한다
@@ -55,7 +55,7 @@ static func decide(g, p, o := {}) -> Dictionary:
 	var hr: float = st.hit_r
 	var tgt = g.boss if g.boss else g.nearest(p.x, p.y)
 	# 캐릭터마다 사람이 할 법한 자리: 마린·루카는 사거리가 짧은 보조 무기를 쓰려고 보스에게 붙고, 페이지는 글자 덫이 닿게 다가가고,
-	# 네지는 포탑을 깔려고, 토비는 기세를 올리려고 좌우로 움직인다
+	# 네지는 포탑을 깔려고, 토비는 기세를 올리려고 좌우로 움직이고, 아스모는 잉크 덩이(사거리 210)가 닿게 조금 다가간다
 	var want := Vector2(tgt.x if tgt else C.W / 2.0, 400.0)
 	var style: Dictionary = o.get("style", STYLE.get(p.def.id, {}))
 	if tgt and style.has("dy"): want.y = clamp(tgt.y + style.dy, 200.0, 420.0)

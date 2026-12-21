@@ -330,6 +330,18 @@
     "face": "base",
     "text": "잎이 안 떨어져요. 고장은 아니에요. 바람이 없어요."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "서가가 하늘까지 있어요. 박사님이 보시면 사다리부터 만드시겠네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 위 칸에 한 분. 움직이지 않으세요. 태엽이 풀린 건 아닐 텐데요."
+   }
   ]
  },
  "_ending": [
@@ -4063,6 +4075,150 @@
     "who": "me",
     "face": "base",
     "text": "저도 재밌었어요. 이 박자, 박사님께도 들려 드릴게요."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "삐걱거리네. 인형이 여기까지 올라왔어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안녕하세요. 네지예요. 삐걱거리는 건 왼쪽 무릎이에요. 오는 길에 기름이 다 됐어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 변태를 눕혔다는 게 이거야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "변태요. 제 기록에는 '나비가 되는 것'으로 적혀 있어요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그 변태 아니야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 다른 뜻이군요. 기록을 고칠게요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동생 얘기야. 근원 닫은 녀석이 손댈 만한지 보러 왔는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 표정은, 뾰로통, 이군요. 처음 붙여 보는 이름이에요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "붙이지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내려오지 않으시네요. 움직이기 힘드시면 태엽을 감아 드릴까요?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "건드리면 부숴. 거기서 해."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "툭 친 건데."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "툭이 이만하면 곤란해요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "가까이. 손 뻗기 싫어."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "끌려가요. 이건, 당황, 이군요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "인형 주제에 일으켜 세워?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "서시니까 덜 뾰로통해 보여요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그만. 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "주저앉으셨어요. 다치셨나요?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 다쳤어. 쉬는 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 기록할게요. 지금 그 얼굴은, 분함."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "아니야. 귀찮음이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 '귀찮음'으로 적고, 옆에 물음표를 하나 붙일게요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "물음표 떼."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "박사님도 제 기록에 물음표가 붙으면 그렇게 말씀하세요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "가. 그 박사한테나 가."
    }
   ]
  }

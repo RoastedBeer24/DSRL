@@ -320,6 +320,18 @@
     "face": "base",
     "text": "덩굴이 문을 감았는데 아무도 흔들어 본 자국이 없네."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "문이 없는 하늘이네. 맨 위 칸에 누가 걸터앉아 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저렇게 높이 앉은 건 손님 맞을 생각이 없다는 거지."
+   }
   ]
  },
  "_ending": [
@@ -4503,6 +4515,170 @@
     "who": "boss",
     "face": "weary",
     "text": "안 와. 그래도 불은, 끄지 않을게."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "또 뭐가 올라왔네. 거기 서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서라면 서. 여기가 네 문이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "문 같은 거 없어. 내가 앉은 데가 위야."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "그럼 내려와서 말해. 위에서 소리치는 손님은 안 받아."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손님? 올라온 건 너잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 맞네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "종이 냄새. 그 변태 향도 좀. 동생 눕힌 게 너지."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "그 책? 남의 귀에 이상한 소리를 넣고 다니던데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이상한 소리 맞아. 그건 걔 버릇이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "언니라면서 감싸지는 않네."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "감쌀 가치가 있나. 너도 마찬가지고. 직접 손댈 만한지 보러 왔어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "누구든 길을 막으면 법도대로 해. 내려와."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀찮아. 다리 꼬고 앉으면 풀기가 더 귀찮고."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "튕긴 거야. 그냥."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "튕긴 게 이 크기야?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "와. 끌어당겨 줄 테니까."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 끌려가. 발 붙였어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 조금 펼쳐 볼까."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "펼치든 말든 난 여기 서 있어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 됐어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "여기 앉을 거야. 바닥이든 뭐든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바닥 차. 불이라도 쬐면서 앉아."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "차든 말든. 일어나는 게 더 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "졌으면 졌다고 해. 그래야 셈이 끝나."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 졌어. 귀찮아서 그만둔 거야. 셈은 네가 하든가."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그래, 그렇게 적지. '귀찮아서 그만둠.'"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "적지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "동생 단속이나 잘해. 또 남의 귀에 그런 소리 넣으면 내가 붙잡는다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "붙잡아 줘. 고맙다는 말은 안 해."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "바라지도 않았어."
    }
   ]
  }

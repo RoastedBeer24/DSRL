@@ -390,6 +390,18 @@
     "face": "grin",
     "text": "어디로 디딜지 벌써 들킨 기분인데~"
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "서가가 하늘까지라~ 유적 꼭대기 같네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 위 칸에 앉아 있는 건 대개 제일 비싼 거더라."
+   }
   ]
  },
  "_ending": [
@@ -4673,6 +4685,160 @@
     "who": "boss",
     "face": "base",
     "text": "들켰어? 소리 없는 박자는 처음이라! 다음에 또 와, 한 곡 써 둘게!"
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손 빼. 주머니에서."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아직 아무것도 안 집었는데~"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 게 너라며. 근원도 닫았고. 손댈 만한지 보러 왔어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "변태라니 첫인사치곤 맵네. 누구 말인지 모르겠는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그거 보려고 꼭대기에 앉아 있었어? 내려오는 게 빠를 텐데~"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그 머리 장식 보석, 진짜야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "역시. 맨 위 칸 물건은 틀린 적이 없다니까."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "물건이라고 했어?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "칭찬이야~ 흥정하자. 그거 걸고 한 판 어때."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "걸 거 없어. 털리는 건 너야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "하나야. 아직."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "하나치곤 손이 맵다니까~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "와. 가져갈 테면 가까이 와야지."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "끌어당기는 손이 자물쇠보다 질기네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어났어. 이제 됐어?"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "됐어. 이제 진짜로 하자."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 흥 깨졌어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "앉아 버렸네~ 일어나는 거 도와줄까?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손대면 물어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 티아라만 고쳐 줄게. 비뚤어졌어."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "비뚤어졌어?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "거짓말~ 반듯해. 근데 방금 손 올렸지."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 올렸어. 오늘은 손대기 귀찮았던 것뿐이야."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그래. 난 가야 해. 기다리는 애가 있어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "도둑한테도 기다리는 애가 있어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무화과 들고 가야 하거든. 늦으면 트집이 하나 더 늘어."
    }
   ]
  }

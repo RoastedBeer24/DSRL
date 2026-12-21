@@ -300,6 +300,18 @@
     "face": "base",
     "text": "바람이 없군. 잎이 하나도 안 떨어져. 감긴 채로 멈춘 시계 같아."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서가 높이가 대충 백 미터. 사다리도 승강기도 없군."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "저 꼭대기에 앉은 건 어떻게 올라갔지? 받침이 하나도 없는데."
+   }
   ]
  },
  "_ending": [
@@ -4081,6 +4093,160 @@
     "who": "boss",
     "face": "weary",
     "text": "몰라. 못 봤어, 그건."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "기름 냄새. 거기, 저리 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가기 전에 하나만. 거기 어떻게 올라갔지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "올라간 거 아니야. 처음부터 위였어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "처음부터 위라니! 무게 중심은? 꼬리가 평형추인가?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "꼬리 보지 마."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "보는 건 공짜지. 원리가 궁금한데, 직접 재 봐도 되나?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손댈 가치가 있나는 내가 정해. 너 말고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 게 너라고? 그 애 말에 얼굴 붉히는 쪽은 아니네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아, 그 책. 목차를 달랬더니 토라지던데. 가린 글자는 인쇄 불량 아니었나?"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "불량은 걔 머리야. 됐어."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그럼 너는 불량 없는 판이군. 뜯어 보자."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "튕긴 거야. 손가락으로."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "손가락 출력이 이 정도라고?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉아서 당기는 게 편해."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "인력 장치도 없이. 원리 좀 적어 줘."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 일어나서 펼친다."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "좋지. 전력 시험이군."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 기름 튀어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "서 있기 싫어졌어. 앉을래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "출력이 떨어졌군. 과부하인가?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "과부하 아니야. 귀찮아진 거야."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "귀찮음으로 출력이 떨어진다고? 그게 무슨 제어 방식이지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "방식 같은 거 아니야. 나야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이런 설계는 처음 봐. 누가 만들었지?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "만든 거 아니야. 태어난 거지. 당연히 잘."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너도 기름 손치고는 꽤 빨랐어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그, 그건. 측정 오차겠지. 계측기를 안 가져와서."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "오차라든 뭐라든. 가."
    }
   ]
  },

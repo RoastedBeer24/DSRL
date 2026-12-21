@@ -320,6 +320,18 @@
     "face": "base",
     "text": "풍속 0. 낙엽 0. 생체 반응은 많은데 움직이는 것이 없습니다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "수직 구조물. 높이 측정 불가. 최상단에 열원 하나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "열원이 움직이지 않습니다. 대기 중인 것으로 판단합니다."
+   }
   ]
  },
  "_ending": [
@@ -3951,6 +3963,165 @@
     "who": "boss",
     "face": "base",
     "text": "가."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "쇳덩어리. 거기, 소리 좀 줄여."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "확인. 추진 출력을 낮춥니다. 귀 기체의 식별을 요청합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "식별? 보면 모르나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "일치하는 기록 없음. 뿔, 꼬리, 고온의 열원. 분류를 보류합니다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "보류. 나를."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "정정합니다. 분류 불가."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "됐어. 변태같은 동생을 눕힌 게 너야?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "질의. '변태같은 동생'의 정의를 요청합니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "정의하지 마. 책이야. 말이 반쯤 가려지는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "확인. 해당 개체와 교전 기록 있음. 수신되지 않은 낱말 다수."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "수신 안 된 게 다행이야. 손댈 만한지 보러 왔는데, 쇳덩어리라니."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "본 기체에 대한 평가는 교전 뒤에 갱신하시기 바랍니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나야."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "피탄 예측 범위를 넓힙니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉은 채로 당길게. 와."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "추력 최대. 끌려가지 않습니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 일어난다."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "적 출력 상승. 기록합니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 그 날개 시끄러워."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "보고. 교전 종료. 귀 기체의 출력 저하를 확인했습니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "저하 아니야. 귀찮아진 거야. 기록 고쳐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "확인. '귀찮음' 항목을 새로 만듭니다. 수치로는 나타낼 수 없습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "쇳덩어리치고 말은 알아듣네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "평가 갱신으로 받아들이겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "갱신은 무슨. 처음부터 그 정도는 했어야지."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "질의. 귀 기체는 동생 개체를 걱정합니까."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 해. 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "기록. 대상은 '귀찮다'를 거듭 사용했습니다. 본 기체는 이것을 다른 뜻으로 분류합니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "분류하지 마. 가."
    }
   ]
  },

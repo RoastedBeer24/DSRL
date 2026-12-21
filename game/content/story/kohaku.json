@@ -315,6 +315,18 @@
     "face": "base",
     "text": "잎이 하나도 안 흔들려. 풍경을 달아도 안 울리겠다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책장이 하늘까지 있어. 맨 위 칸은 사다리로도 안 닿겠다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꼭대기에 누가 앉아 있네. 내려올 생각이 없어 보여."
+   }
   ]
  },
  "_ending": [
@@ -3781,6 +3793,155 @@
     "who": "boss",
     "face": "weary",
     "text": "귀찮은 걸 두고 가네. 가."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "여우. 거기, 길 잃었으면 아래로."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 잃었어. 거기 올라가 있으면 안 무서워? 높은데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 무서워. 내려가기가 귀찮을 뿐."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "코하쿠야. 너는?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "물어봐야 알아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 처음 보는 얼굴인걸. 뿔이 진짜 크다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "처음 본다고. 하."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "됐고. 변태같은 동생을 눕힌 게 너라던데. 그 꼬리로?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "동생? 아, 종이 날리던 애. 무슨 말인지 반은 안 들렸어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 들린 게 다행이야. 그 반이 제일 나빠."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "직접 손댈 가치가 있나 보러 왔는데. 글쎄."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "나 바빠. 손댈 거면 빨리 대 줘. 찾는 애가 있거든."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나면 되겠다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "손가락 하나로 이만큼이야?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "일어나기 귀찮아. 이리 와."
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "안 가. 올라가면 못 내려올 것 같아."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 조금은 봐 줄게."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "봐 주는 게 이거야?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "됐어. 그만."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "오늘은 귀찮았어. 그래서 그만둔 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다쳤어? 털썩 앉던데."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "앉은 거야. 원래 앉아 있었어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 다행이고. 너 되게 세다. 손가락만 쓰던데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그 동생 말이야. 또 만나면 언니가 다녀갔다고. 아니, 전하지 마."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "전할게. 언니가 찾아왔다고 하면 좋아하겠다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "좋아하니까 싫은 거야. 가. 찾는다는 애 찾아."
    }
   ]
  },

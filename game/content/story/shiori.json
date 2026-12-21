@@ -325,6 +325,18 @@
     "face": "base",
     "text": "잎이 하나도 안 지는 숲이다. 묘지기가 보면 일 없다고 좋아하겠군."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하늘에 서가다. 명부를 꽂아 두면 좋겠군."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "맨 위 칸에 산 자의 기척이 있다. 이 높이에."
+   }
   ]
  },
  "_ending": [
@@ -4373,6 +4385,165 @@
     "who": "boss",
     "face": "base",
     "text": "가라. 이쪽은 아직 이 길을 지킨다."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거기 앉은 자. 내려와라."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "싫어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "명부에 없는 얼굴이다. 누구지."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "당연하지. 나를 적을 데가 어디 있어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 변태같은 동생을 눕힌 녀석이 손댈 만한지 보러 왔을 뿐이야. 근원도 닫았다며."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그런 녀석치곤 낫이 낡았네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "잘 간 날이다. 날은 매일 간다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "산 자는 하늘에 오를 수 없다. 이 높이면 더 그렇다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "내려가기 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그리고 하나. 저쪽 하늘을 등지고 앉았군."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "저쪽은 볼 게 없어서 그래. 먼지에, 책 냄새에, 그 녀석이 있든 말든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무엇을 피하는 자는 대개 그쪽을 등진다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 피했어. 내려갈 생각도 없고."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "이 정도면 비키겠지."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "길에서 비키는 건 내 일이 아니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "올라와. 내려가긴 싫으니까."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "길을 거슬러 당기지 마라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "서게 만들다니."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "섰군. 그편이 낫다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오늘은 여기까지야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "졌다고 적는다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "적지 마. 귀찮았던 거라니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "명부에 이유는 적지 않는다. 결과만 적는다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그럼 명부를 태워."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "피하는 자와 맞서는 자가 있다. 오늘 그쪽은 맞섰다. 그건 따로 적어 둔다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그런 건 왜 적어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "규칙이다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "앉아 있는 건 규칙 위반이 아니다. 쉬고 가라."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "원래 내 자리야. 가."
    }
   ]
  }

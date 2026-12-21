@@ -335,6 +335,18 @@
     "face": "base",
     "text": "바람이 안 불어. 귀가 가만히 있는 건 태어나서 처음이야."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하늘에 책장이 쌓였어. 우체통 칸 같은 게 수백 개야. 다 비었지만."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 위 칸에 누가 있어. 받는 사람이면 좋겠다."
+   }
   ]
  },
  "_ending": [
@@ -4423,6 +4435,155 @@
     "who": "boss",
     "face": "weary",
     "text": "답장이라. 기다릴 게 생겼네. 피곤하게."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "저기요, 배달인데요! 아, 받는 분이 아닌가."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 시켰어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 보내는 분? 맨 위 칸에 계시니까 둘 중 하나일 줄 알았는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "토끼가 그 변태를 눕혔다고? 근원까지 닫고?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "변태? 나 그런 사람한테 배달한 적 없는데. 아니 있었나. 배달이 많아서."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동생이야. 말 많은 책. 손댈 만한지 보러 왔는데, 토끼네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "토끼 맞아. 토비야. 동생 있으면, 보낼 거 없어? 내가 갖다줄게. 한 줄이라도."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그 변태한테? 없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "진짜? 생각해 봐. 싸우고 나면 생각나는 경우가 많거든."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "생각할 거 없어. 치워 버릴 거야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "왜 안 날아가."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "가방이 무거워서. 편지가 많거든."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "이리 와. 일어나기 귀찮아."
+    },
+    {
+     "who": "me",
+     "face": "teary",
+     "text": "끌려간다니까. 가방끈 놔."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "토끼가 날 세워?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "서니까 더 무섭다. 앉아 있어도 무서웠지만."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그만. 토끼랑 이러는 거 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "앉았네. 괜찮아? 여기선 다들 힘이 이상하게 빠진대."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "넘어진 거 아니야. 귀찮아서 앉은 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 근데 아까 그거. 동생한테 보낼 거."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "없다니까."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나 있어. '책장 다 주워 와. 흘리고 다니지 말고.'"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그거면 돼. 주소는?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "몰라. 흩어져 다녀."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그런 사람이 하나 더 있어. 그럼 '만나면 전함'으로 적을게. 반송은 없어."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "빨리 전하라는 거 아니야. 그냥, 만나면."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "알아. 만나면."
    }
   ]
  }

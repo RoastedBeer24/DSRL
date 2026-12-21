@@ -310,6 +310,18 @@
     "face": "base",
     "text": "바람이 안 불어. 깃발 장사는 여기서 굶겠네."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "팔 게 하나도 없는 하늘이네. 책은 많은데 살 사람이 없어."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "꼭대기에 손님 하나. 저 자리면 자릿세깨나 받겠다."
+   }
   ]
  },
  "_ending": [
@@ -3692,6 +3704,180 @@
     "who": "me",
     "face": "base",
     "text": "나도 안 보여. 그건 똑같네."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "장사꾼 냄새. 거기, 꺼져."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "손님, 첫마디가 그러면 흥정이 안 돼. 거기 자리 좋네. 얼마 줬어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 줬어. 내가 앉으면 내 자리야."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그걸 우리 쪽에선 무단으로 앉았다고 해."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "무슨 쪽."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "됐고. 길 막고 앉은 까닭이나 들어 보자. 값에 따라 비켜 줄 수도 있고."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "우리 변태를 눕힌 녀석을 보러 왔어. 너야?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아, 책장 팔아 달라던 그 책. 한 장씩만 판다니까 애태운다나."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "걔가 그런 소리를 해? 너한테?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가린 데가 많아서 반은 짐작이었지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "짐작하지 마. 걔 말은 짐작할수록 손해야."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 내기 하나 하자. 내가 이기면 길 비켜. 손님이 이기면 뭐 줄까."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "줄 거 없어. 손댈 가치가 있는지만 보면 돼."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나 걸게."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "판돈이 손가락 하나? 짜네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉아서 받아 줄게. 와."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "앉아서 버는 장사는 없어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 판 키운다."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그렇지. 이래야 판이지."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 시끄러워."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "판 접을래. 귀찮아서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "접었으면 진 쪽이 내야지. 길 비키고, 덤으로 하나."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "진 거 아니야. 접은 거라니까."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "우리 쪽에선 그걸 진 거라고 쳐."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "너희 쪽이 어딘데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "달 뜨면 서는 장터. 오면 손님 받는 법부터 알려 줄게."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "사람 많겠네. 시끄럽겠다. 안 가."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아쉽네. 높은 데 앉는 손님은 자릿세를 곱으로 받는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "받아 봐. 내 자리는 내가 정해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 고집이면 장사해도 되겠다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "칭찬은 아니었는데. 갈게."
    }
   ]
  },

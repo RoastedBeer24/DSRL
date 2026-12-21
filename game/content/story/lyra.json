@@ -280,6 +280,23 @@
     "face": "sad",
     "text": "바람이 없네. 노래가 발밑으로 그냥 떨어져."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "하늘에 책장이 끝도 없이 쌓였네."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "객석 같다. 맨 꼭대기 자리. 아무도 안 앉아 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니, 하나 있네. 맨 위에."
+   }
   ]
  },
  "_ending": [
@@ -4233,6 +4250,150 @@
     "who": "boss",
     "face": "smile",
     "text": "다 부르면 앙코르는 내가 할게."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "노래하는 애. 그 변태를 이긴 게 너야?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "변태? 처음 보자마자 그런 말부터 하는 사람은 처음이야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동생 얘기야. 말 많은 책. 몰라도 돼."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "근원을 닫은 게 누군지 보러 왔어. 직접 손댈 만한지."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그럼 거기서 내려와서 보면 되잖아."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "여기서 보여. 다 작게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 꼭대기 자리네. 무대에서 제일 먼 데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "좋아, 그럼 거기서 들어. 대신 약속해. 끝날 때까지 앉아 있기."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "일어나기 귀찮아서 어차피 안 가."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그거면 돼. 중간에 안 가는 관객이면."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "손가락 하나에 숨이 차네."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "숨은 소절 끝에서 쉬는 거야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "가까이 와. 앉아서 들을래."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "무대는 내가 정해. 거기 아니야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "…일어났잖아. 네 탓이야."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "기립 박수인 줄 알았네."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그만. 귀찮아졌어."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "그대로 주저앉네. 괜찮아?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "괜찮아. 쉬는 거야. 다 들었으니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "끝까지 들었네. 한 번도 안 일어나고. 아, 한 번은 일어났구나."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그건 빼."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "빼 줄게. 네 목소리도 예쁘다. 노래 안 해 봤어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "해 봤다는 거야, 예쁘다는 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "둘 다. 가. 들을 건 들었으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 다음 무대가 기다려서."
    }
   ]
  }
