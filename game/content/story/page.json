@@ -405,6 +405,18 @@
     "face": "base",
     "text": "여기선 책장도 안 넘어가겠어요."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "이렇게 높은 서가는 처음 봐요. 사다리를 아무리 펴도 안 닿겠어요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 꼭대기 칸은 아무도 안 읽어요. 먼지만 쌓이고요. 털고 싶다."
+   }
   ]
  },
  "_ending": [
@@ -4713,6 +4725,195 @@
     "who": "boss",
     "face": "base",
     "text": "가. 틈 닫혀."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "부스럭대지 마. 날개 가루 날려."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "죄송해요. 여기가 너무 높아서 날갯짓을 세게 했어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "잠깐. 너, 그 서고 냄새 나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "도서관 요정이에요. 페이지요. 대출 장부 맞추는 일을 해요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그 녀석이 보냈어? 아니면 됐어. 물은 거 아니야. 요새 어디 있는지도 관심 없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사서님이요? 저도 몰라요. 그래서 찾으러 다니는 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그 변태를 눕힌 녀석이 있다길래 왔더니. 이렇게 작은 게."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "변, 변태요? 아스모 님 말씀이세요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동생이야. 말 많은 책."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "언니분이시구나. 말씀하시는 건 하나도 안 닮으셨네요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "닮을 리가 없지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그런데 거기 앉으시면 안 돼요. 맨 위 칸은 책 자리예요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "아무도 손 안 대니까 좋은 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아무도 안 읽는 책은 먼지가 돼요. 그거 아시고 앉으신 거예요?"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "튕기면 날아가겠네, 거기."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "가방은 안 돼요. 책 들었어요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "날아다니지 마. 와서 앉아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "사서님께 이를 거예요. 여기 누가 계시다고."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "하지 마. 그 녀석한텐 말하지 마."
+    },
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "봐. 일어났잖아."
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "일어나셨네요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 그만."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아, 서가 칸이 휘었어요. 거기 그렇게 앉으시면."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "이건 귀찮아서 그만둔 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 사서님께는 말 안 할게요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "당연한 건 아닌데요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그 변태는. 잘 있어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아스모 님은 책장이 흩어져서 고생하세요. 원래는 사서님 낭독 들으시려고 가만 계셨던 것 같아요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "변태."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "저도 그 목소리 좋아해요. 그러니까 꼭 다시 낭독하시게 만들 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "마음대로 해. 꼭대기 칸 먼지는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "털어도 돼요?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "털든가. 그 녀석한테는."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "말 안 한다니까요."
    }
   ]
  }

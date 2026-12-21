@@ -7,7 +7,7 @@ const Content = preload("res://game/content/index.gd")
 const D = preload("res://game/run/draw.gd")
 const CARD := {"x": 10.0, "w": 250.0, "h": 118.0, "y0": 118.0, "gap": 132.0}
 # 카드가 셋 이상이면 (히든 세계가 둘 이상 열림) 카드를 낮추고 위로 당겨 화면 안에 다 들어가게 한다
-const CARD_MANY := {"top": 78.0, "bottom": 436.0, "gap": 5.0}
+const CARD_MANY := {"top": 72.0, "bottom": 436.0, "gap": 4.0}
 
 var app
 var play
@@ -71,7 +71,7 @@ func draw(c: CanvasItem) -> void:
 	var k: float = clampf(t / 0.6, 0.0, 1.0)
 	ui.dim(0.97 * k)
 	ui.text("갈림길", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
-	var nw: String = ["두", "세", "네", "다섯"][clampi(opts.size() - 2, 0, 3)]
+	var nw: String = ["두", "세", "네", "다섯", "여섯", "일곱"][clampi(opts.size() - 2, 0, 5)]
 	ui.text(ui.wrap("하늘이 %s 갈래로 찢어져 있다. 어느 쪽으로 갈까?" % nw, C.W - 30, "s"), C.W / 2, 48 if opts.size() > 2 else 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
 	for i in opts.size():
 		var o: Dictionary = opts[i]
@@ -80,7 +80,9 @@ func draw(c: CanvasItem) -> void:
 		var col: Color = o.col
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else col.darkened(0.35), Color(0.08, 0.05, 0.12, 0.95 * k) if on else Color(0.05, 0.03, 0.08, 0.92 * k))
 		# 카드가 다섯 장 이상이면 낮아진다: 틈 그림을 왼쪽으로 붙이고, '히든'과 이름을 한 줄에, 설명은 줄 간격을 좁혀 세 줄까지
+		# 여섯 장 이상(very)이면 글을 조금 더 위로 붙이고 줄 간격을 더 좁힌다
 		var tight: bool = r.size.y < 80.0
+		var very: bool = r.size.y < 62.0
 		_portal(c, Vector2(r.position.x + (30.0 if tight else 40.0), r.get_center().y), col, o.id != "", on, i, o.orbs, r.size.y)
 		var tx: float = r.position.x + (60.0 if tight else 82.0)
 		var top: float = 10.0 if r.size.y >= CARD.h else 6.0   # 낮은 카드(셋 이상)는 글을 조금 위로
@@ -88,9 +90,9 @@ func draw(c: CanvasItem) -> void:
 		var tag_col: Color = Color("ff8aa8") if o.id != "" else Color("8ad4ff")
 		var name_col: Color = Color("ffe9a0") if on else Color.WHITE
 		if tight:
-			ui.text(o.name, tx, r.position.y + 5.0, {"color": name_col})
-			ui.text(tag, r.end.x - 8.0, r.position.y + 7.0, {"size": "s", "align": "right", "color": tag_col})
-			ui.text(ui.wrap(o.hint, r.end.x - tx - 6.0, "s"), tx, r.position.y + 24.0, {"size": "s", "color": Color("d8c8e8"), "lh": 12})
+			ui.text(o.name, tx, r.position.y + (3.0 if very else 5.0), {"color": name_col})
+			ui.text(tag, r.end.x - 8.0, r.position.y + (5.0 if very else 7.0), {"size": "s", "align": "right", "color": tag_col})
+			ui.text(ui.wrap(o.hint, r.end.x - tx - 6.0, "s"), tx, r.position.y + (20.0 if very else 24.0), {"size": "s", "color": Color("d8c8e8"), "lh": 11 if very else 12})
 		else:
 			ui.text(tag, tx, r.position.y + top, {"size": "s", "color": tag_col})
 			ui.text(o.name, tx, r.position.y + top + 16.0, {"color": name_col})

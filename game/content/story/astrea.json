@@ -360,6 +360,18 @@
     "face": "cold",
     "text": "다들 먼 데를 보고 있습니다. 눈앞은 아무도 안 보고요."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저희 서가의 맨 윗단이네요. 사다리를 치운 지 오래됐을 텐데요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "먼지 위에 앉은 자국이 있습니다. 앉은 분이 아직 안 내려왔군요."
+   }
   ]
  },
  "_ending": [
@@ -4336,6 +4348,185 @@
     "who": "boss",
     "face": "weary",
     "text": "가. 네 실은 안 읽을게. 귀찮아졌어."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "왔네. 동생을 눕힌 게 누군지 보려고 했는데."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "아. 너구나. 너였어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안녕하세요, 시페르비아 씨. 높은 데 앉아 계시네요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그냥 높아서 앉은 거야. 높은 데가 좋거든. 바람도 좋고 먼지도 없고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "먼지는 많아요. 이 칸은 아무도 안 닦았거든요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그래? 몰랐네. 아무튼 여긴 네 하늘 아니잖아. 네 건 저 아래고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서가는 위아래가 이어져 있어요. 맨 윗단도 장서 목록에 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "목록. 그, 목록 얘기는 하지 마."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "아스모를 보셨나요. 찾고 있어요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그 변태? 내가 왜 봐. 동생이라고 다 챙기는 줄 알아? 못 봤어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 다른 걸 여쭐게요. 여기서 뭘 기다리셨어요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "직접 손댈 가치가 있는 녀석. 너는, 음. 오늘은 다리가 좀."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "내려오지 않으셔도 돼요. 제가 올라갈게요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "오지 마. 아니, 와도 되는데. 천천히 와."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "손가락 하나면, 아니, 너는 둘."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "둘이면 충분하세요?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "여기 좁네. 한 칸 뒤로 갈게."
+    },
+    {
+     "who": "me",
+     "face": "soft",
+     "text": "편하신 데 앉으세요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아, 다 펼친다. 다."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "조용히 해 주세요. 서가예요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "됐어. 됐다니까. 그만."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "원래 앉아 있던 거야. 앉은 김에 더 앉는 거고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다치신 데는 없으세요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "없어. 귀찮았을 뿐이야. 너랑은, 그러니까, 다음에 기운 날 때."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책은 펴지 않을게요. 오늘은 말씀드릴 게 있어서 왔으니까요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "펴지 마. 아니, 펴도 상관없는데. 안 펴는 게 낫겠지. 서로."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "아스모가 나간 건 제 탓이에요. 언니 되시는 분께는 말씀드려야 할 것 같아서요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "걔가 나간 게 왜 네 탓이야. 원래 그런 애야."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그래도요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "사과는 받아 줄게. 당연하니까."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "대신 그 변태 다시 넣을 때 사슬 소리 좀 줄여. 여기까지 들려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알겠어요. 낭독 소리만 들리게 할게요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그것도 들려. 밤마다. 아무튼 가. 난 여기 좀 더 앉아 있을 거야."
    }
   ]
  },

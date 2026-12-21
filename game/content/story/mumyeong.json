@@ -365,6 +365,18 @@
     "face": "base",
     "text": "꼭대기 가지에 누가 앉았더라. 너, 저걸 봤던 거구나."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꼭대기 칸에 누가 앉아 있더라. 사다리도 없는데."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "얘가 벌써 깃털을 부풀렸어. 위에 뭐가 있나 봐."
+   }
   ]
  },
  "_ending": [
@@ -4473,6 +4485,160 @@
     "who": "boss",
     "face": "base",
     "text": "가. 네 다음은 안 보여. 안 보이는 걸 보내는 건 처음이네."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "머리에 새 얹은 거. 너야? 그 변태를 눕힌 게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "변태라. 누군지 모르겠는데, 말투를 보니 가족이네."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "동생이야. 묶어서 말하지 마."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "묶은 건 그쪽이던데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "근원 닫은 녀석이 있다길래 와 봤어. 손댈 만한지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래서 꼭대기에 앉아 기다렸구나. 나도 앉는 데는 늘 꼭대기야. 숲 맨 위 가지."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "나무 위랑 같이 치지 마. 여기는 내 높이야."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "얘가 그쪽 눈 싫대. 위에서 내리꽂는 눈. 누가 쳐다보는 거 질색하거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "작은 게 예민하네."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "얘 말로는, 그쪽 오래 앉아 있지는 못한대."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "해 봐. 손가락 하나면 돼."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "가볍게 튕긴 거야."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그 가벼운 게 바람을 꺾네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "와. 부르러 가기 귀찮아."
+    },
+    {
+     "who": "me",
+     "face": "wry",
+     "text": "끌어당기는 바람은 처음이다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "결국 서게 하네."
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "얘가 맞혔대. 지금 좀 으스대."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 그만할래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꼬리가 바닥을 치더라. 화났을 때 하는 거지."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 화났어. 귀찮았던 거야."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "(삐.) 얘가 그쪽 뾰로통하대. 내가 한 말 아니야."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "새 주제에."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "하나 본 거 말해도 돼? 앉아서 내내, 고개를 한쪽으로는 한 번도 안 돌리더라."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그쪽은 볼 게 없어서. 먼지 많고, 책 냄새 나고, 조용한 거 좋아하는 녀석이, 아니, 아무튼."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "누가 있는지는 안 물었는데."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "가. 새 데리고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "간다. 그쪽 꼬리 색, 얘는 마음에 든대."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
    }
   ]
  }

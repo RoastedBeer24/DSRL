@@ -365,6 +365,18 @@
     "face": "base",
     "text": "바람이 하나도 없네. 엘리 편지에 나온 숲이랑 달라."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "책장이 하늘에 떠 있어. 계단도 없이 저 높이까지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꼭대기 칸은 사다리로도 안 닿겠다. 누가 저기다 꽂았지."
+   }
   ]
  },
  "_ending": [
@@ -4818,6 +4830,150 @@
     "who": "boss",
     "face": "base",
     "text": "그게 좋은 건데! 다음 합창에 와 줘!"
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "작네. 이게 그 변태를 눕혔다고?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "변태? 누구 말이야. 그리고 이게라니, 나 이름 있어. 루카."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 물었어. 동생 말이야. 말 많은 책."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "근원까지 닫았다길래 손댈 만한지 보러 왔더니."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "기억은 잘 안 나는데, 닫았으면 닫은 거겠지. 근데 왜 거기 앉아 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "높으니까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 내가 올라갈게. 계단 오르는 건 매일 해."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "올라오지 마. 자리 좁아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이그나 님도 높은 데 계신데, 올라가면 화는 내셔도 오지 말라고는 안 하셔."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "누군지 몰라. 손가락 하나면 돼."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "아직 손가락 하나야."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "하나로 이만큼이면 다 쓰면 어쩌려고."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "앉은 채로 충분해. 이리 와."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "끌려가! 이글아, 반대로 날아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어나게 만들었네. 귀찮게."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "일어나도 내려다보는 건 그대로네."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 오늘은 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "주저앉았잖아. 그거 진 거 아니야?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "앉은 거야. 원래 앉아 있었어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "나도 매일 계단 셋째 굽이에서 그렇게 앉아. 넘어진 거 아니고 쉬는 거라고."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "같이 묶지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "손 줄까? 기사는 쓰러진 상대한테 손을 내미는 거래."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 쓰러졌어. 치워."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "여기선 힘이 반도 안 실려. 그래서 이 꼴이야. 알아 둬."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 나도 여기선 이상하게 버텨지더라. 간다. 이글아, 인사해."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "불 뿜지 말라고 해. 머리 탄다."
    }
   ]
  }

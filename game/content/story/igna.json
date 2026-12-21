@@ -380,6 +380,18 @@
     "face": "base",
     "text": "바람이 멎었다. 잎이 하나도 안 떨어진다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "높구나. 꼭대기에 누가 앉아 있다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "내려다보는 자리를 잡은 놈은 대개 내려오지 않는다."
+   }
   ]
  },
  "_ending": [
@@ -3881,6 +3893,175 @@
     "who": "boss",
     "face": "base",
     "text": "가."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "불 냄새. 좀 덥네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거기서 내려다보는 너는 누구냐."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "묻는 쪽이 먼저 대."
+   },
+   {
+    "who": "me",
+    "face": "proud",
+    "text": "이그나. 화룡이다. 둥지 서열 둘째."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "둘째. 첫째는 어디 두고."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "위에서 자고 있다. 그 얘기는 꺼내지 마라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "위에서 자는 거, 이해해. 내려가기 귀찮거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너도 그런 부류냐. 위에 앉아서 내려오지 않는."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "변태같은 동생을 눕힌 게 너라던데. 불로 태웠어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책장 끝을 그을렸다. 정직하게 지더군."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "정직? 걔가? 하. 그건 걔 장점이 맞긴 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 손대 볼 만하네. 오늘은 좀 일어나 볼까."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "앉은 채로 덤비면 그 자리째 태워 주마."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나. 받아."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "손가락 하나로 날 재느냐."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉아서 당길게. 올라와."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "위로 올라가는 건 원래 내 일이다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아, 일어났어. 봐."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "이제야 서는구나."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 덥다고."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "이 열기에 서 있는 게 귀찮아졌어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "졌으면 서서 받아라. 앉아서 받는 패배는 없다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "패배 같은 거 안 받아. 오늘은 열이 귀찮았던 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 말, 위에서 자는 놈도 할 것 같구나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그쪽이랑 내가 비슷해? 그럼 그쪽도 꽤 하겠네."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "꽤가 아니다. 아직 한 번도 못 이겼다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "한 번도? 그럼 왜 덤벼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "위에 있으니까. 위에 있는 놈한테는 덤비는 거다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "귀찮은 성격이네. 우리 변태만큼."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "그 책과 한데 묶지 마라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가. 위에서 자는 거 깨우러 가든가."
    }
   ]
  },

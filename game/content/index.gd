@@ -19,6 +19,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/rift_scifi.gd"),
 	preload("res://game/content/worlds/rift_dragon.gd"),
 	preload("res://game/content/worlds/rift_forest.gd"),
+	preload("res://game/content/worlds/high_shelf.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -48,6 +49,7 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/cyan_p.gd"),
 	preload("res://game/content/ouroboros_p.gd"),
 	preload("res://game/content/mumyeong_p.gd"),
+	preload("res://game/content/asmo_p.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")
@@ -80,7 +82,7 @@ static func final_world():
 		if w.final and not w.get("hidden"): return w
 
 ## 히든 세계: 3구역을 지난 갈림길에서 최종 구역 대신 고를 수 있는 마지막 구역 (히든 보스).
-## 세계 파일의 hidden := {"after": 먼저 쓰러뜨려야 하는 보스 id, "sway": 이번 판에 지나오지 않아야 하는 세계 id}.
+## 세계 파일의 hidden := {"after": 먼저 쓰러뜨려야 하는 보스 id (또는 그 배열), "sway": 이번 판에 지나오지 않아야 하는 세계 id}.
 ## "after_n": 그 보스를 쓰러뜨린 횟수(없으면 1. 균열의 우로보로스는 니힐 8번)
 ## 새 히든 보스도 같은 규칙(그 세계를 지나오지 않은 판에, 그 갈래가 흔들린다)으로 세계 파일을 하나 더 넣으면 된다.
 static func hidden_worlds() -> Array:
@@ -91,7 +93,10 @@ static func hidden_open(save_d: Dictionary, run_worlds: Dictionary, coop: bool) 
 	return hidden_worlds().filter(func(w):
 		if coop: return true
 		var h: Dictionary = w.hidden
-		if int(save_d.get("codex", {}).get(h.after, {}).get("down", 0)) < int(h.get("after_n", 1)): return false
+		# after 는 보스 id 하나 또는 여럿(전부 after_n 번 이상. 시페르비아는 아스모·니힐 각 1번)
+		var afters: Array = h.after if h.after is Array else [h.after]
+		for a in afters:
+			if int(save_d.get("codex", {}).get(a, {}).get("down", 0)) < int(h.get("after_n", 1)): return false
 		return not run_worlds.has(h.sway))
 
 ## 세계의 구역 보스들. 세계 파일의 boss 와 more_bosses(있으면). 구역마다 이 중 하나가 무작위로 나온다

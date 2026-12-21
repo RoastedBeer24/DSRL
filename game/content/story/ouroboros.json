@@ -345,6 +345,18 @@
     "face": "serious",
     "text": "꼭대기 가지에 누가 앉아 있는데, 내 친구는 아니야. 날개를 두르고만 있어."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책장이 하늘까지 쌓였네. 볕은 안 드는 자리고."
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "맨 위에 누가 앉아 있어. 저기도 춥겠다."
+   }
   ]
  },
  "_ending": [
@@ -4363,6 +4375,185 @@
     "who": "me",
     "face": "yawn",
     "text": "피곤하면 와서 자. 볕은 좋아. 꿀술도 한 병 있고."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왔네. 너는 좀 다르다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래? 나는 그냥 산책 중인데."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "산책. 그 변태를 눕히고, 근원까지 닫고 다니는 걸 산책이라고 해?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "변태라. 처음 듣는 것 같은데 처음 같지가 않네. 그쪽 동생인가 보구나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "직접 손댈 만한지 보러 왔어. 너는 손댈 만하네. 귀찮게."
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "나도 귀찮은데. 둘 다 앉아서 하면 안 될까."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "나는 원래 앉아 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "높은 데 오래 앉아 있었지. 춥지 않아? 나는 추워서 이렇게 싸매고 다녀."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 추워."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "어깨를 다 내놓고서."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "위에서는 보이기만 하고 안 들리더라. 그래서 나는 걸어 내려왔어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "내려가는 건 지는 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그런가. 해 보면 알겠지. 여기선 서로 힘이 반쯤만 실리네. 다행이야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "너한테도 하나면 될 줄 알았는데."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그 하나가 제일 무겁네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "옆에 앉아. 자리 내줄게."
+    },
+    {
+     "who": "me",
+     "face": "yawn",
+     "text": "앉는 건 좋은데 끌려가는 건 싫어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어나게 했어. 너 때문에."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "그럼 나도 눕는 건 그만할게."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그만하자. 너랑은 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도. 여기 앉아도 되지."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "내 자리야."
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "옆자리. 볕은 없지만 바람은 안 부네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "진 거 아니야. 귀찮았던 거야."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "응. 나는 틀리면 틀렸다고 하는 쪽이야. 그게 덜 귀찮거든."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그건 네 사정이고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "동생 얘기 말이야. 우리 둥지에도 동료라고 부르면 화내는 애가 하나 있어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그 변태랑 같이 묶지 마."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "화를 내는 동안은 아직 곁에 있는 거더라. 나는 그걸 늦게 셌어."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "…누가 걱정한대."
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "아무도. 나 간다. 한숨 자고 싶어도 이번엔 걸어야 해서."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "가. 내 자리 넘보지 말고."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안 넘봐. 내 자리도 추워서."
    }
   ]
  }

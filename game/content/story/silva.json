@@ -325,6 +325,18 @@
     "face": "teary",
     "text": "꼭대기 가지에 깃발이 서 있어요. 날아가지도 않고요."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "하늘에 서가가 이렇게 높이요. 나무보다 높네요."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "맨 위 칸에 혼자 앉은 이가 있어요. 저기선 아무도 곁에 못 가겠네요."
+   }
   ]
  },
  "_ending": [
@@ -4323,6 +4335,155 @@
     "who": "boss",
     "face": "smile",
     "text": "가요. 이쪽은 숲을 한 번 돌아보고 쉴게요."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "나무 냄새. 너야? 그 변태같은 동생을 눕힌 게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "변태라니요. 처음 만나서 그 말부터 하면 못써요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동생 얘기야. 근원도 닫았다며. 손댈 만한지 보러 왔어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그 머리, 참 곱네요. 손질을 잘하셨어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그렇게 길면 매일 빗기 힘들 텐데요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "힘들어. 그래서 안 움직여."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "그렇게 높은 데 혼자 있으면 외롭지 않나요. 내려와요. 내가 곁에 있을게요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "필요 없어. 혼자가 편해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래요. 예전의 나라면 그 말을 듣고 덩굴부터 감았을 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "무슨 소리야. 거기서 해. 내려가는 건 귀찮아."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "가볍게 했어."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "그 가벼운 것에 잎이 다 지네요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "곁에 있겠다며. 와."
+    },
+    {
+     "who": "me",
+     "face": "sad",
+     "text": "붙잡는 손은, 나도 알아요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어나 버렸잖아."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "이제 마주 보네요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그만해. 머리 헝클어져."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "벌써 헝클어졌어요. 빗겨 드릴까요."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "진 거 아니야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알아요. 귀찮았던 거지요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "…해도 돼. 빗는 거."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "가만히 계세요. 끝이 조금 엉켰네요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너 손 좋네."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "당연하지요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "따라 하지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다 됐어요. 나는 가 볼게요. 이번엔 내가 떠나는 쪽이라서요."
    }
   ]
  }

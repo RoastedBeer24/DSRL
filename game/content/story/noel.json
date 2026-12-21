@@ -360,6 +360,18 @@
     "face": "pout",
     "text": "바람이 아예 없나 봐. 신기한데 기분은 별로다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "하늘에 서가가 떠 있어. 도서관 맨 위층 같은데 사서님은 없네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "없으니까 마음대로 뽑아 봐도 되겠다~ 아, 전부 맨 꼭대기 칸이야."
+   }
   ]
  },
  "_ending": [
@@ -4438,6 +4450,170 @@
     "who": "boss",
     "face": "grin",
     "text": "간다~ 하늘 위에서 다시 만나!"
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "시끄러운 게 왔네."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "그 뿔. 교과서에서 봤어. 원초의 일곱, 오만 맞지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "교과서. 나를 그런 데 넣었어?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "몇 쪽이야. 당연히 첫 장이겠지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "음, 일곱째 장? 순서가 거꾸로였던 것 같기도 하고~"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "태워. 그 책."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 게 너라며. 근원까지 닫고. 손댈 만한지 보러 왔어."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그 책 악마? 기억은 가물가물한데, 내가 이겼으면 좋겠다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 왜 이 하늘이야? 동생 일이면 도서관으로 가야지."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "거긴 먼지가 많아. 책 냄새도 싫고. 그리고 그 녀석이, 아니, 상관없어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그 녀석? 별의 마녀님? 동생 둘을 혼자 잡았다는?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그 얘기 하지 마. 너 정도는 손가락 하나면 돼."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "봐 주는 거야. 손가락 하나."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "봐 주는 거 치고 손톱이 길다~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "이리 와. 의자에서 안 일어나."
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "빗자루가 뒤로 끌려가. 반칙이야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어났어. 그 녀석한테 이르지 마."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "나 아무 말도 안 했는데~"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 귀찮아졌어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 앉아 버렸다. 옆에 앉아도 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 돼."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "앉았다. 그 동생 말이야, 책장이 다 흩어져서 여기저기 주우러 다닌대."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 변태가? 꼴좋네."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "어디서."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "방금 '어디서'라고 했지?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 했어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "나도 있거든. 날 찾으러 마흔 며칠째 쫓아오는 애. 귀찮은데, 좀 좋아."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그거랑 같이 치지 마. 가."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "갈게~ 별의 마녀님한텐 아무 말도 안 할게. 높은 서가에 누가 숨어 있다는 거."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "숨은 거 아니야. 앉은 거야."
    }
   ]
  }

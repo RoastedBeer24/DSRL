@@ -290,6 +290,18 @@
     "face": "base",
     "text": "바람이 없습니다. 망토가 서지 않습니다. 안개로 열 보 앞이 안 보입니다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "별의 도서관 서가와 같은 나무입니다. 다만 사서가 보이지 않습니다."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "최상단에 한 명. 양뿔과 꼬리. 기사단 수배 도감에서 본 모습입니다."
+   }
   ]
  },
  "_ending": [
@@ -3299,6 +3311,170 @@
     "who": "me",
     "face": "base",
     "text": "'아마'라고 하셨습니다. 적어 두겠습니다."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "흰 망토. 마녀네 기사구나."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "성기사 셀레스입니다. 원초의 악마 '오만'으로 확인합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "확인은 무슨. 보면 알잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "기록 대조가 원칙입니다. 수배 도감의 초상과 일치합니다."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "초상? 누가 그렸어. 턱이 이상하던데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그 점은 화공의 소관입니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "됐어. 변태같은 동생을 눕힌 게 너야? 손이 작네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "금서 아스모는 제가 제압한 바 있습니다. 회수는 사서님의 일이고요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "사서. 그, 그 얘기는 됐고. 여긴 그쪽 하늘 아니잖아. 바람도 좋고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아스트레아 님을 말씀하시는 겁니까."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "이름 부르지 마. 아니, 불러도 되는데. 아무튼 여기엔 없지."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "없습니다. 그러니 제가 하겠습니다. 수배 대상을 제압합니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손댈 가치가 있나 보려 했더니. 그쪽에서 오네."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나. 피해 봐."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "회피 기동, 셋에 들어갑니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉은 채로도 돼. 너 정도는."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "규정상 모욕으로 기록합니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 조금 일어나 줄게."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "기록합니다. 오만, 기립."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 손 내려. 앉아 있을 테니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "투항으로 간주해도 되겠습니까."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "투항 아니야. 귀찮아서 앉은 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 '귀찮음으로 인한 교전 중지'로 적겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "그렇게 적어. 기사치고는 정확하네."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "칭찬으로 받겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "받든지. 정확한 걸 정확하다고 한 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이번 건은 사서님께 보고드리지 않겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "보고해도 돼. 아무렇지도 않아. 정말로. 근데 오늘은 좀."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "알겠습니다. 오늘 일지에는 '이상 없음'으로 적겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "가. 흰 망토 눈부셔."
    }
   ]
  },

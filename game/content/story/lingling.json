@@ -113,6 +113,18 @@
     "text": "바람이 안 불어. 부적 끝이 하나도 안 흔들려."
    }
   ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엄청 높다. 위에 앉은 사람, 밥은 어떻게 먹지?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "저기까지 배달해 주는 가게는 없을 텐데."
+   }
+  ],
   "temple": [
    {
     "who": "me",
@@ -4198,6 +4210,175 @@
     "who": "boss",
     "face": "weary",
     "text": "다음이 안 보여. 가. 식기 전에."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "거기. 이마에 종이 붙은 거. 잘못 왔어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 잘못 왔어. 너 거기 혼자 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "혼자가 편해."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "거짓말. 혼자 있으면 심심하잖아. 나는 그게 제일 싫어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "너는 싫겠지. 나는 귀찮은 게 싫어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "링링이야. 거기 앉아서 뭐 기다려?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 녀석. 너는 아니겠지. 차갑고 작고."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그 책? 나 맞는데. 뭐라는지 하나도 못 알아들었지만."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "못 알아들었어? 하나도?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 가운데가 다 안 들렸어. 자는 얘기 같던데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그렇게 알고 있어. 평생."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손댈 가치는 없어 보이는데. 너는 그냥 지나가."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "안 지나가. 길이 거기밖에 없어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나면 넘어지겠네."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 넘어져. 나 원래 뻣뻣해."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉아서 당겨 줄게. 편하지?"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "안 편해. 발이 미끄러져!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아. 일어나 줄게."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "일어나니까 더 높다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 이마 종이 펄럭이는 거 거슬려."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "원래 일어날 생각이 없었어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다리 아파? 나도 오래 서 있으면 굳어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 아파. 귀찮은 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "귀찮을 때는 뭐 먹으면 나아. 매운 거."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "매운 거 싫어."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그럼 단 거. 더우화는 달게도 먹어. 우리 동네에선."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "몰라. 처음 들어."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "혼자 있으면 모르는 게 많아져. 내려와서 같이 먹자."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "안 내려가. 같이 먹는 것도 귀찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "주머니에 만두 하나 있어. 식었지만. 여기 놓을게."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "놓지 마. 아니, 놔. 치우기 귀찮으니까 먹어 줄게."
    }
   ]
  }

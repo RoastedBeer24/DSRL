@@ -340,6 +340,18 @@
     "face": "base",
     "text": "바람이 없다. 사막에서도 이런 날은 불길하다 하였다."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하늘에 서가라니. 해가 비치지 않는 높이구나."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "맨 위 칸에 누가 앉았다. 이 몸보다 높은 데."
+   }
   ]
  },
  "_ending": [
@@ -4288,6 +4300,150 @@
     "who": "boss",
     "face": "base",
     "text": "가라. 이 몸이 둘이면 이 하늘이 좁다."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "얼굴에 그거 뭐야."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "전통 화장이니라. 무엄하게 첫마디가 그것이냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "지워. 아까워."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "이 몸의 얼굴은 이 몸이 정한다. 그대는 누구이기에 그 높이에 앉아 있느냐."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "높아서 앉았어. 변태같은 동생을 눕힌 게 너라며. 근원도 닫고."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "동생이라. 기억에 없는 일이다. 허나 이 몸이 했다면 그럴 만해서 했을 것이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말투가 거슬려. 나보다 위인 척해."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "이 몸을 내려다보는 것은 해뿐이니라."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "여기선 해도 내 밑이야."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "무엄하구나. 기한이 있다. 아침까지 돌아가야 하느니라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손댈 가치는 있겠네. 조금."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "손가락 하나에 해가 흔들리네."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "흔들려도 지지 않는다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "올라와. 앉아서 받을게."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "이 몸을 끌어당기다니. 무엄하다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어나게 해? 감히."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "이제야 눈높이가 맞는구나."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하. 됐어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "주저앉되 무릎은 꿇지 않는구나. 그 마음은 이 몸도 안다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 졌어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "졌느니라. 졌으면 졌다 하는 것이다. 고개까지 숙일 필요는 없고."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "누가 그래."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "이 몸이 판관 앞에서 배웠다. 늦게."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "잘난 척하지 마. 화장이나 지워."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "이건 지우지 않는다."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "가. 아침이라며."
    }
   ]
  }

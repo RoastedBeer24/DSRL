@@ -310,6 +310,18 @@
     "face": "base",
     "text": "다들 있는데, 아무도 어디 안 가네."
    }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끝이 안 보이는 책장이야. 내 메모리보다 많겠다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맨 위에 누가 있네. 저기서 보면 다 작아 보이겠지."
+   }
   ]
  },
  "_ending": [
@@ -1430,6 +1442,175 @@
     "who": "boss",
     "face": "base",
     "text": "가. 네 실은 안 읽을게."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "고철. 거기 왜 왔어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "고철 맞아. 주워서 붙였거든. 넌 거기서 뭐 해?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "앉아 있어. 보면 알잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "혼자서? 내려오기 싫은 거야, 못 내려오는 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "싫은 거야. 귀찮은 거고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그렇구나. 나도 처음 눈 떴을 때 다 귀찮았어. 고철 더미 위에서."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "네 사정 안 물었어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "변태같은 동생을 눕힌 게 너지. 걔가 너 속을 궁금해했겠네."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "어떻게 알았어? 뚜껑 열면 뭐 들었냐고 묻더라."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "걔는 다 그래. 언니라고 사과 안 해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사과 안 해도 돼. 찢어진 데 테이프 붙여 줬어."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "손댈 가치가 있나 했는데. 고철에 손대면 녹 묻겠다."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "녹은 안 묻어. 오일은 좀 묻을걸."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나. 피해."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그 손가락, 장갑 안 더러워져?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "앉아서 당길 거야. 와."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "안 가. 언니 찾으러 가야 돼."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "좋아, 조금만 일어나 줄게."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "그게 조금이야? 센서 다 나가겠다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그만. 됐어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "다리 아파서 앉는 거 아니야. 원래 앉아 있었으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알아. 나도 넘어지면 일부러 앉은 척해."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "척 아니야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래. 척 아니야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "동생 보고 싶었어? 여기까지 온 거, 그 애 때문이잖아."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "아니야. 변태를 눕힌 녀석이 궁금했던 거지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그게 그 얘기야. 나도 언니를 쓰러뜨린 게 누군지 알면 찾아갈 거야."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "같은 거 아니야. 걔는 변태고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우리 언니는 말을 보고서처럼 해. 그것도 좀 그래."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "언니는 원래 그래. 동생이 어떻든."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "가. 오일 냄새 배겠다."
    }
   ]
  },
