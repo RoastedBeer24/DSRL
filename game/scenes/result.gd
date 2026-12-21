@@ -1,4 +1,5 @@
-# 결과 화면.
+# 결과 화면. 두 쪽: 결과(점수·차원석·강화)와 기록(딜량 그래프·받은 피해·지운 탄 등).
+#   코옵은 연결을 유지한다: '방으로'를 누르면 둘 다 방(로비)으로 돌아가고, 방장이 다시 시작한다.
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -6,7 +7,10 @@ const C = preload("res://game/core/cfg.gd")
 var app
 var r: Dictionary
 var t := 0.0
-var btn := Rect2(55, 430, 160, 26)
+var page := 0             # 0 결과, 1 기록
+var sel := 1
+var btns: Array = []      # [[Rect2, 할 일]]
+var btn := Rect2(55, 430, 160, 26)   # 강화 목록이 내려갈 수 있는 한계 (단추 줄의 위치)
 
 func _init(a, res: Dictionary) -> void:
 	app = a
@@ -14,16 +18,49 @@ func _init(a, res: Dictionary) -> void:
 	app.snd.duck(false)
 	app.snd.music("title" if r.won else "")
 	if r.won: app.snd.play("clear")
+	if r.get("coop", false): btns = [[Rect2(14, 430, 76, 26), "page"], [Rect2(97, 430, 76, 26), "room"], [Rect2(180, 430, 76, 26), "quit"]]
+	else: btns = [[Rect2(20, 430, 110, 26), "page"], [Rect2(140, 430, 110, 26), "title"]]
+
+func _label(what: String) -> String:
+	match what:
+		"page": return "결과" if page == 1 else "기록"
+		"room": return "방으로"
+		"quit": return "나가기"
+	return "제목으로"
 
 func update(dt: float) -> void:
 	t += dt
-	if t > 0.8 and (app.inp.confirm() or app.inp.tapped(btn)):
-		app.snd.play("select")
-		app.replace(load("res://game/scenes/title.gd").new(app))
+	if t < 0.8: return
+	var inp = app.inp
+	if inp.key_hit(KEY_LEFT) or inp.key_hit(KEY_A): sel = posmod(sel - 1, btns.size())
+	if inp.key_hit(KEY_RIGHT) or inp.key_hit(KEY_D): sel = posmod(sel + 1, btns.size())
+	var go := ""
+	if inp.confirm(): go = btns[sel][1]
+	for i in btns.size():
+		if inp.tapped(btns[i][0]):
+			sel = i
+			go = btns[i][1]
+	if go == "": return
+	app.snd.play("select")
+	match go:
+		"page": page = 1 - page
+		"room":
+			# 로비는 제목 화면 위에 쌓인다 (로비의 '뒤로'가 제목으로 돌아간다)
+			app.replace(load("res://game/scenes/title.gd").new(app))
+			app.push(load("res://game/scenes/lobby.gd").new(app, true, r.get("rush", false)))
+		"quit":
+			app.net.close()
+			app.replace(load("res://game/scenes/title.gd").new(app))
+		_: app.replace(load("res://game/scenes/title.gd").new(app))
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.93)
+	if page == 1: _draw_stats(ui)
+	else: _draw_result(ui)
+	for i in btns.size(): ui.button(btns[i][0], _label(btns[i][1]), i == sel)
+
+func _draw_result(ui) -> void:
 	var ch = r.char
 	ui.text("균열을 꿰맸다!" if r.won else "쓰러졌다…", C.W / 2, 22, {"size": "l", "align": "center", "color": Color("ffe46a") if r.won else Color("ff8a7a")})
 	var por: Dictionary = app.assets.chars[r.get("look", ch.id)].portraits
@@ -55,7 +92,71 @@ func draw(c: CanvasItem) -> void:
 			ls = ls.slice(0, room)
 			ls[room - 1] += " …"
 		ui.text("\n".join(ls), C.W / 2, py + 14, {"size": "s", "align": "center", "color": Color("d8c8e8"), "lh": 13})
-	ui.button(btn, "제목으로", true)
+
+## 기록 쪽: 위에 시간에 따른 누적 딜량 그래프, 가운데 사람별 딜량 막대(보스·일반 적), 아래 표
+func _draw_stats(ui) -> void:
+	var st: Array = r.get("stats", [])
+	var who: Array = r.get("who", [])
+	ui.text("기록", C.W / 2, 22, {"size": "l", "align": "center"})
+	if st.is_empty(): return
+	var n: int = min(st.size(), who.size())
+	# 그래프
+	var gx := 40.0
+	var gy := 62.0
+	var gw := C.W - 56.0
+	var gh := 110.0
+	ui.panel(gx - 30, gy - 12, gw + 42, gh + 34)
+	var top := 1.0
+	var len_ := 1
+	for i in n:
+		var tl: Array = st[i].get("tl", [])
+		len_ = max(len_, tl.size())
+		for v in tl: top = max(top, float(v))
+	ui.text("딜량", gx - 26, gy - 8, {"size": "s", "color": Color("8a7a9a")})
+	ui.c.draw_line(Vector2(gx, gy + gh), Vector2(gx + gw, gy + gh), Color("5a4a7a"), 1.0)
+	ui.c.draw_line(Vector2(gx, gy), Vector2(gx, gy + gh), Color("5a4a7a"), 1.0)
+	ui.text(_num(top), gx - 3, gy - 2, {"size": "s", "align": "right", "color": Color("8a7a9a")})
+	var secs: float = (len_ - 1) * C.STATS.step
+	ui.text("%d분 %02d초" % [int(secs) / 60, int(secs) % 60], gx + gw, gy + gh + 4, {"size": "s", "align": "right", "color": Color("8a7a9a")})
+	for i in n:
+		var tl2: Array = st[i].get("tl", [])
+		if tl2.size() < 2: continue
+		var pts := PackedVector2Array()
+		for k in tl2.size():
+			pts.append(Vector2(gx + gw * k / float(len_ - 1), gy + gh - gh * float(tl2[k]) / top))
+		ui.c.draw_polyline(pts, who[i].color, 1.5 if who[i].me else 1.0)
+	# 사람별 딜량 막대 (보스는 진하게, 일반 적은 옅게)
+	var y := gy + gh + 30.0
+	var best := 1.0
+	for i in n: best = max(best, float(st[i].dmg_b) + float(st[i].dmg_f))
+	for i in n:
+		var col: Color = who[i].color
+		var b: float = st[i].dmg_b
+		var f: float = st[i].dmg_f
+		ui.text(who[i].name, 16, y, {"size": "s", "color": col})
+		ui.text(_num(b + f), C.W - 16, y, {"size": "s", "align": "right"})
+		var bw := C.W - 32.0
+		ui.rect(16, y + 14, bw, 6, Color(0.2, 0.15, 0.3))
+		ui.rect(16, y + 14, roundf(bw * b / best), 6, col)
+		ui.rect(16 + roundf(bw * b / best), y + 14, roundf(bw * f / best), 6, Color(col, 0.45))
+		y += 28.0
+	ui.text("진한 칸 보스 · 옅은 칸 일반 적", C.W / 2, y - 2, {"size": "s", "align": "center", "color": Color("6a5a7a")})
+	# 표
+	y += 16.0
+	var rows := [["받은 피해", "hit"], ["결계로 막음", "ward"], ["지운 탄", "clr"], ["스침", "graze"], ["대시", "dash"], ["버스트", "burst"]]
+	ui.panel(16, y - 6, C.W - 32, rows.size() * 18 + (24 if n > 1 else 8))
+	var cx: Array = [C.W - 28.0] if n == 1 else [C.W - 92.0, C.W - 28.0]
+	if n > 1:
+		for i in n: ui.text(who[i].name, cx[i], y, {"size": "s", "align": "right", "color": who[i].color})
+		y += 16.0
+	for row in rows:
+		ui.text(row[0], 28, y, {"size": "s", "color": Color("b8a8c8")})
+		for i in n: ui.text("%d" % int(st[i].get(row[1], 0)), cx[i], y, {"size": "s", "align": "right"})
+		y += 18.0
+
+func _num(v: float) -> String:
+	if v >= 100000.0: return "%.1f만" % (v / 10000.0)
+	return "%d" % int(v)
 
 ## 강화 이름을 " · " 로 잇되, 이름 가운데서는 줄을 바꾸지 않는다
 func _wrap_items(ui, names: Array, w: float) -> Array:

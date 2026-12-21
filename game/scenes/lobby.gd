@@ -17,10 +17,24 @@ var req := {}             # 호스트: 지금 답해야 하는 참여 요청
 var ip_text := ""
 var t := 0.0
 var rush := false         # 호스트가 고른 모드 (보스 러시)
+var peer_in := true       # 상대도 방(로비)에 있다. 한 판이 끝나고 돌아오면 상대가 올 때까지 false
 
-func _init(a) -> void:
+## room: 한 판이 끝나고 연결을 유지한 채 방으로 돌아왔다
+func _init(a, room := false, rush_ := false) -> void:
 	app = a
 	net = app.net
+	rush = rush_
+	if room:
+		if net.coop():
+			mode = "ready"
+			peer_in = false
+			net.send("room", null)   # 상대가 방에 와 있으면 "room2" 로 답한다
+		elif net.role == "host":
+			mode = "host"
+			msg = "상대와 연결이 끊어졌습니다."
+		else:
+			net.close()
+			msg = "상대와 연결이 끊어졌습니다."
 	net.join_request.connect(_on_request)
 	net.joined.connect(_on_joined)
 	net.refused.connect(_on_refused)
@@ -38,6 +52,7 @@ func _on_request(info: Dictionary) -> void:
 
 func _on_joined(_info: Dictionary) -> void:
 	mode = "ready"
+	peer_in = true
 	msg = ""
 	app.snd.play("powerup")
 
@@ -61,6 +76,9 @@ func _on_lost() -> void:
 
 func _on_message(kind: String, data) -> void:
 	if kind == "cancel": req = {}
+	elif kind == "room" or kind == "room2":
+		peer_in = true
+		if kind == "room": net.send("room2", null)
 	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)))
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
@@ -73,6 +91,9 @@ func _looks() -> Array:
 
 func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [], rush_ := false) -> void:
 	_leave()
+	# 지난 판에 받아 두고 못 꺼낸 것을 비운다
+	net.in_events.clear(); net.in_reqs.clear()
+	net.snap = null; net.gstate = null
 	var chs: Array = []
 	for cid in char_ids:
 		var ch = Content.character(str(cid))
@@ -173,7 +194,7 @@ func update(dt: float) -> void:
 			if net.role == "host" and Content.rush_open(app.save.d) and inp.tapped(_btn(2)):
 				rush = not rush
 				app.snd.play("select")
-			elif net.role == "host" and (inp.confirm() or inp.tapped(_btn(3))):
+			elif net.role == "host" and peer_in and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
 				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush})
@@ -235,7 +256,8 @@ func draw(_c: CanvasItem) -> void:
 			ui.text("내 캐릭터  %s" % (mine.name if mine else ""), C.W / 2, 172, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 			if net.role == "host":
 				if Content.rush_open(app.save.d): ui.button(_btn(2), "모드: " + ("보스 러시" if rush else "일반"), false)
-				ui.button(_btn(3), "시작하기", true)
+				if peer_in: ui.button(_btn(3), "시작하기", true)
+				else: ui.text("%s 님이 방으로 돌아오기를 기다리는 중%s" % [net.partner_name, dots], C.W / 2, 254, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 			else: ui.text("방 주인이 시작하기를 기다리는 중" + dots, C.W / 2, 200, {"size": "s", "align": "center"})
 	if msg != "": ui.text(ui.wrap(msg, C.W - 40, "s"), C.W / 2, C.H - 100, {"size": "s", "align": "center", "color": Color("ffd24a")})
 	ui.button(_back(), "뒤로", false)

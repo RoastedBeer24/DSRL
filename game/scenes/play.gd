@@ -29,6 +29,7 @@ var notice := ""          # 화면 위쪽 알림 (코옵: 상대가 나감 등)
 var notice_t := 0.0
 var zone_talk := false    # 이 구역의 입장 한마디가 대화 장면으로 나온다 (HUD 는 한마디 상자를 그리지 않는다)
 var handled_end := false
+var host_paused := false   # 게스트: 방장이 일시정지했다 (둘 다 멈춘다)
 var snap_t := 0
 var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
@@ -100,7 +101,9 @@ func _init(a, run) -> void:
 		snd.play("timeresume")
 		g.shake = maxf(g.shake, 0.2))
 	if g.world: _on_zone(g.world)
-	if coop: app.net.lost.connect(_on_lost)
+	if coop:
+		app.net.lost.connect(_on_lost)
+		app.net.message.connect(_on_msg)
 
 ## 최종보스가 연 차원이 바뀌면 그 세계의 배경을 새로 만들어 서서히 덮는다
 func _dim_bg() -> void:
@@ -189,9 +192,19 @@ func _banner_next() -> void:
 ## 이 장면을 떠날 때 부른다. 통신 신호와 런의 사건 연결을 끊는다 (안 끊으면 끝난 장면이 계속 반응한다).
 func leave() -> void:
 	if coop and app.net.lost.is_connected(_on_lost): app.net.lost.disconnect(_on_lost)
+	if coop and app.net.message.is_connected(_on_msg): app.net.message.disconnect(_on_msg)
 	g._handlers.clear()
 
+## 게스트: 방장의 일시정지 알림
+func _on_msg(kind: String, data) -> void:
+	if kind == "pause" and g.mode == "guest": host_paused = bool(data)
+
+## 호스트: 일시정지를 상대에게 알린다 (pause.gd 가 열고 닫을 때)
+func send_pause(on: bool) -> void:
+	if coop and g.mode == "host" and app.net.coop(): app.net.send("pause", on)
+
 func _on_lost() -> void:
+	host_paused = false
 	if g.ended == "won" or g.ended == "lost": return   # 런이 끝나 정리하는 중
 	if g.mode == "guest":
 		leave()
@@ -242,7 +255,8 @@ func pump_out() -> void:
 
 func update(dt: float) -> void:
 	var c: Dictionary = app.inp.controls()
-	if c.pause and g.ended == "":
+	# 코옵에서 방장이 멈춘 동안 게스트는 메뉴를 열 수 없다
+	if c.pause and g.ended == "" and not host_paused:
 		app.push(load("res://game/scenes/pause.gd").new(app, self))
 		return
 	tick(dt, c)
@@ -257,6 +271,9 @@ func tick(dt: float, c: Dictionary) -> void:
 	app.buttons_on = true
 	app.burst_fill = g.me.gauge / 100.0
 	app.burst_icon = "icon-burst-" + g.me.def.id
+	if host_paused:   # 방장이 멈췄다: 아무것도 움직이지 않는다
+		app.buttons_on = false
+		return
 	pump_in()
 	if g.world == null:
 		pump_out()
@@ -333,12 +350,11 @@ func _finish() -> void:
 	s.stones = int(s.stones) + stones
 	if not g.rush: s.best = max(int(s.best), g.score)
 	app.save.flush()
-	if coop:
-		# 호스트는 종료 알림이 게스트에게 닿은 뒤에 닫는다
-		if g.mode == "host": app.net.close_later()
-		else: app.net.close()
+	# 코옵은 연결을 끊지 않는다: 결과 화면에서 둘 다 방으로 돌아가 다시 시작할 수 있다
 	leave()
-	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop}))
+	var who: Array = []
+	for p in g.players: who.append({"name": p.name if p.name != "" else p.def.name, "color": p.def.color, "me": p.local})
+	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who}))
 
 func draw(c: CanvasItem) -> void:
 	if bg == null:
@@ -383,6 +399,10 @@ func draw(c: CanvasItem) -> void:
 		return
 	Hud.draw(app, g, self)
 	_draw_cutin(c)
+	if host_paused:
+		app.ui.dim(0.55)
+		app.ui.text("일시정지", C.W / 2, 200, {"size": "l", "align": "center"})
+		app.ui.text("방장이 게임을 멈췄습니다", C.W / 2, 232, {"size": "s", "align": "center", "color": Color("ffb8a0")})
 
 ## 컷인은 HUD 위에. 고정 간격 시간에 남은 조각(app.acc)을 더해 화면 주사율로 부드럽게 (맨 위 장면일 때만: 일시정지 중에는 선다)
 func _draw_cutin(c: CanvasItem) -> void:
