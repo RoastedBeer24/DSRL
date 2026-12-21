@@ -21,6 +21,8 @@ var total_h := 0.0
 var view := Rect2(0, 54, C.W, 370.0)
 var close_btn := Rect2(85, 446, 100, 24)
 var scroll := 0.0
+var goal := 0.0           # 휠·키보드로 옮길 목표 스크롤 (부드럽게 따라간다)
+var vel := 0.0            # 끌다 놓았을 때의 관성 (초당)
 var sel := 0
 var t := 0.0
 var msg := ""
@@ -66,27 +68,22 @@ func _max_scroll() -> float:
 func _card(i: int) -> Rect2:
 	return Rect2(8, view.position.y + list[i].y - scroll, C.W - 16, list[i].h)
 
+## 카드가 칸에 조금이라도 걸치는가 (걸친 카드는 그리고, 칸 밖 부분은 배경으로 덮는다. 도감과 같다)
 func _visible(i: int) -> bool:
 	var r := _card(i)
-	return r.position.y >= view.position.y - 1.0 and r.end.y <= view.end.y + 1.0
+	return r.end.y > view.position.y and r.position.y < view.end.y
 
 ## 카드의 단추 자리
 func _btn(i: int) -> Rect2:
 	var r := _card(i)
 	return Rect2(r.end.x - BW - 6, r.end.y - 24, BW, 18)
 
-func _snap(v: float) -> float:
-	var ms: float = _max_scroll()
-	var best: float = ms
-	for e in list:
-		if e.y < ms and absf(e.y - v) < absf(best - v): best = e.y
-	return clamp(best, 0.0, ms)
-
 func _show_sel() -> void:
 	var e: Dictionary = list[sel]
-	if e.y < scroll: scroll = e.y
-	elif e.y + e.h > scroll + view.size.y: scroll = e.y + e.h - view.size.y
-	scroll = clamp(scroll, 0.0, _max_scroll())
+	if e.y < goal: goal = e.y
+	elif e.y + e.h > goal + view.size.y: goal = e.y + e.h - view.size.y
+	goal = clamp(goal, 0.0, _max_scroll())
+	vel = 0.0
 
 func _char_name(it: Dictionary) -> String:
 	var ch = Content.character(str(it.get("char", "")))
@@ -160,21 +157,36 @@ func update(dt: float) -> void:
 		if not _ptr.has(id):
 			if view.has_point(p.start): _ptr[id] = p.pos.y
 			continue
-		scroll -= p.pos.y - _ptr[id]
+		# 끌어서 넘기기: 손가락을 그대로 따라가고, 놓으면 그 빠르기로 미끄러지다 멈춘다 (도감과 같다)
+		var dd: float = p.pos.y - _ptr[id]
+		scroll -= dd
+		if dt > 0.0: vel = lerpf(vel, -dd / dt, 0.5)
 		_ptr[id] = p.pos.y
 	for id in _ptr.keys():
 		if not inp.pointers.has(id): _ptr.erase(id)
 	_drag = not _ptr.is_empty()
-	scroll += inp.wheel * CARD_H * 0.5
+	var ms: float = _max_scroll()
+	if _drag:
+		scroll = clamp(scroll, 0.0, ms)
+		goal = scroll
+	elif absf(vel) > 20.0:
+		scroll = clamp(scroll + vel * dt, 0.0, ms)
+		vel *= exp(-5.0 * dt)
+		if scroll <= 0.0 or scroll >= ms: vel = 0.0
+		goal = scroll
+	else:
+		vel = 0.0
+	if inp.wheel != 0.0:
+		vel = 0.0
+		goal = clamp(goal + inp.wheel * CARD_H * 0.5, 0.0, ms)
 	var nv: Vector2i = inp.nav()
 	if nv.y != 0:
 		sel = clampi(sel + nv.y, 0, list.size() - 1)
 		if confirm != list[sel].it.id: confirm = ""
 		_show_sel()
-	scroll = clamp(scroll, 0.0, _max_scroll())
-	if not _drag:
-		var snap: float = _snap(scroll)
-		scroll = move_toward(scroll, snap, max(2.0, absf(snap - scroll) * 12.0) * dt)
+	if not _drag and vel == 0.0:
+		scroll = lerpf(scroll, goal, 1.0 - exp(-14.0 * dt))
+		if absf(goal - scroll) < 0.3: scroll = goal
 	if inp.back() or inp.tapped(close_btn):
 		app.snd.play("select")
 		app.pop()
@@ -184,26 +196,36 @@ func update(dt: float) -> void:
 		return
 	for i in list.size():
 		if not _visible(i): continue
-		if inp.tapped(_btn(i)):
+		if inp.tapped(_btn(i).intersection(view)):
 			_act(i)
 			return
-		if inp.tapped(_card(i)) and sel != i:
+		if inp.tapped(_card(i).intersection(view)) and sel != i:
 			sel = i
 			confirm = ""
 			app.snd.play("select", 0.03)
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
-	c.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.05, 0.03, 0.09))
+	var bg := Color(0.05, 0.03, 0.09)
+	c.draw_rect(Rect2(0, 0, C.W, C.H), bg)
+	ui.clip = view
+	for i in list.size():
+		if not _visible(i): continue
+		if list[i].it.kind == "bundle": _draw_bundle(c, i)
+		else: _draw_item(c, i)
+	ui.clip = Rect2()
+	# 칸 밖으로 걸친 부분은 배경으로 덮고, 경계는 살짝 흐리게 (잘린 카드가 갑자기 나타나거나 사라지지 않게)
+	c.draw_rect(Rect2(0, 0, C.W, view.position.y), bg)
+	c.draw_rect(Rect2(0, view.end.y, C.W, C.H - view.end.y), bg)
+	for k in 6:
+		var a: float = 0.85 * (1.0 - k / 6.0)
+		c.draw_rect(Rect2(0, view.position.y + k, C.W - 6, 1), Color(bg, a))
+		c.draw_rect(Rect2(0, view.end.y - 1 - k, C.W - 6, 1), Color(bg, a))
 	ui.text("상점", C.W / 2, 10, {"size": "l", "align": "center", "color": Color("ffe9a0")})
 	var st: String = "%d" % int(app.save.d.stones)
 	var sw: float = 14.0 + ui.width(st, "s")
 	ui.tex(app.assets.icons.stone, C.W / 2 - sw / 2.0, 37)
 	ui.text(st, C.W / 2 - sw / 2.0 + 14.0, 38, {"size": "s", "color": Color("7fe8ff")})
-	for i in list.size():
-		if not _visible(i): continue
-		if list[i].it.kind == "bundle": _draw_bundle(c, i)
-		else: _draw_item(c, i)
 	var ms := _max_scroll()
 	if ms > 0.0:
 		c.draw_rect(Rect2(C.W - 4, view.position.y, 2, view.size.y), Color(0.25, 0.2, 0.35))
