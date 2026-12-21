@@ -141,12 +141,18 @@ class Player:
 	var picked: Array = []
 	var upgrades: Array = []
 	var graze_n := 0
+	# 결과 화면 기록 (호스트가 센다): 보스·일반 적에게 준 피해, 맞은 수, 결계로 막은 수, 지운 탄, 대시·버스트 수
+	var tl: Array = []         # 딜량 그래프: 일정 간격마다 그때까지 준 피해 합
+	var st := {"dmg_b": 0.0, "dmg_f": 0.0, "hit": 0, "ward": 0, "clr": 0, "dash": 0, "burst": 0}
 	var dodge_n := 0               # 이번 대시로 피한 탄 수 (게이지가 되는 수에 상한이 있다)
 	var vel := Vector2.ZERO        # 얼음 바닥에서 미끄러질 때의 속도
 	var contact_t := 0.0           # 대시가 끝난 뒤 적 몸에 닿아도 맞지 않는 남은 시간
 	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
 
+var _tl_t := 0.0
+var _final_stats: Array = []   # 게스트: 호스트가 끝에 보낸 기록
+var _clr_who := -1      # 지금 움직이는 캐릭터 번호: 그 캐릭터 스크립트가 지운 탄을 그 사람 몫으로 센다
 var W := float(C.W)
 var H := float(C.H)
 var app
@@ -254,7 +260,8 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		for u in p.upgrades: p.up[u.id] = 0
 		players.append(p)
 	me = players[me_idx]
-	max_lives = me.def.stats.max_hp + (C.COOP.lives_bonus if players.size() > 1 else 0)
+	# 코옵은 공용 목숨 C.COOP.lives 로 시작한다 (강화로 얻는 체력은 공용에 더해진다)
+	max_lives = C.COOP.lives if players.size() > 1 else me.def.stats.max_hp
 	lives = max_lives
 	for p in players: p.def.init(self, p)
 	if auth: begin_zone()
@@ -266,6 +273,7 @@ func on(ev_name: String, fn: Callable) -> void:
 	_handlers[ev_name].append(fn)
 
 func emit(ev_name: String, a = null, b = null) -> void:
+	if auth and (ev_name == "dash" or ev_name == "burst") and a is Player: a.st[ev_name] += 1
 	for fn in _handlers.get(ev_name, []): fn.call(a, b)
 
 ## 캐릭터 고유 사건: 호스트가 정한 것(무작위 결과 등)을 게스트에 알린다. 게스트는 캐릭터 스크립트의 on_kit(g, p, data) 로 받는다
@@ -319,13 +327,22 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	decoys = decoys.filter(func(d): return d.t > 0.0)
 	for p in players:
 		if p.mom_t > 0.0: p.mom_t -= dt
-	for p in players: _update_player(p, ctrl)
+	# 결과 화면의 딜량 그래프: C.STATS.step 초마다 그때까지 준 피해를 적어 둔다 (호스트)
+	if auth:
+		_tl_t += dt
+		if _tl_t >= C.STATS.step:
+			_tl_t -= C.STATS.step
+			for p in players: p.tl.append(int(p.st.dmg_b + p.st.dmg_f))
+	for p in players:
+		_clr_who = p.idx
+		_update_player(p, ctrl)
+	_clr_who = -1
 	for r in rings:
 		r.t += dt
 		r.r += r.speed * dt
 		if auth:
 			for b in bul:
-				if not b.dead and Vector2(b.x - r.x, b.y - r.y).length() < r.r: clear_bullet(b)
+				if not b.dead and Vector2(b.x - r.x, b.y - r.y).length() < r.r: clear_bullet(b, r.get("who", -1))
 		if r.t > r.life: r.dead = true
 	_update_foes()
 	if not frozen: _update_shots()
@@ -526,9 +543,29 @@ func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
 	mid_done = true
 	_enter_zone()
 
+## 결과 화면 기록: 사람마다 st 에 스침 수를 더한 사전
+func stats() -> Array:
+	if not _final_stats.is_empty(): return _final_stats
+	var r := []
+	for p in players:
+		var d: Dictionary = p.st.duplicate()
+		d.graze = p.graze_n
+		d.tl = p.tl + [int(p.st.dmg_b + p.st.dmg_f)]
+		r.append(d)
+	return r
+
+func set_stats(a: Array) -> void:
+	_final_stats = a
+	for i in min(a.size(), players.size()):
+		players[i].st = a[i].duplicate()
+		players[i].st.erase("graze")
+		players[i].st.erase("tl")
+		players[i].tl = a[i].get("tl", [])
+		players[i].graze_n = int(a[i].get("graze", players[i].graze_n))
+
 func _end(result: String) -> void:
 	ended = result
-	out.append(["e", result, score])
+	out.append(["e", result, score, stats()])
 
 ## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만)
 func next_zone(to := "") -> void:
@@ -703,7 +740,10 @@ func do_burst(p: Player) -> void:
 	p.gauge = 0.0
 	p.inv = max(p.inv, 3.0)
 	burst_anim(p)
+	var prev_who := _clr_who
+	_clr_who = p.idx
 	p.def.burst(self, p)
+	_clr_who = prev_who
 	emit("burst", p)
 	out.append(["u", p.idx])
 
@@ -1094,6 +1134,8 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
 	if e.vuln_t > 0.0: k *= 1.0 + e.vuln_k
 	dmg *= k
+	if owner >= 0 and owner < players.size():
+		players[owner].st["dmg_b" if e.boss else "dmg_f"] += min(dmg, max(e.hp, 0.0))
 	e.hp -= dmg
 	e.last_src = src
 	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)
@@ -1472,8 +1514,11 @@ func announce(text: String, color := "ffffff", dur := 1.2) -> void:
 	if auth: out.append(["an", text, color, dur])
 	ann = {"text": text, "color": Color(color), "t": 0.0, "dur": dur}
 
-func clear_bullet(b: Bullet) -> void:
+## who: 지운 사람 (결과 화면 기록). -1 이면 지금 움직이는 캐릭터(_clr_who), -2 면 세지 않는다 (피격으로 지워진 탄)
+func clear_bullet(b: Bullet, who := -1) -> void:
 	if b.dead or not auth: return
+	if who == -1: who = _clr_who if _clr_who >= 0 else (0 if players.size() == 1 else -1)
+	if who >= 0 and who < players.size(): players[who].st.clr += 1
 	_drop_bullet(b)
 	score += C.SCORE.clear
 	if fx.size() < 60: add_fx("hit", b.x, b.y)
@@ -1493,7 +1538,7 @@ func clear_all() -> void:
 
 ## (x, y)에서 퍼져 나가며 탄을 지우는 고리.
 func clear_ring(x: float, y: float, speed: float, life: float) -> void:
-	rings.append({"x": x, "y": y, "r": 0.0, "t": 0.0, "speed": speed, "life": life, "dead": false})
+	rings.append({"x": x, "y": y, "r": 0.0, "t": 0.0, "speed": speed, "life": life, "dead": false, "who": _clr_who})
 
 # ══ 피격
 ## 자기 기체가 맞았다. 호스트면 바로 처리하고, 게스트면 호스트에 알린다.
@@ -1515,22 +1560,29 @@ func _evade(p: Player, src) -> bool:
 func hit_player(p: Player) -> void:
 	if dead: return
 	if app != null and app.dbg.god: return   # 콘솔 /god
-	if p.ward > 0:
+	# 수호 결계는 코옵에서 공용이다: 자기 것이 없으면 동료의 결계가 대신 맞는다
+	var wp: Player = p
+	if wp.ward <= 0:
+		for q in players:
+			if q.ward > 0: wp = q; break
+	if wp.ward > 0:
 		# 수호 결계가 대신 맞는다: 체력은 그대로, 무적과 탄 지우기는 똑같이
-		p.ward -= 1
+		wp.ward -= 1
+		p.st.ward += 1
 		p.inv = C.INV_TIME + p.mods.inv
 		_ward_fx(p)
 		var wr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
 		for b in bul:
-			if Vector2(b.x - p.x, b.y - p.y).length() < wr: clear_bullet(b)
-		out.append(["pw", p.idx, p.ward])
+			if Vector2(b.x - p.x, b.y - p.y).length() < wr: clear_bullet(b, -2)
+		out.append(["pw", p.idx, wp.ward, wp.idx])
 		return
 	lives -= 1
+	p.st.hit += 1
 	p.inv = C.INV_TIME + p.mods.inv
 	_hit_fx(p)
 	var cr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
 	for b in bul:
-		if Vector2(b.x - p.x, b.y - p.y).length() < cr: clear_bullet(b)
+		if Vector2(b.x - p.x, b.y - p.y).length() < cr: clear_bullet(b, -2)
 	gain(p, C.GAUGE.on_hit)
 	emit("playerHit", p)
 	out.append(["ph", p.idx, lives])
@@ -1595,7 +1647,7 @@ func _update_shots() -> void:
 				if s.trail.size() > s.trail_len: s.trail.pop_back()
 		if s.has("clear") and auth:
 			for b in bul:
-				if not b.dead and Vector2(b.x - s.x, b.y - s.y).length() < s.clear: clear_bullet(b)
+				if not b.dead and Vector2(b.x - s.x, b.y - s.y).length() < s.clear: clear_bullet(b, s.owner)
 		for e in foes:
 			if e.dead or Vector2(e.x - s.x, e.y - s.y).length() > e.r + s.r: continue
 			if s.get("pierce", false):
@@ -1941,6 +1993,7 @@ func apply_event(e: Array) -> void:
 		"e":
 			ended = e[1]
 			score = e[2]
+			if e.size() > 3: set_stats(e[3])
 		"ph":
 			var p: Player = players[e[1]]
 			lives = e[2]
@@ -1963,7 +2016,7 @@ func apply_event(e: Array) -> void:
 			if kp.def.has_method("on_kit"): kp.def.on_kit(self, kp, e[2])
 		"pw":
 			var wp: Player = players[e[1]]
-			wp.ward = e[2]
+			players[e[3] if e.size() > 3 else e[1]].ward = e[2]
 			wp.inv = C.INV_TIME + wp.mods.inv
 			_ward_fx(wp)
 		"m":

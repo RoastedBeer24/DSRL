@@ -34,6 +34,7 @@ var fork := {"name": "눈먼 가지의 틈", "col": "b47aff", "orbs": ["e8e4ff",
 const VIO := "b47aff"     # 균열 보라 (보스 색)
 const WHT := "e8e4ff"     # 매의 흰빛
 const GOLD := "c8a24a"    # 삼킨 수리의 금빛
+const WIND := "7fd8cc"    # 돌풍의 청록 (탄에 없는 색: 흰·금·보라 깃과 헷갈리지 않게)
 const INK := Color(0.02, 0.01, 0.06)
 
 const K := {
@@ -278,7 +279,7 @@ static func gust(g, e) -> void:
 	e.v.gk = int(e.v.get("gk", g.rng.randi() % 2)) + 1
 	var right: bool = e.v.gk % 2 == 0
 	var pa: float = 0.0 if right else PI
-	g.beam(-10.0, g.H / 2.0, 0.0, {"warn": K.wd_warn, "life": K.wd_life, "width": g.H + 20.0, "len": g.W + 20.0, "color": GOLD, "style": "x-wind",
+	g.beam(-10.0, g.H / 2.0, 0.0, {"warn": K.wd_warn, "life": K.wd_life, "width": g.H + 20.0, "len": g.W + 20.0, "color": WIND, "style": "x-wind",
 		"noflash": true, "deny": "wind", "push": K.wd_push, "pa": pa})
 	g.sfx("warn", 0.2, 0.35, true)
 	e.v.gt0 = e.pt + K.wd_warn
@@ -571,7 +572,7 @@ static func _draw_wind(c: CanvasItem, g, b) -> void:
 	var sh = g.A.fx.get("vedr-gust")
 	if sh != null:
 		var fr: int = int(g.time * sh.fps * (1.0 if on else 0.4)) % sh.n
-		var mod := Color(1, 1, 1, (0.8 if on else 0.28) * a)
+		var mod := Color(1, 1, 1, (0.45 if on else 0.22) * a)
 		if not right: c.draw_set_transform(Vector2(g.W, 0.0) + D.off, 0.0, Vector2(-1.0, 1.0))
 		for iy in 8:
 			for ix in 4:
@@ -585,13 +586,13 @@ static func _draw_wind(c: CanvasItem, g, b) -> void:
 		for yy in [150.0, 330.0]:
 			var tip := Vector2(ax + 6.0 * sgn, yy)
 			var fa: float = ka * (1.0 - absf(u - 0.5) * 2.0)
-			c.draw_line(tip + Vector2(-8.0 * sgn, -8.0) + D.off, tip + D.off, Color(Color(GOLD), fa), 2.0)
-			c.draw_line(tip + Vector2(-8.0 * sgn, 8.0) + D.off, tip + D.off, Color(Color(GOLD), fa), 2.0)
+			c.draw_line(tip + Vector2(-8.0 * sgn, -8.0) + D.off, tip + D.off, Color(Color(WIND), fa), 2.0)
+			c.draw_line(tip + Vector2(-8.0 * sgn, 8.0) + D.off, tip + D.off, Color(Color(WIND), fa), 2.0)
 	var txt: String = ("곧 돌풍 " if not on else "돌풍 ") + ("▶" if right else "◀")
 	if not right: txt = "◀ " + ("곧 돌풍" if not on else "돌풍")
 	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	var ta: float = a * (1.0 if on or int(b.t * 8.0) % 2 == 0 else 0.5)
-	c.draw_string(FONT, Vector2(g.W / 2.0 - tw / 2.0, 240.0) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.9, 0.6, 0.9 * ta))
+	c.draw_string(FONT, Vector2(g.W / 2.0 - tw / 2.0, 240.0) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Color(WIND), 0.9 * ta))
 
 ## 급강하: 예고 동안 줄에 금빛 실이 걸리고(vedr-dive) 그 줄을 수리의 그림자가 미리 지나간다(잔상). 찍히는 동안은 진한 그림자가 내리꽂히고 줄이 빛난다(vedr-dive-on)
 static func _draw_dive(c: CanvasItem, g, b) -> void:
