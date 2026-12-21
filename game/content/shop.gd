@@ -25,6 +25,12 @@ const ITEMS := [
 		"color": "ffcf6a", "cutin": ["5a1020", "c8303e", "ffd77a"]},
 	{"id": "kuroha-oiran", "kind": "skin", "char": "kuroha", "name": "키츠네 오이란 쿠로하", "asset": "kuroha-oiran",
 		"color": "d8a0ff", "cutin": ["2a0f3e", "7a3cb0", "ffd27a"]},
+	{"id": "sun-set", "kind": "bundle", "name": "태양신 세트", "items": ["nefer-sun", "saha-sun"], "off": C.BUNDLE_OFF,
+		"art": "sun-set", "color": "ffd24a"},
+	{"id": "nefer-sun", "kind": "skin", "char": "nefer", "name": "태양신의 무녀 네페르", "asset": "nefer-sun",
+		"color": "ffd24a", "cutin": ["3a2408", "c89020", "ffe8a0"]},
+	{"id": "saha-sun", "kind": "skin", "char": "saha", "name": "태양신의 이빨 사하", "asset": "saha-sun",
+		"color": "e0b060", "cutin": ["1a1424", "5a3a8a", "ffd27a"]},
 ]
 
 static func all() -> Array:

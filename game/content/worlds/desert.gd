@@ -1,4 +1,4 @@
-# 태양의 사막: 모래 폭풍 속 황금 신전. 보스는 태양신의 무녀 네페르 (수치·패턴은 초안)
+# 태양의 사막: 모래 폭풍 속 황금 신전. 보스는 우제트의 대신관 네페르 (수치·패턴은 초안)
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
@@ -168,7 +168,7 @@ const NE3 := {"co_n": 14, "co_r": 60.0, "co_ghost": 0.9, "co_hold": 1.2, "co_sp"
 	"sp_iv": 0.16, "sp_step": 0.37, "sp_v": 92.0}
 
 var boss := {
-	"id": "nefer", "name": "네페르", "title": "태양신의 무녀", "color": "ffd24a", "music": "boss-nefer",
+	"id": "nefer", "name": "네페르", "title": "우제트의 대신관", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 16.0, "score": 5000,
 	"phase_names": ["태양의 눈", "모래 폭풍", "일식"],
