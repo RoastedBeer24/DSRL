@@ -26,7 +26,7 @@ const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
 const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
 const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
-const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누를 때마다 다음 단계 (연 단계까지, 0 은 끔). 키 [ ]
+const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누르면 심도 창(depth.gd). 키 [ ] 는 바로 한 단계씩
 
 func _init(a) -> void:
 	app = a
@@ -146,7 +146,11 @@ func update(dt: float) -> void:
 	var dmax: int = int(app.save.d.get("depth_max", 0))
 	if dmax > 0:
 		var dd := 0
-		if inp.tapped(DEPTH_BTN) or inp.key_hit(KEY_BRACKETRIGHT): dd = 1
+		if inp.tapped(DEPTH_BTN):
+			app.snd.play("select")
+			app.push(load("res://game/scenes/depth.gd").new(app))
+			return
+		if inp.key_hit(KEY_BRACKETRIGHT): dd = 1
 		elif inp.key_hit(KEY_BRACKETLEFT): dd = -1
 		if dd != 0:
 			app.save.d.depth = posmod(int(app.save.d.get("depth", 0)) + dd, dmax + 1)
