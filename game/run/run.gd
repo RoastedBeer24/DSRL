@@ -25,6 +25,7 @@ class Bullet:
 	var target := 0
 	var bounce := 0            # 벽에서 튕기는 횟수
 	var fuse := 0.0            # 이 시간이 지나면 터진다 (on_fuse)
+	var pol := 0               # 음양: 1 흰(:white), -1 검은(:dark), 0 그 밖. 기체의 음양(Run.polar)과 같으면 맞지 않고 지나간다
 	var nopop := false         # 터질 때 기본 터짐 그림(pop)을 붙이지 않는다 (글리치로 사라지는 탄 등, 콘텐츠가 고유 이펙트를 붙일 때)
 	var wa := 0.0              # 물결: 진행 방향이 ±wa 라디안으로 흔들린다
 	var wf := 0.0              # 물결 빠르기 (rad/s)
@@ -56,6 +57,8 @@ class Beam:
 	var wave := 0              # 은실이 튕길 때의 정상파 반파 수 (마디마다 금 매듭). 0 이면 양끝만 고정
 	var deny := ""             # 조작 금지 구역(판정 없음): "dash" 안에서 대시를 시작할 수 없다, "focus" 안에서 저속이 안 된다 (균열의 시안)
 	var speed := 1.0           # 금지 구역 안에서의 이동 속도 배율
+	var nodash := false        # 이 구역 안에서는 대시도 못 한다 (deny 가 무엇이든)
+	var to := Vector2.ZERO     # 끌어당기는 구역(deny "pull")의 중심: 안에 있는 기체를 이쪽으로 초당 push 만큼 끈다
 	var push := 0.0            # 바람 구역(deny "wind", 판정 없음): 안에 있는 기체를 pa 쪽으로 초당 push 만큼 민다 (균열의 베드르폴니르)
 	var pa := 0.0              # 바람이 미는 방향
 	var noflash := false       # 켜지는 순간의 출발점 섬광(efx-flash)을 붙이지 않는다 (균열의 시안 삭제 칸처럼 보스가 직접 그리는 판정 칸)
@@ -195,6 +198,7 @@ var dim_id := ""               # 지금 열려 있는 세계 id (배경에 스�
 var tstop := {}                # 시간 정지 (time_stop). 비어 있으면 없음: t 지난 초, hold 멈춰 있는 초, x·y 물결 중심, caster 멈춘 시간 속에서도 움직이는 적 id
 var frozen := false            # 지금 세계가 멈춰 있다: 시전자 말고는 적·탄·내 탄·이펙트·광선이 그대로 선다. 기체만 움직인다
 var boss: Foe
+var polar := 0                  # 기체의 음양 (균열의 코하쿠): 1 양(흰 탄이 지나감), -1 음(검은 탄이 지나감), 0 없음. 둘이 함께 쓴다
 var world
 var zone_boss: Dictionary = {}  # 이번 구역에 나올 구역 보스 정의 (세계에 보스가 여럿이면 무작위, pick_zone_boss)
 var layer_force := -1           # 시험용: 보스 패턴 겹 수를 이 값으로 (play.gd 의 layers0~2, 도감 미리보기)
@@ -271,6 +275,13 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 func on(ev_name: String, fn: Callable) -> void:
 	if not _handlers.has(ev_name): _handlers[ev_name] = []
 	_handlers[ev_name].append(fn)
+
+## 기체의 음양을 정한다 (호스트가 정하고 게스트에 알린다)
+func set_polar(v: int) -> void:
+	if polar == v: return
+	polar = v
+	if auth: out.append(["pl", v])
+	emit("polar", v)
 
 func emit(ev_name: String, a = null, b = null) -> void:
 	if auth and (ev_name == "dash" or ev_name == "burst") and a is Player: a.st[ev_name] += 1
@@ -524,6 +535,7 @@ func setup_test_battle(def: Dictionary, w, mid_i: int, zone_n: int) -> void:
 	for e in foes: e.dead = true
 	foes.clear()
 	boss = null
+	polar = 0
 	clear_all()
 	zone = clampi(zone_n, 1, C.ZONES + 1) - 1
 	is_final = zone >= C.ZONES
@@ -671,6 +683,10 @@ func _ctrl_zone(p: Player) -> void:
 		if b.deny == "dash": p.deny_dash = true
 		elif b.deny == "focus": p.deny_focus = true
 		elif b.deny == "wind": p.zone_push += Vector2.from_angle(b.pa) * b.push
+		elif b.deny == "pull":
+			var dv := Vector2(b.to.x - p.x, b.to.y - p.y)
+			if dv.length() > 4.0: p.zone_push += dv.normalized() * b.push
+		if b.nodash: p.deny_dash = true
 		p.zone_sp = max(p.zone_sp, b.speed)
 
 func dash_k(p: Player) -> float:
@@ -997,6 +1013,7 @@ func _update_boss(e: Foe) -> void:
 				e.dead = true
 				_foe_by_id.erase(e.id)
 				boss = null
+				polar = 0
 				emit("bossGone", e)
 				out.append(["bg"])
 
@@ -1287,6 +1304,7 @@ func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String
 	b.id = id
 	b.x = x; b.y = y; b.ang = ang; b.sp = sp
 	b.b = A.bullets[kind]
+	b.pol = 1 if kind.ends_with(":white") else (-1 if kind.ends_with(":dark") else 0)
 	b.av = o.get("av", 0.0)
 	b.acc = o.get("acc", 0.0)
 	b.mx = o.get("max", 0.0)
@@ -1331,6 +1349,8 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.deny = o.get("deny", "")
 	b.speed = o.get("speed", 1.0)
 	b.push = o.get("push", 0.0)
+	b.nodash = o.get("nodash", false)
+	b.to = o.get("to", Vector2.ZERO)
 	b.pa = o.get("pa", 0.0)
 	beams.append(b)
 
@@ -1391,6 +1411,7 @@ func _update_bullets() -> void:
 				p.dodge_n += 1
 				_graze(p, C.DODGE.n_up if dg > 0 else C.DODGE.n, b)
 		elif d < b.b.r + p.def.stats.hit_r:
+			if polar != 0 and b.pol == polar: continue   # 같은 빛깔(음양)의 탄은 스쳐 지나간다 (균열의 코하쿠)
 			if p.inv <= 0.0 and not god:
 				if _evade(p, b): continue   # 캐릭터가 이 탄을 피했다 (on_hit 훅). 탄은 그대로 날아간다
 				_drop_bullet(b)
@@ -1975,6 +1996,7 @@ func apply_event(e: Array) -> void:
 				_foe_by_id.erase(boss.id)
 				emit("bossGone", boss)
 				boss = null
+				polar = 0
 		"z":
 			zone = e[1]
 			is_final = zone >= C.ZONES
@@ -1990,6 +2012,9 @@ func apply_event(e: Array) -> void:
 			if e.size() > 1: lives = e[1]
 			emit("zoneClear")
 		"hl": lives = e[1]
+		"pl":
+			polar = int(e[1])
+			emit("polar", polar)
 		"e":
 			ended = e[1]
 			score = e[2]

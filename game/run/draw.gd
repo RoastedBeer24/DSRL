@@ -104,7 +104,25 @@ static func field(c: CanvasItem, g) -> void:
 	_env(c, g)
 	for p in g.players:   # 캐릭터가 탄 위에 그리는 것 (화면을 덮는 연출: 우로보로스의 턱)
 		if not p.gone and p.def.has_method("draw_over"): p.def.draw_over(c, g, p)
+	if g.polar != 0:
+		for p in g.players: _polar_aura(c, g, p)
 	for p in g.players: _hitbox(c, g, p)
+
+## 기체의 음양 (균열의 코하쿠): 둘레에 흰(양)·검은(음) 고리와 도는 점 셋. 같은 빛깔 탄은 지나간다
+static func _polar_aura(c: CanvasItem, g, p) -> void:
+	if p.gone or g.dead: return
+	var q := Vector2(p.x, p.y) + off
+	var yang: bool = g.polar > 0
+	var col: Color = Color(0.96, 0.94, 1.0) if yang else Color(0.05, 0.0, 0.06)
+	var rim := Color("ff6a9a")
+	var r: float = 15.0 + sin(g.time * 6.0) * 1.0
+	c.draw_arc(q, r + 1.5, 0.0, TAU, 32, Color(rim, 0.55), 1.0, true)
+	c.draw_arc(q, r, 0.0, TAU, 32, Color(col, 0.85), 2.5, true)
+	for i in 3:
+		var a: float = g.time * (2.0 if yang else -2.0) + i * TAU / 3.0
+		var d := q + Vector2.from_angle(a) * r
+		c.draw_circle(d, 2.2, col)
+		c.draw_circle(d, 1.0, Color(0.05, 0.0, 0.06) if yang else Color(0.96, 0.94, 1.0))
 
 ## 보스 페이즈에 딸린 환경: 모래 폭풍(가로로 흩날리는 모래), 어둠(내 기체 둘레만 보인다)
 static func _env(c: CanvasItem, g) -> void:
