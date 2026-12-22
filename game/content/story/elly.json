@@ -3908,7 +3908,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 귀에 바람 들어가."
    },
    {
@@ -3953,7 +3953,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "전하지 마. 칭찬한 거 아니야. 당연한 걸 말한 거지."
    },
    {

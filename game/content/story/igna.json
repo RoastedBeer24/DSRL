@@ -3950,7 +3950,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "정직? 걔가? 하. 그건 걔 장점이 맞긴 해."
    },
    {
@@ -4005,7 +4005,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 덥다고."
    },
    {
@@ -4050,7 +4050,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "귀찮은 성격이네. 우리 변태만큼."
    },
    {

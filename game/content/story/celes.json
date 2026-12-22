@@ -3358,7 +3358,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "사서. 그, 그 얘기는 됐고. 여긴 그쪽 하늘 아니잖아. 바람도 좋고."
    },
    {
@@ -3423,7 +3423,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 손 내려. 앉아 있을 테니까."
    },
    {
@@ -3463,7 +3463,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "보고해도 돼. 아무렇지도 않아. 정말로. 근데 오늘은 좀."
    },
    {

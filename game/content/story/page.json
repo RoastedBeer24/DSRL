@@ -4752,7 +4752,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그 녀석이 보냈어? 아니면 됐어. 물은 거 아니야. 요새 어디 있는지도 관심 없어."
    },
    {
@@ -4829,7 +4829,7 @@
    [
     {
      "who": "boss",
-     "face": "flustered",
+     "face": "pout",
      "text": "하지 마. 그 녀석한텐 말하지 마."
     },
     {
@@ -4877,7 +4877,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그 변태는. 잘 있어?"
    },
    {

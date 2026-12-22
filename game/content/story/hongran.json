@@ -3751,7 +3751,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "걔가 그런 소리를 해? 너한테?"
    },
    {
@@ -3816,7 +3816,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 시끄러워."
    },
    {

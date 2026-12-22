@@ -3900,7 +3900,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "됐어. 그만."
    },
    {
@@ -3940,7 +3940,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "좋아하니까 싫은 거야. 가. 찾는다는 애 찾아."
    }
   ]

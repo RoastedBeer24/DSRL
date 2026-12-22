@@ -4497,7 +4497,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "무섭긴 누가. 귀찮을 뿐이야. 내려가. 손가락 하나면 돼."
    }
   ],
@@ -4557,7 +4557,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "오늘은, 귀찮았어."
    },
    {
@@ -4597,7 +4597,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "안 했어. 무서운 녀석은 그냥 부르는 말이야."
    },
    {

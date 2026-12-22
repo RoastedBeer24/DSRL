@@ -4257,7 +4257,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "못 알아들었어? 하나도?"
    },
    {
@@ -4322,7 +4322,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 이마 종이 펄럭이는 거 거슬려."
    },
    {
@@ -4367,7 +4367,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "안 내려가. 같이 먹는 것도 귀찮아."
    },
    {

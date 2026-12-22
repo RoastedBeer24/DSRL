@@ -4010,7 +4010,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "정의하지 마. 책이야. 말이 반쯤 가려지는."
    },
    {
@@ -4070,7 +4070,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 그 날개 시끄러워."
    },
    {
@@ -4120,7 +4120,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "분류하지 마. 가."
    }
   ]

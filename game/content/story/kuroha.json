@@ -4285,7 +4285,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "아, 됐어. 그만해."
    },
    {
@@ -4320,7 +4320,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "말 안 할 거면 처음부터 입에 올리지 마."
    },
    {
