@@ -4065,6 +4065,140 @@
    }
   ]
  },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뜨거운 분이네요. 꽃이 마르겠어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "마르면 물을 주거라. 너는 누구냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 꽃을 꽂아요. 당신은 위만 보는 눈이네요."
+   },
+   {
+    "who": "me",
+    "face": "proud",
+    "text": "이그나다. 위에 있는 것을 끌어내리는 게 내 일이다."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "아직 한 번도 못 끌어내렸죠. 그 위의 것을."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "누구에게 들었느냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "들여다봤어요. 볕 드는 데서 자는 큰 것. 그 밑에서 매번 지는 당신."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "매번이 아니다. 아직이다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "흠 없는 건 그쪽이고, 흠투성이는 당신이에요. 그 덤비는 버릇, 잘라 줄까요."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "자를 수 있으면 잘라 보거라. 불은 잘리지 않는다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자를 보세요. 불이라면 알 텐데."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "가짜 불은 냄새가 없구나."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 그 위의 것만큼은 되나요."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "견주지 마라. 그건 내가 한다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 강함이에요. 당신이 바라는 거."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "내가 바라는 건 이기는 거다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "불에 그을렸네요. 꽃잎이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서서 받는구나. 그건 인정하마."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "앉으면 흠이니까요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "흠, 흠. 지는 것도 흠이냐."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "가장 큰 흠이죠. 그래서 다들 잘라 냈어요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나는 수없이 졌다. 그래도 덤빈다. 잘라 냈으면 여기 없었겠지."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "그게 흠이라는 거예요. 아름답지 않아."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "아름다운 건 금덩이한테 물어라. 나는 위로 간다."
+   }
+  ]
+ },
  "igna": {
   "meet": [
    {

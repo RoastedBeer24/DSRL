@@ -159,7 +159,7 @@ func _wait() -> void:
 		if not q.gone and int(q.get_meta("chose", -1)) != g.pick_n: return
 	# 마지막 일반 구역 뒤: 히든 세계가 열려 있으면 갈림길에서 고른다 (코옵은 호스트가 고른다)
 	if not mid and g.zone == C.ZONES - 1:
-		var opts: Array = preload("res://game/content/index.gd").hidden_open(app.save.d, g.run_worlds, play.coop)
+		var opts: Array = preload("res://game/content/index.gd").hidden_open(app.save.d, g.run_worlds, play.coop, g.rush)
 		if not opts.is_empty():
 			app.pop()
 			app.push(load("res://game/scenes/fork.gd").new(app, play, opts))

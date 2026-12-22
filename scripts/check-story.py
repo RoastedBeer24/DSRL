@@ -4,7 +4,8 @@
   python3 scripts/check-story.py [캐릭터 id ...]
 
 - JSON 이 읽히는지, 보스마다 meet/shift/defeat 가 있는지
-- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐·균열의 코하쿠·균열의 시안·균열의 우로보로스·균열의 베드르폴니르·시페르비아 3)
+- shift 개수가 보스 정의의 페이즈 수와 맞는지 (구역 보스 2, 니힐·균열의 코하쿠·균열의 시안·균열의 우로보로스·균열의 베드르폴니르·시페르비아·와카모 3)
+- 보스 러시 전용 구역(story-ids.json 의 "rush": true, 와카모의 뜰)은 구역 입장 대화(_zones)를 두지 않는다
 - face 가 그 인물에게 있는 표정인지
     보스: assets/bosses/<id>-portrait-<표정>.png
     플레이어: 초상화 파일 + 캐릭터 스크립트의 face_alias
@@ -32,6 +33,7 @@ IDS = json.load(open(os.path.join(ROOT, "scripts/story-ids.json"), encoding="utf
 MIDS = {m[0] for z in IDS["zones"].values() for m in z["mids"]}
 BOSSES = {b[0] for z in IDS["zones"].values() for b in z["bosses"]}
 PEOPLE = MIDS | BOSSES | set(IDS["chars"])     # 입장 대화·후일담에 나올 수 있는 인물
+ZONES = {k for k, z in IDS["zones"].items() if not z.get("rush")}   # 입장 대화가 있는 구역 (러시 전용 구역은 뺀다)
 
 
 def boss_faces(bid):
@@ -74,7 +76,7 @@ def me_faces(cid):
 
 def phases():
     """보스 id → shift 개수. 니힐·히든 보스는 3, 나머지는 2."""
-    return {"nihil": 3, "kohaku_rift": 3, "cyan_rift": 3, "ouroboros_rift": 3, "vedrfolnir_rift": 3, "siferbia": 3}
+    return {"nihil": 3, "kohaku_rift": 3, "cyan_rift": 3, "ouroboros_rift": 3, "vedrfolnir_rift": 3, "siferbia": 3, "wakamo": 3}
 
 
 def main():
@@ -154,8 +156,8 @@ def main():
         if new_fmt and total and dots / total > 0.1:
             print(f"[{cid}] 말줄임표로 여는 줄이 {dots}/{total} (열 줄에 하나까지)"); warn += 1
         zs = doc.get("_zones", {})
-        if new_fmt and set(zs) != set(IDS["zones"]):
-            print(f"[{cid}/_zones] 구역 다름 {sorted(set(zs) ^ set(IDS['zones']))}"); bad += 1
+        if new_fmt and set(zs) != ZONES:
+            print(f"[{cid}/_zones] 구역 다름 {sorted(set(zs) ^ ZONES)}"); bad += 1
         for wid, z in zs.items():
             if isinstance(z, dict):
                 if z.get("face") not in mf:

@@ -4976,5 +4976,144 @@
     "text": "불 뿜지 말라고 해. 머리 탄다."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "새끼 용을 데려왔네요. 불은 아직 못 다루죠?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "이글이 말이야? 다뤄! 가끔 내 머리를 태우긴 하는데."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "그건 다루는 게 아니에요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나는 루카. 용기사 견습이야. 누나는?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 견습이라. 덜 자란 가지군요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "가지가 뭔지 몰라도 칭찬 같네."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "칭찬 아니에요. 덜 자란 건 흠이에요. 넘어지고, 다치고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "넘어지는 건 맞아. 계단 셋째 굽이에서 매일. 그래도 매일 올라가."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "매일 넘어지는데 매일 올라가요? 왜죠."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "몰라. 올라가다 보면 알겠지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "후후. 그 대답은 나도 알고 싶네요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자 있는 불만 진짜예요."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "이글아, 그림자 없는 건 먹지 마!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 넘어지지 말아요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "넘어지면 다시 서면 돼."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 강함은 이런 거예요."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "멋있다. 근데 재미없어 보여."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "견습한테 꺾였네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꺾은 거 아니야. 이긴 거지. 기사는 쓰러진 상대를 꺾지 않는대."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "쓰러지지 않았어요. 꽃잎이 하나 졌을 뿐."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "나도 넘어진 거 아니고 쉬는 거라고 해. 셋째 굽이에서."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "당신이랑 나를 같은 데 꽂지 말아요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "누나 손 떨려. 괜찮아?"
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요, 견습. 다 자라면 그때 다시 봐요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "다 자라면 이그나 님부터 이길 거야. 누나는 그다음!"
+   }
+  ]
  }
 }

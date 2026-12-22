@@ -4345,6 +4345,155 @@
    }
   ]
  },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흠 없는 애가 왔구나. 그 거미가 공들였어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "칭찬이면 사양할게. 누구야, 너."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모. 꽃을 꽂고 있었어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그 여우. 스승 앞에서 그 이름 나오면 다들 입 다물던."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "다들 작게 불러 주더구나. 고맙게도."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흰 애는 같이 안 왔니? 요새 많이 피었던데."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "그 바보는 왜. 들여다봤어? 걔를?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "되찾으려는 것뿐이야. 아직 덜 핀 걸 내려놨었거든."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "되찾아? 걔가 언제 네 거였는데."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "후후. 그 거미한테 물어보렴."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "너는 흠이 없지. 그래서 볼 게 없어. 다 핀 꽃은 질 일만 남았거든."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "말 돌리지 마. 걔한테 손대면 가만 안 둬."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "그림자를 보렴. 너는 잘 알 텐데."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "그림자는 원래 내 쪽이야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "꼬리 아홉. 흠 없는 애한테는 이만큼은 해야지."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그 꼬리, 하나씩 자른다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "무녀의 일은 원래 이렇게 하는 거야."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "스승한테 배운 거랑 똑같네. 기분 나쁘게."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "다 핀 꽃한테 꺾이다니. 흠이네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꺾은 거 아니야. 다시 물을게. 그 바보는 왜."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네가 지키는 동안은 안 알려 줄래. 지키는 얼굴이 예뻐서."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "장난하지 마."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "장난 아니야. 너도 언젠가 그 애보다 작아질 거야. 그때도 옆에 있을 수 있을까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 바보가 크면 좋은 거지. 내가 비켜 주면 돼."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흠 하나 없는 대답이네. 재미없어라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가렴. 그 애한테는 전하지 말고."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "안 전해. 너 같은 걸 그 바보 귀에 넣을 이유가 없어."
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

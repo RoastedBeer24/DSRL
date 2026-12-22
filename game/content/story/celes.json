@@ -3478,6 +3478,150 @@
    }
   ]
  },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하얀 기사님. 길을 잃으셨나요."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "니베우스 기사단 단장 셀레스입니다. 길은 잃지 않았습니다. 여기는 어디입니까."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꽃이 지지 않는 뜰이에요. 내가 그렇게 만들었죠."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물을 사흘 넘게 갈지 않은 꽃병입니다. 그런데도 시든 꽃이 없군요."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "셈이 빠르시네요. 시든 건 다 잘랐어요. 흠은 두면 번지거든요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "병든 가지를 쳐 내는 것은 규정상 맞습니다. 그 점은 동의합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 동의하신다니 말인데, 기사님 망토 깃이 비뚤어졌어요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "이건, 이동 중에 생긴 것입니다. 정비 시간에 바로잡겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "흠은 지금 잘라야죠. 이리 오세요."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "거절합니다. 교전 절차에 들어갑니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "진짜 불엔 그림자가 따르죠."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "여우불 일곱, 그림자 둘. 대조합니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리를 세어 보세요. 셈이 빠르시니."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "아홉입니다. 회피 각을 다시 잡습니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "이게 흠 없는 거예요. 보이죠?"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "절차가, 지나치게 정확합니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "셈이 틀렸나 봐요. 내 쪽이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "교전 종료를 확인합니다. 부상은 없으십니까."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꽃잎 하나. 그 정도예요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "기록하겠습니다. '꽃잎 하나 낙하.'"
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "그런 걸 적어서 뭐 하게요."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "흠이 생긴 때를 적어 두면, 다음에 같은 흠을 막을 수 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "막으면 안 돼요. 그건 잘라야 하는 거예요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "잘라 낸 자리도 흠입니다. 규정 이전의 상식입니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가세요, 기사님. 깃은 꼭 고치고요. 거슬리니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그건, 알겠습니다."
+   }
+  ]
+ },
  "karakasa": {
   "meet": [
    {

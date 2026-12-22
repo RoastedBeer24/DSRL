@@ -4306,5 +4306,149 @@
     "text": "가. 일어나기 귀찮아. 배웅은 없어."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말이 없는 분이네요. 좋아요. 이 뜰엔 그게 어울려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "이름도 없이요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "마린. 됐나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 당신은 흠이 하나 있네요. 누구를 데리러 가는 눈."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "상관 마라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "데리러 가는 건 흠이에요. 기다리는 사람한테 매여 있으니까. 잘라 주면 가벼워질 텐데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가벼워지고 싶지 않다."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "고집도 흠이고요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래. 비켜라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자를 보세요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "보고 있다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 무겁죠."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 무겁다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 거예요, 이게."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그래서 아무도 없군."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "꽃잎이 졌네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "그게 다예요? 이겼으면 뭐라도 해요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "할 말 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "데리러 간다는 그 애는, 당신이 오는 걸 알아요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "모른다. 몰라도 간다. 노래가 끝나면 그 애는 객석을 본다. 비어 있어도 본다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그때 내가 거기 있어야 한다."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 그 얘기만 말이 기네요."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그 애 얘기는 길어진다. 가겠다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요. 흠을 달고."
+   }
+  ]
  }
 }

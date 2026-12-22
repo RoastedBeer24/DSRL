@@ -4916,5 +4916,139 @@
     "text": "말 안 한다니까요."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "날개 가루가 날리네요. 꽃에 묻으면 흠이 나요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "죄, 죄송해요. 페이지예요. 도서관 요정이에요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 종이 냄새가 좋은 아이네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "책을 많이 만져서 그래요. 여기 꽃은 이름이 있나요? 찾아보고 싶어서요."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "이름은 안 붙였어요. 붙이면 정이 들어서 못 자르니까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "자, 자르세요? 꽃을요?"
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "흠 있는 건요. 책도 그렇잖아요. 찢긴 장은 뜯어내야 깨끗하죠."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니에요. 찢긴 장은 붙여요. 뜯어내면 다음 장이 안 이어져요. 사서님이 그렇게 하세요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고집 있는 아이네요. 그 사서님 말이면 다 맞나요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다 맞진 않아요. 그래도 그건 맞아요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자 있는 쪽이 진짜예요."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "그, 그림자요? 어디요?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 몇 장까지 버틸까요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "한 장씩 넘기면 돼요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 한 권이에요, 이건."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "아무도 안 읽은 책 같아요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "꽃잎이 하나 떨어졌네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "주워도 돼요? 책 사이에 끼워 두려고요."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "흠을 책에 끼워서 뭐 하게요."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "눌러 말리면 안 시들어요. 지고 나서도요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "지고 나서도 안 시든다."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 그런 방법이 있었네요. 왜 몰랐을까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "책에 다 나와 있어요. 다음엔 빌려드릴게요. 연체만 안 하시면요."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요. 날개 가루는 털고."
+   }
+  ]
  }
 }

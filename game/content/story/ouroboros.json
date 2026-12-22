@@ -4556,5 +4556,149 @@
     "text": "안 넘봐. 내 자리도 추워서."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "큰 분이 오셨네요. 뜰이 좁아 보여요."
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "좁진 않은데 볕이 없네. 여기 주인이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 꽃을 꽂아요. 당신은 많이 삼킬 수 있는 분이죠."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그 얘기는 안 해. 안 삼키려고 누워 있는 거니까."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "아까워라. 다 삼키면 흠 없이 강할 텐데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "강해서 뭐 하게. 다 삼키면 같이 볕 쬘 사람이 없어."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "나는 삼켜졌어요. 내 재주한테. 그래서 이렇게 흠이 없죠."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그래 보이네. 꽃이 하나도 안 지는 거, 그거 멈춘 거야."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 멈춘 게 아니라 다 핀 거예요."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "다 피었으면 이제 질 차례지. 천천히 해. 거들어 줄게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자 있는 불을 고르세요."
+    },
+    {
+     "who": "me",
+     "face": "yawn",
+     "text": "다 먹으면 고를 필요도 없는데. 안 먹을게."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 하나쯤 삼켜 볼래요?"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "안 삼킨다고 했잖아."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 강함. 당신도 될 수 있었어요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "알아. 그래서 안 했어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "졌네요. 삼키지도 않는 용한테."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 삼켰으니까 이긴 거야. 삼켰으면 여기 아무것도 안 남았겠지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꽃잎이 지네요. 처음이에요."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "좋네. 이제 좀 뜰 같다."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "흠투성이 뜰이요?"
+   },
+   {
+    "who": "me",
+    "face": "yawn",
+    "text": "응. 나는 흠 있는 데서 자는 게 좋아. 바람도 들고."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "나는 그 재주를 다 받아들였는데. 왜 당신만 멀쩡하죠."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "멀쩡하지 않아. 매일 참는 거야. 그게 덜 귀찮아서."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요, 큰 분."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 꽃 지는 거 보고 싶으면 한숨 자고 와. 금방이야."
+   }
+  ]
  }
 }
