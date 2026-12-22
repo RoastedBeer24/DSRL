@@ -77,19 +77,19 @@ static func _tm(g, e) -> float:
 
 ## 몸의 자리들 (시트 칸 256×256, 2배 밀도 → 화면 128×128 기준)
 static func eyes(e) -> Vector2:
-	return Vector2(e.x, e.y - 36.0)
+	return Vector2(e.x, e.y - 20.0)
 
 static func tiara(e) -> Vector2:
-	return Vector2(e.x, e.y - 46.0)
+	return Vector2(e.x, e.y - 25.0)
 
 static func finger(e) -> Vector2:   # 튕기는 오른손 끝
-	return Vector2(e.x + 34.0, e.y + 2.0)
+	return Vector2(e.x + 19.0, e.y + 1.0)
 
 static func gem(e) -> Vector2:      # 가슴의 파란 보석
-	return Vector2(e.x, e.y - 14.0)
+	return Vector2(e.x, e.y - 8.0)
 
 static func throne(e) -> Vector2:   # 보이지 않는 왕좌의 자리 (발치)
-	return Vector2(e.x, e.y + 26.0)
+	return Vector2(e.x, e.y + 14.0)
 
 ## 거의 움직이지 않는다: 가운데 위에서 숨 쉬듯 조금
 static func sit(g, e) -> void:
@@ -211,7 +211,7 @@ static func armrests(g, e) -> void:
 		if not b.dead and b.style == "x-pull" and b.t >= b.warn: on = true
 	if not on or not P.tick(g, e, "ar", K.ar_iv): return
 	for sd in [-1.0, 1.0]:
-		var o := Vector2(e.x + sd * 32.0, e.y + 2.0)   # 왕좌 그림의 팔걸이 끝
+		var o := Vector2(e.x + sd * 18.0, e.y + 1.0)   # 왕좌 그림의 팔걸이 끝
 		var tp = g.target_for(o.x, o.y)
 		g.shoot(o.x, o.y, (Vector2(tp.x, tp.y) - o).angle(), K.ar_sp, "rice:gold")
 
@@ -240,7 +240,7 @@ static func rays(g, e) -> void:
 	var a: float = (Vector2(tp.x, tp.y) - o).angle()
 	for d in [-1.0, 0.0, 1.0]:
 		g.beam(o.x, o.y, a + d * K.ry_off, {"warn": K.ry_warn, "life": K.ry_life, "width": K.ry_w, "len": 640.0, "color": SKY})
-	g.efx("sif-tiara", 0.0, -46.0, {"follow": e.id, "sp": 1.1 / K.ry_warn})
+	g.efx("sif-tiara", 0.0, -25.0, {"follow": e.id, "sp": 1.1 / K.ry_warn})
 	g.sfx("warn", 0.2, 0.3, true)
 
 # ══ 천상천하
@@ -253,8 +253,8 @@ static func finale(g, e) -> bool:
 		e.v.down = true
 		g.boss_attack(e)
 		g.efx("efx-flash-blue", 0.0, 0.0, {"follow": e.id, "sc": 2.0})
-		g.efx("efx-fantasy-star-burst-blue", 0.0, -14.0, {"follow": e.id, "sc": 1.6})
-		g.efx("sif-seal", 0.0, -14.0, {"follow": e.id, "sc": 1.1, "a": 0.75, "under": true, "dur": 600.0})
+		g.efx("efx-fantasy-star-burst-blue", 0.0, -8.0, {"follow": e.id, "sc": 1.6})
+		g.efx("sif-seal", 0.0, -8.0, {"follow": e.id, "sc": 1.1, "a": 0.75, "under": true, "dur": 600.0})
 		g.sfx("boom", 0.3, 0.4, true)
 		e.cd["pm"] = K.lo_pm_first
 	var cyc: float = K.lo_flip
@@ -342,18 +342,18 @@ static func shift_fx(g, e) -> void:
 	g.efx("efx-flash-blue", 0.0, 0.0, {"follow": e.id, "sc": 1.4})
 	match e.phase:
 		1:   # 손가락 하나: 오른손 끝이 탁 튀고 얼음꽃이 핀다
-			g.efx("sif-flick", 34.0, 2.0, {"follow": e.id, "sc": 2.0})
-			g.efx("sif-bloom", 34.0, 2.0, {"follow": e.id, "sc": 1.2})
-			g.efx("sif-twinkle", 34.0, 2.0, {"follow": e.id, "sc": 1.6})
+			g.efx("sif-flick", 19.0, 1.0, {"follow": e.id, "sc": 2.0})
+			g.efx("sif-bloom", 19.0, 1.0, {"follow": e.id, "sc": 1.2})
+			g.efx("sif-twinkle", 19.0, 1.0, {"follow": e.id, "sc": 1.6})
 		2:   # 왕좌: 발치에서 금빛 소용돌이가 감기며 왕좌가 떠오른다
-			g.efx("sif-vortex", 0.0, 26.0, {"follow": e.id, "sc": 1.5, "a": 0.9, "under": true, "dur": 1.4})
-			g.efx("sif-crown", 0.0, 26.0, {"follow": e.id, "sc": 2.0})
+			g.efx("sif-vortex", 0.0, 14.0, {"follow": e.id, "sc": 1.5, "a": 0.9, "under": true, "dur": 1.4})
+			g.efx("sif-crown", 0.0, 14.0, {"follow": e.id, "sc": 2.0})
 			g.efx("efx-flash-gold", 0.0, 0.0, {"follow": e.id, "sc": 1.6})
 		3:   # 오만: 양팔을 펼치고 티아라·뿔이 빛난다
-			g.efx("sif-tiara", 0.0, -46.0, {"follow": e.id, "sc": 2.0, "sp": 2.0})
-			g.efx("efx-fantasy-star-burst-blue", 0.0, -46.0, {"follow": e.id, "sc": 1.6})
-			g.efx("efx-flash-gold", 0.0, -40.0, {"follow": e.id, "sc": 2.0})
-			g.efx("efx-library-star", 0.0, -46.0, {"follow": e.id, "sc": 1.4})
+			g.efx("sif-tiara", 0.0, -25.0, {"follow": e.id, "sc": 2.0, "sp": 2.0})
+			g.efx("efx-fantasy-star-burst-blue", 0.0, -25.0, {"follow": e.id, "sc": 1.6})
+			g.efx("efx-flash-gold", 0.0, -22.0, {"follow": e.id, "sc": 2.0})
+			g.efx("efx-library-star", 0.0, -25.0, {"follow": e.id, "sc": 1.4})
 			g.sfx("boom", 0.3, 0.5, true)
 
 # ══ 연출 (보기용. 호스트·게스트가 각자 그린다)
@@ -423,7 +423,7 @@ static func _draw_pull(c: CanvasItem, g, b) -> void:
 		c.draw_string(FONT, Vector2(g.W / 2.0 - tw / 2.0, 300.0) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Color(GOLD), 0.95 * ta))
 
 ## 보이지 않는 왕좌 (PixelLab 그림, 2배 밀도를 조금 키워): 반쯤 비치며 아른거린다 (왕좌·오만 페이즈)
-const THR_SC := 0.55   # 그림 1픽셀 = 화면 0.55
+const THR_SC := 0.30   # 그림 1픽셀 = 화면 0.30 (몸을 니힐 크기로 줄여 왕좌도 같이)
 static func _throne(c: CanvasItem, g, e, a: float) -> void:
 	var tx := _tex("throne")
 	if tx == null: return
@@ -432,7 +432,7 @@ static func _throne(c: CanvasItem, g, e, a: float) -> void:
 	var ctr := Vector2(e.x, e.y - 2.0)
 	c.draw_texture_rect(tx, Rect2((ctr - sz / 2.0 + D.off).round(), sz), false, Color(1.0, 1.0, 1.0, (0.5 + 0.18 * sh) * a))
 	# 등받이 꼭대기의 보석
-	_glow_dot(Vector2(e.x, e.y - 50.0), Color(0.1, 0.25, 0.4) * a * (0.6 + 0.4 * sh), 7.0)
+	_glow_dot(Vector2(e.x, e.y - 27.0), Color(0.1, 0.25, 0.4) * a * (0.6 + 0.4 * sh), 7.0)
 
 ## 몸 뒤: 구역 그림(손바닥·끌어당김), 보이지 않는 왕좌, 오만 페이즈의 후광
 static func draw_back(c: CanvasItem, g, e) -> void:
@@ -454,7 +454,7 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 		for i in n:
 			var u: float = float(i) / (n - 1) - 0.5
 			var th: float = -PI / 2.0 + u * 2.4 + sin(g.time * 0.6 + i) * 0.03
-			var ln: float = 70.0 + 18.0 * sin(g.time * 1.7 + i * 1.3)
+			var ln: float = 40.0 + 10.0 * sin(g.time * 1.7 + i * 1.3)
 			var col := Color(Color(GOLD if i % 2 else SIL), (0.18 + 0.08 * sin(g.time * 2.0 + i)) * a)
 			c.draw_line(o + D.off, o + Vector2.from_angle(th) * ln + D.off, col, 1.0)
 		_glow_dot(o, Color(0.35, 0.3, 0.15) * a, 9.0)
