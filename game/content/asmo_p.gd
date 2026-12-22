@@ -1,6 +1,6 @@
 # 아스모 — 금서의 악마 (보스였던 캐릭터). 별의 도서관의 두 번째 구역 보스. 금서에 봉인돼 있던 원초의 악마, 색욕.
 # 키트: 하트 잉크 글자(자홍·보라 하트가 맺혀 적을 쫓는다) /
-#       번식하는 잉크(마도서에서 잉크 덩이를 포물선으로 던져 적 발밑에 웅덩이. 웅덩이는 잠시 뒤 옆으로 새끼 웅덩이를 틔우며 번진다. 웅덩이 위 적에게 지속 피해) /
+#       번식하는 잉크(마도서에서 잉크 덩이를 포물선으로 던져 적 발밑에 웅덩이. 웅덩이(최대 4)는 가장 큰 웅덩이 쪽으로 끌려가 붙으면 하나로 합쳐져 커진다. 웅덩이 위 적에게 지속 피해) /
 #       책장 순간이동(책장 속으로 스며들어 사라졌다가 도착점에서 책장이 흩날리며 나타난다. 흩날린 책장이 둘레 적에게 피해) /
 #       버스트 '전면 검열'(검열 띠가 가로·세로를 번갈아 화면을 가른다. 띠에 걸린 적 탄을 지우고 적을 치며, 띠가 걷히면 가려졌던 글자가 새어 나와 적을 쫓는다.
 #       끝에 하트 도장이 찍히며 화면의 적을 모두 친다).
@@ -10,7 +10,7 @@
 # 구운 이펙트는 보스의 asmo-ink(웅덩이 물보라)·asmo-brand(하트 낙인)·asmo-kiss(입맞춤)·asmo-tome(사슬 마도서)를 다시 쓴다.
 # 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다).
 # 캐릭터 update 는 양쪽 화면에서 돈다: 웅덩이·띠는 양쪽이 같은 규칙(적 위치와 셈)으로 굴리고, 피해·느림·취약은 g.hurt·g.slow·g.vuln 이 호스트에서만 준다.
-# 무작위는 쓰지 않는다 (새끼 웅덩이 방향은 가까운 적, 없으면 셈으로 정한다).
+# 무작위는 쓰지 않는다 (웅덩이 모임·합침은 목록 순서와 크기로만 정한다).
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
@@ -49,12 +49,12 @@ const GLY := {"gap": 0.11, "dmg": 7.0, "sp0": 120.0, "sp": 430.0, "acc": 1700.0,
 # ── 보조: 번식하는 잉크. every 초마다 사거리 range 안의 가장 가까운 적 발밑으로 잉크 덩이를 던진다(fly 초 동안 높이 arc 의 포물선).
 #    떨어지면 반지름 r 의 웅덩이가 life 초 남는다(마지막 dry 초는 말라 가며 판정 없음). tick 초마다 웅덩이 위 적에게 dps × tick (한 적은 웅덩이 stack 개까지 겹친다).
 #    웅덩이(날아가는 덩이·새끼 포함)가 cap 개면 던지지도 틔우지도 않는다 (임시값)
-const THROW := {"every": 1.5, "range": 210.0, "fly": 0.42, "arc": 30.0, "r": 17.0, "life": 3.2, "dry": 0.35, "dps": 6.5, "tick": 0.25, "stack": 4, "cap": 8}
-# 번식: 떨어지고 at 초 뒤 잉크 줄기가 grow 초 동안 뻗어 나가 옆에 새끼 웅덩이(k 배 크기, life 초)가 생긴다.
-#    방향은 hop 안의 가장 가까운 적 쪽(거리 dist × r 까지), 없으면 셈으로 돌린 방향. 새끼는 더 틔우지 않는다 (임시값)
-# 번짐: 웅덩이는 둘레(반지름 × creep_r) 안의 가장 가까운 적 쪽으로 초당 creep 만큼 스며 간다 (임시값)
+const THROW := {"every": 1.5, "range": 210.0, "fly": 0.42, "arc": 30.0, "r": 17.0, "life": 3.2, "dry": 0.35, "dps": 5.6, "tick": 0.25, "stack": 4, "cap": 4}
+# 번짐: 가장 큰 웅덩이는 둘레(반지름 × r) 안의 가장 가까운 적 쪽으로 초당 sp 만큼 스며 간다 (임시값)
 const CREEP := {"sp": 16.0, "r": 2.5}
-const BREED := {"at": 1.0, "grow": 0.35, "k": 0.8, "life": 2.4, "dist": 1.6, "hop": 80.0}
+# 모임: 나머지 웅덩이는 가장 큰 웅덩이 쪽으로 끌려간다(초당 sp × (큰 반지름 / 제 반지름), 최대 max). 가장자리끼리 touch 배 겹치면 하나로 합쳐진다:
+#    넓이를 더한 크기(반지름 r_max 까지), 남은 시간은 긴 쪽 + add 초, 진하기(피해 겹)는 더한 만큼(stack 까지) (임시값)
+const MERGE := {"sp": 22.0, "max": 60.0, "touch": 0.55, "add": 0.6, "r_max": 46.0, "wob": 0.35}
 # ── 대시: 도착점에서 책장이 흩날리며 둘레 r 안 적에게 dmg (대시 자체의 공격이라 대시 중 규칙의 예외. 임시값)
 const ARRIVE := {"r": 24.0, "dmg": 26.0, "pages": 10}
 # ── 버스트 전면 검열 (임시값)
@@ -69,7 +69,7 @@ const CENSOR := {"open": 0.45, "n": 6, "gap": 0.26, "warn": 0.3, "life": 0.45, "
 const LETTER := {"gap": 0.5, "dmg": 21.5, "n": 3, "small": 4.5, "turn": 5.0}          # 연애편지: 맞으면 작은 하트 n 개로 터진다
 const SCRIB := {"gap": 0.3, "dmg": 21.0, "pen": 2, "clear": 5.0, "turn": 3.0}         # 검열 낙서: 꿰뚫는 띠 조각, 닿은 탄을 지운다
 const BRAND := {"need": [14, 12], "dmg": [9.0, 10.0], "keep": 3.0, "t": 2.5, "vuln": 0.05}   # 하트 낙인
-const BREEDUP := {"cap": 4, "big": 1.25}                                             # 번식: 새끼도 틔우고 최대 수 +cap / 2단계 크기 big 배
+const BREEDUP := {"cap": 2, "add_k": 2.0, "big": 1.25}                              # 번식: 최대 수 +cap, 합쳐질 때 늘어나는 시간 add_k 배 / 2단계 크기 big 배
 const SPREADUP := {"every": 0.65}                                                    # 전파: 던지는 간격 배율 / 2단계 두 번째 덩이
 const BUBBLE := {"every": 1.2, "dmg": 4.0, "range": 200.0}                           # 거품
 const STICKY := {"k": 0.3, "t": 0.4}                                                 # 끈적한 잉크: 느림, 탄 지움
@@ -85,10 +85,10 @@ var quotes := {"win": "\"후후♡ 끝까지 다 읽었네? 이제 너도 나랑
 var info := {
 	"world": "별의 도서관 하늘",
 	"intro": "별의 도서관 금서에 봉인돼 있던 원초의 악마, 색욕의 악마. 찢어진 밤 낭독이 멈춘 틈에 풀려났다. 문란하고 감정이 넘치며, 취미도 좋아하는 것도 \"아스트레아♡\". 자기를 이루는 앎을 남에게 옮겨 닮게 만들고 싶어 한다. 여러 세계로 흩어진 자기 책장을 주우러 길을 나섰다.",
-	"trait": "하트 잉크 글자가 꾸준히 적을 쫓는다. 가까이 다가가면 던진 잉크가 적 발밑에서 웅덩이로 번식하며 적을 녹인다.",
+	"trait": "하트 잉크 글자가 꾸준히 적을 쫓는다. 가까이 다가가면 던진 잉크가 적 발밑에서 웅덩이가 되고, 웅덩이들이 하나로 모여 커지며 적을 녹인다.",
 	"skills": [
 		["기본 공격", "하트 잉크 글자. 마도서 둘레에 맺힌 자홍·보라 하트가 떠올라 적을 쫓는다."],
-		["보조", "번식하는 잉크. 가까운 적 발밑으로 잉크 덩이를 던져 웅덩이를 만든다. 웅덩이는 잠시 뒤 옆으로 새끼 웅덩이를 틔우며 번지고, 위에 선 적에게 계속 피해를 준다."],
+		["보조", "번식하는 잉크. 가까운 적 발밑으로 잉크 덩이를 던져 웅덩이를 만든다. 웅덩이(최대 4개)는 가장 큰 웅덩이 쪽으로 끌려가 붙으면 하나로 합쳐져 커지고(합쳐질 때마다 조금 더 남는다), 위에 선 적에게 계속 피해를 준다."],
 		["버스트", "전면 검열. 검열 띠가 가로·세로를 번갈아 화면을 가르며 띠에 걸린 적을 치고 탄을 지운다. 띠가 걷히면 가려졌던 글자가 새어 나와 적을 쫓고, 끝에 하트 도장이 찍히며 화면의 적을 모두 친다."],
 		["대시", "책장 순간이동. 책장 속으로 스며들어 사라졌다가 도착점에서 책장이 흩날리며 나타난다. 흩날린 책장이 둘레 적에게 피해를 준다."],
 	],
@@ -104,7 +104,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return ("기본 공격이 맞힌 적에 하트 낙인이 쌓인다. %d개가 모이면 터지며 피해 %d." % [BRAND.need[0], BRAND.dmg[0]]) if lv == 1 \
 				else "%d개면 터지고 피해 %d. 터진 적은 %.1f초 동안 받는 피해 +%d%%." % [BRAND.need[1], BRAND.dmg[1], BRAND.t, roundi(BRAND.vuln * 100.0)]},
 		{"id": "breed", "branch": "보조", "name": "번식", "max": 2, "cat": "atk",
-			"desc": func(lv): return "새끼 웅덩이도 새끼를 틔우고, 웅덩이 최대 수 +%d." % BREEDUP.cap if lv == 1 \
+			"desc": func(lv): return "웅덩이 최대 수 +%d. 합쳐질 때 늘어나는 시간 %d배." % [BREEDUP.cap, roundi(BREEDUP.add_k)] if lv == 1 \
 				else "웅덩이가 %d%% 커진다." % roundi((BREEDUP.big - 1.0) * 100.0)},
 		{"id": "spread", "branch": "보조", "name": "전파", "max": 2, "cat": "atk",
 			"desc": func(lv): return "잉크를 %d%% 더 자주 던진다." % roundi((1.0 / SPREADUP.every - 1.0) * 100.0) if lv == 1 \
@@ -132,7 +132,7 @@ func upgrades() -> Array:
 	]
 
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "side": 0, "n": 0, "th_cd": 0.6, "tick": 0.0, "blobs": [], "pools": [], "buds": [], "brands": {}, "cen": {},
+	p.kit = {"fire_cd": 0.0, "side": 0, "n": 0, "th_cd": 0.6, "tick": 0.0, "blobs": [], "pools": [], "brands": {}, "cen": {},
 		"shown": true, "pages": [], "pid": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
@@ -252,7 +252,7 @@ func _cap(p) -> int:
 ## 웅덩이 수 (날아가는 덩이·자라는 새끼 포함. 대시 웅덩이는 세지 않는다)
 func _count(p) -> int:
 	var k: Dictionary = p.kit
-	var n: int = k.blobs.size() + k.buds.size()
+	var n: int = k.blobs.size()
 	for pl in k.pools:
 		if not pl.free: n += 1
 	return n
@@ -275,11 +275,11 @@ func _throw(g, p, e) -> void:
 	k.blobs.append({"a": o, "b": Vector2(e.x, e.y), "t": 0.0})
 	_sfx(g, "tick", 0.1, 0.35)
 
-## 웅덩이 하나. gen 0 은 새끼를 틔우고(번식 1단계면 gen 1 도), free 는 최대 수에 세지 않는다(대시 웅덩이)
+## 웅덩이 하나 (gen 은 쓰지 않는다). free 는 최대 수에 세지 않는다(대시 웅덩이)
 func _pool(g, p, c: Vector2, r: float, life: float, gen: int, free := false) -> void:
 	var k: Dictionary = p.kit
 	k.pid += 1
-	k.pools.append({"x": c.x, "y": c.y, "r": r, "t": 0.0, "life": life, "gen": gen, "bud": false, "bub": BUBBLE.every * 0.5, "free": free, "sd": k.pid})
+	k.pools.append({"x": c.x, "y": c.y, "r": r, "t": 0.0, "life": life, "w": 1, "wob": 0.0, "bub": BUBBLE.every * 0.5, "free": free, "sd": k.pid})
 	if g.shots.size() < 360: _vfx(g, p, "asmo-ink", c.x, c.y, r / 15.0, Color(1, 1, 1, 0.75))
 
 func _update_ink(g, p, dt: float) -> void:
@@ -305,25 +305,18 @@ func _update_ink(g, p, dt: float) -> void:
 	for bl in k.blobs:
 		if bl.t >= THROW.fly: _pool(g, p, bl.b, THROW.r * _big(p), THROW.life, 0)
 	k.blobs = k.blobs.filter(func(bl): return bl.t < THROW.fly)
-	# 웅덩이: 나이, 번식, 거품
-	var gmax: int = 1 if p.up.breed > 0 else 0
+	# 웅덩이: 나이, 모임(가장 큰 쪽으로 끌려가 합쳐짐), 번짐, 거품
 	for pl in k.pools:
 		pl.t += dt
-		_creep(g, pl, dt)
-		if not pl.bud and pl.gen <= gmax and pl.t >= BREED.at:
-			pl.bud = true
-			if _count(p) < _cap(p): _sprout(g, p, pl)
+		pl.wob = max(0.0, pl.wob - dt)
+	_gather(g, p, dt)
+	for pl in k.pools:
 		if p.up.bubble > 0 and pl.t < pl.life - THROW.dry:
 			pl.bub -= dt
 			if pl.bub <= 0.0:
 				pl.bub += BUBBLE.every
 				_bubble(g, p, pl)
 	k.pools = k.pools.filter(func(pl): return pl.t < pl.life)
-	# 새끼 웅덩이: 줄기가 다 뻗으면 생긴다
-	for bd in k.buds: bd.t += dt
-	for bd in k.buds:
-		if bd.t >= BREED.grow: _pool(g, p, bd.b, bd.r, BREED.life, bd.gen)
-	k.buds = k.buds.filter(func(bd): return bd.t < BREED.grow)
 	# 판정: tick 초마다 웅덩이 위 적에게 피해 (한 적은 stack 개까지)
 	k.tick += dt
 	var hit_now: bool = k.tick >= THROW.tick
@@ -342,7 +335,7 @@ func _update_ink(g, p, dt: float) -> void:
 			var n := 0
 			for pl in k.pools:
 				if pl.t >= pl.life - THROW.dry: continue
-				if Vector2(e.x - pl.x, e.y - pl.y).length() < pl.r * 0.9 + e.r * 0.5: n += 1
+				if Vector2(e.x - pl.x, e.y - pl.y).length() < pl.r * 0.9 + e.r * 0.5: n += pl.w
 			if n == 0: continue
 			g.hurt(e, THROW.dps * THROW.tick * mini(n, THROW.stack), p.idx, "sub")
 			if p.up.sticky > 0: g.slow(e, STICKY.t, STICKY.k)
@@ -372,29 +365,44 @@ func _creep(g, pl: Dictionary, dt: float) -> void:
 	pl.x += (best.x - pl.x) / bd * step
 	pl.y += (best.y - pl.y) / bd * step
 
-## 새끼 웅덩이: hop 안의 가장 가까운 적 쪽으로(적 자리까지), 없으면 셈으로 돌린 방향
-func _sprout(g, p, pl: Dictionary) -> void:
+## 모임: 가장 큰 웅덩이는 적 쪽으로 스며 가고, 나머지는 그 쪽으로 끌려간다. 붙으면 하나로 합쳐진다 (양쪽 화면이 같은 규칙으로 굴린다)
+func _gather(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
-	var c := Vector2(pl.x, pl.y)
-	var dist: float = pl.r * BREED.dist
-	var best = null
-	var bd: float = BREED.hop + pl.r
-	for e in g.foes:
-		if e.dead or e.y < -4.0: continue
-		var d: float = Vector2(e.x, e.y).distance_to(c)
-		if d < bd:
-			bd = d
-			best = e
-	var dir: Vector2 = Vector2.from_angle(pl.sd * 2.39996)
-	if best != null and bd > 4.0:
-		# 먹잇감 쪽으로 번진다 (적이 어미 위에 있으면 적 자리까지만, 겹쳐서 더 아프다)
-		dir = (Vector2(best.x, best.y) - c).normalized()
-		dist = min(dist, bd)
-	elif best != null: dist = pl.r * 0.6
-	var to: Vector2 = c + dir * dist
-	to.x = clamp(to.x, 6.0, C.W - 6.0)
-	to.y = clamp(to.y, 6.0, C.H - 6.0)
-	k.buds.append({"a": c, "b": to, "r": pl.r * BREED.k, "t": 0.0, "gen": pl.gen + 1, "pr": pl.r})
+	var live: Array = k.pools.filter(func(pl): return pl.t < pl.life - THROW.dry)
+	if live.is_empty(): return
+	var big: Dictionary = live[0]
+	for pl in live:
+		if pl.r > big.r + 0.01 or (absf(pl.r - big.r) <= 0.01 and pl.sd < big.sd): big = pl
+	_creep(g, big, dt)
+	for pl in live:
+		if pl == big: continue
+		var d := Vector2(big.x - pl.x, big.y - pl.y)
+		var l: float = d.length()
+		if l > 0.5:
+			var step: float = min(MERGE.max, MERGE.sp * big.r / max(pl.r, 1.0)) * dt
+			pl.x += d.x / l * min(step, l)
+			pl.y += d.y / l * min(step, l)
+	# 붙은 것끼리 합친다: 큰 쪽이 작은 쪽을 먹는다
+	var add: float = MERGE.add * (BREEDUP.add_k if p.up.breed > 0 else 1.0)
+	for a in live:
+		if a.t >= a.life: continue
+		for b in live:
+			if a == b or b.t >= b.life: continue
+			if b.r > a.r or (b.r == a.r and b.sd < a.sd): continue
+			if Vector2(a.x - b.x, a.y - b.y).length() > (a.r + b.r) * MERGE.touch: continue
+			var ra: float = a.r * a.r
+			var rb: float = b.r * b.r
+			a.x = (a.x * ra + b.x * rb) / (ra + rb)
+			a.y = (a.y * ra + b.y * rb) / (ra + rb)
+			a.r = min(MERGE.r_max, sqrt(ra + rb))
+			var left: float = max(a.life - a.t, b.life - b.t) + add
+			a.life = a.t + left
+			a.w = mini(THROW.stack, a.w + b.w)
+			a.free = a.free and b.free
+			a.wob = MERGE.wob
+			b.life = b.t   # 먹힌 웅덩이는 사라진다
+			if g.shots.size() < 360: _vfx(g, p, "asmo-ink", a.x, a.y, a.r / 15.0, Color(1, 1, 1, 0.6))
+			_sfx(g, "tick", 0.08, 0.3)
 
 ## 거품: 웅덩이 속에서 거품이 터져 잉크 방울이 적을 쫓는다
 func _bubble(g, p, pl: Dictionary) -> void:
@@ -607,14 +615,13 @@ func _draw_leak(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_string(AB.FONT, q + o + Vector2(-3, 3.5), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(DEEP, al))
 	c.draw_string(AB.FONT, q + Vector2(-3, 3.5), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(BLUSH if int(s.ch) % 3 else MAG, al))
 
-## 적 아래: 잉크 웅덩이·새끼 줄기, 버스트의 어스름 (보스를 가리지 않게)
+## 적 아래: 잉크 웅덩이, 버스트의 어스름 (보스를 가리지 않게)
 func draw_back(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var cn: Dictionary = k.cen
 	if not cn.is_empty():
 		var a: float = clamp(cn.t / 0.3, 0.0, 1.0) * clamp((cn.end - cn.t) / 0.4, 0.0, 1.0)
 		c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(DEEP, 0.38 * a))
-	for bd in k.buds: _draw_bud(c, bd)
 	for pl in k.pools: _draw_pool(c, g, pl)
 
 ## 플레이어 웅덩이: 반투명 먹빛에 옅은 분홍 테, 속에서 도는 결과 작은 하트 윤기. 떨어질 때 퍼지고 마지막엔 말라 옅어진다
@@ -624,7 +631,9 @@ func _draw_pool(c: CanvasItem, g, pl: Dictionary) -> void:
 	var s: float = float(pl.sd) * 1.37
 	var grow: float = 1.0 - pow(1.0 - clampf(t / 0.16, 0.0, 1.0), 3.0)
 	var al: float = clampf((pl.life - t) / THROW.dry, 0.0, 1.0)
-	var rr: float = pl.r * (0.5 + 0.5 * grow)
+	# 합쳐질 때 출렁인다
+	var wb: float = pl.get("wob", 0.0) / MERGE.wob if pl.get("wob", 0.0) > 0.0 else 0.0
+	var rr: float = pl.r * (0.5 + 0.5 * grow) * (1.0 + 0.12 * wb * sin(wb * 14.0))
 	var pts: PackedVector2Array = AB._blob(cc, rr, s, g.time)
 	c.draw_colored_polygon(pts, Color(PLUM, 0.5 * al))
 	c.draw_colored_polygon(AB._blob(cc + Vector2(-0.6, -0.8), rr, s, g.time, 0.7), Color(DEEP, 0.55 * al))
@@ -644,20 +653,6 @@ func _draw_pool(c: CanvasItem, g, pl: Dictionary) -> void:
 	var tw: float = 0.5 + 0.5 * sin(g.time * 4.0 + s)
 	AB._mini_heart(c, cc + Vector2(rr * 0.3, -rr * 0.25), 0.12, Color(BLUSH, 0.55 * al * tw))
 	c.draw_circle(cc + Vector2.from_angle(-2.6) * rr * 0.55, 0.8, Color(1, 1, 1, 0.7 * al))
-
-## 새끼 웅덩이 예고: 어미에서 잉크 줄기가 뻗어 나가 끝이 부푼다
-func _draw_bud(c: CanvasItem, bd: Dictionary) -> void:
-	var k: float = clampf(bd.t / BREED.grow, 0.0, 1.0)
-	var ek: float = 1.0 - pow(1.0 - k, 2.0)
-	var a: Vector2 = bd.a
-	var tip: Vector2 = a.lerp(bd.b, ek)
-	var d: Vector2 = (bd.b - a).normalized()
-	var n: Vector2 = d.orthogonal()
-	var w0: float = bd.pr * 0.55
-	var w1: float = bd.r * (0.3 + 0.5 * ek)
-	c.draw_colored_polygon(PackedVector2Array([a + n * w0, tip + n * w1 * 0.7, tip - n * w1 * 0.7, a - n * w0]), Color(PLUM, 0.6))
-	c.draw_circle(tip, w1, Color(PLUM, 0.6))
-	c.draw_arc(tip, w1, 0.0, TAU, 16, Color(PINK, 0.8), 1.0, true)
 
 ## 기체 둘레: 마도서 빛, 날아가는 잉크 덩이, 흩날리는 책장, 낙인, 검열 띠 (적 위, 탄 아래)
 func draw_under(c: CanvasItem, g, p) -> void:

@@ -17,8 +17,10 @@ const MB := {
 	"p1_sh_at": 1.8, "p1_sh_n": 5, "p1_sh_gap": 0.11, "p1_sh_sp": 165.0, "p1_sh_out": 120.0,
 	"p1_ring_iv": 1.9, "p1_ring_n": 12, "p1_ring_sp": 40.0,
 	# 2 거울 나라의 나: 분신은 기체를 좌우로 뒤집은 자리(W - x)에 거꾸로 서서 쏜다
-	"cl_y": 150.0, "cl_in": 1.0, "cl_stream": 0.5, "cl_stream_sp": 140.0,
+	"cl_y": 150.0, "cl_in": 1.0,
 	"cl_fan_iv": 2.4, "cl_fan_t": 0.5, "cl_fan_sp": 122.0, "mb_fan_n": 5, "mb_fan_sp": 104.0, "mb_ring_iv": 3.4,
+	# 분신의 기본 탄: cl_gap 초마다 한 발(좌우 번갈아 cl_out 라디안 벌어져), 빠르기 cl_sp, 유도는 캐릭터 값 × cl_home 으로 cl_home_t 초. 빔은 cl_beam_every 발째마다
+	"cl_gap": 0.36, "cl_sp": 100.0, "cl_out": 0.45, "cl_home": 1.0, "cl_home_t": 1.1, "cl_beam_every": 5, "cl_beam_warn": 0.8,
 	# 3 만화경: 둘레를 도는 거울 여섯이 탄 한 획을 여섯 겹 대칭으로 복제한다
 	"k_r": 54.0, "k_w": 0.55, "k_iv": 1.35, "k_t": 0.4, "k_sp": [48.0, 62.0, 76.0],
 	"k_beam_iv": 4.8, "k_beam_first": 2.6, "k_aim_iv": 2.7,
@@ -27,6 +29,9 @@ const MB := {
 	# 겹 1 거울 속 메아리 · 겹 2 은빛 반사 조각
 	"e_iv": 4.6, "e_first": 2.2, "e_t": 1.05, "e_n": 8, "e_sp": 46.0,
 	"b_iv": 5.4, "b_first": 4.6, "b_n": 3, "b_t": 0.95, "b_sp": 112.0, "b_tilt": 0.62,
+	# 거울 깨기 (기믹): 대시로 거울을 br_r 안으로 지나가면 깨진다. 깰 때마다 미라벨이 br_vt 초 동안 받는 피해 +br_vk.
+	#   분신 거울은 깨지면 cl_off 초 뒤 다시 열리고, 만화경 거울은 k_off 초 뒤 다시 맺힌다
+	"br_r": 14.0, "br_vt": 1.5, "br_vk": 0.3, "cl_off": 4.0, "k_off": 5.0,
 }
 
 # ── 거울 기하: m 에 놓인 거울이 a 에서 온 빛을 b 로 보내려면 거울 면이 어느 쪽을 향해야 하나 (면의 방향각)
@@ -43,9 +48,41 @@ static func _mirror(g, x: float, y: float, rot: float, life: float, sc := 1.0) -
 static func _break(g, x: float, y: float, sc := 1.0) -> void:
 	g.efx("efx-mirabel-shatter", x, y, {"sc": sc})
 
+# ── 거울 깨기: 패턴이 놓은 거울(1페이즈 반사 거울·조각 거울)을 이름표와 함께 적어 두고, 대시가 지나가면 깬다
+static func _reg(g, e, m: Vector2, life: float, kind: String) -> int:
+	e.v.mid = e.v.get("mid", 0) + 1
+	if not e.v.has("mirs"): e.v.mirs = []
+	e.v.mirs.append({"x": m.x, "y": m.y, "end": e.pt + life, "kind": kind, "id": e.v.mid})
+	return e.v.mid
+
+static func _broken(e, id: int) -> bool:
+	return e.v.get("mbroke", {}).has(id)
+
+## 거울이 대시에 깨졌다: 산산조각 + 미라벨이 휘청이며 잠깐 더 아프다
+static func _shatter_hit(g, e, q: Vector2, sc := 1.2) -> void:
+	_break(g, q.x, q.y, sc)
+	g.efx("efx-mirabel-glint", q.x, q.y, {"sc": 1.4})
+	g.sfx("pop", 0.05, 0.9, true)
+	g.vuln(e, MB.br_vt, MB.br_vk)
+	g.efx("efx-mirabel-shatter", e.x, e.y, {"sc": 0.6})
+	g.shake = max(g.shake, 0.18)
+
+## 매 프레임(호스트): 적어 둔 거울 가운데 대시에 걸린 것을 깬다
+static func _check_mirrors(g, e) -> void:
+	if not e.v.has("mirs"): return
+	e.v.mirs = e.v.mirs.filter(func(d): return d.end > e.pt and not _broken(e, d.id))
+	for d in e.v.mirs:
+		var q := Vector2(d.x, d.y)
+		if g.dash_through(q.x, q.y, MB.br_r) == null: continue
+		if not e.v.has("mbroke"): e.v.mbroke = {}
+		e.v.mbroke[d.id] = true
+		g.kill_beams_at(q.x, q.y, 3.0)   # 거울에서 꺾여 나가던 광선·예고선이 사라진다
+		_shatter_hit(g, e, q)
+
 # ══ 1페이즈 · 거울 반사
 static func p1(g, e) -> void:
 	P.run_later(g, e)
+	_check_mirrors(g, e)
 	if P.tick(g, e, "beam", MB.p1_iv): _p1_beam(g, e)
 	if not e.cd.has("shard"): e.cd["shard"] = MB.p1_iv * 0.6 + MB.p1_sh_at
 	if P.tick(g, e, "shard", MB.p1_iv): _p1_shards(g, e)
@@ -64,14 +101,16 @@ static func _p1_beam(g, e) -> void:
 	var t := Vector2(tp.x, tp.y)
 	var w: float = MB.p1_warn
 	_mirror(g, m.x, m.y, _face(m, b, t), w + MB.p1_life + 0.25)
+	var id: int = _reg(g, e, m, w + MB.p1_life, "beam")
 	g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.9})   # 이펙트: 주문을 거는 마법진
 	var o := {"warn": w, "life": MB.p1_life, "width": MB.p1_w, "color": BEAM}
 	var o1 := o.duplicate(); o1["len"] = b.distance_to(m)
 	var o2 := o.duplicate(); o2["len"] = 560.0
 	g.beam(b.x, b.y, (m - b).angle(), o1)
 	g.beam(m.x, m.y, (t - m).angle(), o2)
-	P.later(g, e, w, func(g2, _e2): g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 1.3}))   # 이펙트: 꺾이는 점의 반짝임
-	P.later(g, e, w + MB.p1_life + 0.05, func(g2, _e2):
+	P.later(g, e, w, func(g2, e2): if not _broken(e2, id): g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 1.3}))   # 이펙트: 꺾이는 점의 반짝임
+	P.later(g, e, w + MB.p1_life + 0.05, func(g2, e2):
+		if _broken(e2, id): return
 		_break(g2, m.x, m.y)   # 이펙트: 빛을 다 받아낸 거울이 깨진다
 		P.ring_at(g2, m.x, m.y, 6, 38.0, g2.rng.randf() * TAU, "mirror:violet", {"ghost": 0.2, "acc": 0.6, "max": 80.0}))
 
@@ -88,6 +127,7 @@ static func _p1_shards(g, e) -> void:
 	var fly: float = b.distance_to(m) / MB.p1_sh_sp
 	var span: float = fly + MB.p1_sh_n * MB.p1_sh_gap
 	_mirror(g, m.x, m.y, _face(m, b, t), span + 0.3)
+	var id: int = _reg(g, e, m, span + 0.2, "shard")
 	# 꺾이는 길: 들어오는 마디와 나가는 마디 모두 예고선 (맞지 않음)
 	P.warn_line(g, b.x, b.y, ain, span, 3.0, SILVER, b.distance_to(m))
 	P.warn_line(g, m.x, m.y, aout, span + 0.15, 4.0, SILVER, 520.0)
@@ -96,10 +136,11 @@ static func _p1_shards(g, e) -> void:
 	for i in MB.p1_sh_n:
 		var tag: String = "mbr%d_%d" % [e.v.mk, i]
 		P.later(g, e, i * MB.p1_sh_gap, func(g2, _e2): g2.shoot(b.x, b.y, ain, MB.p1_sh_sp, "mirror:lilac", {"tag": tag}))
-		P.later(g, e, i * MB.p1_sh_gap + fly, func(g2, _e2):
+		P.later(g, e, i * MB.p1_sh_gap + fly, func(g2, e2):
+			if _broken(e2, id): return   # 거울이 깨졌으면 조각은 꺾이지 않고 곧장 지나간다
 			g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 0.55})   # 이펙트: 조각이 거울에 튕기는 반짝임
 			g2.morph(tag, {"ang": aout, "sp": MB.p1_sh_out, "kind": "mirror:silver", "ntag": ""}))
-	P.later(g, e, span + 0.2, func(g2, _e2): _break(g2, m.x, m.y, 0.8))
+	P.later(g, e, span + 0.2, func(g2, e2): if not _broken(e2, id): _break(g2, m.x, m.y, 0.8))
 
 # ══ 2페이즈 · 거울 나라의 나
 ## 분신 자리: 기체를 화면 가운데 세로줄에 비춘 x, 위쪽 고정 높이 (양쪽에서 같은 식으로 구한다)
@@ -109,6 +150,7 @@ static func clone_pos(g, e) -> Vector2:
 
 static func p2(g, e) -> void:
 	P.run_later(g, e)
+	_check_mirrors(g, e)
 	var tp = g.target_for(e.x, e.y)
 	# 미라벨은 기체 바로 위를 천천히 따라온다. 분신은 그 반대편에 선다
 	e.v.pos = Vector2(clamp(tp.x, 40.0, g.W - 40.0), 74.0)
@@ -118,15 +160,19 @@ static func p2(g, e) -> void:
 		e.v.cin = true
 		_mirror(g, c.x, c.y, PI / 2.0, MB.cl_in + 0.2, 1.25)   # 이펙트: 거울이 열리고 분신이 걸어 나온다
 		g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true})
-	if e.pt < MB.cl_in: return
-	# 분신은 비친 캐릭터의 공격을 흉내 낸다 (MIMIC). 곧은 줄기: 늘 분신 바로 아래로, 그 캐릭터의 탄으로
-	var mm: Dictionary = MIMIC.get(tp.def.id, {})
-	if P.tick(g, e, "cs", MB.cl_stream): g.shoot(c.x, c.y + 10.0, P.DOWN, MB.cl_stream_sp, mm.get("s", "mirror:lilac"))
-	# 분신의 큰 공격: 거울이 번쩍인 뒤 그 캐릭터의 기본 공격을 거꾸로 (없으면 맺혔다 날아가는 세 갈래)
-	if P.tick(g, e, "ca", MB.cl_fan_iv):
-		g.efx("efx-mirabel-glint", c.x, c.y, {"sc": 0.9})
-		_mimic(g, e, c, tp, mm.get("sig", ""))
-	# 미라벨: 분신과 반 박자 엇갈려 맺혔다 날아가는 부채 → 두 방향에서 엇갈려 들어온다
+	# 분신 거울 깨기: 대시로 분신(거울 틀)을 지나가면 깨지고, cl_off 초 뒤 다시 열린다 (cl_back = 다시 열리는 때, 그리기와 같은 시계)
+	var back: float = e.v.get("cl_back", 0.0)
+	if e.pt >= back + MB.cl_in and g.dash_through(c.x, c.y, MB.br_r + 4.0) != null:
+		g.foe_var(e, "cl_back", e.pt + MB.cl_off)
+		_shatter_hit(g, e, c, 1.5)
+		P.later(g, e, MB.cl_off, func(g2, e2):
+			var c2 := clone_pos(g2, e2)
+			_mirror(g2, c2.x, c2.y, PI / 2.0, MB.cl_in + 0.2, 1.25))   # 이펙트: 거울이 다시 열린다
+		return
+	if e.pt < back + MB.cl_in: return
+	# 분신은 비친 캐릭터의 기본 탄을 그대로 쏜다 (강화는 따르지 않고 느리고 드물게)
+	if P.tick(g, e, "cs", MB.cl_gap): _mimic_shot(g, e, c, tp)
+	# 미라벨: 분신과 엇갈려 맺혔다 날아가는 부채 → 두 방향에서 엇갈려 들어온다
 	if not e.cd.has("mf"): e.cd["mf"] = MB.cl_fan_iv * 0.6 + MB.cl_fan_iv / 2.0
 	if P.tick(g, e, "mf", MB.cl_fan_iv):
 		g.boss_attack(e)
@@ -136,85 +182,53 @@ static func p2(g, e) -> void:
 		e.v.rs = not e.v.get("rs", false)
 		P.ring(g, e, 14, 36.0, 0.0 if e.v.rs else PI / 14.0, "mirror:violet", {"acc": 0.8, "max": 100.0})
 
-## 거울 나라의 나: 분신이 흉내 내는 캐릭터별 공격. s 곧은 줄기의 탄, sig 큰 공격 (_mimic). 수치는 임시값
-## 캐릭터를 추가하면 여기에도 넣는다 (없으면 기본 세 갈래)
-const MIMIC := {
-	"kohaku": {"s": "ofuda:dark", "sig": "home"},       # 따라오는 부적
-	"celes": {"s": "shard:white", "sig": "blade"},      # 곧은 검기
-	"fa01": {"s": "bolt:cyan", "sig": "cannon"},        # 충전 빔 + 펄스탄
-	"marin": {"s": "shard:cyan", "sig": "harpoon"},     # 산탄 작살
-	"neji": {"s": "gear:gold", "sig": "turret"},        # 태엽 포탑
-	"lingling": {"s": "soul:blue", "sig": "soul"},      # 혼불 + 큰 혼불
-	"saha": {"s": "shard:white", "sig": "boomerang"},   # 돌아오는 단검
-	"ara": {"s": "flame:orange", "sig": "ember"},       # 불꽃 구슬
-	"tobi": {"s": "dew:silver", "sig": "letters"},      # 연달아 던지는 편지
-	"luka": {"s": "flame:orange", "sig": "lance"},      # 용의 유도 불꽃 + 창 찌르기
-	"page": {"s": "pin:gold", "sig": "quill"},          # 깃펜 + 글자 덫
-	"elly": {"s": "rice:green", "sig": "arrow"},        # 유도 화살 + 꿰뚫는 화살
-	"kuroha": {"s": "ofuda:dark", "sig": "ink"},        # 검은 부적 + 먹물 부채
-	"noel": {"s": "star:pink", "sig": "star"},          # 튕기는 별 + 물약
-	"fa00": {"s": "missile:red", "sig": "missile"},     # 유도 미사일
+## 거울 나라의 나: 분신이 쓰는 캐릭터별 기본 탄 (그 캐릭터의 기본 공격과 같은 탄·쏘는 방식, 적 탄으로 약하게).
+## k 탄, n 한 번에(2 면 나란히 두 줄), home 유도 세기(0 곧게), wave 좌우 살랑임, bounce 벽 튕김, beam 곧은 빔(fa01).
+## 캐릭터를 추가하면 여기에도 넣는다 (없으면 은빛 조각). 수치는 임시값
+const BASIC := {
+	"kohaku": {"k": "ofuda:white", "home": 1.2}, "celes": {"k": "shard:white", "n": 2, "home": 0.7},
+	"fa01": {"beam": true, "k": "bolt:cyan"}, "marin": {"k": "arrow:cyan", "home": 1.0},
+	"neji": {"k": "rice:gold", "n": 2, "home": 0.5}, "lingling": {"k": "soul:blue", "home": 1.4, "sp": 80.0},
+	"saha": {"k": "shard:white", "home": 1.1}, "ara": {"k": "orb:orange", "home": 1.1},
+	"tobi": {"k": "flake:white", "home": 1.1}, "luka": {"k": "flame:orange", "home": 1.1},
+	"page": {"k": "quill:white", "home": 1.1}, "elly": {"k": "arrow:white", "home": 1.0},
+	"kuroha": {"k": "ofuda:dark", "home": 1.2}, "noel": {"k": "star:pink", "home": 0.8, "bounce": 1},
+	"fa00": {"k": "missile:red", "home": 1.4}, "lyra": {"k": "note:pink", "home": 0.9, "wave": true},
+	"elise": {"k": "gear:orange", "home": 1.1}, "shiori": {"k": "soul:white", "home": 1.2, "wave": true},
+	"nefer": {"k": "orb:gold", "home": 1.1}, "hongran": {"k": "coin:gold", "home": 1.1},
+	"sigri": {"k": "feather:blue", "home": 1.1}, "igna": {"k": "gem:red", "home": 1.1},
+	"astrea": {"k": "star:gold", "home": 1.1}, "silva": {"k": "petal:gold", "home": 1.1},
+	"cyan": {"k": "cursor:cyan", "home": 1.2}, "ouroboros": {"k": "link:gold", "home": 1.1},
+	"mumyeong": {"k": "feather:white", "home": 1.1}, "asmo": {"k": "heart:pink", "home": 1.2},
 }
 
-## 분신의 큰 공격. 모두 맺혔다(MB.cl_fan_t) 나가거나 예고선을 먼저 긋는다. 유도는 약하고 짧다
-static func _mimic(g, e, c: Vector2, tp, sig: String) -> void:
+## 분신의 기본 탄 한 발 (좌우 번갈아 비스듬히 나가 기체를 따라간다). 빔 캐릭터는 드물게 곧은 빔
+static func _mimic_shot(g, e, c: Vector2, tp) -> void:
+	var m: Dictionary = BASIC.get(tp.def.id, {"k": "mirror:silver", "home": 0.8})
+	e.v.cside = -e.v.get("cside", 1.0)
+	var sd: float = e.v.cside
 	var a: float = atan2(tp.y - c.y, tp.x - c.x)
-	var t: float = MB.cl_fan_t
-	var hm := {"no_fx": true, "home": 1.3, "home_t": 1.0 + t, "target": tp.idx}   # 맺히는 동안에도 유도 시간이 흐른다
-	match sig:
-		"home":
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.5, 96.0, "ofuda:dark", t, hm)
-		"ink":
-			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.7, 92.0, "ofuda:dark", t, hm)
-			for i in 5: P.charged(g, c.x, c.y, a + (i - 2) * 0.16, 128.0, "dew:violet", t, {"no_fx": true})
-		"blade":
-			P.warn_line(g, c.x, c.y, a, 0.7, 4.0, SILVER)
-			g.beam(c.x, c.y, a, {"warn": 0.7, "life": 0.25, "width": 5.0, "color": "f0f0ff"})
-		"cannon":
-			g.beam(c.x, c.y, a, {"warn": 1.0, "life": 0.4, "width": 13.0, "color": "7af0ff"})
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.55, 110.0, "bolt:cyan", t, {"no_fx": true})
-		"harpoon":
-			for i in 7: P.charged(g, c.x, c.y, a + (i - 3) * 0.13, 132.0, "shard:cyan", t, {"no_fx": true})
-		"turret":
-			# 분신 양옆에 태엽 포탑(톱니)이 천천히 내려오다 멈춰, 기체를 노려 세 발
-			for sx in [-26.0, 26.0]:
-				g.shoot(c.x + sx, c.y, P.DOWN, 34.0, "gear:gold", {"ghost": 0.3, "fuse": 1.4, "on_fuse": func(g2, b):
-					var p2 = g2.target_for(b.x, b.y)
-					var a2: float = atan2(p2.y - b.y, p2.x - b.x)
-					for j in 3: g2.shoot(b.x, b.y, a2 + (j - 1) * 0.22, 118.0, "rice:gold")})
-		"soul":
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.35, 104.0, "soul:blue", t, {"no_fx": true})
-			P.charged(g, c.x, c.y, a, 70.0, "big:cyan", t + 0.3, {"no_fx": true})
-		"boomerang":
-			# 단검 둘이 바깥으로 휘어 나갔다가 돌아온다 (휘기 av)
-			for sd in [-1.0, 1.0]: g.shoot(c.x, c.y, a - sd * 0.9, 0.0, "shard:white", {"ghost": t, "fuse": t, "nopop": true, "on_fuse": func(g2, b):
-				g2.shoot(b.x, b.y, a - sd * 0.9, 150.0, "shard:white", {"av": sd * 2.6})})
-		"ember":
-			P.charged(g, c.x, c.y, a, 66.0, "big:orange", t, {"no_fx": true})
-			for i in 6: P.charged(g, c.x, c.y, a + PI / 6.0 + i * TAU / 6.0, 80.0, "flame:orange", t, {"no_fx": true})
-		"letters":
-			for i in 5: P.later(g, e, i * 0.09, func(g2, e2):
-				var c2 := clone_pos(g2, e2)
-				var p2 = g2.target_for(c2.x, c2.y)
-				g2.shoot(c2.x, c2.y, atan2(p2.y - c2.y, p2.x - c2.x) + (g2.rng.randf() - 0.5) * 0.2, 150.0, "dew:silver"))
-		"lance":
-			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.8, 90.0, "flame:orange", t, hm)
-			g.beam(c.x, c.y, a, {"warn": 0.75, "life": 0.25, "width": 7.0, "color": "ffb070", "len": 110.0})
-		"quill":
-			for i in 2: P.charged(g, c.x, c.y, a + (i - 0.5) * 0.6, 100.0, "pin:gold", t, hm)
-			for sx in [-30.0, 30.0]: g.shoot(c.x + sx, c.y + 6.0, P.DOWN, 22.0, "glyph:gold", {"ghost": 0.4, "fuse": 3.0})
-		"arrow":
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.4, 112.0, "rice:green", t, hm)
-			P.warn_line(g, c.x, c.y, a, 0.8, 3.0, "9aff9a")
-			P.later(g, e, 0.8, func(g2, _e2): g2.shoot(c.x, c.y, a, 230.0, "shard:white"))
-		"star":
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.6, 108.0, "star:pink", t, {"no_fx": true, "bounce": 1})
-			g.shoot(c.x, c.y, a, 70.0, "potion:green", {"fuse": 1.1, "on_fuse": func(g2, b):
-				for j in 8: g2.shoot(b.x, b.y, j * TAU / 8.0, 70.0, "orb:green")})
-		"missile":
-			for i in 4: P.charged(g, c.x + (i - 1.5) * 8.0, c.y, -PI / 2.0 + (i - 1.5) * 0.5, 90.0, "missile:red", t, {"no_fx": true, "home": 2.4, "home_t": 1.3 + t, "target": tp.idx})
-		_:
-			for i in 3: P.charged(g, c.x, c.y, a + (i - 1) * 0.3, MB.cl_fan_sp, "mirror:silver", t, {"no_fx": true})
+	if m.get("beam", false):
+		e.v.cbn = e.v.get("cbn", 0) + 1
+		if e.v.cbn % MB.cl_beam_every == 0:
+			P.warn_line(g, c.x, c.y + 8.0, P.DOWN, MB.cl_beam_warn, 3.0, "7af0ff")
+			g.beam(c.x, c.y + 8.0, P.DOWN, {"warn": MB.cl_beam_warn, "life": 0.3, "width": 9.0, "color": "7af0ff"})
+		return
+	var o := {"ghost": 0.06}
+	var hm: float = m.get("home", 0.0)
+	if hm > 0.0:
+		o["home"] = hm * MB.cl_home
+		o["home_t"] = MB.cl_home_t
+		o["target"] = tp.idx
+	if m.get("wave", false):
+		o["wa"] = 0.35
+		o["wf"] = 3.0
+	if m.has("bounce"): o["bounce"] = m.bounce
+	var sp: float = m.get("sp", MB.cl_sp)
+	if m.get("n", 1) >= 2:
+		for s2 in [-1.0, 1.0]: g.shoot(c.x + s2 * 5.0, c.y + 8.0, a + s2 * 0.12, sp, m.k, o)
+	else:
+		g.shoot(c.x + sd * 7.0, c.y + 6.0, a + sd * MB.cl_out, sp, m.k, o)
 
 # ══ 3페이즈 · 만화경
 ## 둘레를 도는 거울 여섯의 자리 (k 번째). 호스트는 e.pt, 게스트는 e.st 로 돈다
@@ -225,11 +239,23 @@ static func k_pos(g, e, k: int) -> Vector2:
 
 static func p3(g, e) -> void:
 	P.run_later(g, e)
+	_check_mirrors(g, e)
 	if e.hp / e.mx < 0.12:
 		shatter_floor(g, e)
 		return
 	e.v.pos = Vector2(g.W / 2.0, 100.0)
 	e.v.move_k = 2.0
+	# 만화경 거울 깨기: 대시로 지나간 거울은 깨지고 k_off 초 뒤 다시 맺힌다 (kb[k] = 다시 맺히는 때)
+	var kb: Dictionary = e.v.get("kb", {})
+	for k in 6:
+		if e.pt < kb.get(k, -99.0): continue
+		var q0 := k_pos(g, e, k)
+		if g.dash_through(q0.x, q0.y, MB.br_r) != null:
+			var nk: Dictionary = kb.duplicate()
+			nk[k] = e.pt + MB.k_off
+			g.foe_var(e, "kb", nk)
+			kb = nk
+			_shatter_hit(g, e, q0, 1.0)
 	if P.tick(g, e, "kf", 2.4): g.efx("efx-mirabel-kaleido", 0.0, 0.0, {"follow": e.id, "under": true, "dur": 2.45, "a": 0.8})   # 이펙트: 발밑 만화경 무늬
 	# 한 획을 여섯 겹으로: 짝수 거울은 그대로, 홀수 거울은 비춰서(거울상) 쏜다 → 눈꽃 같은 대칭 무늬. 비낌은 매번 바뀐다
 	if P.tick(g, e, "kb", MB.k_iv):
@@ -240,6 +266,7 @@ static func p3(g, e) -> void:
 		for k in 6:
 			var a: float = tm * MB.k_w + k * TAU / 6.0
 			var q := Vector2(e.x + cos(a) * MB.k_r, e.y + sin(a) * MB.k_r)
+			if e.pt < kb.get(k, -99.0): continue   # 깨진 거울은 비추지 못한다
 			var d: float = a + (dl if k % 2 == 0 else -dl)
 			g.efx("efx-mirabel-glint", q.x, q.y, {"sc": 0.6})   # 이펙트: 거울마다 반짝
 			for j in 3: P.charged(g, q.x, q.y, d, MB.k_sp[j], "mirror:violet" if k % 2 == 0 else "mirror:lilac", MB.k_t, {"no_fx": true})
@@ -309,7 +336,9 @@ static func mirabel_l1(g, e) -> void:
 	var x: float = clamp(g.W - tp.x, 16.0, g.W - 16.0)
 	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * 40.0, 150.0, g.H - 30.0)
 	_mirror(g, x, y, PI / 2.0, MB.e_t + 0.1, 0.9)
+	var id: int = _reg(g, e, Vector2(x, y), MB.e_t, "echo")
 	P.mark(g, x, y, MB.e_t, "mirror:silver", func(g2, mx, my):
+		if _broken(e, id): return   # 대시로 깬 메아리 거울은 조각을 뿌리지 않는다
 		_break(g2, mx, my, 0.9)
 		P.ring_at(g2, mx, my, MB.e_n, MB.e_sp, g2.rng.randf() * TAU, "mirror:silver", {"ghost": 0.1}), false)
 
@@ -346,7 +375,12 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 	var tm: float = e.pt if g.auth else e.st
 	if e.phase == 1: _draw_clone(c, g, e, tm)
 	elif e.phase == 2 and e.hp / e.mx >= 0.12:
-		for k in 6: _draw_pane(c, g, k_pos(g, e, k), tm * MB.k_w + k * TAU / 6.0 + PI / 2.0, 0.5 + 0.5 * sin(tm * 3.0 + k), 1.0)
+		var kb: Dictionary = e.v.get("kb", {})
+		for k in 6:
+			var kt: float = kb.get(k, -99.0)
+			if tm < kt: continue   # 깨진 거울
+			var ka: float = clampf((tm - kt) / 0.5, 0.0, 1.0)   # 다시 맺힐 때 서서히
+			_draw_pane(c, g, k_pos(g, e, k), tm * MB.k_w + k * TAU / 6.0 + PI / 2.0, 0.5 + 0.5 * sin(tm * 3.0 + k), ka)
 
 ## 작은 타원 거울 한 장 (code 로 그린다): 옅은 유리 + 은 테두리 + 반짝 점
 static func _draw_pane(c: CanvasItem, g, q: Vector2, rot: float, shine: float, a: float, rx := 6.5, ry := 3.0) -> void:
@@ -370,7 +404,9 @@ static func _draw_clone(c: CanvasItem, g, e, tm: float) -> void:
 	var tp = g.target_for(e.x, e.y)
 	if tp == null or not g.A.chars.has(tp.look): return
 	var q := clone_pos(g, e)
-	var k: float = clampf(tm / MB.cl_in, 0.0, 1.0)
+	var back: float = e.v.get("cl_back", 0.0)
+	if tm < back: return   # 깨진 거울: 다시 열릴 때까지 없다
+	var k: float = clampf((tm - back) / MB.cl_in, 0.0, 1.0)
 	# 거울 틀: 은 테두리 타원과 옅은 유리 (분신이 걸어 나오는 동안 열린다)
 	var rx := 15.0
 	var ry: float = 25.0 * (0.3 + 0.7 * k)

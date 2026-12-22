@@ -42,6 +42,7 @@ class Bullet:
 	var ghost := 0.0           # 예고: 생긴 뒤 이 시간 동안은 흐리게 보이고 판정(맞음·스침)이 없다
 	var vivid := false         # 멈춘 시간에 시전자가 둔 탄: 잿빛 화면 위에 색 그대로 그린다
 	var on_fuse: Callable
+	var on_clear: Callable     # 플레이어 쪽 효과(버스트·탄 지우기 등)로 지워질 때 (호스트만. 멜리사 벌집 칸)
 	var grazed := false
 	var dead := false
 
@@ -1397,9 +1398,11 @@ func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> 
 		b.src = _shooter.id
 		_shooter.shot_t = time
 	if o.has("on_fuse"): b.on_fuse = o.on_fuse
+	if o.has("on_clear"): b.on_clear = o.on_clear
 	if mode == "host":
 		var oo := o.duplicate()
 		oo.erase("on_fuse")
+		oo.erase("on_clear")
 		out.append(["b", _bid, x, y, ang, sp, kind, oo])
 
 func _mk_bullet(id: int, x: float, y: float, ang: float, sp: float, kind: String, o: Dictionary) -> Bullet:
@@ -1436,6 +1439,35 @@ func beam(x: float, y: float, ang: float, o := {}) -> void:
 	if not auth: return
 	_mk_beam(x, y, ang, o)
 	out.append(["l", x, y, ang, o])
+
+## 광선 끄기: 시작점이 (x, y) 에서 r 안인 광선을 없앤다 (깨진 거울에서 꺾여 나가던 광선 등). 게스트에게도 알린다
+func kill_beams_at(x: float, y: float, r: float) -> void:
+	if not auth: return
+	_kill_beams_at(x, y, r)
+	out.append(["lk", x, y, r])
+
+func _kill_beams_at(x: float, y: float, r: float) -> void:
+	for b in beams:
+		if not b.dead and Vector2(b.x - x, b.y - y).length() < r: b.dead = true
+
+## 보스 그림이 보는 값 하나를 양쪽에 맞춘다 (e.v[key]). 패턴(호스트)이 바꾸고, 게스트의 그리기도 같은 값을 본다
+func foe_var(e: Foe, key: String, val) -> void:
+	if not auth: return
+	e.v[key] = val
+	out.append(["fv", e.id, key, val])
+
+## 대시가 (x, y) 를 r 안으로 지나가는 중인 기체 (없으면 null). 대시 출발점에서 지금 자리까지의 선분으로 본다
+func dash_through(x: float, y: float, r: float):
+	var q := Vector2(x, y)
+	for p in players:
+		if p.gone or p.dash_t <= 0.0: continue
+		var a: Vector2 = p.dash_from
+		var b := Vector2(p.x, p.y)
+		if p.dash_kind == "teleport" and dash_k(p) >= 0.5: b = p.dash_to
+		var ab: Vector2 = b - a
+		var u: float = 0.0 if ab.length_squared() < 0.01 else clampf((q - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		if (a + ab * u).distance_to(q) < r: return p
+	return null
 
 func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	var b := Beam.new()
@@ -1648,6 +1680,7 @@ func clear_bullet(b: Bullet, who := -1) -> void:
 	if fx.size() < 60: add_fx("hit", b.x, b.y)
 	emit("bulletCleared", b)
 	if mode == "host": _cleared.append(b.id)
+	if b.on_clear.is_valid(): b.on_clear.call(self, b)
 
 ## 캐릭터의 방패·빔이 탄을 막았다. 호스트는 지우고 알리며, 게스트는 자기 화면에서 먼저 치운다.
 func block_bullet(b: Bullet) -> void:
@@ -1658,7 +1691,9 @@ func block_bullet(b: Bullet) -> void:
 		if fx.size() < 60: add_fx("hit", b.x, b.y)
 
 func clear_all() -> void:
-	for b in bul: clear_bullet(b)
+	for b in bul:
+		b.on_clear = Callable()   # 장면이 다 지우는 것(페이즈 전환·피격 등)은 '깼다'로 치지 않는다
+		clear_bullet(b)
 
 ## (x, y)에서 퍼져 나가며 탄을 지우는 고리.
 func clear_ring(x: float, y: float, speed: float, life: float) -> void:
@@ -2221,6 +2256,10 @@ func apply_event(e: Array) -> void:
 		"m":
 			ended = ""
 			pick_n += 1
+		"lk": _kill_beams_at(e[1], e[2], e[3])
+		"fv":
+			var f5: Foe = _foe_by_id.get(e[1])
+			if f5: f5.v[e[2]] = e[3]
 		"fs":
 			var f4: Foe = _foe_by_id.get(e[1])
 			if f4:
