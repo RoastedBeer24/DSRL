@@ -422,6 +422,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 			var ff: Foe = _foe_by_id.get(f.follow)
 			if ff and not ff.dead:
 				f.x = ff.x + f.ox; f.y = ff.y + f.oy
+			elif f.has("dur"): f.dead = true   # 반복 이펙트는 따라가던 적이 사라지면 함께 끝난다
 		if f.has("dur"):
 			if f.t >= f.dur: f.dead = true
 		elif f.t * f.s.fps >= f.s.n: f.dead = true
