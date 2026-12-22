@@ -4571,5 +4571,144 @@
     "text": "약속하마."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "창을 든 분이네요. 꽃밭에선 내려 두는 게 예의예요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "겨룰 자 앞에서는 내리지 않는다. 나는 시그리다. 그대의 이름은."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 이름을 묻는 분은 오랜만이네요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "와카모. 새기겠다."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "새겨서 뭐 하게요. 이름은 흠이에요. 불릴 때마다 닳으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "닳는다면 그만큼 불린 것이다. 불리지 않는 이름이 더 쓸쓸하다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "쓸쓸한 걸 싫어하는군요. 흠이네요, 기사님. 혼자 서지 못하는 창."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "혼자 선다. 다만 혼자이길 바라지는 않는다."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 그 흠, 내가 잘라 드리죠."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "잘라 보아라. 창은 정면으로 받는다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "진짜 불엔 그림자가 있어요."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "그림자째 꿰겠다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 한 번에 다 받을 수 있나요."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "하나씩. 예를 다해서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 술법이에요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "흠이 없으니 겨루는 맛이 없군."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "꽃잎이 졌네요. 창끝에."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "섰구나. 끝까지."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "앉으면 흠이니까요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그대 이름 옆에 새긴다. 흠 없이 싸웠고, 흠 하나로 졌다고."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "그건 새기지 마요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "새긴 것은 지우지 않는다. 답장 한 줄 못 쓰는 손이지만, 그건 한다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "답장이라. 누가 기다리나 보네요."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "기다리게 했다. 열한 번."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요. 열두 번째는 늦지 말고."
+   }
+  ]
  }
 }

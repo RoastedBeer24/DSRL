@@ -58,7 +58,8 @@ for n, raw in enumerate(open(src, encoding="utf-8"), 1):
 need = (bosses | mids) - {own}
 # 내 캐릭터였던 보스 장면(own)은 있어도 되고 없어도 된다: 보스 러시에서 자기 자신과 만날 때만 나온다
 if set(scenes) - ({own} if own else set()) != need: sys.exit(f"빠진 장면: {sorted(need - set(scenes))}  없는 id: {sorted(set(scenes) - need - {own})}")
-if set(zones) != set(ids["zones"]): sys.exit(f"구역 다름: {sorted(set(zones) ^ set(ids['zones']))}")
+zone_ids = {k for k, z in ids["zones"].items() if not z.get("rush")}   # 보스 러시 전용 구역(와카모의 뜰)은 입장 대화가 없다
+if set(zones) != zone_ids: sys.exit(f"구역 다름: {sorted(set(zones) ^ zone_ids)}")
 if home not in ids["zones"]: sys.exit("H 고향 구역이 없음")
 if not ending: sys.exit("E 후일담이 없음")
 out["_home"] = home; out["_zones"] = zones; out["_ending"] = ending

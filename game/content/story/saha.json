@@ -4841,5 +4841,144 @@
     "text": "무화과 들고 가야 하거든. 늦으면 트집이 하나 더 늘어."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손이 빠른 분이네요. 벌써 하나 집었죠."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "눈도 빠르네~ 그냥 구경이야. 안 시드는 꽃이 신기해서."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "내려놓아요. 훔친 꽃은 흠이 나요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내려놨어. 근데 이거 향이 없네. 안 시드는 대신 냄새도 없나 봐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "향은 흠이에요. 흩어지니까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그거 아까운데~ 보물도 냄새가 나야 찾지. 사하야. 언니는?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와카모예요. 당신은 늘 뭘 찾고 있네요. 흠 많은 걸."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "남들이 버린 데서 찾는 게 일이라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "버린 건 흠이 있어서 버린 거예요. 다시 주워 오면 안 돼요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "버린 쪽은 다 그렇게 말하더라. 주운 쪽은 생각이 달라."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 도둑이 설교를 하네."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "진짜엔 그림자가 붙어요."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "가짜 감별은 자신 있지~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 다 털어 볼래요?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "하나만 털어도 남는 장사야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "흠 없는 거예요. 훔칠 틈도 없죠."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "틈 없는 데는 지키는 사람도 없더라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "털렸네요. 꽃잎 하나."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "이건 내가 턴 거 아니야~ 지가 떨어진 거지."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "주워 가려고요? 흠인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 버린 거니까. 주운 사람이 임자."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그런 걸 어디 쓰게요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "줄 데가 있어. 꽃은 잘 안 받는 애인데, 떨어진 거라고 하면 받더라."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "떨어진 걸 선물이라니. 흠투성이 둘이네요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그러니까 잘 맞지~ 간다."
+   }
+  ]
  }
 }

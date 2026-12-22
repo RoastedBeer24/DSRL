@@ -36,7 +36,8 @@ for cid,(n,t,own) in ids['chars'].items():
 secs={}
 for k,(n,t,z,kind) in names.items():
     if kind!='char': secs['b:'+k]={"n":n,"t":t,"z":zname.get(z,''),"m":kind=='mid'}
-for z,n in zname.items(): secs['z:'+z]={"n":n,"t":"구역 입장","z":n}
+for z,n in zname.items():
+    if not ids['zones'][z].get('rush'): secs['z:'+z]={"n":n,"t":"구역 입장","z":n}  # 러시 전용 구역은 입장 대화가 없다
 secs['e']={"n":"후일담","t":"니힐을 쓰러뜨린 뒤","z":""}
 # 설정 문서: ## / ### 단위로 나눈다
 md=open(f'{R}/docs/STORY.md',encoding='utf-8').read()

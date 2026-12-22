@@ -4446,5 +4446,149 @@
     "text": "가. 아침이라며."
    }
   ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "무녀시군요. 해를 섬기는 냄새가 나요."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "알아보는구나. 이 몸은 태양신의 무녀, 네페르이니라."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "나도 무녀였어요. 오래전에. 아홉꼬리의 대무녀라 불렸죠. 와카모예요."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "였다고. 섬기던 것은 어찌하고 이리 꽃이나 꽂고 있느냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "섬기는 건 흠이 있어서 그만뒀어요. 남에게 기대는 힘이니까."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "무엄하구나. 섬김은 기대는 것이 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그 빛에 한 번 홀렸던 눈이네요. 흠이 남았어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그 일을 어찌 아느냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "들여다봤으니까요. 홀렸다 돌아온 무녀. 흠 없는 무녀는 홀리지 않아요."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "홀려 보았기에 돌아오는 길도 안다. 그대는 돌아오지 못한 자의 얼굴이니라."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 해를 섬기는 입이 따갑네요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그림자 없는 불이에요. 해 아래선 들키죠."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "해 아래 숨을 곳은 없느니라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리 아홉. 무녀라면 알아보겠죠."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "섬김을 버린 힘이구나. 차갑다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "이게 흠 없는 무녀의 일이에요."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "흠이 없으니 기도가 없구나."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "해에 그을렸네요. 꽃잎이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "서 있구나. 지고도."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "지지 않았어요. 흠이 하나 났을 뿐."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "흠이 났으면 기도하면 된다. 해는 매일 다시 뜨느니라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다시 뜨는 해를 믿다니. 흠 많은 무녀."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "그 흠 많은 무녀가 그대를 이겼느니라."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 그러네요. 그게 제일 거슬려요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아침까지 돌아가야 한다. 비켜라. 기다리는 이가 있느니라."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "가요. 해가 지기 전에."
+   }
+  ]
  }
 }
