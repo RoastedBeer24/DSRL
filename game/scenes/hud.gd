@@ -87,12 +87,13 @@ static func draw(app, g, play) -> void:
 
 	match g.phase:
 		"intro":
-			var w = g.world
+			var rz: bool = g.rush and not g.is_final   # 보스 러시는 니힐 맵에서 단계만 센다
+			var w = load("res://game/content/index.gd").final_world() if rz else g.world
 			var a: float = clamp(min(g.pt / 0.3, (C.INTRO_TIME - g.pt) / 0.3), 0.0, 1.0)
-			ui.text("최종 구역" if g.is_final else "구역 %d" % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
+			ui.text("최종 구역" if g.is_final else ("보스 러시 %d단계" if rz else "구역 %d") % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
 			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
-			if not coop and not play.zone_talk and Story.zone_line(p.def.id, w.id).get("text", "") != "":
+			if not coop and not g.rush and not play.zone_talk and Story.zone_line(p.def.id, w.id).get("text", "") != "":
 				# 초상화와 한마디 (옛 형식. 새 형식은 대화 장면으로 나온다)
 				var por: Dictionary = app.assets.chars[p.look].portraits
 				var zl: Dictionary = Story.zone_line(p.def.id, w.id)

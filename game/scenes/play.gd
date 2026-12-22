@@ -147,8 +147,10 @@ func _dim_bg() -> void:
 
 func _on_zone(w) -> void:
 	if route_ws.is_empty() or route_ws[-1] != w.id: route_ws.append(w.id)
-	bg = Bg.new(w, g.zone + 1)
-	app.backdrop = Color(w.bg[1])
+	# 보스 러시: 맵은 니힐 맵으로 고정. 곡은 중간보스 세계의 구역 곡 (구역 보스는 전용 곡)
+	var bw = load("res://game/content/index.gd").final_world() if g.rush and not g.is_final else w
+	bg = Bg.new(bw, g.zone + 1)
+	app.backdrop = Color(bw.bg[1])
 	app.queue_redraw()
 	app.snd.music(w.music)
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
