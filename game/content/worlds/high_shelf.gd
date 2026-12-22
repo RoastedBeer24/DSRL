@@ -11,7 +11,7 @@
 # 바닥: 천상천하(가슴의 보석에서 맞도는 두 겹 별 나선 + 손바닥)
 # 모든 공격은 먼저 보인다(손바닥 그림자, 조여 드는 테, 멈춰 커지는 이슬, 끌어당김의 고리, 광선 예고).
 # 색은 은백·남색·하늘빛 파랑·금. 수치는 모두 임시값.
-# 이펙트는 공용(efx-*)과 코드 그림만 쓴다. 구역·광선 그림은 "x-" 모양 광선을 보고 그리므로 게스트도 같은 그림을 그린다 (ARCHITECTURE '코옵').
+# 그림: 손바닥(siferbia-hand)과 보이지 않는 왕좌(siferbia-throne)는 PixelLab 도트(assets/bosses). 이펙트는 전용 pixelfx(sif-*: fx/dsrl)와 공용(efx-*). 구역·광선 그림은 "x-" 모양 광선을 보고 그리므로 게스트도 같은 그림을 그린다 (ARCHITECTURE '코옵').
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
@@ -64,6 +64,14 @@ const K := {
 	"lo_iv": 0.21, "lo_rot": 0.24, "lo_arms": 4, "lo_sp": 66.0, "lo_flip": 3.2, "lo_pm": 4.4, "lo_pm_first": 2.0,
 }
 
+## PixelLab 그림 (2배 밀도. 처음 쓸 때 읽는다)
+static var _tx := {}
+static func _tex(n: String) -> Texture2D:
+	if not _tx.has(n):
+		var f := "res://assets/bosses/siferbia-%s.png" % n
+		_tx[n] = load(f) if ResourceLoader.exists(f) else null
+	return _tx[n]
+
 static func _tm(g, e) -> float:
 	return e.pt if g.auth else e.st
 
@@ -112,6 +120,9 @@ static func palm(g, e) -> void:
 	P.later(g, e, K.pm_warn, func(g2, e2):
 		g2.sfx("boom", 0.2, 0.45, true)
 		g2.efx("efx-flash-blue", 0.0, 0.0, {"follow": e2.id, "sc": 0.8})
+		for s in spans:
+			var w2: float = (s[1] - s[0] + 1) * cw
+			g2.efx("sif-slam", s[0] * cw + w2 / 2.0, g2.H - 4.0, {"sc": w2 / 92.0, "under": true})
 		# 여진: 짓누른 칸 바닥에서 위로 튄다 (틈 쪽으로는 가지 않는다)
 		for s in spans:
 			var x0: float = s[0] * cw + 10.0
@@ -147,12 +158,14 @@ static func flick(g, e, off := 0.0) -> void:
 	e.v.fn = int(e.v.get("fn", 0)) + 1
 	var tag: String = "flk%d" % e.v.fn
 	g.shoot(o.x, o.y, a, K.fl_sp, "dew:silver", {"acc": K.fl_acc, "max": 4.0, "tag": tag})
-	g.efx("efx-pop-white", o.x, o.y, {"sc": 0.6})
+	g.efx("sif-flick", o.x, o.y, {"sc": 1.0})
 	g.sfx("tick", 0.08, 0.4, true)
 	P.later(g, e, K.fl_grow, func(g2, _e2):
 		g2.morph(tag, {"kind": "big:blue", "sp": 3.0}))
 	P.later(g, e, K.fl_burst, func(g2, _e2):
 		g2.sfx("pop", 0.08, 0.45, true)
+		for b in g2.bul:
+			if not b.dead and b.tag == tag: g2.efx("sif-bloom", b.x, b.y, {"sc": 0.9})
 		g2.morph(tag, {"split": K.fl_n, "spread": TAU * (K.fl_n - 1) / K.fl_n, "kind": "crystal:blue", "sp": K.fl_bsp, "ntag": ""}))
 
 ## 갈라지는 별: 셋을 부채로 튕기고, 잠시 뒤 쌀알로 갈라진다
@@ -166,6 +179,8 @@ static func stars(g, e) -> void:
 	for i in 3:
 		g.shoot(o.x, o.y, a + (i - 1) * 0.42, K.st_sp, "star:gold", {"tag": tag})
 	P.later(g, e, K.st_split, func(g2, _e2):
+		for b in g2.bul:
+			if not b.dead and b.tag == tag: g2.efx("sif-twinkle", b.x, b.y)
 		g2.morph(tag, {"split": K.st_n, "spread": K.st_spread, "kind": "rice:gold", "sp": K.st_ssp, "ntag": ""}))
 
 # ══ 왕좌
@@ -180,7 +195,7 @@ static func pull(g, e, push: float, pillars := true) -> void:
 	e.v.pn = int(e.v.get("pn", 0)) + 1
 	var tag: String = "pil%d" % e.v.pn
 	P.later(g, e, K.pl_warn, func(g2, e2):
-		g2.efx("efx-fantasy-magic-circle-gold", h.x - e2.x, h.y - e2.y, {"follow": e2.id, "sc": 1.3, "a": 0.8, "under": true})
+		g2.efx("sif-vortex", h.x - e2.x, h.y - e2.y, {"follow": e2.id, "sc": 1.1, "a": 0.85, "under": true, "dur": K.pl_life})
 		g2.sfx("dash", 0.2, 0.4, true)
 		var off: float = g2.rng.randf() * TAU
 		for i in K.pi_n:
@@ -196,7 +211,7 @@ static func armrests(g, e) -> void:
 		if not b.dead and b.style == "x-pull" and b.t >= b.warn: on = true
 	if not on or not P.tick(g, e, "ar", K.ar_iv): return
 	for sd in [-1.0, 1.0]:
-		var o := Vector2(e.x + sd * 58.0, e.y + 10.0)
+		var o := Vector2(e.x + sd * 32.0, e.y + 2.0)   # 왕좌 그림의 팔걸이 끝
 		var tp = g.target_for(o.x, o.y)
 		g.shoot(o.x, o.y, (Vector2(tp.x, tp.y) - o).angle(), K.ar_sp, "rice:gold")
 
@@ -209,6 +224,7 @@ static func crown(g, e) -> void:
 	# 틈은 기체 쪽에서 시작해 고리마다 cr_turn 씩 돈다 (틈을 찾아 옮겨 가야 한다)
 	var off: float = a + float(e.v.ck % 5 - 2) * K.cr_turn
 	var kind: String = "glyph:gold" if e.v.ck % 2 else "orb:blue"
+	g.efx("sif-crown", h.x - e.x, h.y - e.y, {"follow": e.id})
 	for i in K.cr_n:
 		var th: float = off + TAU * i / K.cr_n
 		var k: int = posmod(i + K.cr_gap / 2, K.cr_n)
@@ -224,7 +240,7 @@ static func rays(g, e) -> void:
 	var a: float = (Vector2(tp.x, tp.y) - o).angle()
 	for d in [-1.0, 0.0, 1.0]:
 		g.beam(o.x, o.y, a + d * K.ry_off, {"warn": K.ry_warn, "life": K.ry_life, "width": K.ry_w, "len": 640.0, "color": SKY})
-	g.efx("efx-gather-blue", 0.0, -46.0, {"follow": e.id, "sp": 0.5 / K.ry_warn})
+	g.efx("sif-tiara", 0.0, -46.0, {"follow": e.id, "sp": 1.1 / K.ry_warn})
 	g.sfx("warn", 0.2, 0.3, true)
 
 # ══ 천상천하
@@ -238,6 +254,7 @@ static func finale(g, e) -> bool:
 		g.boss_attack(e)
 		g.efx("efx-flash-blue", 0.0, 0.0, {"follow": e.id, "sc": 2.0})
 		g.efx("efx-fantasy-star-burst-blue", 0.0, -14.0, {"follow": e.id, "sc": 1.6})
+		g.efx("sif-seal", 0.0, -14.0, {"follow": e.id, "sc": 1.1, "a": 0.75, "under": true, "dur": 600.0})
 		g.sfx("boom", 0.3, 0.4, true)
 		e.cd["pm"] = K.lo_pm_first
 	var cyc: float = K.lo_flip
@@ -324,13 +341,16 @@ static func shift_fx(g, e) -> void:
 	e.v[key] = true
 	g.efx("efx-flash-blue", 0.0, 0.0, {"follow": e.id, "sc": 1.4})
 	match e.phase:
-		1:   # 손가락 하나: 오른손 끝이 반짝인다
-			g.efx("efx-fantasy-star-burst-blue", 34.0, 2.0, {"follow": e.id, "sc": 0.9})
-			g.efx("efx-flash-white", 34.0, 2.0, {"follow": e.id, "sc": 0.8})
-		2:   # 왕좌: 발치에 금빛 마법진이 펼쳐진다
-			g.efx("efx-fantasy-magic-circle-gold", 0.0, 26.0, {"follow": e.id, "sc": 1.6, "a": 0.9, "under": true})
+		1:   # 손가락 하나: 오른손 끝이 탁 튀고 얼음꽃이 핀다
+			g.efx("sif-flick", 34.0, 2.0, {"follow": e.id, "sc": 2.0})
+			g.efx("sif-bloom", 34.0, 2.0, {"follow": e.id, "sc": 1.2})
+			g.efx("sif-twinkle", 34.0, 2.0, {"follow": e.id, "sc": 1.6})
+		2:   # 왕좌: 발치에서 금빛 소용돌이가 감기며 왕좌가 떠오른다
+			g.efx("sif-vortex", 0.0, 26.0, {"follow": e.id, "sc": 1.5, "a": 0.9, "under": true, "dur": 1.4})
+			g.efx("sif-crown", 0.0, 26.0, {"follow": e.id, "sc": 2.0})
 			g.efx("efx-flash-gold", 0.0, 0.0, {"follow": e.id, "sc": 1.6})
 		3:   # 오만: 양팔을 펼치고 티아라·뿔이 빛난다
+			g.efx("sif-tiara", 0.0, -46.0, {"follow": e.id, "sc": 2.0, "sp": 2.0})
 			g.efx("efx-fantasy-star-burst-blue", 0.0, -46.0, {"follow": e.id, "sc": 1.6})
 			g.efx("efx-flash-gold", 0.0, -40.0, {"follow": e.id, "sc": 2.0})
 			g.efx("efx-library-star", 0.0, -46.0, {"follow": e.id, "sc": 1.4})
@@ -347,21 +367,12 @@ static func _glow_dot(p: Vector2, col: Color, r: float) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c2.draw_circle(p + D.off, r, col))
 
-## 손 그림자 하나 (손가락이 아래로). ctr 은 손바닥 가운데, s 는 크기
+## 손 하나 (PixelLab 검은 장갑, 손가락이 아래로). ctr 은 손바닥 가운데, s 는 화면 너비. 그림이 없으면 아무것도 안 그린다
 static func _hand(c: CanvasItem, ctr: Vector2, s: float, col: Color) -> void:
-	var o: Vector2 = ctr + D.off
-	c.draw_rect(Rect2(o + Vector2(-0.32, -0.34) * s, Vector2(0.64, 0.5) * s), col)
-	var fx := [-0.24, -0.08, 0.08, 0.24]
-	var fl := [0.34, 0.42, 0.4, 0.3]
-	for i in 4:
-		var x0: float = fx[i] * s
-		var w: float = 0.14 * s
-		var top: Vector2 = o + Vector2(x0 - w / 2.0, 0.14 * s)
-		c.draw_rect(Rect2(top, Vector2(w, fl[i] * s)), col)
-		c.draw_circle(o + Vector2(x0, 0.14 * s + fl[i] * s), w / 2.0, col)
-	# 엄지: 손바닥 옆에서 비스듬히
-	var t0: Vector2 = o + Vector2(0.3, -0.12) * s
-	c.draw_colored_polygon(PackedVector2Array([t0, t0 + Vector2(0.06, -0.1) * s, t0 + Vector2(0.26, 0.12) * s, t0 + Vector2(0.18, 0.2) * s]), col)
+	var tx := _tex("hand")
+	if tx == null: return
+	var sz: Vector2 = tx.get_size() * (s / tx.get_width())
+	c.draw_texture_rect(tx, Rect2((ctr - sz / 2.0 + D.off).round(), sz), false, col)
 
 ## 손바닥: 예고 동안 칸이 남색으로 물들고 손 그림자가 내려앉으며 커진다('곧 짓누름'). 누르는 동안 흰 번쩍임과 손바닥
 static func _draw_palm(c: CanvasItem, g, b) -> void:
@@ -374,8 +385,8 @@ static func _draw_palm(c: CanvasItem, g, b) -> void:
 		c.draw_rect(Rect2(r.position + D.off, r.size), Color(Color(NAVY), (0.12 + 0.26 * k * k) * bl))
 		var hc: Vector2 = ctr + Vector2(0.0, lerpf(-150.0, 0.0, k * k * (3.0 - 2.0 * k)))
 		var hs: float = s * lerpf(1.35, 1.0, k)
-		_hand(c, hc + Vector2(0.0, 3.0), hs * 1.03, Color(Color(SIL), (0.1 + 0.25 * k) * bl))   # 은빛 테 (뒤에 조금 크게)
-		_hand(c, hc, hs, Color(0.03, 0.05, 0.14, (0.4 + 0.45 * k) * bl))
+		_hand(c, hc + Vector2(0.0, 2.0), hs * 1.04, Color(1.6, 1.8, 2.4, (0.12 + 0.25 * k) * bl))   # 은빛 테 (뒤에 조금 크게)
+		_hand(c, hc, hs, Color(0.3, 0.36, 0.62, (0.35 + 0.5 * k) * bl))   # 내려앉는 손 그림자 (점점 짙고 또렷하게)
 		var lc := Color(Color(SIL), 0.45 + 0.45 * k)
 		c.draw_line(r.position + D.off, Vector2(r.position.x, r.end.y) + D.off, lc, 1.0)
 		c.draw_line(Vector2(r.end.x, r.position.y) + D.off, r.end + D.off, lc, 1.0)
@@ -386,7 +397,7 @@ static func _draw_palm(c: CanvasItem, g, b) -> void:
 		return
 	var f: float = clampf((b.t - b.warn) / maxf(b.life, 0.01), 0.0, 1.0)
 	c.draw_rect(Rect2(r.position + D.off, r.size), Color(Color(NAVY), 0.55 * (1.0 - 0.5 * f)))
-	_hand(c, ctr, s, Color(0.75, 0.82, 1.0, 0.55 * (1.0 - f)))
+	_hand(c, ctr + Vector2(0.0, 6.0 * f), s, Color(1.0, 1.0, 1.0, 0.95 * (1.0 - f * f)))   # 내리찍은 손 (제 색)
 	c.draw_rect(Rect2(r.position + D.off, r.size), Color(1, 1, 1, 0.45 * (1.0 - f)))
 	var gk: float = 0.35 * (1.0 - f)
 	_glow_seg(Vector2(ctr.x, r.position.y), Vector2(ctr.x, r.end.y), Color(gk * 0.5, gk * 0.7, gk), r.size.x)
@@ -411,27 +422,17 @@ static func _draw_pull(c: CanvasItem, g, b) -> void:
 		var ta: float = a * (1.0 if int(b.t * 8.0) % 2 == 0 else 0.5)
 		c.draw_string(FONT, Vector2(g.W / 2.0 - tw / 2.0, 300.0) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Color(GOLD), 0.95 * ta))
 
-## 보이지 않는 왕좌: 등받이와 팔걸이가 옅게 아른거린다 (왕좌·오만 페이즈)
+## 보이지 않는 왕좌 (PixelLab 그림, 2배 밀도를 조금 키워): 반쯤 비치며 아른거린다 (왕좌·오만 페이즈)
+const THR_SC := 0.55   # 그림 1픽셀 = 화면 0.55
 static func _throne(c: CanvasItem, g, e, a: float) -> void:
-	var ctr := Vector2(e.x, e.y) + D.off
+	var tx := _tex("throne")
+	if tx == null: return
 	var sh: float = 0.5 + 0.5 * sin(g.time * 2.2)
-	var back := PackedVector2Array()
-	for i in 13:
-		var u: float = float(i) / 12.0
-		var th: float = PI + u * PI
-		back.append(ctr + Vector2(cos(th) * 52.0, -40.0 + sin(th) * 46.0))
-	back.append(ctr + Vector2(52.0, 30.0))
-	back.append(ctr + Vector2(-52.0, 30.0))
-	c.draw_colored_polygon(back, Color(Color(NAVY), (0.22 + 0.08 * sh) * a))
-	back.append(back[0])
-	c.draw_polyline(back, Color(Color(GOLD), (0.35 + 0.2 * sh) * a), 1.0)
-	for sd in [-1.0, 1.0]:
-		var ar := Rect2(ctr + Vector2(sd * 58.0 - 10.0, 8.0), Vector2(20.0, 6.0))
-		c.draw_rect(ar, Color(Color(NAVY), 0.35 * a))
-		c.draw_rect(ar, Color(Color(GOLD), (0.4 + 0.2 * sh) * a), false, 1.0)
+	var sz: Vector2 = tx.get_size() * THR_SC
+	var ctr := Vector2(e.x, e.y - 2.0)
+	c.draw_texture_rect(tx, Rect2((ctr - sz / 2.0 + D.off).round(), sz), false, Color(1.0, 1.0, 1.0, (0.5 + 0.18 * sh) * a))
 	# 등받이 꼭대기의 보석
-	c.draw_circle(ctr + Vector2(0.0, -86.0), 2.5, Color(Color(SKY), 0.7 * a))
-	_glow_dot(Vector2(e.x, e.y - 86.0), Color(0.1, 0.25, 0.4) * a, 6.0)
+	_glow_dot(Vector2(e.x, e.y - 50.0), Color(0.1, 0.25, 0.4) * a * (0.6 + 0.4 * sh), 7.0)
 
 ## 몸 뒤: 구역 그림(손바닥·끌어당김), 보이지 않는 왕좌, 오만 페이즈의 후광
 static func draw_back(c: CanvasItem, g, e) -> void:
