@@ -1529,7 +1529,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 시끄러워."
    },
    {
@@ -1569,7 +1569,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "오지 마. 아래에 무서운 녀석 있어. 아니, 무섭다는 게 아니라, 시끄러운 걸 싫어하는 녀석."
    },
    {

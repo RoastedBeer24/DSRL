@@ -1494,7 +1494,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "걔는 다 그래. 언니라고 사과 안 해."
    },
    {
@@ -1554,7 +1554,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 됐어."
    },
    {
@@ -1594,7 +1594,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "같은 거 아니야. 걔는 변태고."
    },
    {

@@ -4627,7 +4627,7 @@
   "defeat": [
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "그만. 됐어."
    },
    {
@@ -4662,7 +4662,7 @@
    },
    {
     "who": "boss",
-    "face": "flustered",
+    "face": "pout",
     "text": "적지 마."
    },
    {
