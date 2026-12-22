@@ -793,6 +793,95 @@ def taiji_paint(u, v, R=8.2):
 uv_sprite('bullets/taiji-white.png', 19, 19, taiji_paint)
 sdf_sprite('bullets/flame-white.png', 14, 11, teardrop(3.8, 8, 2.2), energy(['#8a7aa8', '#e8e6ff', '#ffffff'], 0.8))
 
+# ── 와카모 전용 탄 (꽃꽂이·여우불·무녀 도구). 다른 보스 탄을 빌리지 않는다
+WK_GOLD = ['#7a5410', '#f0c860', '#fff6d0']
+WK_PINK = ['#9a3a62', '#ffb4cc', '#fff0f4']
+WK_BLUE = ['#1e4a8a', '#9fd8ff', '#ffffff']
+WK_VIO = ['#4a2a8a', '#c8a8ff', '#ffffff']
+# 침봉 바늘: 가는 금 바늘 + 뒤쪽의 어두운 받침 (오른쪽이 앞)
+def wkpin_paint(u, v):
+    if -6.5 <= u <= -4.5 and abs(v) <= 1.6: return rgba('#3a2a1a') if abs(v) > 0.7 or u < -6 else rgba('#6a5030')
+    d = seg_dist(u, v, -4.5, 0, 7.0, 0) - (1.25 - 0.06 * (u + 4.5))
+    if d > 0: return None
+    t = min(1.0, -d / 0.9)
+    return rgba(WK_GOLD[0]) if t < 0.2 else lerp(rgba(WK_GOLD[1]), rgba('#ffffff'), (t - 0.2) / 0.8)
+uv_sprite('bullets/wkpin-gold.png', 16, 5, wkpin_paint)
+# 매화 한 송이: 둥근 꽃잎 다섯, 가운데 금 꽃술 (돈다)
+def ume_sdf(u, v):
+    r = math.hypot(u, v); a = math.atan2(v, u)
+    return r - (3.6 + 1.5 * abs(math.cos(2.5 * a)))
+def ume_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.7: return rgba(WK_PINK[0])
+    if dd > dmax - 1.2: return rgba('#ffe070')
+    t = min(1.0, (dd - 0.7) / max(0.5, dmax - 1.9))
+    return lerp(rgba(WK_PINK[1]), rgba('#ffffff'), t)
+sdf_sprite('bullets/ume-pink.png', 13, 13, ume_sdf, ume_paint)
+# 매화 꽃잎 한 장: 둥근 잎 끝이 살짝 패인 모양 (오른쪽이 앞)
+def umep_sdf(u, v): return max(ellipse(4.2, 3.0)(u, v), -(math.hypot(u - 5.4, v) - 1.3))
+sdf_sprite('bullets/umep-pink.png', 10, 8, umep_sdf, energy(WK_PINK, 0.8))
+# 동백 꽃송이: 붉은 겹꽃잎, 노란 꽃술 (크다)
+def tsubaki_sdf(u, v):
+    r = math.hypot(u, v); a = math.atan2(v, u)
+    return r - (6.4 + 1.0 * math.cos(5 * a))
+def tsubaki_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.8: return rgba('#5a0a18')
+    if dd > dmax - 2.2: return rgba('#fff4a0') if dd > dmax - 1.1 else rgba('#ffd040')
+    t = min(1.0, (dd - 0.8) / max(0.5, dmax - 3.0))
+    return lerp(rgba('#d8203a'), rgba('#ff8a9a'), t)
+sdf_sprite('bullets/tsubaki-red.png', 17, 17, tsubaki_sdf, tsubaki_paint)
+# 매화 가지 마디: 금빛 나무결 가지 + 앞쪽 분홍 봉오리 (오른쪽이 앞)
+def branch_paint(u, v):
+    if math.hypot(u - 4.2, v) < 2.3:
+        return rgba('#ffffff') if math.hypot(u - 4.6, v + 0.4) < 0.9 else rgba(WK_PINK[1]) if math.hypot(u - 4.2, v) < 1.6 else rgba(WK_PINK[0])
+    d = seg_dist(u, v, -6.0, 0.8, 3.0, -0.2) - 1.15
+    if d > 0: return None
+    return rgba('#5a3418') if d > -0.4 else rgba('#e8b070') if d > -0.9 else rgba('#fff0d0')
+uv_sprite('bullets/branch-plum.png', 14, 7, branch_paint)
+# 청백 여우불: 끝이 갈고리로 말린 불꽃 (오른쪽이 앞)
+def kitsune_sdf(u, v):
+    base = teardrop(3.6, 8.5, 2.4)(u, v + 0.6 * max(0.0, -u - 2.0) ** 1.2 * 0.25)
+    return base
+sdf_sprite('bullets/kitsune-blue.png', 15, 11, kitsune_sdf, energy(WK_BLUE, 0.9))
+# 와카모 부적: 금 테 두른 흰 종이에 붉은 여우 문양 (오른쪽이 앞)
+def wkfuda_paint(u, v):
+    if abs(u) > 7.0 or abs(v) > 3.2: return None
+    if abs(u) > 6.2 or abs(v) > 2.4: return rgba('#c89a30')
+    if abs(u) > 5.4 or abs(v) > 1.7: return rgba('#fff0b0')
+    if (abs(u - 1.0) < 0.8 and abs(v) < 1.0) or (abs(u + 1.6) < 0.6 and abs(abs(v) - 0.9) < 0.5) or (abs(u - 3.4) < 0.5 and abs(v) < 0.5):
+        return rgba('#e02040')
+    return rgba('#ffffff')
+uv_sprite('bullets/wkfuda-gold.png', 16, 8, wkfuda_paint)
+# 금 방울: 둥근 몸, 가로 홈과 아래 틈, 위 고리
+def suzu_paint(u, v):
+    if math.hypot(u, v + 5.0) < 1.6 and math.hypot(u, v + 5.0) > 0.7: return rgba('#c89a30')
+    r = math.hypot(u, v + 0.4)
+    if r > 4.6: return None
+    if r > 3.9: return rgba('#7a5410')
+    if abs(v - 1.6) < 0.5 and abs(u) < 3.2: return rgba('#7a5410')
+    if v > 2.2 and abs(u) < 0.5: return rgba('#3a2a10')
+    t = max(0.0, 1.0 - math.hypot(u + 1.3, v + 1.6) / 4.0)
+    return lerp(rgba('#f0c040'), rgba('#ffffff'), t * t)
+uv_sprite('bullets/suzu-gold.png', 11, 13, suzu_paint)
+# 시메나와 매듭: 꼬인 새끼줄 고리 (빗금) + 흰 가운데
+def nawa_paint(u, v):
+    r = math.hypot(u, v)
+    if r > 4.9: return None
+    if r < 2.0: return rgba('#ffffff') if r < 1.2 else rgba('#fff4c8')
+    if r > 4.3 or r < 2.5: return rgba('#7a5410')
+    a = math.atan2(v, u)
+    return rgba('#fff0b8') if math.sin(a * 6 + (r - 2.5) * 2.4) > 0 else rgba('#d8a840')
+uv_sprite('bullets/nawa-gold.png', 11, 11, nawa_paint)
+# 꼬리 끝 털: 은빛에서 끝이 보랏빛으로 물드는 털 뭉치 (오른쪽이 앞)
+def fur_sdf(u, v): return teardrop(2.6, 8.0, 3.0)(u, v + 0.8 * math.sin(u * 0.7))
+def fur_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.6: return rgba('#4a2a8a')
+    t = min(1.0, (dd - 0.6) / max(0.5, dmax - 0.6))
+    return lerp(rgba('#c8a8ff'), rgba('#ffffff'), t)
+sdf_sprite('bullets/fur-violet.png', 13, 7, fur_sdf, fur_paint)
+
 # ── UI 아이콘
 make('ui/heart.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#ff4a6a'), P.disc(8.5, 4.5, 2.6, '#ff4a6a'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#ff4a6a'), P.px(4, 4, '#ffc0cc')))
 make('ui/heart-empty.png', 13, 12, lambda P: (P.disc(4.5, 4.5, 2.6, '#4a3040'), P.disc(8.5, 4.5, 2.6, '#4a3040'), P.tri(2, 5.5, 11, 5.5, 6.5, 10, '#4a3040')))
