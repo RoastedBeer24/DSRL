@@ -673,6 +673,10 @@ func test(cmd: String) -> void:
 				g.mid_done = true
 				for e in g.foes: e.dead = true
 		return
+	if cmd.begins_with("at-"):   # 기체를 그 자리로 (예: at-135-195). 패턴과 기체 자리를 맞춰 볼 때
+		var xy := cmd.split("-")
+		g.me.x = float(xy[1]); g.me.y = float(xy[2])
+		return
 	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
 		g.apply_upgrade(g.me, cmd.substr(3))
 		return

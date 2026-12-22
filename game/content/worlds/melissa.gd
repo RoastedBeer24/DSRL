@@ -25,6 +25,8 @@ const K := {
 	#    cb_T 초에 꿀이 굳어 맞기 시작하고 cb_hold 초 뒤 터진다. 빈 칸(cb_empty 비율, 기체 가까이에 둘 이상)이 안전하다. 기체가 선 칸은 늘 찬다.
 	#    터질 때 cb_drip 칸마다 하나 꿀 방울이 흘러내린다. 터진 뒤 홀 끝에서 독침 부채(st_*)와 꿀 고리
 	"cb_iv": 5.4, "cb_first": 0.8, "cb_cols": 15, "cb_rows": 6, "cb_R": 7.4, "cb_empty": 0.3, "cb_T": 1.6, "cb_hold": 0.8, "cb_drip": 3,
+	# 깨진 벌집 칸에서 꿀벌: 플레이어가 칸을 지우면 bz_t 초 뒤 그 자리에서 bz_hold 초 맺혔다가 bz_sp 로 기체 쪽. 벌집판 하나에 bz_max 마리까지
+	"bz_t": 1.0, "bz_hold": 0.35, "bz_sp": 92.0, "bz_max": 8,
 	"st_n": 5, "st_spread": 0.75, "st_sp": 128.0, "st_t": 0.45, "h1_n": 12, "h1_sp": 46.0,
 	# 2) 일벌 근위대: 홀을 들면 일벌 bw_n 마리가 위(협공은 양옆)에서 날아와 대형 자리에 선다(bw_in). 웃음 "오~" 뒤 "호" 박자마다
 	#    정해진 일벌이 돌격로를 예고(폭 bw_w 띠 bw_aim 초)한 뒤 그 길로 곧게 돌격(bw_sp)해 화면 밖으로 나간다. 잡을 수 있다(forest.gd 의 mlbee).
@@ -68,7 +70,7 @@ static func _laugh(g, e, t0: float, n := 3) -> void:
 ## 맞기 시작한다. hold 초 뒤 터지며 drip 칸마다 하나씩 꿀 방울이 흘러내린다(0 이면 없음). 기체가 선 칸은 늘 차고, 그 둘레에 빈 칸을 둘 이상 남긴다.
 ## mark 면 벌집판 테두리 표시 광선(보스 그리기가 그린다)
 static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String, beats: Array, T: float, hold: float, drip: int,
-		splash: String, mark := true) -> void:
+		splash: String, mark := true, bees := false) -> void:
 	var h: float = sqrt(3.0) * R
 	var ox: float = c.x - (cols - 1) * 1.5 * R / 2.0
 	var oy: float = c.y - (rows - 1) * h / 2.0 - h / 4.0
@@ -104,6 +106,17 @@ static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String,
 		g.beam(ox, oy, 0.0, {"warn": T + hold, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL,
 			"style": "x-ml-comb:%d:%d:%.2f:%.2f" % [cols, rows, R, T]})
 	var n := 0
+	# 깨진 칸에서 꿀벌: 플레이어가 칸을 지우면(버스트·탄 지우기 강화 등) bz_t 초 뒤 그 자리에서 꿀벌 탄. 벌집판 하나에 bz_max 마리까지
+	e.v.cbid = e.v.get("cbid", 0) + 1
+	var cid: int = e.v.cbid
+	var on_clear := func(g3, b):
+		if e.dead or e.state != "fight": return
+		var cnt: Dictionary = e.v.get("cbee", {})
+		if cnt.get(cid, 0) >= K.bz_max: return
+		cnt[cid] = cnt.get(cid, 0) + 1
+		e.v.cbee = cnt
+		var q := Vector2(b.x, b.y)
+		P.later(g3, e, K.bz_t, func(g4, e4): _comb_bee(g4, e4, q))
 	for cl in cells:
 		if not cl.full: continue
 		n += 1
@@ -112,10 +125,20 @@ static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String,
 		var q: Vector2 = cl.q
 		var k: int = n
 		P.later(g, e, tb, func(g2, _e2):
-			g2.shoot(q.x, q.y, P.DOWN, 0.0, kind, {"ghost": T - tb, "fuse": T - tb + hold, "nopop": true, "on_fuse": func(g3, b):
+			var co := {"ghost": T - tb, "fuse": T - tb + hold, "nopop": true}
+			if bees: co["on_clear"] = on_clear
+			co["on_fuse"] = func(g3, b):
 				if k % 3 == 0: g3.efx(splash, b.x, b.y, {"sc": 0.8, "a": 0.95})
 				if drip > 0 and k % drip == 0:
-					g3.shoot(b.x, b.y + 4.0, P.DOWN, 18.0, "honey:gold" if kind != "cell:violet" else "sting:violet", {"acc": 2.2, "max": 150.0, "ghost": 0.12})}))
+					g3.shoot(b.x, b.y + 4.0, P.DOWN, 18.0, "honey:gold" if kind != "cell:violet" else "sting:violet", {"acc": 2.2, "max": 150.0, "ghost": 0.12})
+			g2.shoot(q.x, q.y, P.DOWN, 0.0, kind, co))
+
+## 깨진 벌집 칸에서 날아오는 꿀벌: 그 자리에서 날개를 털며 맺혔다가, 좌우로 날갯짓하듯 흔들리며 기체 쪽으로
+static func _comb_bee(g, e, q: Vector2) -> void:
+	g.efx("melissa-splash", q.x, q.y, {"sc": 0.5, "a": 0.8})
+	var tp = g.target_for(q.x, q.y)
+	var a: float = atan2(tp.y - q.y, tp.x - q.x)
+	P.charged(g, q.x, q.y, a, K.bz_sp, "sting:gold", K.bz_hold, {"no_fx": true, "wa": 0.4, "wf": 9.0})
 
 ## 1페이즈 벌집 한 바퀴: 웃음 → 박자마다 꿀이 차오름 → 굳음 → 터짐 → 독침 부채와 꿀 고리
 static func _court(g, e) -> void:
@@ -123,7 +146,7 @@ static func _court(g, e) -> void:
 	var c := Vector2(clampf(tp.x, 40.0, g.W - 40.0), clampf(tp.y, 170.0, g.H - 50.0))
 	_laugh(g, e, 0.0)
 	g.efx("melissa-crown", e.x, e.y, {"sc": 0.6, "a": 0.9})
-	comb(g, e, c, K.cb_cols, K.cb_rows, K.cb_R, "cell:gold", [HO[1], HO[2], HO[3]], K.cb_T, K.cb_hold, K.cb_drip, "melissa-splash")
+	comb(g, e, c, K.cb_cols, K.cb_rows, K.cb_R, "cell:gold", [HO[1], HO[2], HO[3]], K.cb_T, K.cb_hold, K.cb_drip, "melissa-splash", true, true)
 	var after: float = K.cb_T + K.cb_hold + 0.3
 	P.later(g, e, after, func(g2, e2): _sting_fan(g2, e2, K.st_n))
 	P.later(g, e, after + 0.9, func(g2, e2):
