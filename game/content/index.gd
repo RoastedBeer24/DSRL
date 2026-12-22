@@ -20,6 +20,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/rift_dragon.gd"),
 	preload("res://game/content/worlds/rift_forest.gd"),
 	preload("res://game/content/worlds/high_shelf.gd"),
+	preload("res://game/content/worlds/wakamo_garden.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -88,11 +89,13 @@ static func final_world():
 static func hidden_worlds() -> Array:
 	return all_worlds().filter(func(w): return w.final and w.get("hidden") and not w.get("wip"))
 
-## 이번 판 갈림길에 나오는 히든 세계들. 코옵이면 조건 없이 전부 (확정)
-static func hidden_open(save_d: Dictionary, run_worlds: Dictionary, coop: bool) -> Array:
+## 이번 판 갈림길에 나오는 히든 세계들. 코옵·보스 러시면 조건 없이 전부 (확정).
+## "rush_only": true 인 세계(와카모)는 보스 러시에서만 나온다
+static func hidden_open(save_d: Dictionary, run_worlds: Dictionary, coop: bool, rush := false) -> Array:
 	return hidden_worlds().filter(func(w):
-		if coop: return true
 		var h: Dictionary = w.hidden
+		if h.get("rush_only", false): return rush
+		if coop or rush: return true
 		# after 는 보스 id 하나 또는 여럿(전부 after_n 번 이상. 시페르비아는 아스모·니힐 각 1번)
 		var afters: Array = h.after if h.after is Array else [h.after]
 		for a in afters:

@@ -168,7 +168,7 @@ func _on_zone(w) -> void:
 
 ## 도감 기록: 보스를 만났다(met) / 쓰러뜨렸다(down, 쓰러뜨린 내 캐릭터도 적는다). 코옵에서도 각자 자기 기기에 적는다
 func _codex(id: String, kind: String) -> void:
-	if g.test_tb or g.rush: return   # 콘솔 테스트 전투와 보스 러시는 도감·격파(해금 조건)에 적지 않는다
+	if g.test_tb: return   # 콘솔 테스트 전투는 도감·격파(해금 조건)에 적지 않는다. 보스 러시는 적는다(배지·최고 점수·심도는 따로 뺀다)
 	var cx: Dictionary = app.save.d.codex
 	if not cx.has(id): cx[id] = {"met": 0, "down": 0, "by": []}
 	var r: Dictionary = cx[id]
