@@ -45,10 +45,11 @@ const RUSH := {"dmg": 36.0, "r": 15.0}
 const CUT := {"delay": 0.32, "w": 10.0, "dmg": 34.0, "ext": 14.0, "fade": 0.35}
 # ── 버스트 혼 거두기 (임시값)
 #   rise 등불이 떠오르는 시간. from 초부터 spread 초에 걸쳐 거두는 반경이 화면 전체로 넓어지며 탄을 혼으로 거둔다.
-#   그동안 적(최대 tether_n)에게 혼 사슬이 걸려 초당 tether_dps. cut 초에 낫 일섬(화면의 모든 적에게 slash).
+#   그동안 적(최대 tether_n)에게 혼 사슬이 걸려 초당 tether_dps. cut 초부터 난도질 fl_n 번(fl_gap 간격, 한 번에 slash × fl_k), 이어 낫 일섬(나머지 몫).
 #   그 뒤 release 초 동안 혼불 base 개 + 거둔 탄 per 개마다 하나(최대 extra) 를 되돌려 보낸다(하나 wisp_dmg). end 초에 끝
 const HARV := {"rise": 0.35, "from": 0.25, "spread": 1.0, "cut": 1.75, "tether_dps": 40.0, "tether_n": 10, "slash": 150.0,
-	"base": 12, "per": 2, "extra": 18, "wisp_dmg": 11.0, "release": 0.6, "end": 3.0, "lan_dy": 46.0}
+	"base": 12, "per": 2, "extra": 18, "wisp_dmg": 11.0, "release": 0.6, "end": 3.0, "lan_dy": 46.0,
+	"fl_n": 7, "fl_gap": 0.1, "fl_k": 0.06, "fl_len": 210.0}   # 난도질: 일섬 앞 빠른 베기 fl_n 번, 한 번에 slash × fl_k (나머지는 마지막 일섬)
 
 # ── 고유 강화 수치 (임시값)
 const BIG := {"gap": 0.4, "dmg": 30.0, "bits": 2, "bit_dmg": 5.0}           # 큰 혼불
@@ -74,7 +75,7 @@ var info := {
 	"skills": [
 		["기본 공격", "혼불. 어깨 양쪽에서 번갈아 떠올라 흔들리다가, 불이 붙으면 적을 쫓아간다."],
 		["보조", "낫 베기. 앞을 크게 휘둘러 벤다. 휘두른 날에서 낫바람이 짧게 날아간다. 가까울수록 세다."],
-		["버스트", "혼 거두기. 등불을 들어 화면의 탄과 적에게서 혼을 뽑아 거둬들이고, 화면을 가르는 낫 일섬으로 터뜨린 뒤 거둔 혼을 혼불로 돌려보낸다."],
+		["버스트", "혼 거두기. 등불을 들어 화면의 탄과 적에게서 혼을 뽑아 거둬들이고, 빠르게 여러 번 베어 공간을 가르고, 마지막 일섬으로 금을 한꺼번에 깨뜨린 뒤 거둔 혼을 혼불로 돌려보낸다."],
 		["대시", "낫을 앞세워 돌진한다. 닿은 적을 베고, 지나간 자리가 잠시 뒤 갈라지며 베인다."],
 	],
 }
@@ -485,7 +486,20 @@ func _update_harvest(g, p, dt: float) -> void:
 				for e in hv.teth: _mote(g, p, e.x, e.y, "lan")
 				_sfx(g, "tick", 0.1, 0.35)
 		if t >= hv.cut_t:
+			# 거두기가 끝나면 난도질로: 빠르게 여러 번 베어 공간에 금을 남기고, 마지막 일섬에서 한꺼번에 깨진다
 			hv.cut = true
+			hv.fl = []
+			hv.fl_next = t
+			hv.teth = []
+		return
+	if hv.fl.size() < HARV.fl_n or not hv.has("fin"):
+		for b in g.bul: g.block_bullet(b)
+		while hv.fl.size() < HARV.fl_n and t >= hv.fl_next:
+			_flurry_slash(g, p)
+			hv.fl_next += HARV.fl_gap
+		if hv.fl.size() >= HARV.fl_n and t >= hv.fl_next + 0.08:
+			hv.fin = true
+			hv.cut_t = t
 			_harvest_cut(g, p)
 		return
 	# 일섬 뒤: 거둔 혼을 혼불로 되돌려 보낸다
@@ -514,6 +528,30 @@ func _tether_foes(g, p, rr: float) -> Array:
 	fs.sort_custom(func(a, b): return Vector2(a.x - k.lan.x, a.y - k.lan.y).length() < Vector2(b.x - k.lan.x, b.y - k.lan.y).length())
 	return fs.slice(0, HARV.tether_n)
 
+## 난도질 한 번: 화면 어딘가(적이 있으면 적 쪽)를 지나는 금을 긋고, 화면의 모든 적을 조금씩 벤다
+func _flurry_slash(g, p) -> void:
+	var k: Dictionary = p.kit
+	var hv: Dictionary = k.hv
+	var i: int = hv.fl.size()
+	var ctr: Vector2 = Vector2(g.rng.randf_range(40.0, C.W - 40.0), g.rng.randf_range(60.0, C.H * 0.6))
+	var fs: Array = g.foes.filter(func(e): return not e.dead and e.y > -6.0 and e.y < C.H + 6.0)
+	if not fs.is_empty() and i % 2 == 0:
+		var e = fs[g.rng.randi() % fs.size()]
+		ctr = Vector2(e.x, e.y) + Vector2(g.rng.randf_range(-14.0, 14.0), g.rng.randf_range(-14.0, 14.0))
+	var ang: float = (1.0 if i % 2 == 0 else -1.0) * g.rng.randf_range(0.25, 1.1) + (PI * 0.5 if i % 3 == 2 else 0.0)
+	var d: Vector2 = Vector2(cos(ang), sin(ang)) * HARV.fl_len * g.rng.randf_range(0.8, 1.15)
+	hv.fl.append({"a": ctr - d, "b": ctr + d, "t0": hv.t, "bend": g.rng.randf_range(-14.0, 14.0)})
+	g.shake = max(g.shake, 0.12)
+	g.flash = max(g.flash, 0.03)
+	_sfx(g, "shift", 0.03, 0.5)
+	var hit := 0
+	for e in g.foes:
+		if e.dead or e.y < -10.0 or e.y > C.H + 10.0: continue
+		g.hurt(e, HARV.slash * HARV.fl_k * hv.lk, p.idx, "burst")
+		if hit < 4:
+			hit += 1
+			_vfx(g, p, "shiorip-soulburst", e.x, e.y, 0.0, 0.55)
+
 ## 낫 일섬: 화면을 비스듬히 가르는 거대한 초승달 자국. 화면의 모든 적이 베이고 몸에서 혼꽃이 터진다
 func _harvest_cut(g, p) -> void:
 	var k: Dictionary = p.kit
@@ -525,7 +563,7 @@ func _harvest_cut(g, p) -> void:
 	_sfx(g, "boom", 0.1, 0.6)
 	for e in g.foes:
 		if e.dead or e.y < -10.0 or e.y > C.H + 10.0: continue
-		g.hurt(e, HARV.slash * hv.lk, p.idx, "burst")
+		g.hurt(e, HARV.slash * (1.0 - HARV.fl_n * HARV.fl_k) * hv.lk, p.idx, "burst")   # 난도질에 나눠 준 몫을 뺀 나머지
 		_vfx(g, p, "shiorip-soulburst", e.x, e.y, 0.0, 1.5 if e.boss else 1.0)
 	for b in g.bul: g.block_bullet(b)
 	var cap: int = ALL.max if p.up.allsouls > 0 else HARV.extra
@@ -534,6 +572,10 @@ func _harvest_cut(g, p) -> void:
 	hv.total = hv.left
 	hv.rel_cd = 0.12
 	_vfx(g, p, "shiorip-soulburst", k.lan.x, k.lan.y, 0.0, 1.6)
+	# 남아 있던 금이 한꺼번에 깨진다
+	for s in hv.get("fl", []):
+		var m: Vector2 = (s.a + s.b) * 0.5
+		_vfx(g, p, "shiorip-soulburst", clamp(m.x, 10.0, C.W - 10.0), clamp(m.y, 10.0, C.H - 10.0), 0.0, 0.8)
 
 ## 일섬 자국의 두 끝 (방향은 버스트마다 번갈아)
 func _cut_line(k: Dictionary) -> Array:
@@ -724,8 +766,20 @@ func _draw_harvest(c: CanvasItem, g, p) -> void:
 	var jit := Vector2(sin(g.time * 70.0), cos(g.time * 63.0)) * heat * 1.2
 	D.fx_frame(c, lf, D.loop_frame(g, lf), lan.x + jit.x, lan.y + jit.y, sc, Color(1.0 + heat, 1.0 + heat * 0.8, 1.0 + heat, rise * fade))
 	if heat > 0.0: D.ring(c, lan, 10.0 + 10.0 * heat, PALE, heat, 0.0, TAU, 1.5)
+	# 난도질 금: 0.04초 만에 그어져 번쩍이고, 가는 금으로 남았다가 마지막 일섬 때 크게 벌어지며 깨진다
+	for s in hv.get("fl", []):
+		var age: float = t - s.t0
+		var du: float = clamp(age / 0.04, 0.0, 1.0)
+		var b2: Vector2 = s.a.lerp(s.b, du)
+		if not hv.has("fin"):
+			var fl: float = clamp(1.0 - age / 0.25, 0.0, 1.0)
+			_draw_gash(c, s.a, b2, 2.0 + 7.0 * fl, 0.55 + 0.45 * fl, s.bend * du, 14)
+			if age < 0.06: D.ring(c, b2, 5.0, Color.WHITE, 1.0, 0.0, TAU, 2.0)
+		else:
+			var v2: float = clamp((t - hv.cut_t) / 0.4, 0.0, 1.0)
+			if v2 < 1.0: _draw_gash(c, s.a, s.b, 2.0 + 14.0 * sin(PI * min(1.0, v2 * 1.6)), 1.0 - v2 * v2, s.bend, 14)
 	# 일섬 자국: 0.07초 만에 화면을 가로질러 그어지고, 벌어졌다가 사라진다
-	if hv.cutfx >= 0.0 or hv.cut:
+	if hv.has("fin"):
 		var ct: float = t - hv.cut_t
 		if ct < 0.7:
 			var ln: Array = _cut_line(k)
