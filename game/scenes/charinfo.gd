@@ -1,5 +1,7 @@
 # 캐릭터 정보창. 제목 화면에서 초상화를 누르면 뜬다. 닫기 버튼, 바깥 누르기, Esc 로 닫는다.
 # 소개·특징·기술 설명은 상자 안 스크롤 영역에 그린다. 넘치면 끌기·휠·위아래 키로 넘겨 본다
+# 초상화는 모습 고르기: 기본 모습 → 그 캐릭터의 스킨들(상점 목록 game/content/shop.gd 에서 저절로)을 좌우로 넘긴다
+# (초상화 위 휠·좌우 끌기·←/→·양옆 ◀ ▶). 가진 스킨으로 넘기면 바로 장착, 기본 모습이면 해제. 없는 스킨은 어둡게 값만 보인다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -18,11 +20,35 @@ var view := Rect2()       # 스크롤 영역 (게임 좌표)
 var body_h := 0.0
 var scroll := 0.0
 var _ptr := {}            # 끌기: 포인터 id → 지난 y
+const POR := Rect2(18, 32, 96, 96)   # 초상화 자리
+var looks: Array = []     # 넘겨 볼 모습: 캐릭터 id(기본) + 스킨 id 들
+var li := 0               # 지금 보이는 모습 번호
+var slide := 0.0          # 넘길 때 초상화가 밀려 들어오는 양 (-1~1, 줄어든다)
+var _hp := {}             # 초상화에서 시작한 손가락: id → 시작 x
+var arrow_l := Rect2(18, 66, 14, 28)
+var arrow_r := Rect2(100, 66, 14, 28)
 
 func _init(a, character) -> void:
 	app = a
 	ch = character
+	looks = [ch.id]
+	for it in Shop.skins_of(ch.id): looks.append(it.id)
+	li = maxi(0, looks.find(Shop.look(app.save.d, ch.id)))
 	_layout()
+
+## 모습을 d 칸 넘긴다. 가진 스킨이면 장착, 기본 모습이면 해제 (없는 스킨은 보이기만)
+func _go(d: int) -> void:
+	if looks.size() < 2 or d == 0: return
+	li = posmod(li + d, looks.size())
+	slide = float(signi(d))
+	var sd: Dictionary = app.save.d
+	if li == 0:
+		if Shop.equipped(sd, ch.id) != "": sd.skin.erase(ch.id)
+	else:
+		var it: Dictionary = Shop.item(looks[li])
+		if Shop.owned(sd, it): Shop.equip(sd, it, true)
+	app.save.flush()
+	app.snd.play("select", 0.03)
 
 ## 줄 배치를 한 번만 계산한다 (글자 폭에 맞춰 줄바꿈)
 func _layout() -> void:
@@ -40,7 +66,7 @@ func _layout() -> void:
 	head.append(["체력  %d" % ch.stats.max_hp, x, y + 1.0, Color.WHITE])
 	var bar_y := y + 15.0
 	head.append(["_bars", x, bar_y, Color.WHITE])
-	var top: float = max(136.0, bar_y + 30.0)
+	var top: float = max(136.0 if Shop.skins_of(ch.id).is_empty() else 156.0, bar_y + 30.0)   # 스킨이 있으면 초상화 아래 모습 이름 줄
 	view = Rect2(box.position.x + 4.0, top, box.size.x - 8.0, close_btn.position.y - 6.0 - top)
 	# 본문
 	var bx: float = box.position.x + PAD
@@ -65,6 +91,26 @@ func _max_scroll() -> float:
 
 func update(dt: float) -> void:
 	var inp = app.inp
+	slide = move_toward(slide, 0.0, dt * 6.0)
+	if looks.size() > 1:
+		# 초상화: 좌우로 끌기, 휠, ←/→, 양옆 단추
+		for id in inp.pointers:
+			if not _hp.has(id) and POR.has_point(inp.pointers[id].start): _hp[id] = inp.pointers[id].start.x
+		for id in _hp.keys():
+			if inp.pointers.has(id):
+				var dx: float = inp.pointers[id].pos.x - _hp[id]
+				if absf(dx) > 24.0:
+					_go(-1 if dx > 0.0 else 1)
+					_hp[id] = inp.pointers[id].pos.x
+				continue
+			_hp.erase(id)
+		if inp.wheel != 0.0 and POR.has_point(inp.mouse):
+			_go(int(signf(inp.wheel)))
+			inp.wheel = 0.0
+		var nx: int = inp.nav().x
+		if nx != 0: _go(nx)
+		if inp.tapped(arrow_l): _go(-1)
+		elif inp.tapped(arrow_r): _go(1)
 	# 끌어서 넘기기 (상자 안에서만)
 	for id in inp.pointers:
 		var p: Dictionary = inp.pointers[id]
@@ -94,8 +140,7 @@ func draw(_c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.8)
 	ui.panel(box.position.x, box.position.y, box.size.x, box.size.y, ch.color, Color(0.06, 0.04, 0.1, 0.97))
-	var por: Dictionary = app.assets.chars[Shop.look(app.save.d, ch.id)].portraits
-	ui.portrait(por.base, 18, 32, 96, Color.WHITE, ch.color)
+	_draw_look(ui)
 	var x := 122.0
 	ui.text(ch.title, x, 34, {"size": "s", "color": Color("d8c8e8")})
 	ui.text(ch.name, x, 46, {"size": "l", "color": ch.color})
@@ -120,6 +165,40 @@ func draw(_c: CanvasItem) -> void:
 		ui.c.draw_rect(Rect2(tx, ty, 2, th), ch.color)
 	ui.button(cards_btn, "강화 카드", false, {"size": "s"})
 	ui.button(close_btn, "닫기", true, {"size": "s"})
+
+## 초상화(모습 고르기). 스킨이 있으면 양옆 ◀ ▶, 아래에 모습 이름·상태와 점
+func _draw_look(ui) -> void:
+	var sd: Dictionary = app.save.d
+	var lid: String = looks[li]
+	var it: Dictionary = Shop.item(lid)
+	var own: bool = li == 0 or Shop.owned(sd, it)
+	var key: String = lid if app.assets.chars.has(lid) else ch.id
+	var por: Dictionary = app.assets.chars[key].portraits
+	var k: float = slide * slide
+	var x: float = POR.position.x + roundf(slide * 10.0)
+	ui.portrait(por.base, x, POR.position.y, POR.size.x, Color(1, 1, 1, 1.0 - k * 0.6) if own else Color(0.32, 0.3, 0.38, 1.0 - k * 0.6), ch.color)
+	if looks.size() < 2: return
+	var blink: float = 0.6 + 0.4 * sin(Time.get_ticks_msec() / 250.0)
+	ui.text("◀", arrow_l.get_center().x, arrow_l.position.y + 8, {"size": "s", "align": "center", "color": Color(1, 1, 1, blink)})
+	ui.text("▶", arrow_r.get_center().x, arrow_r.position.y + 8, {"size": "s", "align": "center", "color": Color(1, 1, 1, blink)})
+	# 모습 이름 (스킨 이름에서 캐릭터 이름을 뗀다: '잔월의 마녀 노엘' → '잔월의 마녀')
+	var nm: String = "기본 모습" if li == 0 else str(it.name).trim_suffix(" " + ch.name)
+	var st: String = "장착 중" if own and Shop.look(sd, ch.id) == lid else ""
+	var y: float = POR.end.y + 4.0
+	ui.text(nm, POR.get_center().x, y, {"size": ui.fit(nm, POR.size.x + 8.0, ["s"]), "align": "center", "color": ch.color if own else Color("8a7a9a")})
+	for j in looks.size():
+		var on: bool = j == li
+		var dx: float = POR.get_center().x + (j - (looks.size() - 1) / 2.0) * 7.0
+		ui.c.draw_rect(Rect2(dx - (2.0 if on else 1.0), y + 15.0, 4.0 if on else 2.0, 2), ch.color if on else Color(0.4, 0.35, 0.5))
+	if own:
+		if st != "": ui.text(st, box.end.x - PAD, y, {"size": "s", "align": "right", "color": Color("9affc8")})
+	else:
+		# 없는 스킨: 상점 값 (초상화는 위층에 그려져 그 위에는 얹지 못한다)
+		var pr: String = "%d" % Shop.price(it)
+		var px: float = box.end.x - PAD - ui.width(pr, "s")
+		ui.text(pr, box.end.x - PAD, y, {"size": "s", "align": "right", "color": Color("7fe8ff")})
+		ui.tex(app.assets.icons.stone, px - 13.0, y)
+		ui.text("상점에서 구매", px - 16.0, y, {"size": "s", "align": "right", "color": Color("8a7a9a")})
 
 ## 능력치 막대: 이름, 값, 막대가 가득 찼을 때의 값
 func _bar(x: float, y: float, label: String, v: float, full: float) -> void:
