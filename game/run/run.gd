@@ -238,6 +238,9 @@ var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
 var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
+var rush_used := {}            # 보스 러시: 이번 판에 나온 보스 id
+var rush_mid := -1             # 보스 러시: 이번 단계 중간보스 (world.midbosses 번호)
+var rush_zw = null             # 보스 러시: 이번 단계 구역 보스의 세계
 var rush := false              # 보스 러시: 웨이브 없이 보스만 잇는다. 도감·격파·해금 기록은 적고(배지·최고 점수·심도는 빼고), 내 캐릭터였던 보스도 나온다
 var depth := 0                 # 심도 (0 이면 없음). 양쪽이 같은 값으로 시작한다
 var dep := {}                  # 심도가 붙이는 조건을 모은 것 (depth_rules)
@@ -447,6 +450,8 @@ func begin_zone() -> void:
 	# 구역마다 아직 안 나온 세계 중에서 무작위로 뽑는다 (확정 사양). 다 나왔으면 처음부터 다시 고른다.
 	if is_final:
 		world = Content.world(route) if route != "" else Content.final_world()
+	elif rush:
+		_rush_pick()
 	else:
 		var ws: Array = Content.worlds().filter(func(w): return not seen_worlds.has(w.id))
 		if ws.is_empty():
@@ -455,11 +460,36 @@ func begin_zone() -> void:
 		world = ws[rng.randi() % ws.size()]
 		seen_worlds[world.id] = true
 		run_worlds[world.id] = true
-	pick_zone_boss()
+	if not (rush and not is_final): pick_zone_boss()
 	queue = [] if is_final or rush else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
 	mid_done = is_final
 	_enter_zone()
 	out.append(["z", zone, world.id, zone_boss.id])
+
+## 보스 러시: 맵은 니힐 맵으로 고정하고, 세계와 상관없이 중간보스 하나·구역 보스 하나를 무작위로 (한 판에 같은 보스는 한 번).
+## 중간보스와 싸우는 동안 world 는 그 중간보스의 세계, 구역 보스 차례가 되면 구역 보스의 세계로 바꾼다 (패턴이 쓰는 세계 정보)
+func _rush_pick() -> void:
+	var mids: Array = []
+	var zbs: Array = []
+	for w in Content.worlds():
+		var ms = w.get("midbosses")
+		if ms != null:
+			for i in ms.size():
+				if not rush_used.has(ms[i].id): mids.append([w, i])
+		for d in Content.zone_bosses(w):
+			if not rush_used.has(d.id): zbs.append([w, d])
+	if mids.is_empty() or zbs.is_empty():
+		rush_used.clear()
+		_rush_pick()
+		return
+	var m: Array = mids[rng.randi() % mids.size()]
+	var z: Array = zbs[rng.randi() % zbs.size()]
+	world = m[0]; rush_mid = m[1]
+	rush_zw = z[0]; zone_boss = z[1]
+	rush_used[m[0].midbosses[m[1]].id] = true
+	rush_used[zone_boss.id] = true
+	run_worlds[m[0].id] = true
+	run_worlds[rush_zw.id] = true
 
 ## 이번 구역의 보스를 고른다. 세계에 구역 보스가 여럿이면 무작위 (확정). 혼자 할 때는 내 캐릭터였던 보스(캐릭터의 boss_of)는 빠진다. 코옵에서는 빠지지 않는다
 func pick_zone_boss() -> void:
@@ -554,7 +584,7 @@ func _update_director() -> void:
 		"midwarn":
 			if pt > C.MIDBOSS.warn:
 				var mids: Array = world.midbosses
-				spawn_boss(rng.randi() % mids.size())
+				spawn_boss(rush_mid if rush and rush_mid >= 0 and not is_final else rng.randi() % mids.size())
 				phase = "mid"; pt = 0.0
 		"mid":
 			if boss == null and test_tb:
@@ -569,6 +599,7 @@ func _update_director() -> void:
 				_end("midPick")
 		"warn":
 			if pt > 1.8:
+				if rush and not is_final and rush_zw != null: world = rush_zw
 				spawn_boss()
 				phase = "boss"; pt = 0.0
 		"boss":
@@ -2084,6 +2115,7 @@ func apply_event(e: Array) -> void:
 			_foe_by_id[f.id] = f
 		"B":
 			var w2 = Content.world(e[2])
+			world = w2   # 보스 러시는 보스마다 세계가 바뀐다
 			var f2 := Foe.new()
 			var mi: int = e[5] if e.size() > 5 else -1
 			f2.id = e[1]; f2.boss = true
@@ -2143,6 +2175,7 @@ func apply_event(e: Array) -> void:
 			is_final = zone >= C.ZONES
 			world = Content.world(e[2])
 			zone_boss = Content.boss_def(world, e[3]) if e.size() > 3 else world.boss
+			if rush and e.size() > 3 and zone_boss.id != e[3]: zone_boss = find_fight(e[3]).get("def", zone_boss)
 			bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 			ended = ""
 			if zone > 0: pick_n += 1
