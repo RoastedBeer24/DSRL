@@ -15,6 +15,7 @@ var drag := Vector2.ZERO  # 이번 갱신에 드래그로 움직인 양(게임 �
 var flick := Vector2.ZERO # 이번 갱신에 감지된 쓸기 방향 (없으면 ZERO)
 var double_tap := false
 var wheel := 0.0          # 이번 갱신의 마우스 휠 (아래로 굴리면 +)
+var mouse := Vector2(-9999, -9999)   # 마우스 포인터 자리(게임 좌표, 누르지 않아도). 마우스가 없으면 화면 밖
 var touch_seen := false
 var buttons := {}         # 화면 버튼: id → { pos(화면), r(화면) }. overlay 가 채운다
 var stick_on := false     # 조이스틱 이동을 쓰는 중 (플레이 화면 + 터치 + 설정이 조이스틱). main 이 정한다
@@ -75,12 +76,14 @@ func handle(ev: InputEvent) -> void:
 	elif ev is InputEventScreenDrag:
 		_ptr_move(ev.index, ev.position)
 	elif ev is InputEventMouseButton and ev.pressed and (ev.button_index == MOUSE_BUTTON_WHEEL_UP or ev.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		mouse = to_game(ev.position)
 		wheel += 1.0 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed: _ptr_down(-1, ev.position, true)
 		else: _ptr_up(-1, ev.position)
-	elif ev is InputEventMouseMotion and pointers.has(-1):
-		_ptr_move(-1, ev.position)
+	elif ev is InputEventMouseMotion:
+		mouse = to_game(ev.position)
+		if pointers.has(-1): _ptr_move(-1, ev.position)
 
 func _pad_motion(axis: int, v: float) -> void:
 	match axis:
