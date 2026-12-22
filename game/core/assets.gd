@@ -34,6 +34,9 @@ const BULLET_SHAPES := {
 	"abca": {"r": 2.6}, "abcb": {"r": 2.6}, "abcc": {"r": 2.6}, "abcd": {"r": 2.6}, "abce": {"r": 2.6}, "abcf": {"r": 2.6}, "abcg": {"r": 2.6}, "abch": {"r": 2.6}, "abci": {"r": 2.6}, "abcj": {"r": 2.6}, "abck": {"r": 2.6}, "abcl": {"r": 2.6}, "abcm": {"r": 2.6}, "abcn": {"r": 2.6}, "abco": {"r": 2.6}, "abcp": {"r": 2.6}, "abcq": {"r": 2.6}, "abcr": {"r": 2.6}, "abcs": {"r": 2.6}, "abct": {"r": 2.6}, "abcu": {"r": 2.6}, "abcv": {"r": 2.6}, "abcw": {"r": 2.6}, "abcx": {"r": 2.6}, "abcy": {"r": 2.6}, "abcz": {"r": 2.6},
 	"cell": {"r": 6.0}, "honey": {"r": 2.4, "rot": true}, "sting": {"r": 1.6, "rot": true}, "pool": {"r": 9.0},
 	"gem": {"r": 3.0, "spin": 2.0}, "flake": {"r": 1.8, "rot": true},
+	"wkpin": {"r": 1.6, "rot": true}, "ume": {"r": 3.2, "spin": 1.6}, "umep": {"r": 2.0, "rot": true}, "tsubaki": {"r": 5.2, "spin": 0.8},
+	"branch": {"r": 1.8, "rot": true}, "kitsune": {"r": 2.6, "rot": true}, "wkfuda": {"r": 2.4, "rot": true}, "suzu": {"r": 3.2},
+	"nawa": {"r": 3.0, "spin": 2.0}, "fur": {"r": 1.9, "rot": true},
 }
 
 ## 폴더의 파일 이름들. 내보낸 빌드에서는 원본 대신 .import / .remap 만 남으므로 그것까지 풀어서 돌려준다.
