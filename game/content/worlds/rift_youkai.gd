@@ -6,7 +6,9 @@
 # 1 음양 부적 · 2 음양 반전 · 3 팔괘진 · 4 음양 윤무 · 바닥 깨진 태극. 뒤에는 균열이 간 태극이 돌고, 페이즈마다 금이 벌어진다.
 # 고유 장치 둘:
 #   음양 상태: 싸우는 내내 기체가 양(흰)이나 음(검은)이다(g.polar, 둘이 함께). 같은 빛깔 탄은 맞지 않고 지나가고, 반대 빛깔만 맞는다.
-#     pl_iv 초마다 뒤집히며, pl_cue 초 전에 기체 둘레에 다음 빛깔이 깜빡이고 '음양 반전'이 뜬다. 탄막은 흑백을 빽빽이 섞어 빛깔을 읽어야 빈틈이 보인다.
+#     pl_iv 초마다 뒤집히며, pl_cue 초 전에 기체 둘레에 다음 빛깔이 깜빡이고 '음양 반전'이 뜬다.
+#     탄막은 흑백을 번갈아 섞지 않고 빛깔별 덩어리(반쪽 장막·구간·벽)로 쏜다: 내 빛깔 덩어리 속이 길이고, 뒤집히면 길이 바뀐다.
+#     내리칠 때·터질 때의 빛깔은 그때의 음양을 미리 셈해(pol_at) 정한다.
 #   구미 추격: 아홉 꼬리가 기체가 지나온 길을 오래된 자리부터 차례로 내리친다(자리에 표식이 먼저 맺힌다). 멈추거나 맴돌면 맞는다.
 # 모든 공격은 먼저 보인다(멈춰 도는 부적, 맺히는 표식, 뒤집히기 전 태극이 반 바퀴 돎, 괘 글자, 멈췄다 겨누는 꼬리). 수치는 모두 임시값.
 # 효과음은 따로 내지 않는다(브금과 페이즈 전환 소리만).
@@ -42,23 +44,30 @@ const K := {
 	"tl_rec": 0.1, "tl_n": 9, "tl_back": 1.8, "tl_gap": 0.13, "tl_warn": 0.6, "tl_hold": 0.4, "tl_rn": 6, "tl_rsp": 52.0,
 	# 1) 음양 부적: 흰 부적·검은 부적이 반 바퀴 어긋나 함께 감기는 두 갈래(태극의 두 쉼표. 간격, 회전, 속도, 휨),
 	#    갈래 부적(태극 구슬이 기체 쪽으로 가다 멈춰 돌고, 갈라져 흑백 구슬 고리가 된다)
-	"tw_iv": 0.17, "tw_rot": 0.21, "tw_sp": 74.0, "tw_av": 0.5, "tw_arms": 2, "pr_iv": 1.3, "pr_sp": 104.0,
-	"ch_iv": 1.9, "ch_first": 1.0, "ch_sp": 92.0, "ch_halt": 0.9, "ch_hold": 0.5, "ch_n": 12, "ch_rsp": 58.0,
+	#    태극 장막: tw_iv 초마다 tw_n 발 고리, 반은 흰·반은 검은(경계가 tw_rot 씩 돌며 휜다 tw_av) → 흑백 반쪽이 소용돌이로 퍼진다.
+	#    3페이즈는 tw3_n 발로 가볍게. 갈래 부적 고리는 ch_n 발을 ch_q 덩이로 흑백 나눔
+	"tw_iv": 0.3, "tw_rot": 0.16, "tw_sp": 70.0, "tw_av": 0.35, "tw_n": 22, "tw3_n": 12, "pr_iv": 1.3, "pr_sp": 104.0,
+	"ch_iv": 1.9, "ch_first": 1.0, "ch_sp": 92.0, "ch_halt": 0.9, "ch_hold": 0.5, "ch_n": 24, "ch_q": 4, "ch_rsp": 58.0,
 	# 2) 음양 반전: 여우불 행렬(흰 불 둘·검은 불 둘이 돌며 차례로 쏜다), 반전 고리(흰 구슬 고리가 한쪽으로 휘며 퍼지다
 	#    태극이 반 바퀴 돌면 검은 구슬로 뒤집혀 반대로 휜다), 봉인 부적(기체 자리에 표식 → 흑백 고리)
-	"wp_r": 36.0, "wp_w": 1.0, "wp_iv": 0.38, "wp_n": 3, "wp_spread": 0.3, "wp_sp": 92.0,
-	"inv_first": 1.0, "inv_iv": 2.8, "inv_fuse": 1.5, "inv_n": 22, "inv_sp": 64.0, "inv_av": 0.55,
-	"sl_iv": 3.2, "sl_first": 2.0, "tl2_iv": 4.2, "tl2_first": 3.0, "sl_t": 1.0, "sl_n": 12, "sl_sp": 58.0,
-	# 3) 팔괘진: 괘 하나를 글자로 먼저 보이고(cue), 위에서부터 효 셋이 차례로 탄 줄이 되어 내려온다.
-	#    양효(이어진 줄)는 옆쪽에 좁은 틈, 음효(끊어진 줄)는 가운데에 넓은 틈. 사이사이 겨누는 흰 부적
-	"tg_iv": 3.8, "tg_first": 0.6, "tg_cue": 0.9, "tg_gap": 0.8, "tg_sp": 64.0, "tg_n": 15,
-	"tg_side": 62.0, "tg_yang_w": 54.0, "tg_yin_w": 70.0, "of_iv": 1.5, "of_sp": 112.0, "of_spread": 0.3, "tw3_iv": 0.32,
+	"wp_r": 36.0, "wp_w": 1.0, "wp_iv": 0.38, "wp_n": 5, "wp_spread": 0.14, "wp_sp": 92.0,
+	#    반전 고리는 뒤집힐 때(inv_fuse) 내 빛깔의 반대가 되게 맺힌다: 처음엔 안에 있어도 되지만 뒤집히기 전에 빠져나와야 한다.
+	#    봉인 부적 고리는 터질 때 내 빛깔의 반대 한 빛깔
+	"inv_first": 1.0, "inv_iv": 2.8, "inv_fuse": 1.5, "inv_n": 30, "inv_sp": 64.0, "inv_av": 0.55,
+	"sl_iv": 3.2, "sl_first": 2.0, "tl2_iv": 4.2, "tl2_first": 3.0, "sl_t": 1.0, "sl_n": 16, "sl_sp": 58.0,
+	# 3) 팔괘진: 괘 하나를 글자로 먼저 보이고(cue), 위에서부터 효 셋이 차례로 틈 없는 탄 벽(tg_n 발)이 되어 내려온다.
+	#    양효는 옆쪽 좁은 구간(tg_yang_w)만 흰 탄·나머지 검은 탄, 음효는 가운데 넓은 구간(tg_yin_w)만 검은 탄·나머지 흰 탄.
+	#    내 빛깔 구간이 지나갈 길이다. 사이사이 내 빛깔의 반대로 겨누는 부적
+	"tg_iv": 3.8, "tg_first": 0.6, "tg_cue": 0.9, "tg_gap": 0.8, "tg_sp": 64.0, "tg_n": 23,
+	"tg_side": 62.0, "tg_yang_w": 54.0, "tg_yin_w": 70.0, "of_iv": 1.5, "of_sp": 112.0, "of_spread": 0.3, "tw3_iv": 0.5,
 	# 4) 음양 윤무: 양 구슬·음 구슬이 둘레를 돌며 서로 반대로 감기는 탄(반지름, 도는 빠르기, 간격, 속도),
 	#    구미(아홉 꼬리 여우불이 위로 퍼져 멈췄다가 기체를 겨눠 모인다), 벚꽃 순간이동(자리 바꿈)
-	"ob_r": 44.0, "ob_w": 1.3, "ob_iv": 0.13, "ob_sp": 62.0, "ob_spin": 0.9,
+	#    구미 추격 꼬리·아홉 꼬리 여우불은 내리칠 때 내 빛깔의 반대. 윤무 구슬은 두 줄 띠(ob_band)
+	"ob_r": 44.0, "ob_w": 1.3, "ob_iv": 0.13, "ob_sp": 62.0, "ob_spin": 0.9, "ob_band": 0.14,
 	"nt_iv": 3.8, "nt_first": 1.6, "nt_sp": 150.0, "nt_halt": 0.4, "nt_hold": 0.6, "tp_iv": 4.4, "tp_first": 3.6, "tl4_iv": 3.0, "tl4_first": 2.4,
-	# 바닥(체력 12% 아래) 깨진 태극: 바깥에서 조여 드는 흑백 조각 고리(기체 쪽 빈칸), 흑백 구슬 고리, 봉인의 실
-	"seal_iv": 1.1, "tlf_iv": 2.6, "seal_r": 210.0, "seal_n": 34, "seal_gap": 4, "seal_sp": 46.0, "seal_ghost": 0.6, "seal_fuse": 2.3,
+	# 바닥(체력 12% 아래) 깨진 태극: 바깥에서 조여 드는 조각 고리(틈 없음. 기체 쪽 seal_gap 칸만 닿을 때 내 빛깔, 나머지는 반대),
+	#    흑백 반쪽 구슬 고리, 봉인의 실(내 빛깔의 반대). seal_eta 는 고리가 닿는 대략의 시각
+	"seal_iv": 1.1, "tlf_iv": 2.6, "seal_r": 210.0, "seal_n": 40, "seal_gap": 6, "seal_eta": 2.6, "seal_sp": 46.0, "seal_ghost": 0.6, "seal_fuse": 2.3,
 	"out_n": 20, "out_sp": 64.0, "fin_iv": 0.32, "fin_sp": 60.0,
 }
 # 팔괘 차례 (비트 j 가 1 이면 위에서 j 번째 효가 양효). 호스트·게스트가 같은 순서로 그린다
@@ -71,14 +80,28 @@ static func _tm(g, e) -> float:
 static func _yy(i: int) -> String:
 	return "yang:white" if i % 2 == 0 else "yin:dark"
 
+## 양(1)이면 흰 구슬, 음(-1)이면 검은 구슬. base 를 주면 그 모양의 흰/검은 탄
+static func _pk(pol: int, base := "") -> String:
+	if base != "": return base + (":white" if pol > 0 else ":dark")
+	return "yang:white" if pol > 0 else "yin:dark"
+
+## 호스트: dt 초 뒤 기체의 음양 (지금 시계 plt 와 뒤집는 간격 pliv 로 셈한다)
+static func pol_at(g, e, dt: float) -> int:
+	var pol: int = g.polar if g.polar != 0 else 1
+	var iv: float = e.v.get("pliv", 7.0)
+	var n: int = int((float(e.v.get("plt", 0.0)) + dt) / iv)
+	return pol if n % 2 == 0 else -pol
+
 # ══ 1) 음양 부적
-## 흰 부적과 검은 부적이 반 바퀴 어긋나 같은 쪽으로 휘며 감긴다 (태극의 두 쉼표)
-static func twin(g, e, arms := 2) -> void:
+## 태극 장막: 고리 하나의 반은 흰 부적, 반은 검은 부적. 경계가 돌며 휘어 흑백 반쪽이 소용돌이로 퍼진다.
+## 내 빛깔 쪽에 머물며 다가오는 반대 빛깔의 앞머리를 따라 돌고, 뒤집히면 경계를 건너야 한다
+static func twin(g, e, n: int) -> void:
 	e.v.ta = e.v.get("ta", 0.0) + K.tw_rot
-	for i in arms:
-		var a: float = e.v.ta + TAU * i / arms
-		g.shoot(e.x, e.y, a, K.tw_sp, "ofuda:white", {"av": K.tw_av})
-		g.shoot(e.x, e.y, a + PI / arms, K.tw_sp, "ofuda:dark", {"av": K.tw_av})
+	var off: float = e.v.ta * 0.5
+	for i in n:
+		var a: float = off + TAU * i / n
+		var white: bool = sin(a - e.v.ta) >= 0.0
+		g.shoot(e.x, e.y, a, K.tw_sp, "ofuda:white" if white else "ofuda:dark", {"av": K.tw_av})
 
 ## 겨누는 흑백 부적 한 쌍 (지금 기체의 빛깔과 반대인 쪽이 가운데: 피해야 하는 쪽이 늘 기체를 노린다)
 static func pair_shot(g, e) -> void:
@@ -97,6 +120,7 @@ static func _marker(g, x: float, y: float, t: float, style: String, o := {}) -> 
 
 ## 호스트: 기체의 음양을 iv 초마다 뒤집는다. pl_cue 초 전에 예고 표시(x-flip)
 static func polar_tick(g, e, iv: float) -> void:
+	e.v.pliv = iv
 	if g.polar == 0:
 		g.set_polar(1)
 		e.v.plt = 0.0
@@ -130,13 +154,15 @@ static func tails(g, e) -> void:
 	for i in K.tl_n:
 		var u: float = float(i) / (K.tl_n - 1)
 		var q: Vector2 = h[clampi(int(u * (h.size() - 1)), 0, h.size() - 1)]
-		var kind: String = "flame:white" if i % 2 == 0 else "flame:dark"
+		# 내리칠 때 내 빛깔의 반대 (표식이 그 빛깔로 맺혀 미리 보인다)
+		var pol: int = -pol_at(g, e, i * K.tl_gap + K.tl_warn)
+		var kind: String = _pk(pol, "flame")
 		P.later(g, e, i * K.tl_gap, func(g2, _e2):
 			P.mark(g2, q.x, q.y, K.tl_warn, kind, func(g3, x3, y3):
-				g3.shoot(x3, y3, P.DOWN, 0.0, "yang:white" if kind == "flame:white" else "yin:dark", {"fuse": K.tl_hold, "nopop": true})
+				g3.shoot(x3, y3, P.DOWN, 0.0, _pk(pol), {"fuse": K.tl_hold, "nopop": true})
 				var off: float = g3.rng.randf() * TAU
 				for j in K.tl_rn:
-					g3.shoot(x3, y3, off + j * TAU / K.tl_rn, K.tl_rsp, _yy(j), {"ghost": 0.1})
+					g3.shoot(x3, y3, off + j * TAU / K.tl_rn, K.tl_rsp, _pk(pol), {"ghost": 0.1})
 				g3.efx("efx-flash-white", x3, y3, {"sc": 0.6})))
 
 ## 갈래 부적: 태극 구슬이 기체 쪽으로 날아가다 멈춰 돌고(예고), 흑백 구슬 고리로 갈라진다
@@ -145,9 +171,11 @@ static func split_charm(g, e) -> void:
 	var a: float = P.aim(g, e)
 	g.shoot(e.x, e.y + 6.0, a, K.ch_sp, "taiji:white", {"halt": K.ch_halt, "hold": K.ch_hold + 0.2, "fuse": K.ch_halt + K.ch_hold,
 		"on_fuse": func(g2, b):
+			# 흑백 덩이(ch_q 덩이)로 갈라진다: 내 빛깔 덩이 쪽으로 붙는다
 			var off: float = g2.rng.randf() * TAU
+			var per: int = K.ch_n / K.ch_q
 			for i in K.ch_n:
-				g2.shoot(b.x, b.y, off + i * TAU / K.ch_n, K.ch_rsp, _yy(i), {"ghost": 0.12})
+				g2.shoot(b.x, b.y, off + i * TAU / K.ch_n, K.ch_rsp, _yy(i / per), {"ghost": 0.12})
 			g2.efx("efx-flash-white", b.x, b.y, {"sc": 0.8})})
 	g.efx("efx-youkai-ofuda-fan", e.x, e.y, {"rot": a, "sc": 1.2, "col": "ffffff"})
 
@@ -172,9 +200,11 @@ static func invert_ring(g, e) -> void:
 	e.v.ik = int(e.v.get("ik", 0)) + 1
 	var s: float = 1.0 if e.v.ik % 2 else -1.0
 	var off: float = g.rng.randf() * TAU
+	# 맺힐 때는 뒤집힐 때의 내 빛깔(그 안은 아직 안전), 뒤집히면 반대 빛깔이 되어 반대로 휜다
+	var pol: int = pol_at(g, e, K.inv_fuse)
 	for i in K.inv_n:
-		g.shoot(e.x, e.y, off + i * TAU / K.inv_n, K.inv_sp, "yang:white", {"av": K.inv_av * s, "fuse": K.inv_fuse, "on_fuse": func(g2, b):
-			g2.shoot(b.x, b.y, b.ang, K.inv_sp, "yin:dark", {"av": -K.inv_av * s, "ghost": 0.1})})
+		g.shoot(e.x, e.y, off + i * TAU / K.inv_n, K.inv_sp, _pk(pol), {"av": K.inv_av * s, "fuse": K.inv_fuse, "on_fuse": func(g2, b):
+			g2.shoot(b.x, b.y, b.ang, K.inv_sp, _pk(-pol), {"av": -K.inv_av * s, "ghost": 0.1})})
 	g.efx("efx-gather-white", e.x, e.y, {"sc": 0.8})
 
 ## 반전 예고 정도 (0~1): 고리를 쏜 뒤 뒤집히기 직전 0.5초 동안 태극이 반 바퀴 돈다. 호스트·게스트가 같은 시각표로 본다
@@ -189,10 +219,11 @@ static func seal_charm(g, e) -> void:
 	var x: float = clampf(tp.x, 24.0, g.W - 24.0)
 	var y: float = clampf(tp.y - 8.0, 130.0, g.H - 40.0)
 	g.efx("efx-youkai-seal", x, y, {"sc": 0.8})
-	P.mark(g, x, y, K.sl_t, "ofuda:white", func(g2, x2, y2):
+	var pol: int = -pol_at(g, e, K.sl_t)   # 터질 때 내 빛깔의 반대 한 빛깔
+	P.mark(g, x, y, K.sl_t, _pk(pol, "ofuda"), func(g2, x2, y2):
 		var off: float = g2.rng.randf() * TAU
 		for i in K.sl_n:
-			g2.shoot(x2, y2, off + i * TAU / K.sl_n, K.sl_sp, _yy(i), {"ghost": 0.12, "acc": 0.4, "max": 96.0}))
+			g2.shoot(x2, y2, off + i * TAU / K.sl_n, K.sl_sp, _pk(pol), {"ghost": 0.12, "acc": 0.4, "max": 96.0}))
 
 # ══ 3) 팔괘진
 ## 지금 괘의 순번과 그 안의 시각 (호스트·게스트 같은 시각표)
@@ -205,14 +236,19 @@ static func tri_at(tm: float) -> Vector2:
 static func tri_yang(k: int, j: int) -> bool:
 	return (TRI[k % TRI.size()] >> j) & 1 == 1
 
-## 효 하나를 탄 줄로 내려보낸다. 양효는 옆쪽 좁은 틈(한 괘 안에서는 같은 쪽, 괘마다 좌우가 바뀐다), 음효는 가운데 넓은 틈
+## 효 하나를 틈 없는 탄 벽으로 내려보낸다. 양효는 옆쪽 좁은 구간만 흰 탄(한 괘 안에서는 같은 쪽, 괘마다 좌우가 바뀐다),
+## 음효는 가운데 넓은 구간만 검은 탄. 나머지는 반대 빛깔. 내 빛깔 구간이 길이다
 static func tri_bar(g, e, k: int, j: int) -> void:
 	var y: float = e.y + 26.0
-	if tri_yang(k, j):
-		var side: float = 1.0 if k % 2 == 0 else -1.0
-		P.row_gap(g, y, PI / 2, K.tg_sp, K.tg_n, g.W / 2 + side * K.tg_side, K.tg_yang_w, "yang:white", {"ghost": 0.15})
-	else:
-		P.row_gap(g, y, PI / 2, K.tg_sp, K.tg_n, g.W / 2, K.tg_yin_w, "yin:dark", {"ghost": 0.15})
+	var yang: bool = tri_yang(k, j)
+	var side: float = 1.0 if k % 2 == 0 else -1.0
+	var cx: float = g.W / 2 + side * K.tg_side if yang else g.W / 2
+	var w: float = K.tg_yang_w if yang else K.tg_yin_w
+	for i in K.tg_n:
+		var x: float = 6.0 + (g.W - 12.0) * float(i) / (K.tg_n - 1)
+		var inside: bool = absf(x - cx) < w / 2.0
+		var white: bool = inside == yang
+		g.shoot(x, y, PI / 2, K.tg_sp, "yang:white" if white else "yin:dark", {"ghost": 0.15})
 
 # ══ 4) 음양 윤무
 ## 양 구슬(i=0)·음 구슬(i=1)의 자리
@@ -224,15 +260,16 @@ static func orb_fire(g, e) -> void:
 	for i in 2:
 		var q: Vector2 = orb_at(e, i, e.pt)
 		var a: float = atan2(q.y - e.y, q.x - e.x) + (e.pt if i == 0 else -e.pt) * K.ob_spin
-		g.shoot(q.x, q.y, a, K.ob_sp, _yy(i))
+		for sd in [-1.0, 1.0]: g.shoot(q.x, q.y, a + sd * K.ob_band, K.ob_sp, _yy(i))   # 두 줄 띠
 
 ## 구미: 아홉 꼬리 여우불(흑백 번갈아)이 위로 부채처럼 퍼져 멈췄다가, 기체를 겨눠 모인다
 static func nine_tails(g, e) -> void:
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
+	var kind: String = _pk(-pol_at(g, e, K.nt_halt + K.nt_hold + 0.6), "flame")   # 모여들 때 내 빛깔의 반대
 	for i in 9:
 		var a: float = -PI + PI * (i + 0.5) / 9.0
-		g.shoot(e.x, e.y, a, K.nt_sp * 0.7, "flame:white" if i % 2 == 0 else "flame:dark",
+		g.shoot(e.x, e.y, a, K.nt_sp * 0.7, kind,
 			{"halt": K.nt_halt, "hold": K.nt_hold, "halt_aim": true, "target": tp.idx, "acc": 60.0, "max": K.nt_sp})
 	g.efx("efx-flash-white", e.x, e.y, {"sc": 0.9})
 	g.efx("kuroha-wisp-pop", e.x, e.y, {"sc": 1.2})
@@ -258,25 +295,26 @@ static func finale(g, e) -> bool:
 	# 느리게 도는 흰 부적 한 줄기 (봉인의 실)
 	if P.tick(g, e, "fn", K.fin_iv):
 		e.v.fa = e.v.get("fa", 0.0) + 0.43
-		g.shoot(e.x, e.y, e.v.fa, K.fin_sp, "ofuda:white")
+		g.shoot(e.x, e.y, e.v.fa, K.fin_sp, _pk(-g.polar, "ofuda"))
 	if P.tick(g, e, "fs", K.seal_iv):
 		g.boss_attack(e)
 		e.v.fk = int(e.v.get("fk", 0)) + 1
 		if e.v.fk % 2:
-			# 바깥에서 조여 드는 흑백 조각 고리. 기체 쪽에 빈칸이 있다 (흐리게 맺힌 뒤 움직인다)
+			# 바깥에서 조여 드는 조각 고리(틈 없음). 기체 쪽 몇 칸만 닿을 때 내 빛깔이라 그리로 지나간다 (흐리게 맺힌 뒤 움직인다)
 			var tp = g.target_for(e.x, e.y)
 			var ta: float = atan2(tp.y - e.y, tp.x - e.x)
 			var step: float = TAU / K.seal_n
+			var pol: int = pol_at(g, e, K.seal_eta)
 			for i in K.seal_n:
 				var a: float = ta + (i + 0.5) * step
-				if i >= K.seal_n - K.seal_gap / 2 or i < K.seal_gap / 2: continue
+				var way: bool = i >= K.seal_n - K.seal_gap / 2 or i < K.seal_gap / 2
 				var q := Vector2(e.x + cos(a) * K.seal_r, e.y + sin(a) * K.seal_r)
-				g.shoot(q.x, q.y, a + PI, K.seal_sp, _yy(i), {"acc": 0.7, "max": 96.0, "ghost": K.seal_ghost, "fuse": K.seal_fuse})
+				g.shoot(q.x, q.y, a + PI, K.seal_sp, _pk(pol if way else -pol), {"acc": 0.7, "max": 96.0, "ghost": K.seal_ghost, "fuse": K.seal_fuse})
 			g.efx("efx-rift-inhale", 0.0, 0.0, {"follow": e.id, "under": true, "a": 0.9})
 		else:
 			var off: float = g.rng.randf() * TAU
-			for i in K.out_n:
-				P.charged(g, e.x, e.y, off + i * TAU / K.out_n, K.out_sp, _yy(i), 0.5, {"no_fx": i > 0})
+			for i in K.out_n:   # 흑백 반쪽 고리
+				P.charged(g, e.x, e.y, off + i * TAU / K.out_n, K.out_sp, _yy(i * 2 / K.out_n), 0.5, {"no_fx": i > 0})
 			g.efx("efx-rift-bloom-white", e.x, e.y, {"sc": 0.9})
 	return true
 
@@ -291,7 +329,7 @@ var boss := {
 		func(g, e):
 			P.run_later(g, e)
 			polar_tick(g, e, K.pl_iv[0])
-			if P.tick(g, e, "t", K.tw_iv): twin(g, e, K.tw_arms)
+			if P.tick(g, e, "t", K.tw_iv): twin(g, e, K.tw_n)
 			if e.pt > K.ch_first and P.tick(g, e, "c", K.ch_iv): split_charm(g, e)
 			if P.tick(g, e, "pr", K.pr_iv): pair_shot(g, e),
 		# 2) 음양 반전: 여우불 행렬 + 반전 고리 + 봉인 부적
@@ -308,7 +346,7 @@ var boss := {
 		# 3) 팔괘진: 괘 글자 → 효 셋이 차례로 탄 줄 + 양옆을 막는 흰 부적
 		func(g, e):
 			polar_tick(g, e, K.pl_iv[2])
-			if P.tick(g, e, "t", K.tw3_iv): twin(g, e, 1)
+			if P.tick(g, e, "t", K.tw3_iv): twin(g, e, K.tw3_n)
 			var kt: Vector2 = tri_at(e.pt)
 			if kt.x >= 0:
 				var k: int = int(kt.x)
@@ -319,7 +357,7 @@ var boss := {
 						if j == 0: g.boss_attack(e)
 						tri_bar(g, e, k, j)
 			# 부적 두 장이 플레이어 양옆을 막는다: 틈에 머물면 안전하다
-			if P.tick(g, e, "o", K.of_iv): P.fan(g, e, P.aim(g, e), 2, K.of_spread, K.of_sp, "ofuda:white"),
+			if P.tick(g, e, "o", K.of_iv): P.fan(g, e, P.aim(g, e), 2, K.of_spread, K.of_sp, _pk(-g.polar, "ofuda")),
 		# 4) 음양 윤무: 흑백 구슬 윤무 + 구미 + 벚꽃 순간이동. 바닥은 깨진 태극
 		func(g, e):
 			P.run_later(g, e)
