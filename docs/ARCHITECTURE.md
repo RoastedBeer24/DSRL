@@ -14,6 +14,7 @@ Godot 4(GDScript) 프로젝트다. 게임 화면은 노드를 쌓지 않고 **27
 
 규칙:
 - `class_name` 과 autoload 를 쓰지 않는다. 스크립트는 `const X = preload("res://…")` 로 잇는다 (업데이트 묶음으로 스크립트를 바꿔 끼우기 위해서다).
+- 람다(`func(…): …`)를 든 객체를 `static var` 에 담아 둔 채 끝내지 않는다. 엔진이 스크립트를 먼저 치운 뒤 람다를 지우다 메모리 오류로 죽는다(종료 코드 134). 구역·캐릭터 객체는 `Content.release()` 가 비운다: 게임은 `main.gd` 의 `_exit_tree` 에서, `index.gd` 를 쓰는 개발 스크립트는 `quit()` 바로 앞에서 부른다.
 - 수치는 `game/core/cfg.gd` 와 콘텐츠 파일에만 둔다.
 - 게임 로직의 무작위는 `g.rng` 만 쓴다.
 

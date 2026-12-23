@@ -56,4 +56,5 @@ func _init() -> void:
 	total += fids.size()
 	for b in bad: print(b)
 	print("니힐 메아리 %d명, 문제 %d건" % [total, bad.size()])
+	Content.release()
 	quit()

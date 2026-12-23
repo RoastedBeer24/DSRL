@@ -40,14 +40,17 @@ func _init() -> void:
 	if args.size() > 2 and args[2] == "audit":
 		audit_zone = int(args[4]) if args.size() > 4 else 1
 		_audit(ids[0], args[3] if args.size() > 3 else "")
+		Content.release()
 		quit()
 		return
 	if args.size() > 2 and args[2] == "mid":
 		for id in ids: _mid(id, args[3] if args.size() > 3 else "")
+		Content.release()
 		quit()
 		return
 	if args.size() > 2 and args[2] == "relic":
 		for id in ids: _relic(id)
+		Content.release()
 		quit()
 		return
 	if args.size() > 2 and args[2].begins_with("dps"):
@@ -55,10 +58,12 @@ func _init() -> void:
 			if args[2] == "dps6": _dps6(id, seeds)
 			elif args[2] == "dps1": _dps1(id)
 			else: _dps(id, args[2] == "dpsmax")
+		Content.release()
 		quit()
 		return
 	for id in ids:
 		for s in seeds: _run(id, 1000 + s * 17)
+	Content.release()
 	quit()
 
 func _run(id: String, seed_: int) -> void:
