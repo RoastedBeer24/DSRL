@@ -261,7 +261,7 @@ function slHtml(l,me,cls){
 function scriptHtml(cid,p,doc){
   const ch=meta.chars.find(c=>c.id===cid),meName=ch?.n;
   const isMe=sp=>sp===meName||p.rows.some(r=>r.sp===sp&&r.w==='me');
-  if(!doc||!doc.text){
+  if(!doc||!doc.text||doc.status==='applied'){  // 반영된 파트는 지금 게임 대사를 그대로 보인다
     const ls=p.rows.map(r=>baseLine(cid,r));
     return ls.map((l,i)=>slHtml(l,isMe(l.sp),edits[kid(cid,p.rows[i].k)]?'add':'')).join('');
   }
@@ -277,7 +277,7 @@ function partHtml(cid,p,label){
   if(draft&&!open)h+=`<span class="tag dr">초안</span>`;
   h+=`<span class="acts"><button class="sm" data-act="edit">${open?'닫기':'이 파트 고치기'}</button></span></div>`;
   if(open){
-    const txt=LS.get('dsrl-draft:'+id)??(doc&&doc.text||startText(cid,p));
+    const txt=LS.get('dsrl-draft:'+id)??(doc&&doc.status!=='applied'&&doc.text||startText(cid,p));
     const sps=[...new Set(p.rows.map(r=>r.sp))],fs=[...new Set(p.rows.map(r=>r.f))];
     h+=`<div class="ef"><textarea class="scr" aria-label="파트 대본" spellcheck="false">${esc(txt)}</textarea>
 <div class="hint">한 줄에 대사 하나: <code>화자(표정): 대사</code>. 줄을 더하거나 지우거나 순서를 바꿔도 됩니다. 아래 칩을 누르면 커서 자리에 넣습니다.</div>
@@ -299,7 +299,7 @@ function preview(box){
   for(const l of out)if(!known.has(l.sp))warn.push(`새 화자 "${l.sp}": 반영할 때 누구인지 확인합니다`);
   const d=diff(p.rows.map(fmt),out.map(fmt));
   pv.innerHTML=`<div class="dsum">${out.length}줄 · ${dsum(d)}</div>`+[...new Set(warn)].slice(0,6).map(w=>`<div class="warn">${esc(w)}</div>`).join('');
-  LS.set('dsrl-draft:'+id,t.value===((parts[id]&&parts[id].text)||startText(cid,p))?null:t.value);
+  LS.set('dsrl-draft:'+id,t.value===((parts[id]&&parts[id].status!=='applied'&&parts[id].text)||startText(cid,p))?null:t.value);
 }
 function focusOpen(){
   const box=document.getElementById('p-'+openPart);if(!box)return;
