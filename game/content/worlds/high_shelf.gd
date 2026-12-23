@@ -435,15 +435,19 @@ static func _throne(c: CanvasItem, g, e, a: float) -> void:
 	_glow_dot(Vector2(e.x, e.y - 27.0), Color(0.1, 0.25, 0.4) * a * (0.6 + 0.4 * sh), 7.0)
 
 ## 몸 뒤: 구역 그림(손바닥·끌어당김), 보이지 않는 왕좌, 오만 페이즈의 후광
-static func draw_back(c: CanvasItem, g, e) -> void:
-	if e.state == "enter" or e.state == "leave": return
-	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
-	if a <= 0.0: return
+## 표시 광선 그리기 (니힐의 바닥 nihil_floor.gd 도 부른다)
+static func marks(c: CanvasItem, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
 			"x-palm": _draw_palm(c, g, b)
 			"x-pull": _draw_pull(c, g, b)
+
+static func draw_back(c: CanvasItem, g, e) -> void:
+	if e.state == "enter" or e.state == "leave": return
+	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
+	if a <= 0.0: return
+	marks(c, g)
 	if e.phase >= 2:
 		var k: float = clampf(_tm(g, e) / 0.8, 0.0, 1.0) if e.state == "fight" else 1.0
 		_throne(c, g, e, a * k)
@@ -462,6 +466,16 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 ## 몸 앞(탄 위): 튕긴 이슬 둘레의 조여 드는 테(터질 때를 보여 준다), 튕기는 손끝의 빛
 static func draw_fx(c: CanvasItem, g, e) -> void:
 	if e.state == "enter" or e.state == "leave": return
+	marks_fx(c, g)
+	if e.state != "fight": return
+	if e.phase == 1 or e.phase == 3:
+		var h: Vector2 = finger(e)
+		var pk: float = 0.5 + 0.5 * sin(g.time * 5.0)
+		c.draw_circle(h + D.off, 1.2 + pk, Color(1, 1, 1, 0.8))
+		_glow_dot(h, Color(0.15, 0.25, 0.4) * (0.6 + 0.4 * pk), 5.0)
+
+## 튕긴 이슬 둘레의 조여 드는 테 (니힐의 바닥도 부른다)
+static func marks_fx(c: CanvasItem, g) -> void:
 	for b in g.bul:
 		if b.dead or not b.tag.begins_with("flk"): continue
 		var k: float = clampf(b.t / K.fl_burst, 0.0, 1.0)
@@ -472,9 +486,3 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 			if i % 2 == 1 and k < 0.6: continue
 			var t0: float = TAU * i / n + g.time
 			c.draw_line(Vector2(b.x, b.y) + Vector2.from_angle(t0) * rad + D.off, Vector2(b.x, b.y) + Vector2.from_angle(t0 + TAU / n) * rad + D.off, col, 1.0)
-	if e.state != "fight": return
-	if e.phase == 1 or e.phase == 3:
-		var h: Vector2 = finger(e)
-		var pk: float = 0.5 + 0.5 * sin(g.time * 5.0)
-		c.draw_circle(h + D.off, 1.2 + pk, Color(1, 1, 1, 0.8))
-		_glow_dot(h, Color(0.15, 0.25, 0.4) * (0.6 + 0.4 * pk), 5.0)

@@ -662,11 +662,8 @@ static func _wing(c: CanvasItem, ctr: Vector2, sd: float, spread: float, beat: f
 			poly.append(poly[0])
 			c.draw_polyline(poly, Color(Color(GOLD if layer == 1 else VIO), (0.5 if layer == 1 else 0.38) * a), 1.0)
 
-## 몸 뒤: 예고·구역 그림, 삼킨 수리의 날개 그림자(4페이즈), 든 손에서 위로 뻗는 미래의 실, 보라 균열
-static func draw_back(c: CanvasItem, g, e) -> void:
-	if e.state == "enter" or e.state == "leave": return
-	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
-	if a <= 0.0: return
+## 표시 광선 그리기: marks 는 몸 뒤, marks_fx 는 탄 위 (니힐의 바닥 nihil_floor.gd 도 부른다)
+static func marks(c: CanvasItem, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
@@ -675,6 +672,22 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 			"x-seal": _draw_seal(c, g, b)
 			"x-string": _draw_string(c, g, b)
 			"x-unseen": _draw_unseen(c, g, b)
+
+static func marks_fx(c: CanvasItem, g) -> void:
+	for b in g.beams:
+		if b.dead: continue
+		match b.style:
+			"x-eye": _draw_see(c, g, b)
+			"x-pin": _draw_pin(c, g, b)
+			"x-thread": _draw_thread(c, g, b)
+			"x-dive": _draw_dive(c, g, b)
+
+## 몸 뒤: 예고·구역 그림, 삼킨 수리의 날개 그림자(4페이즈), 든 손에서 위로 뻗는 미래의 실, 보라 균열
+static func draw_back(c: CanvasItem, g, e) -> void:
+	if e.state == "enter" or e.state == "leave": return
+	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
+	if a <= 0.0: return
+	marks(c, g)
 	var ctr := Vector2(e.x, e.y + 4.0)
 	# 삼킨 수리의 날개: 그림(시트)에 날개가 있으므로 이것은 뒤에 비치는 큰 그림자다
 	if e.phase == 3:
@@ -715,13 +728,7 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 ## 몸 앞(탄 위): 갈 길, 실과 맞은편 눈, 급강하. 든 손끝의 빛
 static func draw_fx(c: CanvasItem, g, e) -> void:
 	if e.state == "enter" or e.state == "leave": return
-	for b in g.beams:
-		if b.dead: continue
-		match b.style:
-			"x-eye": _draw_see(c, g, b)
-			"x-pin": _draw_pin(c, g, b)
-			"x-thread": _draw_thread(c, g, b)
-			"x-dive": _draw_dive(c, g, b)
+	marks_fx(c, g)
 	if e.state != "fight": return
 	var h: Vector2 = hand(e)
 	var pk: float = 0.5 + 0.5 * sin(g.time * 5.0)

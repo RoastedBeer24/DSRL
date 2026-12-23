@@ -797,8 +797,8 @@ static func _draw_blocks(c: CanvasItem, g) -> void:
 			# 커서가 상자 오른쪽 아래 귀퉁이를 잡고 있다 (끄는 동안 같이 움직인다. 탄에 가리지 않게 상자 밖으로)
 			_cursor(c, rr.end - Vector2(2.0, 2.0), 1.15, 1.0)
 
-static func draw_fx(c: CanvasItem, g, e) -> void:
-	# 표시 광선 (조준선·삭제 칸·끌기 미리보기)
+## 표시 광선(조준선·삭제 칸·끌기 미리보기)과 끌리는 덩어리. 포착 중인 드론 자리 → 정도를 돌려준다 (니힐의 바닥 nihil_floor.gd 도 부른다)
+static func marks(c: CanvasItem, g) -> Dictionary:
 	var locking := {}
 	for b in g.beams:
 		if b.dead: continue
@@ -810,6 +810,10 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 			"x-drag": _draw_drag(c, g, b)
 			"x-deny": _draw_deny_front(c, g, b)
 	_draw_blocks(c, g)
+	return locking
+
+static func draw_fx(c: CanvasItem, g, e) -> void:
+	var locking := marks(c, g)
 	if e.state == "enter" or e.state == "leave": return
 	var fade: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.8)
 	# 감시 드론 (포착 중인 드론은 눈이 커진다)

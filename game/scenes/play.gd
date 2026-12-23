@@ -633,6 +633,24 @@ func test(cmd: String) -> void:
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
 		return
+	if cmd.begins_with("echo-"):   # 최종보스가 그 보스의 메아리만 부른다 (예: echo-loki)
+		var src: Dictionary = preload("res://game/content/worlds/rift.gd").SRC
+		for wid in src:
+			if g.boss and src[wid].has(cmd.substr(5)):
+				g.boss.dims = [wid, wid, wid]
+				g.boss.eord = [src[wid].find(cmd.substr(5))]
+		return
+	if cmd.begins_with("floor-"):   # 최종보스를 바닥으로 보내고 그 히든 보스의 하늘만 연다 (예: floor-siferbia, floor-siferbia-alt)
+		var fl = preload("res://game/content/worlds/nihil_floor.gd")
+		for i in fl.SRC.size():
+			if g.boss and fl.SRC[i][1] == cmd.get_slice("-", 1):
+				g.boss.hp = g.boss.mx * 0.1
+				g.boss.v.fforce = i
+				g.boss.v.falt = cmd.ends_with("-alt")
+				if g.boss.v.has("fl0"):   # 이미 바닥이면 곧바로 그 하늘로 넘긴다
+					g.boss.v.fl0 = g.boss.pt - fl.F.calm
+					g.boss.v.nh_n = -1
+		return
 	if cmd.begins_with("mid-"):   # 그 중간보스를 바로 부른다 (예: mid-yaksha)
 		for w in preload("res://game/content/index.gd").worlds():
 			var ms = w.get("midbosses")

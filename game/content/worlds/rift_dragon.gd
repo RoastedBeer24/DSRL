@@ -486,11 +486,8 @@ static func _draw_void(c: CanvasItem, g, b) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c2.draw_polyline(pts, Color(gk * 0.7, gk * 0.4, gk), 4.0))
 
-## 몸 뒤: 보스를 감싸고 도는 제 꼬리를 문 뱀 고리(비늘 마디), 보라 균열, 구멍과 무
-static func draw_back(c: CanvasItem, g, e) -> void:
-	if e.state == "enter" or e.state == "leave": return
-	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
-	if a <= 0.0: return
+## 표시 광선 그리기 (니힐의 바닥 nihil_floor.gd 도 부른다)
+static func marks(c: CanvasItem, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
@@ -502,6 +499,13 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 			"x-nodash": _draw_nodash(c, g, Rect2(b.x, b.y - b.width / 2.0, b.len, b.width), b)
 			"x-gulp": _draw_gulp(c, g, b)
 			"x-belch": _draw_hole(c, g, Vector2(b.x, b.y), b.len + 3.0 * (b.t / b.warn), 1.0, false, 0.5 + 0.5 * sin(b.t * 40.0))
+
+## 몸 뒤: 보스를 감싸고 도는 제 꼬리를 문 뱀 고리(비늘 마디), 보라 균열, 구멍과 무
+static func draw_back(c: CanvasItem, g, e) -> void:
+	if e.state == "enter" or e.state == "leave": return
+	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
+	if a <= 0.0: return
+	marks(c, g)
 	# 뱀 고리: 타원 위를 도는 비늘 마디. 머리가 꼬리를 물고 있다 (페이즈가 오를수록 빨리 돈다)
 	var ctr := Vector2(e.x, e.y + 4.0)
 	var n := 30
