@@ -280,7 +280,7 @@ static func patrol_drone(g, e) -> void:
 		var tp = g.target_for(e.x, e.y)
 		var a: float = atan2(tp.y - e.y, tp.x - e.x)
 		g.efx("efx-scifi-lockon", tp.x, tp.y, {"sc": 0.6, "sp": 0.85 / ML.dr_t})
-		P.charged_fan(g, e, a, 3, 0.3, 118.0, "orb:red", ML.dr_t)
+		P.charged_fan(g, e, a, 3, 0.3, 118.0, "orb:orange", ML.dr_t)
 
 ## 탐조등 그림 (보기용): 훑고 있는 예고 띠(판정 없는 청록 광선)마다 순찰기의 머리 등에서 빛 원뿔을 드리운다. 게스트도 광선을 받으니 같이 보인다
 static func patrolbot_draw(c: CanvasItem, g, e) -> void:
@@ -293,12 +293,13 @@ static func patrolbot_draw(c: CanvasItem, g, e) -> void:
 		var col: Color = b.col
 		var pts := PackedVector2Array([lamp + D.off, Vector2(b.x - w, g.H) + D.off, Vector2(b.x + w, g.H) + D.off])
 		c.draw_polygon(pts, PackedColorArray([Color(col, 0.38 * k), Color(col, 0.04 * k), Color(col, 0.04 * k)]))
+		c.draw_rect(Rect2(Vector2(b.x - b.width / 2.0, 0.0) + D.off, Vector2(b.width, g.H)), Color(col, 0.10 * k))
 		D.streak(c, Vector2(b.x - w, g.H), lamp, col, 0.35 * k, 1.0)
 		D.streak(c, Vector2(b.x + w, g.H), lamp, col, 0.35 * k, 1.0)
 		D.ring(c, lamp, 3.0, Color.WHITE, 0.9 * k, 0.0, TAU, 1.5)
 
 ## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다.
-## alarm(2페이즈 경보 모드): 양 끝 위에서 빨간 경광이 먼저 깜빡이고(ML.al_warn), 빨간 빛줄기 둘이 동시에 엇갈려 훑으며 각자 빨간 탄을 떨군다
+## alarm(2페이즈 경보 모드): 양 끝 위에서 빨간 경광이 먼저 깜빡이고(ML.al_warn), 청록 빛줄기 둘이 동시에 엇갈려 훑으며 각자 빨간 탄을 떨군다. 빛줄기는 맞지 않으니 탄과 다른 색으로 옅게 그린다
 static func _search(g, e, alarm := false) -> void:
 	g.boss_attack(e)
 	if not alarm:
@@ -311,11 +312,11 @@ static func _search(g, e, alarm := false) -> void:
 		g.efx("efx-gather-red", x0, 6.0, {"sp": 0.5 / ML.al_warn})   # 이펙트: 경광이 모인다 (예고)
 		P.warn_line(g, x0, -10.0, P.DOWN, ML.al_warn, 4.0, "ff4a5a", 60.0)
 	P.later(g, e, ML.al_warn, func(g2, e2):
-		for sx in [-1.0, 1.0]: _sweep(g2, e2, sx, "ff4a5a", "rice:red", "efx-flash-red", ML.al_drops))
+		for sx in [-1.0, 1.0]: _sweep(g2, e2, sx, "5ff0ff", "rice:red", "efx-flash-red", ML.al_drops))
 
 static func _sweep(g, e, sx: float, col: String, kind: String, flash: String, drops := 7) -> void:
 	var x0: float = g.W / 2 - sx * 110.0
-	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": col, "len": 520.0, "vx": sx * 130.0})
+	g.beam(x0, -10.0, P.DOWN, {"warn": 1.7, "life": 0.0, "width": 14.0, "color": col, "len": 520.0, "vx": sx * 130.0, "style": "x-search"})
 	g.efx(flash, x0, 2.0, {"rot": P.DOWN})   # 이펙트: 탐조등이 켜지는 섬광
 	var gap: float = 1.32 / (drops - 1)   # 빛줄기가 훑는 1.32초 동안 고르게 떨군다
 	for k in drops:

@@ -460,6 +460,23 @@ static func _draw_net(c, g, e, tg: String, bs: Array) -> void:
 		var k: float = 0.3 + 0.25 * clampf(a.t / maxf(a.ghost, 0.01), 0.0, 1.0) if a.t < a.ghost else 0.85
 		var m: Vector2 = (qa + qb) / 2.0 + (qb - qa).orthogonal().normalized() * sin(g.time * 6.0 + i) * 1.2
 		c.draw_polyline(PackedVector2Array([qa, m, qb]), Color(cl, k), 1.0, true)
+	# 틈: 양 끝에 금빛 꺾쇠와 그 사이 끊긴 호 (어디로 빠져나갈지 바로 보이게). 그물이 조여 들면 같이 좁혀진다.
+	# 화면 밖이라 빠진 매듭도 있으므로, 틈은 정해 둔 폭(nt_gap)과 맞는 빈자리로 찾는다
+	for i in bs.size():
+		var g0 := Vector2(bs[i].x, bs[i].y)
+		var g1 := Vector2(bs[(i + 1) % bs.size()].x, bs[(i + 1) % bs.size()].y)
+		var dg: float = g0.distance_to(g1)
+		var full: float = r * 2.0 * sin(PI * (K.nt_gap * 2 + 1) / K.nt_n)
+		if absf(dg - full) > full * 0.12: continue
+		var a0: float = (g0 - ctr).angle()
+		var sw: float = angle_difference(a0, (g1 - ctr).angle())
+		var gold := Color("ffd24a")
+		for q in [[g0, 1.0], [g1, -1.0]]:
+			var dir: Vector2 = (q[0] - ctr).normalized()
+			var p0: Vector2 = q[0] + dir.orthogonal() * -5.0 * signf(sw) * q[1] * -1.0
+			c.draw_line(p0 - dir * 6.0, p0 + dir * 6.0, Color(gold, 0.95), 1.5, true)
+		for j in 3: c.draw_arc(ctr, r, a0 + sw * (0.17 + j * 0.25), a0 + sw * (0.33 + j * 0.25), 6, Color(gold, 0.95), 2.0, true)
+		break
 	# 펼쳐지는 동안: 메아리 몸에서 그물로 흘러내리는 머리 가닥 몇
 	var b0 = bs[0]
 	if b0.t < b0.ghost and e.state == "fight":

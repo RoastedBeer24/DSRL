@@ -176,6 +176,8 @@ static func beetle_2(g, e) -> void:
 	if P.tick(g, e, "c", 4.2): _charge(g, e, true)
 	if P.tick(g, e, "w", 1.9): P.ring(g, e, 10, 58.0, e.t, "spore:gold", {"wa": 0.12, "wf": 8.0})   # 1.2초 14발 → 1.9초 10발 (임시값)
 
+const CHARGE_W := 32.0   # 갑충 기사 돌진 예고 폭 (임시값)
+
 ## 돌진: 예고선 0.9초 → 그 끝으로 빠르게 돌진하며 잎을 남기고 → 제자리로. turn 이면 한 번 꺾는다
 static func _charge(g, e, turn: bool) -> void:
 	g.boss_attack(e)
@@ -185,14 +187,17 @@ static func _charge(g, e, turn: bool) -> void:
 	var aim := Vector2(tp.x, tp.y - 40.0) - p0
 	var p1 := p0 + aim * 1.35
 	p1 = Vector2(clamp(p1.x, 30.0, g.W - 30.0), clamp(p1.y, 150.0, 400.0))
-	P.warn_line(g, p0.x, p0.y, (p1 - p0).angle(), 0.9, 22.0, "6fc46a", (p1 - p0).length())
+	# 예고 띠는 실제로 닿는 폭(몸 24 + 기체 판정)보다 조금 넓게, 멎는 자리 너머까지. 멎는 자리는 몸이 다 들어올 때까지 남긴다
+	var d1: Vector2 = (p1 - p0).normalized()
+	P.warn_line(g, p0.x, p0.y, d1.angle(), 0.9, CHARGE_W, "6fc46a", (p1 - p0).length() + CHARGE_W / 2.0)
+	P.warn_line(g, p1.x - d1.x * CHARGE_W / 2.0, p1.y - d1.y * CHARGE_W / 2.0, d1.angle(), 1.4, CHARGE_W, "6fc46a", CHARGE_W)
 	var p2 := Vector2(g.W - p1.x, clamp(p1.y - 95.0, 130.0, 360.0))
-	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, 22.0, "6fc46a", (p2 - p1).length())
+	if turn: P.warn_line(g, p1.x, p1.y, (p2 - p1).angle(), 1.4, CHARGE_W, "6fc46a", (p2 - p1).length() + CHARGE_W / 2.0)
 	g.efx("efx-gather-green", 0.0, 10.0, {"follow": e.id, "sp": 0.5 / 0.9, "sc": 1.3})   # 이펙트: 뿔에 힘이 모인다 (돌진 예고)
 	P.later(g, e, 0.9, func(g2, e2):
 		g2.efx("efx-forest-leaves", e2.x, e2.y)   # 이펙트: 돌진하며 잎이 흩날린다
 		e2.v.pos = p1
-		e2.v.move_k = 6.0)
+		e2.v.move_k = 8.0)
 	P.later(g, e, 1.25, func(g2, _e2):
 		g2.efx("efx-forest-roots", p1.x, p1.y + 12.0, {"sc": 1.2})   # 이펙트: 돌진이 멎는 자리에서 땅이 갈라진다
 		g2.shake = maxf(g2.shake, 0.3))

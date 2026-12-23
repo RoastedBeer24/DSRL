@@ -25,7 +25,7 @@ const K := {
 	#    잠깐 쉬고(wd_rest) 다시 예고 → 돌진, wd_runs 번까지. 몸에 닿으면 맞는다. 쏴서 잡을 수 있다(aurora.gd 의 skadiwolf).
 	#    스카디는 늑대가 달리는 사이 화살 줄(ca_*)
 	"dr_iv": 7.0, "dr_first": 0.6, "dr_warn": 0.9, "dr_n": 3, "wd_in": 0.55, "wd_gap": 0.55, "wd_aim": 0.85, "wd_sp": 300.0,
-	"wd_runs": 2, "wd_rest": 0.35, "wd_w": 18.0,
+	"wd_runs": 2, "wd_rest": 0.35, "wd_w": 26.0,
 	"ca_at": [2.4], "ca_t": 0.8, "ca_n": 4, "ca_gap": 0.07, "ca_sp": 240.0,
 	"r2_iv": 3.0, "r2_n": 12, "r2_sp": 50.0,
 	# 3) 덫과 화살비: 기체 둘레 tr_dist 에 덫 자리가 표시되고(tr_mark) 덫이 떨어져 걸린다(tr_arm). 걸린 덫에 tr_r 안으로 다가가면

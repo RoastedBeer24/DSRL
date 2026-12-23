@@ -44,13 +44,14 @@ const WORDS := ["FUCK", "SEX", "SEXY", "CUM", "CUMSHOT", "DICK", "COCK", "PUSSY"
 
 const K := {
 	# 잉크 웅덩이 (1페이즈·니힐 메아리 공용): 잉크 덩이가 pl_fly 초 날아가는 동안 떨어질 자리에 웅덩이 윤곽이 조여 들고, 떨어지면 웅덩이.
-	# 판정은 윤곽의 pl_hit 배 안쪽. 마지막 pl_dry 초는 말라 가며 판정이 없다. 웅덩이(예고 포함)가 pl_cap 개면 더 틔우지 않는다
-	"pl_fly": 0.9, "pl_hit": 0.82, "pl_dry": 0.3, "pl_cap": 7, "pl_arc": 46.0,
+	# 판정은 윤곽의 pl_hit 배 안쪽. 마지막 pl_dry 초는 말라 가며 판정이 없다. 웅덩이(예고 포함)가 pl_cap 개면 더 틔우지 않는다.
+	# 색: 맞는 것(웅덩이·방울·글자·하트)은 자홍, 예고(떨어질 자리·잉크 줄기·책갈피 범위)는 보라로 나눈다
+	"pl_fly": 0.9, "pl_hit": 0.82, "pl_dry": 0.3, "pl_cap": 5, "pl_arc": 46.0,
 	# 물보라: 떨어질 때 둘레로 방울이 천천히 출발해(sp_acc 가속) 퍼진다
 	"sp_sp0": 18.0, "sp_acc": 2.4,
 	# 1) 번식하는 잉크: p1_iv 초마다 덩이 셋(기체 자리 + 양옆 p1_dx, 위아래로 p1_dy 안쪽)을 p1_gap 초 간격으로 던진다
-	"p1_iv": 3.6, "p1_first": 1.0, "p1_r": 21.0, "p1_life": 3.6, "p1_dx": [64.0, 84.0], "p1_dy": 30.0, "p1_gap": 0.16,
-	"p1_ring": 10, "p1_rsp": 64.0,
+	"p1_iv": 4.2, "p1_first": 1.0, "p1_r": 21.0, "p1_life": 3.6, "p1_dx": [64.0, 84.0], "p1_dy": 30.0, "p1_gap": 0.16,
+	"p1_ring": 7, "p1_rsp": 64.0,
 	# 번식: 떨어지고 bd_at 초 뒤 잉크 줄기가 뻗어 나가며(bd_t 초 예고) 옆에 새끼 웅덩이(bd_k 배 크기, bd_life 초, 물보라 bd_ring)
 	"bd_at": 1.0, "bd_t": 0.85, "bd_k": 0.72, "bd_life": 2.6, "bd_ring": 6,
 	# 거품: 떨어지고 bb_at 초 뒤 웅덩이 속에서 거품이 부풀어(bb_t) 터지며 기체 쪽으로 방울 부채
@@ -75,7 +76,7 @@ const K := {
 	"cs_leak": 22.0, "cs_lsp": 34.0, "cs_lghost": 0.3,
 	"fb_iv": 2.8, "fb_first": 2.2,
 	# 겹 1 책갈피(2구역부터): 기체 자리에 책갈피가 꽂히고, 위아래 L1_d 에 책장 끝(글자 줄, 폭 ±L1_hw)이 L1_t 초 맺혔다가 L1_sp 로 덮인다
-	"L1_iv": 5.6, "L1_first": 2.6, "L1_d": 62.0, "L1_hw": 62.0, "L1_n": 11, "L1_t": 1.05, "L1_sp": 118.0,
+	"L1_pools": 3, "L1_iv": 5.6, "L1_first": 2.6, "L1_d": 62.0, "L1_hw": 62.0, "L1_n": 11, "L1_t": 1.05, "L1_sp": 118.0,
 	# 겹 2 귓속말(3구역): 기체 높이 양쪽 가장자리에서 검열된 귓속말(띠 조각 L2_bar 개 안팎)과 위아래 하트가 맺혔다(L2_t) 가로로 지나간다
 	"L2_iv": 6.2, "L2_first": 4.0, "L2_t": 0.9, "L2_sp": 118.0, "L2_dy": 13.0, "L2_bar": [4, 7],
 }
@@ -105,7 +106,7 @@ static func pool_n(g) -> int:
 ## 잉크 덩이 던지기: from 에서 to 로 덩이가 포물선을 그리며 pl_fly 초 날아가고(떨어질 자리에 웅덩이 윤곽이 조여 든다), 떨어지면 웅덩이.
 ## o: life 남는 초, ring 물보라 수, rsp 물보라 빠르기, kind 물보라·거품 탄, breed 새끼를 틔우나, bub 거품이 터지는 때(떨어진 뒤 초) 목록
 static func throw_ink(g, e, from: Vector2, to: Vector2, r: float, col: String, o: Dictionary) -> void:
-	g.beam(to.x - r, to.y, 0.0, {"warn": K.pl_fly, "life": 0.0, "width": r * 2.0, "len": r * 2.0, "color": col,
+	g.beam(to.x - r, to.y, 0.0, {"warn": K.pl_fly, "life": 0.0, "width": r * 2.0, "len": r * 2.0, "color": o.get("wcol", INK),
 		"style": "x-asmo-land:%d:%d" % [roundi(from.x), roundi(from.y)]})
 	P.later(g, e, K.pl_fly, func(g2, e2): pool(g2, e2, to, r, col, o))
 
@@ -124,11 +125,11 @@ static func pool(g, e, c: Vector2, r: float, col: String, o: Dictionary) -> void
 	var a0: float = g.rng.randf() * TAU
 	for i in n:
 		var a: float = a0 + float(i) / n * TAU
-		g.shoot(c.x + cos(a) * r * 0.55, c.y + sin(a) * r * 0.55, a, K.sp_sp0, kind, {"ghost": 0.08, "acc": K.sp_acc, "max": o.get("rsp", K.p1_rsp)})
+		g.shoot(c.x + cos(a) * r * 0.55, c.y + sin(a) * r * 0.55, a, K.sp_sp0, kind, {"ghost": 0.25, "acc": K.sp_acc, "max": o.get("rsp", K.p1_rsp)})
 	for bt in o.get("bub", []):
 		P.later(g, e, bt, func(g2, e2): _bubble(g2, e2, c, r, kind))
 	if o.get("breed", false):
-		P.later(g, e, K.bd_at, func(g2, e2): _bud(g2, e2, c, r, col, kind))
+		P.later(g, e, K.bd_at, func(g2, e2): _bud(g2, e2, c, r, col, kind, o.get("wcol", INK)))
 
 ## 거품: 웅덩이 속 한 곳에서 거품이 부풀어 오르다(흐린 방울 = 그리기 훅의 거품) 터지며 기체 쪽으로 방울 부채
 static func _bubble(g, e, c: Vector2, r: float, kind: String) -> void:
@@ -140,7 +141,7 @@ static func _bubble(g, e, c: Vector2, r: float, kind: String) -> void:
 		P.charged(g, q.x, q.y, a + (float(i) / (K.bb_n - 1) - 0.5) * K.bb_spread, K.bb_sp, kind, K.bb_t, {"no_fx": true, "tag": "Ab%d" % e.v.bb})
 
 ## 번식: 웅덩이 옆(기체 쪽으로 기울어, 화면 안·다른 웅덩이와 덜 겹치는 곳)으로 잉크 줄기가 뻗고 bd_t 초 뒤 새끼 웅덩이
-static func _bud(g, e, c: Vector2, r: float, col: String, kind: String) -> void:
+static func _bud(g, e, c: Vector2, r: float, col: String, kind: String, wcol: String) -> void:
 	if pool_n(g) >= K.pl_cap: return
 	var rc: float = r * K.bd_k
 	var tp = g.target_for(c.x, c.y)
@@ -161,7 +162,7 @@ static func _bud(g, e, c: Vector2, r: float, col: String, kind: String) -> void:
 			bs = sc
 			best = q
 	if bs == -INF: return
-	g.beam(best.x - rc, best.y, 0.0, {"warn": K.bd_t, "life": 0.0, "width": rc * 2.0, "len": rc * 2.0, "color": col,
+	g.beam(best.x - rc, best.y, 0.0, {"warn": K.bd_t, "life": 0.0, "width": rc * 2.0, "len": rc * 2.0, "color": wcol,
 		"style": "x-asmo-bud:%d:%d" % [roundi(c.x), roundi(c.y)]})
 	P.later(g, e, K.bd_t, func(g2, e2): pool(g2, e2, best, rc, col, {"life": K.bd_life, "ring": K.bd_ring, "kind": kind}))
 
@@ -173,8 +174,6 @@ static func _spot(g, q: Vector2, r: float) -> Vector2:
 ## 사슬 마도서가 잉크 덩이 셋을 던진다: 양옆 둘, 마지막으로 기체 자리 하나
 static func _throw3(g, e) -> void:
 	g.boss_attack(e)
-	e.v.tk = e.v.get("tk", 0) + 1
-	var col: String = "pink" if e.v.tk % 2 == 0 else "violet"
 	var bk := _book(e)
 	g.efx("asmo-ink", bk.x, bk.y + 4.0, {"a": 0.9})
 	var tp = g.target_for(bk.x, bk.y)
@@ -191,8 +190,8 @@ static func _throw3(g, e) -> void:
 	for i in spots.size():
 		var q: Vector2 = spots[i]
 		P.later(g, e, i * K.p1_gap, func(g2, e2):
-			throw_ink(g2, e2, _book(e2), q, K.p1_r, INK if col == "violet" else COL,
-				{"life": K.p1_life, "ring": K.p1_ring, "rsp": K.p1_rsp, "kind": "drop:" + col, "breed": true, "bub": [K.bb_at]}))
+			throw_ink(g2, e2, _book(e2), q, K.p1_r, COL,
+				{"life": K.p1_life, "ring": K.p1_ring, "rsp": K.p1_rsp, "kind": "drop:pink", "breed": true, "bub": [K.bb_at]}))
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
@@ -281,7 +280,7 @@ static func _copy_shot(g, e) -> void:
 	var tp = g.target_for(bk.x, bk.y)
 	var a: float = atan2(tp.y - bk.y, tp.x - bk.x)
 	for i in K.cp_n:
-		P.charged(g, bk.x, bk.y, a + (float(i) / (K.cp_n - 1) - 0.5) * K.cp_spread, K.cp_sp, _ltr(g, "violet"), K.cp_t, {"no_fx": i > 0})
+		P.charged(g, bk.x, bk.y, a + (float(i) / (K.cp_n - 1) - 0.5) * K.cp_spread, K.cp_sp, _ltr(g, "pink"), K.cp_t, {"no_fx": i > 0})
 
 static func phase2(g, e) -> void:
 	P.run_later(g, e)
@@ -332,7 +331,7 @@ static func _wink(g, e) -> void:
 	var tp = g.target_for(m.x, m.y)
 	var a: float = atan2(tp.y - m.y, tp.x - m.x)
 	for i in K.wk_n:
-		P.charged(g, m.x, m.y, a + (float(i) / (K.wk_n - 1) - 0.5) * K.wk_spread, K.wk_sp, "heart:violet", K.wk_t,
+		P.charged(g, m.x, m.y, a + (float(i) / (K.wk_n - 1) - 0.5) * K.wk_spread, K.wk_sp, "heart:pink", K.wk_t,
 			{"no_fx": i > 0, "home": K.wk_home, "home_t": K.wk_home_t})
 
 static func phase3(g, e) -> void:
@@ -417,21 +416,24 @@ static func finale(g, e) -> bool:
 static func asmo_l1(g, e) -> void:
 	if _lrest(e): return
 	if not e.cd.has("L1a"): e.cd["L1a"] = K.L1_first
+	# 1페이즈: 웅덩이가 바닥을 많이 차지한 동안에는 책갈피를 쉬었다가 자리가 나면 꽂는다 (비킬 곳이 남게)
+	if e.phase == 0 and pool_n(g) > K.L1_pools:
+		e.cd["L1a"] = maxf(e.cd["L1a"], 0.05)
 	if not P.tick(g, e, "L1a", K.L1_iv): return
 	e.v.lk = e.v.get("lk", 0) + 1
 	var tp = g.target_for(e.x, e.y)
 	var c := Vector2(clampf(tp.x, K.L1_hw + 4.0, g.W - K.L1_hw - 4.0), clampf(tp.y, 104.0 + K.L1_d, g.H - 8.0 - K.L1_d))
 	var travel: float = K.L1_d / K.L1_sp
-	g.beam(c.x, c.y, 0.0, {"warn": K.L1_t + travel + 0.3, "life": 0.0, "width": K.L1_d * 2.0, "len": K.L1_hw * 2.0, "color": COL, "style": "x-asmo-mark"})
+	g.beam(c.x, c.y, 0.0, {"warn": K.L1_t + travel + 0.3, "life": 0.0, "width": K.L1_d * 2.0, "len": K.L1_hw * 2.0, "color": INK, "style": "x-asmo-mark"})
 	g.sfx("tick", 0.05, 0.5, true)
 	var tag := "Ak%d" % e.v.lk
 	for sd in [-1.0, 1.0]:
 		var y: float = c.y + sd * K.L1_d
 		for i in K.L1_n:
 			var x: float = c.x - K.L1_hw + 2.0 + (K.L1_hw * 2.0 - 4.0) * float(i) / (K.L1_n - 1)
-			g.shoot(x, y, -sd * P.DOWN, K.L1_sp, _ltr(g, "violet"), {"halt": 0.001, "hold": K.L1_t, "ghost": K.L1_t, "fuse": K.L1_t + travel, "nopop": true, "tag": tag})
+			g.shoot(x, y, -sd * P.DOWN, K.L1_sp, _ltr(g, "pink"), {"halt": 0.001, "hold": K.L1_t, "ghost": K.L1_t, "fuse": K.L1_t + travel, "nopop": true, "tag": tag})
 	P.later(g, e, K.L1_t + travel, func(g2, _e2):
-		g2.efx("efx-pop-violet", c.x, c.y, {"sc": 1.6})
+		g2.efx("efx-pop-pink", c.x, c.y, {"sc": 1.6})
 		g2.sfx("pop", 0.08, 0.5, true))
 
 ## 겹 2 · 귓속말: 기체 높이 양쪽 가장자리에서 검열된 귓속말(길이가 제각각인 검열 띠)과 위아래 하트가 맺혔다가 가로로 지나간다. 위아래로 비키면 된다
@@ -446,7 +448,7 @@ static func asmo_l2(g, e) -> void:
 		var x: float = 12.0 if sd < 0.0 else g.W - 12.0
 		var a: float = 0.0 if sd < 0.0 else PI
 		g.efx("asmo-kiss", x, y, {"sc": 0.7, "a": 0.9, "flip": sd > 0.0})
-		P.warn_line(g, x, y, a, K.L2_t, 2.0 * K.L2_dy + 8.0, COL, g.W)
+		P.warn_line(g, x, y, a, K.L2_t, 2.0 * K.L2_dy + 8.0, INK, g.W)
 		var nb: int = K.L2_bar[0] + g.rng.randi() % (K.L2_bar[1] - K.L2_bar[0] + 1)
 		for i in nb:
 			P.charged(g, x + sd * i * K.wr_tile, y, a, K.L2_sp, "cbar:pink", K.L2_t, {"no_fx": true, "tag": "Aq%d" % e.v.qk})
@@ -464,7 +466,7 @@ static func echo(g, e, at: Vector2) -> void:
 	for i in spots.size():
 		var q: Vector2 = spots[i]
 		P.later(g, e, 0.3 + i * 0.18, func(g2, e2):
-			throw_ink(g2, e2, at, q, 20.0, NIHIL, {"life": 2.4, "ring": 8, "rsp": 58.0, "kind": "drop:violet"}))
+			throw_ink(g2, e2, at, q, 20.0, NIHIL, {"life": 2.4, "ring": 8, "rsp": 58.0, "kind": "drop:violet", "wcol": NIHIL}))
 
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 각자)
 static func draw_fx(c, g, e) -> void:
@@ -551,7 +553,7 @@ static func _draw_land(c, g, bm) -> void:
 	var from := Vector2(float(parts[1]), float(parts[2])) if parts.size() >= 3 else cc - Vector2(0, 120)
 	var k: float = clampf(bm.t / maxf(bm.warn, 0.01), 0.0, 1.0)
 	var rim := Color(bm.col)
-	var on: bool = k < 0.65 or sin(bm.t * 46.0) > -0.3
+	var on: bool = k < 0.65 or sin(bm.t * 20.0) > -0.3
 	var al: float = (0.45 + 0.5 * k) * (1.0 if on else 0.45)
 	c.draw_colored_polygon(_blob(cc, r, float(roundi(cc.x * 7.0 + cc.y)), 0.0, 0.25 + 0.75 * k), Color(Color(DEEP), 0.12 + 0.3 * k))
 	for i in 14:
@@ -592,7 +594,7 @@ static func _draw_bud(c, g, bm) -> void:
 	c.draw_line(pc - n * w0 + d * r * 1.1, tip - n * w1 * 0.7, Color(rim, 0.8), 1.0, true)
 	c.draw_circle(tip, w1, Color(Color(DEEP), 0.95))
 	c.draw_arc(tip, w1, 0.0, TAU, 20, Color(rim, 0.9), 1.0, true)
-	var on: bool = k < 0.65 or sin(bm.t * 46.0) > -0.3
+	var on: bool = k < 0.65 or sin(bm.t * 20.0) > -0.3
 	for i in 12:
 		var a0: float = -bm.t * 1.5 + i * TAU / 12.0
 		c.draw_arc(cc, r, a0, a0 + TAU / 24.0, 4, Color(rim, (0.4 + 0.5 * k) * (1.0 if on else 0.4)), 1.0, true)
@@ -615,7 +617,7 @@ static func _draw_page(c, g, e, bm) -> void:
 	if u > 0.0:
 		al = clampf(1.0 - u / 0.35, 0.0, 1.0)
 		sc *= 1.0 + 0.18 * u / 0.35
-	var mag := Color(COL)
+	var mag := Color(INK)
 	var xf := Transform2D(rot, Vector2(sc, sc), 0.0, pos + D.off)
 	c.draw_set_transform_matrix(xf)
 	var hw: float = w / 2.0
@@ -653,7 +655,7 @@ static func _draw_page(c, g, e, bm) -> void:
 	if u > 0.0 and u < 0.12: c.draw_rect(Rect2(-hw, -hh, w, h), Color(1, 0.9, 1, 0.7 * (1.0 - u / 0.12)))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
-## 책갈피: 기체 자리에 자홍 리본 책갈피가 떨어져 꽂히고, 덮일 범위(위아래 책장 끝 사이)를 옅은 보라 면과 양옆 점선(벗어날 경계)으로 보인다.
+## 책갈피: 기체 자리에 리본 책갈피가 떨어져 꽂히고, 덮일 범위(위아래 책장 끝 사이)를 옅은 보라 면과 양옆 점선(벗어날 경계)으로 보인다.
 ## 책장 끝은 글자 줄이 맺혔다가 가운데로 닫힌다
 static func _draw_mark(c, g, bm) -> void:
 	var cc := Vector2(bm.x, bm.y)
@@ -664,8 +666,8 @@ static func _draw_mark(c, g, bm) -> void:
 	var off: float = d0 - clampf(t - K.L1_t, 0.0, travel) * K.L1_sp
 	var k: float = clampf(t / K.L1_t, 0.0, 1.0)
 	var al: float = clampf((bm.warn - t) / 0.3, 0.0, 1.0)
-	var mag := Color(COL)
-	var on: bool = k < 0.7 or sin(t * 44.0) > -0.3
+	var mag := Color(INK)
+	var on: bool = k < 0.7 or sin(t * 20.0) > -0.3
 	if off > 0.5:
 		c.draw_rect(Rect2(cc.x - hw, cc.y - off, hw * 2.0, off * 2.0), Color(Color(INK), (0.05 + 0.1 * k) * al))
 		for sx in [-1.0, 1.0]:
@@ -699,9 +701,9 @@ static func _draw_censor(c, g, bm) -> void:
 	var flip: bool = cos(bm.ang) < -0.5 or sin(bm.ang) < -0.5
 	var xf := Transform2D(bm.ang, Vector2(bm.x, bm.y) + D.off)
 	c.draw_set_transform_matrix(xf)
-	var mag := Color(COL)
+	var mag := Color(COL) if bm.t >= bm.warn else Color(INK)
 	if bm.t < bm.warn:
-		var on: bool = k < 0.7 or sin(bm.t * 40.0) > 0.0
+		var on: bool = k < 0.7 or sin(bm.t * 20.0) > 0.0
 		c.draw_rect(Rect2(0, -h, L, w), Color(Color(DEEP), 0.08 + 0.14 * k))
 		c.draw_rect(Rect2(0, -h * 0.8, L * k, h * 1.6), Color(Color(BLACK), 0.6 + 0.25 * k))
 		c.draw_line(Vector2(0, -h * 0.8), Vector2(L * k, -h * 0.8), Color(mag, 0.35), 0.5)

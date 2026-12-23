@@ -617,25 +617,32 @@ static func _draw_dive(c: CanvasItem, g, b) -> void:
 	var gk: float = 0.5 * (1.0 - f)
 	_glow_seg(o, Vector2(b.x, g.H), Color(gk, gk * 0.8, gk * 0.4), b.width)
 
-## 모든 미래의 현 (세로 또는 가로): 줄마다 세 가닥이 떨리다가(vedr-string), 켜지면 줄 전체가 빛난다(vedr-string-on)
+## 모든 미래의 현 (세로 또는 가로): 줄마다 곧은 실 한 가닥이 가만히 걸려 진해지고(떨리거나 깜빡이지 않는다. 화면 전체라 어지럽다),
+## 켜지면 줄의 속이 보랏빛으로 차오르고 실이 하얗게 빛난다. 비어 있는 한 줄(_draw_unseen)이 가장 밝다
 static func _draw_string(c: CanvasItem, g, b) -> void:
 	var o := Vector2(b.x, b.y)
 	var end: Vector2 = o + Vector2.from_angle(b.ang) * b.len
-	var sy: float = b.width / 31.0
+	var vio := Color(VIO)
 	if b.t < b.warn:
 		var k: float = clampf(b.t / b.warn, 0.0, 1.0)
-		var bl: float = 0.75 if k > 0.7 and int(b.t * 20.0) % 2 == 0 else 1.0
-		_tile(c, g, "vedr-string", o, b.ang, b.len * minf(1.0, b.t / 0.3), sy, Color(1, 1, 1, (0.4 + 0.6 * k) * bl))
+		var tip: Vector2 = o.lerp(end, minf(1.0, b.t / 0.3))
+		c.draw_line(o + D.off, tip + D.off, Color(vio, 0.03 + 0.09 * k), b.width - 2.0)
+		c.draw_line(o + D.off, tip + D.off, Color(vio.lerp(Color.WHITE, 0.25 + 0.35 * k), 0.3 + 0.45 * k), 1.2, true)
 	else:
 		var f: float = 1.0 - clampf((b.t - b.warn) / b.life, 0.0, 1.0)
-		_tile(c, g, "vedr-string-on", o, b.ang, b.len, sy, Color(1, 1, 1, 0.65 + 0.35 * f), 2.0)
-		var gk: float = 0.3 + 0.3 * f
-		_glow_seg(o, end, Color(gk * 0.7, gk * 0.5, gk), b.width)
+		c.draw_line(o + D.off, end + D.off, Color(vio, 0.3 + 0.2 * f), b.width - 2.0)
+		c.draw_line(o + D.off, end + D.off, Color(vio.lerp(Color.WHITE, 0.75), 0.6 + 0.4 * f), 3.0, true)
+		_glow_seg(o, end, Color(0.22 * f, 0.15 * f, 0.32 * f), 8.0)
 
-## 보지 못한 실: 비어 있는 한 줄. 금빛 실 세 가닥이 옅게 흐르고(vedr-dive) 글자가 붙는다
+## 보지 못한 실: 비어 있는 한 줄. 줄 전체가 금빛으로 비치고 양 끝 테두리가 또렷하다 (화면에서 가장 밝은 띠 = 갈 곳)
 static func _draw_unseen(c: CanvasItem, g, b) -> void:
 	var a: float = clampf(b.t / 0.2, 0.0, 1.0) * clampf((b.warn - b.t) / 0.2, 0.0, 1.0)
-	_tile(c, g, "vedr-dive", Vector2(b.x, b.y), b.ang, b.len, b.width / 31.0, Color(1, 1, 1, 0.5 * a), 0.6)
+	var gold := Color("ffd24a")
+	var o := Vector2(b.x, b.y) + D.off
+	var end: Vector2 = o + Vector2.from_angle(b.ang) * b.len
+	var nrm: Vector2 = Vector2.from_angle(b.ang + PI / 2.0) * (b.width / 2.0 - 1.0)
+	c.draw_line(o, end, Color(gold, 0.2 * a), b.width - 2.0)
+	for sd in [-1.0, 1.0]: c.draw_line(o + nrm * sd, end + nrm * sd, Color(gold, 0.95 * a), 1.6, true)
 	var txt := "보지 못한 실"
 	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	var across: bool = absf(cos(b.ang)) > 0.5

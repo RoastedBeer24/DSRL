@@ -29,9 +29,14 @@ const BOSS_HP_SCALE := 0.3
 const BOSS_REF_DPS := 85.0
 const DIFF_SCALE := 0.3
 const MAX_BULLETS := 700
-# 기체에서 이 거리 안에 생기는 탄은 SPAWN_GHOST 초 동안 흐리게 맺힌 채 판정이 없다 (임시값)
-const SPAWN_SAFE := 30.0
+# 기체에서 이 거리 안에 생기는 탄은 적어도 SPAWN_GHOST 초 동안 흐리게 맺힌 채 판정이 없다.
+# 표식 자리에서 터지는 파편처럼 짧은 예고(0.03~0.2초)를 직접 정한 탄도 이만큼은 보장한다 (임시값)
+const SPAWN_SAFE := 40.0
 const SPAWN_GHOST := 0.35
+# 광선 그리기 (임시값): 예고가 이만큼 겹치면 먼저 켜질 것만 강조, 이 폭보다 넓은 광선은 속을 비치게, 음양에서 지나가는 탄의 짙기
+const BEAM_MANY := 3
+const BEAM_WIDE := 34.0
+const POLAR_PASS_A := 0.42
 # 보스 패턴 이펙트 (run.gd 의 efx). a 기본 불투명도(탄이 늘 더 또렷하게), max 화면에 동시에 두는 수,
 # same 같은 이펙트를 이 거리·시간 안에 또 부르면 건너뛴다(탄 여럿에 한꺼번에 붙여도 하나만) (임시값)
 const EFX := {"a": 0.85, "max": 48, "same_r": 6.0, "same_t": 0.06}

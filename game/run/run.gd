@@ -1403,8 +1403,8 @@ func nearest(x: float, y: float, max_d := 1e9) -> Foe:
 ## fuse 터지는 시간과 on_fuse(g, b), target 노릴 플레이어 번호.
 func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> void:
 	if not auth or bul.size() >= C.MAX_BULLETS: return
-	# 기체 바로 곁에 생기는 탄은 잠깐 흐리게 맺힌다 (예고 없이 붙어 생겨 맞는 일이 없게). 예고를 직접 정한 탄은 그대로 둔다
-	if not o.has("ghost"):
+	# 기체 바로 곁에 생기는 탄은 잠깐 흐리게 맺힌다 (예고 없이 붙어 생겨 맞는 일이 없게). 예고를 더 길게 정한 탄은 그대로 둔다
+	if float(o.get("ghost", 0.0)) < C.SPAWN_GHOST:
 		for p in players:
 			if not p.gone and Vector2(p.x - x, p.y - y).length_squared() < C.SPAWN_SAFE * C.SPAWN_SAFE:
 				o = o.duplicate()

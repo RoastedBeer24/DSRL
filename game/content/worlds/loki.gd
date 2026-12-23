@@ -445,11 +445,11 @@ static func _draw_snow(c, g, b) -> void:
 	# 맞는 동안에는 흐려지지 않는다 (끝나기 직전에만 짧게)
 	var out: float = clampf((b.life - t) / 0.12, 0.0, 1.0)
 	var x0: float = b.x - b.width / 2.0
-	c.draw_rect(Rect2(x0, b.y, b.width, h), Color(0.70, 0.85, 0.98, 0.9 * out))
+	c.draw_rect(Rect2(x0, b.y, b.width, h), Color(0.42, 0.62, 0.84, 0.6 * out))
 	# 뒤에서 앞으로 세 겹: 파란 그늘 덩이 → 옅은 덩이 → 흰 덩이. 겹마다 빠르기가 다르다
 	for ly in 3:
-		var n: int = int(b.width * h / [900.0, 700.0, 520.0][ly])
-		var col: Color = [Color(0.50, 0.72, 0.95, 0.3), Color(0.84, 0.94, 1.0, 0.75), Color(1, 1, 1, 0.92)][ly]
+		var n: int = int(b.width * h / [1100.0, 1100.0, 1300.0][ly])
+		var col: Color = [Color(0.36, 0.56, 0.82, 0.3), Color(0.66, 0.82, 0.96, 0.32), Color(0.9, 0.96, 1.0, 0.5)][ly]
 		col.a *= out
 		for i in n:
 			var h1: float = fposmod(sin(i * 12.9898 + ly * 4.1 + b.x) * 43758.5453, 1.0)
@@ -458,7 +458,7 @@ static func _draw_snow(c, g, b) -> void:
 			var px: float = x0 + r + h1 * maxf(0.0, b.width - r * 2.0)
 			var py: float = b.y + fposmod(h2 * 977.0 + g.time * (330.0 + ly * 130.0), maxf(1.0, h))
 			c.draw_circle(Vector2(px, py), r, col)
-			if ly == 2: c.draw_line(Vector2(px, py), Vector2(px, maxf(b.y, py - 16.0)), Color(1, 1, 1, 0.35 * out), r, true)
+			if ly == 2: c.draw_line(Vector2(px, py), Vector2(px, maxf(b.y, py - 16.0)), Color(1, 1, 1, 0.18 * out), r, true)
 	# 앞머리와 윗머리의 뭉게구름
 	for i in int(b.width / 9.0) + 1:
 		var cx: float = minf(x0 + i * 9.0 + 3.0, x0 + b.width - 3.0)

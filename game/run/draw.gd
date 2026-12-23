@@ -410,6 +410,13 @@ static func _hitbox(c: CanvasItem, g, p) -> void:
 		c2.draw_circle(gp, 3.5, Color(0.5, 0.2, 0.25), true, -1.0, true))
 
 static func _beams(c: CanvasItem, g) -> void:
+	# 예고 띠가 한꺼번에 여럿이면(BEAM_MANY 개 이상) 가장 먼저 켜질 것만 또렷하게 그리고, 나머지는 옅게, 좁혀 오는 선 없이 그린다
+	var nw := 0
+	var soon := INF
+	for b in g.beams:
+		if b.dead or b.style != "" or b.t >= b.warn: continue
+		nw += 1
+		soon = minf(soon, b.warn - b.t)
 	for b in g.beams:
 		if b.style == "silk":
 			_silk(c, g, b)
@@ -423,35 +430,38 @@ static func _beams(c: CanvasItem, g) -> void:
 		var L: float = b.len
 		var e: Vector2 = a + Vector2(cos(b.ang), sin(b.ang)) * L
 		if b.t < b.warn:
-			# 예고: 광선이 실제로 지나갈 폭만큼의 띠. 발사가 가까울수록 진해지고 빨리 깜빡이며,
-			# 바깥에서 좁혀 오는 선이 띠에 닿는 순간 발사된다.
+			# 예고: 광선이 실제로 지나갈 폭만큼의 띠. 발사가 가까울수록 진해지고,
+			# 바깥에서 좁혀 오는 선이 띠에 닿는 순간 발사된다. 깜빡임은 늘 초당 2번쯤으로 느리게 (눈의 피로)
 			var k: float = b.t / b.warn
 			var hw: float = b.width / 2.0
-			var pulse: float = 0.5 + 0.5 * sin(b.t * (10.0 + k * 34.0))
+			var pulse: float = 0.5 + 0.5 * sin(b.t * 13.0)
+			var many: bool = nw >= C.BEAM_MANY
+			var em: float = 1.0 if not many or b.warn - b.t <= soon + 0.12 else 0.55
 			var col := Color(b.col.r, b.col.g, b.col.b)
 			# 넓은 띠(문·벽처럼 화면을 크게 막는 광선)는 속을 아주 옅게 칠해, 그 안의 탄과 기체가 가려지지 않게 한다.
 			# 속은 옅고 테두리만 또렷하게: 실제 광선(흰 심지가 꽉 찬 띠)과 한눈에 구분되도록 한다
 			var wide: bool = b.width > 30.0
 			c.draw_set_transform(a + off, b.ang, Vector2.ONE)
 			var fill: float = (0.03 + 0.07 * k + 0.03 * pulse) if wide else (0.06 + 0.14 * k + 0.06 * pulse)
-			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, fill))
-			var edge := Color(col.lerp(Color.WHITE, 0.35), 0.6 + 0.4 * k)
+			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, fill * em))
+			var edge := Color(col.lerp(Color.WHITE, 0.35), (0.6 + 0.4 * k) * em)
 			c.draw_line(Vector2(0, -hw - 0.5), Vector2(L, -hw - 0.5), edge, 1.2, true)
 			c.draw_line(Vector2(0, hw + 0.5), Vector2(L, hw + 0.5), edge, 1.2, true)
-			var gap: float = hw + 1.0 + (1.0 - k) * (hw * 1.5 + 6.0)
-			var closing := Color(col, 0.35 + 0.3 * k)
-			c.draw_line(Vector2(0, -gap - 0.5), Vector2(L, -gap - 0.5), closing, 1.0, true)
-			c.draw_line(Vector2(0, gap + 0.5), Vector2(L, gap + 0.5), closing, 1.0, true)
+			if not many:
+				var gap: float = hw + 1.0 + (1.0 - k) * (hw * 1.5 + 6.0)
+				var closing := Color(col, 0.35 + 0.3 * k)
+				c.draw_line(Vector2(0, -gap - 0.5), Vector2(L, -gap - 0.5), closing, 1.0, true)
+				c.draw_line(Vector2(0, gap + 0.5), Vector2(L, gap + 0.5), closing, 1.0, true)
 			# 가운데 점선: 쏘는 방향으로 흐른다
 			var flow: float = fmod(b.t * 90.0, 12.0)
 			var d: float = flow - 12.0
-			while d < L:
+			while d < L and em >= 1.0:
 				c.draw_line(Vector2(max(d, 0.0), 0), Vector2(min(d + 6.0, L), 0), Color(1, 1, 1, 0.55 + 0.4 * pulse), 1.2, true)
 				d += 12.0
-			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.18 if wide else 0.4))
+			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.12 if wide else (0.22 if many else 0.4)))
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
 			# 예고 띠도 은은하게 빛난다
-			var gk: float = (0.03 + 0.05 * k) if wide else (0.08 + 0.12 * k)
+			var gk: float = ((0.03 + 0.05 * k) if wide else (0.08 + 0.12 * k)) * em
 			var gcol := Color(col.r * gk, col.g * gk, col.b * gk)
 			var ga := a + off
 			var gang: float = b.ang
@@ -461,6 +471,22 @@ static func _beams(c: CanvasItem, g) -> void:
 		else:
 			var k2: float = (b.t - b.warn) / b.life
 			var w: float = g.beam_w(b)
+			if b.width > C.BEAM_WIDE:
+				# 화면을 크게 덮는 광선: 흰 심지로 꽉 채우면 눈이 부시고 안의 탄·기체가 가려진다. 속은 제 색으로 비치게, 흰빛은 테두리에만
+				var kw: float = clampf(w / b.width, 0.0, 1.0)
+				c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.42 * kw), w)
+				c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.4), 0.16 * kw), w * 0.6)
+				var nv: Vector2 = Vector2(-sin(b.ang), cos(b.ang)) * maxf(0.0, w / 2.0 - 1.5)
+				for sd in [-1.0, 1.0]:
+					c.draw_line(a + nv * sd, e + nv * sd, Color(b.col, 0.95), 4.0, true)
+					c.draw_line(a + nv * sd, e + nv * sd, Color.WHITE, 1.6, true)
+					var ea: Vector2 = a + nv * sd + off
+					var ee: Vector2 = e + nv * sd + off
+					var ec := Color(b.col.r * 0.4, b.col.g * 0.4, b.col.b * 0.4)
+					glow.append(func(c2: CanvasItem):
+						c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+						c2.draw_line(ea, ee, ec, 9.0))
+				continue
 			# 본체: 색 테두리 → 흰 심지
 			c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.9), w, true)
 			c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.6), 1.0), max(1.0, w - 3.0), true)
@@ -595,6 +621,12 @@ static func _wall(c: CanvasItem, g, b) -> void:
 static func _bullets(c: CanvasItem, g) -> void:
 	var sv = g.app.get("save") if g.app != null else null
 	var hl: bool = sv != null and bool(sv.d.display.get("outline", false))   # 설정: 탄 테두리 강조
+	# 음양: 지금 스쳐 지나가는(같은 빛깔) 탄은 흐리게 그려 피할 탄이 또렷이 보이게 한다. 뒤집히기 전 예고 동안 도로 진해진다
+	var pass_a := 1.0
+	if g.polar != 0:
+		pass_a = C.POLAR_PASS_A
+		for b in g.beams:
+			if not b.dead and b.style == "x-flip": pass_a = lerpf(C.POLAR_PASS_A, 1.0, clampf(b.t / maxf(b.warn * 0.7, 0.01), 0.0, 1.0))
 	for b in g.bul:
 		var d: Dictionary = b.b
 		var t: Texture2D = d.tex
@@ -606,6 +638,9 @@ static func _bullets(c: CanvasItem, g) -> void:
 		if b.t < b.ghost:
 			# 예고: 흐릿하게 (판정 없음). 켜지기 직전으로 갈수록 또렷해진다
 			c.draw_texture(t, -half, Color(1, 1, 1, 0.18 + 0.3 * b.t / b.ghost))
+			continue
+		if pass_a < 0.99 and b.pol != 0 and b.pol == g.polar:
+			c.draw_texture(t, -half, Color(1, 1, 1, pass_a))
 			continue
 		# 어두운 테두리: 밝은 배경(사막·용암 등)에서도 탄 윤곽이 보이게, 조금 크게 그린 검은 그림자를 먼저 깐다
 		if hl:   # 밝은 테 → 어두운 테 → 탄: 어떤 배경에서도 윤곽이 또렷하다
