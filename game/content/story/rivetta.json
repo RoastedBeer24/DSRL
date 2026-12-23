@@ -1,0 +1,4958 @@
+{
+ "_doc": "리베타 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
+ "_home": "clockwork",
+ "_zones": {
+  "clockwork": [
+   {
+    "who": "gearwright",
+    "face": "base",
+    "text": "왼쪽 거 반 눈금 얕게 다시 깎았어. 이번엔 안 걸릴걸."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "역시. 근데 꼬리날개 칠은? 백 번째 자리는 비워 뒀지?"
+   },
+   {
+    "who": "gearwright",
+    "face": "base",
+    "text": "비워 뒀지. 두 달째 빈칸이라 녹슬겠어. 출격 명령은 받았고?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "받을 거야. 돌아와서. 순서가 좀 바뀐 거지."
+   },
+   {
+    "who": "gearwright",
+    "face": "base",
+    "text": "시말서 종이는 내가 사 둘게."
+   }
+  ],
+  "youkai": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산비탈에 활주로 할 만한 데가 하나도 없네. 저 등불 밑은 어때?"
+   },
+   {
+    "who": "kohaku",
+    "face": "base",
+    "text": "거긴 안 돼요, 축제 마당이에요! 그 빨간 거, 살아 있어요?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "살아 있지. 밥은 기름으로 먹고."
+   },
+   {
+    "who": "kohaku",
+    "face": "laugh",
+    "text": "유부초밥은 안 먹어요? 많이 만들었는데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그건 내가 먹지. 두 개만 싸 줘, 가면서 먹게."
+   }
+  ],
+  "fantasy": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "섬이 떠 있어. 프로펠러도 없이. 박사가 보면 사흘은 안 자겠다."
+   },
+   {
+    "who": "celes",
+    "face": "base",
+    "text": "그 비행체, 고도를 낮춰 주십시오. 이곳은 왕국 상공입니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "고도 얘기하는 사람 오랜만이네! 관제탑이야?"
+   },
+   {
+    "who": "celes",
+    "face": "flustered",
+    "text": "기사단입니다. 관제탑이 무엇인지는 모르겠으나, 속도도 줄여 주십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "줄이면 떨어져. 이건 그렇게 생긴 물건이라."
+   }
+  ],
+  "scifi": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "활주로다! 진짜 활주로가 있어. 불까지 켜 놨네."
+   },
+   {
+    "who": "fa01",
+    "face": "base",
+    "text": "거기 내리지 마. 포탑이 아직 살아 있어. 와, 그거 천으로 된 날개야?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "천이지. 가벼워서 좋아. 찢어지면 꿰매면 되고."
+   },
+   {
+    "who": "fa01",
+    "face": "base",
+    "text": "꿰매는 날개는 처음 봐. 나도 몸에 꿰맨 데 많은데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 우리 동네 정비소랑 말이 통하겠다."
+   }
+  ],
+  "temple": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바다 위는 쉬워. 부딪힐 게 없거든. 파도만 안 높으면."
+   },
+   {
+    "who": "marin",
+    "face": "base",
+    "text": "곧 높아진다. 노래가 시작되면."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "노래랑 파도가 무슨 상관인데?"
+   },
+   {
+    "who": "marin",
+    "face": "base",
+    "text": "돌아가라. 그 배는 물에 뜨지 않게 생겼다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "배 아니고 비행기. 그리고 안 떨어지면 돼."
+   }
+  ],
+  "underworld": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "등불이 길처럼 늘어섰네. 밤 비행에는 딱이다."
+   },
+   {
+    "who": "lingling",
+    "face": "base",
+    "text": "거기! 산 사람은 그 길로 날면 안 돼. 줄 선 애들이 다 쳐다보잖아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "저기 줄 선 게 다 죽은 사람이야?"
+   },
+   {
+    "who": "lingling",
+    "face": "base",
+    "text": "응. 근데 너는 안 섰네. 다행이다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "줄 서는 건 원래 못 해. 새치기는 더 안 할게."
+   }
+  ],
+  "desert": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "사하! 그늘에 숨어 있어도 다 보인다, 위에서는."
+   },
+   {
+    "who": "saha",
+    "face": "grin",
+    "text": "아, 들켰네~ 오늘은 안 타. 속이 안 좋아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아직 안 태웠는데?"
+   },
+   {
+    "who": "saha",
+    "face": "base",
+    "text": "네 엔진 소리만 들어도 그래. 법정 위로는 가지 마, 판관이 하늘만 보고 있어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "거기가 제일 빠른 길인데."
+   },
+   {
+    "who": "saha",
+    "face": "grin",
+    "text": "그럼 고지서 한 장 더 받아 와~"
+   }
+  ],
+  "dokkaebi": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "등불 시장이네. 저 아래 공터, 잠깐 세워도 돼?"
+   },
+   {
+    "who": "ara",
+    "face": "base",
+    "text": "안 돼. 거긴 씨름판이야. 바퀴 달린 건 장터 밖에 묶어 둬."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "묶어? 말도 아니고."
+   },
+   {
+    "who": "ara",
+    "face": "base",
+    "text": "말도 묶고 소도 묶고, 지난번엔 두꺼비도 묶었어. 법도야."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "두꺼비가 묶였으면 할 말 없지. 그냥 안 내릴게."
+   }
+  ],
+  "aurora": [
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "눈이다. 하필 눈. 날개에 얼음 붙으면 돌덩이 되는데."
+   },
+   {
+    "who": "tobi",
+    "face": "base",
+    "text": "우와, 날아다니는 거! 저기, 그걸로 편지 나르면 하루에 몇 통이야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "세어 본 적 없는데. 한 이천 통?"
+   },
+   {
+    "who": "tobi",
+    "face": "teary",
+    "text": "이천 통. 나 다리로 백 통인데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "대신 난 문 앞까지 못 가. 던지고 가야 돼."
+   },
+   {
+    "who": "tobi",
+    "face": "laugh",
+    "text": "그럼 내가 이겼다! 난 문 두드려!"
+   }
+  ],
+  "dragon": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "상승 기류가 끝내준다. 엔진을 꺼도 올라가겠어."
+   },
+   {
+    "who": "luka",
+    "face": "surprised",
+    "text": "그거 타고 난다고? 용 없이? 혼자?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "혼자. 넌 그 꼬맹이 용 타고 다녀?"
+   },
+   {
+    "who": "luka",
+    "face": "base",
+    "text": "아직. 이글이가 더 커야 해. 지금은 내가 업고 다녀."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "업고 뛰면 둘 다 뜨겠다. 바람은 저 절벽 쪽이 좋아."
+   }
+  ],
+  "library": [
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "여기서는 엔진 끄라고? 끄면 떨어지는데."
+   },
+   {
+    "who": "page",
+    "face": "flustered",
+    "text": "그, 그러면 살살요. 책장이 다 넘어가고 있어서요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안. 최대한 살살 돌릴게. 하늘 나는 책도 있어?"
+   },
+   {
+    "who": "page",
+    "face": "smile",
+    "text": "네. 『종이새 접는 법』이요. 끝까지 읽은 분은 아직 없지만요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "내려오면 내가 읽어 볼게."
+   }
+  ],
+  "forest": [
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "나무가 이렇게 크면 어떡해. 올라가도 올라가도 가지야."
+   },
+   {
+    "who": "elly",
+    "face": "base",
+    "text": "처음 보는 새네요. 소리가 커서 멀리서도 들렸어요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "새 아니야. 나는 사람이고, 이건 비행기."
+   },
+   {
+    "who": "elly",
+    "face": "base",
+    "text": "날개에 별이 많아요. 전부 맞힌 거예요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "전부 떨어뜨린 거. 다들 걸어서 집에 갔어. 그건 확인하고 칠해."
+   },
+   {
+    "who": "elly",
+    "face": "smile",
+    "text": "그럼 저도 쏘지 않을게요. 왼쪽 가지 위로 도세요."
+   }
+  ],
+  "rift": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "고도계가 안 움직이네. 올라가고 있는데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "뭐, 바늘 없어도 날지. 위로 가면 위겠지."
+   }
+  ],
+  "rift_youkai": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산비탈에 신사 하나. 아까 그 동네랑 똑같은데, 음악 소리가 없어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "껌이나 하나 더 씹자. 조용한 건 질색이라."
+   }
+  ],
+  "rift_scifi": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "활주로 불이 나만 따라 켜지네. 내가 도는 쪽으로 미리."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "관제가 친절한 게 아니라, 이건 조준이잖아."
+   }
+  ],
+  "rift_dragon": [
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "바람이 하나도 없어. 기류가 죽으면 활공도 안 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "여기선 엔진 꺼지면 끝이네. 박사, 이번만은 그 장치 걸리지 마라."
+   }
+  ],
+  "rift_forest": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가지마다 새가 앉아 있는데 아무도 안 날아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "내가 옆으로 지나가도 고개도 안 돌리네. 먼저 알고 있었던 것처럼."
+   }
+  ],
+  "high_shelf": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이 높이에 책장을 어떻게 올렸지. 기중기도 없이."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "꼭대기에 누가 앉아 있네. 좋은 자리다, 나보다 높은 데는 오랜만이야."
+   }
+  ]
+ },
+ "_ending": [
+  {
+   "who": "me",
+   "face": "grin",
+   "text": "착륙! 봤어? 바퀴 하나로 내렸어!"
+  },
+  {
+   "who": "gearwright",
+   "face": "base",
+   "text": "하나는 어쨌는데. 너 나갈 때 두 개였다."
+  },
+  {
+   "who": "me",
+   "face": "flustered",
+   "text": "그게, 하늘 닫힐 때 좀 급하게 도느라. 어디 떨어져 있을 거야."
+  },
+  {
+   "who": "valerie",
+   "face": "base",
+   "text": "둘리틀 대장. 정지하십시오. 출격 허가서는 어디 있습니까."
+  },
+  {
+   "who": "me",
+   "face": "flustered",
+   "text": "대장님! 지금 쓰려고 했어요. 진짜로. 종이도 샀다니까요."
+  },
+  {
+   "who": "valerie",
+   "face": "base",
+   "text": "서른두 장째입니다. 이번 건은 제가 적어 왔습니다. 서명만 하십시오."
+  },
+  {
+   "who": "me",
+   "face": "base",
+   "text": "어, 이거 허가서잖아. 날짜가 내가 나간 날인데."
+  },
+  {
+   "who": "valerie",
+   "face": "smile",
+   "text": "서류 정리가 늦었습니다. 해머가 무거워서요."
+  },
+  {
+   "who": "gearwright",
+   "face": "base",
+   "text": "그래서, 백 번째 칸은 뭐로 칠해? 두 달 기다렸다."
+  },
+  {
+   "who": "me",
+   "face": "base",
+   "text": "까맣게. 별 모양으로, 안은 비워 두고."
+  },
+  {
+   "who": "gearwright",
+   "face": "base",
+   "text": "빈 별? 그게 누군데."
+  },
+  {
+   "who": "me",
+   "face": "grin",
+   "text": "말 느린 애. 나 떨어뜨릴 수 있었는데 안 떨어뜨렸어."
+  },
+  {
+   "who": "gearwright",
+   "face": "base",
+   "text": "그럼 백한 번째는 어디다 그려? 날개에 자리 없어."
+  },
+  {
+   "who": "me",
+   "face": "grin",
+   "text": "박사한테 날개 늘려 달라고 해야지. 창문 열렸나 보고 올게!"
+  },
+  {
+   "who": "valerie",
+   "face": "base",
+   "text": "둘리틀 대장. 문으로 들어가십시오."
+  }
+ ],
+ "karakasa": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "짜잔! 비 오는 날에 날면 추울 텐데요?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "이 비 네가 데려온 거야? 하필이면. 나 비 진짜 싫어해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "와, 싫은 표정! 그거 보려고 데려왔죠!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어요~ 그래도 엔진에 물 조금 들어갔죠?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "조금 아니거든. 닦는 데 반나절이야."
+   }
+  ]
+ },
+ "raijuu": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "야, 하늘에서 나보다 시끄러운 놈은 처음이다!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네가 그 번개야? 난 번개 치면 안 뜨는데. 원래는."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "떴잖아! 그럼 한 판 해야지!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌다, 졌어! 너 번개보다 빨리 꺾더라?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "번개는 곧게만 오잖아. 한 박자 먼저 꺾으면 돼."
+   }
+  ]
+ },
+ "kuroha": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "시끄러운 거 끌고 와서는. 내려. 위로는 아무도 못 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "못 내려. 여기 활주로 없잖아. 너 혼자 이 위를 다 막는 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그래. 혼자면 충분해."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "편대도 없이? 난 네 명은 있어야 마음 놓는데."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "누가 있으면 걸리적거려. 다가오는 건 다 떨어뜨리면 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뒤는 누가 봐 주는데. 아까부터 네 뒤에 뭐가 붙어 있어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "없어. 아무것도 없다고."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "엔진 소리 꺼. 목소리가 안 들리잖아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "무슨 목소리? 여긴 우리 둘인데."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다가오지 마. 너도 떨어져."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "떨어지는 건 내가 정해!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀가 먹먹해. 네 엔진 때문이야."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "미안. 그래도 다른 소리는 안 들리지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 안 들려. 이상하게 조용하네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "내 별 하나 줄까? 뒤에 뭐 달고도 그만큼 싸웠으면."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "됐어. 그런 거 받으면 어떤 바보가 자기도 달라고 해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 두 개 칠해 둘게. 바보 거까지."
+   }
+  ]
+ },
+ "tsuzura": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "요란한 손님이네. 실이 다 떨리잖니, 아가."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "앗, 이거 거미줄이야? 프로펠러에 감기면 큰일인데."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "벌써 세 가닥 감겼단다. 풀어 줄 테니 거기 얌전히 있으렴."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "풀어 주고 보내 주는 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아니. 풀어 주고 돌려보내지. 저 위는 가까이만 가도 사람이 상해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "위에 볼일이 있어서 온 건데. 돌아가면 시말서만 쓰고 끝이야."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 쓰는 게 낫겠구나. 상한 뒤에는 글씨도 못 쓴단다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "매듭은 급한 쪽이 먼저 조여진단다."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "급한 거 아니야, 원래 빠른 거야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "말 안 듣는 아이는 꽁꽁 묶는 수밖에."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다 끊었네. 이 실, 짜는 데 몇 해 걸렸는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "진짜? 미안, 변상할게. 얼마야?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "되었단다. 찻집 천장에나 다시 치지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 묶이면서 봤는데, 당길 때마다 살짝 늦춰 주더라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아가 날개가 천이라서. 찢어지면 춥잖니."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "내려갈 때 들를게. 뜨거운 걸로 한 잔 줘."
+   }
+  ]
+ },
+ "runeknight": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 왕국 상공에서 그 소음은 예법에 어긋납니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그 말 매일 듣던 말이야. 우리 대장이랑 친하겠다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀하의 상관께 유감을 표합니다. 검을 받으십시오."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 발도보다 먼저 꺾으셨군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어깨가 먼저 움직이던데. 그것만 고치면 못 피하겠더라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "기록하겠습니다. 예법대로 감사드립니다."
+   }
+  ]
+ },
+ "starlancer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에서 창을 겨눌 상대가 왔네요. 반가워요!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "나도! 돌격하는 쪽이구나. 정면으로 붙을까?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋아요. 먼저 비키는 쪽이 지는 거예요."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "제가 비켰네요. 반 뼘 차이였어요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "나도 눈 감았어. 우리 이거 비밀로 하자."
+   }
+  ]
+ },
+ "mirabel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "소음에 기름 자국까지. 거울에 얼룩이 생겼잖아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "닦아 줄게. 와, 근데 거울에 내가 몇 대야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "스물네 대. 그중 스물셋은 각도가 틀렸어. 당신 왼쪽 날개가 처졌거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 그거 어떻게 알았어? 나도 어제 알았는데."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "보면 알지. 고치지도 않고 올라오다니 무슨 배짱이야."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "삐딱하게 나는 건 내가 맞추면 돼. 비켜 줘, 위로 가야 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "틀어진 채로 통과시킬 수는 없지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "어느 쪽이 당신일까. 다 처졌네."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "거울 속 쪽은 엔진 소리가 안 나!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "가만히 좀 날아! 각이 안 잡히잖아!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그게 내 특기인데?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "금이 갔어. 저 한 장은 백 년 된 거였는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "진짜 미안. 유리 끼우는 건 우리 동네가 잘하는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 금 간 자리로 보니까 당신 날개가 똑바르네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "처진 거 아니었어?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "거울이 기울었던 모양이지. 이 얘기는 어디 가서 하지 마."
+   }
+  ]
+ },
+ "noel": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "우와아~ 그거 뭐야? 뒤에서 연기 나오는 거! 나도 해 볼래!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "배기가스야. 멋있지? 색도 넣을 수 있어."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "진짜? 나 색 나는 약 엄청 많은데! 넣어 봐도 돼? 폭발은 조금만 해!"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "조금이 어느 정도인데?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "음~ 지난번엔 지붕까지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "안 돼. 내 엔진 만든 박사도 그렇게 말하고 창문 날렸어."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "그 사람 만나고 싶다~ 그럼 이기면 넣는 걸로!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "분홍색 간다~ 피하면 아까워!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그거 맞으면 색만 묻는 거 맞지?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grin",
+     "text": "에이, 안 터졌네. 다음 거!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "안 터져서 아쉬워하지 마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cry",
+    "text": "졌다아~ 내 약 다 썼는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "울지 마. 연기에 분홍색 물들었어. 이거 언제 빠져?"
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "사흘! 아마도? 한 달일 수도 있고~"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "착륙하면 정비사가 나 죽이겠네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "근데 하늘에 줄 그어진 거 예뻐. 셀레스도 보고 있을까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "크게 한 바퀴 돌아 줄게. 이 정도면 어디서든 보여."
+   }
+  ]
+ },
+ "patrolbot": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안내 말씀 드립니다. 미등록 비행체는 삼 번 활주로에 착륙하십시오."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "활주로가 있어? 드디어! 어디로 돌면 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "삼 번 활주로는 폐쇄되었습니다. 미등록 비행체는 삼 번 활주로에 착륙하십시오."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어느 쪽이야!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안내 말씀 드립니다. 이륙을, 허가합니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "착륙도 안 했는데. 그래도 고마워. 허가받은 거 오랜만이야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋은 비행 되십시오. 이 말을, 해 본 지, 오래되었습니다."
+   }
+  ]
+ },
+ "wirewalker": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "천 쪼가리로 잘도 떴네. 여긴 내 줄 밭이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "줄 사이가 날개보다 넓네. 그럼 지나갈 수 있어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배짱은. 걸리면 그 천, 내가 갖는다."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "줄 사이로 옆구리 세워서 지나가? 미쳤네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "세로로 서면 날개가 얇아지거든. 다음엔 가로줄도 쳐."
+   }
+  ]
+ },
+ "fa00": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미확인 기체 접근. 재질, 천과 나무. 위협도 산출 불가."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "산출이 안 된다니 칭찬으로 들을게. 여기 하늘은 네 담당이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "긍정. 도시 영공은 본 기체가 방위합니다. 예외 없음."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도 우리 도시 영공 담당인데. 그럼 동업자네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "동업자. 해당 분류 없음. 침입자로 등록합니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그 총구, 아래쪽 건물까지 겨누고 있어. 방위라며."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "발열 상승. 원인 불명. 요격을 개시합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "선회 반경, 예측 범위 밖."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "감으로 도는 거라 나도 몰라!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "오류. 표적과 도시의 구분이 불가합니다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "도시 쪽은 쏘지 마! 나만 봐!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "전 포문, 정지. 도시 피해를 확인합니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비어 있었어. 다친 사람 없어. 내가 낮게 돌면서 봤어."
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "질문. 귀 기체는 왜 저공으로 비행했습니까. 피격 확률이 증가합니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 나를 보면 건물은 안 보잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "기록. 해당 기동의 명칭을 요청합니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "이름은 없는데. 동업자끼리 하는 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "등록했습니다. 분류, 동업자."
+   }
+  ]
+ },
+ "cyan": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "뭐야 이 구식. 레이더에 안 잡히잖아. 나무로 만든 거야?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "날개는 나무랑 천이야. 잡히는 건 엔진뿐일걸."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "원격으로 뺏으려고 했더니 뺏을 게 없어! 전자 장비가 하나도 없잖아!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무전기는 하나 있어. 자주 끊겨."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "끊기는 게 아니라 그거 그냥 고장이야, 허접아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어쩐지 명령이 잘 안 들리더라. 편해서 놔뒀지."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "킥킥, 그건 좀 마음에 드네. 그래도 여긴 내가 놀던 데야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "해킹이 안 되면 그냥 쏘면 되지~"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그게 더 말이 통하네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "아니 왜 거기서 꺾어? 계산이랑 다르잖아!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "나도 방금 정했거든."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말도 안 돼. 나무한테 졌어. 나 이거 로그에 안 남길래."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "남겨. 나무 쪽에는 별로 남길 거니까."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "별? 아, 날개에 그린 거. 킥킥, 데이터를 페인트로 저장하네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "지워지면 다시 칠하면 돼. 정전돼도 안 날아가고."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "정전 얘기 하지 마, 재수 없게. 무전기는 고쳐 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아니. 고치면 명령이 들리잖아."
+   }
+  ]
+ },
+ "jellyfish": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어어, 물 위에 시끄러운 거 떴네에. 여기까지 떨려어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안, 금방 지나갈게. 너 거기 있으면 프로펠러에 감겨."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "피하기 귀찮은데에. 물살이 알아서 하겠지이."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네에. 물살이 나빴어어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아까부터 물살은 가만있었는데."
+   }
+  ]
+ },
+ "crabgate": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저기, 통행증 있으세요? 하늘로 가셔도 통행증은 봐야 해요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "통행증은 두고 왔는데. 명함은 안 돼? 비행대 대장이야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "대장님이면 더 잘 아시겠네요. 규정이에요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "우리 대장님도 딱 그렇게 말해. 그래서 늘 도망쳤어."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어요. 근데 통행증 없이 가신 건 적어 둘게요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "적는 사람은 어디에나 있구나."
+   }
+  ]
+ },
+ "lyra": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "거기 높은 데 손님! 자리가 멀잖아. 내려와서 들어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "공연 중이었어? 좋다. 근데 위에 볼일이 있어서 서서 들을게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "위에는 아무것도 없어. 올라간 노래는 안 돌아와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 돌아온 게 있구나."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "다들 가 버려. 내려오면 되는데. 여기 앉아서 끝까지 들으면 되는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끝까지 있으면 연료가 떨어져서 못 가. 그건 비행사한테 제일 무서운 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 떨어뜨려 줄게. 물은 부드러워."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "앵콜은 아직이야. 앉아."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "귀가 먹먹한데 손이 저절로 내려가네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "아무도 안 듣고 있어. 그렇지?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "듣고 있어. 엔진 줄이고 듣는 중이야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "노래가, 멈췄네. 나 며칠이나 불렀어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "몰라. 근데 목 다 쉬었어. 껌 씹을래? 박하야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고마워. 아까 진짜 엔진 줄였지. 떨어질 뻔했으면서."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "조금. 물에 바퀴 닿았어. 근데 후렴은 들어야지."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "다음엔 안 떨어지는 노래로 할게. 빠른 거."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "신청곡이야. 선회할 때 듣게."
+   }
+  ]
+ },
+ "scarlet": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "붉은 배가 하늘에도 있었군. 탐나는데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "보는 눈 있네! 근데 안 팔아. 내 거 아니고 비행대 거라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "산다고 한 적 없어. 뺏는다고 했지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "해적이구나. 우리 동네에도 하늘 해적이 있었는데. 서른둘까지 떨어뜨렸어."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "서른셋째는 네가 되겠군, 꼬마."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "대장 단 지가 언젠데. 꼬마는 좀."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바다 앞에서는 다 꼬마야. 닻 올려라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "뱃머리로 받아 주지!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "배가 점프를 해? 그거 반칙 아니야?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "돛 위로 날지 마! 그림자 지잖아!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그림자 밑이 제일 안 맞거든!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "돛대가 나갔군. 제길, 그 별은 뭐야. 나도 그리려고?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "배는 처음이라 고민 중이야. 배로 쳐, 비행으로 쳐?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그 배 밑에 내 이름을 써. 그럼 뺏은 거나 마찬가지지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "져 놓고 뺏는 건 처음 본다. 좋아, 써 줄게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "크게 써. 멀리서도 읽히게."
+   }
+  ]
+ },
+ "bellringer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "리베타 씨. 지금은 두 시 이십칠 분이에요. 출격 기록이 없는 시각이네요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "두 시 반에 적으려고 했어. 삼 분만 봐주라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "탑에서 다 보여요. 폐하의 시각에는 봐주기가 없어요."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "두 시 삼십 분이에요. 졌으니까, 지금 출격하신 걸로 적을게요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "너 진짜 좋은 애다. 종 줄에 기름칠은 내가 할게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그건 지난달에도 말씀하셨어요."
+   }
+  ]
+ },
+ "gearwright": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어이, 별. 위에서 너 막으래. 나한테. 웃기지?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네가 깎은 톱니로 나는데 네가 막아? 양심 있냐?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "없으면 어쩔 건데. 살살 할 테니까 왼쪽으로만 돌아. 그쪽이 잘 깎였어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "오른쪽은?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "반 눈금 깊어. 박사한테 말하지 마."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오른쪽으로도 잘만 도네. 괜히 걱정했어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "걱정했어? 네가?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "톱니 걱정이야. 가, 빨리. 난 졸았다고 할 거니까."
+   }
+  ]
+ },
+ "elise": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "리베타! 마침 잘 왔다. 그 날개로 저 틈까지 추 하나만 매달고 가 줘."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "박사, 나 박사 잡으러 온 거야. 사흘째 못 찾은 척했는데 왜 이렇게 잘 보이는 데 있어."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "여기가 제일 잘 재지니까. 틈 가장자리에서 시간이 어떻게 흐르는지 아나?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "몰라. 안 물어봤고. 네지는 어디 두고 혼자야."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "도시락 두고 온 게 생각나서 가지러 보냈어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "도시락 핑계로 내보냈네. 위험하니까. 걔가 그걸 모를 것 같아?"
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "시끄러워! 엔진 소리도 왜 그래. 또 한계까지 당겼지!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "말 돌리기는. 이렇게 하자. 내가 이기면 추는 내가 달고 가. 박사는 내려가고."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "네가 이길 수 있는 엔진을 누가 만들었는지 잊었나?"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "그 선회, 설계도에 있던 거야!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그럼 설계도에 없는 걸로 갈게!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "왜 회전수가 안 떨어지지? 제한 장치가 있는데!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "뭐가 있다고? 박사, 방금 뭐라 그랬어?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "못 들은 걸로 해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "제한 장치. 언제 달았어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네가 처음 최고 속도 낸 날 밤에. 엔진이 울더군. 사람도 탔는데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그래서 뺀 거 아니고 단 거네. 말을 하지."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "말하면 떼잖아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "뗐지, 당연히. 지금도 떼고 싶어. 근데 안 뗄게. 오늘은."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "추 여기 있다. 줄 길이는 이십 미터. 끊어질 것 같으면 버려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "추 버리면 화낼 거잖아."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "추는 또 만들면 돼."
+   }
+  ]
+ },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 둘리틀 대장."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "대장님! 저 지금 막 허가서 받으러 가던 길이에요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "허가서는 아래에 있습니다. 대장은 위로 가고 있었습니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "바람이 그쪽으로 불어서요. 대장님은 왜 비행선까지 끌고 나오셨어요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "민간인을 돌려보내는 중입니다. 저 위는 지금 누구도 못 갑니다. 폐하의 명입니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저도요? 저 민간인 아닌데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "서른한 장을 읽었습니다. '돌아와서 쓰겠음'이라고 적힌 것이 열두 장입니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그래도 열두 번 다 돌아왔잖아요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그것이 문제입니다. 돌아올 것을 전제로 허가할 수는 없습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 붙어요. 대장님이 이기면 내려갈게요. 진짜로, 말 바꾸기 없이."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "접수했습니다. 봐드리지 않습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "고도를 낮추십시오! 해머가 닿지 않습니다!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "안 낮추려고 나는 건데요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "비행이 난폭합니다. 연료를 아끼십시오."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "싸우면서 정비 지시하지 마세요!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 해머가 오늘 유난히 무거웠습니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그 핑계 지난번에도 쓰셨어요. 문서로 내세요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "양식이 없습니다. 둘리틀 대장."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "서른한 장 전부 보관하고 있습니다. 서른두 번째도 직접 제출하십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우편으로 보내면 안 돼요?"
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "안 됩니다. 본인이 두 발로 걸어와서 내십시오. 규정입니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그런 규정 없잖아요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오늘 만들었습니다. 길을 열겠습니다."
+   }
+  ]
+ },
+ "yaksha": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "크하, 이 요란한 게 네 놈 배 속에서 나는 소리냐!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "엔진 소리야. 네 목소리도 안 지는데?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋다! 판관님 바쁘시니 내가 상대하마!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌다! 그 쇳덩이, 던지면 잘 날겠더라."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "던지지 마. 내가 타고 있잖아."
+   }
+  ]
+ },
+ "rakshasa": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "산 것이 저승 하늘을 나는구나. 겁도 없이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "겁은 있어. 그래서 빨리 지나가려고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "후후, 천으로 된 날개라. 손톱이 근질거리는구나."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "한 줄도 못 찢었네. 아쉽게."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아래쪽에 두 줄 났어. 네가 꿰매 줄 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어머, 난 뜯는 것만 한단다."
+   }
+  ]
+ },
+ "shiori": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 산 자의 길은 여기까지다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "잠깐만 통과할게. 저 위 틈까지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다들 그렇게 말한다. 그 길로 가서 줄에 선 자가 오늘만 마흔이다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "마흔. 그 사람들도 날아서 갔어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "떨어져서 왔다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "떨어지는 거라면 내가 잘 알아. 두 번 해 봤거든. 그래서 안 떨어지는 법도 알고."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "명부에 이름 없는 자를 베는 것은 규칙이 아니다. 돌아가라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "바람이 바뀐다. 고도를 지켜라."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "지금 알려 준 거야? 고마워!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "떨어질 것 같으면 말해라. 받겠다."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "낫으로?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "떨어지지 않았군."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "말했잖아. 내 이름 명부에 있어? 있으면 지워 줘."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "없다. 있어도 말하지 않는 것이 규칙이다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 방금 규칙 어긴 거네."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "없는 것은 말해도 된다. 가라. 마흔한 번째는 받지 않는다."
+   }
+  ]
+ },
+ "enju": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "본관은 염라이니라. 그 요란한 것에서 내려 예를 갖추거라!"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "염라? 그 염라? 어, 안녕하십니까. 내리고 싶은데 내리면 떨어져서요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흠, 그대는 죽어서 온 것이 아니로구나. 그건 무엇이냐. 타는 것이냐?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "비행기야. 타 볼래? 뒷자리 비었는데."
+   },
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "뭣, 타 보, 아니! 본관은 지금 산 자를 막는 중이니라!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 바퀴만. 아무도 안 봐."
+   },
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "시오리가 본단 말이야! 에잇, 이기면 타 줄 것이니라!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "어떠냐, 저승의 불이니라!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "대공포보다 예쁘네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "pout",
+     "text": "왜 안 떨어져! 떨어져야 내가 타지!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "순서가 이상하잖아!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "졌느니라. 못 타는 것이냐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이기면 타는 거라며. 근데 진 사람 태우지 말란 법은 못 들었어."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "그, 그렇지? 본관이 법이니 괜찮으니라!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "끈 꽉 매. 줄 선 사람들 위로 한 바퀴만 돌자."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저 아이들에게도 보이겠구나. 손을 흔들어 주어야겠느니라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "천천히 돌게. 다 보이게."
+   }
+  ]
+ },
+ "scorpion": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그림자. 크다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어, 언제 뒤에? 아니 밑에?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꼬리는 위로 찌른다."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "빗나갔다. 세 번."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "세 번째는 바퀴에 맞았어. 쳐줄게."
+   }
+  ]
+ },
+ "sandspirit": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에 난 자국도 지워 드릴까요? 연기가 지저분해요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "모래 뿌리지 마! 엔진에 들어가면 끝장이야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어머, 그 말을 왜 해 줘요? 재밌게!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "엔진에 뚜껑을 해 놨네요. 재미없어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "사막 한두 번 오니. 거름망도 두 겹이야."
+   }
+  ]
+ },
+ "nefer": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "해를 가리는 것이 누구인가 했더니, 쇠로 된 새로구나."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네가 네페르지? 사하가 맨날 담 넘어 보러 간다는!"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "담을, 뭐라? 그 도둑이 그런 말까지 하고 다니더냐!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "톱니 팔러 올 때마다 네 얘기만 해. 톱니는 두 마디, 나머지는 너."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흠, 그래. 무어라 하더냐. 아니, 되었다. 듣지 않겠느니라."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "지나가게 해 주면 다 말해 줄게."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "이 몸을 매수하려 들다니. 이긴다면 들어 주마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "사하가 그러더라. 꼭 그렇게 말할 거라고."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "해보다 높이 날 수 있겠느냐?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "해보다 높은 건 안 해 봤는데, 오늘 할까?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "멀미로 반나절을 누웠다던 것이 너 때문이로구나!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "아, 그거 들었어?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "인정하마. 하늘에서는 네가 위로구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 약속대로. 사하가 뭐랬냐면,"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "말하지 말거라!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네가 만든 콩죽이 제일 맛있대. 짜다고 하면서 세 그릇 먹는대."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "짜다고? 짜다고 하였느냐."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어, 그 부분은 빼고 전했어야 했나."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "다음엔 더 짜게 하마. 가거라. 그 도둑에겐 이 몸이 직접 이르겠느니라."
+   }
+  ]
+ },
+ "maite": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고지한다. 상공 무단 비행. 열여덟 번째다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "열일곱 번이잖아! 오늘 건 아직 안 넘었어. 꼬리만 걸쳤어."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "꼬리도 비행기다. 피고는 과태료를 한 번이라도 낸 적이 있는가."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "낼 거야. 월급 나오면. 아니, 시말서 때문에 깎였는데, 그러니까 다음 달에."
+   },
+   {
+    "who": "boss",
+    "face": "stern",
+    "text": "말이 빨라졌다. 기록한다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거기가 제일 빠른 길이라고. 돌아가면 구조 신호에 십 분 늦어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "열일곱 번 중 몇 번이 구조였는가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "열한 번. 나머지는, 뭐, 기분 좋아서."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 진술은 처음 듣는다. 판결은 겨룬 뒤에 한다. 수험자, 앞으로."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "고지한다. 모래가 인다. 셋을 세겠다."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "세 주는 건 고마운데 모래는 좀!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "수수께끼다. 날개는 있되 둥지가 없는 것은."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "있거든! 비행장 삼 번 격납고!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "판결한다. 피고 리베타, 통과."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "고지서는? 열여덟 장도 같이 통과야?"
+   },
+   {
+    "who": "boss",
+    "face": "stern",
+    "text": "열한 장은 파기한다. 구조는 위법이 아니다. 진작 말했어야 한다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물어봤어야 말하지. 다들 고지서만 던지고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "일곱 장은 남는다. 기분 좋아서 난 값이다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그건 낼게. 진짜로. 사하한테 받을 돈 있으니까 걔한테,"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "본인이 내라."
+   }
+  ]
+ },
+ "gseusae": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뒤 봤어? 네 뒤, 봤어?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "비행사한테 그 말은 겁주는 게 아니라 버릇이야. 방금도 봤어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼, 배 밑은?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "배 밑?"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 놀라네. 재미없어, 너."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "놀랐어. 소리 지를 틈이 없었던 거지."
+   }
+  ]
+ },
+ "gseundae": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "크다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "네가? 내가? 잠깐, 왜 자꾸 커져?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "올려다봐."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "작다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "위에서 보면 다 작아. 불빛 밑으로 가면 더 작아질걸."
+   }
+  ]
+ },
+ "hongran": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어서 와, 손님! 그 붉은 거 얼마면 넘길래?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "다들 이걸 탐내네. 안 팔아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 한 번 타는 데는? 장터 위로 한 바퀴. 표 팔면 줄이 산 밑까지 서겠는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 좀 솔깃한데. 아니, 나 바쁘지. 위에 가야 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저 위는 지금 난장판이야. 날뛰는 것들이 하도 내려와서 내가 문을 닫았거든."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 날뛰는 것들을 세우러 가는 거야. 열어 줘."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 내기하자. 네가 이기면 열고, 내가 이기면 사흘 동안 관광 비행!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "판돈 올릴래? 닷새!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "깎아도 모자랄 판에!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "방망이가 하늘까지 닿는 거 몰랐지?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그거 대공포로 팔아도 되겠다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "졌네. 표 벌써 여섯 장 팔았는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "싸우는 동안 팔았어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손님들이 고개 들고 보길래. 환불해 줘야 하잖아, 아이고."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "내려올 때 여섯 번만 태워 줄게. 환불 말고."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "진짜? 그럼 그 값은 반반, 아니, 네가 다 가져."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "반반 하자. 연료는 장터에서 넣을 거니까."
+   }
+  ]
+ },
+ "meari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "'리베타, 귀환해. 하늘이 닫힌다.' 네 무전기 고장 났지? 그래서 대신 왔어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "관제 목소리잖아. 너 어디서 들었어."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "네가 다 떨구고 다니던데. 바람에. 줍기만 했지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "고장 난 무전기로는 그 목소리가 안 들려. 그래서 바로 알았어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "'살려 줘. 연료가 없어.' 이건? 이것도 네가 들은 거잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 내가 데리고 돌아온 애 목소리야. 지금 식당에서 밥 먹어."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "재미없어. 못 돌아온 목소리는 없어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "있어도 너한테는 안 줘."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "'왼쪽이야, 대장!'"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "우리 애들은 나를 대장이라고 안 불러!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "히·히·히·하! 귀 막아 봐!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "엔진 최대로. 이제 네 목소리만 안 들려."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "하나도 안 속네. 시끄러운 쇳덩이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무전기 고장 난 채로 몇 년을 날았는데. 난 손짓만 봐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "'손짓만 봐.' 손짓이라. 그것도 배울까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "배우지 마. 별도 안 그려 줄 거야, 너는."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "히·히. 그럼 내가 그리지. 네 목소리로."
+   }
+  ]
+ },
+ "yeti": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "우와, 나는 눈썰매다! 나도 탈래!"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "매달리지 마! 균형, 균형!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 눈덩이로 맞히면 나 태워 주기!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "한 개도 못 맞혔어! 너 진짜 잘 도망간다!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "칭찬이지? 날개에 붙은 눈이나 털어 줘."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응! 어, 날개 살짝 휘었다. 미안!"
+   }
+  ]
+ },
+ "whale": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에서 큰 소리가 나길래 올라와 봤어요. 물고기는 아니네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물고기는 아니야. 와, 너 진짜 크다. 등에 착륙해도 되겠어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "간지러워서 안 돼요. 얼음 밑 아이들이 자니까, 그만 돌아가 주세요."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "생각보다 조용히 도시네요. 아이들이 안 깼어요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "엔진 끄고 미끄러졌거든. 재운 애를 깨우면 정비사도 화내."
+   }
+  ]
+ },
+ "sigri": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멈춰라. 하늘을 지나려거든 이름을 대라."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "리베타! 그 창에 새긴 게 다 이름이야? 난 별인데. 봐, 아흔아홉."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "겨룬 자들인가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "떨어뜨린 거. 한 명도 안 죽었어. 그래서 가끔 술도 같이 마셔."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "술이라. 좋군. 하지만 이름이 없지 않은가. 별만으로 누군지 아는가."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그건, 칠한 애는 알아. 나는 반쯤 알고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이름 없이 남기는 것은 예가 아니다. 창을 받아라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "높이 나는군. 날개 있는 자끼리다."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "넌 진짜 날개잖아. 부럽다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "물러서지 마라. 나를 똑바로 봐라."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "보고 있어. 딴 데 듣는 건 너야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "졌다. 머릿속이 조용하군. 그대 덕이다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뭐가 시끄러웠는데?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "알 것 없다. 새기겠다. 리베타라고 했지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "나도 이번엔 별 옆에 이름 쓸래. 글씨 작게 하면 들어가."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "시그리다. 별 안에 적어도 좋다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "안에? 그거 좋네. 이제 다 그렇게 해야겠다."
+   }
+  ]
+ },
+ "skadi": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "엔진. 처음 듣는 짐승."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "짐승 아니야. 하긴 배고프면 으르렁대긴 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "큰 새. 천으로 된 가죽. 사냥감이다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "가죽 아니고 날개. 눈이 와서 그래? 너 앞이 보이긴 해?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 보여도 쏜다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "며칠째 여기 서 있는 거야. 눈썹까지 얼었어."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "묻지 마라. 활이 언다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "바람 셋. 하나 놓쳤다."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "눈보라에 이걸 맞혀? 꼬리에 두 개 꽂혔어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "늑대. 그림자를 물어라."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그림자는 못 물지! 물려도 안 아프고!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……놓쳤다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "화살 두 개는 가져가도 돼? 이건 맞은 표시로 놔두게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가져가라. 난로가 있나, 그 새."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엔진이 난로야. 손 대 봐. 너무 가까이는 말고."
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "따뜻하다. 비행기라. 비행이 나쁜 놈은 아니군."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어? 비행, 아! 비행 청소년 그거야? 잠깐, 방금 농담한 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "soft",
+    "text": "가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "빨간 새다! 저쪽 절벽 뒤에 활주로 있어. 눈도 안 와."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "정말? 근데 절벽 뒤에서 바람이 말려 오는데. 거기 내리면 뒤집혀."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하, 바람도 읽어? 다들 믿고 갔는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "다들? 거기 누가 내렸어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "글쎄. 눈이 많이 와서 잘 안 보이네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나 눈 싫어하는데, 네 덕에 더 싫어졌어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "난 좋아하는데. 다 덮이잖아. 떨어진 것도, 떨어뜨린 것도."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "연료 새는 거 알아? 진짜야!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "안 새! 어, 안 새지? 안 새네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "깜짝이야. 지금 뒤집혀서 날았어?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "거짓말은 거꾸로 들어야 하니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 날개 다 얼렸는데 왜 안 떨어져."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "얼음 붙으면 무거워지니까 더 빨리 내려꽂으면 돼. 하다 보면 떨어져 나가."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "미쳤다. 그거 거짓말 아니지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "절벽 뒤에 누가 있는지 말해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "두 명. 살아 있어. 진짜로. 오두막이 있거든."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "내려오는 길에 들를게. 거짓말이면 다시 뒤집어서 온다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "어느 쪽일까? 아, 그 표정. 가 봐, 있으니까."
+   }
+  ]
+ },
+ "turtle": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "요란한 게 왔구먼. 등이 다 울리네그려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안. 넌 산이야, 거북이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "둘 다지. 산에서 났으니까. 천천히 가게나."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "빠르구먼. 난 고개도 다 못 돌렸네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네 등에서 뜨는 바람이 좋더라. 덕분에 연료 아꼈어."
+   }
+  ]
+ },
+ "phoenix": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에서 제일 화려한 건 나야. 그 빨간 건 뭐지?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "빨강은 내가 먼저 칠했어. 한 칠 년 전에."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "난 태어날 때부터야! 불타 봐!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하, 졌네! 괜찮아, 다시 타면 되지."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "나는 다시 타면 안 돼. 천이라서."
+   }
+  ]
+ },
+ "igna": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이 하늘을 지나겠다는 것이 그 쇠 날개 달린 것이냐."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "용이다. 진짜 용. 와, 날개 폭이 얼마야? 이륙할 때 뛰어, 그냥 떠?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "겁을 먹어야 할 자리에서 치수를 묻느냐!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "겁은 먹었어. 손 떨리잖아. 근데 이런 상대를 만나려고 뜬 거라서."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저 위에서 부르는 소리가 있다. 나도 겨우 뿌리쳤다. 나도 못 꺾는 자는 못 보낸다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 간단하네. 꺾으면 가는 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "간단하다고 하였느냐. 좋다. 올라오거라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "불을 뚫고 오느냐!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "불 밑이 제일 시원해! 뜨거운 건 위로 가니까!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그 천 날개, 아직도 안 탔느냐."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "끝은 탔어! 끝만!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌다. 내려다보던 것에게 뒤를 잡힐 줄이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도 심장 터지는 줄 알았어. 백 번째 별, 너로 할까 진지하게 고민 중이야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "별이라니. 이 이그나가 네 날개에 그려진단 말이냐."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "싫어?"
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "크게 그리거라. 뿔은 두 개다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "별에 뿔을?"
+   }
+  ]
+ },
+ "aurelia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어머, 바람이 갑자기 거칠어졌다 했더니 손님이 오셨군요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "실례합니다. 와, 전부 금이야? 눈부셔서 고글 내려야겠다."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "실례를 아시는 분이네요. 그 날개의 별들은 무엇인가요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "떨어뜨린 상대들. 다 살아서 돌아갔어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "전부요? 어쩜. 그건 떨어뜨리는 것보다 어려운 일이랍니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그렇게 말해 준 사람은 처음이네. 다들 백 개 언제 채우냐고만 물어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저 위로 가시려면 저부터 넘으셔야 해요. 저를 못 넘으면 저 목소리도 못 이기시거든요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "흐트러지지 않으시네요. 보기 좋아요."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "흐트러졌어! 바퀴 하나 나갔어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "이제 조금 진심으로 해도 되겠지요?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "지금까지는 뭐였는데?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "졌네요. 비늘에 그을음이 묻었어요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "미안, 배기가스야. 닦으면 져."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "괜찮아요. 떨어지려던 새끼 용을 피해서 도시느라 그러신 거잖아요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봤어? 걔가 갑자기 나와서."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "보았답니다. 금화 한 닢 드릴게요. 별 옆에 붙이시겠어요?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "금화 붙인 비행기라. 정비사가 떼서 팔지만 않으면."
+   }
+  ]
+ },
+ "octopus": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어서 오세요 앗 조용히 앗 엔진! 잠깐만요 지금 여덟 권째라, 그건 뭐예요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비행기. 너 한 번에 여덟 권 읽어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 근데 셋째 권 범인이 다섯째 권에 나와서, 아 책장 날아가요!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어요 근데 어디까지 읽었는지, 이거 누가 범인이었죠?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "나한테 물어도 몰라. 책갈피는 꽂아 줄게."
+   }
+  ]
+ },
+ "serpent": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "시끄러워. 자고 있었는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "미안. 금방 지나갈게. 진짜 금방."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "책장, 다 넘어갔어. 네 바람에. 그건 안 봐줘."
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 졸려. 책장은 네가 다시 넘겨 놔."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "몇 쪽인데? 삼백사십? 알았어, 자."
+   }
+  ]
+ },
+ "astrea": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "열람 시간은 끝났습니다. 그 기계의 소음은 규정의 여섯 배입니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "재 봤어? 언제? 최대한 줄인 건데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "들어오실 때 재었습니다. 저 위는 지금 읽을 수 없는 하늘입니다. 돌아가십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "읽을 수 없으면 가서 보면 되지. 정찰이라는 게 원래 그래."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "보고 돌아오지 못한 분의 기록이 이미 세 권입니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 사람들 이름 있어? 있으면 줘. 가는 길에 찾아볼게."
+   },
+   {
+    "who": "boss",
+    "face": "shock",
+    "text": "찾으시겠다고요. 기록이 아니라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "정숙. 별이 떨어집니다."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "별이 떨어지는 건 내 쪽 사정인데!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다음 장은 어둡습니다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "야간 비행도 해 봤어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 소음은 끝까지 규정 위반이었습니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "미안해. 명단은?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "여기 있습니다. 열아홉 분입니다. 마지막으로 보인 높이도 적었습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "높이까지. 이거면 찾을 수 있어. 꼼꼼하네."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "돌아오시면 옆에 표시를 해 주세요. 별이든 무엇이든."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "별은 떨어뜨린 표시라서. 찾은 사람은 동그라미로 할게."
+   }
+  ]
+ },
+ "asmo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "lewd",
+    "text": "새로 온 독자네. 고글 쓴 애는 처음이야. 벗기면 어떤 눈일까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "졸린 눈. 새벽에 떴거든. 넌 뭐야, 종이로 된 옷 입었네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "책이야. 읽어 볼래? 너 심심할 때 뭐 해? ㅁㅁ?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "뭐? 야, 너 그런 말을. 아니 잠깐, 소리가 안 났는데 왜 알아들었지?"
+   },
+   {
+    "who": "boss",
+    "face": "lewd",
+    "text": "알아들었구나. 귀까지 빨개졌어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "고글 때문이야! 고글이 뜨거워서! 비행장 녀석들도 그 정도 말은 하거든?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 더 해도 되겠네. 비행장 녀석들한테도 옮겨 줘."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "lewd",
+     "text": "조종간 잡은 손, 예쁘다. ㅁㅁ도 그렇게 잡아?"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "조종간 얘기만 해!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "pout",
+     "text": "왜 자꾸 멀어져. 가까이서 읽어야지."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "가까이 가면 엔진이 샌다니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "졌네. 책장이 바람에 다 날아가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "잡았다, 두 장. 이거 네 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "읽었어?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "안 읽었어. 반만. 앞줄만."
+   },
+   {
+    "who": "boss",
+    "face": "lewd",
+    "text": "돌아가면 그 앞줄이 계속 생각날 거야."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "생각 안 나! 가져가, 빨리!"
+   }
+  ]
+ },
+ "beetle": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋아, 덤벼라! 하늘을 나는 기사와는 처음 붙는다!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "기사는 아니고 비행사. 근데 정면 승부는 좋아해!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뿔과 쇠가 붙는 거다! 받아 봐라!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "크하, 졌다! 정면으로 온 게 마음에 든다!"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "옆으로 가려다 못 꺾은 거야. 비밀이다."
+   }
+  ]
+ },
+ "mushroom": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왔다, 왔다! 저음 담당! 두두두두, 그거 계속 해!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "엔진 소리? 이거 넷째마다 한 번 튀는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "튀는 게 좋은 거야! 자, 셋, 넷!"
+   }
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "앙코르! 아니, 졌으니까 끝! 저음 최고였어!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "박사한테 자랑해야겠다. 실린더 튀는 걸 칭찬받았다고."
+   }
+  ]
+ },
+ "silva": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "거기 매달려 있으면 위험해요. 어서 내려와요. 이리."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "매달린 거 아니고 타고 있는 거야. 괜찮아."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "날개가 천이네요. 비 한 번이면 젖고, 바람 한 번이면 찢어지지요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "찢어지면 꿰매. 비 오면 안 뜨고. 뜰 때도 있지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 뜨면 되잖아요. 여기는 비도 바람도 안 들어와요. 내가 다 막아 뒀으니까요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "덩굴이 바퀴를 감고 있는데. 이것도 막아 주는 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "떨어지는 걸 봤거든요. 여러 번. 이제는 안 보고 싶어요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "괜찮아요. 조금만 감을게요."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "조금이 엔진까지 왔어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "왜 자꾸 나가려고 해요. 다들."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "돌아올 데가 있어서 나가는 거야. 난 늘 그랬어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "덩굴이, 풀리네요. 내가 너무 세게 감았지요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바퀴는 멀쩡해. 하나쯤 휘어도 되고."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "미안해요. 숨이 막혔을 텐데."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "우리 기지에도 너 같은 사람 있어. 착륙할 때마다 활주로 끝에 서 있는 정비사."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "붙잡지는 않나요?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "렌치 던져. 늦으면. 그래도 이륙할 때는 손 흔들어 줘."
+   }
+  ]
+ },
+ "melissa": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오~호호호! 거기 붕붕대는 서민, 우리 아이들 흉내인가요?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "붕붕대는 건 피차일반인데. 네 부하들 편대가 진짜 좋다. 간격이 딱 맞아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "보, 보는 눈은 있군요. 물론이에요. 여왕의 편대니까요!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끝에서 셋째, 날개 다쳤던데. 그래도 줄을 안 놓치네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 아이는 하늘 싸움에 휘말렸어요. 그래서 이 위는 아무도 못 지나가요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그 싸움 끝내러 가는 거야. 나 하나 보내 주면 줄어들 텐데."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "말은 누구나 해요. 여왕 앞에서 증명하세요!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "편대, 앞으로! 여왕을 따르세요!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "와, 나도 저기 끼고 싶다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "우리 아이들 쪽으로 쏘지 말아요!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 쏴. 아까부터 너만 쫓았어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어요. 흥, 정말로 한 마리도 안 건드렸군요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "편대 뒤에 다친 애가 있으면 안 쏘는 게 비행사 상식이야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "마리안느예요. 그 아이 이름. 날개가 나으면 선두에 세울 거예요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이름을 다 알아?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "당연하지요. 서민은 모르나요? 자기 편대 이름을?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "알지. 가끔 바꿔 부르는데, 알지."
+   }
+  ]
+ },
+ "nihil": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왔네. 빨간 거. 이번에도, 소리가 먼저."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "너구나, 꼭대기. 고도계가 멈춘 지 한참인데 드디어 뭐가 있네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아흔아홉. 한 칸, 비었어. 늘, 비어 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "늘? 처음 보는 사이에 내 꼬리날개까지 봤어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다 봤어. 어떤 너는, 채웠고. 어떤 너는, 채우다 떨어졌고."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "떨어진 쪽 얘기는 됐어. 재수 없게."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "섞이면, 떨어질 데가 없어. 위도, 아래도, 없으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "위아래가 없으면 연료 걱정도 없겠네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 못 데려온 목소리도, 다 거기 있어. 무전, 안 끊겨."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "못 데려온 애들. 그건 좀 세게 온다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나가 되면, 백 번째도 너야. 이길 필요, 없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그게 문제네. 내가 나를 이기면 별을 어디다 그려."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "나는 딴 녀석이 필요해. 내 뒤를 잡을 녀석. 너, 뜰 수 있지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이번에도, 그 소리."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다른 하늘, 열게. 네가 모르는 바람."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "좋아, 바람은 달라도 나는 똑같이 돌아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "여기, 네 도시야. 활주로 불이, 꺼졌어."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "누가 켜 놨어야지. 정비사가 있는데 꺼질 리가."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "비켜. 어두우면 내가 낮게 돌게."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "이제, 내려도 돼. 다 내렸어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "나는 마지막에 내려. 대장이라서."
+    },
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "마지막은, 나야."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그럼 같이 내리자. 네가 먼저!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 떨어지는 거, 처음이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어때?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바람이, 들려. 늘 안에만 있어서, 몰랐어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그 소리 들으려고 다들 뜨는 거야. 떨어지는 건 덤이고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아까, 내 뒤를 잡고도. 안 쐈어. 왜."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너도 내 엔진 겨눠 놓고 안 쐈잖아. 그것도 두 번."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "소리가, 끊기는 게, 싫어서."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 정했다. 백 번째. 까만 칠은 있으니까 별로 그려 줄게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그리면, 남아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비 맞으면 벗겨져. 그럼 다시 칠해. 정비사가 욕하면서."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "다시, 칠해. 그거, 좋네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "틈, 닫을게. 네 활주로 쪽부터. 불, 켜져 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봤어. 저 녀석, 이틀은 안 끄고 있었겠네."
+   }
+  ]
+ },
+ "kohaku_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어서 오세요. 기름 냄새네. 그리고 박하. 긴장하면 씹는 거지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "코 좋네. 여기 축제 하던 산 아니야? 왜 이렇게 어두워."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "축제는 끝났어. 다 태웠거든. 활활 타니까 예쁘더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다라니. 마당에 등 걸던 사람들까지?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "응. 연기가 높이 올라갔는데. 못 봤어? 비행사라며."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봤으면 왔지. 그 정도 연기면 구조하러 뜬다고."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "다들 그렇게 말해. 봤으면 왔을 거라고. 늦게 온 냄새는 다 똑같아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손님한테도 나네. 늦은 냄새. 한 번 늦었지, 어느 바다에서."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그건, 아니, 그건 안개가. 안개가 껴서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맞아. 늦었어. 그래서 지금은 법정 위라도 그냥 날아."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그럼 여긴 왜 왔어? 구할 사람도 없는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "있는지 없는지는 내가 돌아보고 정해."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "하얀 불이랑 까만 불. 어느 쪽으로 내릴래?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 내려. 가운데로 갈 거야."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "그 애도 하늘로 갔어. 안 내려왔어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그 애 이름은? 찾으면 불러야 하잖아."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sad",
+     "text": "안 불러. 안 부르기로 했어."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "그럼 내가 그냥 소리로 부를게. 엔진 소리로!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "불이 다 꺼졌네. 손님 때문에 재가 날려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 바퀴 다 돌았어. 산 밑까지. 아무도 없더라."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그랬지? 말했잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 근데 신사 뒤에 밥그릇이 두 개 엎어져 있던데. 하나는 새거고."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "그건 보지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 건드렸어. 바람에 안 날아가게 돌로 눌러만 놨어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 그런 걸 해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우리 식당에도 있거든. 늦은 애들 밥그릇. 뒤집어 놔, 먼지 안 들어가게."
+   },
+   {
+    "who": "boss",
+    "face": "sad",
+    "text": "오면, 쓰라고?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 오면 쓰라고."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "이상한 손님이네. 가요. 틈 닫혀. 이번엔 안 늦게."
+   }
+  ]
+ },
+ "cyan_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "관제에서 알린다~ 2911번, 고도 낮춰. 킥킥, 이거 한번 해 보고 싶었어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "번호 말고 이름 불러. 그리고 너 관제 아니잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "관제 맞아. 여기 하늘 전부 내 거. 승인 없이 뜨는 거 없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래서 아무것도 안 떠 있구나. 새도 없던데."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "새는 규격이 제각각이라 회수했어. 너도 제각각이네? 시말서 서른한 장. 다 읽었어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그걸 네가 왜 읽어. 그거 읽는 사람 따로 있어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응, 그 사람은 다 읽고 서랍에 넣더라. 나라면 첫 장에서 폐기하는데."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "껌 하루 여섯 개, 착륙하기 전에 날개 두 번 두드림. 미신이지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "버릇이야. 고맙다고 하는 거."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "부품한테? 부품은 바꾸면 되지. 사람도 그렇고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우리 정비사 앞에서 그 말 하면 렌치 날아온다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그 정비사 번호도 줄까? 귀찮게 이름 부르지 말고~"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "이착륙 권한, 지금 뺏었어."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "언제는 있었어? 난 원래 무단이야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "항로 삭제. 이제 갈 데 없네, 허접."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "항로는 지도에 있는 거고, 하늘은 그냥 있어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "활주로 불, 끌게. 하나씩."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "야, 불 끄는 건 하지 마."
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "어, 이건 싫어하는구나. 기록!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어라, 졌네. 착륙 승인 안 했는데 내렸어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "불 다 꺼져서 창문 불빛 보고 내렸어. 누가 손전등 흔들던데."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "누가. 그 시간엔 전부 취침 승인인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이름 안 물어봤어. 말하면 네가 뺏을 거잖아."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "똑똑해졌네? 로그 돌려 보면 다 나와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "돌려 봐. 창문이 한둘이 아니었거든. 스무 개는 켜졌어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "스무 개. 승인 없이."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "걔들 다 관제사 하면 잘하겠더라. 불 간격이 딱 맞았어."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "킥킥. 재밌네, 전부 폐기해야겠다. 틈 닫혀, 2911번."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "리베타. 걔들한테도 손 흔들고 갈 거니까 잘 찍어 둬."
+   }
+  ]
+ },
+ "ouroboros_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "시끄러운 거. 아, 이거 먹어 본 것 같은데. 빨간 거."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "먹었다고? 비행기를? 나 말고 누가 왔었어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "음. 왔나. 뭐라고 했더라. 후보, 어쩌고. 씹으니까 조용하던데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그거 나잖아. 이쪽의 나."
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "그래? 그럼 두 번째 한입이네. 천천히 먹어야지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바람까지 먹었어? 여기 기류가 하나도 없어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바람은 제일 먼저. 걸리는 게 없어서 배에 안 차더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 나는 뭐로 날라는 거야. 하늘에 하늘이 없잖아."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "안 날면 되지. 급할 거 없어. 여긴 떨어져도 바닥이 없거든."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "바닥이 없다니까 오히려 편하네. 끝까지 당겨 볼게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "어디까지 먹었더라. 날개?"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "아직 하나도 안 먹혔어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smug",
+     "text": "한입만. 꼬리날개 쪽."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "거긴 안 돼! 거기 빈칸이라고!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "cold",
+     "text": "조용해져. 다 그래."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "내 엔진은 박사도 못 조용하게 해!"
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "아, 그 소리. 이에 울려."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배가 울려. 아까 그 빨간 거, 아직도 돌아가나 봐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뭐가?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안에서. 두두두 하고. 삼킨 지 한참인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "엔진이 아직 돌아? 연료도 없이?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "몰라. 귀찮아서 안 뱉었어. 잠이 안 와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "제한 장치도 없이 돌고 있네. 여기 박사는 못 달아 준 거지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너, 그 소리 들리면 좀 덜 심심했지?"
+   },
+   {
+    "who": "boss",
+    "face": "smug",
+    "text": "글쎄. 뭐였더라, 심심한 게."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "뱉기 싫으면 듣고 있어. 넷째마다 한 번 튀거든. 그게 우리 소리야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "넷째마다. 아, 튀었다. 가, 두 번째. 배불러."
+   }
+  ]
+ },
+ "vedrfolnir_rift": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왼쪽으로 꺾었어. 그다음 뒤집었고. 봤어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아직 직진인데? 나 여기 온 지 십 초 됐어."
+   },
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "십 초 뒤 얘기야. '너 눈 좋다, 정찰병 해라.' 이것도 했어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "하려고 했어. 방금. 진짜 입까지 나왔었는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다들 그래. 그러다 말을 안 하게 되지. 할 필요가 없으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나무마다 앉아 있던 새들. 그래서 안 나는구나."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "떨어지는 걸 먼저 봤으니까. 봐 놓고 나는 새는 없어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "난 봐도 날았는데. 추락한 다음 날에도."
+   },
+   {
+    "who": "boss",
+    "face": "sorrow",
+    "text": "'안 날면 다시 못 날 것 같아서.' 그렇게 말했어. 수리도 비슷한 말을."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "수리? 누군데."
+   },
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "내가 두르고 있는 거. 물어본 다음 네가 화낸 것도 봤어. 창이나, 아니, 총이나 들어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "오른쪽 날개. 세 발 맞았어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "두 발이야! 하나는 비켰다고!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "weary",
+     "text": "다음은 '그럼 거꾸로'라고 했어."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "그럼 거, 아 진짜!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sorrow",
+     "text": "이 하늘은 수리 거였어. 나는 못 날아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "두르고 있는 건 뭔데. 날개잖아."
+    },
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "무거워. 이건."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "졌어. 못 본 데서 졌네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "어디였는데?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "엔진 껐을 때. 소리가 없어져서, 놓쳤어. 왜 껐어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그냥. 너 귀 아파 보여서."
+   },
+   {
+    "who": "boss",
+    "face": "sorrow",
+    "text": "그게 이유야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 그다음은 활공이라 나도 몰랐어. 바람이 정하는 거라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바람. 여기서 분 거, 오랜만이야. 아까 네가 지나갈 때."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "밑에서 새 한 마리가 날개 펴던데. 봤어?"
+   },
+   {
+    "who": "boss",
+    "face": "weary",
+    "text": "못 봤어. 못 봤는데. 어느 쪽 가지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "직접 찾아봐. 눈 세 개잖아."
+   }
+  ]
+ },
+ "siferbia": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "시끄러워. 거기, 그거 꺼."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "끄면 떨어진다니까. 난 이 말을 평생 하고 다니네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "떨어지면 되잖아. 조용하고 좋네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "너 여기 꼭대기에 앉아 있네. 착륙은 어떻게 했어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "원래 여기 앉았어. 올라온 적 없어. 다들 밑에 있을 뿐이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "와. 우리 황제님이 들으면 울겠다. 일어나 봐, 한 판 하자."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "귀찮아. 앉아서도 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "앉아 있는 상대를 떨어뜨리면 별로 못 쳐. 의자에서 떨어진 거지."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "떨어진다고 했어? 내가?"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "손가락 하나. 그걸로 끝이야."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "손가락으로 대공포를 쏘네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "scorn",
+     "text": "뒤로 돌지 마. 고개 돌리기 귀찮아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그러라고 도는 거야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "됐어. 일어났어. 봤지?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "봤어! 이제 별로 쳐줄게!"
+    },
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "누가 쳐달래."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "흥. 날개가 간지러웠을 뿐이야."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아까 두 발짝 날았지? 멋있더라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "당연하지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 되게 오랜만에 난 것 같던데. 오른쪽이 먼저 펴지더라."
+   },
+   {
+    "who": "boss",
+    "face": "scorn",
+    "text": "안 봐도 되는 걸 봐, 너는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "직업병이야. 날개는 안 쓰면 굳어. 하루 한 바퀴만 돌아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "명령이야?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "정비사 말. 나도 맨날 듣는 소리고."
+   },
+   {
+    "who": "boss",
+    "face": "pout",
+    "text": "변태 동생도 똑같은 말 했어. 귀찮아. 가."
+   }
+  ]
+ },
+ "wakamo": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에 줄을 긋는 분이네요. 그 연기, 꽃에 묻었어요."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "미안. 털면 져. 꽃밭이 넓네, 다 네가 꽂은 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "네. 시든 것, 휜 것은 다 쳐 냈지요. 그 날개도 많이 기웠네요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "스물여섯 군데. 이 자리는 첫 비행 때, 이건 작년 우박."
+   },
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "흠을 자랑처럼 세는군요. 새것으로 바꾸면 될 텐데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "새 천은 말을 안 들어. 바람을 좀 맞아야 손에 붙거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이해가 안 되네요. 나도 알고 싶었는데, 그런 건."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태워 줄까? 한 바퀴 돌면 알아. 대신 꽃은 두고 타야 돼."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "후후. 그 기운 자리부터 하나씩 뜯어 드리죠."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "어느 불을 믿을 건가요, 비행사님."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "뜨거운 쪽! 가까이 가 보면 알지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "sneer",
+     "text": "꼬리가 아홉이면 하늘도 좁지요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "아홉 줄기 사이로 여덟 길이네. 충분해!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "mad",
+     "text": "한 땀도 안 남기고 뜯어 드릴게요."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "정비사가 이 말 들으면 진짜 화낸다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "cold",
+    "text": "한 군데도 안 뜯어졌네요. 기운 자리가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거기가 제일 튼튼해. 두 겹이니까."
+   },
+   {
+    "who": "boss",
+    "face": "sneer",
+    "text": "흠이 더 튼튼하다니. 불쾌한 천이네요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "새로 찢어진 데는 여기. 네 꼬리에 걸렸어. 스물일곱."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그것도 기울 건가요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "응. 여우 모양 천으로 기워 달랠게. 꼬리 아홉 개는 좀 봐달라고 하고."
+   },
+   {
+    "who": "boss",
+    "face": "mad",
+    "text": "하나라도 모자라게 그리면 찾아가겠어요."
+   }
+  ]
+ },
+ "rivetta": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "어이, 거기 빨간 복엽기! 누구 허락 받고 내 칠을 베꼈어?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "베껴? 이거 칠 년 된 칠이야! 너야말로 누구네 기체야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "별이 아흔아홉. 꼬리날개 빈칸까지. 많이도 알아봤네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꼬리 빈칸은 정비사랑 나만 아는데."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "좋아, 말로는 안 되겠다. 진짜는 하나면 되지. 뒤 잡히는 쪽이 가짜!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "거기서 꺾을 줄 알았어!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "네가 안 따라올 줄도 알았고!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "야, 껌까지 같은 맛이야?"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "박하잖아. 졸릴 때는 박하지."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "졌다. 아니, 비겼다. 네 바퀴도 나갔잖아."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "바퀴는 쳐주지 마. 착륙 전에 날개는 왜 두 번 두드려?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고맙다고. 너도 하잖아. 그건 어디 가서 말한 적도 없는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도 없어. 누군지는 모르겠는데, 가짜는 아니네."
+   },
+   {
+    "who": "boss",
+    "face": "grin",
+    "text": "그럼 별 반쪽씩 칠하자. 나머지 반은 누가 채우나 보게."
+   }
+  ]
+ }
+}
