@@ -66,6 +66,12 @@ jobs:
       - name: 가져오기 (import)
         run: ~/godot/godot --headless --path . --import || true
 
+      - name: 니힐 메아리 검사 (구역 보스가 빠져 있으면 배포하지 않는다)
+        run: |
+          ~/godot/godot --headless --path . -s scripts/check-nihil-echo.gd > /tmp/echo.txt 2>&1 || true
+          tail -20 /tmp/echo.txt
+          grep -q "문제 0건" /tmp/echo.txt
+
       - name: 업데이트 묶음 만들기
         run: |
           mkdir -p build/packs

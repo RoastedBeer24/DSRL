@@ -36,6 +36,8 @@ var fork := {"name": "삼켜진 갈래의 틈", "col": "b47aff", "orbs": ["b47af
 const VIO := "b47aff"     # 균열 보라 (보스 색)
 const GOLD := "c8a24a"    # 바랜 금
 const INK := Color(0.02, 0.0, 0.05)
+# 탄 색으로 하는 일을 나눈다: 보라 = 고리(조여 오는 뱀 고리·트림·균열 조각), 푸른색 = 구멍으로 빨려 드는 소용돌이, 금색 = 기체를 겨눈 숨결
+const SHOT := "flame:gold"
 
 const K := {
 	# 조이는 고리(꼬리를 문 뱀): 기체 둘레(가운데는 화면 안으로 당겨 잡는다) 반지름 co_r 에 예고 고리와 틈이 co_warn 초 보인 뒤,
@@ -60,8 +62,8 @@ const K := {
 	"sp_near": 78.0, "co3_iv": 5.4, "co3_first": 2.2,
 	# 4) 무(無)로: 화면 양옆 vd_w, 아래 vd_h 가 vd_warn 초 번지다 지워진다(닿으면 피해). 보스 가슴의 구멍으로 두 갈래 소용돌이, 숨결, 고리
 	"vd_w": 44.0, "vd_h": 58.0, "vd_warn": 1.7, "ar4_n": 2, "ar4_rot": 0.36, "br4_iv": 2.2, "co4_iv": 5.0, "co4_first": 3.0, "co4_r": 102.0,
-	# 바닥(체력 12% 아래): 무가 한 번 더 조인다(vf_w·vf_h). 고리·되뱉기가 빨라진다
-	"vf_w": 60.0, "vf_h": 84.0, "cof_iv": 3.8, "spf_iv": 2.6,
+	# 바닥(체력 12% 아래): 무가 한 번 더 조인다(vf_w·vf_h). 고리와 되뱉기가 alt_iv 초마다 번갈아 나온다(겹치지 않게)
+	"vf_w": 60.0, "vf_h": 84.0, "alt_iv": 2.4,
 }
 # 뱉는 구멍이 열리는 자리 (기체에서 가장 먼 순으로 고르되, 직전 자리는 피한다)
 const SPOTS := [Vector2(42.0, 300.0), Vector2(228.0, 300.0), Vector2(42.0, 176.0), Vector2(228.0, 176.0), Vector2(135.0, 400.0)]
@@ -73,14 +75,16 @@ static func _tm(g, e) -> float:
 static func _marker(g, x: float, y: float, ang: float, t: float, style: String, o := {}) -> void:
 	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": VIO, "style": style}.merged(o, true))
 
-## 보스의 입(구멍) 자리
+## 가슴의 구멍(무 페이즈의 소용돌이가 빨려 드는 곳)과 입(숨결이 나가는 곳). 그림(ouroboros_rift-sheet)에 맞춘 자리
+const MAW_Y := -17.0
+const MOUTH_Y := -31.0
 static func maw(e) -> Vector2:
-	return Vector2(e.x, e.y + 22.0)
+	return Vector2(e.x, e.y + MAW_Y)
 
 # ══ 조이는 고리
 ## 기체 둘레에 고리가 예고된 뒤 뱀 비늘 탄이 소용돌이치며 조여 온다. r 반지름, vertical 이면 틈을 위아래 쪽으로만 낸다(무가 번진 뒤)
 static func coil(g, e, r: float, vertical := false) -> void:
-	g.boss_attack(e, "attack3")
+	g.boss_attack(e, "attack")
 	var tp = g.target_for(e.x, e.y)
 	var c := Vector2(clampf(tp.x, 126.0, 144.0), clampf(tp.y, 196.0, 330.0))
 	var ga: float = g.rng.randf() * TAU
@@ -95,13 +99,13 @@ static func coil(g, e, r: float, vertical := false) -> void:
 			if absf(angle_difference(th, ga)) < half or absf(angle_difference(th, ga + PI)) < half: continue
 			var q: Vector2 = c + Vector2.from_angle(th) * r
 			if q.x < -14.0 or q.x > g2.W + 14.0 or q.y < -14.0 or q.y > g2.H + 14.0: continue
-			g2.shoot(q.x, q.y, th + PI + sw, K.co_sp, "voidbig:violet", {"ghost": 0.3, "tag": "coil", "fuse": r / K.co_sp + K.co_past})
+			g2.shoot(q.x, q.y, th + PI + sw, K.co_sp, "voidbig:violet", {"ghost": 0.3, "tag": "coil", "fuse": r / K.co_sp + K.co_past, "nopop": true})
 			# 바깥 겹: 반 칸 어긋나 조금 늦게 조여 온다 (대시 한 번으로 두 겹을 다 넘지 못한다)
 			var th2: float = th + PI / K.co_n
 			var r2: float = r + K.co_r2
 			var q2: Vector2 = c + Vector2.from_angle(th2) * r2
 			if q2.x < -14.0 or q2.x > g2.W + 14.0 or q2.y < -14.0 or q2.y > g2.H + 14.0: continue
-			g2.shoot(q2.x, q2.y, th2 + PI + sw, K.co_sp, "void:violet", {"ghost": 0.3, "tag": "coil", "fuse": r2 / K.co_sp + K.co_past}))
+			g2.shoot(q2.x, q2.y, th2 + PI + sw, K.co_sp, "void:violet", {"ghost": 0.3, "tag": "coil", "fuse": r2 / K.co_sp + K.co_past, "nopop": true}))
 
 # ══ 대시를 노리는 장치
 ## 호스트: 대시 사건을 한 번만 구독한다. 대시가 끝나는 자리에 표식 → 늦게 터지는 숨결
@@ -123,11 +127,11 @@ static func watch_dash(g, e) -> void:
 
 ## 대시 봉인: 크게 숨을 들이켜 화면 전체에서 대시를 봉인하고 입 쪽으로 끌어당긴다
 static func gulp(g, e) -> void:
-	g.boss_attack(e, "attack")
+	g.boss_attack(e, "attack2")
 	var m: Vector2 = maw(e)
 	g.beam(-10.0, g.H / 2.0, 0.0, {"warn": K.gp_warn, "life": K.gp_life, "width": g.H + 20.0, "len": g.W + 20.0, "color": VIO,
 		"style": "x-gulp", "noflash": true, "deny": "pull", "push": K.gp_push, "to": m, "nodash": true})
-	g.efx("efx-rift-inhale", 0.0, 22.0, {"follow": e.id, "sc": 1.4})
+	g.efx("efx-rift-inhale", 0.0, MAW_Y, {"follow": e.id, "sc": 1.4})
 	g.sfx("warn", 0.2, 0.35, true)
 
 ## 빨아들임: 구멍 h 쪽으로 끌고, 둘레는 대시 봉인 (페이즈가 바뀌면 광선이 지워진다)
@@ -140,11 +144,11 @@ static func suction(g, h: Vector2) -> void:
 # ══ 숨결
 static func breath(g, e) -> void:
 	g.boss_attack(e, "attack2")
-	var m: Vector2 = maw(e)
+	var m := Vector2(e.x, e.y + MOUTH_Y)
 	var tp = g.target_for(m.x, m.y)
 	var a: float = atan2(tp.y - m.y, tp.x - m.x)
 	for i in K.br_n:
-		P.charged(g, m.x, m.y, a + (float(i) / (K.br_n - 1) - 0.5) * K.br_spread, K.br_sp, "flame:violet", K.br_t, {"no_fx": i != K.br_n / 2})
+		P.charged(g, m.x, m.y, a + (float(i) / (K.br_n - 1) - 0.5) * K.br_spread, K.br_sp, SHOT, K.br_t, {"no_fx": i != K.br_n / 2})
 
 # ══ 삼키기
 ## 구멍 h 에서 th 쪽으로 뻗은 선이 화면 가장자리(조금 바깥)와 만나는 점
@@ -174,7 +178,7 @@ static func arms(g, e, h: Vector2, n: int, rot: float) -> void:
 		var th: float = e.v.sa + TAU * i / n
 		var q: Vector2 = _edge(g, h, th)
 		var dist: float = q.distance_to(h) - K.hole_r
-		g.shoot(q.x, q.y, th + PI, K.ar_sp, "void:violet", {"fuse": dist / K.ar_sp, "nopop": true, "tag": "arm"})
+		g.shoot(q.x, q.y, th + PI, K.ar_sp, "void:blue", {"fuse": dist / K.ar_sp, "nopop": true, "tag": "arm"})
 
 ## 트림: 구멍이 번쩍인 뒤(쉬는 시간의 앞쪽) 고리를 뱉는다
 static func belch(g, e, h: Vector2) -> void:
@@ -186,7 +190,7 @@ static func belch(g, e, h: Vector2) -> void:
 # ══ 되뱉기
 ## 뱉는 구멍이 열렸다가 기체 쪽으로 부채를 뱉고 고리를 남긴다
 static func spit(g, e) -> void:
-	g.boss_attack(e, "attack")
+	g.boss_attack(e, "attack3")
 	var tp = g.target_for(e.x, e.y)
 	var best := -1
 	var bd := -1.0
@@ -201,13 +205,13 @@ static func spit(g, e) -> void:
 	var dur: float = K.sp_warn + K.sp_k * K.sp_gap + 0.3
 	_marker(g, q.x, q.y, 0.0, dur, "x-hole", {"len": 13.0, "width": 2.0})
 	# 삼킨 것이 넘어간다: 보스 입에서 구멍 쪽으로 빛이 빨려 드는 이펙트
-	g.efx("efx-rift-inhale", 0.0, 22.0, {"follow": e.id, "sc": 0.8})
+	g.efx("efx-rift-inhale", 0.0, MAW_Y, {"follow": e.id, "sc": 0.8})
 	for j in K.sp_k:
 		P.later(g, e, K.sp_warn + j * K.sp_gap, func(g2, e2):
 			var t2 = g2.target_for(q.x, q.y)
 			var a: float = atan2(t2.y - q.y, t2.x - q.x)
 			for i in K.sp_n:
-				g2.shoot(q.x, q.y, a + (float(i) / (K.sp_n - 1) - 0.5) * K.sp_spread + (0.07 if j % 2 else 0.0), K.sp_sp, "flame:violet"))
+				g2.shoot(q.x, q.y, a + (float(i) / (K.sp_n - 1) - 0.5) * K.sp_spread + (0.07 if j % 2 else 0.0), K.sp_sp, SHOT))
 	P.later(g, e, K.sp_warn + K.sp_k * K.sp_gap, func(g2, _e2):
 		P.ring_at(g2, q.x, q.y, K.sp_rn, K.sp_rsp, g2.rng.randf() * TAU, "void:violet"))
 
@@ -232,17 +236,19 @@ static func finale(g, e) -> bool:
 		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "sc": 1.3})
 		g.efx("efx-flash-violet", 0.0, 0.0, {"follow": e.id, "sc": 1.6})
 		g.sfx("boom", 0.3, 0.4, true)
-		e.cd["co"] = 2.0
-		e.cd["sp"] = 1.2
+		e.cd["alt"] = 1.2
 		e.cd["gp"] = 2.5
 	arms(g, e, maw(e), K.ar4_n, K.ar4_rot)
 	if P.tick(g, e, "gp", K.gp_iv - 1.5): gulp(g, e)
-	if P.tick(g, e, "co", K.cof_iv): coil(g, e, K.co4_r, true)
-	if P.tick(g, e, "sp", K.spf_iv): spit_in(g, e)
+	if P.tick(g, e, "alt", K.alt_iv):
+		e.v.fk = int(e.v.get("fk", 0)) + 1
+		if e.v.fk % 2: spit_in(g, e)
+		else: coil(g, e, K.co4_r, true)
 	return true
 
 ## 무가 번진 뒤의 되뱉기: 구멍은 남은 자리 안쪽(기체 반대편 옆)에만 열린다
 static func spit_in(g, e) -> void:
+	g.boss_attack(e, "attack3")
 	var tp = g.target_for(e.x, e.y)
 	var q := Vector2(84.0 if tp.x > g.W / 2 else g.W - 84.0, clampf(tp.y + g.rng.randf_range(-30.0, 30.0), 170.0, 330.0))
 	if q.distance_to(Vector2(tp.x, tp.y)) < K.sp_near: q.y = clampf(q.y - 90.0, 150.0, 330.0)
@@ -252,7 +258,7 @@ static func spit_in(g, e) -> void:
 		P.later(g, e, K.sp_warn + j * K.sp_gap, func(g2, _e2):
 			var t2 = g2.target_for(q.x, q.y)
 			var a: float = atan2(t2.y - q.y, t2.x - q.x)
-			for i in 5: g2.shoot(q.x, q.y, a + (float(i) / 4.0 - 0.5) * 0.8 + (0.1 if j % 2 else 0.0), K.sp_sp, "flame:violet"))
+			for i in 5: g2.shoot(q.x, q.y, a + (float(i) / 4.0 - 0.5) * 0.8 + (0.1 if j % 2 else 0.0), K.sp_sp, SHOT))
 
 var boss := {
 	"id": "ouroboros_rift", "name": "균열의 우로보로스", "title": "삼키는 용왕", "color": VIO, "music": "boss-ouroboros_rift",
@@ -287,10 +293,10 @@ var boss := {
 			if e.pt < K.ar_first:
 				if not e.v.has("inh"):
 					e.v.inh = true
-					g.boss_attack(e, "attack")
+					g.boss_attack(e, "attack2")
 				return
 			arms(g, e, h, K.ar_n, K.ar_rot)
-			if P.tick(g, e, "sh", K.sh_iv): P.charged_fan(g, e, P.aim(g, e), K.sh_n, K.sh_spread, K.sh_sp, "flame:violet", 0.45),
+			if P.tick(g, e, "sh", K.sh_iv): P.charged_fan(g, e, P.aim(g, e), K.sh_n, K.sh_spread, K.sh_sp, SHOT, 0.45),
 		# 3) 되뱉기: 다른 자리에 열린 구멍에서 기체 쪽으로 뱉는다 + 조이는 고리 + 균열 조각 고리
 		func(g, e):
 			P.run_later(g, e)
@@ -486,11 +492,8 @@ static func _draw_void(c: CanvasItem, g, b) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c2.draw_polyline(pts, Color(gk * 0.7, gk * 0.4, gk), 4.0))
 
-## 몸 뒤: 보스를 감싸고 도는 제 꼬리를 문 뱀 고리(비늘 마디), 보라 균열, 구멍과 무
-static func draw_back(c: CanvasItem, g, e) -> void:
-	if e.state == "enter" or e.state == "leave": return
-	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
-	if a <= 0.0: return
+## 표시 광선 그리기 (니힐의 바닥 nihil_floor.gd 도 부른다)
+static func marks(c: CanvasItem, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
@@ -502,6 +505,13 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 			"x-nodash": _draw_nodash(c, g, Rect2(b.x, b.y - b.width / 2.0, b.len, b.width), b)
 			"x-gulp": _draw_gulp(c, g, b)
 			"x-belch": _draw_hole(c, g, Vector2(b.x, b.y), b.len + 3.0 * (b.t / b.warn), 1.0, false, 0.5 + 0.5 * sin(b.t * 40.0))
+
+## 몸 뒤: 보스를 감싸고 도는 제 꼬리를 문 뱀 고리(비늘 마디), 보라 균열, 구멍과 무
+static func draw_back(c: CanvasItem, g, e) -> void:
+	if e.state == "enter" or e.state == "leave": return
+	var a: float = 1.0 if e.state != "down" else maxf(0.0, 1.0 - e.st * 0.6)
+	if a <= 0.0: return
+	marks(c, g)
 	# 뱀 고리: 타원 위를 도는 비늘 마디. 머리가 꼬리를 물고 있다 (페이즈가 오를수록 빨리 돈다)
 	var ctr := Vector2(e.x, e.y + 4.0)
 	var n := 30

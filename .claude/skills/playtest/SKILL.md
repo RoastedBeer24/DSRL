@@ -52,8 +52,8 @@ scripts/run-test.sh "wait:1;key:Enter;wait:1;call:god;call:boss;wait:6;key:Backs
 두 개를 따로 띄운다. 저장 폴더가 겹치지 않게 `XDG_DATA_HOME` 을 다르게 준다.
 
 ```
-XDG_DATA_HOME=/tmp/h scripts/run-test.sh "wait:1;key:Down;key:Enter;wait:0.5;call:host;wait:5;call:accept;wait:1;call:start;wait:9;shot:/tmp/h.png;state;quit" &
-XDG_DATA_HOME=/tmp/g scripts/run-test.sh "wait:2;key:Down;key:Enter;wait:0.5;call:browse;wait:2.5;state;call:joinlocal;wait:12;shot:/tmp/g.png;state;quit"
+XDG_DATA_HOME=/tmp/h scripts/run-test.sh "wait:1;key:Down;key:Down;key:Enter;wait:0.5;call:host;wait:5;call:accept;wait:1;call:start;wait:9;shot:/tmp/h.png;state;quit" &
+XDG_DATA_HOME=/tmp/g scripts/run-test.sh "wait:2;key:Down;key:Down;key:Enter;wait:0.5;call:browse;wait:2.5;state;call:joinlocal;wait:12;shot:/tmp/g.png;state;quit"
 ```
 
 실제 기기 두 대 사이의 연결(공유기, 방화벽, 안드로이드)은 여기서 확인할 수 없다. 사람이 직접 해 봐야 한다.

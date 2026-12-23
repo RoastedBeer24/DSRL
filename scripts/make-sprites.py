@@ -272,6 +272,14 @@ def void_paint(dd, dmax):
     return rgba('#0c0414')
 sdf_sprite('bullets/void-violet.png', 14, 14, circle(6.5), void_paint)
 sdf_sprite('bullets/voidbig-violet.png', 24, 24, circle(11.5), void_paint)
+# 균열의 우로보로스: 구멍으로 빨려 드는 소용돌이 (고리의 보라와 구분되는 푸른 테)
+def void_blue_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.8: return rgba('#cfe4ff')
+    if dd < 1.8: return lerp(rgba('#cfe4ff'), rgba('#3f78e8'), (dd - 0.8) / 1.0)
+    if dd < 3.0: return lerp(rgba('#3f78e8'), rgba('#0c1c4a'), (dd - 1.8) / 1.2)
+    return rgba('#050a1c')
+sdf_sprite('bullets/void-blue.png', 14, 14, circle(6.0), void_blue_paint)
 # 니힐: 균열 조각 (오른쪽이 앞)
 for cn, col in (('violet', COLORS['violet']), ('white', ['#6a6a8a', '#e8e8ff', '#ffffff'])):
     sdf_sprite(f'bullets/shard-{cn}.png', 14, 7, poly([(-7, 0), (6.5, -3), (6.5, 3)]), energy(col))

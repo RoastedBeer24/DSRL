@@ -389,7 +389,12 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 			portal = clamp(boss.st / C.BOSS.shift, 0.0, 1.0)
 			portal_id = did
 			if portal > 0.55: dim_id = did
-		elif boss.state == "fight": dim_id = did
+		elif boss.state == "fight":
+			dim_id = did
+			# 바닥에서 차원이 계속 바뀌는 보스(니힐)는 지금 열린 하늘을 직접 알려 준다
+			if boss.def.has("dim_now"):
+				var nd: String = boss.def.dim_now.call(self, boss)
+				if nd != "": dim_id = nd
 	_update_tstop()
 	if auth: _update_director()
 	else: pt += dt
@@ -1046,11 +1051,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 			var t = ws[i]; ws[i] = ws[j]; ws[j] = t
 		e.dims = ws.slice(0, def.dims)
 		# 메아리로 불러낼 보스는 순서 없이 무작위 (같은 보스가 바로 이어 나오지는 않게). 게스트도 같은 그림을 그리도록 'B' 로 보낸다
-		e.eord = []
-		for i in 96:
-			var x := rng.randi() % 9
-			while not e.eord.is_empty() and x % 3 == e.eord[-1] % 3: x = rng.randi() % 9
-			e.eord.append(x)
+		e.eord = def.echo_order.call(rng) if def.has("echo_order") else []
 	dim_id = ""
 	foes.append(e)
 	_foe_by_id[e.id] = e
@@ -1184,6 +1185,7 @@ func dim_world(e: Foe):
 func phase_name(e: Foe) -> String:
 	var names: Array = e.def.get("phase_names", [])
 	var nm: String = names[e.phase] if e.phase < names.size() else ""
+	if e.def.has("dim_now") and e.state == "fight" and e.def.dim_now.call(self, e) != "": return "공허 개화"   # 바닥: 차원이 계속 바뀐다
 	var w = dim_world(e)
 	if w and w.get("nihil"): nm = (nm + " · " if nm != "열린 차원" else "열린 차원 · ") + w.nihil.name
 	return nm
@@ -1401,8 +1403,8 @@ func nearest(x: float, y: float, max_d := 1e9) -> Foe:
 ## fuse 터지는 시간과 on_fuse(g, b), target 노릴 플레이어 번호.
 func shoot(x: float, y: float, ang: float, sp: float, kind: String, o := {}) -> void:
 	if not auth or bul.size() >= C.MAX_BULLETS: return
-	# 기체 바로 곁에 생기는 탄은 잠깐 흐리게 맺힌다 (예고 없이 붙어 생겨 맞는 일이 없게). 예고를 직접 정한 탄은 그대로 둔다
-	if not o.has("ghost"):
+	# 기체 바로 곁에 생기는 탄은 잠깐 흐리게 맺힌다 (예고 없이 붙어 생겨 맞는 일이 없게). 예고를 더 길게 정한 탄은 그대로 둔다
+	if float(o.get("ghost", 0.0)) < C.SPAWN_GHOST:
 		for p in players:
 			if not p.gone and Vector2(p.x - x, p.y - y).length_squared() < C.SPAWN_SAFE * C.SPAWN_SAFE:
 				o = o.duplicate()

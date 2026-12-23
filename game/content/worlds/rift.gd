@@ -3,12 +3,16 @@
 # 차원이 열려 있는 동안에는 일정한 박자로 하늘 한쪽에 작은 균열이 벌어지고, 그 너머에 그 세계 보스(구역 보스·중간보스)의
 # 그림자가 비치며 그 기술을 균열풍으로 한 번 쓴다('메아리'). 메아리가 울리는 동안 바탕과 니힐 자신의 탄은 숨을 고른다.
 # 종막에서는 열었던 세 차원의 메아리가 차례로 돌아온다. 메아리 일정은 시간으로 정해져 있어 게스트도 같은 그림을 그린다.
+# 바닥(체력 12% 아래)에서는 차원이 계속 바뀌며 무작위 히든 보스의 패턴이 나온다 (nihil_floor.gd).
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const RV = preload("res://game/content/worlds/rivetta.gd")
 const ASM = preload("res://game/content/worlds/asmo.gd")
+const VAL = preload("res://game/content/worlds/valerie.gd")
+const LOK = preload("res://game/content/worlds/loki.gd")
+const FLOOR = preload("res://game/content/worlds/nihil_floor.gd")
 # 세계 목록(index.gd)은 이 파일을 미리 불러오므로, 여기서는 쓸 때 불러온다 (서로 미리 부르면 순환)
 const INDEX := "res://game/content/index.gd"
 
@@ -29,7 +33,8 @@ const VIO := "b47aff"
 #   ax·ay 균열 자리(화면 가운데에서 좌우로 번갈아)
 const NX := {"iv": 5.4, "fin_iv": 5.0, "first": 2.4, "open": 0.8, "rest": 1.4, "life": 2.3, "calm": 1.1, "ax": 94.0, "ay": 74.0}
 
-# 차원마다 메아리로 불러내는 보스 (순서 없이 무작위, echo_src). 둘째가 그 세계의 대표 구역 보스다
+# 차원마다 메아리로 불러내는 보스 (순서 없이 무작위, echo_src). 둘째가 그 세계의 대표 구역 보스다.
+# 수는 세계마다 달라도 된다(1~6). 여기 적은 보스가 모두 같은 확률로 나오는지는 scripts/check-nihil-echo.gd 가 배포 때 검사한다
 const SRC := {
 	"youkai": ["tsuzura", "kuroha", "raijuu"],
 	"fantasy": ["mirabel", "noel", "runeknight"],
@@ -113,20 +118,32 @@ static func echo_busy(e, tm: float) -> bool:
 	var r: Array = echo_k(e, tm)
 	return r[0] >= 0 and r[1] <= NX.rest
 
-## k 번째 메아리가 불러내는 [세계 id, 보스 id]. 열린 차원 페이즈는 그 차원의 보스를 차례로,
-## k 번째 메아리로 불러낼 [세계 id, 보스 id]. 보스는 그 차원의 셋 중에서 순서 없이 무작위(등장 때 정한 e.eord 수열).
+## 메아리 순서 수열 (등장 때 호스트가 한 번 정해 e.eord 로 둔다). 값 하나가 몇째 차원(x / EN)과 몇째 보스(x % EN % 보스 수)를 함께 정한다.
+## EN 은 보스 수 1~6 으로 모두 나누어떨어져 누구나 같은 확률이다. 어느 세계에서든 같은 보스가 바로 이어 나오지 않는다
+const EN := 60
+static func echo_order(rng, n := 96) -> Array:
+	var sizes := {}
+	for ids in SRC.values(): if ids.size() > 1: sizes[ids.size()] = true
+	var out: Array = []
+	while out.size() < n:
+		var x: int = rng.randi() % (EN * 3)
+		if not out.is_empty() and sizes.keys().any(func(s): return x % EN % s == out[-1] % EN % s): continue
+		out.append(x)
+	return out
+
+## k 번째 메아리로 불러낼 [세계 id, 보스 id]. 보스는 그 차원의 보스들 중에서 순서 없이 무작위(echo_order).
 ## 종막은 열었던 차원 가운데에서도 무작위. 메아리를 정하지 않은 세계면 빈 배열
 static func echo_src(e, k: int) -> Array:
 	if e.dims.is_empty() or e.phase < 1: return []
 	var x: int = e.eord[k % e.eord.size()] if not e.eord.is_empty() else k
 	var wid: String
 	if e.phase >= 3:
-		wid = e.dims[(x / 3) % e.dims.size()]
+		wid = e.dims[(x / EN) % e.dims.size()]
 	else:
 		wid = e.dims[min(e.phase - 1, e.dims.size() - 1)]
 	var ids: Array = SRC.get(wid, [])
 	if ids.is_empty(): return []
-	return [wid, ids[(x % 3) % ids.size()]]
+	return [wid, ids[(x % EN) % ids.size()]]
 
 ## k 번째 메아리의 균열 자리 (좌우 번갈아)
 static func echo_at(g, k: int) -> Vector2:
@@ -210,8 +227,8 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"gseusae": _x_gseusae(g, e, at)
 		"whale": _x_whale(g, e, at)
 		"skadi": _x_skadi(g, e, at)
-		"valerie": preload("res://game/content/worlds/valerie.gd").echo(g, e, at)
-		"loki": preload("res://game/content/worlds/loki.gd").echo(g, e, at)
+		"valerie": VAL.echo(g, e, at)
+		"loki": LOK.echo(g, e, at)
 		"sigri": _x_sigri(g, e, at)
 		"yeti": _x_yeti(g, e, at)
 		"turtle": _x_turtle(g, e, at)
@@ -882,68 +899,25 @@ static func _x_beetle(g, e, at: Vector2) -> void:
 		var s: float = 1.0 if i % 2 == 0 else -1.0
 		P.later(g, e, 0.9 + dd / 230.0, func(g2, _e2): g2.shoot(x, y, a + s * PI / 2.0, 32.0, "leaf:orange", {"ghost": 0.25}))
 
-# ══ 종막의 바닥(체력 12% 아래) · 공허 개화
-# 들어서는 순간 공허의 꽃이 크게 피며 화면의 탄을 거두고 하늘이 거울처럼 깨진다(잠깐 고요).
-# 세 갈래 공허 나선이 꽃잎처럼 감겼다 멈추고 반대로 풀리기를 되풀이하고(멈출 때가 숨 돌릴 틈), 체력이 줄수록 조금 촘촘해진다.
-# 하늘의 균열은 열었던 차원의 빛깔로 차례로 찢어지고, 기체를 감싸는 조각 고리는 한 곳이 빈다
-const FL := {"calm": 1.6, "turn": 4.2, "still": 0.45, "sp_iv": [0.22, 0.18], "crack_iv": 3.0, "cage_iv": 4.2}
-
+# ══ 바닥 (체력 12% 아래): 공허 개화. 차원이 계속 바뀌며 무작위 히든 보스의 패턴이 나온다 (nihil_floor.gd)
 static func finale(g, e) -> bool:
 	if e.hp / e.mx >= 0.12: return false
-	P.run_later(g, e)
-	e.v.pos = Vector2(g.W / 2, 100.0)
-	if not e.v.has("bloom_fx"):
-		e.v.bloom_fx = true
-		e.v.fl0 = e.pt
-		g.boss_attack(e)
-		g.clear_ring(e.x, e.y, 320.0, 1.7)   # 공허가 피며 화면의 탄을 거둔다
-		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 2.0})
-		g.efx("efx-mirabel-crack", e.x, e.y, {"sc": 2.4, "col": "e0b0ff", "under": true})   # 이펙트: 하늘이 거울처럼 금 간다
-		g.efx("efx-rift-exhale", e.x, e.y, {"sc": 1.6})
-		e.cd["fc"] = FL.calm + 1.0
-		e.cd["fp"] = FL.calm + 2.0
-	var ft: float = e.pt - e.v.fl0
-	if ft < FL.calm: return true
-	var hk: float = clamp(1.0 - e.hp / e.mx / 0.12, 0.0, 1.0)
-	var cyc: float = fposmod(ft - FL.calm, FL.turn)
-	if cyc < FL.turn - FL.still and P.tick(g, e, "fs", lerp(FL.sp_iv[0], FL.sp_iv[1], hk)):
-		var dir: float = 1.0 if int((ft - FL.calm) / FL.turn) % 2 == 0 else -1.0
-		e.v.fa = e.v.get("fa", 0.0) + 0.21 * dir
-		for k in 3: g.shoot(e.x, e.y, e.v.fa + k * TAU / 3.0, 78.0, "void:violet")
-	if P.tick(g, e, "fc", FL.crack_iv):
-		e.v.fci = e.v.get("fci", 0) + 1
-		var col := "ffffff"
-		if not e.dims.is_empty():
-			var w = load(INDEX).world(e.dims[e.v.fci % e.dims.size()])
-			if w: col = w.bg[3]
-		crack(g, 7, "shard:white", col)
-	if P.tick(g, e, "fp", FL.cage_iv):
-		g.boss_attack(e)
-		var tp = g.target_for(e.x, e.y)
-		var gap: float = g.rng.randf() * TAU
-		# 이펙트: 기체를 감싼 공허 고리(빈자리 쪽이 열려 깜빡인다) + 니힐 밑에 공허의 꽃
-		g.efx("efx-rift-cage", tp.x, tp.y, {"rot": gap, "a": 0.9})
-		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true})
-		for i in 22:
-			var a: float = float(i) / 22.0 * TAU
-			if abs(angle_difference(a, gap)) < 0.5: continue
-			var x: float = tp.x + cos(a) * 88.0
-			var y: float = tp.y + sin(a) * 88.0
-			if x < 4.0 or x > g.W - 4.0 or y < 4.0 or y > g.H - 4.0: continue
-			P.charged(g, x, y, a + PI, 46.0, "shard:violet", 1.0, {"no_fx": true})
+	FLOOR.step(g, e)
 	return true
 
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 양쪽에서 각자. 메아리 일정이 시간으로 정해져 있어 같은 그림이 된다)
 static func draw_fx(c: CanvasItem, g, e) -> void:
 	if e.dead: return
 	ASM.draw_marks(c, g)   # 아스모 메아리의 잉크 웅덩이 (표시 광선 "x-asmo-…")
+	VAL.draw_marks(c, g)   # 발레리 메아리의 균열 길 ("x-vl-crack")
+	LOK.draw_fx(c, g, e)   # 로키 메아리의 거인의 손 ("x-lk-hand")
 	if e.state == "shift":
 		_draw_portal_ghosts(c, g, e)
 		return
 	if e.state != "fight" or e.phase < 1: return
 	var tm: float = e.pt if g.auth else e.st
 	if e.phase >= 3 and e.hp / e.mx < 0.12:
-		_draw_floor(c, g, e)
+		FLOOR.draw_fx(c, g)
 		return
 	var r: Array = echo_k(e, tm)
 	if r[0] < 0: return
@@ -1025,10 +999,10 @@ static func _draw_portal_ghosts(c: CanvasItem, g, e) -> void:
 	if w == null: return
 	var k: float = g.portal
 	var ctr := Vector2(e.x, e.y + 10.0)
-	# 대표 보스(둘째)가 가운데 가장 크게, 나머지 둘은 양옆 아래에서 차례로 떠오른다
-	var spots := [Vector2(-64.0, 214.0), Vector2(0.0, 170.0), Vector2(64.0, 214.0)]   # 세계 이름 글자(196~210) 아래
-	var order := [1, 0, 2]
-	for j in mini(ids.size(), 3):
+	# 대표 보스(둘째)가 가운데 가장 크게, 나머지는 양옆 아래, 그 아래 가운데에서 차례로 떠오른다
+	var spots := [Vector2(-64.0, 214.0), Vector2(0.0, 170.0), Vector2(64.0, 214.0), Vector2(0.0, 252.0)]   # 세계 이름 글자(196~210) 아래
+	var order := [1, 0, 2, 3]
+	for j in mini(ids.size(), order.size()):
 		var i: int = order[j]
 		var k0: float = 0.32 + j * 0.08
 		var pa: float = clampf((k - k0) / 0.18, 0.0, 1.0) * clampf((0.97 - k) / 0.12, 0.0, 1.0)
@@ -1042,6 +1016,8 @@ static func _draw_portal_ghosts(c: CanvasItem, g, e) -> void:
 const C_SHIFT := 2.4   # cfg.BOSS.shift 와 같게 (그림의 모션 시간 계산용)
 
 static func draw_back_fx(c: CanvasItem, g, e) -> void:
+	LOK.draw_back(c, g, e)   # 로키 메아리의 손 그림자
+	if e.state == "fight" and e.phase >= 3 and e.hp / e.mx < 0.12: FLOOR.draw_back(c, g, e, _lens, _ghost)
 	if e.state != "shift" or g.portal <= 0.0 or g.boss != e: return
 	var w = load(INDEX).world(g.portal_id)
 	if w == null: return
@@ -1082,27 +1058,13 @@ static func draw_back_fx(c: CanvasItem, g, e) -> void:
 		c.draw_texture(t, -(t.get_size() / 2.0).round(), Color(1, 1, 1, 0.75 * al))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
-## 바닥(공허 개화): 열었던 세 차원의 대표 보스 그림자가 니힐 둘레를 천천히 돈다 (옅게)
-static func _draw_floor(c: CanvasItem, g, e) -> void:
-	var n: int = e.dims.size()
-	for i in n:
-		var ids: Array = SRC.get(e.dims[i], [])
-		if ids.size() < 2: continue
-		var w = load(INDEX).world(e.dims[i])
-		if w == null: continue
-		var a: float = g.time * 0.35 + i * TAU / n
-		var q := Vector2(e.x + cos(a) * 92.0, e.y + 6.0 + sin(a) * 34.0)
-		var pa: float = 0.3 + 0.1 * sin(g.time * 2.0 + i)
-		_lens(c, g, q + Vector2(0.0, 6.0), 26.0, 9.0, w.bg, pa + 0.2)
-		_ghost(c, g, ids[1], q, pa, Color(w.bg[3]), -1.0, 0.75)
-
 var boss := {
 	"id": "nihil", "name": "니힐", "title": "균열의 소녀", "color": VIO, "music": "boss-nihil",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 24, 28], "r": 20.0, "score": 30000,
 	# 2페이즈부터 페이즈마다 아직 안 연 세계 하나의 차원을 무작위로 연다 (페이즈가 바뀌는 무적 시간에 연출).
 	# 이름은 "열린 차원 · <세계의 nihil.name>". 3페이즈(종막 앞)부터 곡이 바뀐다
-	"dims": 3,
+	"dims": 3, "echo_order": echo_order, "dim_now": FLOOR.dim_now,
 	"music_phase": {2: "boss-nihil-2"},
 	"phase_names": ["균열", "열린 차원", "열린 차원", "종막"],
 	"phases": [

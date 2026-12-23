@@ -269,14 +269,15 @@ static func valerie_l2(g, e) -> void:
 				g3.efx("efx-flash-red", x, 6.0, {"rot": a, "sc": 0.8})
 				for j in K.L2_n: P.later(g3, e3, j * 0.07, func(g4, _e4): g4.shoot(x, 6.0, a, K.L2_sp, "tracer:red"))))
 
-# ══ 니힐의 메아리 (rift.gd 가 부른다): 균열 너머에서 해머 소리와 함께 기체 쪽으로 증기 길 셋, 훈장 부채
+# ══ 니힐의 메아리 (rift.gd 가 부른다): 균열 너머에서 해머 소리와 함께 기체 쪽으로 증기 길 셋, 훈장 부채.
+## 균열 길은 rift.gd 가 draw_marks 를 불러 그린다
 static func echo(g, e, at: Vector2) -> void:
 	var tp = g.target_for(at.x, at.y)
 	var a: float = atan2(tp.y - at.y, tp.x - at.x)
 	for i in 3:
 		var aa: float = a + [0.0, -0.5, 0.5][i]
 		var w: float = 0.95 + (0.25 if i > 0 else 0.0)
-		g.beam(at.x, at.y, aa, {"warn": w, "life": 0.3, "width": 18.0, "color": "c8a8ff", "len": 520.0})
+		g.beam(at.x, at.y, aa, {"warn": w, "life": 0.3, "width": 18.0, "color": "c8a8ff", "len": 520.0, "style": "x-vl-crack", "noflash": true})
 		P.later(g, e, w, func(g2, _e2):
 			for j in 8:
 				var q: Vector2 = at + Vector2.from_angle(aa) * (30.0 + j * 56.0)
@@ -343,12 +344,15 @@ static func _icon(c, g, kind: String, q: Vector2, col: Color, a: float) -> void:
 				var y: float = q.y - 7.0 + i * 5.0 + fmod(g.time * 3.0, 2.0)
 				c.draw_polyline(PackedVector2Array([Vector2(q.x - 6, y), Vector2(q.x, y + 4), Vector2(q.x + 6, y)]), w, 1.6, true)
 
-static func draw_fx(c, g, e) -> void:
+static func draw_marks(c, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
 			"x-vl-crack": _draw_crack(c, b)
 			"x-vl-rush": _draw_rush(c, g, b)
+
+static func draw_fx(c, g, e) -> void:
+	draw_marks(c, g)
 	# 전압 개방: 몸 둘레로 새어 나오는 증기 고리
 	if e.state == "fight" and e.phase == 2:
 		for i in 3:

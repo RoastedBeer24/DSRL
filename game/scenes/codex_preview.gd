@@ -23,6 +23,7 @@ var ch
 var g
 var bg
 var dim_bg
+var low_dim := ""
 var hits := 0
 var t := 0.0
 var bar := Rect2(0, C.H - 30, C.W, 30)
@@ -86,6 +87,7 @@ func _build() -> void:
 		g.lives = g.max_lives)
 	hits = 0
 	t = 0.0
+	low_dim = ""
 	dim_bg = Bg.new(Content.world(dim), 7) if dim != "" and target > 0 else null
 	app.snd.music(_music())
 
@@ -133,6 +135,10 @@ func update(dt: float) -> void:
 	g.update(dt, Bot.decide(g, g.me, {"burst": false}))
 	g.out.clear(); g.req.clear()
 	g.ended = ""
+	# 바닥에서 차원이 계속 바뀌는 보스(니힐): 배경도 지금 열린 하늘로
+	if _low() and g.dim_id != "" and g.dim_id != low_dim:
+		low_dim = g.dim_id
+		dim_bg = Bg.new(Content.world(low_dim), 7)
 
 func _phase_label() -> String:
 	if _low():

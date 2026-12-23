@@ -249,16 +249,18 @@ static func loki_l2(g, e) -> void:
 		if i % 2 == 0: P.charged(g, q.x, q.y, o + i * PI / 2.0 + PI, K.L2_sp, "kitsune:blue", K.L2_t)
 		else: _marker(g, q.x, q.y, 0.0, K.L2_t, "x-lk-wisp")
 
-# ══ 니힐의 메아리 (rift.gd 가 부른다): 균열에서 나온 거인의 손이 기체 자리를 두 번 내리찍는다
+# ══ 니힐의 메아리 (rift.gd 가 부른다): 균열에서 나온 거인의 손이 기체 자리를 두 번 내리찍는다.
+## 손과 그림자는 rift.gd 가 draw_back·draw_fx 를 불러 그린다. 색은 광선 색을 따른다
 static func echo(g, e, _at: Vector2) -> void:
 	for k in 2:
 		P.later(g, e, k * 0.75, func(g2, e2):
 			var tp = g2.target_for(e2.x, e2.y)
 			var q: Vector2 = _spot(g2, Vector2(tp.x, tp.y))
 			var r: float = K.hd_r / 2.0
-			g2.beam(q.x, q.y - r, P.DOWN, {"warn": 1.0, "life": 0.25, "width": K.hd_r, "len": K.hd_r, "color": "b89aff"})
+			g2.beam(q.x, q.y - r, P.DOWN, {"warn": 1.0, "life": 0.25, "width": K.hd_r, "len": K.hd_r, "color": "b89aff", "style": "x-lk-hand", "noflash": true})
 			P.later(g2, e2, 1.0, func(g3, _e3):
 				g3.efx("loki-slam-nihil", q.x, q.y + 6.0, {"sc": 1.2})
+				g3.sfx("boom", 0.1, 0.5, true)
 				g3.shake = maxf(g3.shake, 0.25)
 				P.ring_at(g3, q.x, q.y, 12, 60.0, g3.rng.randf() * TAU, "shard:cyan", {"ghost": 0.35})))
 
@@ -311,8 +313,8 @@ static func _draw_shadow(c, b) -> void:
 	var r: float = b.width * 0.56
 	var out: float = 1.0 if b.t < b.warn else clampf(1.0 - (b.t - b.warn) / maxf(b.life, 0.01), 0.0, 1.0)
 	_ellipse(c, q, r * (0.55 + 0.45 * k), r * (0.55 + 0.45 * k), Color(0.10, 0.30, 0.62, (0.28 + 0.42 * k) * out), true)
-	_ellipse(c, q, r, r, Color(Color(COL).lerp(Color.WHITE, 0.3 * k), (0.55 + 0.45 * k) * out), false, 1.6)
-	if b.t < b.warn: _ellipse(c, q, r * (2.0 - k), r * (2.0 - k), Color(Color(COL), 0.45 * k), false, 1.2)
+	_ellipse(c, q, r, r, Color(b.col.lerp(Color.WHITE, 0.3 * k), (0.55 + 0.45 * k) * out), false, 1.6)
+	if b.t < b.warn: _ellipse(c, q, r * (2.0 - k), r * (2.0 - k), Color(b.col, 0.45 * k), false, 1.2)
 
 ## 가짜 그림자: 테두리가 끊긴 빈 원. 깜빡이고 독빛이 돈다
 static func _draw_fake(c, g, b) -> void:
@@ -443,11 +445,11 @@ static func _draw_snow(c, g, b) -> void:
 	# 맞는 동안에는 흐려지지 않는다 (끝나기 직전에만 짧게)
 	var out: float = clampf((b.life - t) / 0.12, 0.0, 1.0)
 	var x0: float = b.x - b.width / 2.0
-	c.draw_rect(Rect2(x0, b.y, b.width, h), Color(0.70, 0.85, 0.98, 0.9 * out))
+	c.draw_rect(Rect2(x0, b.y, b.width, h), Color(0.42, 0.62, 0.84, 0.6 * out))
 	# 뒤에서 앞으로 세 겹: 파란 그늘 덩이 → 옅은 덩이 → 흰 덩이. 겹마다 빠르기가 다르다
 	for ly in 3:
-		var n: int = int(b.width * h / [900.0, 700.0, 520.0][ly])
-		var col: Color = [Color(0.50, 0.72, 0.95, 0.3), Color(0.84, 0.94, 1.0, 0.75), Color(1, 1, 1, 0.92)][ly]
+		var n: int = int(b.width * h / [1100.0, 1100.0, 1300.0][ly])
+		var col: Color = [Color(0.36, 0.56, 0.82, 0.3), Color(0.66, 0.82, 0.96, 0.32), Color(0.9, 0.96, 1.0, 0.5)][ly]
 		col.a *= out
 		for i in n:
 			var h1: float = fposmod(sin(i * 12.9898 + ly * 4.1 + b.x) * 43758.5453, 1.0)
@@ -456,7 +458,7 @@ static func _draw_snow(c, g, b) -> void:
 			var px: float = x0 + r + h1 * maxf(0.0, b.width - r * 2.0)
 			var py: float = b.y + fposmod(h2 * 977.0 + g.time * (330.0 + ly * 130.0), maxf(1.0, h))
 			c.draw_circle(Vector2(px, py), r, col)
-			if ly == 2: c.draw_line(Vector2(px, py), Vector2(px, maxf(b.y, py - 16.0)), Color(1, 1, 1, 0.35 * out), r, true)
+			if ly == 2: c.draw_line(Vector2(px, py), Vector2(px, maxf(b.y, py - 16.0)), Color(1, 1, 1, 0.18 * out), r, true)
 	# 앞머리와 윗머리의 뭉게구름
 	for i in int(b.width / 9.0) + 1:
 		var cx: float = minf(x0 + i * 9.0 + 3.0, x0 + b.width - 3.0)
