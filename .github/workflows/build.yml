@@ -60,6 +60,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: 브금 반복 검사 (꺼진 곡이 있으면 배포하지 않는다)
+        run: python3 scripts/check-music-loop.py
+
       - name: 가져오기 (import)
         run: ~/godot/godot --headless --path . --import || true
 

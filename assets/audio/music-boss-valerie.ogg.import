@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/music-boss-valerie.ogg-0a38f7aaded3da2a79a01d
 
 [params]
 
-loop=false
-loop_offset=0
+loop=true
+loop_offset=7.336
 bpm=0
 beat_count=0
 bar_beats=4

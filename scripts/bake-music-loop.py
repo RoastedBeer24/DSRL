@@ -8,6 +8,7 @@ assets/audio/music-<이름>.ogg 를 만든다. 파일은 끝 지점에서 자르
 import sys, json, os, subprocess, tempfile, numpy as np, librosa, soundfile as sf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XF = 0.08
+set_import = __import__("check-music-loop").set_import
 loops = json.load(open(os.path.join(ROOT, "assets/audio/loops.json")))
 names = sys.argv[1:] or list(loops)
 for name in names:
@@ -24,12 +25,8 @@ for name in names:
     dst = os.path.join(ROOT, "assets/audio/music-%s.ogg" % name)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", t.name, "-c:a", "libvorbis", "-q:a", "5", dst], check=True)
     os.unlink(t.name)
-    # 가져오기 설정: 반복 켜고 시작 지점을 loop_offset 으로
-    imp = dst + ".import"
-    if os.path.exists(imp):
-        txt = open(imp).read()
-        import re
-        txt = re.sub(r"^loop=.*$", "loop=true", txt, flags=re.M)
-        txt = re.sub(r"^loop_offset=.*$", "loop_offset=%.4f" % (s / sr), txt, flags=re.M)
-        open(imp, "w").write(txt)
+    set_import(name, s / sr)  # 반복 켜고 시작 지점을 loop_offset 으로. 새 곡이라 .import 가 없으면 만든다
     print(name, "반복 %.2f ~ %.2f 초 (%.1f 초)" % (S, E, E - S))
+n, bad = __import__("check-music-loop").check()
+print("\n".join(bad + ["브금 %d곡, 문제 %d건" % (n, len(bad))]))
+sys.exit(1 if bad else 0)
