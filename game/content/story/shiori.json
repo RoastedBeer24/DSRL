@@ -1361,6 +1361,93 @@
    }
   ]
  },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "사신님! 나 데리러 왔어? 아직 안 죽었는데. 어때, 하얘서 헷갈리지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네 이름은 명부에 있다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "있어? 몇 번째인데?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "열한 번 적혔고, 열한 번 지워졌다. 전부 네가 죽은 척한 것이다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "아하하, 그거 다 세고 있었구나! 한 번은 나도 진짜인 줄 알았는데!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "헛걸음한 자가 열하나다. 하나는 감기에 걸렸다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "열두 번째 해 볼까? 으악, 죽는다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 속는다. 서라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "진짜로 데려갈 기세네!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……아야. 이번엔 진짜 아픈데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안다. 숨이 고르지 않다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "데려가?"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "아직이다. 등불이 네 쪽으로 기울지 않았다. 싸매고, 눈 밖에서 자라."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "사신이 자는 데를 걱정하네. 거인은 눈 속에서 자."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 덮어라."
+   }
+  ]
+ },
  "yeti": {
   "meet": [
    {
@@ -2392,6 +2479,93 @@
     "who": "boss",
     "face": "grin",
     "text": "창문으로 들어가서 물어야겠네. 별은 못 그리겠다, 시오리."
+   }
+  ]
+ },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 등불을 끄고 용건을 말씀해 주십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "끌 수 없다. 이 빛을 보고 따라오는 이들이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뒤에는 아무도 없습니다만."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "제복을 입은 이가 넷이다. 한 명은 네게 경례하고 있다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "……왼손으로, 말입니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그렇다. 오른팔이 없다."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "하워드 하사입니다. 어디로 데려가십니까. 대답을 듣기 전에는 못 보냅니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "base",
+     "text": "길로 데려간다. 헤매지 않게."
+    },
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그 길이 정말 있는지, 확인하겠습니다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "부하를 넘기는 일입니다. 가볍게 할 수 없습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. ……그 넷을 부탁드립니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이름을 불러 줘라. 명부에는 성만 있다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하워드. 메이. 오스카. 그리고 막내가 핀입니다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "적었다. 핀이 웃는다. 대장이 이름을 틀릴까 봐 걱정했다는군."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……한 번도 틀린 적 없다고, 전해 주십시오."
    }
   ]
  },

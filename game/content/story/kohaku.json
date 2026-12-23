@@ -1593,6 +1593,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 여기는 통제 중입니다. 길을 잃으셨습니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "아니, 길은 아는데 친구를 잃었어. 하늘에 간 뒤로 안 와서."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "실종입니까. 언제, 어디서, 인상착의는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 달도 넘었어. 까만 귀에 까만 옷. 웃으라고 하면 싫어해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……접수했습니다. 수색은 근위대가 하겠습니다. 귀하는 돌아가서 기다리십시오."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "기다리는 건 많이 했어."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "그래도 민간인을 저 위로 보낼 수는 없습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "무녀님은 뒤로 물러나십시오!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "언니, 비행선 진짜 크다! 안에 뭐 있어?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "지금 구경할 때가 아닙니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 접수한 신고는 그대로 두겠습니다. 저희도 찾겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "정말? 그럼 하나만 더 적어 줘. 찾으면 밥부터 먹이라고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "좋아하는 음식은."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "유부초밥. 안 좋아한다고 할 텐데, 세 개는 먹어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……적었습니다. 세 개."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2411,6 +2498,93 @@
     "who": "boss",
     "face": "base",
     "text": "가라. 눈 온다."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "발자국 예쁘다! 눈 좋아하지? 나도 좋아해. 우리 친구 하자."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "좋아! 근데 이 눈, 왜 안 쌓이고 자꾸 움직여?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아래에 있는 애들이 숨을 쉬어서 그래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……아래에 누가 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "없어, 없어. 있다고 하면 파 볼 거잖아. 방금 표정 좋았는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나 친구 찾는 중이거든. 그런 걸로 놀리면 싫어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "아, 그 까만 애? 걔도 싫어하더라, 내 장난."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "sad",
+     "text": "쿠로하를 봤어?"
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "봤을까, 안 봤을까!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 안 울어. 다들 이쯤에서 우는데."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌다. 안 봤어, 까만 애. 네 옷에 까만 털이 붙어 있길래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 그럴 것 같았어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "알면서 왜 물어봤어?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "봤으면 좋겠어서. 한 달 동안 아무도 봤다고 안 해 줬거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……눈 털고 가. 귀에 쌓였어."
    }
   ]
  },

@@ -190,7 +190,7 @@ static func _stopped(g, e) -> void:
 		g.efx("efx-flash-gold", x, y, {"sc": 0.6, "rot": a + PI, "live": true, "a": 0.9})
 
 # 두 번째 구역 보스: 에이스 파일럿 리베타 (game/content/worlds/rivetta.gd). 구역마다 엘리제와 둘 중 하나가 무작위로 나온다
-var more_bosses := [RV.new().boss]
+var more_bosses := [RV.new().boss, preload("res://game/content/worlds/valerie.gd").new().boss]
 
 var boss := {
 	"id": "elise", "name": "엘리제", "title": "태엽 박사", "color": "ffb347", "music": "boss-elise",

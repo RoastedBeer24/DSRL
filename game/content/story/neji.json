@@ -1838,6 +1838,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지. 네지 양이군요. 공방을 비워도 됩니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박사님을 멈추러 가요. 대장님도 박사님을 찾고 계시죠."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네. 어디 계신지 아십니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알아요. 하지만 말씀드리지 않을 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "거짓말을 하지 않는군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "못 해요. 대신 말을 안 하는 건 할 수 있어요. 어제 배웠어요."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "……그럼 저도 솔직히 말하겠습니다. 뒤를 따라가야 하니, 보낼 수 없습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "부품이 상하지 않게 하십시오!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "대장님 해머도요. 세 번째 밸브가 새요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "알고 있습니다. 새는 채로 갑니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 박사님을 만나면, 대신 전해 주시겠습니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네. 기억 장치를 켰어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "구금실은 비워 두었다고. 돌아와도 넣지 않겠다고요. 이건 명령서에 없는 말입니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "대장님은 지금 난처하고, 조금 안심하셨네요. 두 개를 같이 하는 건 처음 봐요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "……그것도 말하지 않는 걸로 해 주십시오."
+   }
+  ]
+ },
  "elise": {
   "meet": [
    {
@@ -2350,6 +2437,93 @@
     "who": "boss",
     "face": "soft",
     "text": "적어라. 크게."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "인형이네. 네 주인이 너 새로 만들었대. 더 예쁜 걸로."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니에요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 놀라네. 왜 아니야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박사님은 새로 만드실 때 꼭 저한테 부품을 찾아 달라고 하세요. 부탁받은 게 없어요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "재밌다! 그럼 이건? 나 네가 싫어."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……그건 거짓말인데, 이유를 모르겠어요. 왜 하시는 거예요?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "이유가 없으니까 하지!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "base",
+     "text": "기록해요. '이유 없는 거짓말'. 새 항목이에요."
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "한 칸으로 모자랄걸!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "태엽 소리 시끄러워. 멈춰 줄게."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 항목은 다 채웠어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "일흔두 개요. 그런데 칠십이 개 전부, 말하기 전에 저를 보셨어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그게 뭐."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "제가 뭐라고 하는지 궁금하셨던 거죠. 그건 이유예요. 항목 이름을 고칠게요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……고치지 마. 그냥 둬."
    }
   ]
  },

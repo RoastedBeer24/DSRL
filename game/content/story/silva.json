@@ -1326,6 +1326,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 뒤에 따라오는 덩굴이 난간을 감고 있습니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어머, 미안해요. 새로운 데 오면 자꾸 손을 뻗어요. 이 아이들이."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "검사하겠습니다. ……꽃이 피었군요. 지금 막."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "당신이 마음에 드나 봐요. 해머가 따뜻해서 그런가."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "근위대 난간에 꽃은 규정에 없습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 떼어 낼까요? 조금 울 텐데요."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "……두십시오. 대신 귀하는 돌아가 주셔야 합니다. 저 위는 꽃이 필 데가 아닙니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "덩굴을 치지 않으려니 어렵군요!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "괜찮아요. 밟혀도 봄이면 다시 나요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그래도 안 밟겠습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 끝까지 한 송이를 못 비켰군요. 밟았습니다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "봐요, 벌써 고개를 들었지요. 물은 사흘에 한 번이면 돼요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "제가 줍니까?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "여기 매일 서 계시잖아요. 그 아이 옆이 제일 안전하겠어요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……사흘에 한 번. 근무표에 적겠습니다."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2079,6 +2166,93 @@
     "who": "boss",
     "face": "soft",
     "text": "그 녀석은 진 쪽에 앉는다. 버릇이다. 지나가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "할머니 나무 냄새다. 여기 뿌리 하나 얼려 놨어. 보여 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "알아요. 삼백 년 전부터 시렸거든요. 거기였군요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 화나? 뽑아 버리겠다고 하면?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "화나요. 지금도 화나 있어요. 티가 안 나나요?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "웃고 있잖아!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아이들이 깰까 봐요. 여기 눈 밑에 씨앗이 자고 있거든요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "그럼 큰 소리로 깨워 줄까!"
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "안 돼요. 아직 일곱 달 남았어요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "안 와, 봄 같은 거. 내가 안 보내!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 덩굴이 사슬보다 질기네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아까 봄이 안 온다고 했지요. 그 말 할 때만 목소리가 작았어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "잘못 들었어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그럴지도 모르지요. 나이가 들면 귀가 어두워서요. 뿌리는 두고 갈게요. 놓고 싶을 때 놓으세요."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "안 놓을 건데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 봄에 다시 보러 오면 되니까요."
    }
   ]
  },

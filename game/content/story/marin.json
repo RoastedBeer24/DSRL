@@ -1376,6 +1376,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 소속과 용건을."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "심해 기사단장 마린. 데리러 간다. 사람을."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "황실 근위대장 발레리입니다. 짧게 말씀하시는군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "길면 숨이 찬다. 여긴 물이 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "숨이 찬 채로 저 위까지 갈 생각입니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "안 됩니다. 물통이라도 채우고 오십시오."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "왼쪽이 비었습니다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "비워 둔 거다. 늘 거기 서는 녀석이 있어서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "……그 자리는 치지 않겠습니다. 정면으로 갑니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 물입니다. 해머 냉각수지만 깨끗합니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……고맙다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "데리러 가는 분은 어떤 분입니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "시끄럽고, 잘 속고, 노래를 한다. 끝까지 들어 줘야 내려온다. 오래 걸린다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그럼 물을 더 드려야겠군요."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2079,6 +2166,88 @@
     "who": "boss",
     "face": "soft",
     "text": "그래. 그렇다."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "인어네. 바다를 얼려 둬서 미안해. 네 친구도 저 밑에 있어. 노래하다가."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "거짓말이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜? 아주 예쁘게 얼었는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "얼었다고 멈출 녀석이 아니다. 얼음 밑에서도 부른다. 안 들리니 없는 거다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하! 그런 걸로 알아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜라. 바쁘다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "꼬리가 얼겠다! 천천히 가!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "녹인다. 가면서."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "말 좀 해. 재미없어!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 끝까지 말을 안 하네. 욕이라도 하지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "할 말이 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……제일 심한 욕이다, 그거."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바다는 놔둬라. 물고기가 산다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "봄 되면 녹을 거야. 거짓말이면 좋겠지? 이건 나도 몰라."
    }
   ]
  },

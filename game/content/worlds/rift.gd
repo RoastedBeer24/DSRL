@@ -35,11 +35,11 @@ const SRC := {
 	"fantasy": ["mirabel", "noel", "runeknight"],
 	"scifi": ["cyan", "fa00", "wirewalker"],
 	"temple": ["scarlet", "lyra", "jellyfish"],
-	"clockwork": ["rivetta", "elise", "bellringer"],
+	"clockwork": ["rivetta", "elise", "bellringer", "valerie"],
 	"underworld": ["enju", "shiori", "rakshasa"],
 	"desert": ["maite", "nefer", "scorpion"],
 	"dokkaebi": ["meari", "hongran", "gseusae"],
-	"aurora": ["skadi", "sigri", "yeti"],
+	"aurora": ["skadi", "sigri", "yeti", "loki"],
 	"dragon": ["aurelia", "igna", "phoenix"],
 	"library": ["asmo", "astrea", "octopus"],
 	"forest": ["melissa", "silva", "beetle"],
@@ -210,6 +210,8 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"gseusae": _x_gseusae(g, e, at)
 		"whale": _x_whale(g, e, at)
 		"skadi": _x_skadi(g, e, at)
+		"valerie": preload("res://game/content/worlds/valerie.gd").echo(g, e, at)
+		"loki": preload("res://game/content/worlds/loki.gd").echo(g, e, at)
 		"sigri": _x_sigri(g, e, at)
 		"yeti": _x_yeti(g, e, at)
 		"turtle": _x_turtle(g, e, at)

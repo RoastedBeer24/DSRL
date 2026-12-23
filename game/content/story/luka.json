@@ -2550,6 +2550,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지. 귀하의 뒤에 있는 것은 용입니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "새끼야. 이글이. 나는 견습 용기사 루카. 충, 성!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……손이 반대입니다."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "어? 이쪽이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네. 그리고 팔꿈치는 어깨 높이로. 좋습니다. 누구에게 배웠습니까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "책으로. 그림이 뒤집혀 있었나 봐."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "자세는 나아졌지만 견습은 저 위로 갈 수 없습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "넘어질 때는 어깨부터 구르십시오!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그건 알아! 제일 많이 해 봤거든!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "일어나는 것도 빠르군요. 진심으로 갑니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 몇 번 넘어졌는지 세셨습니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "일곱 번. 이글이가 세 줬어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "제 신병들은 세 번째에서 안 일어납니다. 가십시오. 용은 줄을 매고요."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "안 돼, 얘 줄은 다 태워. 대신 내 옆에서 안 떨어져. 충성!"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……이번에는 맞았습니다."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -3403,6 +3490,88 @@
     "who": "boss",
     "face": "soft",
     "text": "좋아한다. 따뜻해서."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "꼬마 용이다! 만져 봐도 돼? 안 얼릴게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이글이가 싫대. 콧김 뿜는 거 보면 알아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 이건 어때. 너네 산 꼭대기 용, 날개가 얼어서 떨어졌어."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "이그나 님이?!"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "응. 빨리 가 봐. 뒤돌아서 뛰어가면 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……이그나 님 날개는 안 얼어. 나 거기서 고드름 말려 본 적 있거든. 삼 초 만에 증발했어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "아깝다! 뒤돌면 밀려고 했는데!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "나 안 밀려도 넘어져! 소용없어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "일어나지 마. 눈이 예쁘게 덮이는 중인데."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 몇 번 넘어뜨렸더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아홉 번. 그중 네 번은 내가 그냥 넘어진 거야."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그걸 왜 말해 줘? 다 내 공으로 해도 되는데!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "기사는 셈이 정확해야 한대. 책에 있었어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그 책, 겨울에 땔감으로 좋겠다. ……알았어, 안 태워. 표정 봐."
    }
   ]
  },

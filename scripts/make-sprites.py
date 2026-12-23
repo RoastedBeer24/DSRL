@@ -889,3 +889,36 @@ make('ui/stone.png', 11, 13, lambda P: (P.tri(5.5, 1, 10, 6.5, 1, 6.5, '#7fe8ff'
 make('ui/pause.png', 9, 9, lambda P: (P.rect(1, 0, 3, 9, '#ffffff'), P.rect(5, 0, 3, 9, '#ffffff')), None)
 make('ui/dash.png', 11, 9, lambda P: (P.tri(4, 0, 10, 4.5, 4, 9, '#ffffff'), P.rect(0, 2, 3, 1, '#ffffff'), P.rect(1, 4, 3, 1, '#ffffff'), P.rect(0, 6, 3, 1, '#ffffff')), None)
 print('ok')
+
+# 발레리(황실 근위대장): 훈장(붉은 띠 아래 금빛 별 원판), 리벳(대갈못. 둥근 머리의 놋쇠 못). 로키: 사슬 끝 얼음 칼날(오른쪽이 앞)
+def medal_paint(u, v):
+    r = math.hypot(u, v - 1.2)
+    if r <= 4.6:
+        a = math.atan2(v - 1.2, u) + math.pi / 2
+        star = 1.35 + 1.75 * (0.5 + 0.5 * math.cos(a * 5)) ** 1.6
+        if r > 3.9: return rgba('#8a5a10')
+        if r < star: return lerp(rgba('#ffffff'), rgba('#fff0b0'), min(1, r / 3))
+        return lerp(rgba('#ffd24a'), rgba('#d8902a'), min(1.0, max(0.0, (u + v) / 7 + 0.4)))
+    if -6.4 <= v <= -2.4 and abs(u) <= 2.6 + (v + 6.4) * -0.12: return rgba('#f3e6c8') if abs(u) < 0.7 else rgba('#e0344a')
+    return None
+uv_sprite('bullets/medal-gold.png', 12, 14, medal_paint)
+def rivet_paint(u, v):
+    r = math.hypot(u, v)
+    if r > 3.6: return None
+    if r > 2.9: return rgba('#7a3a10')
+    return lerp(rgba('#ffffff'), rgba('#ffb04a'), min(1.0, max(0.0, math.hypot(u + 0.9, v + 0.9) / 3.2)))
+uv_sprite('bullets/rivet-gold.png', 9, 9, rivet_paint)
+sdf_sprite('bullets/iceblade-cyan.png', 22, 11, poly([(10, 0), (2, -4.2), (-8, -1.8), (-5, 0), (-8, 1.8), (2, 4.2)]), bright(['#12407a', '#4ac0f0', '#d8f8ff']), cx=11, cy=5.5)
+# 로키의 얼음 뱀: 머리는 PixelLab 그림(assets/bosses/loki-serpent.png, 아래를 본다)을 오른쪽을 보게 돌려 줄인다. 마디는 비늘 원
+def serpent():
+    im = Image.open(os.path.join(ROOT, 'bosses/loki-serpent.png')).convert('RGBA').rotate(90, expand=True)
+    im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+    im.save(os.path.join(ROOT, 'bullets/serphead-cyan.png'))
+serpent()
+def serp_paint(u, v):
+    r = math.hypot(u * 0.92, v)
+    if r > 5.4: return None
+    if r > 4.5: return rgba('#1a4a90')
+    if abs(u + 1.5 - abs(v) * 0.5) < 0.55 and r < 4.2: return rgba('#5ab8f0')
+    return lerp(rgba('#ffffff'), rgba('#7ad8ff'), min(1.0, max(0.0, (math.hypot(u, v + 1.6)) / 5.0)))
+uv_sprite('bullets/serp-cyan.png', 13, 12, serp_paint)

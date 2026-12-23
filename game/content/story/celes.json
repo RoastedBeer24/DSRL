@@ -1406,6 +1406,98 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 관등과 성명, 용건을 밝혀 주십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "니베우스 기사단장 셀레스티나 글라디우스입니다. 부하를 찾고 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "황실 근위대장 발레리 아이언우드입니다. 부하분이 여기 허가 없이 들어왔습니까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "……네. 허가받는 것을 본 적이 없습니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "저도 그런 부하가 하나 있습니다. 시말서가 서른한 장입니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저는 마흔네 장입니다."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "고생이 많으십니다. 그래도 통과는 안 됩니다."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "이해합니다. 저라도 그랬을 겁니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "자세가 좋으십니다. 매일 하십니까."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "새벽 다섯 시에 합니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "사정은 봐 드리지 않겠습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 정식으로 길을 열겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "통행 기록은 어디에 남기면 됩니까."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "여기 서명하십시오. 그리고 이건 개인적인 질문인데, 시말서는 다 읽으십니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "전부 읽습니다. 핑계가 매번 달라서요."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……저도 그렇습니다."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2099,6 +2191,93 @@
     "who": "boss",
     "face": "soft",
     "text": "두고 가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "기사님, 고양이 찾지? 고깔 쓴 애. 방금 저 크레바스에 빠졌어."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "……위치를 말씀해 주십시오."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저 아래. 빗자루가 부러져서 울고 있더라. 셀레스, 셀레스, 하면서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "노엘은 위급할 때 제 이름을 부르지 않습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그래? 그럼 뭐라고 하는데."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "'괜찮아~'라고 합니다. 그래서 거짓말인 줄 알았습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "하나 배웠다! 다음엔 그렇게 부를게!"
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "다음은 없습니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "규칙대로만 움직이네. 얼리기 딱 좋게."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 속네. 기사는 잘 속는 게 재미인데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "크레바스는 확인하고 가겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "거짓말인 거 알면서?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "백에 하나라도 사실이면 곤란합니다. 다른 사람이 빠졌을 수도 있고요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……없어, 거기. 진짜로 아무도 없어. 가 봐, 그냥."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "방금 것은 사실로 접수하겠습니다."
    }
   ]
  },

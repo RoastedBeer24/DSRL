@@ -2727,6 +2727,88 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 민간인은…… 작으시군요. 보호자는 어디 계십니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저, 혼자예요. 잃어버린 종이를 찾고 있어요. 사서님 책에서 나온 거예요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "종이라면, 지붕과 굴뚝에서 거둔 습득물이 서른두 장 있습니다."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "서른두 장이나요? 읽으셨어요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "번호만 매겼습니다. 남의 글이라서요."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "아, 다행이다. 그거 읽으면 큰일 나는 거라서요."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "돌려드리겠습니다. 단, 저 위로 가지 않는다고 약속하셔야 합니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "base",
+     "text": "약속은 못 해요. 거짓말이 되니까요."
+    },
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그럼 종이는 제가 보관합니다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "겁이 나면 멈추십시오! 저도 멈추겠습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 서른두 장입니다. 세어 보십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……서른셋이에요. 한 장이 더 있어요."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그건 제 일지입니다. 돌려주십시오. 지금 바로."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안 읽었어요. 남의 글이니까요. 그래도 글씨가 참 반듯하세요."
+   }
+  ]
+ },
  "bellringer": {
   "meet": [
    {
@@ -3301,6 +3383,93 @@
     "who": "boss",
     "face": "soft",
     "text": "그래. 그거다. 그거야."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "종이 요정! 나 너네 책에 나와. 몇 쪽인지 알아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 어떤 책이요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아무 책이나. '거짓말쟁이가 살았습니다' 하면 다 나야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그 책이라면 『겨울을 판 거인』이에요. 저 다 읽었어요. 마흔한 쪽이에요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "진짜 있어? 난 그냥 한 말인데!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "끝에 거인이 어떻게 되는지 아세요?"
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "말하지 마. 결말 듣는 거 싫어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "종이는 젖으면 어떻게 되더라!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "말리면 돼요! 구겨지긴 하지만요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 자꾸 그 얘기 하려는 얼굴이야!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……져 줬으니까, 말해 봐. 끝에."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "져 주신 거 아니잖아요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "들켰네. 말해, 얼른."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "봄이 와서 거인이 녹아요. 그런데 그 물을 마신 마을 사람들이, 다들 거짓말을 잘하게 돼요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하하! 그 책 좋다. 나 그거 얼려서 갖고 있을래."
    }
   ]
  },
