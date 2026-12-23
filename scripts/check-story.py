@@ -74,6 +74,16 @@ def me_faces(cid):
     return out
 
 
+# 숫자 표기 (STORY 10.0.1): 10 이상은 아라비아 숫자, 날짜는 3일부터
+NUM = re.compile(r"(?<![가-힣0-9])(?:(?:스물|스무|서른|마흔|예순|일흔|여든|아흔)(?:하나|한|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|이틀|하루|사흘|나흘)?(?:째|번|명|장|[^가-힣]|[은는이가을를의에도만쯤]|$)"
+                 r"|열(?:하나|한|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|하루|이틀)(?![가-힣]{2})|(?:사흘|나흘|닷새|엿새|이레|여드레|아흐레|열흘)"
+                 r"|(?:열|[이삼사오육칠팔구]?[십백천]|[일이삼사오육칠팔구]만) (?:번|명|장|개|년|살|분|시간|초|권|걸음|닢|대|통|퍼센트|미터|도)(?![가-힣]{3})|[이삼사오육칠팔구][십백천][일이삼사오육칠팔구십]|(?:수십|수백|수천|몇백|몇십) )")
+# 쓰지 않기로 한 말 (사용자 확정). 대사에 나오면 경고
+BANNED = [(None, re.compile(r"망토 깃|봉인문|자장가|낭독"), "뺀 소재"),
+          ("turtle", re.compile(r"(구먼|구만|일세|하게|게나|네그려|누)[.?!~,]|(구먼|구만|일세|게나|네그려)$"), "거북 노인 말투"),
+          ("mirabel", re.compile(r"후배|선배|언니|동생"), "미라벨은 셀레스의 친모")]
+
+
 def phases():
     """보스 id → shift 개수. 니힐·히든 보스는 3, 나머지는 2."""
     return {"nihil": 3, "kohaku_rift": 3, "cyan_rift": 3, "ouroboros_rift": 3, "vedrfolnir_rift": 3, "siferbia": 3, "wakamo": 3}
@@ -119,6 +129,12 @@ def main():
                 print(f"[{cid}/{tag}] 긴 줄 {len(text)}자: {text}"); warn += 1
             if not text.strip():
                 print(f"[{cid}/{tag}] 빈 줄"); bad += 1
+            m = NUM.search(text)
+            if m:
+                print(f"[{cid}/{tag}] 한글 숫자 '{m[0].strip()}': {text}"); warn += 1
+            for bid, rx, why in BANNED:
+                if (bid is None or (bid == other and (bid != "turtle" or who == "boss"))) and rx.search(text):
+                    print(f"[{cid}/{tag}] {why}: {text}"); warn += 1
             if re.search(r"[가-힣]ㅁ", text):
                 print(f"[{cid}/{tag}] 검열 ㅁ 이 낱말에 섞임: {text}"); warn += 1
 
