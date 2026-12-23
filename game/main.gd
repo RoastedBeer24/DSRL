@@ -348,6 +348,10 @@ func open_console() -> void:
 	if net.role != "": return
 	push(Console.new(self))
 
+## 게임이 끝날 때(창 닫기·끝내기 모두): 람다를 든 콘텐츠를 스크립트보다 먼저 치운다 (Content.release 설명 참고)
+func _exit_tree() -> void:
+	Content.release()
+
 ## 휴대폰에서 앱을 내리면(다른 앱으로 가거나 화면을 끄면) 게임을 멈춘다. 코옵 게스트는 멈출 수 없으므로 그대로
 func _notification(what: int) -> void:
 	if not OS.has_feature("mobile"): return

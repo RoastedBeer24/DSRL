@@ -86,6 +86,7 @@ func _init() -> void:
 	_screens()
 	for b in bad: print(b)
 	print("넘침 %d" % bad.size())
+	Content.release()
 	quit()
 
 ## 화면별 점검: 결과·제목·정보창·강화·대화·HUD·설정·로비. 칸 폭은 각 화면 코드의 배치를 옮겨 적었다

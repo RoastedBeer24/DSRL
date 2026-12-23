@@ -71,6 +71,12 @@ static func _load() -> void:
 		_worlds.append(w)
 	for s in CHAR_SCRIPTS: _chars.append(s.new())
 
+## 끝나기 전에 비운다(main 의 _exit_tree, 개발 스크립트는 quit 앞에서). 구역·캐릭터 객체에는 람다가 들어 있어,
+## static 변수에 담아 둔 채 끝나면 엔진이 스크립트를 먼저 치운 뒤 람다를 지우다 메모리 오류로 죽는다.
+static func release() -> void:
+	_worlds.clear()
+	_chars.clear()
+
 static func all_worlds() -> Array:
 	_load()
 	return _worlds
