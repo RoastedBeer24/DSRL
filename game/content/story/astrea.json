@@ -2281,6 +2281,88 @@
    }
   ]
  },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "사서님이네. 잘 왔어. 여기 기록할 거 많아. 전부 내가 말해 줄게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "말씀하세요. 듣고 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나는 이 겨울의 여왕이고, 원래는 아주 착한 신이었어. 사냥꾼이 내 왕관을 훔쳤지."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "첫 문장에서 하나, 두 번째에서 둘. 세 번째는 통째로 지우겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "다 지우면 남는 게 없잖아!"
+   },
+   {
+    "who": "me",
+    "face": "cold",
+    "text": "'안녕하세요'가 남아요. 그건 사실일 수도 있으니까요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "그것도 거짓말이었는데!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "지울 수 있으면 이 눈도 지워 봐."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "눈은 기록하겠습니다. 이것만은 진짜로 차가우니까요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 뭐라고 적었어, 나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "'거짓말을 잘하고, 사슬 소리가 난다. 왼손을 쓴다.'"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "왼손? 난 오른손잡이인데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "방금 왼손으로 얼굴을 가리셨어요. 고칠 게 없네요."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하하! 무서운 여자네. 나 그 책 안 읽을래."
+   }
+  ]
+ },
  "beetle": {
   "meet": [
    {
@@ -3322,6 +3404,88 @@
     "who": "boss",
     "face": "grin",
     "text": "물어볼게. 너도 별 마크 하나 가져가. 후보 딱지는 뗐어."
+   }
+  ]
+ },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이 하늘은 봉쇄 중입니다. 돌아가 주십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봉쇄문을 읽었습니다. 초소 벽에 붙어 있더군요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 아시겠군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네. 날짜가 어제까지였습니다."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "……어제까지입니까."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "갱신하지 않으셨다면 지금은 닫힌 하늘이 아니에요."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "구두로 갱신합니다. 지금부터 유효합니다. 비켜 주십시오."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "글자 하나도 놓치지 않으시는군요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그래도 보낼 수 없습니다. 저 위는 정말로 위험합니다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "위험하다는 말은 봉쇄문에 없었어요. 그게 진짜 이유군요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 봉쇄문은 다시 쓰겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "'위험하니 돌아가 주십시오'라고 쓰세요. 그쪽이 더 잘 읽힙니다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "명령문에 그렇게 써도 되는 겁니까."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "읽는 사람을 생각하고 쓴 글은 티가 나거든요."
    }
   ]
  },

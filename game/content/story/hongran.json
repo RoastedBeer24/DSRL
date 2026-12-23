@@ -1872,6 +1872,83 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 신고하지 않은 상단은 통과할 수 없습니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "에이, 상단은 무슨. 나 혼자야, 손님. 이거 받고 못 본 걸로 하자."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "엽전 꾸러미를 치우십시오. 뇌물 공여로 적겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 두 꾸러미."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "두 건으로 적겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "안 통하네! 이런 손님이 제일 남는 게 없어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "세 열 모두 봉쇄합니다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "통행세 받는 줄이 셋이나 돼? 부럽네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "흥정은 끝났습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌습니다. 지나가십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "공짜로? 그건 또 찜찜한데. 빚진 것 같잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 뇌물 두 건을 지우는 데 드는 잉크값을 내십시오. 동전 하나입니다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "하하! 여기 하나. 영수증 끊어 줘. 근위대장 도장으로."
+   }
+  ]
+ },
  "nefer": {
   "meet": [
    {
@@ -2302,6 +2379,93 @@
     "who": "boss",
     "face": "soft",
     "text": "늑대가 꼬리 친다. 다음에도 와라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "장사꾼이네! 나랑 내기하자. 이기면 이 겨울을 통째로 줄게."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "겨울? 재고로 두긴 좋겠네. 안 상하고. 네가 이기면?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 이름."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이름은 안 팔아. 다른 거 걸어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그럼 네 웃음. 진짜 웃을 때만 나오는 거 있잖아. 장사용 말고."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……손님, 눈썰미가 좋은 건지 버릇이 나쁜 건지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "왼손, 오른손! 어느 쪽이게?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "둘 다 비었지? 우리 장터 야바위꾼도 그건 안 써!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "판은 내가 엎어. 늘 그랬어!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 겨울 가져가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 받아. 네 것도 아닌 걸 걸었잖아."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "어떻게 알았어?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "진짜 주인은 값부터 불러. 넌 한 번도 안 불렀고. 가짜 판돈은 우리 쪽에서 제일 큰 죄야."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그럼 벌은?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "외상. 평생 못 갚을 걸로 달아 둘게."
    }
   ]
  },

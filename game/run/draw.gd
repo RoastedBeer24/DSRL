@@ -370,11 +370,27 @@ static func _player(c: CanvasItem, g, p) -> void:
 		var m := tint
 		if p.dash_t > 0.0: m = Color(0.8, 0.95, 1.0, 0.85)
 		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, p.x, p.y - p.hop), src, m)
+	if p.frost > 0.05 and not hidden: _frost(c, g, p)
 	# 수호 결계: 남은 수만큼 옅은 금빛 고리
 	if p.ward > 0 and not hidden:
 		for i in p.ward:
 			var wa: float = 0.35 + 0.15 * sin(g.time * 4.0 + i * 1.7)
 			ring(c, Vector2(p.x, p.y - p.hop), 17.0 + i * 3.0, Color("ffe08a"), wa, 0.0, TAU, 1.0)
+
+## 쌓인 서리 (로키): 발밑에서부터 얼음 결정이 돋아 몸을 감싼다. 쌓일수록 수가 늘고 하얘진다
+static func _frost(c: CanvasItem, _g, p) -> void:
+	var k: float = p.frost
+	var q := Vector2(p.x, p.y - p.hop)
+	c.draw_arc(q, 15.0, PI / 2.0 - PI * k, PI / 2.0 + PI * k, 32, Color(0.75, 0.94, 1.0, 0.35 + 0.45 * k), 1.5, true)
+	var n: int = 3 + int(k * 8.0)
+	for i in n:
+		var a: float = PI / 2.0 + (float(i % 2) * 2.0 - 1.0) * PI * k * float(i + 1) / n
+		var d := Vector2(cos(a), sin(a))
+		var h: float = 3.0 + 4.0 * k * (0.6 + 0.4 * sin(i * 2.3))
+		var b := q + d * 13.0
+		var s := Vector2(-d.y, d.x) * 1.6
+		c.draw_colored_polygon(PackedVector2Array([b + s, b - d * h, b - s, b + d * 2.0]), Color(0.72, 0.93, 1.0, 0.55 + 0.35 * k))
+		c.draw_line(b, b - d * h, Color(1, 1, 1, 0.5 + 0.4 * k), 0.8, true)
 
 ## 판정점. 저속 이동 중에만 보이고, 탄 위에 그린다.
 static func _hitbox(c: CanvasItem, g, p) -> void:

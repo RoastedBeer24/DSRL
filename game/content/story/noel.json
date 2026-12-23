@@ -1667,6 +1667,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "거기 빗자루, 정지! 제한 속도의 세 배입니다!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "세 배밖에 안 돼? 아깝다~ 네 배인 줄 알았는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "면허를 보여 주십시오."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "빗자루에 면허가 어딨어~ 대신 이거. 사탕."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안에서 뭔가 터지는 소리가 납니다."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "눈치 빠르네. 우리 수석님 같아. 그 사람도 늘 한 발 먼저 뒤로 가거든."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "그분께 진심으로 위로를 전하며, 체포하겠습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "거기는 우회 금지 구간입니다!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "하늘에 줄 그은 사람 처음 봐!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "줄을 다 지우겠습니다. 이제 저만 피하면 됩니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……졌습니다. 과속 딱지는 끊겠습니다. 세 장입니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "받아 갈게~ 근데 이거 어디로 청구돼?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "소속 기사단장 앞으로 갑니다."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "어, 잠깐. 그건 좀 봐줘. 진짜로. 그 사람 이런 거 다 읽는단 말이야."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "읽는 분이 있다는 건 좋은 일입니다. 속도를 줄이십시오."
+   }
+  ]
+ },
  "bellringer": {
   "meet": [
    {
@@ -2763,6 +2850,88 @@
     "who": "boss",
     "face": "base",
     "text": "가라. 귀 얼기 전에."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "장난꾼이다! 냄새로 알아. 우리 둘이 저 성에 가서 다 얼려 놓고 오자."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "얼리고 나서는?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나서는? 그걸로 끝인데."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "에이~ 그럼 놀라는 얼굴을 못 보잖아. 그건 장난이 아니라 그냥 나쁜 짓이지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭐가 다른데?"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "장난은 같이 웃을 사람이 남아 있어야 돼. 수석님은 안 웃지만~ 그래도 남아는 있거든."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "이건 어때! 폭죽인 척하는 손!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "오, 방금 건 좀 좋았어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "왜 안 무서워해? 다 진짜라니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 너는 다 피하면서 웃더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "반은 진짜 무서웠어~ 근데 사탕 상자 안에 뱀 넣은 건 배워 갈래."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그거 진짜 뱀인데?"
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "어? 잠깐, 어느 쪽 주머니에 넣었더라?!"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하하하! 지고도 이렇게 웃네. 가, 가서 들키지 마."
    }
   ]
  },

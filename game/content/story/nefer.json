@@ -824,6 +824,88 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 태양의 대신관이십니까. 외교 사절은 사전에 통보하셔야 합니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이 몸이 오는 것은 해가 미리 알렸느니라. 아침에 뜨지 않더냐."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "……해돋이는 통보로 인정되지 않습니다."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "까다롭구나. 우리 판관과 말이 잘 통하겠어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "판관께서 보내신 고지서는 잘 받고 있습니다. 전부 둘리틀 대장 앞으로 와 있더군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내기는 하였느냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이번 달부터 봉급에서 제하고 있습니다. 그것과 별개로, 길은 못 엽니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "눈부신 분이군요. 말 그대로입니다."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "눈을 가늘게 뜨는 것도 예의니라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그럼 감고 치겠습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 예를 갖춰 배웅하겠습니다. 일동, 받들어 총!"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……되었다. 이 몸은 지금 빼앗긴 것을 찾으러 가는 길이다. 그런 예를 받을 처지가 아니야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "처지를 보고 드리는 예가 아닙니다. 싸우신 것을 보고 드리는 겁니다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그런가. 그럼 받겠노라."
+   }
+  ]
+ },
  "bellringer": {
   "meet": [
    {
@@ -1870,6 +1952,88 @@
     "who": "boss",
     "face": "base",
     "text": "스카디."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "해님이 왔네! 이리 와, 눈 위에 서 봐. 얼마나 빨리 녹나 보자."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무례하구나. 이 몸은 구경거리가 아니니라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 해, 내가 봤어. 저 얼음 속에 넣어 놨거든. 꺼내 가."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……이 몸의 해를 그대가?"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "응. 손만 넣으면 돼. 깊숙이."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "해가 든 얼음이 녹지도 않고 있다. 속이려거든 겨울이 아닌 데서 하거라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "한 발만 더 왔으면 됐는데!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "손이 시려서 멈춘 것은 아니니라!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "녹지 마. 내 겨울이야!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 봐, 네가 선 자리에 풀이 났다. 징그러워."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "풀이 징그러우냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "곧 얼 텐데 나오잖아. 바보같이."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "얼 줄 알면서도 나오는 것이다. 이 몸도 이 추위에 나왔으니, 바보가 둘이구나."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하하! 여왕님이 농담도 하네. 밟지 않을게. 오늘은."
    }
   ]
  },

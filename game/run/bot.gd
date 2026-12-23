@@ -27,6 +27,7 @@ static func danger(g, pos: Vector2, hr: float) -> float:
 			if dist < rr: d += 100.0 / (1.0 + k * 6.0)
 			elif dist < rr + 10.0: d += 4.0
 	for bm in g.beams:
+		if bm.deny != "": continue   # 판정이 없는 구역(칙령·바람)은 위험이 아니다
 		var dir: Vector2 = Vector2.from_angle(bm.ang)
 		# 옆으로 움직이는 광선(다가오는 벽)은 조금 앞 자리를 보고, 토막 광선은 길이 밖(벽의 틈)을 안전하게 본다
 		var rel2: Vector2 = pos - Vector2(bm.x + bm.vx * 0.15, bm.y)

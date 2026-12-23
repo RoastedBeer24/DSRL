@@ -1264,6 +1264,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지. 소속과 관등을 밝히십시오."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "소속 없음. 관등 말소. 본 기체는 현재 자체 발령 임무 수행 중."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "스스로에게 명령을 내렸다는 말입니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "확인. 명령권자 부재. 임무 필요성은 유효."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……위험한 말입니다. 병사가 전부 그렇게 하면 군대가 아닙니다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "질문. 귀관은 명령이 틀렸던 경우의 절차를 보유하는가."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "그 질문에는 답하지 않겠습니다. 막겠습니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "회피 동작에 낭비가 없군요."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "귀관의 타격, 민간 시설 방향을 매번 제외. 확인."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "거기까지 보면서 싸우는 겁니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 아까 질문, 답을 드리겠습니다. 절차는 없습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "수신."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그래서 저는 틀린 명령을 받으면 아주 천천히 걷습니다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "기록. 해당 방식은 유효해 보임. 본 기체도 참고하겠습니다."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "기록은 지워 주십시오. 부하들이 배웁니다."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -1907,6 +1994,103 @@
     "who": "boss",
     "face": "base",
     "text": "됐다. 가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "차가운 아가씨, 반가워! 여기선 나 다음으로 차갑네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "본 기체 외부 온도 영하 19도. 비교 대상의 진술 진위 판정을 시작."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "판정? 좋아. 나 이 산에서 제일 착해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거짓."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나 저 아래 마을 안 얼렸어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……거짓. 얼린 가구 수 진술을 요구."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "안 셌어! 이건 참말이야, 판정해 봐!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "판정. 참. 위협 등급을 상향."
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "참말에 화를 내네!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "네 안에 도는 것도 얼까?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "부동액 농도 충분. 시도는 권장하지 않음."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 마지막으로 하나 더 해 줘, 그 판정."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "수락."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그 마을 사람들, 다 도망갔어. 빈집만 얼렸어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……판정 불가. 해당 진술만 근거 부족."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "답답하지? 직접 가서 봐. 그게 재밌는 거야."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "경로에 추가. 확인 후 이동합니다."
    }
   ]
  },

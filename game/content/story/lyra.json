@@ -2021,6 +2021,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 앞 공역에 허가 없는 공연이 신고됐습니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "나 말이야? 그냥 지나가면서 흥얼거린 건데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "비행선 승객들이 전부 한쪽 창으로 몰려서 배가 기울었습니다."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "기울었어? 미안! 다친 사람은?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "없습니다. 앙코르를 요구하고 있습니다. 그래서 곤란합니다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그건 내가 책임져야겠네. 한 곡만 더 하고 지나갈게."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "안 됩니다. 한 곡이면 배가 뒤집힙니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "박자를 바꾸지 마십시오! 병사들이 따라갑니다!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "행진곡이 너무 딱딱해서 그래!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "flustered",
+     "text": "……저까지 발이 맞고 있지 않습니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 발을 맞춘 시점에 이미 진 것 같습니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "발소리 좋던데? 묵직하고 하나도 안 밀리고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "칭찬은 처음 듣습니다. 다들 시끄럽다고 합니다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "허가서 써 줄래? 돌아올 때 여기서 제대로 할게. 배는 양쪽에 똑같이 세워 두고."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "……좌석 배치는 제가 하겠습니다."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2719,6 +2806,93 @@
     "who": "boss",
     "face": "base",
     "text": "안 혼낸다. 가라. 다음 건 더 웃긴 걸로 준비해 두겠다."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그 목소리, 언덕 너머까지 들렸어. 한 곡 해 줘. 여긴 아무도 노래 안 해, 입이 얼어서."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "좋아. 어떤 거? 신나는 거, 조용한 거."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "마지막 곡. 다시는 못 부르게 될 노래."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그런 주문은 안 받아. 나 앙코르가 많은 쪽이거든."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "나도 예전엔 노래했어. 이 입 꿰매기 전까지는."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……진짜야?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "몰라! 그렇게 말하면 다들 가까이 오더라!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "노래로 속이는 건 진짜 싫어!"
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "방금 그 목소리 좋았어! 한 번 더!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "시끄러워. 눈 내리는 소리가 안 들리잖아."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 귀가 따뜻해. 이상하네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그거 자장가였어. 안 무서웠지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……끝부분은 왜 안 불렀어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네가 흥얼거렸잖아. 끝까지 맞게. 노래한 적 있다는 건 진짜네."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "가. 못 들은 걸로 해."
    }
   ]
  },

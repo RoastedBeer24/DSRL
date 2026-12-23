@@ -2166,6 +2166,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 등에 멘 것이 무엇입니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "편지! 나 배달부야. 성채까지 가는 건데 여기 구름이 단단해서 지름길로 왔어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "우편물입니까. 우편물은 황제 폐하의 마차라도 세울 수 없습니다. 제국 우편법 제일조입니다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "진짜? 그럼 나 그냥 가도 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "편지는 통과입니다. 배달부는 검문 대상입니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "편지는 발이 없는데?"
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "……그 점이 늘 문제입니다. 배달부는 저를 넘어가십시오."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "가방은 치지 마라! 전원, 가방을 피해 쏴라!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "가방 메고 있길 잘했다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "저도 가방은 피하겠습니다. 대신 전력입니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 편지는 젖지 않았습니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하나도. 봐, 봉투도 안 구겨졌어."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "훌륭합니다. 이건 우편 통행 도장입니다. 어느 초소든 그냥 지나갈 수 있습니다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "우와. 이거 손등에 찍어도 돼? 가방은 자꾸 눈에 젖어서."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "손등은…… 서식에 없지만. 찍으십시오."
+   }
+  ]
+ },
  "bellringer": {
   "meet": [
    {
@@ -2780,6 +2867,93 @@
     "who": "boss",
     "face": "soft",
     "text": "가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "토끼야, 멀리까지 왔네. 그 편지, 답장 왔어. 읽어 줄까? '오지 마라.'"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "시그리는 그렇게 안 써."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 어떻게 쓰는데."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "첫 줄을 못 써! 늘 '토비에게' 하고 끝이야. 그 밑이 다 지운 자국이고."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하, 그건 못 지어내겠다. 근데 가방 맨 밑에 그건 뭐야? 편지 아니지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "편지야. 전부 다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……모르는구나. 재밌네. 진짜로 모르네."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smile",
+     "text": "그 가방 나 주면 보내 줄게. 진짜야!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 돼! 배달부가 가방 주면 그냥 토끼야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "안 되겠다. 그건 여기 있으면 안 돼. 얼려야겠어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 토끼야, 하나만 부탁하자. 가방 밑은 절대 뒤지지 마."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "왜?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "뒤지면 재미없어지거든. 내 겨울이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너 거짓말쟁이라며. 그럼 뒤지라는 말이야?"
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "어머. 글쎄, 어느 쪽일까. 평생 고민해."
    }
   ]
  },

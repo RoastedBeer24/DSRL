@@ -2484,6 +2484,83 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 근위대 통신망에 침입한 것이 귀하입니까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "침입 아니거든? 문이 열려 있었어. 암호가 '정숙' 두 글자던데."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "그건…… 외우기 쉬우라고 정한 겁니다."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "허접~ 그 밑에 메모까지 있더라. '둘리틀, 이거 바꾸지 마라'."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "통신 기록을 읽은 이상 그냥 보내 드릴 수 없습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "읽을 것도 없던데. 온통 민간인 대피 경로뿐이고."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "손을 화면에서 떼십시오."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "싫은데~ 비행선 배치도 다 보이는데."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그럼 배치를 버리겠습니다. 제가 직접 갑니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 암호는 바꾸겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "바꿔 뒀어. 열두 자리로. 종이에 적어서 해머에 붙여 놔."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "종이에 적으면 안 되는 것 아닙니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 뺏길 거잖아, 그 해머. 거기가 제일 안전해."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -3242,6 +3319,98 @@
     "who": "me",
     "face": "base",
     "text": "드론이 침 범벅이잖아. 닦아서 가져간다."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "반짝반짝하다, 너. 그 안에 뭐 들었어? 나도 좀 보여 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "손 치워. 너 말할 때마다 숫자가 안 튀어. 기분 나쁘게."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "그게 뭔데?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "거짓말 탐지. 보통은 심박이 튄다고. 넌 다 거짓말인데 평평해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다 거짓말이면 그건 참말이랑 똑같은 거 아냐?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "어라. 허접 주제에 맞는 말 하네."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "그럼 이건? 나 너 안 때려!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "평평하잖아! 이거 고장 났어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "추우면 기계부터 죽더라. 해 볼까?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "배터리 삼십 퍼. 귀찮게 하네, 진짜."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 이건 어때, 튀어?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……튀었어. 어, 진짜 졌다고 생각하네."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "그 숫자 꺼."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "저장했는데~ 네 첫 참말. 파일 이름은 '허접'으로."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "하하! 죽이고 싶다. 이건 평평해?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "평평해. 그러니까 거짓말이네. 간다."
    }
   ]
  },

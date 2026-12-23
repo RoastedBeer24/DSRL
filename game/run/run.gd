@@ -130,6 +130,8 @@ class Player:
 	var deny_focus := false      # 지금 저속 금지 구역 안에 있다
 	var zone_sp := 1.0           # 금지 구역의 이동 속도 배율
 	var zone_push := Vector2.ZERO  # 바람 구역이 미는 속도 (대시 중에는 밀리지 않는다)
+	var frost := 0.0             # 쌓인 서리 0~1 (보스의 frost 페이즈. 자기 기체만)
+	var frost_q := Vector2.ZERO  # 바로 전 걸음의 자리 (움직였는지 보려고)
 	var deny_t := 0.0            # 금지된 대시를 누른 뒤 남은 표시 시간
 	var dash_from := Vector2.ZERO
 	var dash_to := Vector2.ZERO
@@ -196,6 +198,7 @@ var shake := 0.0
 var flash := 0.0
 var dark := 0.0                # 어둠(시야가 좁아짐) 세기 0~1. 보스의 dark 페이즈에서 차오른다
 var sand := 0.0                # 모래 폭풍 세기 0~1. 보스의 sand 페이즈
+var frost := 0.0               # 서리 누적 0~1. 보스의 frost 페이즈: 멈춰 있으면 느려진다 (로키)
 var ice := 0.0                 # 얼음 바닥 0~1. 보스의 ice 페이즈: 플레이어가 미끄러진다
 var lava := 0.0                # 차오르는 용암 0~1. 보스의 lava 페이즈: 아래쪽이 막힌다
 var ann := {}                  # 화면 가운데 큰 글자 알림 {text, color, t, dur}
@@ -373,6 +376,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	dark = move_toward(dark, 1.0 if bf and boss.def.get("dark", []).has(boss.phase) else 0.0, dt * 1.2)
 	sand = move_toward(sand, 1.0 if bf and boss.def.get("sand", []).has(boss.phase) else 0.0, dt * 1.2)
 	ice = move_toward(ice, 1.0 if bf and boss.def.get("ice", []).has(boss.phase) else 0.0, dt * 1.5)
+	frost = move_toward(frost, 1.0 if bf and boss.def.get("frost", []).has(boss.phase) else 0.0, dt * 1.5)
 	lava = move_toward(lava, 1.0 if bf and boss.def.get("lava", []).has(boss.phase) else 0.0, dt * (0.3 if bf else 0.8))
 	if not ann.is_empty():
 		ann.t += dt
@@ -777,7 +781,24 @@ func _ctrl_zone(p: Player) -> void:
 			var dv := Vector2(b.to.x - p.x, b.to.y - p.y)
 			if dv.length() > 4.0: p.zone_push += dv.normalized() * b.push
 		if b.nodash: p.deny_dash = true
-		p.zone_sp = max(p.zone_sp, b.speed)
+		# 1 보다 작으면 느려지는 구역(발레리의 서행 칙령)
+		p.zone_sp = minf(p.zone_sp, b.speed) if b.speed < 1.0 else maxf(p.zone_sp, b.speed)
+	_frost_step(p)
+
+## 서리 누적 (보스의 frost 페이즈, 로키): 가만히 있으면 몸에 서리가 쌓여 느려지고, 움직이면 녹는다. 대시하면 한 번에 많이 털린다.
+## 각자 자기 기체만 따진다 (이동은 각자 계산하므로 통신이 필요 없다)
+func _frost_step(p: Player) -> void:
+	var q := Vector2(p.x, p.y)
+	var mv: float = (q - p.frost_q).length() / maxf(dt, 0.001) - p.zone_push.length()
+	p.frost_q = q
+	if frost <= 0.0:
+		p.frost = 0.0
+		return
+	if p.dash_t > 0.0: p.frost -= dt * C.FROST.dash
+	elif mv < C.FROST.still: p.frost += dt / C.FROST.fill * frost
+	else: p.frost -= dt / C.FROST.melt
+	p.frost = clampf(p.frost, 0.0, 1.0)
+	p.zone_sp *= 1.0 - C.FROST.slow * p.frost
 
 func dash_k(p: Player) -> float:
 	return clamp(1.0 - max(0.0, p.dash_t) / p.dash_time, 0.0, 1.0)

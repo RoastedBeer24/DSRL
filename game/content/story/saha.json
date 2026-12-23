@@ -1827,6 +1827,88 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 짐을 확인하겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "짐이라니~ 산책 나온 건데. 이건 그냥 톱니고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "격납고에서 쓰는 규격이군요. 둘리틀 대장에게 부품을 대는 사람이 귀하입니까."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "글쎄~ 둘리틀이 누구더라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀하의 이름으로 외상 장부가 있습니다. 값 칸에 '비행 한 바퀴'라고 적혀 있더군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 내가 내는 쪽이야. 타고 나면 반나절을 못 일어나거든."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "위로는 동의하지만, 밀수는 밀수입니다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "모래로 발자국을 지워도 소용없습니다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "습관이라~ 구름엔 어차피 안 남네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "톱니를 두고 가십시오!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 그 톱니, 얼마입니까. 정식으로 사겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "산다고? 근위대가?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "보급이 석 달째 밀렸습니다. 그게 없으면 둘리틀 대장이 테이프를 감고 날아오릅니다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그건 안 되지. 그냥 가져가. 걔 떨어지면 나도 곤란하니까."
+   }
+  ]
+ },
  "shiori": {
   "meet": [
    {
@@ -2381,6 +2463,88 @@
     "who": "boss",
     "face": "soft",
     "text": "한 마리가 먹는다. 두고 가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "도둑이네. 손만 봐도 알아. 우리 같은 일 하는 사이잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "글쎄~ 난 물건만 가져가. 넌 뭘 가져가는데?"
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "믿음! 한 번 뺏으면 안 돌아와. 값도 안 떨어지고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나쁜 장사네. 단골이 없잖아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 여왕님, 여기 왔다가 얼었어. 품에 뭘 꼭 안고 있던데."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "걔 이름 걸고 장난하지 마."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "아, 이거구나. 네 자물쇠."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "발 조심해. 이제부터 안 봐줘."
+    },
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "말이 짧아졌다! 귀여워!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "발자국이 없어. 어디로 갔어!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아, 졌네. 근데 너 아까 내 사슬에서 뭐 뺐지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "이거? 고리 하나. 잘 만들었더라, 끊은 솜씨 말고 이은 솜씨가."
+   },
+   {
+    "who": "boss",
+    "face": "angry",
+    "text": "……그건 돌려줘. 진짜야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봐, 너도 있네. 자물쇠. ……자, 받아. 난 남의 건 돌려주는 도둑이거든."
    }
   ]
  },

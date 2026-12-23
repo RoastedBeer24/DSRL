@@ -2104,6 +2104,93 @@
    }
   ]
  },
+ "valerie": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정지하십시오. 혼자 저 틈으로 가려는 분을 오늘만 넷 돌려보냈습니다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다섯째는 안 돌아가."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이유를 들어도 되겠습니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "전에 막으려다 못 막았어. 그 뒤로 잠을 못 자."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……혼자 막으려고 하셨습니까."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그쪽도 지금 혼자 서 있잖아."
+   },
+   {
+    "who": "boss",
+    "face": "resolute",
+    "text": "제 뒤에는 함대가 있습니다. 귀하 뒤에는 누가 있습니까."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "me",
+     "face": "base",
+     "text": "있어. 바보 하나."
+    },
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "그럼 그분한테 돌아가십시오!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "resolute",
+     "text": "저도 물러설 수 없습니다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌습니다. 하지만 하나는 묻겠습니다. 간다고 말은 하고 왔습니까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "……메모 남겼어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저도 부하에게 자주 그럽니다. 메모는 말한 게 아니라고 하더군요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "누군지 몰라도 귀찮은 부하네."
+   },
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "네. 매우 귀찮습니다."
+   }
+  ]
+ },
  "bellringer": {
   "meet": [
    {
@@ -2879,6 +2966,93 @@
     "who": "boss",
     "face": "soft",
     "text": "그래도 됐다. 지나가라."
+   }
+  ]
+ },
+ "loki": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smile",
+    "text": "아, 너는 알아. 속삭이는 거 듣는 애지. 뭐라고 해, 요즘은?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "조용해. 네가 더 시끄러워."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "부럽다. 난 아무도 안 속삭여 줘. 내가 다 지어내서 듣거든."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그건 좀 불쌍하네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 친구, 너 몰래 울더라. 이건 어때? 이것도 지어낸 건데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "잘 지었어. 근데 걔는 몰래 안 울어. 대놓고 울지."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "laugh",
+     "text": "안 아파해! 재미없게!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "더 심한 걸 석 달 들었거든."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "angry",
+     "text": "그 목소리보다 내가 못하다는 거야?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 진짜로 아무렇지도 않아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니. 울었다는 데서 좀 찔렸어."
+   },
+   {
+    "who": "boss",
+    "face": "laugh",
+    "text": "그걸 말해 주는 애가 어딨어!"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "숨기면 또 찌를 거잖아. 말해 두면 끝이고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……너 같은 애는 못 속이겠다. 가. 눈길 조심하고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그것도 거짓말이면 웃기겠네."
    }
   ]
  },
