@@ -1,6 +1,7 @@
 # 리베타 — 에이스 파일럿 (보스였던 캐릭터). 태엽 공중 도시의 구역 보스. 붉은 증기 복엽기를 타고 난다.
-# 키트: 날개 기총(양 날개에서 두 줄, 목표에서 만나며 적을 쫓는다. 가까울수록 셈) / 격추 별(적을 떨어뜨리거나 보스에게 피해를 쌓으면 별 하나,
-#       다섯 개가 모이면 '에이스 타임': 바깥 기총 둘이 더해지고 더 자주 쏜다) / 배럴 롤(돌며 돌진, 끝나면 기총을 부채로) /
+# 키트: 날개 기총(양 날개에서 두 줄, 목표에서 만나며 적을 쫓는다. 거리와 상관없이 같은 피해) / 격추 별(적을 떨어뜨리거나 보스에게 피해를 쌓으면 별 하나,
+#       다섯 개가 모이면 '에이스 타임': 바깥 기총 둘이 더해지고 더 자주 쏘고 더 빨리 난다) / 저속 중에는 기총을 멈추고 에이스 타임도 흐르지 않는다 /
+#       배럴 롤(돌며 돌진, 거리는 그 순간의 빠르기에 비례. 끝나면 로켓을 한 발 장전하고, 다음 롤이 끝나면 쏜다) /
 #       버스트 '편대 폭격'(동료기 넷이 아래에서 날아 올라 폭탄을 떨구며 탄을 지우고, 적장 위에는 직격탄을 떨군다. 에이스 타임이 시작된다).
 # 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 이펙트는 보스 것(rivetta-*)을 같이 쓴다. 동료기 그림 assets/characters/rivetta-wing.png.
 # 별은 호스트가 세어 g.kit_event 로 알린다(격추한 쪽과 보스 피해는 호스트만 안다). 나머지는 양쪽에서 똑같이 돈다.
@@ -31,14 +32,15 @@ var face_alias := {"smile": "grin", "laugh": "grin", "smug": "grin", "smirk": "g
 	"serious": "base", "resolute": "base", "angry": "base", "damaged": "flustered"}
 var dash := {"kind": "charge"}
 
-# ── 기본 공격: 날개 기총. gap 초마다 양 날개(±dx, 저속이면 ±focus_dx)에서 예광탄 하나씩. 목표에서 두 줄이 만나게 안쪽으로 조금 튼다(conv 까지).
-#    날아간 거리 d0 까지 피해 near 배, d1 부터 1배 (임시값)
-const GUN := {"gap": 0.1, "dmg": 2.75, "sp": 540.0, "turn": 4.6, "dx": 17.0, "focus_dx": 7.0, "conv": 0.3, "range": 340.0, "life": 1.6,
-	"near": 1.22, "d0": 80.0, "d1": 170.0}
-# ── 격추 별: need 개면 에이스 타임 t 초. 보스는 피해 boss 마다 별 하나. 에이스 타임 동안 기총 간격 ×gap_k, 바깥 기총(±out_dx) 한 발 피해 out (임시값)
-const STAR := {"need": 5, "boss": 130.0, "t": 3.0, "gap_k": 0.8, "out": 2.4, "out_dx": 24.0}
-# ── 대시 배럴 롤: 끝나면 부채 n 발 (한 발 dmg, 벌어짐 spread) (대시 자체의 공격. 임시값)
-const ROLL := {"n": 7, "dmg": 5.0, "spread": 1.3}
+# ── 기본 공격: 날개 기총. gap 초마다 양 날개(±dx)에서 예광탄 하나씩. 목표에서 두 줄이 만나게 안쪽으로 조금 튼다(conv 까지). 저속 중에는 쏘지 않는다 (임시값)
+const GUN := {"gap": 0.1, "dmg": 2.75, "sp": 540.0, "turn": 4.6, "dx": 17.0, "conv": 0.3, "range": 340.0, "life": 1.6}
+# ── 격추 별: need 개면 에이스 타임 t 초. 보스는 피해 boss 마다 별 하나. 에이스 타임 동안 기총 간격 ×gap_k, 바깥 기총(±out_dx) 한 발 피해 out, 이동 속도 ×spd.
+#    저속 중과 편대 폭격이 이어지는 동안에는 시간이 흐르지 않는다 (임시값)
+const STAR := {"need": 5, "boss": 130.0, "t": 3.0, "gap_k": 0.8, "out": 2.4, "out_dx": 24.0, "spd": 1.2}
+# ── 대시 배럴 롤: 거리 = 기본 거리 × (지금 빠르기 / base), lo~hi 배까지 (임시값)
+const ROLL := {"base": 168.0, "lo": 0.5, "hi": 1.8}
+# ── 롤 로켓: 롤이 끝나면 한 발 장전, 다음 롤이 끝나면 쏜다(대시 두 번에 한 발). 맞은 적에게 dmg, 터져 둘레 r 에 boom (대시 자체의 공격. 임시값)
+const ROCKET := {"dmg": 40.0, "boom": 30.0, "r": 30.0, "sp": 340.0, "turn": 7.0, "range": 480.0, "life": 2.6}
 # ── 버스트 편대 폭격 (임시값). 동료기 넷(xs: 가운데에서 떨어진 자리, 늦게 오는 만큼 dy)이 sp 로 날아 올라 gap 초마다 폭탄을 떨군다.
 #   폭탄은 fall 초 뒤 터진다: 둘레 r 안의 적에게 dmg, 탄을 지운다. 적장 높이를 지날 때 직격탄 hit. 동료기 둘레 clear 안의 탄도 지운다
 const SQ := {"xs": [-24.0, 24.0, -66.0, 66.0], "dy": [0.0, 0.0, 34.0, 34.0], "sp": 330.0, "gap": 0.13, "fall": 0.28, "r": 32.0, "dmg": 11.0,
@@ -55,7 +57,7 @@ const SALUTE := {"n": [1, 2], "dmg": 11.0, "r": 22.0}                       # �
 const CARPET := {"dx": 17.0, "k": 0.62, "r": 27.0}                          # 융단 폭격: 폭탄 두 줄
 const ESCORT := {"t": 8.0, "dx": 38.0, "gap": 0.17, "dmg": 2.6}             # 호위 편대
 const SMOKE := {"t": [2.2, 3.4], "r": 13.0, "slow_t": 0.5, "slow_k": 0.3}   # 연막
-const IMMEL := {"n": 16, "dmg": 5.0}                                        # 임멜만 선회: 둘레로 쏜다
+const IMMEL := {"n": 12, "dmg": 5.0, "sp": 300.0, "turn": 9.0}              # 임멜만 선회: 로켓이 터지며 쫓는 파편이 둘레로
 const WASH := {"t": [0.9, 1.5], "r": 13.0, "per": 6}                        # 프로펠러 후류
 const HUNDRED := {"every": 4, "r": 24.0, "dmg": 9.0}                        # 진화 100번째 별
 
@@ -64,12 +66,12 @@ var quotes := {"win": "\"봤지? 오늘 격추 기록은 공책 한 장으로 �
 var info := {
 	"world": "태엽 공중 도시의 하늘",
 	"intro": "태엽 공중 도시 비행대의 에이스. 격추 기록 99에서 멈춘 채, 100번째 별을 걸 만한 라이벌을 찾는다. 하늘이 찢어지자 저 너머를 날아 보고 싶어, 출격 명령을 기다리지 않고 붉은 복엽기에 올랐다. 시말서는 돌아와서 쓸 생각이다.",
-	"trait": "적을 떨어뜨려 별 다섯을 모으면 잠깐 에이스 타임이 온다. 두 줄 기총은 가까울수록 세다.",
+	"trait": "적을 떨어뜨려 별 다섯을 모으면 잠깐 에이스 타임이 온다. 저속으로 숨을 고르면 그 시간을 아껴 둘 수 있다.",
 	"skills": [
-		["기본 공격", "날개 기총. 양 날개에서 예광탄이 두 줄로 나가 적을 쫓는다. 가까울수록 세고, 저속이면 두 줄이 좁아진다."],
-		["고유", "격추 별. 적을 떨어뜨리거나 보스에게 피해를 쌓으면 별 하나. 다섯 개가 모이면 에이스 타임: 3초 동안 바깥 기총 둘이 더해지고 더 자주 쏜다."],
-		["버스트", "편대 폭격. 동료기 넷이 날아 올라 폭탄을 떨구며 탄을 지운다. 가장 강한 적 위에는 직격탄을 떨군다. 에이스 타임이 바로 시작된다."],
-		["대시", "배럴 롤. 기체를 돌리며 돌진하고, 끝나는 순간 기총을 부채로 쏜다."],
+		["기본 공격", "날개 기총. 양 날개에서 예광탄이 두 줄로 나가 적을 쫓는다. 거리와 상관없이 피해가 같다. 저속 중에는 쏘지 않는다."],
+		["고유", "격추 별. 적을 떨어뜨리거나 보스에게 피해를 쌓으면 별 하나. 다섯 개가 모이면 에이스 타임: 3초 동안 바깥 기총 둘이 더해지고, 더 자주 쏘고 더 빨리 난다. 저속 중에는 에이스 타임이 줄지 않는다."],
+		["버스트", "편대 폭격. 동료기 넷이 날아 올라 폭탄을 떨구며 탄을 지운다. 가장 강한 적 위에는 직격탄을 떨군다. 에이스 타임이 바로 시작되고, 폭격이 끝난 뒤부터 줄어든다."],
+		["대시", "배럴 롤. 기체를 돌리며 돌진한다. 빠를수록 멀리, 저속이면 짧게 간다. 끝나면 로켓을 한 발 장전하고, 다음 롤이 끝날 때 쏜다."],
 	],
 }
 
@@ -99,7 +101,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return "동료기가 지나간 길에 연막이 %.1f초 남아 탄을 지운다." % SMOKE.t[0] if lv == 1 \
 				else "연막이 %.1f초 남고, 연막 속의 적은 %d%% 느려진다." % [SMOKE.t[1], roundi(SMOKE.slow_k * 100.0)]},
 		{"id": "immelmann", "branch": "대시 · 변형", "name": "임멜만 선회", "max": 1, "cat": "atk",
-			"desc": func(_lv): return "배럴 롤이 끝날 때 부채 대신 둘레로 %d발을 쏜다(한 발 피해 %d)." % [IMMEL.n, IMMEL.dmg]},
+			"desc": func(_lv): return "롤 끝에 쏜 로켓이 터지면 적을 쫓는 파편 %d발이 둘레로 퍼진다(한 발 피해 %d)." % [IMMEL.n, IMMEL.dmg]},
 		{"id": "propwash", "branch": "대시", "name": "프로펠러 후류", "max": 2, "cat": "def",
 			"desc": func(lv): return "배럴 롤이 지나간 길에 바람이 %.1f초 남아 탄을 지운다." % WASH.t[0] if lv == 1 \
 				else "바람이 %.1f초 남고, 바람이 지운 탄 %d발마다 별 하나." % [WASH.t[1], WASH.per]},
@@ -110,7 +112,7 @@ func upgrades() -> Array:
 
 func init(g, p) -> void:
 	p.kit = {"cd": 0.0, "n": 0, "stars": 0, "ace": 0.0, "bossd": 0.0, "bossl": -1.0, "burn": {}, "six": {"id": -1, "n": 0}, "sq": [], "bombs": [], "smoke": [],
-		"wash": [], "washn": 0, "esc": 0.0, "esc_cd": 0.0, "roll": [], "gk": 0.0, "pop": 0.0, "muz": 0.0}
+		"wash": [], "washn": 0, "esc": 0.0, "esc_cd": 0.0, "roll": [], "gk": 0.0, "pop": 0.0, "muz": 0.0, "hold": false, "rocket": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_tracer = func(c, s):
@@ -133,6 +135,7 @@ func init(g, p) -> void:
 		D.streak(c, h - dir * 12.0, h - dir * 2.0, FIRE, 0.9, 2.4)
 		c.draw_colored_polygon(PackedVector2Array([h + dir * 5.0, h + nr * 1.8, h - dir * 4.0 + nr * 1.8, h - dir * 4.0 - nr * 1.8, h - nr * 1.8]), Color("d84038"))
 		c.draw_line(h + dir * 1.0 + nr * 1.8, h + dir * 1.0 - nr * 1.8, PALE, 1.0)
+	k.draw_big_rocket = func(c, s): _draw_rocket(c, Vector2(s.x, s.y), s.ang, 1.0)
 	k.draw_sheet = func(c, s):
 		var sh: Dictionary = fxs[s.fx]
 		var fr: int = int(s.t * sh.fps * s.get("fr_k", 1.0))
@@ -140,6 +143,15 @@ func init(g, p) -> void:
 		else: D.fx_frame(c, sh, fr, s.x, s.y, s.get("sc", 1.0), s.get("mod", Color.WHITE))
 	k.hit = func(s, e): _gun_hit(g, p, s, e)
 	k.rocket_hit = func(s, _e): _boom(g, p, s.x, s.y, SALUTE.r, SALUTE.dmg * 0.5, "sub", 0.55)
+	k.big_hit = func(s, e):
+		_boom(g, p, s.x, s.y, ROCKET.r, ROCKET.boom, "dash", 1.0)
+		g.shake = maxf(g.shake, 0.1)
+		if p.up.immelmann > 0:
+			# 파편: 맞은 적의 둘레에서 바깥으로 퍼졌다가 휘어 돌아와 꽂힌다
+			for i in IMMEL.n:
+				var a: float = i * TAU / IMMEL.n
+				var q: Vector2 = Vector2(e.x, e.y) + Vector2.from_angle(a) * (e.r + 6.0)
+				_fire(g, p, q.x, q.y, null, {"base": IMMEL.dmg, "src": "dash", "ang": a, "sp": IMMEL.sp, "turn": IMMEL.turn, "gold": true, "plain": true})
 	g.on("kill", func(e, owner):
 		# 불타던 적이 떨어지면 터진다 (모습은 양쪽, 피해는 호스트)
 		if p.up.tracer >= 2 and k.burn.has(e.id): _boom(g, p, e.x, e.y, FIREB.r, FIREB.boom, "main", 0.75)
@@ -207,6 +219,7 @@ func _ace(g, p, mul: float) -> void:
 			if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < ACE.clear + b.b.r: g.block_bullet(b)
 
 # ══ 기본 공격: 날개 기총
+## o.plain: 파편처럼 기총이 아닌 것 (진화의 별로 바뀌지 않는다)
 func _fire(g, p, x: float, y: float, tgt, o := {}) -> void:
 	var k: Dictionary = p.kit
 	k.n += 1
@@ -214,18 +227,17 @@ func _fire(g, p, x: float, y: float, tgt, o := {}) -> void:
 	# 두 줄이 목표에서 만나게 안쪽으로 튼다. 목표가 옆이나 뒤면 위로 쏘고 쫓게 둔다
 	if tgt: a = UP + clampf(angle_difference(UP, atan2(tgt.y - y, tgt.x - x)), -GUN.conv, GUN.conv)
 	var ace: bool = k.ace > 0.0
-	var s := {"x": x, "y": y, "x0": x, "y0": y, "ang": a, "sp": GUN.sp, "dmg": GUN.dmg, "base": GUN.dmg, "r": 3.5, "turn": GUN.turn, "range": GUN.range,
+	var s := {"x": x, "y": y, "ang": a, "sp": GUN.sp, "dmg": GUN.dmg, "base": GUN.dmg, "r": 3.5, "turn": GUN.turn, "range": GUN.range,
 		"life": GUN.life, "owner": p.idx, "src": "main", "gold": ace, "draw": k.draw_tracer, "on_hit": k.hit}
 	s.merge(o, true)
-	if ace and p.up.get("evo_rivetta", 0) > 0 and k.n % HUNDRED.every == 0:
+	if ace and not s.has("plain") and p.up.get("evo_rivetta", 0) > 0 and k.n % HUNDRED.every == 0:
 		s.hundred = true
 		s.draw = k.draw_star
 	g.add_shot(s)
 
 func _gun_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
-	var d: float = Vector2(s.x - s.x0, s.y - s.y0).length()
-	var m: float = lerpf(GUN.near, 1.0, clampf((d - GUN.d0) / (GUN.d1 - GUN.d0), 0.0, 1.0))
+	var m := 1.0
 	if p.up.rivalstar > 0: m *= 1.0 + RIVAL.k[p.up.rivalstar - 1] * k.stars
 	if p.up.sixoclock > 0:
 		var lv: int = p.up.sixoclock - 1
@@ -242,10 +254,13 @@ func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.pop = maxf(0.0, k.pop - dt)
 	k.muz = maxf(0.0, k.muz - dt)
-	# ── 에이스 타임: 끝나면 별을 비우고 다시 모은다
-	if k.ace > 0.0:
+	# 저속(집중) 중인지: 대시하는 동안에는 focus_in 이 꺼지므로 대시 전의 상태를 이어 간다
+	if p.dash_t <= 0.0: k.hold = p.focus_in
+	# ── 에이스 타임: 끝나면 별을 비우고 다시 모은다. 저속 중과 편대 폭격 중에는 흐르지 않는다
+	if k.ace > 0.0 and not k.hold and k.sq.is_empty() and k.bombs.is_empty():
 		k.ace -= dt
 		if k.ace <= 0.0: k.stars = 0
+	p.kit_sp = STAR.spd if k.ace > 0.0 else 1.0
 	# 보스에게 준 피해가 쌓이면 별 (호스트만 센다. 에이스 타임에는 쌓지 않는다)
 	if g.auth:
 		var now: float = p.st.dmg_b
@@ -261,11 +276,11 @@ func update(g, p, dt: float) -> void:
 	var cannon: bool = p.up.autocannon > 0
 	var gap: float = (CANNON.gap if cannon else GUN.gap) * p.mods.rate * (STAR.gap_k if ace else 1.0)
 	k.cd -= dt
-	if not p.firing: k.cd = maxf(k.cd, 0.0)
+	if not p.firing or k.hold: k.cd = maxf(k.cd, 0.0)
 	elif k.cd <= 0.0:
 		k.cd += gap
 		k.muz = 0.05
-		var dx: float = lerpf(GUN.dx, GUN.focus_dx, p.focus)
+		var dx: float = GUN.dx
 		var tgt = g.nearest(p.x, p.y, GUN.range)
 		for sd in [-1.0, 1.0]:
 			if cannon: _fire(g, p, p.x + sd * dx * 0.8, p.y - 8.0, tgt, {"base": CANNON.dmg, "sp": CANNON.sp, "r": 5.0, "shell": true, "draw": k.draw_shell})
@@ -376,6 +391,12 @@ func _update_escort(g, p, dt: float) -> void:
 		for sd in [-1.0, 1.0]: _fire(g, p, p.x + sd * ESCORT.dx, p.y + 2.0, tgt, {"base": ESCORT.dmg, "src": "burst"})
 
 # ══ 대시: 배럴 롤
+## 도착점: 그 순간의 빠르기에 비례한 거리 (저속이면 짧게, 에이스 타임이나 가속 구역에서는 멀리)
+func dash_target(_g, p, to: Vector2) -> Vector2:
+	if to == p.dash_from: return to
+	var sp: float = (p.def.stats.focus_speed if p.kit.hold else p.def.stats.speed) * p.zone_sp * p.kit_sp * p.mods.spd
+	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * clampf(sp / ROLL.base, ROLL.lo, ROLL.hi)
+
 func on_dash(g, p) -> void:
 	p.kit.gk = 0.0
 	_vfx(g, p, "rivetta-puff", p.x, p.y + 14.0, 0.0, 1.3, Color(1, 1, 1, 0.8))
@@ -389,13 +410,15 @@ func dash_tick(g, p, kk: float) -> void:
 
 func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
-	var tgt = g.nearest(p.x, p.y, GUN.range)
-	_sfx(g, "pop", 0.05, 0.6)
-	if p.up.immelmann > 0:
-		for i in IMMEL.n: _fire(g, p, p.x, p.y, null, {"base": IMMEL.dmg, "src": "dash", "ang": i * TAU / IMMEL.n, "gold": true})
-	else:
-		var a0: float = UP if tgt == null else atan2(tgt.y - p.y, tgt.x - p.x)
-		for i in ROLL.n: _fire(g, p, p.x, p.y - 6.0, null, {"base": ROLL.dmg, "src": "dash", "ang": a0 + (float(i) / (ROLL.n - 1) - 0.5) * ROLL.spread, "gold": true})
+	# 로켓: 비어 있으면 장전, 장전돼 있으면 쏜다
+	if k.rocket:
+		var tgt = g.nearest(p.x, p.y, ROCKET.range)
+		g.add_shot({"x": p.x, "y": p.y - 14.0, "ang": UP if tgt == null else atan2(tgt.y - p.y, tgt.x - p.x), "sp": ROCKET.sp, "dmg": ROCKET.dmg, "r": 7.0,
+			"turn": ROCKET.turn, "range": ROCKET.range, "life": ROCKET.life, "owner": p.idx, "src": "dash", "draw": k.draw_big_rocket, "on_hit": k.big_hit})
+		_vfx(g, p, "rivetta-puff", p.x, p.y - 6.0, 0.0, 0.9, Color(1, 1, 1, 0.8))
+		_sfx(g, "dash", 0.05, 0.6)
+	else: _sfx(g, "tick", 0.05, 0.8)
+	k.rocket = not k.rocket
 	if p.up.propwash > 0: k.wash.append({"a": p.dash_from, "b": p.dash_to, "t": WASH.t[p.up.propwash - 1], "m": WASH.t[p.up.propwash - 1]})
 
 func _update_wash(g, p, dt: float) -> void:
@@ -448,6 +471,8 @@ func draw_back(c: CanvasItem, g, p) -> void:
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	_draw_roll(c, g, p)
+	# 장전된 로켓: 기수 앞에 머리를 내민다
+	if k.rocket and p.dash_t <= 0.0: _draw_rocket(c, Vector2(p.x, p.y - 23.0), UP, 0.0)
 	# 불타는 적
 	for eid in k.burn:
 		var e = k.burn[eid].e
@@ -476,10 +501,21 @@ func draw_under(c: CanvasItem, g, p) -> void:
 				_plane(c, p.x + sd * ESCORT.dx, p.y + 6.0 + (1.0 - inn) * 120.0 - outv * outv * 420.0 + sin(g.time * 3.0 + sd) * 1.5, 0.0, 1.0)
 	# 총구 불꽃
 	if k.muz > 0.0:
-		var dx: float = lerpf(GUN.dx, GUN.focus_dx, p.focus)
+		var dx: float = GUN.dx
 		for sd in [-1.0, 1.0]:
 			D.streak(c, Vector2(p.x + sd * dx, p.y - 5.0), Vector2(p.x + sd * dx, p.y - 13.0), GOLD if k.ace > 0.0 else FIRE, 1.0, 3.0)
 	_draw_stars(c, g, p)
+
+## 롤 로켓: 붉은 몸통, 흰 띠, 놋쇠 날개. fire 가 0 이면 장전된 모습(불꽃 없음)
+func _draw_rocket(c: CanvasItem, h: Vector2, ang: float, fire: float) -> void:
+	var dir := Vector2.from_angle(ang)
+	var nr := dir.orthogonal()
+	if fire > 0.0:
+		D.streak(c, h - dir * 24.0, h - dir * 6.0, FIRE, 0.9 * fire, 4.0)
+		D.streak(c, h - dir * 15.0, h - dir * 6.0, PALE, fire, 2.0)
+	for sd in [-1.0, 1.0]: c.draw_colored_polygon(PackedVector2Array([h - dir * 3.0 + nr * 2.5 * sd, h - dir * 8.0 + nr * 5.5 * sd, h - dir * 7.0 + nr * 2.0 * sd]), Color("c8903c"))
+	c.draw_colored_polygon(PackedVector2Array([h + dir * 9.0, h + dir * 4.0 + nr * 3.0, h - dir * 7.0 + nr * 3.0, h - dir * 7.0 - nr * 3.0, h + dir * 4.0 - nr * 3.0]), Color("d84038"))
+	c.draw_line(h + dir * 2.5 + nr * 3.0, h + dir * 2.5 - nr * 3.0, PALE, 1.5)
 
 ## 모은 별: 기체 아래 작은 별 다섯 (에이스 타임에는 금빛 고리가 남은 시간을 보인다)
 func _draw_stars(c: CanvasItem, g, p) -> void:

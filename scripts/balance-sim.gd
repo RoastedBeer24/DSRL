@@ -3,6 +3,7 @@
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
+#         뒤에 [잴 방식들] [카드 id,...] 를 붙일 수 있다 (예: dps1 focus,fdash javelin,triple. 방식은 _measure 의 설명)
 #   audit [보스 id 일부] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
 #   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
 #   relic: 보스 전리품·진화 카드를 하나씩(진화는 재료 최대 포함) 고른 화력과, 진화·전리품이 제시에 꼭 들어가는지 본다
@@ -56,7 +57,7 @@ func _init() -> void:
 	if args.size() > 2 and args[2].begins_with("dps"):
 		for id in ids:
 			if args[2] == "dps6": _dps6(id, seeds)
-			elif args[2] == "dps1": _dps1(id)
+			elif args[2] == "dps1": _dps1(id, args[3].split(",") if args.size() > 3 else ["far", "near"], args[4] if args.size() > 4 else "")
 			else: _dps(id, args[2] == "dpsmax")
 		Content.release()
 		quit()
@@ -245,11 +246,11 @@ func _danger(g, pos: Vector2, hr: float) -> float:
 func _bot(g, p) -> Dictionary:
 	return Bot.decide(g, p, {"dash_farm": dash_farm})
 
-# 순수 화력 (dps: 강화 없음, dpsmax: 모든 강화 최대): 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110)에 서서 20초 동안 준 피해. 강화 없음.
+# 순수 화력 (dps: 강화 없음, dpsmax: 모든 강화 최대): 무적으로 첫 보스 밑(멀리 y 400, 가까이 보스+110, focus·dash·ndash·fdash 는 _measure 안의 설명)에 서서 20초 동안 준 피해. 강화 없음.
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.
 func _dps(id: String, maxed := false) -> void:
 	var line := "%-9s" % id
-	for mode in ["far", "near", "sway"]:
+	for mode in ["far", "near", "sway", "focus", "dash", "ndash", "fdash"]:
 		var picks: Array = []
 		if maxed:
 			var g0 = Run.new(app, [_char(id)], 1000)
@@ -264,17 +265,20 @@ func _char(id: String):
 	return null
 
 ## 한 판 몫(6번) 강화를 제시 규칙대로 뽑아 공격 카드를 고르고 화력을 잰다. 고른 카드도 찍는다
-func _dps1(id: String) -> void:
+func _dps1(id: String, modes: Array, only: String) -> void:
 	var base := {}
-	for mode in ["far", "near"]: base[mode] = _measure(id, mode, [], 1000)
+	for mode in modes: base[mode] = _measure(id, mode, [], 1000)
 	var g0 = Run.new(app, [_char(id)], 1000)
 	for u in g0.me.upgrades:
-		if u.get("cat", "atk") != "atk" or str(u.get("branch", "")).begins_with("버스트"): continue
+		if only != "" and not only.split(",").has(u.id): continue
+		if only == "" and (u.get("cat", "atk") != "atk" or str(u.get("branch", "")).begins_with("버스트")): continue
 		var picks: Array = []
 		for i in u.get("max", 1): picks.append(u.id)
-		var f: float = _measure(id, "far", picks, 1000)
-		var n: float = _measure(id, "near", picks, 1000)
-		print("  %-9s %-14s far %5.1f (%+4.0f%%)  near %5.1f (%+4.0f%%)" % [id, u.id + "x" + str(u.get("max", 1)), f, (f / base.far - 1.0) * 100.0, n, (n / base.near - 1.0) * 100.0])
+		var line := "  %-9s %-14s" % [id, u.id + "x" + str(u.get("max", 1))]
+		for mode in modes:
+			var v: float = _measure(id, mode, picks, 1000)
+			line += "  %s %5.1f (%+4.0f%%)" % [mode, v, (v / base[mode] - 1.0) * 100.0]
+		print(line)
 
 func _relic(id: String) -> void:
 	var b: float = _measure(id, "far", [], 1000)
@@ -338,10 +342,17 @@ func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
 		while t < 120.0 and ft < 20.0:
 			var c := {"ax": 0.0, "ay": 0.0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.UP, "burst": false, "pause": false}
 			if g.boss:
-				var wy: float = 400.0 if mode == "far" else g.boss.y + 110.0
+				var wy: float = 400.0 if mode in ["far", "focus", "dash"] else g.boss.y + (62.0 if mode in ["ndash", "fdash"] else 110.0)
 				var wx: float = g.boss.x + (30.0 * sin(t * 2.0) if mode == "sway" else 0.0)
 				var d := Vector2(wx - p.x, wy - p.y)
 				if d.length() > 2.0: c.ax = d.normalized().x; c.ay = d.normalized().y
+			# focus: 멀리서 저속 1.6초 → 0.2초 풀기를 되풀이. dash: 멀리서 2초마다 좌우로 대시.
+			# ndash·fdash: 보스 바로 밑(+62)에서 2초마다 보스 쪽으로 대시하고 물러난다 (fdash 는 대시할 때 저속)
+			if mode == "focus": c.focus = fmod(t, 1.8) < 1.6
+			elif mode in ["dash", "ndash", "fdash"] and g.boss:
+				c.dash_dir = Vector2.UP if mode != "dash" else (Vector2.LEFT if int(t / 2.0) % 2 == 0 else Vector2.RIGHT)
+				c.focus = mode == "fdash" and fmod(t, 2.0) > 1.8
+				c.dash = fmod(t, 2.0) > 2.0 - C.STEP * 1.5
 			var before: float = g.boss.hp if g.boss else 0.0
 			g.update(C.STEP, c)
 			g.out.clear()

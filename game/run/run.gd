@@ -129,6 +129,7 @@ class Player:
 	var deny_dash := false       # 지금 대시 금지 구역 안에 있다 (자기 기체만 따진다. HUD 와 그림이 본다)
 	var deny_focus := false      # 지금 저속 금지 구역 안에 있다
 	var zone_sp := 1.0           # 금지 구역의 이동 속도 배율
+	var kit_sp := 1.0            # 캐릭터가 스스로 거는 이동 속도 배율 (리베타 에이스 타임. 캐릭터의 update 가 매 갱신 정한다)
 	var zone_push := Vector2.ZERO  # 바람 구역이 미는 속도 (대시 중에는 밀리지 않는다)
 	var frost := 0.0             # 쌓인 서리 0~1 (보스의 frost 페이즈. 자기 기체만)
 	var frost_q := Vector2.ZERO  # 바로 전 걸음의 자리 (움직였는지 보려고)
@@ -717,7 +718,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var ax: float = mv.x
 			var ay: float = mv.y
 			var foc: bool = ctrl.focus and not p.deny_focus
-			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.mods.spd
+			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.kit_sp * p.mods.spd
 			if ice > 0.0:
 				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
 				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag * p.zone_sp / dt

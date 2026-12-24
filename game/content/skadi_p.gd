@@ -1,6 +1,6 @@
 # 스카디 — 설원의 사냥꾼 (보스였던 캐릭터). 오로라 빙하 성채 바깥 설원의 파수꾼. 결투가 아니라 사냥을 한다.
 # 키트: 얼음 화살(적을 쫓는다. 맞을 때마다 '사냥감 표식'이 조여든다) / 저격(표식이 다 조이면 숨을 멈추고 한 발) /
-#       흰 늑대 둘(기체 가까이 있는 사냥감을 문다. 멀면 곁을 걷는다) / 도약(뛴 자리에 덫을 남긴다. 졸개는 묶고 보스는 약해진다) /
+#       흰 늑대 둘(기체 가까이 있는 사냥감을 문다. 멀면 곁을 걷는다) / 도약(뛴 자리에 덫을 남긴다. 밟거나 시간이 다 되면 터지며 쫓는 얼음 파편을 낸다. 졸개는 묶고 보스는 약해진다) /
 #       버스트 '하늘 사냥'(늑대 울음이 탄을 지우고, 화살비가 쏟아지고, 마지막 한 발. 그동안 늑대는 어디까지든 쫓아가 문다).
 # 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 이펙트는 보스 것(skadi-*)을 같이 쓴다.
 # 양쪽 화면에서 똑같이 돈다: 모습은 각자 그리고 피해·느림·묶기·취약은 g.hurt·g.slow·g.stun·g.vuln 이 호스트에서만 준다.
@@ -35,8 +35,9 @@ const ARROW := {"gap": 0.17, "dmg": 5.8, "sp": 430.0, "turn": 5.6, "kick": 0.2, 
 const PREY := {"need": 12, "keep": 2.6, "aim": 0.3, "dmg": 66.0, "sp": 980.0, "pen": 2, "r": 6.0}
 # ── 흰 늑대: 기체에서 range 안의 사냥감(표식이 가장 많은 적)을 bite 초마다 dmg 로 문다 (임시값)
 const WOLF := {"n": 2, "range": 185.0, "sp": 330.0, "bite": 0.8, "dmg": 6.8, "sc": 0.62}
-# ── 대시 도약: 뛴 자리에 덫. arm 초 뒤부터 life 초까지, 적이 r 안에 들면 닫힌다: 피해 dmg, 졸개는 stun 초 묶이고 보스는 vuln_t 초 동안 받는 피해 +vuln_k (임시값)
-const TRAP := {"arm": 0.25, "life": 7.0, "r": 13.0, "dmg": 26.0, "stun": 1.6, "vuln_t": 2.5, "vuln_k": 0.1, "max": 4}
+# ── 대시 도약: 뛴 자리에 덫. arm 초 뒤부터 적이 r 안에 들거나, 밟히지 않은 채 fuse 초가 지나면 터진다:
+#    둘레 boom 안의 적에게 피해 dmg, 졸개는 stun 초 묶이고 보스는 vuln_t 초 동안 받는 피해 +vuln_k. 적을 쫓는 얼음 파편 n 발(하나 shard)이 튄다 (임시값)
+const TRAP := {"arm": 0.25, "fuse": 2.0, "r": 13.0, "boom": 24.0, "dmg": 18.0, "stun": 1.6, "vuln_t": 2.5, "vuln_k": 0.1, "max": 4, "n": 6, "shard": 4.5}
 # ── 버스트 하늘 사냥 (임시값). rain 발이 dur 초 동안 떨어진다(표적이 warn 초 먼저 보인다): 둘레 r 에 dmg, 탄을 지운다.
 #   끝나면 가장 강한 적에게 마지막 한 발 last. frenzy 초 동안 늑대가 거리와 상관없이 문다
 const SKY := {"rain": 28, "dur": 1.7, "warn": 0.28, "r": 17.0, "dmg": 9.0, "clear": 22.0, "last": 165.0, "frenzy": 6.0, "delay": 0.45}
@@ -68,7 +69,7 @@ var info := {
 		["고유", "사냥감 표식. 화살 12발이면 표식이 잠기고, 잠깐 숨을 멈춘 뒤 꿰뚫는 저격 한 발이 나간다. 한동안 맞히지 못하면 표식이 풀린다."],
 		["고유", "흰 늑대 둘. 가까운 사냥감에게 달려들어 문다. 멀리 있으면 곁을 따라 걷는다."],
 		["버스트", "하늘 사냥. 늑대 울음이 둘레의 탄을 지우고, 화살비가 쏟아진 뒤 마지막 한 발이 가장 강한 적에게 꽂힌다. 한동안 늑대들은 어디까지든 쫓아가 문다."],
-		["대시", "도약. 뛰어오른 자리에 덫을 남긴다. 밟은 적은 묶이고, 보스는 잠깐 약해진다."],
+		["대시", "도약. 뛰어오른 자리에 덫을 남긴다. 적이 밟거나 2초가 지나면 터지며 적을 쫓는 얼음 파편을 흩뿌린다. 터질 때 가까이 있던 적은 묶이고, 보스는 잠깐 약해진다."],
 	],
 }
 
@@ -100,7 +101,7 @@ func upgrades() -> Array:
 			"desc": func(lv): return "늑대 울음에 화면의 적이 %.1f초 동안 %d%% 느려진다." % [HOWL.slow_t, roundi(HOWL.slow_k * 100.0)] if lv == 1 \
 				else "%.1f초 뒤 한 번 더 울어 둘레의 탄을 지운다." % HOWL.again},
 		{"id": "doubletrap", "branch": "대시", "name": "겹덫", "max": 2, "cat": "def",
-			"desc": func(lv): return "내려앉은 자리에도 덫을 하나 더 놓는다." if lv == 1 else "덫이 닫힐 때 둘레 %d 안의 적 탄을 지운다." % TRAPS.clear},
+			"desc": func(lv): return "내려앉은 자리에도 덫을 하나 더 놓는다." if lv == 1 else "덫이 터질 때 둘레 %d 안의 적 탄을 지운다." % TRAPS.clear},
 		{"id": "leapshot", "branch": "대시 · 변형", "name": "뛰어 쏘기", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "가장 높이 뛴 순간 화살 %d발을 부채로 쏜다(한 발 피해 %d, 표식도 새긴다)." % [LEAP.n, LEAP.dmg]},
 		# 진화: 동상 + 매의 눈을 모두 최대로 모으면 나온다
@@ -366,19 +367,28 @@ func _update_traps(g, p, dt: float) -> void:
 		z.t += dt
 		if z.t < TRAP.arm: continue
 		var q := Vector2(z.x, z.y)
-		for e in g.foes:
-			if e.dead or q.distance_to(Vector2(e.x, e.y)) > TRAP.r + e.r: continue
+		if z.t >= TRAP.fuse or g.foes.any(func(e): return not e.dead and q.distance_to(Vector2(e.x, e.y)) < TRAP.r + e.r):
 			z.t = 999.0
-			g.hurt(e, TRAP.dmg, p.idx, "dash")
-			if e.boss: g.vuln(e, TRAP.vuln_t, TRAP.vuln_k)
-			else: g.stun(e, TRAP.stun)
-			_vfx(g, p, "skadi-snap", z.x, z.y, 0.0, 1.0)
-			_sfx(g, "tick", 0.05, 1.0)
-			if p.up.doubletrap >= 2:
-				for b in g.bul:
-					if not b.dead and q.distance_to(Vector2(b.x, b.y)) < TRAPS.clear + b.b.r: g.block_bullet(b)
-			break
-	k.traps = k.traps.filter(func(z): return z.t < TRAP.life)
+			_trap_burst(g, p, q)
+	k.traps = k.traps.filter(func(z): return z.t < TRAP.fuse)
+
+## 덫이 터진다: 가까운 적을 묶고(보스는 약해지고), 쫓는 얼음 파편이 둘레로 튄다
+func _trap_burst(g, p, q: Vector2) -> void:
+	for e in g.foes:
+		if e.dead or q.distance_to(Vector2(e.x, e.y)) > TRAP.boom + e.r: continue
+		g.hurt(e, TRAP.dmg, p.idx, "dash")
+		if e.dead: continue
+		if e.boss: g.vuln(e, TRAP.vuln_t, TRAP.vuln_k)
+		else: g.stun(e, TRAP.stun)
+	for i in TRAP.n:
+		g.add_shot({"x": q.x, "y": q.y, "ang": UP + (i + 0.5) * TAU / TRAP.n, "sp": 300.0, "dmg": TRAP.shard, "r": 4.0, "turn": 7.5, "range": 420.0, "life": 2.4,
+			"owner": p.idx, "src": "dash", "sc": 0.8, "draw": p.kit.draw_arrow})
+	_vfx(g, p, "skadi-snap", q.x, q.y, 0.0, 1.0)
+	_vfx(g, p, "sigrip-shatter", q.x, q.y, 0.0, 0.9)
+	_sfx(g, "pop", 0.05, 0.8)
+	if p.up.doubletrap >= 2:
+		for b in g.bul:
+			if not b.dead and q.distance_to(Vector2(b.x, b.y)) < TRAPS.clear + b.b.r: g.block_bullet(b)
 
 # ══ 버스트: 하늘 사냥
 func burst(g, p) -> void:
@@ -449,8 +459,11 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var ts: Dictionary = g.A.fx["skadi-trap"]
 	for z in k.traps:
-		if z.t > TRAP.life: continue
-		var a: float = clampf(z.t / TRAP.arm, 0.0, 1.0) * clampf((TRAP.life - z.t) / 0.8, 0.0, 1.0)
+		if z.t > TRAP.fuse: continue
+		var a: float = clampf(z.t / TRAP.arm, 0.0, 1.0)
+		# 터질 때가 가까우면 하늘빛 고리가 덫으로 조여든다
+		var u: float = clampf((z.t - TRAP.fuse + 0.8) / 0.8, 0.0, 1.0)
+		if u > 0.0: D.ring(c, Vector2(z.x, z.y), lerpf(TRAP.boom, 8.0, u), ICE, 0.3 + 0.6 * u, 0.0, TAU, 1.2)
 		D.fx_frame(c, ts, D.loop_frame(g, ts), z.x, z.y, 0.9, Color(1, 1, 1, a))
 	if not k.sky.is_empty():
 		for h in k.sky.hits:

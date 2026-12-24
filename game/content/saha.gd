@@ -1,5 +1,7 @@
 # 사하 — 자칼 귀 도적. 네페르와 함께 자란 보물 사냥꾼 (GDD 3.5). 해금 캐릭터. 전투 수치는 초안·임시다.
-# 휜 단검을 던지면 앞으로 날아갔다가 사하에게 돌아온다. 가고 올 때 모두 적을 벤다. 저속 중에는 더 멀리 곧게 던진다.
+# 휜 칼날을 던지면 앞으로 날아갔다가 사하에게 돌아온다. 가고 올 때 모두 적을 벤다.
+# 저속(집중) 중에는 칼날을 던지지 않고 쥐고 있다가, 대시할 때 함께 휘두른다: 대시 피해가 커지고 길 위의 탄을 벤다.
+# 휘두른 칼날은 도착한 자리에 남아 적만 갈다가 돌아온다. 돌아올 때까지 칼날을 쓸 수 없다 (대시는 된다).
 # 대시는 모래바람을 일으키는 돌진이다. 지나가며 닿은 적을 벤다.
 # 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/saha-*.js → assets/fx/. 대시 모래바람은 saha-sand).
 extends RefCounted
@@ -19,6 +21,9 @@ var dash := {"kind": "charge"}
 # 돌진하며 닿은 적 하나당 피해(대시 한 번에 한 번)와 닿는 반지름 (기본 공격 약 1초치, 임시값)
 const DASH_DMG := 45.0
 const DASH_R := 12.0
+# 칼날 대시: 대시 피해에 dmg 를 더하고 닿는 반지름 r. 대시하는 동안 둘레 clear 안의 탄을 벤다.
+# 도착한 자리에 t 초 남아 중심에서 off 떨어져 돌며 하나가 초당 dps (탄은 지우지 않는다). 돌아오며 한 번 더 벤다(back) (임시값)
+const DBLADE := {"dmg": 28.0, "r": 20.0, "clear": 24.0, "t": 1.5, "off": 9.0, "dps": 22.0, "hit": 9.0, "back": 4.0, "side": 14.0}
 # 단검 한 자루의 피해 (한 번에 1·2·3자루일 때). 자루가 늘면 한 자루는 조금 약해진다
 const DAGGER := [10.5, 9.5, 9.0]
 # 돌아오는 칼날 한 번 벨 때의 피해. 가까이 붙었을 때의 덤이라 멀리서 쏘는 단검보다 작게 잡는다 (scripts/balance-sim.gd 의 dps 로 맞춘다)
@@ -29,8 +34,8 @@ const BLADE_GAP := 0.32
 const MARK := {"n": 3, "t": 4.0, "dmg": 12.0, "dagger": 9.0, "coin": 10}
 const PICK := {"r": 28.0, "coin": 10}
 const PREY := {"frenzy": 1.0}
-const ORBIT := {"t": 0.8, "r": 50.0, "r_focus": 30.0}
-const SAW := {"t": 1.2, "dps": 50.0, "gap": 0.6, "max": 4}
+const ORBIT := {"t": 0.8, "r": 50.0, "stay": 16.0, "hit": 16.0}                 # stay·hit: 남은 칼날이 도는 반지름과 닿는 반지름
+const SAW := {"t": 1.2, "dps": 50.0, "gap": 0.6, "max": 4, "stay_t": 1.0, "stay_k": 1.5}   # stay_*: 남은 칼날의 시간(더함)과 피해 배율
 const CATCH := {"cd": 0.6, "r": 22.0}
 const THIEF := {"max": 4, "per_s": 2, "dmg": 12.0}
 const MIRAGE := {"t": 4.0, "dx": 40.0, "k": 0.8}
@@ -46,12 +51,12 @@ var quotes := {"win": "\"보물은 내 거~ 아, 네페르 몫도 조금은 남�
 var info := {
 	"world": "태양의 사막 하늘",
 	"intro": "자칼 귀의 도적을 자칭하는 사막의 모험가. 허리에 휜 단검 두 자루를 차고 옛 유적을 누비며 보물을 찾는다. 함께 자란 네페르가 '두 번째 해'에 홀리자 그를 구하러 나섰다. 처음 보는 하늘이 궁금하기도 하고.",
-	"trait": "칼날이 가고 오며 두 번 벤다. 적과 사하 사이에 서면 왕복으로 갈아 낸다. 모래바람 돌진으로 적을 뚫고 지나가며 벤다.",
+	"trait": "칼날이 가고 오며 두 번 벤다. 저속으로 칼날을 쥐었다가 돌진하면 길 위의 적과 탄을 함께 베고 지나간다.",
 	"skills": [
 		["기본 공격", "던지는 단검. 쉬지 않고 날아가 멀리 있는 적까지 따라가 꽂힌다."],
-		["보조", "돌아오는 칼날. 앞으로 날아갔다가 사하에게 돌아오며, 가고 올 때 모두 적을 꿰뚫는다."],
+		["보조", "돌아오는 칼날. 앞으로 날아갔다가 사하에게 돌아오며, 가고 올 때 모두 적을 꿰뚫는다. 저속 중에는 던지지 않고 쥐고 있는다."],
 		["버스트", "모래 회오리. 거대한 회오리가 위로 나아가며 탄을 휘감아 지우고 적을 갈아 낸다."],
-		["대시", "모래바람 돌진. 모래바람을 일으키며 빠르게 지나가고, 닿은 적을 벤다. 대시 중에는 무적이다."],
+		["대시", "모래바람 돌진. 모래바람을 일으키며 빠르게 지나가고, 닿은 적을 벤다. 저속 중에 돌진하면 칼날도 함께 휘둘러 더 크게 베고 길 위의 탄을 지운다. 칼날은 도착한 자리에 잠시 남아 적을 갈다가 돌아오고, 그때까지는 칼날을 쓸 수 없다."],
 	],
 }
 
@@ -64,13 +69,13 @@ func upgrades() -> Array:
 		{"id": "prey", "branch": "기본", "cat": "atk", "name": "사냥꾼의 촉", "max": 2,
 			"desc": func(lv): return "단검이 체력이 가장 적은 적을 노리고, 쓰러뜨리면 단검 한 자루가 바로 더 날아간다." + (" 그리고 1초 동안 단검을 두 배로 빨리 던진다." if lv >= 2 else "")},
 		{"id": "orbit_blade", "branch": "보조 · 변형", "cat": "atk", "name": "휘도는 칼날", "max": 1, "excl": ["sand_saw"],
-			"desc": func(_lv): return "칼날이 곧게 왕복하지 않고 좌우로 크게 원을 그리며 휩쓸고 돌아온다."},
+			"desc": func(_lv): return "칼날이 곧게 왕복하지 않고 좌우로 크게 원을 그리며 휩쓸고 돌아온다. 돌진 자리에 남은 칼날도 더 넓게 돈다."},
 		{"id": "sand_saw", "branch": "보조 · 변형", "cat": "atk", "name": "모래 칼날", "max": 1, "excl": ["orbit_blade"],
-			"desc": func(_lv): return "칼날이 돌아오지 않고 멀리 박혀 1.2초 동안 제자리에서 돌며 갈아 낸다. 던지는 간격은 길어진다."},
+			"desc": func(_lv): return "칼날이 돌아오지 않고 멀리 박혀 1.2초 동안 갈아 낸다. 던지는 간격은 길어진다. 돌진 자리의 칼날은 %d초 더 남고 피해 +%d%%." % [SAW.stay_t, roundi((SAW.stay_k - 1.0) * 100.0)]},
 		{"id": "catch_throw", "branch": "보조", "cat": "atk", "name": "받아 던지기", "max": 2,
 			"desc": func(lv): return "돌아온 칼날을 받자마자 단검을 날린다." + (" 받는 순간 둘레의 적 탄도 베어 지운다." if lv >= 2 else "")},
 		{"id": "thief_hand", "branch": "특성", "cat": "atk", "name": "도둑의 손", "max": 1,
-			"desc": func(_lv): return "스친 탄을 훔쳐 쥐었다가(최대 4발) 다음 칼날과 함께 금빛 탄으로 되던진다(피해 %d)." % THIEF.dmg},
+			"desc": func(_lv): return "스친 탄을 훔쳐 쥐었다가(최대 4발) 다음 칼날이나 칼날 돌진과 함께 금빛 탄으로 되던진다(피해 %d)." % THIEF.dmg},
 		{"id": "mirage", "branch": "버스트 · 변형", "cat": "def", "name": "신기루", "max": 1, "excl": ["sand_pit"],
 			"desc": func(_lv): return "회오리 대신 4초 동안 신기루 분신 둘이 양옆에서 단검을 던지고, 적의 조준을 끌어간다."},
 		{"id": "sand_pit", "branch": "버스트 · 변형", "cat": "atk", "name": "모래 지옥", "max": 1, "excl": ["mirage"],
@@ -78,7 +83,7 @@ func upgrades() -> Array:
 		{"id": "plunder", "branch": "버스트", "cat": "util", "name": "약탈", "max": 2,
 			"desc": func(lv): return "버스트로 지운 탄이 금화가 되고 버스트 게이지를 조금 되돌려 준다." + (" 끝날 때 금화 탄을 쏟아 던진다." if lv >= 2 else "")},
 		{"id": "shadow_step", "branch": "대시 · 변형", "cat": "atk", "name": "그림자 밟기", "max": 1,
-			"desc": func(_lv): return "돌진으로 적을 베면 곧바로 다시 돌진할 수 있다(연속 세 번까지). 돌진 피해는 조금 준다."},
+			"desc": func(_lv): return "돌진으로 적을 베면 곧바로 다시 돌진할 수 있다(연속 세 번까지). 남겨 둔 칼날도 따라온다. 돌진 피해는 조금 준다."},
 		{"id": "sand_trail", "branch": "대시", "cat": "util", "name": "모래 발자국", "max": 2,
 			"desc": func(lv): return "돌진한 길에 모래바람이 2초 남아 적 탄을 옆으로 밀어낸다." + (" 모래바람을 지난 단검·칼날은 피해 +40%." if lv >= 2 else "")},
 		# 진화: 표식 단검과 받아 던지기를 모두 최대로 모으면 나온다
@@ -89,7 +94,7 @@ func upgrades() -> Array:
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "coin_cd": 0.0, "n": 0, "blades": [], "storms": [], "dash_hit": {}, "sand_n": 0,
 		"marks": {}, "frenzy": 0.0, "catch_cd": 0.0, "held": 0, "steal_t": 0.0, "steal_n": 0, "mirage": 0.0, "decoys": [],
-		"pit": {}, "plunder_t": 0.0, "plunder_n": 0, "chain": 0, "trails": []}
+		"pit": {}, "plunder_t": 0.0, "plunder_n": 0, "chain": 0, "trails": [], "hold": false, "db": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_blade = func(c, s): D.fx_frame(c, fxs["saha-blade"], D.loop_frame(g, fxs["saha-blade"], s.seed), s.x, s.y, s.get("sc", 1.0))
@@ -152,10 +157,10 @@ func _throw(g, p, ang: float, side: float) -> void:
 	var k: Dictionary = p.kit
 	k.n += 1
 	var s := {"x": p.x, "y": p.y - 10.0, "ang": ang, "sp": 380.0, "dmg": BLADE_DMG, "r": 5.5, "pen": 99, "sc": 1.0, "seed": k.n % 6,
-		"owner": p.idx, "src": "sub", "draw": k.draw_blade, "out": 0.55 * (1.3 if p.focus_in else 1.0), "back": false, "life": 3.0, "side": side}
+		"owner": p.idx, "src": "sub", "draw": k.draw_blade, "out": 0.55, "back": false, "life": 3.0, "side": side}
 	if p.up.orbit_blade > 0:
 		s.sp = 0.0
-		s.orbit = ORBIT.r_focus if p.focus_in else ORBIT.r
+		s.orbit = ORBIT.r
 		s.life = ORBIT.t
 	elif p.up.sand_saw > 0:
 		s.out *= 1.8
@@ -163,6 +168,77 @@ func _throw(g, p, ang: float, side: float) -> void:
 		s.on_hit = k.saw_hit
 	g.add_shot(s)
 	k.blades.append(s)
+
+## 도둑의 손: 쥔 탄을 금빛 탄으로 되던진다
+func _throw_held(g, p) -> void:
+	var k: Dictionary = p.kit
+	for i in k.held:
+		g.add_shot(_dagger(g, p, p.x, p.y - 8.0, UP + (i - (k.held - 1) / 2.0) * 0.4, 0,
+			{"dmg": THIEF.dmg, "gold": true, "sc": 1.3, "mod": Color(1.4, 1.2, 0.5)}))
+	k.held = 0
+
+## 칼날 돌진 시작: 칼날 둘이 몸 양옆에 붙어 함께 나간다 (이미 남아 있으면 그 칼날이 따라온다)
+func _dash_blades(g, p) -> void:
+	var k: Dictionary = p.kit
+	if k.db.is_empty():
+		for i in 2:
+			k.n += 1
+			var s := {"x": p.x, "y": p.y, "ang": UP, "sp": 0.0, "dmg": 0.0, "r": -999.0, "sc": 1.35, "seed": k.n % 6, "owner": p.idx, "src": "sub",
+				"draw": k.draw_blade, "side": -1.0 if i == 0 else 1.0}
+			g.add_shot(s)
+			k.db.append(s)
+	for s in k.db:
+		s.st = "dash"
+		s.r = -999.0
+		s.sp = 0.0
+
+## 도착: 그 자리에 남아 적만 간다
+func _stay_blades(p) -> void:
+	var k: Dictionary = p.kit
+	var saw: bool = p.up.sand_saw > 0
+	for s in k.db:
+		s.st = "stay"
+		s.at = p.dash_to
+		s.left = DBLADE.t + (SAW.stay_t if saw else 0.0)
+		s.off = ORBIT.stay if p.up.orbit_blade > 0 else DBLADE.off
+		s.r = ORBIT.hit if p.up.orbit_blade > 0 else DBLADE.hit
+		s.pierce = true
+		s.erase("sanded")
+		s.sc = 1.35 if p.up.orbit_blade <= 0 else 1.9
+		s.dmg = DBLADE.dps * (SAW.stay_k if saw else 1.0)
+
+func _update_dash_blades(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if k.db.is_empty(): return
+	for s in k.db:
+		match s.st:
+			"dash":
+				var nr: Vector2 = (p.dash_to - p.dash_from).normalized().orthogonal() * s.side * DBLADE.side
+				s.x = p.x + nr.x
+				s.y = p.y + nr.y
+			"stay":
+				var th: float = g.time * 11.0 + (PI if s.side > 0.0 else 0.0)
+				s.x = s.at.x + cos(th) * s.off
+				s.y = s.at.y + sin(th) * s.off
+				s.left -= dt
+				if s.left <= 0.0:
+					s.st = "back"
+					s.pierce = false
+					s.pen = 99
+					s.skip = {}
+					s.dmg = DBLADE.back
+					s.v = 120.0
+					s.r = 5.5
+			"back":
+				# 직접 옮긴다: 장면이 바뀌며 탄 목록이 비워져도 반드시 돌아와 다시 쓸 수 있게
+				s.v = minf(560.0, s.v + 1100.0 * dt)
+				var np: Vector2 = Vector2(s.x, s.y).move_toward(Vector2(p.x, p.y), s.v * dt)
+				s.x = np.x
+				s.y = np.y
+				if np.distance_to(Vector2(p.x, p.y)) < 12.0:
+					s.dead = true
+					_catch(g, p)
+	k.db = k.db.filter(func(s): return not s.dead)
 
 ## 도적의 칼춤: 표식이 터진 적에게서 칼날 하나가 돌아오는 길로 튀어나온다 (받으면 받아 던지기가 걸린다)
 func _dance_blade(g, p, e) -> void:
@@ -184,21 +260,20 @@ func update(g, p, dt: float) -> void:
 		k.marks[id].t -= dt
 		if k.marks[id].t <= 0.0: k.marks.erase(id)
 	# 보조: 돌아오는 칼날 (변형: 휘도는 칼날, 모래 칼날)
+	# 저속 중에는 쥐고 있고, 대시 자리에 남긴 칼날이 돌아올 때까지 던질 칼날이 없다. 대시하는 동안에는 focus_in 이 꺼지므로 대시 전의 상태를 이어 간다
+	if p.dash_t <= 0.0: k.hold = p.focus_in
+	_update_dash_blades(g, p, dt)
 	k.fire_cd -= dt
-	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
+	if not p.firing or k.hold or not k.db.is_empty(): k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
 		k.fire_cd += SAW.gap if p.up.sand_saw > 0 else BLADE_GAP
-		var fan: float = 0.12 if p.focus_in else 0.42
+		var fan := 0.42
 		var stuck: int = k.blades.filter(func(s): return s.get("stuck", false)).size()
 		if p.up.sand_saw <= 0 or stuck <= SAW.max - 2:
 			for i in 2:
 				var o: float = -1.0 if i == 0 else 1.0
 				_throw(g, p, UP + o * fan * 0.5, o)
-		# 도둑의 손: 쥔 탄을 칼날과 함께 금빛 탄으로 되던진다
-		for i in k.held:
-			g.add_shot(_dagger(g, p, p.x, p.y - 8.0, UP + (i - (k.held - 1) / 2.0) * 0.4, 0,
-				{"dmg": THIEF.dmg, "gold": true, "sc": 1.3, "mod": Color(1.4, 1.2, 0.5)}))
-		k.held = 0
+		_throw_held(g, p)
 	for s in k.blades:
 		if s.dead: continue
 		if s.has("orbit"):
@@ -369,6 +444,17 @@ func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.dash_hit = {}
 	k.sand_n = 0
+	# 칼날 돌진: 저속 중이고 칼날을 쥐고 있을 때. 그림자 밟기로 이어 달리면 남은 칼날도 따라온다.
+	# 저속 여부는 상대 화면에서 한 박자 늦을 수 있어, 자기 기체에서 정하고 상대에게 알린다
+	if not p.local: return
+	if (k.hold and k.db.is_empty()) or (k.chain > 0 and not k.db.is_empty() and k.db.all(func(s): return s.st == "stay")):
+		_dash_blades(g, p)
+		g.kit_tell(p, ["db"])
+
+func on_kit(g, p, d: Array) -> void:
+	if d[0] != "db": return
+	_dash_blades(g, p)
+	if p.dash_t <= 0.0: _stay_blades(p)     # 늦게 도착했다: 대시가 이미 끝났으면 바로 남긴다
 
 ## 돌진 중 매 프레임: 지나간 길에 모래바람을 남기고, 닿은 적을 한 번씩 벤다 (피해는 g.hurt 가 호스트에서만 준다)
 func dash_tick(g, p, k: float) -> void:
@@ -378,14 +464,27 @@ func dash_tick(g, p, k: float) -> void:
 		kit.sand_n += 1
 		var q: Vector2 = p.dash_from.lerp(p.dash_to, (kit.sand_n - 0.5) / 5.0)
 		g.add_fx("saha-sand", q.x, q.y)
+	var bl: bool = _blading(kit)
+	if bl:
+		for b in g.bul:
+			if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < DBLADE.clear + b.b.r:
+				g.dash_dodge(p, b)      # 벤 탄도 대시로 피한 탄처럼 게이지가 된다
+				g.block_bullet(b)
 	for e in g.foes:
 		if e.dead or kit.dash_hit.has(e.id): continue
-		if Vector2(e.x - p.x, e.y - p.y).length() < DASH_R + e.r:
+		if Vector2(e.x - p.x, e.y - p.y).length() < (DBLADE.r if bl else DASH_R) + e.r:
 			kit.dash_hit[e.id] = true
-			g.hurt(e, SHADOW.dmg if p.up.shadow_step > 0 else DASH_DMG, p.idx, "dash")
+			g.hurt(e, (SHADOW.dmg if p.up.shadow_step > 0 else DASH_DMG) + (DBLADE.dmg if bl else 0.0), p.idx, "dash")
 
-func on_dash_end(_g, p) -> void:
+## 지금 칼날이 대시와 함께 나가고 있는가
+func _blading(k: Dictionary) -> bool:
+	return not k.db.is_empty() and k.db[0].st == "dash"
+
+func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
+	if _blading(k):
+		_stay_blades(p)
+		_throw_held(g, p)
 	if p.up.sand_trail > 0: k.trails.append({"a": p.dash_from, "b": p.dash_to, "t": TRAIL.t})
 	# 그림자 밟기: 벤 적이 있으면 곧바로 다시 (연속 세 번까지)
 	if p.up.shadow_step > 0:
@@ -430,6 +529,14 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var wob: float = roundf(sin(g.time * 9.0 + dc.x) * 1.0)
 			var a: float = 0.45 * clamp(k.mirage * 2.0, 0.0, 1.0)
 			c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, dc.x + wob, dc.y), src, Color(1.0, 0.85, 0.45, a))
+	# 저속 중: 두 손에 쥔 칼날. 다음 돌진이 칼날 돌진이라는 표시
+	if k.hold and k.db.is_empty():
+		var bs: Dictionary = g.A.fx["saha-blade"]
+		for sg in [-1.0, 1.0]: D.fx_frame(c, bs, D.loop_frame(g, bs, 0 if sg < 0.0 else 3), p.x + sg * 15.0, p.y + 1.0, 0.9, Color(1, 1, 1, 1.0 if k.blades.is_empty() else 0.45))
+	# 칼날 돌진이 베는 자리
+	if _blading(k):
+		var dd: float = (p.dash_to - p.dash_from).angle()
+		D.ring(c, Vector2(p.x, p.y), DBLADE.clear, Color("ffd060"), 0.8, dd - 1.4, dd + 1.4, 2.0)
 	# 도둑의 손: 허리춤 금빛 점 / 그림자 밟기: 짙은 그림자
 	for i in k.held:
 		D.dot(c, Rect2(roundf(p.x) - 4.0 + i * 2.0, roundf(p.y) + 4.0, 1, 1), Color("ffd060"), 1.0)
