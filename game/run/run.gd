@@ -1281,7 +1281,8 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 	if owner >= 0 and owner < players.size() and not players[owner].relics.is_empty(): Relics.after_hurt(self, e, players[owner], src, dmg, base)
 	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)
 	if owner >= 0 and src != "burst": gain(players[owner], dmg * C.GAUGE.per_damage)
-	if e.hp <= 0.0: kill(e, owner)
+	# 맞은 뒤의 유물 효과가 이미 쓰러뜨렸으면 다시 쓰러뜨리지 않는다
+	if e.hp <= 0.0 and not e.dead and not (e.boss and e.state == "down"): kill(e, owner)
 
 # ══ 적 상태 (호스트가 건다. 게스트에는 그림용으로 알린다)
 ## t 초 묶는다. 보스는 묶이지 않는다
