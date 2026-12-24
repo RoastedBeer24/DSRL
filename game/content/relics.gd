@@ -8,7 +8,7 @@
 #   volley    every 초마다 가까운 적에게 유도탄 n 발.                         {every, n, dmg, sp, sz, col, pen?, up?}
 #   drone     기체 옆을 따라다니며 every 초마다 위로 곧게 쏜다.              {every, dmg, col}
 #   onhit     기본 공격(src main)이 맞히면 chance 확률로 상태.                 {chance, st: slow·vuln·stun, dur, k}
-#   chain     기본 공격이 every 번 맞힐 때마다 번개가 jumps 명에게 옮아간다.   {every, dmg, jumps, col}
+#   chain     기본 공격이 every 번 맞힐 때마다 번개가 jumps 명에게 옮아간다(없으면 보스에게 한 번 더).   {every, dmg, jumps, col}
 #   killburst 내가 잡은 적 자리에서 터진다.                                   {r, dmg, col}
 #   killshard 내가 잡은 적 자리에서 혼 조각이 다음 적에게 날아간다.            {dmg, col}
 #   heartkill 일반 적을 every 마리 잡을 때마다 하트가 떨어진다.                {every}
@@ -164,7 +164,11 @@ static func after_hurt(g, e, p, src: String, dmg := 0.0, base := 0.0) -> void:
 						var d: float = Vector2(f.x - from.x, f.y - from.y).length()
 						if d < bd:
 							bd = d; best = f
-					if best == null: break
+					if best == null:
+						if i == 0 and e.boss:   # 옮아갈 적이 없으면 보스에게 한 번 더
+							r.list.append({"x": e.x + 16.0, "y": e.y - 34.0, "x2": e.x, "y2": e.y, "t": 0.0})
+							g.hurt(e, r.solo, p.idx, "relic")
+						break
 					hit[best.id] = true
 					r.list.append({"x": from.x, "y": from.y, "x2": best.x, "y2": best.y, "t": 0.0})
 					g.hurt(best, r.dmg, p.idx, "relic")
