@@ -7,6 +7,7 @@ extends SceneTree
 const C = preload("res://game/core/cfg.gd")
 const UI = preload("res://game/core/ui.gd")
 const Content = preload("res://game/content/index.gd")
+const Loot = preload("res://game/content/loot.gd")
 const Shop = preload("res://game/content/shop.gd")
 const Story = preload("res://game/core/story.gd")
 const Inp = preload("res://game/core/inp.gd")
@@ -55,16 +56,23 @@ func _init() -> void:
 			chk("미리보기 차원 버튼", "차원 · " + nh.name, "s", 112.0)
 	for c in Content.characters():
 		chk("미리보기 캐릭터·시간", "%s · %.0f초" % [c.name, 999.0], "s", 110.0)
-	# 강화 카드 (upgrade.gd): 폭 254, 높이 84, 설명은 42 에서 시작해 줄마다 13
+	# 강화 카드 (upgrade.gd): 폭 254, 높이 80(넉 장일 때), 설명은 33 에서 시작해 줄마다 12(진화 재료의 석 줄은 11). 진화 재료면 아래 16 을 안내 줄이 쓴다
 	var ups: Array = Content.common_upgrades().duplicate()
-	for c in Content.characters(): ups += c.upgrades()
+	for c in Content.characters():
+		var own: Array = c.upgrades()
+		_evo_lines(Content.common_upgrades() + own)
+		ups += own
+	ups += Loot.list()
+	var mats := {}
+	for u in ups:
+		for id in u.get("evo", []): mats[id] = true
 	for u in ups:
 		chk("강화 이름", u.name, "m", 238.0)
 		for lv in range(1, int(u.max) + 1):
 			var tag: String = "%d단계 → %d단계" % [lv - 1, lv] if lv > 1 else "바로 적용"
 			if ui.width(u.branch, "s") + ui.width(tag, "s") + 8.0 > 238.0: bad.append("강화 갈래+단계: %s %s" % [u.id, u.branch])
 			var n: int = ui.wrap(u.desc.call(lv), 238.0, "s").count("\n") + 1
-			if 42 + (n - 1) * 13 + 10 > 84 - 3: bad.append("강화 설명 %s %d단계: %d줄" % [u.id, lv, n])
+			if 33 + n * (11 if mats.has(u.id) and n > 2 else 12) > (80 - 14 if mats.has(u.id) else 80 - 3): bad.append("강화 설명 %s %d단계: %d줄" % [u.id, lv, n])
 	# 상점 (scenes/shop.gd): 카드 폭 254. 스킨 카드 글자 칸 130(이름은 보통, 넘치면 작은 글씨),
 	# 세트 배너 이름 150, 잠김 까닭 172, 아래 안내 줄 258
 	for it in Shop.all():
@@ -88,6 +96,18 @@ func _init() -> void:
 	print("넘침 %d" % bad.size())
 	Content.release()
 	quit()
+
+## 진화 안내 줄 "★ 처형: 날 선 기운 2/3 + 마무리 0/1  >" 이 카드 폭 안인지
+func _evo_lines(l: Array) -> void:
+	for v in l:
+		if not v.has("evo"): continue
+		var ms: Array = []
+		for id in v.evo:
+			for u in l:
+				if u.id == id: ms.append("%s %d/%d" % [u.name, u.max, u.max])
+		if ms.size() != 2: bad.append("진화 재료를 못 찾음: " + v.id)
+		var el: String = "★ %s: %s" % [v.name, " + ".join(ms)]
+		if ui.width(el, "s") > 228.0: chk("진화 안내 줄", el.replace(" + ", "+").replace(": ", ":"), "s", 240.0)
 
 ## 화면별 점검: 결과·제목·정보창·강화·대화·HUD·설정·로비. 칸 폭은 각 화면 코드의 배치를 옮겨 적었다
 func _screens() -> void:

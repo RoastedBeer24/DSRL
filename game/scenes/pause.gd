@@ -2,6 +2,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Owned = preload("res://game/scenes/owned.gd")
 
 var app
 var play
@@ -26,7 +27,11 @@ func live() -> bool:
 	return play.coop and not host()
 
 func _row(i: int) -> Rect2:
-	return Rect2(55, 210 + i * 32, 160, 26)
+	return Rect2(55, 190 + i * 30, 160, 26)
+
+## 보유 카드가 시작하는 높이
+func _own_y() -> float:
+	return _row(items.size() - 1).end.y + 12.0
 
 func update(dt: float) -> void:
 	if live():
@@ -37,6 +42,7 @@ func update(dt: float) -> void:
 			app.pop()
 			return
 	var inp = app.inp
+	if Owned.tap(app, play.g.me, _own_y(), (func(dt2): play.tick(dt2, play.IDLE)) if live() else null): return
 	sel = posmod(sel + inp.nav().y, items.size())
 	var go := ""
 	if inp.confirm(): go = items[sel][1]
@@ -76,7 +82,8 @@ func update(dt: float) -> void:
 func draw(_c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.6)
-	ui.text("메뉴" if live() else "일시정지", C.W / 2, 150, {"size": "l", "align": "center"})
-	if live(): ui.text("방장만 게임을 멈출 수 있습니다", C.W / 2, 182, {"size": "s", "align": "center", "color": Color("ffb8a0")})
-	elif host(): ui.text("상대 화면도 함께 멈춥니다", C.W / 2, 182, {"size": "s", "align": "center", "color": Color("ffb8a0")})
+	ui.text("메뉴" if live() else "일시정지", C.W / 2, 130, {"size": "l", "align": "center"})
+	if live(): ui.text("방장만 게임을 멈출 수 있습니다", C.W / 2, 164, {"size": "s", "align": "center", "color": Color("ffb8a0")})
+	elif host(): ui.text("상대 화면도 함께 멈춥니다", C.W / 2, 164, {"size": "s", "align": "center", "color": Color("ffb8a0")})
 	for i in items.size(): ui.button(_row(i), items[i][0], i == sel)
+	Owned.draw(ui, play.g.me, _own_y())

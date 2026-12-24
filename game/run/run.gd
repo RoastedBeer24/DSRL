@@ -1272,12 +1272,13 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		if e.boss: k *= 1.0 + m.boss
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
 	if e.vuln_t > 0.0: k *= 1.0 + e.vuln_k
+	var base := dmg
 	dmg *= k
 	if owner >= 0 and owner < players.size():
 		players[owner].st["dmg_b" if e.boss else "dmg_f"] += min(dmg, max(e.hp, 0.0))
 	e.hp -= dmg
 	e.last_src = src
-	if owner >= 0 and owner < players.size() and not players[owner].relics.is_empty(): Relics.after_hurt(self, e, players[owner], src)
+	if owner >= 0 and owner < players.size() and not players[owner].relics.is_empty(): Relics.after_hurt(self, e, players[owner], src, dmg, base)
 	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)
 	if owner >= 0 and src != "burst": gain(players[owner], dmg * C.GAUGE.per_damage)
 	if e.hp <= 0.0: kill(e, owner)
@@ -1970,17 +1971,19 @@ func _up_def(p: Player, id: String):
 ## 이번에 보여 줄 강화 (확정: 구역마다 두 번). 고유 C.PICK.uniq 장 + 공용 C.PICK.common 장.
 ## 공격 카드(cat "atk")는 1장 이상, 수비(cat "def")는 C.PICK.def_max 장까지. 모자라면 다른 쪽에서 채운다.
 ## salt: 같은 차례에 다시 뽑을 때(다시 뽑기·위험한 거래) 다른 장이 나오게 바꾸는 값
-## loot: 방금 쓰러뜨린 구역 보스 id (그 보스의 전리품 카드가 한 장 끼어 나온다). 고를 수 있는 진화가 있으면 그것도 한 장 반드시 넣는다
+## 고를 수 있는 진화가 있으면 그 n 장 가운데 한 자리에 반드시 넣는다.
+## loot: 방금 쓰러뜨린 구역 보스 id. 그 보스의 카드 셋 가운데 하나가 n 장 뒤에 한 장 더 붙는다 (salt 가 바뀌면 다음 카드로 넘어간다)
 func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([rng.seed, zone, p.idx, pick_n, salt])
 	var mine: Array = []
 	var com: Array = []
 	var must: Array = []
+	var lt: Array = []
 	for u in p.upgrades:
 		if not can_pick(p, u): continue
 		if u.has("loot"):
-			if u.loot == loot: must.append(u)
+			if u.loot == loot: lt.append(u)
 			continue
 		if u.has("evo"):
 			must.append(u)
@@ -2010,16 +2013,11 @@ func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 			if not atk.is_empty() and not out_.is_empty():
 				out_[out_.size() - 1] = atk[0]
 				break
-	# 전리품·진화는 뒤에서부터 자리를 바꿔 넣는다 (진화가 여럿이면 판마다 다른 하나)
-	if must.size() > 1:
-		var lt: Array = must.filter(func(u): return u.has("loot"))
-		var ev: Array = must.filter(func(u): return u.has("evo"))
-		must = lt
-		if not ev.is_empty(): must.append(ev[r.randi() % ev.size()])
-	for i in must.size():
-		var at := out_.size() - 1 - i
-		if at < 0: out_.append(must[i])
-		else: out_[at] = must[i]
+	# 진화는 마지막 자리를 바꿔 넣는다 (여럿이면 판마다 다른 하나)
+	if not must.is_empty():
+		if not out_.is_empty(): out_.pop_back()
+		out_.append(must[r.randi() % must.size()])
+	if not lt.is_empty(): out_.append(lt[posmod(hash([rng.seed, zone, p.idx, "loot"]) + salt, lt.size())])
 	return out_
 
 ## 강화 고르기 화면의 고른 것을 적용한다 (양쪽에서 같은 id 로 부른다).
@@ -2151,6 +2149,7 @@ func apply_event(e: Array) -> void:
 		"b": _mk_bullet(e[1], e[2], e[3], e[4], e[5], e[6], e[7])
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
 		"mo": _apply_morph(e[1], e[2])
+		"rl": if e[1] < players.size(): Relics.on_net(self, players[e[1]], e[2], e[3])   # 보스 카드의 장면
 		"F": _efx_local(e[1], e[2], e[3], e[4])
 		"S": emit("sfx", e[1], [e[2], e[3]])   # 호스트 패턴의 효과음 (sfx net)
 		"Z": _tstop_local(e[1], e[2], e[3], e[4])

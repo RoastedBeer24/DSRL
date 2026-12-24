@@ -7,6 +7,8 @@ const D = preload("res://game/run/draw.gd")
 const Story = preload("res://game/core/story.gd")
 const Hud = preload("res://game/scenes/hud.gd")
 const Cutin = preload("res://game/scenes/cutin.gd")
+const Owned = preload("res://game/scenes/owned.gd")
+const OWN_Y := 262.0        # 방장이 멈춘 동안 보유 카드가 시작하는 높이
 
 const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
 
@@ -320,6 +322,10 @@ func update(dt: float) -> void:
 	if c.pause and g.ended == "" and not host_paused:
 		app.push(load("res://game/scenes/pause.gd").new(app, self))
 		return
+	# 멈춘 동안 보유 카드를 볼 수 있다. 방장이 이어 가면 창이 닫힌다
+	if host_paused and Owned.tap(app, g.me, OWN_Y, func(dt2):
+		tick(dt2, IDLE)
+		if not host_paused: app.pop()): return
 	tick(dt, c)
 
 ## 한 걸음. 코옵에서는 메뉴가 떠 있어도 계속 불린다 (조작만 빈 값).
@@ -620,6 +626,7 @@ func draw(c: CanvasItem) -> void:
 		app.ui.dim(0.55)
 		app.ui.text("일시정지", C.W / 2, 200, {"size": "l", "align": "center"})
 		app.ui.text("방장이 게임을 멈췄습니다", C.W / 2, 232, {"size": "s", "align": "center", "color": Color("ffb8a0")})
+		Owned.draw(app.ui, g.me, OWN_Y)
 
 ## 컷인은 HUD 위에. 고정 간격 시간에 남은 조각(app.acc)을 더해 화면 주사율로 부드럽게 (맨 위 장면일 때만: 일시정지 중에는 선다)
 func _draw_cutin(c: CanvasItem) -> void:

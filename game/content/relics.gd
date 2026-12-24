@@ -23,10 +23,12 @@
 #   mine      every 초마다 기체 자리에 별을 놓는다. 적이 다가오면 터진다.      {every, r, dmg, max, col}
 #   refund    버스트를 쓰면 게이지를 v 만큼 돌려받는다.                        {v}
 #   gazegain  스칠 때 버스트 게이지 배율 +v.                                   {v}
+#   bx        보스 카드의 고유 기술 (bossfx.gd).                                 {id}
 #   (공용 진화) vulnsub 보조 공격이 맞힌 적을 취약 / hunt 대시 끝에 보스 표식 / gust 대시 뒤 연사 / counter 맞을 때 반격
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const BX = preload("res://game/content/bossfx.gd")
 
 ## 카드의 apply 에서 부른다
 static func add(p, r: Dictionary) -> void:
@@ -49,7 +51,11 @@ static func init(g) -> void:
 	g.on("kill", func(e, owner): _on_kill(g, e, owner))
 	g.on("dash", func(p, _b): _on_dash(g, p))
 	g.on("burst", func(p, _b): _on_burst(g, p))
-	g.on("playerHit", func(p, _b): _on_guard(g, p))
+	g.on("playerHit", func(p, _b):
+		_on_guard(g, p)
+		if p != null:
+			for r in p.relics:
+				if r.kind == "bx": BX.on_player_hit(r))
 	g.on("ward", func(p, _b): _on_guard(g, p))
 
 static func _on_kill(g, e, owner) -> void:
@@ -62,8 +68,8 @@ static func _on_kill(g, e, owner) -> void:
 				if g.auth:
 					for f in g.foes:
 						if not f.dead and f != e and Vector2(f.x - e.x, f.y - e.y).length() < r.r + f.r: g.hurt(f, r.dmg, p.idx, "relic")
-			"killshard":
-				_shard(g, p, e.x, e.y, -PI / 2.0, r.dmg, _col(r), 260.0)
+			"killshard": BX._tell(g, p, r, ["shard", e.x, e.y])
+			"bx": BX.on_kill(g, p, r, e)
 			"heartkill":
 				if e.boss or e.move == "hold": continue
 				r.n_ += 1
@@ -80,6 +86,17 @@ static func _on_burst(_g, p) -> void:
 	if p == null: return
 	var r = _has(p, "refund")
 	if r != null: p.gauge = minf(100.0, p.gauge + r.v)
+	for x in p.relics:
+		if x.kind == "bx": BX.on_burst(x)
+
+## 호스트가 알린 유물 장면 (run.gd "rl")
+static func on_net(g, p, i: int, d: Array) -> void:
+	if i < 0 or i >= p.relics.size(): return
+	show(g, p, p.relics[i], d)
+
+static func show(g, p, r: Dictionary, d: Array) -> void:
+	if r.kind == "killshard": _shard(g, p, d[1], d[2], -PI / 2.0, r.dmg, _col(r), 260.0)
+	elif r.kind == "bx": BX.on_net(g, p, r, d)
 
 static func _on_guard(g, p) -> void:
 	if p == null: return
@@ -110,10 +127,17 @@ static func dash_end(g, p) -> void:
 			"gust":
 				r.gt = r.time
 
-## 맞힌 뒤 (hurt 에서, 호스트만). 쓰러뜨리기 전에 불린다
-static func after_hurt(g, e, p, src: String) -> void:
+## 맞힌 뒤 (hurt 에서, 호스트만). 쓰러뜨리기 전에 불린다. dmg 들어간 피해, base 강화 배율을 곱하기 전
+static func after_hurt(g, e, p, src: String, dmg := 0.0, base := 0.0) -> void:
 	for r in p.relics:
 		match r.kind:
+			"bx": BX.after_hurt(g, e, p, r, src, dmg, base)
+			"killshard":   # 보스전: 피해를 채울 때마다 한 번 쓰러뜨린 것으로 친다
+				if not e.boss: continue
+				r.n_ += dmg
+				if r.n_ >= BX._kill_need(g):
+					r.n_ = 0.0
+					BX._tell(g, p, r, ["shard", e.x, e.y])
 			"onhit":
 				if src == "main" and g.rng.randf() < r.chance:
 					match r.st:
@@ -154,6 +178,7 @@ static func update(g, p, dt: float) -> void:
 		for x in r.list: x.t += dt
 		r.list = r.list.filter(func(x): return x.t < x.get("life", 0.4))
 		match r.kind:
+			"bx": BX.update(g, p, r, dt)
 			"orbit":
 				if g.auth:
 					for i in r.n:
@@ -262,12 +287,20 @@ static func _draw_bolt(c: CanvasItem, s: Dictionary, col: Color) -> void:
 	c.draw_line(Vector2(s.x, s.y + 5.0), Vector2(s.x, s.y - 3.0), col, 2.0)
 	c.draw_line(Vector2(s.x, s.y + 2.0), Vector2(s.x, s.y - 2.0), Color.WHITE, 1.0)
 
+## 적 그림 아래에 까는 것 (보스를 가리지 않게)
+static func draw_under(c: CanvasItem, g) -> void:
+	for p in g.players:
+		if p.gone: continue
+		for r in p.relics:
+			if r.kind == "bx": BX.draw_under(c, g, p, r)
+
 static func draw(c: CanvasItem, g) -> void:
 	for p in g.players:
 		if p.gone: continue
 		for r in p.relics:
 			var col: Color = _col(r)
 			match r.kind:
+				"bx": BX.draw(c, g, p, r)
 				"orbit":
 					for i in r.n: _draw_orb(c, _orb(g, p, r, i), r.sz, col)
 				"aura":

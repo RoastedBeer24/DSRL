@@ -1,9 +1,12 @@
 # 강화 고르기 (구역마다 두 번: 중간 mid, 보스 뒤). 코옵에서는 각자 고르고, 모두 고르면 이어 가거나 다음 구역으로 간다.
+# 구역 보스 뒤에는 그 보스의 카드가 한 자리 더 나온다(일반 + 1). 진화 재료 카드에는 진화 이름과 모은 단계가 적히고, 그 줄을 누르면 효과를 보여 준다.
 # 다시 뽑기·제외 (한 판에 C.REROLL 번, 심도 7 이상은 없음). 구역 중간 강화 뒤에는 갈림길: 쉼터(목숨 +1) 또는 위험한 거래(저주를 받고 강화 하나 더)
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Owned = preload("res://game/scenes/owned.gd")
 const CARD := {"x": 8.0, "w": 254.0, "h": 84.0, "y0": 170.0, "gap": 92.0}
+const CARD4 := {"x": 8.0, "w": 254.0, "h": 80.0, "y0": 110.0, "gap": 84.0}   # 보스 카드까지 넉 장일 때
 const REROLL_BTN := Rect2(8, 448, 124, 24)
 const BANISH_BTN := Rect2(138, 448, 124, 24)
 const FORK := [Rect2(8, 176, 254, 100), Rect2(8, 286, 254, 120)]
@@ -35,13 +38,34 @@ func _init(a, play_, mid_ := false) -> void:
 	choices = g.roll_upgrades(p, n_cards, 0, _loot())
 	app.snd.duck(true)
 
-## 방금 쓰러뜨린 구역 보스 (그 보스의 전리품 카드가 섞인다). 구역 중간·최종 구역은 없다
+## 방금 쓰러뜨린 구역 보스 (그 보스의 카드가 한 장 더 나온다). 구역 중간·최종 구역은 없다
 func _loot() -> String:
 	if mid or g.is_final or g.zone_boss.is_empty(): return ""
 	return String(g.zone_boss.id)
 
 func _rect(i: int) -> Rect2:
-	return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
+	var k: Dictionary = CARD4 if _tall() else CARD
+	return Rect2(k.x, k.y0 + i * k.gap, k.w, k.h)
+
+## 카드가 넉 장: 위쪽 초상화를 줄이고 카드를 낮게
+func _tall() -> bool:
+	return choices.size() > 3 and stage != "fork"
+
+## 진화 안내 줄이 있는 자리 (없으면 빈 칸)
+func _evo_rect(i: int) -> Rect2:
+	if Owned.evo_of(p, choices[i].id) == null: return Rect2()
+	var r := _rect(i)
+	return Rect2(r.position.x + 4.0, r.end.y - 16.0, r.size.x - 8.0, 14.0)
+
+func _show_evo(i: int) -> void:
+	var v = Owned.evo_of(p, choices[i].id)
+	if v == null: return
+	app.snd.play("select")
+	var w = load("res://game/scenes/cardlist.gd").new(app, "진화 안내", Color("ffb0ff"), [v], null, p)
+	if play.coop: w.under = func(_dt):
+		play.pump_in()
+		play.pump_out()
+	app.push(w)
 
 func update(dt: float) -> void:
 	t += dt
@@ -73,8 +97,15 @@ func update(dt: float) -> void:
 		app.snd.play("pop")
 		return
 	sel = posmod(sel + inp.nav().y, choices.size())
+	if inp.nav().x > 0 and not banning and _evo_rect(sel).has_area():
+		_show_evo(sel)
+		return
 	var go: bool = inp.confirm()
 	for i in choices.size():
+		if not banning and inp.tapped(_evo_rect(i)):
+			sel = i
+			_show_evo(i)
+			return
 		if inp.tapped(_rect(i)):
 			sel = i
 			go = true
@@ -117,7 +148,7 @@ func _ban(i: int) -> void:
 	var ids: Array = choices.map(func(x): return x.id)
 	var put = null
 	for c in g.roll_upgrades(p, n_cards + 4, salt, _loot()):
-		if not ids.has(c.id):
+		if not ids.has(c.id) and c.has("loot") == u.has("loot"):   # 보스 자리는 그 보스의 다른 카드로
 			put = c
 			break
 	if put != null: choices[i] = put
@@ -179,13 +210,19 @@ func draw(c: CanvasItem) -> void:
 	ui.dim(0.9)
 	ui.text("숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
 	var por: Dictionary = app.assets.chars[p.look].portraits
-	ui.portrait(por.get("smile", por.base), 8, 50, 96, Color.WHITE, p.def.color)
-	ui.panel(110, 60, C.W - 118, 76, p.def.color)
-	ui.text(p.def.name, 116, 66, {"size": "s", "color": p.def.color})
 	var say := "힘이 하나 더 깨어나려 해. 어느 걸로 할까?"
 	if stage == "fork": say = "길이 둘로 갈라져 있어. 쉬어 갈까, 대가를 치르고 힘을 더 얻을까?"
 	elif stage == "extra": say = "대가는 치렀어. 하나 더 고르자."
-	ui.text(ui.wrap("기다리는 중…" if picked else say, C.W - 132), 116, 82)
+	if _tall():
+		ui.portrait(por.get("smile", por.base), 8, 46, 48, Color.WHITE, p.def.color)
+		ui.panel(62, 46, C.W - 70, 48, p.def.color)
+		ui.text(p.def.name, 68, 50, {"size": "s", "color": p.def.color})
+		ui.text(ui.wrap("기다리는 중…" if picked else say, C.W - 82, "s"), 68, 64, {"size": "s"})
+	else:
+		ui.portrait(por.get("smile", por.base), 8, 50, 96, Color.WHITE, p.def.color)
+		ui.panel(110, 60, C.W - 118, 76, p.def.color)
+		ui.text(p.def.name, 116, 66, {"size": "s", "color": p.def.color})
+		ui.text(ui.wrap("기다리는 중…" if picked else say, C.W - 132), 116, 82)
 	if picked:
 		var wt := "상대가 고르는 중…" if play.coop else ""
 		if play.coop and g.mode == "guest" and not mid and g.zone == C.ZONES - 1: wt = "호스트가 고른 뒤 갈림길을 정합니다…"
@@ -197,7 +234,7 @@ func draw(c: CanvasItem) -> void:
 	var head := "강화를 하나 고르세요"
 	if banning: head = "이 판에서 뺄 카드를 누르세요"
 	elif stage == "extra": head = "위험한 거래: 강화를 하나 더 고르세요"
-	ui.text(head, C.W / 2, 152, {"size": "s", "align": "center", "color": Color("ff8a7a") if banning else Color("b8a8c8")})
+	ui.text(head, C.W / 2, 97 if _tall() else 152, {"size": "s", "align": "center", "color": Color("ff8a7a") if banning else Color("b8a8c8")})
 	if stage == "pick" and not g.dep.noreroll:
 		ui.button(REROLL_BTN, "다시 뽑기 (%d)" % p.rerolls, false, {"size": "s", "color": Color("8a7a9a")} if p.rerolls <= 0 else {"size": "s"})
 		ui.button(BANISH_BTN, ("취소" if banning else "제외 (%d)" % p.banish), banning, {"size": "s", "color": Color("8a7a9a")} if p.banish <= 0 else {"size": "s"})
@@ -208,20 +245,26 @@ func draw(c: CanvasItem) -> void:
 		var lv: int = p.up[u.id]
 		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ffd24a") if on else Color("5a4a7a"), Color(0.14, 0.09, 0.2, 0.96) if on else Color(0.07, 0.05, 0.11, 0.94))
 		var spec: bool = u.has("evo") or u.has("loot")
-		if spec:   # 진화·전리품은 테두리를 한 번 더 빛나게
+		if spec:   # 진화·보스 카드는 테두리를 한 번 더 빛나게
 			var pc: Color = Color("ffb0ff") if u.has("evo") else Color(u.get("col", "ffd24a"))
 			c.draw_rect(Rect2(r.position - Vector2(2, 2), r.size + Vector2(4, 4)), Color(pc.r, pc.g, pc.b, 0.35 + 0.25 * sin(t * 5.0)), false, 1.0)
-		ui.text(u.branch, r.position.x + 8, r.position.y + 7, {"size": "s", "color": Color("ffb0ff") if u.has("evo") else Color("ffd24a") if u.has("loot") else Color("8ad4ff")})
-		if _is_mat(u):
-			ui.text("★ 진화 재료", r.position.x + 12 + ui.width(u.branch, "s"), r.position.y + 7, {"size": "s", "color": Color("ffb0ff")})
+		ui.text(u.branch, r.position.x + 8, r.position.y + 5, {"size": "s", "color": Color("ffb0ff") if u.has("evo") else Color("ffd24a") if u.has("loot") else Color("8ad4ff")})
 		var tag := "공용" if u.get("common", false) else "새 강화"
 		if u.has("evo"): tag = "진화!"
-		elif u.has("loot"): tag = "보스 전리품"
+		elif u.has("loot"): tag = ""
 		elif u.get("instant", false): tag = "바로 적용"
 		elif lv > 0: tag = "%d단계 → %d단계" % [lv, lv + 1]
-		ui.text(tag, r.end.x - 8, r.position.y + 7, {"size": "s", "align": "right", "color": Color("ffd24a") if lv == 0 else Color("9affc8")})
-		ui.text(u.name, r.position.x + 8, r.position.y + 22, {"color": Color("ffe9a0") if on else Color.WHITE})
-		ui.text(ui.wrap(_cmp(u, lv), r.size.x - 16, "s"), r.position.x + 8, r.position.y + 42, {"size": "s", "color": Color("d8c8e8"), "lh": 13, "rich": true})
+		ui.text(tag, r.end.x - 8, r.position.y + 5, {"size": "s", "align": "right", "color": Color("ffd24a") if lv == 0 else Color("9affc8")})
+		ui.text(u.name, r.position.x + 8, r.position.y + 18, {"color": Color("ffe9a0") if on else Color.WHITE})
+		var er := _evo_rect(i)
+		var ds: String = ui.wrap(_cmp(u, lv), r.size.x - 16, "s")
+		ui.text(ds, r.position.x + 8, r.position.y + 33, {"size": "s", "color": Color("d8c8e8"), "lh": 11 if er.has_area() and ds.count("\n") > 1 else 12, "rich": true})
+		if er.has_area():
+			c.draw_rect(er, Color(1.0, 0.69, 1.0, 0.12))
+			var el: String = "★ " + Owned.evo_line(p, Owned.evo_of(p, u.id))
+			var wide: bool = ui.width(el, "s") > er.size.x - 18.0
+			ui.text(el.replace(" + ", "+").replace(": ", ":") if wide else el, er.position.x + 4, er.position.y + 1, {"size": "s", "color": Color("ffb0ff")})
+			if not wide: ui.text(">", er.end.x - 4, er.position.y + 1, {"size": "s", "align": "right", "color": Color("ffb0ff")})
 
 func _draw_fork() -> void:
 	var ui = app.ui
@@ -252,12 +295,6 @@ func _draw_fork() -> void:
 
 func state() -> Dictionary:
 	return {"screen": "upgrade", "stage": stage, "choices": choices.map(func(u): return u.id), "picked": picked}
-
-## 이 카드가 아직 못 얻은 진화의 재료인가
-func _is_mat(u: Dictionary) -> bool:
-	for v in p.upgrades:
-		if v.has("evo") and v.evo.has(u.id) and p.up.get(v.id, 0) == 0: return true
-	return false
 
 ## 효과 글: 이미 가진 카드면 바뀌는 숫자를 '지금→다음'으로 (글의 나머지가 같을 때만)
 func _cmp(u: Dictionary, lv: int) -> String:
