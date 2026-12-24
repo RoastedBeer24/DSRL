@@ -92,6 +92,8 @@ static func field(c: CanvasItem, g) -> void:
 	_efx(c, g, true)
 	for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
 		if not p.gone and p.def.has_method("draw_back"): p.def.draw_back(c, g, p)
+	Relics.BX.off = off
+	Relics.draw_under(c, g)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
 	Relics.draw(c, g)

@@ -1,4 +1,4 @@
-# 카드 도감: 공용·공용 진화·보스 전리품·캐릭터별 카드 묶음. 묶음마다 얻은 수를 보이고, 누르면 카드 목록(cardlist.gd, 얻은 것만 효과가 보인다).
+# 카드 도감: 공용·공용 진화·보스 카드·캐릭터별 카드 묶음. 묶음마다 얻은 수를 보이고, 누르면 카드 목록(cardlist.gd, 얻은 것만 효과가 보인다).
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -18,13 +18,12 @@ func _init(a) -> void:
 	app = a
 	var com: Array = Ct.common_upgrades()
 	groups.append(["공용 카드", Color("ffe9a0"), com.filter(func(u): return not u.has("evo"))])
-	groups.append(["공용 진화", Color("ffb0ff"), com])   # 재료 이름을 찾도록 전부 넘기고 진화만 보인다 (아래 _cards)
-	groups.append(["보스 전리품", Color("ffd24a"), Loot.list()])
+	groups.append(["공용 진화", Color("ffb0ff"), com.filter(func(u): return u.has("evo"))])
+	groups.append(["보스 카드", Color("ffd24a"), Loot.list()])
 	for ch in Ct.characters():
 		groups.append([ch.name, ch.color, ch.upgrades()])
 
 func _cards(i: int) -> Array:
-	if i == 1: return groups[1][2].filter(func(u): return u.has("evo"))
 	return groups[i][2]
 
 func _count(i: int) -> Vector2i:

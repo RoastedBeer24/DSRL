@@ -77,9 +77,11 @@ main.gd (Control, 창 전체)
 ## 진화·전리품·유물
 
 - **진화 카드:** 강화 카드에 `evo: [재료 id, 재료 id]`. 두 재료가 모두 최대 단계일 때만 고를 수 있고(`can_pick`, `_up_def`), 그때는 `roll_upgrades` 가 제시에 반드시 넣는다(여럿이면 하나를 무작위로). 공용 진화 6종은 `upgrades.gd`(갈래 "진화"), 캐릭터 진화는 캐릭터 파일의 `upgrades` 에 같은 형식으로 둔다.
-- **보스 전리품:** `game/content/loot.gd` 의 `T`(구역 보스 id → 이름·설명·효과). 카드 id 는 `loot_<보스 id>`, 갈래 "전리품", 카드에 `loot: 보스 id`. `roll_upgrades(p, n, salt, loot)` 의 `loot` 가 그 보스면 제시에 꼭 들어간다. upgrade.gd `_loot()` 가 구역 보스 뒤(중간보스·최종보스 제외)에만 넘긴다.
-- **유물(지속 효과):** `game/content/relics.gd`. 카드의 `apply` 에서 `R.add(p, {kind, ...})` 로 `p.relics` 에 붙인다. run.gd 가 `Relics.update`(매 프레임, 양쪽), `Relics.after_hurt`(호스트, 적이 맞을 때), `Relics.dash_end` 를 부르고, `Relics.init` 이 처치·대시·버스트·피격·결계 사건을 잇는다. 그리기는 draw.gd 의 `Relics.draw`. 피해와 적에게 거는 상태는 `g.auth` 일 때만 계산하고, 탄은 플레이어 탄이라 양쪽이 같은 규칙으로 쏜다. 피해 출처는 "relic". 종류: orbit·volley·drone·onhit·chain·killburst·killshard·heartkill·dashtrail·dashnova·dashshot·graze·hitguard·mark·execute·aura·mine·refund·vulnsub·hunt·counter·gust.
-- 측정: `balance-sim.gd -- <캐릭터> 1 relic` 이 전리품·진화를 하나씩(진화는 재료 최대 포함) 고른 화력과 제시 여부를 찍는다.
+- **보스 카드(전리품):** `game/content/loot.gd` 의 `T`(구역 보스 id → [이름, 설명, 효과] 셋). 카드 id 는 `loot_<보스 id>`, `loot_<보스 id>_2`, `_3`, 카드에 `loot: 보스 id`. `roll_upgrades(p, n, salt, loot)` 는 일반 n 장 뒤에 그 보스의 카드 하나를 **한 장 더** 붙이고, `salt` 가 바뀌면 다음 카드로 넘어간다. upgrade.gd `_loot()` 가 구역 보스 뒤에만 넘긴다. 넉 장이면 배치는 `CARD4`.
+- **보스 카드의 고유 기술:** 효과가 문자열이면 `game/content/bossfx.gd`(유물 kind "bx"). 수치는 `N` 한 곳에 있고 설명의 `{이름}` 이 그 값으로 바뀐다. 기술은 장면(act) 몇 가지를 엮어 만든다: hit(예고 뒤 원 피해)·line(예고 뒤 줄 피해)·pool(웅덩이)·body(지나가는 몸)·zone(탄 막는 원). 장면은 양쪽에서 돌고 피해·상태·탄 지우기만 호스트가 한다. 무작위는 `_rnd()`(시드에서 정해져 양쪽이 같다). 맞힘·처치처럼 **호스트만 아는 일**로 시작하는 장면은 `_tell()` 로 연다(사건 `rl` = [기체, 유물 차례, 내용] → `Relics.on_net`). 처치 조건은 보스에게 `BOSS_KILL`×구역 배율만큼 줄 때마다 한 번으로 친다.
+- **진화 안내·보유 카드:** `game/scenes/owned.gd`. 강화 화면의 안내 줄(`evo_line`), 일시정지와 `host_paused` 화면의 보유 카드 상자, 누르면 여는 창은 `cardlist.gd`(`own` 에 기체를 넘기면 지금 단계의 효과만).
+- **유물(지속 효과):** `game/content/relics.gd`. 카드의 `apply` 에서 `R.add(p, {kind, ...})` 로 `p.relics` 에 붙인다. run.gd 가 `Relics.update`(매 프레임, 양쪽), `Relics.after_hurt`(호스트, 적이 맞을 때), `Relics.dash_end` 를 부르고, `Relics.init` 이 처치·대시·버스트·피격·결계 사건을 잇는다. 그리기는 draw.gd 의 `Relics.draw`. 피해와 적에게 거는 상태는 `g.auth` 일 때만 계산하고, 탄은 플레이어 탄이라 양쪽이 같은 규칙으로 쏜다. 피해 출처는 "relic". 종류: orbit·volley·drone·onhit·chain·killburst·killshard·heartkill·dashtrail·dashnova·dashshot·graze·hitguard·mark·execute·aura·mine·refund·vulnsub·hunt·counter·gust·bx(보스 카드의 고유 기술). `after_hurt` 는 들어간 피해(dmg)와 배율 전 피해(base)를 받는다. 바닥에 까는 그림은 `draw_under` 가 적 아래에 그린다.
+- 측정: `balance-sim.gd -- <캐릭터> 1 relic [카드 id 일부,...]` 이 보스 카드·진화를 하나씩(진화는 재료 최대 포함) 고른 화력과 제시 여부를 찍는다. 전부 재면 오래 걸리니 카드를 나눠 돌린다.
 
 ## 편의·연출 (play.gd 중심)
 
