@@ -35,12 +35,12 @@ var dash := {"kind": "charge"}
 # ── 기본 공격: 날개 기총. gap 초마다 양 날개(±dx)에서 예광탄 하나씩. 목표에서 두 줄이 만나게 안쪽으로 조금 튼다(conv 까지). 저속 중에는 쏘지 않는다 (임시값)
 const GUN := {"gap": 0.1, "dmg": 2.75, "sp": 540.0, "turn": 4.6, "dx": 17.0, "conv": 0.3, "range": 340.0, "life": 1.6}
 # ── 격추 별: need 개면 에이스 타임 t 초. 보스는 피해 boss 마다 별 하나. 에이스 타임 동안 기총 간격 ×gap_k, 바깥 기총(±out_dx) 한 발 피해 out, 이동 속도 ×spd.
-#    저속 중과 편대 폭격이 이어지는 동안에는 시간이 흐르지 않는다 (임시값)
-const STAR := {"need": 5, "boss": 130.0, "t": 3.0, "gap_k": 0.8, "out": 2.4, "out_dx": 24.0, "spd": 1.2}
+#    저속 중에는 시간이 흐르지 않는다 (임시값)
+const STAR := {"need": 5, "boss": 150.0, "t": 3.0, "gap_k": 0.8, "out": 2.4, "out_dx": 24.0, "spd": 1.2}
 # ── 대시 배럴 롤: 거리 = 기본 거리 × (지금 빠르기 / base), lo~hi 배까지 (임시값)
 const ROLL := {"base": 168.0, "lo": 0.5, "hi": 1.8}
-# ── 롤 로켓: 롤이 끝나면 한 발 장전, 다음 롤이 끝나면 쏜다(대시 두 번에 한 발). 맞은 적에게 dmg, 터져 둘레 r 에 boom (대시 자체의 공격. 임시값)
-const ROCKET := {"dmg": 40.0, "boom": 30.0, "r": 30.0, "sp": 340.0, "turn": 7.0, "range": 480.0, "life": 2.6}
+# ── 롤 로켓: 롤이 끝나면 한 발 장전, 다음 롤이 끝나면 앞(위)으로 곧게 쏜다(대시 두 번에 한 발. 적을 쫓지 않는다). 맞은 적에게 dmg, 터져 둘레 r 에 boom (대시 자체의 공격. 임시값)
+const ROCKET := {"dmg": 40.0, "boom": 30.0, "r": 30.0, "sp": 340.0, "life": 2.6}
 # ── 버스트 편대 폭격 (임시값). 동료기 넷(xs: 가운데에서 떨어진 자리, 늦게 오는 만큼 dy)이 sp 로 날아 올라 gap 초마다 폭탄을 떨군다.
 #   폭탄은 fall 초 뒤 터진다: 둘레 r 안의 적에게 dmg, 탄을 지운다. 적장 높이를 지날 때 직격탄 hit. 동료기 둘레 clear 안의 탄도 지운다
 const SQ := {"xs": [-24.0, 24.0, -66.0, 66.0], "dy": [0.0, 0.0, 34.0, 34.0], "sp": 330.0, "gap": 0.13, "fall": 0.28, "r": 32.0, "dmg": 11.0,
@@ -70,8 +70,8 @@ var info := {
 	"skills": [
 		["기본 공격", "날개 기총. 양 날개에서 예광탄이 두 줄로 나가 적을 쫓는다. 거리와 상관없이 피해가 같다. 저속 중에는 쏘지 않는다."],
 		["고유", "격추 별. 적을 떨어뜨리거나 보스에게 피해를 쌓으면 별 하나. 다섯 개가 모이면 에이스 타임: 3초 동안 바깥 기총 둘이 더해지고, 더 자주 쏘고 더 빨리 난다. 저속 중에는 에이스 타임이 줄지 않는다."],
-		["버스트", "편대 폭격. 동료기 넷이 날아 올라 폭탄을 떨구며 탄을 지운다. 가장 강한 적 위에는 직격탄을 떨군다. 에이스 타임이 바로 시작되고, 폭격이 끝난 뒤부터 줄어든다."],
-		["대시", "배럴 롤. 기체를 돌리며 돌진한다. 빠를수록 멀리, 저속이면 짧게 간다. 끝나면 로켓을 한 발 장전하고, 다음 롤이 끝날 때 쏜다."],
+		["버스트", "편대 폭격. 동료기 넷이 날아 올라 폭탄을 떨구며 탄을 지운다. 가장 강한 적 위에는 직격탄을 떨군다. 에이스 타임이 바로 시작된다."],
+		["대시", "배럴 롤. 기체를 돌리며 돌진한다. 빠를수록 멀리, 저속이면 짧게 간다. 끝나면 로켓을 한 발 장전하고, 다음 롤이 끝날 때 앞으로 곧게 쏜다."],
 	],
 }
 
@@ -256,8 +256,8 @@ func update(g, p, dt: float) -> void:
 	k.muz = maxf(0.0, k.muz - dt)
 	# 저속(집중) 중인지: 대시하는 동안에는 focus_in 이 꺼지므로 대시 전의 상태를 이어 간다
 	if p.dash_t <= 0.0: k.hold = p.focus_in
-	# ── 에이스 타임: 끝나면 별을 비우고 다시 모은다. 저속 중과 편대 폭격 중에는 흐르지 않는다
-	if k.ace > 0.0 and not k.hold and k.sq.is_empty() and k.bombs.is_empty():
+	# ── 에이스 타임: 끝나면 별을 비우고 다시 모은다. 저속 중에는 흐르지 않는다
+	if k.ace > 0.0 and not k.hold:
 		k.ace -= dt
 		if k.ace <= 0.0: k.stars = 0
 	p.kit_sp = STAR.spd if k.ace > 0.0 else 1.0
@@ -412,9 +412,8 @@ func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
 	# 로켓: 비어 있으면 장전, 장전돼 있으면 쏜다
 	if k.rocket:
-		var tgt = g.nearest(p.x, p.y, ROCKET.range)
-		g.add_shot({"x": p.x, "y": p.y - 14.0, "ang": UP if tgt == null else atan2(tgt.y - p.y, tgt.x - p.x), "sp": ROCKET.sp, "dmg": ROCKET.dmg, "r": 7.0,
-			"turn": ROCKET.turn, "range": ROCKET.range, "life": ROCKET.life, "owner": p.idx, "src": "dash", "draw": k.draw_big_rocket, "on_hit": k.big_hit})
+		g.add_shot({"x": p.x, "y": p.y - 14.0, "ang": UP, "sp": ROCKET.sp, "dmg": ROCKET.dmg, "r": 7.0,
+			"life": ROCKET.life, "owner": p.idx, "src": "dash", "draw": k.draw_big_rocket, "on_hit": k.big_hit})
 		_vfx(g, p, "rivetta-puff", p.x, p.y - 6.0, 0.0, 0.9, Color(1, 1, 1, 0.8))
 		_sfx(g, "dash", 0.05, 0.6)
 	else: _sfx(g, "tick", 0.05, 0.8)
