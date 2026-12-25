@@ -758,26 +758,9 @@ func _brackets(c: CanvasItem, q: Vector2, h: float, col: Color, a: float) -> voi
 			c.draw_line(cp, cp - Vector2(sx * arm, 0), Color(col, a), 1.0)
 			c.draw_line(cp, cp - Vector2(0, sy * arm), Color(col, a), 1.0)
 
-## 빔 기둥: o 에서 ang(화면 각도) 쪽으로 길이 ln, 폭 w. 조각(12×32)을 이어 붙이고 둘레에 옅은 번짐 띠
+## 빔 기둥: o 에서 ang(화면 각도) 쪽으로 길이 ln, 폭 w. 빛결이 흐르는 띠(D.beam). 포구 섬광은 따로 그린다
 func _draw_beam_col(c: CanvasItem, g, o: Vector2, ang: float, w: float, ln: float, a: float) -> void:
-	if w <= 0.3: return
-	var bm: Dictionary = g.A.fx["fa00p-beam"]
-	var src: Rect2 = bm.frames[D.loop_frame(g, bm)]
-	var rot: float = ang + PI / 2.0
-	c.draw_set_transform(o + D.off, rot, Vector2.ONE)
-	var y := 0.0
-	while y > -ln:
-		var hgt: float = min(32.0, ln + y)
-		c.draw_texture_rect_region(bm.tex, Rect2(-w / 2.0, y - hgt, w, hgt), Rect2(src.position, Vector2(src.size.x, hgt)), Color(1, 1, 1, a))
-		y -= 32.0
-	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	var go: Vector2 = o + D.off
-	var gk: float = a
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(go, rot, Vector2.ONE)
-		c2.draw_rect(Rect2(-w / 2.0 - 8.0, -ln, w + 16.0, ln), Color(0.03 * gk, 0.22 * gk, 0.28 * gk))
-		c2.draw_rect(Rect2(-w / 2.0 - 3.0, -ln, w + 6.0, ln), Color(0.06 * gk, 0.3 * gk, 0.36 * gk))
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	D.beam(c, g, o, ang, ln, w, Color(0.2, 0.86, 1.0), a, false)
 
 ## 드론·호위기 빛줄기 (드론 일제 사격이면 포구 섬광도)
 func _draw_ray(c: CanvasItem, g, o: Vector2, ang: float, w: float, a: float, muzzle: bool) -> void:

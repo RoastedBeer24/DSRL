@@ -5,11 +5,11 @@ import { fit, ease, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL page blink", desc: "A fairy blink: a white four-point star flashes and shrinks, a violet ring spreads, eight tiny golden twinkles drift out and wink off.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.38, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], origin: [44, 44], density: 2, duration: 0.38, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#24164a", "#5a3a9a", "#a08aff", "#ffd76a", "#ffe9a0"], seed: 1 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 // 십자 별 한 점: 가운데 (cx, cy), 팔 길이 L. 팔은 가운데서 멀수록 가늘어진다
 function star(x, y, cx, cy, L) {

@@ -465,14 +465,9 @@ func _appear(g, p) -> void:
 	if p.up.sunrise >= 2: k.rise_t = SUNRISE.t
 
 # ══ 그리기
-## 햇살 광선: 바깥 옅은 금 → 금 몸 → 흰 심지, 번짐은 D.streak
-func _sunbeam(c: CanvasItem, a: Vector2, b: Vector2, w: float, k: float, col := GOLD) -> void:
-	if k <= 0.01: return
-	c.draw_line(a, b, Color(ORANGE, 0.28 * k), w, true)
-	c.draw_line(a, b, Color(col, 0.75 * k), w * 0.6, true)
-	c.draw_line(a, b, Color(PALE, 0.95 * k), max(1.0, w * 0.3), true)
-	c.draw_line(a, b, Color(1, 1, 1, k), max(1.0, w * 0.12), true)
-	D.streak(c, a, b, col, 0.6 * k, w * 0.5)
+## 햇살 광선: 빛결이 흐르는 금빛 기둥 (D.beam). 가는 것은 뿌리 섬광 없이
+func _sunbeam(c: CanvasItem, g, a: Vector2, b: Vector2, w: float, k: float, col := GOLD) -> void:
+	D.beam(c, g, a, (b - a).angle(), a.distance_to(b), w, col, k, w > 6.0)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -491,7 +486,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var grow: float = clamp(bm.t / 0.05, 0.0, 1.0)
 		var tip: Vector2 = o2 + dir * bm.len * grow
 		var kk: float = 1.0 - u * u
-		_sunbeam(c, o2, tip, bm.w * (1.0 - 0.5 * u), kk)
+		_sunbeam(c, g, o2, tip, bm.w * (1.0 - 0.5 * u), kk)
 		for j in 3:
 			var q: float = fmod(u * 1.6 + j / 3.0, 1.0)
 			var np: Vector2 = o2 + dir * bm.len * grow * q
@@ -559,22 +554,19 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	if t >= RA.open and t < ra.b0:
 		var u0: float = (t - RA.open) / RA.aim
 		var d0 := Vector2.from_angle(DOWN - RA.arc)
-		_sunbeam(c, eye, eye + d0 * RA.len * u0, 3.0, 0.8)
+		_sunbeam(c, g, eye, eye + d0 * RA.len * u0, 3.0, 0.8)
 	# 쓸어내는 광선: 굵은 햇살 기둥 + 둘레를 도는 빛 마디 + 땅에 닿는 끝의 일렁임
 	if t >= ra.b0 and t < ra.b1:
 		var dir := Vector2.from_angle(ra.ang)
 		var end: Vector2 = eye + dir * RA.len
 		var pul: float = 1.0 + 0.12 * sin(g.time * 30.0)
-		_sunbeam(c, eye, end, RA.w * pul, a)
-		_sunbeam(c, eye, end, RA.w * 1.6 * pul, 0.25 * a, ORANGE)
-		for j in 6:
-			var q: float = fmod(g.time * 1.4 + j / 6.0, 1.0)
-			D.ring(c, eye + dir * RA.len * q, RA.w * 0.45, PALE, 0.5 * a * (1.0 - q), 0.0, TAU, 1.2)
+		D.halo(g, eye, ra.ang, RA.len, RA.w * 3.2, ORANGE, 0.35 * a)
+		_sunbeam(c, g, eye, end, RA.w * pul, a)
 	# 태양 강림: 여섯 갈래 광선
 	if t >= ra.b1 and t < ra.d1:
 		for i in DESCENT.n:
 			var d2 := Vector2.from_angle(ra.spin + i * TAU / DESCENT.n)
-			_sunbeam(c, eye, eye + d2 * RA.len, DESCENT.w, a, ORANGE if i % 2 else GOLD)
+			_sunbeam(c, g, eye, eye + d2 * RA.len, DESCENT.w, a, ORANGE if i % 2 else GOLD)
 	# 눈: 열림(eye-open) → 떠 있음(eye) → 감김(eye-open 을 거꾸로)
 	var eo: Dictionary = fxs["neferp-eye-open"]
 	var ey: Dictionary = fxs["neferp-eye"]

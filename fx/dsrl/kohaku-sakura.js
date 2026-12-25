@@ -6,11 +6,11 @@ import { fit, ease, rand, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL kohaku sakura", desc: "A cherry blossom puff for a teleport: a soft pink flash pinches in while twelve petals scatter in a ring, tumble, sink a little and fade.",
   tags: ["dsrl", "nature", "one-shot"],
-  size: [48, 48], origin: [24, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [96, 96], origin: [48, 48], density: 2, duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#7a1f4f", "#d94f8a", "#ff8ab8", "#ffd3e6", "#ffffff"], seed: 3 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration;

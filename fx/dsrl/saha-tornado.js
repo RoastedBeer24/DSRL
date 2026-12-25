@@ -5,10 +5,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL saha tornado", desc: "A sand tornado funnel: narrow at the bottom, wide at the top, golden spiral bands wrapping around.",
   tags: ["dsrl", "wind", "loop"],
-  size: [64, 88], origin: [32, 60], duration: 0.5, loop: true, fps: 20, bg: "dark",
+  size: [128, 176], origin: [64, 120], density: 2, duration: 0.5, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#4a2a10", "#a8641c", "#e8a640", "#ffe6a8", "#ffffff"], seed: 2 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration;

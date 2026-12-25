@@ -178,6 +178,7 @@ static func _pic(c: CanvasItem, g, look: String, x: float, y: float, ang := 0.0,
 		tex = f.tex
 		src = f.frames[int(t * f.fps) % int(f.n)]
 		pv = f.pivot
+		sc /= f.d
 	else: return
 	_blit(c, tex, src, pv, x, y, ang, Vector2(sc, sc), Color(mod, al))
 
@@ -1461,7 +1462,7 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 				"wolf":
 					var v := Vector2(a.get("vx", 1.0), a.get("vy", 0.0))
 					var s: Dictionary = g.A.fx["skadi-wolf"]
-					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, v.angle() if v.x >= 0.0 else v.angle() + PI, Vector2(0.75 if v.x >= 0.0 else -0.75, 0.75), Color(1, 1, 1, A))
+					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, v.angle() if v.x >= 0.0 else v.angle() + PI, Vector2(0.75 if v.x >= 0.0 else -0.75, 0.75) / float(s.d), Color(1, 1, 1, A))
 				"chain":
 					var m: int = int(absf(q.x - a.x0) / 8.0)
 					for i in m: _pic(c, g, "chain:cyan", a.x0 + signf(a.vx) * i * 8.0, q.y + sin(i * 0.8 + a.t * 20.0) * 3.0, 0.0, 1.0, A, 0.0)
@@ -1498,7 +1499,7 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 				"tome": _pic(c, g, "astreap-tome", q.x, q.y, 0.0, 0.5, 0.85 * al, a.t)
 				"galleon":
 					var s: Dictionary = g.A.fx["scarlet-galleon"]
-					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, PI / 2.0, Vector2(0.45, 0.45 if a.left else -0.45), Color(1, 1, 1, 0.8 * al))
+					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, PI / 2.0, Vector2(0.45, 0.45 if a.left else -0.45) / float(s.d), Color(1, 1, 1, 0.8 * al))
 				"ship":
 					var sz: Vector2 = T_SHIP.get_size()
 					_blit(c, T_SHIP, Rect2(Vector2.ZERO, sz), sz / 2.0, q.x, q.y - 20.0 * (1.0 - al), 0.0, Vector2(0.45, 0.45), Color(1, 1, 1, 0.75 * al))

@@ -5,10 +5,10 @@ import { fit } from "../../core/index.js";
 export const meta = {
   name: "DSRL luka drake", desc: "A tiny red baby dragon seen from behind, flapping its wings, horns up and a curled tail.",
   tags: ["dsrl", "creature", "loop"],
-  size: [20, 16], origin: [10, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [40, 32], origin: [20, 16], density: 2, duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#3a0a14", "#a02a2a", "#e0503a", "#ffb070", "#ffe8b0"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;

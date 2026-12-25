@@ -6,11 +6,11 @@ export const meta = {
   name: "DSRL saha sand gust",
   desc: "A small swirling gust of golden sand: two curling sand bands spin out and fade, grains fling outward and thin away.",
   tags: ["dsrl", "wind", "one-shot"],
-  size: [48, 48], origin: [24, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [96, 96], origin: [48, 48], density: 2, duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#4a2a10", "#a8641c", "#e8a640", "#ffe6a8", "#ffffff"], seed: 3 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 // 모래알: 고정된 방향과 빠르기 (무작위 없이 황금각으로 흩는다)
 const GRAINS = Array.from({ length: 14 }, (_, i) => ({ a: i * 2.39996, v: 0.6 + ((i * 37) % 10) / 22, s: (i % 3) === 0 }));

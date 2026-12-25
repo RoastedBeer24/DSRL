@@ -5,11 +5,11 @@ import { fit, ease, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL celes shield hit", desc: "A clean block flash: a four-point star pops and shrinks, a thin ring expands and fades, four symmetric glints fly off.",
   tags: ["dsrl", "impact", "one-shot"],
-  size: [28, 28], origin: [14, 14], duration: 0.27, loop: false, fps: 30, bg: "dark",
+  size: [56, 56], origin: [28, 28], density: 2, duration: 0.27, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 5 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration;

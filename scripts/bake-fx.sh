@@ -13,12 +13,23 @@ PFX="$ROOT/.pixelfx"
 mkdir -p "$PFX/src/fx/dsrl" "$ROOT/assets/fx"
 cp "$ROOT"/fx/dsrl/*.js "$PFX/src/fx/dsrl/"
 cd "$PFX"
+# 원본의 meta 에 density: 2 가 있으면 시트 정보에도 적는다. 게임은 그만큼 줄여 그려 2배로 곱게 보인다 (draw.gd)
+put_density() {
+  local d; d="$(grep -oE 'density: *[0-9]+' "$ROOT/fx/dsrl/$1.js" | grep -oE '[0-9]+' | head -1 || true)"
+  [ -n "$d" ] || return 0
+  python3 - "$2" "$d" <<'PY'
+import json, sys
+j = json.load(open(sys.argv[1])); j["meta"]["pixelfx"]["density"] = int(sys.argv[2])
+json.dump(j, open(sys.argv[1], "w"))
+PY
+}
 names=("$@")
 [ ${#names[@]} -gt 0 ] || names=($(cd "$ROOT/fx/dsrl" && ls *.js | sed 's/\.js$//'))
 for n in "${names[@]}"; do
   if [ -f "$ROOT/fx/dsrl/$n.js" ]; then
     node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
     cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
+    put_density "$n" "$ROOT/assets/fx/$n.json"
     echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
   fi
 done
@@ -40,6 +51,7 @@ PY
     node tools/render.mjs "dsrl/$from" --sheet --all --zoom 3 --opts "$opts" --out "$od" >/dev/null
     cp "$od/dsrl/$from/$from.png" "$ROOT/assets/fx/$v.png"
     cp "$od/dsrl/$from/$from.json" "$ROOT/assets/fx/$v.json"
+    put_density "$from" "$ROOT/assets/fx/$v.json"
     echo "구움(변형): $v ← $from  (확인용 시트: $od/dsrl/$from/contact.png)"
   done
 fi

@@ -1,35 +1,34 @@
-// 아라 불꽃 구슬: 해태가 머금었다 뱉는 둥근 불 구슬. 오른쪽이 진행 방향. 흰 심지 → 금빛 → 주홍 → 진홍 테의 둥근 알,
-// 뒤로 일렁이는 짧은 불꼬리가 달린다. 꼬리는 위아래로 흔들리며 진짜 알파로 옅어진다.
-import { fit, WHITE } from "../../core/index.js";
-
+// 아라 불꽃 구슬: 해태가 뱉은 둥근 불 구슬. 오른쪽이 진행 방향. 알 속에서 불이 소용돌이치고 뒤로 불꼬리가 갈라진다. 2배 밀도.
+import { fit, WHITE, clamp, mix, rand, TAU } from "../../core/index.js";
 export const meta = {
-  name: "DSRL ara orb", desc: "A round crimson-gold fire bead with a white core and a short flickering flame tail.",
-  tags: ["dsrl", "projectile", "fire", "loop"],
-  size: [16, 10], origin: [10, 5], duration: 0.3, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#5a0a14", "#c02a1a", "#ff7a3a", "#ffe0a0", "#ffffff"], seed: 1 },
+  name: "DSRL ara orb", desc: "A round crimson-gold fire bead, fire swirling inside it, with a parted flame tail streaming behind.",
+  tags: ["dsrl", "fire", "loop"], size: [40, 24], origin: [26, 12], duration: 0.4, loop: true, fps: 20, bg: "dark", density: 2,
+  options: { palette: ["#6a0c14", "#d0301a", "#ff8436", "#ffdc8c", "#ffffff"] },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
-
+const hash = (i, j, s) => { const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+// 부드러운 얼룩. gx 방향은 n 칸마다 되풀이되어, 한 바퀴 동안 n 칸을 흘리면 이음매가 없다
+const nz = (gx, gy, n, s) => {
+  const i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), h = (a, b) => hash(((a % n) + n) % n, b, s);
+  return (h(i, j) * (1 - su) + h(i + 1, j) * su) * (1 - sv) + (h(i, j + 1) * (1 - su) + h(i + 1, j + 1) * su) * sv;
+};
+const heat = (C, k) => { const q = clamp(k) * (C.length - 1), i = Math.min(C.length - 2, Math.floor(q)); return mix(C[i], C[i + 1], Math.round((q - i) * 3) / 3); };
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2, pulse = 0.5 - 0.5 * Math.cos(ph);
-  paint(p, -10, -5, 6, 5, (x, y) => {
-    const d = Math.hypot(x, y);
-    if (d <= 4.0) {
-      // 빛은 왼쪽 위에서: 심지를 조금 앞쪽 위로
-      const e = Math.hypot(x - 0.6, y + 0.6);
-      if (e < 1.3 + 0.5 * pulse) return [WHITE, 1];
-      if (e < 2.4) return [C[3], 1];
-      if (d < 3.3) return [C[2], 1];
-      return [C[1], 1];
-    }
-    if (x > 0) return;
-    // 불꼬리: 뒤로 갈수록 가늘고 옅다. 가운데 줄이 흔들린다
-    const q = -x / 10;
-    const cy = Math.sin(ph * 2 + q * 5) * 1.3 * q;
-    const h = 3.2 * (1 - q) + 0.3;
-    const v = Math.abs(y - cy) / h;
-    if (v > 1) return;
-    const c = v < 0.35 && q < 0.4 ? C[3] : v < 0.7 && q < 0.7 ? C[2] : C[1];
-    return [c, Math.min(1, (1 - q) * 1.5)];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  p.each(-26, -12, 13, 12, (x, y, sx, sy) => {
+    const bk = clamp(-x / 26), cy = Math.sin(k * TAU - bk * 4) * 3.2 * bk;
+    const n = nz(x / 7 + k * 6, y / 4 + 30, 6, 5) * 0.6 + nz(x / 3.5 + k * 12, y / 2.5 + 11, 12, 6) * 0.4;
+    const w = x >= 0 ? Math.sqrt(Math.max(0, 64 - x * x)) : 8 * Math.pow(Math.max(0, 1 - bk), 0.9);
+    if (w <= 0.2) return;
+    const e = Math.abs(y - cy) / w + (n - 0.5) * (0.12 + 1.5 * bk);
+    if (e > 1.12) return;
+    if (e > 0.94) { p.blendPx(sx, sy, C[1], clamp((1.12 - e) / 0.18) * 0.85 * (1 - bk * 0.5)); return; }
+    p.blendPx(sx, sy, heat(C, 0.16 + (1 - e) * (1.0 - 0.7 * bk) + (n - 0.45) * 0.3), Math.min(1, (1 - bk) * 2.2));
+  });
+  // 알 속의 소용돌이와 윗면의 빛
+  p.each(-8, -8, 8, 8, (x, y, sx, sy) => {
+    const r = Math.hypot(x, y); if (r > 7.4) return;
+    const s = Math.sin(Math.atan2(y, x) * 2 + r * 0.85 - k * TAU * 2);
+    if (r > 2.6 && s > 0.35) p.blendPx(sx, sy, C[2], 0.75); else if (r > 5.8) p.blendPx(sx, sy, C[1], 0.6);
+    if (Math.hypot(x - 2, y + 3) < 1.9) p.blendPx(sx, sy, WHITE, 0.95);
   });
 }

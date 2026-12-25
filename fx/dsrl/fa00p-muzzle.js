@@ -6,11 +6,11 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL fa00p muzzle", desc: "A sharp star-shaped muzzle flare facing right: small white diamond core, a long forward ray, short side rays, a tiny back ray.",
   tags: ["dsrl", "muzzle", "loop"],
-  size: [28, 20], origin: [10, 10], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [56, 40], origin: [20, 20], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#06262c", "#0e6f80", "#2fd0e8", "#a8f8ff", "#ffffff"], seed: 3 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, s = 0.85 + 0.15 * Math.cos(k * Math.PI * 2);

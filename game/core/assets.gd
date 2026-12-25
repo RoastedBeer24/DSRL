@@ -74,7 +74,9 @@ func load_all() -> void:
 		for fr in j.frames:
 			frames.append(Rect2(fr.frame.x, fr.frame.y, fr.frame.w, fr.frame.h))
 		var px: Dictionary = j.meta.pixelfx
-		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "loop": px.loop}
+		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "loop": px.loop,
+			"d": float(px.get("density", 1))}   # d: 밀도. 2 면 화면 크기의 두 배로 구운 그림이라 절반으로 줄여 그린다 (draw.gd)
+		var dn: float = fx[id].d
 		# 빛 번짐(블룸) 그림: 프레임마다 사방으로 GLOW_PAD 넓힌 칸이 가로 한 줄로 있다 (scripts/make-glow.py)
 		if ResourceLoader.exists("res://assets/fx/glow/%s.png" % id):
 			# 가로가 C.TEX_MAX 를 넘으면 다음 줄로 접는다 (줄 높이는 가장 큰 칸)
@@ -82,13 +84,13 @@ func load_all() -> void:
 			var gx := 0.0
 			var gy := 0.0
 			var rh := 0.0
-			for r in frames: rh = maxf(rh, r.size.y + 2 * GLOW_PAD)
+			for r in frames: rh = maxf(rh, r.size.y / dn + 2 * GLOW_PAD)
 			for r in frames:
-				var w: float = r.size.x + 2 * GLOW_PAD
+				var w: float = r.size.x / dn + 2 * GLOW_PAD
 				if gx + w > C.TEX_MAX:
 					gx = 0.0
 					gy += rh
-				gf.append(Rect2(gx, gy, w, r.size.y + 2 * GLOW_PAD))
+				gf.append(Rect2(gx, gy, w, r.size.y / dn + 2 * GLOW_PAD))
 				gx += w
 			fx[id].glow = load("res://assets/fx/glow/%s.png" % id)
 			fx[id].gframes = gf

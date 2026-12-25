@@ -525,6 +525,12 @@ static func _label(c: CanvasItem, txt: String, x: float, y: float, col: Color) -
 	c.draw_string_outline(FONT, Vector2(roundf(x - tw / 2.0), y) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0.08, 0.02, 0.06, col.a))
 	c.draw_string(FONT, Vector2(roundf(x - tw / 2.0), y) + D.off, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 
+## 칸을 채우는 향 안개: 성운 결(strip-rift)이 천천히 피어오른다. 탄이 잘 보이게 옅게 둔다
+static func _mist(c: CanvasItem, g, r: Rect2, col: Color) -> void:
+	var s: Dictionary = g.A.fx["strip-rift"]
+	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	c.draw_texture_rect_region(s.tex, Rect2(r.position + D.off, r.size), Rect2(r.position * s.d + Vector2(g.time * 9.0, g.time * 26.0).posmodv(s.tex.get_size()), r.size * s.d), col)
+
 ## 표시 광선 그리기 (니힐의 바닥 nihil_floor.gd 도 부른다)
 static func marks(c: CanvasItem, g) -> void:
 	var joy = null
@@ -537,8 +543,9 @@ static func marks(c: CanvasItem, g) -> void:
 			"x-ps-briar":
 				var r := Rect2(b.x - b.width / 2.0, b.y, b.width, b.len)
 				var k: float = clampf(b.t / b.warn, 0.0, 1.0)
-				if b.t < b.warn: c.draw_rect(Rect2(r.position + D.off, r.size), Color(0.5, 0.02, 0.12, 0.12 + 0.2 * k))
-				else: c.draw_rect(Rect2(r.position + D.off, r.size), Color(0.55, 0.03, 0.15, 0.5 * (1.0 - (b.t - b.warn) / b.life)))
+				var ba: float = 0.12 + 0.2 * k if b.t < b.warn else 0.5 * (1.0 - (b.t - b.warn) / b.life)
+				c.draw_rect(Rect2(r.position + D.off, r.size), Color(0.52, 0.02, 0.13, ba * 0.8))
+				_mist(c, g, r, Color(1.0, 0.2, 0.4, ba * 1.1))
 			"x-ps-gate": _draw_gate(c, g, b)
 			"x-ps-black":
 				var k: float = clampf(b.t / b.warn, 0.0, 1.0)
@@ -664,7 +671,8 @@ static func _draw_cells(c: CanvasItem, g, e) -> void:
 		var a: float = clampf(u / 0.3, 0.0, 1.0) * clampf((all - u) / 0.3, 0.0, 1.0)
 		if not picking and not on: continue
 		var tint: Color = [Color(1.0, 0.8, 0.3), Color(1.0, 0.6, 0.78), Color(0.55, 0.45, 0.5)][kind]
-		c.draw_rect(Rect2(Vector2(i * cw + 1.0, K.ce_top) + D.off, Vector2(cw - 2.0, g.H - K.ce_top)), Color(tint, (0.13 if on else 0.05) * a))
+		c.draw_rect(Rect2(Vector2(i * cw + 1.0, K.ce_top) + D.off, Vector2(cw - 2.0, g.H - K.ce_top)), Color(tint, (0.09 if on else 0.04) * a))
+		_mist(c, g, Rect2(i * cw + 1.0, K.ce_top, cw - 2.0, g.H - K.ce_top), Color(tint, (0.3 if on else 0.1) * a))
 		if picking:
 			var y: float = 262.0 + sin(g.time * 2.4 + i) * 2.0
 			if kind == CUP: _glow_dot(Vector2(x, y), Color(0.4, 0.3, 0.08) * a, 14.0)

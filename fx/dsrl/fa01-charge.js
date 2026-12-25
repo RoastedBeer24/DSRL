@@ -6,11 +6,11 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL fa01 charge", desc: "Eight symmetric streaks of amber light converge inward around the ship onto a softly pulsing inner ring.",
   tags: ["dsrl", "charge", "loop"],
-  size: [32, 32], origin: [16, 16], duration: 0.6, loop: true, fps: 20, bg: "dark",
+  size: [64, 64], origin: [32, 32], density: 2, duration: 0.6, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#7a2e0a", "#d9661a", "#ffb347", "#fff4d0", "#ffffff"], seed: 5 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 const N = 8;
 
 export function draw(p, t, o) {

@@ -6,11 +6,11 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL foxbolt", desc: "A small clean blue spirit-fire dart flying right: round white-cored head, a symmetric tapering tail fading smoothly, one bright knot flowing back.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [28, 12], origin: [20, 6], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [56, 24], origin: [40, 12], density: 2, duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1b2a6b", "#2f5fd0", "#5fb4ff", "#b8ecff", "#ffffff"], seed: 2 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);

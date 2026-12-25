@@ -6,12 +6,12 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL celes bolt", desc: "A small clean arrow of reflected light: crisp wedge head, white core to gold rim, a shaft that fades smoothly behind.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [18, 8], origin: [13, 4], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [36, 16], origin: [26, 8], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 3 },
 };
 
 // 진짜 알파로 칠한다 (망점 없음): fn 이 [색, 알파] 를 돌려주면 그 칸에 섞는다
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);

@@ -583,13 +583,10 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var tgt: Vector2 = Vector2(p.x, p.y).lerp(aim, conv) if t > CON.open else Vector2(p.x, p.y)
 		var dir: Vector2 = (tgt - top).normalized()
 		var L: float = (tgt - top).length() + 40.0
-		var nrm := Vector2(-dir.y, dir.x)
 		var wid: float = 26.0 + 6.0 * thump
-		var tip: Vector2 = top + dir * L
 		var col: Color = cols[i]
-		var poly := PackedVector2Array([top - nrm * 3.0, top + nrm * 3.0, tip + nrm * wid, tip - nrm * wid])
-		c.draw_polygon(poly, PackedColorArray([Color(col, 0.3 * a), Color(col, 0.3 * a), Color(col, 0.0), Color(col, 0.0)]))
-		c.draw_circle(tgt, 14.0 + 3.0 * thump, Color(col, 0.08 * a))
+		D.cone(g, top, top + dir * (L + 90.0), 9.0, wid * 2.6, col, (1.15 + 0.3 * thump) * a)
+		D.light(g, tgt, 34.0 + 6.0 * thump, col, 0.28 * a)
 	# 레이저: 마디 첫 박마다 아래 모서리에서 엇갈려 번쩍
 	if t >= CON.open and t < cn.fin and cn.beat % 4 == 1 and thump > 0.3:
 		var lk: float = (thump - 0.3) / 0.7 * a
@@ -597,7 +594,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		D.streak(c, Vector2(W, H), Vector2(W * 0.25, 0), AQUA, lk, 1.2)
 		D.streak(c, Vector2(0, H * 0.7), Vector2(W, H * 0.15), LILAC, lk * 0.7, 1.0)
 	# 리라 발밑 무대 빛
-	c.draw_circle(Vector2(p.x, p.y + 12.0), 20.0 + 4.0 * thump, Color(1.0, 0.85, 0.95, 0.10 * a))
+	D.light(g, Vector2(p.x, p.y + 6.0), 40.0 + 6.0 * thump, Color(1.0, 0.8, 0.95), 0.45 * a)
 	D.ring(c, Vector2(p.x, p.y + 12.0), 18.0 + 4.0 * thump, PINK, 0.35 * a, 0.0, TAU, 1.0)
 	# 콘서트 박자 고리 (화면을 덮는 음파): 굵고 크게
 	for rg in k.rings:
@@ -616,3 +613,4 @@ func draw_back(c: CanvasItem, g, p) -> void:
 			var tip2: Vector2 = Vector2(x + sin(sw) * 9.0, by - cos(sw) * 9.0)
 			c.draw_circle(Vector2(x, by + 3.0), 3.0, Color(0.02, 0.0, 0.05, 0.8 * a))
 			D.streak(c, Vector2(x, by), tip2, col2, (0.55 + 0.45 * thump) * a, 1.6)
+			if row == 0: D.light(g, tip2, 9.0 + 3.0 * thump, col2, 0.4 * a)

@@ -6,10 +6,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL marin surf", desc: "A bow wave a rider dashes on: a forward-curving crescent crest of white foam and blue water spilling past both sides; two white wake lines splitting behind and a fading trail.",
   tags: ["dsrl", "water", "loop"],
-  size: [52, 60], origin: [26, 18], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [104, 120], origin: [52, 36], density: 2, duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0d2a5c", "#1b64b0", "#3fb6e0", "#b8f2ff", "#ffffff"], seed: 2 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;

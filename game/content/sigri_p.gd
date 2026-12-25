@@ -566,59 +566,51 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	# 돌격 길: 흰 심지와 오로라빛 띠가 남았다가 사라진다
 	var tr: Array = vh.trail
 	if tr.size() > 1:
-		for i in range(1, tr.size()):
-			var q0: Dictionary = tr[i - 1]
-			var q1: Dictionary = tr[i]
-			var u: float = 1.0 - q1.t / VH.trail_t
-			var w: float = VH.w * (0.3 + 0.7 * u * u)
-			# 아래(초록)에서 위(보라)로 물드는 오로라 띠 + 하늘빛 속 + 흰 심지
-			var v: float = float(i) / tr.size()
-			var col: Color = AUR[0].lerp(AUR[1], clamp(v * 2.0, 0.0, 1.0)).lerp(AUR[2], clamp(v * 2.0 - 1.0, 0.0, 1.0))
-			c.draw_line(q0.p, q1.p, Color(col, 0.22 * u), w * 1.6)
-			c.draw_line(q0.p, q1.p, Color(col.lerp(PALE, 0.5), 0.45 * u), w * 0.7)
-			c.draw_line(q0.p, q1.p, Color(1, 1, 1, 0.85 * u), max(1.0, w * 0.2))
-		var gpts := PackedVector2Array()
-		for q in tr: gpts.append(q.p + D.off)
-		var gu: float = 1.0 - tr[tr.size() - 1].t / VH.trail_t
-		D.glow.append(func(c2: CanvasItem):
-			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			c2.draw_polyline(gpts, Color(0.1 * gu, 0.3 * gu, 0.28 * gu), VH.w * 2.6, true))
+		# 아래(초록)에서 위(보라)로 물드는 오로라 띠 + 흰 심지. 오래된 끝부터 사라진다
+		var tp: Array = []
+		for q in tr: tp.append(q.p)
+		var u0: float = 1.0 - tr[0].t / VH.trail_t
+		var u1: float = 1.0 - tr[tr.size() - 1].t / VH.trail_t
+		D.trail(c, g, tp, VH.w * 1.5 * (0.3 + 0.7 * u0), VH.w * 1.5 * (0.3 + 0.7 * u1), u0 * 0.55, u1 * 0.95, AUR, 0.9)
 
 ## 오로라 장막: 화면 위쪽에 굽이치는 빛의 띠 셋과 아래로 늘어지는 빛줄기
 func _draw_curtain(c: CanvasItem, g, a: float, boost: float) -> void:
 	if a <= 0.01: return
 	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.0, 0.03, 0.06, 0.3 * a))
 	var tm: float = g.time
-	var glows: Array = []
+	var s: Dictionary = g.A.fx["strip-aurora"]
+	var sw: float = s.tex.get_width() / float(s.d)
+	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for i in 3:
 		var col: Color = AUR[i]
-		var pts := PackedVector2Array()
-		var x := -10.0
-		while x <= C.W + 10.0:
-			var y: float = 26.0 + i * 20.0 + sin(x * 0.028 + tm * (0.9 + i * 0.3) + i * 2.0) * 12.0 + sin(x * 0.07 - tm * 1.7) * 4.0
-			pts.append(Vector2(x, y))
-			# 늘어지는 빛줄기
-			var hang: float = (18.0 + 16.0 * (0.5 + 0.5 * sin(x * 0.11 + tm * 2.3 + i))) * (0.7 + 0.3 * boost)
-			c.draw_line(Vector2(x, y), Vector2(x, y + hang), Color(col, 0.10 * a * boost), 4.0)
-			x += 6.0
-		c.draw_polyline(pts, Color(col, 0.35 * a * min(boost, 1.6)), 3.0, true)
-		c.draw_polyline(pts, Color(col.lerp(Color.WHITE, 0.6), 0.55 * a * min(boost, 1.6)), 1.0, true)
-		var gp := PackedVector2Array()
-		for q in pts: gp.append(q + D.off)
-		glows.append([gp, Color(col.r * 0.3 * a * boost, col.g * 0.3 * a * boost, col.b * 0.3 * a * boost)])
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		for gl in glows: c2.draw_polyline(gl[0], gl[1], 12.0, true))
+		var hgt: float = (74.0 - i * 8.0) * (0.75 + 0.25 * boost)
+		var ka: float = minf(a * (0.5 + 0.25 * boost), 1.0)
+		var quads: Array = []
+		var x := -12.0
+		while x < C.W + 12.0:
+			var p0 := Vector2(x, _aur_y(x, tm, i))
+			var p1 := Vector2(x + 12.0, _aur_y(x + 12.0, tm, i))
+			var dn := Vector2(0, hgt)
+			var u0: float = (x + tm * (7.0 - i * 5.0)) / sw
+			var u1: float = u0 + 12.0 / sw
+			quads.append([PackedVector2Array([p0, p1, p1 + dn, p0 + dn]), PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)])])
+			x += 12.0
+		var body := Color(col.lerp(Color.WHITE, 0.15), ka * 0.85)
+		for q in quads: c.draw_primitive(q[0], PackedColorArray([body, body, body, body]), q[1], s.tex)
+		var gc := Color(col.r * 0.45 * ka, col.g * 0.45 * ka, col.b * 0.45 * ka)
+		D.glow.append(func(c2: CanvasItem):
+			c2.draw_set_transform(D.off, 0.0, Vector2.ONE)
+			c2.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			for q in quads: c2.draw_primitive(q[0], PackedColorArray([gc, gc, gc, gc]), q[1], s.tex))
+
+func _aur_y(x: float, tm: float, i: int) -> float:
+	return 22.0 + i * 20.0 + sin(x * 0.028 + tm * (0.9 + i * 0.3) + i * 2.0) * 12.0 + sin(x * 0.07 - tm * 1.7) * 4.0
 
 func _draw_bridges(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	for z in k.bridges:
 		var u: float = clamp(z.t / 0.6, 0.0, 1.0)
-		for j in 3:
-			var off: float = (j - 1) * VH.w * 0.45
-			var nrm: Vector2 = (z.b - z.a).orthogonal().normalized() * off
-			c.draw_line(z.a + nrm, z.b + nrm, Color(AUR[(j + int(g.time * 4.0)) % 3], 0.35 * u), VH.w * 0.5)
-		c.draw_line(z.a, z.b, Color(1, 1, 1, 0.4 * u), 1.0)
+		D.beam(c, g, z.a, (z.b - z.a).angle(), (z.b - z.a).length(), VH.w * 1.3, AUR[1].lerp(AUR[0], 0.5 + 0.5 * sin(g.time * 3.0)), 0.75 * u, false, 0.8)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -664,8 +656,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for f in k.frost:
 		var pts: Array = f.pts
 		var u2: float = f.t / 0.6
-		for i in range(1, pts.size()):
-			c.draw_line(pts[i - 1], pts[i], Color(PALE, 0.35 * (1.0 - u2)), 3.0 * (1.0 - u2) + 1.0)
+		D.trail(c, g, pts, 2.0, 5.0 * (1.0 - u2) + 1.5, 0.3 * (1.0 - u2), 0.7 * (1.0 - u2), [ICE, PALE], 0.5)
 		for i in range(0, pts.size(), 2):
 			var q2: Vector2 = pts[i] + Vector2(sin(i * 2.1) * 4.0, cos(i * 1.7) * 3.0 + u2 * 4.0)
 			c.draw_rect(Rect2(q2.x, q2.y, 1, 1), Color(1, 1, 1, 0.8 * (1.0 - u2)))
@@ -728,7 +719,5 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 		var dir: Vector2 = _dash_dir(p)
 		var pts: Array = k.dtrail
 		# 오로라 꼬리
-		for i in range(1, pts.size()):
-			var u2: float = float(i) / pts.size()
-			c.draw_line(pts[i - 1], pts[i], Color(AUR[i % 3], 0.5 * u2), 5.0 * u2)
+		D.trail(c, g, pts, 2.0, 11.0, 0.0, 0.9, AUR, 0.8)
 		D.fx_rot(c, g.A.fx["sigrip-spear"], D.loop_frame(g, g.A.fx["sigrip-spear"]), dir.angle(), p.x + dir.x * (RUSH.ahead - 4.0), p.y + dir.y * (RUSH.ahead - 4.0), Color(1.2, 1.2, 1.3), 0.8)

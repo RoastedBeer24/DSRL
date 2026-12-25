@@ -618,14 +618,8 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var bx0: float = clamp(min(hx, dr.x - ps.dir * 200.0), -10.0, C.W + 10.0)
 		var bx1: float = clamp(max(hx, dr.x - ps.dir * 200.0), -10.0, C.W + 10.0)
 		if bx1 > bx0:
-			var ga := Vector2(bx0, ps.y) + D.off
-			var gb := Vector2(bx1, ps.y) + D.off
-			D.glow.append(func(c2: CanvasItem):
-				c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				# 가운데가 밝고 위아래로 옅어지는 빛 번짐 (두께를 달리해 겹친다)
-				c2.draw_line(ga, gb, Color(0.07, 0.02, 0.0), DRAGON.band * 2.0)
-				c2.draw_line(ga, gb, Color(0.1, 0.03, 0.0), DRAGON.band * 1.2)
-				c2.draw_line(ga, gb, Color(0.14, 0.05, 0.01), DRAGON.band * 0.5))
+			# 가운데가 밝고 위아래로 옅어지는 빛 번짐
+			D.halo(g, Vector2(bx0, ps.y), 0.0, bx1 - bx0, DRAGON.band * 2.6, Color(1.0, 0.32, 0.05), 0.4)
 		D.fx_rot(c, dsh, D.loop_frame(g, dsh), rot, dr.x, ps.y + bob, Color(1, 1, 1, 0.92), DRAGON.sc)
 		# 입에서 뿜는 포효의 불길 (앞쪽으로)
 		var bsh: Dictionary = fxs["ignap-breath"]
@@ -636,12 +630,8 @@ func _draw_blaze(c: CanvasItem, g, p) -> void:
 	for z in k.blaze:
 		var pts: Array = z.pts
 		var u: float = clamp(z.t / 0.4, 0.0, 1.0)
-		# 그을린 길: 겹친 둥근 불빛 + 가운데 불씨 줄
-		for i in range(0, pts.size()):
-			c.draw_circle(pts[i], BLAZE.w * 0.8, Color(RUBY, 0.12 * u))
-			c.draw_circle(pts[i], BLAZE.w * 0.4, Color(FIRE, 0.14 * u))
-		for i in range(1, pts.size()):
-			c.draw_line(pts[i - 1], pts[i], Color(HOT, 0.5 * u), 1.5, true)
+		# 그을린 길: 빛결이 흐르는 불길
+		D.trail(c, g, pts, BLAZE.w * 1.3, BLAZE.w * 1.3, 0.5 * u, 0.5 * u, [RUBY, FIRE, RUBY], 0.25)
 		# 길 위에 너울대는 불꽃 혀
 		for i in range(0, pts.size()):
 			var q: Vector2 = pts[i]
@@ -765,7 +755,4 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 			D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5)])
 	if p.dash_t > 0.0:
 		var pts: Array = k.dtrail
-		for i in range(1, pts.size()):
-			var u2: float = float(i) / pts.size()
-			c.draw_line(pts[i - 1], pts[i], Color(RUBY, 0.45 * u2), 7.0 * u2)
-			c.draw_line(pts[i - 1], pts[i], Color(HOT, 0.6 * u2), 2.5 * u2)
+		D.trail(c, g, pts, 2.0, 13.0, 0.0, 0.95, [RUBY, FIRE, HOT], 0.8)
