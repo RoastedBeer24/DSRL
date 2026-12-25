@@ -1,14 +1,16 @@
 // 와카모: 금 가위가 가지를 자르는 순간 (0.4초). 원점이 자른 자리.
 // 두 날이 X 로 닫히며 번쩍이고, 자른 자리에서 가는 금빛 선이 비스듬히 그어진다.
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL wakamo snip", desc: "Two golden blades close in an X with a flash, and a thin diagonal gold cut line streaks out.",
-  tags: ["dsrl", "slash", "one-shot"], size: [48, 48], origin: [24, 24], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "slash", "one-shot"], size: [96, 96], density: 2, origin: [48, 48], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a4a10", "#b08a30", "#e8c060", "#fff0b0"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 1) return;
   const c = ease.outCubic(clamp(k / 0.35)), f = clamp((k - 0.35) / 0.65), a = 1 - ease.inQuad(f);

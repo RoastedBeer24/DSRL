@@ -2,6 +2,7 @@
 // 안쪽 고리와 겹친 두 네모(팔각 별), 고리 사이 여덟 획이 새겨진다. 고리 사이 띠는 옅은 먹으로 어둡다.
 // 다 그려지면 한 번 하얗게 번쩍이고 천천히 돌며 옅어진다. 0.9초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 호: 반지름 r, 굵기 w, 각도 a0 에서 a1 까지
 const sarc = (p, r, w, a0, a1, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
@@ -21,11 +22,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL youkai seal", desc: "A black-ink seal circle under the caster: a crimson ring brushed around, inner ring, an eight-pointed star of two squares, eight strokes; one white flash, then it turns and fades.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c0410", "#3a0c26", "#d0283e", "#ff8a98", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const draw0 = Math.min(1, t / 0.24);                         // 그려지는 정도

@@ -1,15 +1,17 @@
 // 노엘의 불꽃 물약이 터질 때: 깨진 자리에서 주황 불덩이가 확 부풀고, 불꽃 혀가 사방으로 튀며 위로 솟고,
 // 불티가 떠오르고 검붉은 연기가 피어 흩어진다. 마녀의 불답게 불꽃 끝에 분홍·보랏빛이 살짝 돈다. 0.7초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL noel fire potion", desc: "A fire potion bursts: an orange fireball swells, flame tongues fling out and rise, embers float up, dark red smoke puffs and drifts; flame tips tinged pink.",
   tags: ["dsrl", "fire", "explosion", "one-shot"],
-  size: [72, 72], origin: [36, 40], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 80], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a10", "#a02a1a", "#ff6a2a", "#ffb84a", "#fff0a0", "#ff6ab8"], seed: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

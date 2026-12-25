@@ -2,11 +2,12 @@
 // 떠오름(0~0.3) → 기호가 새겨지고 테가 차오름 → 1.3초 판결 순간 하얗게 번쩍 → 금 가며 부서져 흩어진다.
 // 앙크가 왼쪽(flip 이면 오른쪽). 색: palette(돌, 어두운 → 밝은), glyph(기호 빛), doom(✕)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite tablet nihil echo", desc: "A violet stone tablet rises from a rift, an ankh carved on the left half and a cross on the right, its rim fills like a timer, flashes white at the verdict and crumbles away.",
   tags: ["dsrl", "rift", "one-shot"],
-  size: [60, 70], origin: [30, 32], duration: 2.0, loop: false, fps: 24, bg: "dark",
+  size: [120, 140], density: 2, origin: [60, 64], duration: 2.0, loop: false, fps: 24, bg: "dark",
   options: {
     palette: ["#140a24", "#2a1848", "#4a2e78", "#6e4aa8", "#9a7ad0"],
     glyph: ["#5a2aa8", "#b47aff", "#e0c8ff", "#ffffff"], doom: ["#7a1a3a", "#ff4a8a", "#ffc0d8"], verdict: 1.3, seed: 6,
@@ -16,6 +17,7 @@ export const meta = {
 const ANKH = ["..##..", ".#..#.", ".#..#.", "..##..", "######", "..##..", "..##..", "..##..", "..##.."];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.glyph, 4), X = fit(o.doom, 3), D = meta.duration, V = o.verdict;
   if (t >= D * 0.98) return;
   const R = new Rng(o.seed);

@@ -2,17 +2,19 @@
 // 획은 잠시 반짝이다 가루가 되어 흩어진다(그 줄에서 글줄 탄이 내려온다). 오른쪽으로 쓴다. 0.9초.
 // 글자 획은 짧은 꺾인 선(가짜 문자), 펜 끝은 흰 빛과 금빛 꼬리.
 import { fit, ease, WHITE, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL library quill", desc: "An unseen quill sweeps left to right across the screen, leaving glowing glyph strokes that shimmer then crumble into dust. Writes to the right.",
   tags: ["dsrl", "library", "arcane", "one-shot"],
-  size: [288, 32], origin: [14, 14], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [576, 64], density: 2, origin: [28, 28], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0a3a", "#6a4ab8", "#c0a8ff", "#fff0c0", "#ffffff"], seed: 3 },
 };
 
 const W = 270;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const sd = o.seed || 0;

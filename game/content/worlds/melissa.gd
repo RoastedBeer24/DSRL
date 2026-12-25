@@ -531,24 +531,15 @@ static func _draw_lance(c, g, b) -> void:
 		var k: float = clampf(b.t / maxf(b.warn, 0.01), 0.0, 1.0)
 		var on: bool = k < 0.7 or sin(b.t * 60.0) > -0.2
 		var al: float = (0.5 + 0.5 * k) * (1.0 if on else 0.35)
-		c.draw_dashed_line(o, o + d * b.len, Color(Color(INK), 0.5 * al), 3.0, 6.0)
-		c.draw_dashed_line(o, o + d * b.len, Color(Color(AMBER).lerp(Color.WHITE, 0.3 * k), al), 1.5, 6.0)
-		c.draw_line(o + n, o + n + d * b.len, Color(Color(AMBER), 0.15 + 0.3 * k), 1.0)
-		c.draw_line(o - n, o - n + d * b.len, Color(Color(AMBER), 0.15 + 0.3 * k), 1.0)
+		D.lane(c, g, o, b.ang, b.len, b.width, Color(AMBER), al, b.t * 1.3)
 		_stinger(c, o - d * (5.0 * k), d, 0.5 + 0.5 * k)
 		return
 	var u: float = b.t - b.warn
 	var L: float = b.len * clampf(u / 0.05, 0.0, 1.0)
 	var fade: float = 1.0 - clampf((u / maxf(b.life, 0.01) - 0.55) / 0.45, 0.0, 1.0)
 	var tip: Vector2 = o + d * L
-	c.draw_line(o, tip, Color(Color(INK), 0.9 * fade), b.width + 1.5)
-	c.draw_line(o, tip, Color(gold, fade), b.width - 2.0)
-	c.draw_line(o - n * 0.3, tip - n * 0.3, Color(1, 1, 1, 0.8 * fade), 1.0)
-	var sx: float = 12.0
-	while sx < L - 14.0:
-		c.draw_line(o + d * sx, o + d * (sx + 4.0), Color(Color(INK), 0.85 * fade), b.width - 2.0)
-		sx += 16.0
-	D.streak(c, o, tip, gold, fade, 2.0)
+	D.strip(c, g.A.fx["strip-sting"], o, b.ang, L, b.width + 1.5, 0.0, Color(1, 1, 1, fade), false, 1.0)
+	D.halo(g, o, b.ang, L, b.width + 16.0, gold, 0.45 * fade)
 	_stinger(c, tip, d, fade)
 
 ## 독침 머리: p 에서 d 쪽으로 뾰족한 검은 가시, 금 테와 흰 끝

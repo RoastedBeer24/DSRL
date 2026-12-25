@@ -1,15 +1,17 @@
 // 저승 등불 거리: 피의 연꽃 (나찰의 표식이 터져 꽃이 필 때). 하얀 꽃술 섬광 → 뾰족한 꽃잎 여덟 장이
 // 바깥으로 활짝 벌어지고(가장자리 밝은 분홍, 속은 붉게), 끝에서부터 꽃잎이 흩날려 사라진다. 0.7초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL underworld lotus", desc: "A blood lotus blooms: a white heart flash, eight pointed petals open outward with bright rims and deep red hearts, then shed from the tips and drift away.",
   tags: ["dsrl", "flower", "blood", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0618", "#8a1a40", "#ff4a7a", "#ffb0d0", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed), rot = R.range(0, 1);

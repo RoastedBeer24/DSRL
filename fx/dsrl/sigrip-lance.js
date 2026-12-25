@@ -1,15 +1,17 @@
 // 시그리 버스트 '발할라 돌격'의 오로라 창끝(반복): 오른쪽을 향한 커다란 창날. 흰 심지 → 하늘빛 날,
 // 날 뒤로 날개 코등이가 펼쳐지고, 둘레를 오로라 불꽃(초록·청록·보라)이 너울대며 뒤로 길게 흐른다.
 import { fit, WHITE, clamp, cycle, hex, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri aurora lance head", desc: "A giant aurora lance head facing right, looping: a white-hot core in a sky-blue leaf blade, a winged crossguard flaring behind it, aurora flames (green, teal, violet) rippling around and streaming far back.",
   tags: ["dsrl", "ice", "aurora", "spear", "projectile", "loop"],
-  size: [84, 48], origin: [56, 24], duration: 0.5, loop: true, fps: 20, bg: "dark",
+  size: [168, 96], density: 2, origin: [112, 48], duration: 0.5, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], aurora: ["#5affc0", "#40e0d0", "#b080ff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   const AU = o.aurora.map(hex);
   // 오로라 불꽃: 창날 둘레에서 뒤로 흐르는 띠 셋

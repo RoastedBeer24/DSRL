@@ -2,11 +2,12 @@
 // 맞물린 이빨 줄에서 얼음 가시가 위아래로 튀고 눈가루가 퍼졌다가, 닫힌 덫이 흐려지며 사라진다.
 // 색: palette(얼음, 어두운 → 밝은), navy(쇠틀)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi trap snap", desc: "The ice trap's jaws slam shut with a white flash, ice spikes burst from the meshed teeth, snow dust spreads and the closed trap fades.",
   tags: ["dsrl", "ice", "impact", "one-shot"],
-  size: [48, 40], origin: [24, 20], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [96, 80], density: 2, origin: [48, 40], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a", "#4a62b8"], seed: 7,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 3), D = meta.duration;
   if (t >= D - 0.01) return;
   const shut = ease.inQuad(clamp(t / 0.08));

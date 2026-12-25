@@ -1,15 +1,17 @@
 // 실바(플레이어) 강화 '민들레 홀씨'의 솜털 공(반복): 흰 솜털이 사방으로 뻗은 작은 민들레 공이 천천히 돌며 날아간다.
 // 솜털 끝마다 우산 모양 점, 가운데는 연두·금빛 씨앗 송이. 뒤로 솜털 몇 가닥이 날린다.
 import { fit, WHITE, cycle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva dandelion puff", desc: "A small dandelion clock flying right, looping: white fluff radiating with tiny umbrella tips, slowly turning, a green-gold seed cluster at the core, a few strands drifting behind.",
   tags: ["dsrl", "forest", "dandelion", "projectile", "loop"],
-  size: [28, 22], origin: [17, 11], duration: 0.6, loop: true, fps: 20, bg: "dark",
+  size: [56, 44], density: 2, origin: [34, 22], duration: 0.6, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#6a7a8a", "#b8c8d0", "#e8f4f0", "#ffffff"], core: ["#5a8a2a", "#c8d860", "#ffe8a0"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), K = fit(o.core, 3), ph = (t / meta.duration) * Math.PI * 2;
   const n = 14;
   for (let i = 0; i < n; i++) {

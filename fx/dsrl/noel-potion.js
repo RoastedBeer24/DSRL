@@ -1,16 +1,18 @@
 // 노엘이 던지는 물약병(반복): 둥근 바닥의 유리 플라스크가 빙글 돌며 날아간다. 코르크 마개, 유리 테(밝은 하늘빛 흰색),
 // 안의 물약은 팔레트 색으로 출렁이며(돌아도 물약 면은 아래로), 유리에 흰 반짝임이 맺힌다. 물약 색은 변형으로 바꾼다.
 import { fit, WHITE, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL noel potion", desc: "A round potion flask tumbling: a cork, a bright glass rim, coloured potion sloshing inside with a level surface, a white glint on the glass. Seamless loop.",
   tags: ["dsrl", "arcane", "loop", "projectile"],
-  size: [22, 22], origin: [11, 11], duration: 0.5, loop: true, fps: 20, bg: "dark",
+  size: [44, 44], density: 2, origin: [22, 22], duration: 0.5, loop: true, fps: 20, bg: "dark",
   // 물약 어두움 → 밝음 (기본: 분홍 물약), 유리 테, 코르크
   options: { palette: ["#5a0a3a", "#c02a8a", "#ff6ac8", "#ffc0ec"], glass: "#d8f0ff", cork: "#a06a3a" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, rot = k * Math.PI * 2;
   const G = hex(o.glass), K = hex(o.cork), K2 = hex("#d09a5a");
   const ca = Math.cos(rot), sa = Math.sin(rot);

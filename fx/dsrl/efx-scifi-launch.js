@@ -2,17 +2,19 @@
 // 앞으로 짧게 찢어지는 하얀 화염, 뒤로 뿜어져 부풀며 옅어지는 배기 연기(위가 밝은 반투명 덩이),
 // 앞쪽 부채꼴로 튀는 불티. 0.55초. 색은 팔레트(어두운 → 밝은), 연기는 회색 고정. 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const SMOKE = [0x3a3a44, 0x6a6a78, 0xa8a8b8];
 
 export const meta = {
   name: "DSRL scifi launch", desc: "A missile launch facing right: a short white flame torn forward, exhaust smoke puffing backward and thinning, sparks sprayed in a forward cone.",
   tags: ["dsrl", "scifi", "one-shot"],
-  size: [56, 40], origin: [24, 20], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [112, 80], density: 2, origin: [48, 40], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a140a", "#8a3a10", "#ff8a2a", "#ffc890", "#ffffff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

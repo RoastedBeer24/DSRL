@@ -2,6 +2,7 @@
 // 가로 주사선이 위에서 아래로 훑으며 네모 와이어 틀과 옅은 격자를 그려 내고, 칸 안에 픽셀 조각이 깜빡인다.
 // 끝에 틀이 하얗게 번쩍이며 가운데로 접혀 사라진다(그 자리에서 드론이 쏜다). 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const bline = (p, x0, y0, x1, y1, c, a) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
@@ -11,11 +12,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scifi warp", desc: "A hologram materialising: a scanline sweeps down drawing a wire square and a faint grid, pixel fragments flicker inside, then the frame flashes white and folds into the centre.",
   tags: ["dsrl", "scifi", "spawn", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.98) return;
   const H = 12;

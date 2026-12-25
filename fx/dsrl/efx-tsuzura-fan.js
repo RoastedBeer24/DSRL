@@ -2,17 +2,19 @@
 // 0~0.18 부챗살이 한쪽 끝에서 반대쪽으로 쓸며 펼쳐지고, 금박 종이에 보랏빛 거미줄 무늬. 0.2~0.34 흰 광택이 부채면을 훑고,
 // 0.35~0.6 금가루를 흘리며 옅어진다. 0.6초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, rand, seg, hex, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const R1 = 46, R0 = 14, SPAN = 1.25, RIBS = 11;   // 바깥·안쪽 반지름, 반쪽 펼침 각, 부챗살 수
 
 export const meta = {
   name: "DSRL tsuzura fan", desc: "A gold folding fan with a violet spider-web pattern snaps open in a sweep, a white sheen runs across its face, then it fades shedding gold dust.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [60, 100], origin: [6, 50], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [120, 200], density: 2, origin: [12, 100], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1030", "#8a5a1a", "#ffc84a", "#fff0b0", "#ffffff"], web: "#9a6aff", seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   const WEB = hex(o.web);
   if (t >= meta.duration - 0.02) return;

@@ -1,6 +1,7 @@
 // 오로라 빙하 성채 시그리 '빙창': 창을 내지르는 순간. 앞으로 길게 찢어지는 얼음 창날 섬광,
 // 창끝 둘레의 서리 고리, 앞쪽 부채꼴로 튀는 얼음 조각. 오른쪽을 본다(게임이 광선 방향으로 돌린다). 0.45초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, cx, cy, r, w, c, a, sy = 1) => p.each(cx - r - w - 1, cy - r - w - 1, cx + r + w + 1, cy + r + w + 1, (x, y, sx, sy2) => {
   const d = Math.abs(Math.hypot(x - cx, (y - cy) / sy) - r);
@@ -10,11 +11,12 @@ const sring = (p, cx, cy, r, w, c, a, sy = 1) => p.each(cx - r - w - 1, cy - r -
 export const meta = {
   name: "DSRL aurora lance", desc: "An ice lance thrust: a long crystal spear-flash tearing forward, a frost ring at the origin, ice shards sprayed in a forward cone. Faces right.",
   tags: ["dsrl", "aurora", "ice", "one-shot"],
-  size: [80, 48], origin: [16, 24], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [160, 96], density: 2, origin: [32, 48], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c2a4a", "#2f7fcc", "#7fd0f0", "#d8f4ff", "#ffffff"], seed: 9 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const R = new Rng(o.seed);

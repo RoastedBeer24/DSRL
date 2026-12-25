@@ -1,15 +1,17 @@
 // 시그리 얼음 깨짐(한 번): 창이 박힌 자리. 흰 섬광과 서리 안개가 번지고, 날카로운 얼음 조각(가늘고 긴 삼각)이
 // 바깥으로 튀며 돈다. 바닥 쪽으로 서리 가루가 내려앉는다. 0.45초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri ice shatter", desc: "An ice shatter where a spear strikes: a white flash and a puff of frost mist, long sharp ice slivers flying out and spinning, frost dust settling.",
   tags: ["dsrl", "ice", "shatter", "impact", "one-shot"],
-  size: [52, 52], origin: [26, 26], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [104, 104], density: 2, origin: [52, 52], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], seed: 11 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, u = t / D;
   if (u >= 0.96) return;
   const R = new Rng(o.seed);

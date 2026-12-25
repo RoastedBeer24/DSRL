@@ -1,17 +1,19 @@
 // 노엘의 얼음 물약이 터질 때: 하늘빛 서리 고리가 퍼지며 바닥에서 얼음 결정 여섯이 솟았다가 반짝이고 부서져 가루가 되고,
 // 눈 결정 반짝이가 흩날린다. 0.8초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TR = (p, cx, cy, r, w, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, (x, y, sx, sy) => { const d = Math.hypot(x - cx, y - cy); if (d <= r && d >= r - w) p.blendPx(sx, sy, c, a); });
 
 export const meta = {
   name: "DSRL noel frost potion", desc: "An ice potion bursts: a sky-blue frost ring spreads, six ice crystals jut out, glint, crumble into powder, and snow sparkles drift.",
   tags: ["dsrl", "ice", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a2a5a", "#2a7ad0", "#6ad0ff", "#c8f4ff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

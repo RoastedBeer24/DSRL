@@ -3,11 +3,12 @@
 // 둘레로 집중선 같은 빛줄기가 튀어 나갔다 사그라진다. 가운데에 지옥불 주황 잔광이 잠깐 남는다.
 // 색: palette(금, 어두운 → 밝은), accent(지옥불)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL enju gavel strike", desc: "A gavel bang: a four-point white flare, two gold rings half a beat apart spreading and thinning, radial speed streaks flying out, an orange afterglow at the center.",
   tags: ["dsrl", "underworld", "impact", "one-shot"],
-  size: [96, 96], origin: [48, 48], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [192, 192], density: 2, origin: [96, 96], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#5a3a08", "#b07a18", "#ffd24a", "#fff0a0", "#ffffff"],
     accent: ["#7a1a08", "#ff6a1a", "#ffb060"], seed: 4,
@@ -15,6 +16,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 3), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

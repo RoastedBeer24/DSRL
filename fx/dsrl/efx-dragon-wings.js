@@ -1,15 +1,17 @@
 // 용암 용의 둥지 중간보스 불사조 수인: 불꽃 날개가 활짝 펼쳐진다. 양옆으로 깃 모양 불길 다섯 가닥씩이
 // 접혔다가 부채처럼 펴지고(위로 휘어), 끝에서 깃털 불티가 흩날리며 사그라든다. 깃털을 쏘기 직전, 재생의 고리. 0.7초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dragon wings", desc: "Phoenix wings of flame spread open: five feather-shaped flame tongues per side unfold like a fan and curl up, then shed burning feather sparks and die down.",
   tags: ["dsrl", "dragon", "fire", "one-shot"],
-  size: [112, 72], origin: [56, 40], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [224, 144], density: 2, origin: [112, 80], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0a08", "#c83010", "#ff8a40", "#ffd25a", "#fff6c0"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

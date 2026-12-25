@@ -1,14 +1,16 @@
 // 발레리(황실 근위대장): 증기 해머가 바닥을 친다. 하얀 섬광 뒤에 납작한 충격 고리가 두 겹 퍼지고, 놋쇠 불티와 돌 조각이 튀며
 // 증기 덩이가 양옆으로 밀려난다. 0.6초.
 import { fit, clamp, Rng, WHITE, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL valerie slam", desc: "A steam hammer hits the ground: white flash, two flat shock rings, brass sparks and rock chips, steam rolling outward.",
   tags: ["dsrl", "clockwork", "impact", "one-shot"],
-  size: [112, 80], origin: [56, 48], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [224, 160], density: 2, origin: [112, 96], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1010", "#c8323a", "#ff9a3a", "#ffd88a", "#fff6e0"], steam: "#f4e8d8", seed: 5 },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, S = hex(o.steam);
   if (k >= 0.98) return;
   const R = new Rng(o.seed), out = 1 - (1 - k) * (1 - k);

@@ -1,17 +1,19 @@
 // 노엘 버스트 B 의 유성(반복): 오른쪽으로 떨어지는 별똥. 머리는 흰 심지에 금빛 별 모양, 뒤로 금 → 주황 → 보라로 식는
 // 긴 불꼬리가 넘실대고, 꼬리 옆으로 하늘빛 별가루가 튄다. 게임이 떨어지는 방향으로 돌려 쓴다.
 import { fit, WHITE, cycle, star } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 
 export const meta = {
   name: "DSRL noel meteor", desc: "A falling star flying right: a white-hot gold star head, a long flame tail cooling gold to orange to violet, sky-blue stardust flicking off the sides. Loop.",
   tags: ["dsrl", "projectile", "fire", "loop"],
-  size: [56, 22], origin: [44, 11], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [112, 44], density: 2, origin: [88, 22], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#5a2a9a", "#ff6a3a", "#ffb03a", "#ffe07a", "#7ae0ff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, ph = k * Math.PI * 2;
   // 꼬리
   for (let x = -40; x <= 0; x += 0.5) {

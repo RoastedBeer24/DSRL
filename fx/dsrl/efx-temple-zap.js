@@ -1,15 +1,17 @@
 // 가라앉은 신전: 해파리 촉수의 전기 (촉수가 휩쓰는 순간, 해파리 몸에서). 하얀 번쩍임과 함께
 // 가지 친 번개 촉수 여섯 갈래가 사방으로 뻗어 두 프레임마다 모양을 바꾸며 떨다가 끝에서부터 사그라든다.
 import { fit, ease, WHITE, Rng, rng, clamp, bolt } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL temple zap", desc: "A jellyfish discharge: a white snap, six branching tentacle bolts crackling outward and re-forming every two frames, dying back from the tips.",
   tags: ["dsrl", "electric", "jellyfish", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0a30", "#5a2aa0", "#b090ff", "#e0d0ff", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const R = new Rng(o.seed), fr = Math.floor(t * 15);           // 두 프레임마다 다시 친다

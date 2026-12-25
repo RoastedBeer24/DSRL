@@ -2,11 +2,12 @@
 // 가운데 발판에 얼음 결정이 박혀 있다. 이빨을 따라 서리 빛이 훑고 지나가며, 결정이 숨쉬듯 빛난다. 둘레에 짧은 사슬과 말뚝.
 // 색: palette(얼음, 어두운 → 밝은), navy(쇠틀)
 import { fit, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi ice trap", desc: "A hunter's ice trap seen from above: navy iron frame, two open jaws lined with ice teeth, an ice crystal on the trigger plate, a frost glint running along the teeth, a short chain and stake.",
   tags: ["dsrl", "ice", "prop", "loop"],
-  size: [32, 26], origin: [16, 13], duration: 0.9, loop: true, fps: 20, bg: "dark",
+  size: [64, 52], density: 2, origin: [32, 26], duration: 0.9, loop: true, fps: 20, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a", "#4a62b8"],
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 3), ph = (t / meta.duration) * TAU;
   // 사슬과 말뚝 (아래쪽으로)
   for (let i = 0; i < 4; i++) { const x = -1 + (i % 2), y = 6 + i * 1.6; p.px(x, y, i % 2 ? N[2] : N[1]); }

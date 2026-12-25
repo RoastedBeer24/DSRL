@@ -1,17 +1,19 @@
 // 별의 도서관: 마법진이 맺힌다. 바깥 고리를 빛이 한 바퀴 그리고, 고리 안쪽에 룬 눈금이 하나씩 새겨지며 천천히 돌고,
 // 가운데 여덟 꼭지 별이 떠오른 뒤 0.8초 째에 하얗게 번쩍이며 터진다(그 자리에서 책이 탄을 쏜다). 1.0초.
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL library sigil", desc: "A magic circle forms: light traces the outer ring, rune ticks are etched one by one while it turns, an eight-point star rises in the middle, then it flashes white and bursts.",
   tags: ["dsrl", "library", "arcane", "one-shot"],
-  size: [48, 48], origin: [24, 24], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [96, 96], density: 2, origin: [48, 48], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0a3a", "#4a2a9a", "#a98bff", "#e0d4ff", "#ffffff"], seed: 1 },
 };
 
 const POP = 0.8, R0 = 14;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const rot = t * 1.6, trace = ease.inOutQuad(clamp(t / 0.35)), pre = t < POP;

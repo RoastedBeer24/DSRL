@@ -1,11 +1,12 @@
 // 리라의 작은 음표(반복): 음파 고리를 타고 도는 음표, 콘서트에 흩날리는 음표. 옵션 beam 이 1 이면 두 음표를 이은 ♫.
 // 둥근 머리는 흰 심지 → 밝은 색 → 본색, 기둥과 깃발은 밝은 색. 한 바퀴에 한 번 반짝 커졌다 돌아온다.
 import { fit, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra small note", desc: "A small upright music note (an eighth note, or two beamed notes), white core in the round head, bright stem and flag, a quick twinkle once per loop.",
   tags: ["dsrl", "music", "loop"],
-  size: [18, 18], origin: [8, 11], duration: 0.5, loop: true, fps: 20, bg: "dark",
+  size: [36, 36], density: 2, origin: [16, 22], duration: 0.5, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#c0307a", "#ff6ab0", "#ffc0e0"], beam: 0 },
 };
 
@@ -20,6 +21,7 @@ const head = (p, x, y, C, s) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 3), k = t / meta.duration, tw = Math.max(0, 1 - k * 4), s = 1 + 0.15 * tw;
   if (o.beam) {
     for (let y = -8; y <= 0; y++) { p.blend(-1, y, C[2], 1); p.blend(5, y - 1, C[2], 1); }

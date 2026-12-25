@@ -1,11 +1,13 @@
 // 파순: 감로를 마신 순간 (0.6초). 금빛 물방울이 솟아 고리가 되고 분홍 김이 피어오른다. 원점이 마신 자리.
 import { fit, ease, WHITE, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL pasun nectar", desc: "Golden nectar splashes up into a crown of drops, a ring spreads and pink steam curls upward.",
-  tags: ["dsrl", "nectar", "pickup", "one-shot"], size: [56, 64], origin: [28, 40], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "nectar", "pickup", "one-shot"], size: [112, 128], density: 2, origin: [56, 80], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#8a5a10", "#ffcf4a", "#fff0b0", "#ff8ab8", "#ffd4e6"] },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   if (k < 0.35) p.glow(0, 0, 15, C[1], 0.8 * (1 - k / 0.35));

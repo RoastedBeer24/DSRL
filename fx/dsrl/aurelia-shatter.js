@@ -1,15 +1,17 @@
 // 아우렐리아: 금 조각상이 부서짐 (0.45초, 원점이 조각상 자리). 금이 하얗게 번쩍이며 금이 가고,
 // 모난 금박 조각들이 돌며 사방으로 튀어 떨어지고, 금가루가 잠깐 흩날린다. 색: palette(금, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia gold statue shatter", desc: "A small gold statue shatters: a white crack flash, angular gold-leaf shards spin outward and fall, and a pinch of gold dust glitters away.",
   tags: ["dsrl", "gold", "impact", "one-shot"],
-  size: [36, 36], origin: [18, 18], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [36, 36], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a3806", "#a87010", "#e8b028", "#ffe070", "#fff8d8"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   // 금 가는 섬광: 가운데에서 갈라지는 흰 금 넷

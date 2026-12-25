@@ -2,6 +2,7 @@
 // 지그재그 번개 줄기(흰 심지 + 노란 테)와 곁가지가 두세 번 깜빡이며 모양을 바꾸고, 꽂힌 자리에 하얀 섬광과
 // 퍼지는 고리, 위로 튀었다 떨어지는 불꽃, 바닥을 기는 짧은 전기 갈래가 남는다. 0.5초. 무작위는 시드로만.
 import { fit, ease, WHITE, Rng, bolt, forks } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -26,11 +27,12 @@ const zap = (p, pts, core, rim, a) => {
 export const meta = {
   name: "DSRL youkai thunder", desc: "A lightning strike from 130 px above: a forked white-cored bolt flickers, then a white flash, a ring, sparks thrown up and short arcs on the ground.",
   tags: ["dsrl", "lightning", "one-shot"],
-  size: [56, 164], origin: [28, 140], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [112, 328], density: 2, origin: [56, 280], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a04", "#8a6a10", "#ffe04a", "#fff6b0", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   // 번개 줄기: 0.2초 동안, 두 프레임마다 모양이 바뀌고 밝기가 출렁인다

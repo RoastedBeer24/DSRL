@@ -1,15 +1,17 @@
 // 시그리 던진 창(반복): 오른쪽으로 날아가는 얼음 투창. 은빛 자루, 날개 모양 코등이(발키리 투구의 날개),
 // 나뭇잎꼴 얼음 창날(가장자리는 흰 날, 속은 하늘 → 파랑), 코등이에서 오로라 띠가 너울거리며 뒤로 흐른다.
 import { fit, WHITE, clamp, cycle, hex, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri thrown spear", desc: "A thrown ice javelin flying right, looping: a silver shaft, a small winged crossguard, a leaf-shaped ice blade with a white edge, and an aurora ribbon (green to violet) rippling back from the guard.",
   tags: ["dsrl", "ice", "spear", "projectile", "loop"],
-  size: [60, 20], origin: [42, 10], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [120, 40], density: 2, origin: [84, 20], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], aurora: ["#5affc0", "#40e0d0", "#b080ff"], silver: ["#5a6a80", "#c8d4e4"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   const AU = o.aurora.map(hex), S0 = hex(o.silver[0]), S1 = hex(o.silver[1]);
   // 오로라 띠: 코등이(x=0)에서 뒤로 두 가닥, 물결치며 가늘어진다

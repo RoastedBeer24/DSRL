@@ -2,15 +2,17 @@
 // 부채꼴로 벌어진 세 줄 손톱 자국이 뒤에서 앞으로 확 그어지고(하얀 날 → 붉은 몸), 잠시 붉게 남았다가
 // 핏빛 안개로 번지며 사라진다. 탄이 맺혀 날아가는 0.5초와 같은 길이.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL underworld claw", desc: "Rakshasa claws facing right: three fanned claw marks rip forward white-hot, linger red, then bleed out into a crimson haze.",
   tags: ["dsrl", "slash", "claw", "one-shot"],
-  size: [64, 48], origin: [6, 24], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [128, 96], density: 2, origin: [12, 48], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0610", "#8a1a30", "#ff4a5a", "#ffb0b8", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

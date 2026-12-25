@@ -2,11 +2,12 @@
 // 바닥에 금빛 금이 방사로 갈라졌다 사라지고, 돌 부스러기와 모래 먼지가 튄다
 // 색: palette(모래, 어두운 → 밝은), accent(금)
 import { fit, ease, clamp, Rng, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite stone stamp", desc: "A stone pillar slams the sand: white flash, a flattened sand shock ring, gold cracks radiate on the floor and fade, stone grit and dust burst.",
   tags: ["dsrl", "desert", "impact", "one-shot"],
-  size: [56, 44], origin: [28, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [112, 88], density: 2, origin: [56, 48], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#3a2410", "#7a5a30", "#c8a070", "#ecd4a0", "#fff4dc"],
     accent: ["#8a6410", "#ffd24a", "#fff4c4"], seed: 4,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 3), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

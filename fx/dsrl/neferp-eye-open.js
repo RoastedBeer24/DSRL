@@ -2,15 +2,17 @@
 // 태양 눈동자가 드러난다. 끝 칸은 neferp-eye 첫 칸과 같다. 거꾸로 돌리면 감긴다. 0.6초.
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
 import { eye } from "./neferp-eye.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer eye of Ra opening", desc: "A thin golden line (closed eye) streaks across the sky and flashes, then the lids part to reveal the sun pupil. Last frame matches the open loop; play backwards to close.",
   tags: ["dsrl", "sun", "holy", "one-shot", "burst"],
-  size: [136, 96], origin: [68, 44], duration: 0.6, loop: false, fps: 20, bg: "dark",
+  size: [272, 192], density: 2, origin: [136, 88], duration: 0.6, loop: false, fps: 20, bg: "dark",
   options: { palette: ["#8a4a0a", "#ffc030", "#fff0a0", "#ff8a2a", "#16206a", "#5ae8d8"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration;
   const line = ease.outCubic(clamp(k / 0.3)), open = ease.outBack(clamp((k - 0.35) / 0.65), 1.2);
   if (k < 0.35) {

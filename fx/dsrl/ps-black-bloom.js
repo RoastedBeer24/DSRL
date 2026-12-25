@@ -1,11 +1,13 @@
 // 파순: 검은 꽃이 피었다가 꽃잎 다섯 장으로 터지는 순간 (0.55초). 원점이 꽃 가운데.
 import { fit, ease, WHITE, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL pasun black bloom", desc: "A black flower with a crimson rim snaps open, five petals fly apart and embers drift.",
-  tags: ["dsrl", "flower", "burst", "one-shot"], size: [64, 64], origin: [32, 32], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "flower", "burst", "one-shot"], size: [128, 128], density: 2, origin: [64, 64], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#14060e", "#5a1030", "#e02a5a", "#ff8aac", "#ffd878"] },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const g = ease.outCubic(clamp(k / 0.3)), sh = ease.outCubic(clamp((k - 0.22) / 0.78)), a = 1 - ease.inQuad(clamp((k - 0.35) / 0.65));

@@ -3,11 +3,12 @@
 // 얼굴(face): laugh 웃는 탈(^ ^ 눈, 귀까지 찢어진 입, 붉은 볼), cry 우는 탈(처진 눈, 먹물 눈물 자국, 처진 입), crack 깨진 탈(한쪽 눈이 뚫리고 금이 간 이빨 웃음).
 // 색: palette(종이), ink(먹), bell(방울), cheek(볼)
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari paper mask", desc: "A floating white paper mask bobbing gently, ink tassels and a tiny gold bell swaying below; laughing, crying or cracked face.",
   tags: ["dsrl", "dokkaebi", "mask", "loop"],
-  size: [30, 40], origin: [15, 13], duration: 1.6, loop: true, fps: 15, bg: "dark",
+  size: [60, 80], density: 2, origin: [30, 26], duration: 1.6, loop: true, fps: 15, bg: "dark",
   options: {
     palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"],
     ink: ["#14101c", "#2a2434", "#8a84a0"], bell: ["#6a5010", "#d8b050", "#fff0b0"], cheek: "#ff8aa0",
@@ -21,6 +22,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), I = fit(o.ink, 3), B = fit(o.bell, 3), CK = fit([o.cheek], 1)[0];
   const ph = (t / meta.duration) * Math.PI * 2;
   const bob = Math.round(Math.sin(ph) * 1.2);

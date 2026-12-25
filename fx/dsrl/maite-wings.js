@@ -2,11 +2,12 @@
 // 펼쳐지며(0~0.35) 깃털 끝이 빛나고, 날갯짓 바람에 깃털 몇 장이 흩날리다, 날개는 빛으로 흐려진다
 // 색: palette(금 깃털, 어두운 → 밝은), glyph(청금석 끝 깃)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite falcon wings", desc: "Two great golden falcon wings sweep open upward from behind, feather tips glowing, loose feathers flutter off in the gust, then the wings fade to light.",
   tags: ["dsrl", "desert", "holy", "one-shot"],
-  size: [180, 110], origin: [90, 66], duration: 1.4, loop: false, fps: 24, bg: "dark",
+  size: [360, 220], density: 2, origin: [180, 132], duration: 1.4, loop: false, fps: 24, bg: "dark",
   options: {
     palette: ["#5a3a10", "#9a6a22", "#d8a840", "#ffd870", "#fff4c4"],
     glyph: ["#1a3a9a", "#4a7cff", "#8ad4ff", "#e0f4ff"], seed: 2,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.glyph, 4), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

@@ -1,6 +1,7 @@
 // 저승 등불 거리: 혼불 (혼이 풀려 나올 때). 푸른 도깨비불이 확 피어올라 혀처럼 갈라진 불꽃이 너울거리고,
 // 위로 꼬리를 끌며 가는 혼 조각이 떨어져 나가 사라진다. 아래에 옅은 푸른 고리. 0.7초. 가운데는 하양 → 연파랑 → 파랑.
 import { fit, ease, WHITE, Rng, clamp, noise2 } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a, sy = 1) => p.each(-r - w - 1, -r * sy - w - 1, r + w + 1, r * sy + w + 1, (x, y, sx, sy2) => {
   const d = Math.abs(Math.hypot(x, y / sy) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a, sy = 1) => p.each(-r - w - 1, -r * sy - w - 1, r +
 export const meta = {
   name: "DSRL underworld soulfire", desc: "A will-o'-wisp flares up: a blue ghost flame with forked tongues licking upward, soul wisps peeling off and rising away, a faint ring at its foot.",
   tags: ["dsrl", "ghost", "fire", "soul", "one-shot"],
-  size: [40, 56], origin: [20, 38], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [80, 112], density: 2, origin: [40, 76], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed), sd = o.seed * 7;

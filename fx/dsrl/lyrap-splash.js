@@ -1,11 +1,12 @@
 // 리라가 거품을 타고 내려앉을 때 거품이 터진다: 하얀 테가 번쩍 퍼지고, 무지갯빛 거품 막 조각이 호를 그리며 흩어지고,
 // 물방울이 사방으로 튀었다 떨어지며, 작은 거품 몇 개가 떠올라 톡 터진다. 바닥에는 물결 고리 두 겹이 퍼진다. 0.55초.
 import { fit, ease, WHITE, Rng, clamp, mix, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra bubble splash", desc: "A big bubble bursts on landing: a white rim flashes outward, iridescent film shards fly off in arcs, water droplets spray and fall, a few small bubbles drift up and pop, two ripple rings spread on the ground.",
   tags: ["dsrl", "water", "impact", "one-shot"],
-  size: [80, 80], origin: [40, 40], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [160, 160], density: 2, origin: [80, 80], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6af0ff", "#ff8ad2", "#b89aff", "#2a8ad0"], seed: 9 },
 };
 
@@ -14,6 +15,7 @@ const RING = (p, R, th, c, a, sq = 1) => p.each(-R - 2, -R * sq - 2, R + 2, R * 
 });
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

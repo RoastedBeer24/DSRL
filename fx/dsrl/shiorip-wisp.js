@@ -1,15 +1,17 @@
 // 시오리(플레이어) 기본 공격 혼불(반복): 오른쪽으로 날아가는 푸른 도깨비불 한 송이.
 // 둥근 머리는 흰 심지 → 연파랑 → 파랑, 뒤로 너울거리는 꼬리가 두세 갈래 혀로 갈라져 흩어진다. 꼬리 끝에서 작은 혼 부스러기가 떨어진다.
 import { fit, WHITE, clamp, cycle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL shiori wisp", desc: "A blue will-o'-wisp flying right, looping: a round white-hot head ringed pale and blue, a flickering forked tail streaming behind, tiny soul flecks peeling off its end.",
   tags: ["dsrl", "ghost", "fire", "soul", "projectile", "loop"],
-  size: [34, 16], origin: [24, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [68, 32], density: 2, origin: [48, 16], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   // 꼬리: 머리 뒤(-x)로 늘어져 위아래로 너울댄다. 갈래 둘이 엇갈려 흔들린다
   p.each(-18, -6, 4, 6, (x, y, sx, sy) => {

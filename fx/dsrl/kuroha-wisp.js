@@ -1,15 +1,17 @@
 // 쿠로하가 그림자 순간이동으로 떠난 자리에 남는 여우불(반복): 붉은 심지에서 보랏빛으로 식는 여우불 한 송이.
 // 가운데는 흰 심지, 둘레는 진홍, 끝은 보라로 갈라져 두 갈래 꼬리처럼 흔들린다. 아래에는 검은 그을음이 맴돈다.
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL kuroha wisp", desc: "A crimson-violet foxfire flame, looping: a white core, crimson body, violet forked tips swaying like two tails, black soot swirling at the base.",
   tags: ["dsrl", "fire", "shadow", "loop"],
-  size: [24, 32], origin: [12, 20], duration: 0.6, loop: true, fps: 20, bg: "dark",
+  size: [48, 64], density: 2, origin: [24, 40], duration: 0.6, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#140818", "#6a1aa0", "#c02a6a", "#ff4a6a", "#ffb0c8"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   // 불꽃 몸: 아래가 둥글고 위로 두 갈래
   p.each(-10, -16, 10, 8, (x, y, sx, sy) => {

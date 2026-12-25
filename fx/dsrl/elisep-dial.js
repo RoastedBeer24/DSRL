@@ -3,11 +3,12 @@
 // 테 안쪽을 따라 천천히 도는 톱니 고리(한 바퀴 돌 때마다 톱니 한 칸 → 이음매 없음), 판은 옅은 호박빛 유리.
 // 반복 1.2초. 판이 엘리제와 기체를 가리지 않게 속은 아주 옅게.
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL elisep dial", desc: "A large floating clock face for the stopped time: double gold rim, twelve hour marks, sixty minute ticks, an inner cog ring turning slowly, faint amber glass.",
   tags: ["dsrl", "clock", "time", "loop"],
-  size: [132, 132], origin: [66, 66], duration: 1.2, loop: true, fps: 12, bg: "dark",
+  size: [264, 264], density: 2, origin: [132, 132], duration: 1.2, loop: true, fps: 12, bg: "dark",
   options: { palette: ["#2a1606", "#8a5214", "#e0a03a", "#ffe08a", "#ffffff"], seed: 1 },
 };
 
@@ -17,6 +18,7 @@ const ring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w 
 });
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   const R = 60;
   const lit = (a) => (Math.cos(a + 2.36) > 0.3 ? C[3] : Math.cos(a + 2.36) > -0.4 ? C[2] : C[1]);

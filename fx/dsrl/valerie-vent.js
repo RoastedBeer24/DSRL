@@ -1,13 +1,15 @@
 // 발레리: 갈라진 바닥에서 고압 증기가 솟는다. 흰 심지 기둥이 확 올라왔다가 구름으로 부풀어 흩어진다. 위를 본다. 0.55초.
 import { fit, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL valerie vent", desc: "High-pressure steam bursts up from a cracked floor: a white jet shoots up, then billows into clouds and thins out.",
   tags: ["dsrl", "clockwork", "steam", "one-shot"],
-  size: [64, 72], origin: [32, 54], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [128, 144], density: 2, origin: [64, 108], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a2018", "#d8783a", "#ffc88a", "#ffeed0", "#ffffff"], seed: 9 },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const R = new Rng(o.seed);

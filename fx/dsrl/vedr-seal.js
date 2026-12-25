@@ -1,17 +1,19 @@
 // 균열의 베드르폴니르 '버릇': 봉해진 칸(반복 1.2초, 90×96. 칸 하나를 덮는다).
 // 먹빛 바탕에 보라·흰 실이 마름모로 엮여 있고 그 위로 빛이 천천히 흐른다, 테두리 네 귀에 매듭, 가운데에 눈 하나가 좌우를 살피다 한 번 깜빡인다.
 import { fit, WHITE, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir sealed cell", desc: "A sealed floor cell: an ink-dark panel woven with slowly sliding violet and white diagonal threads, knots at the four corners, and a watching eye in the middle that glances side to side and blinks once.",
   tags: ["dsrl", "rift", "zone", "loop"],
-  size: [90, 96], origin: [45, 48], duration: 1.2, loop: true, fps: 15, bg: "dark",
+  size: [180, 192], density: 2, origin: [90, 96], duration: 1.2, loop: true, fps: 15, bg: "dark",
   options: { palette: ["#1a0f3a", "#5a2ea8", "#b47aff", "#e8dcff", "#ffffff"] },
 };
 const INK = "#0a0518", S = 12;
 const md = (v) => ((v % S) + S) % S;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   const off = 0;   // 실은 움직이지 않고 빛만 흐른다
   const blink = 1 - clamp(1 - Math.abs(k - 0.82) / 0.07);

@@ -21,7 +21,8 @@ static func fx_frame(c: CanvasItem, s: Dictionary, frame: int, x: float, y: floa
 	var r: Rect2 = s.frames[i]
 	scale /= s.get("d", 1.0)   # 2배 밀도 그림은 절반으로 줄여 그린다
 	var pv: Vector2 = s.pivot * scale
-	var dst := Rect2(roundf(x - pv.x), roundf(y - pv.y), r.size.x * scale, r.size.y * scale)
+	var cut: Vector2 = (s.pivot - s.pv[i]) * scale   # 잘라낸 여백
+	var dst := Rect2(roundf(x - pv.x) + cut.x, roundf(y - pv.y) + cut.y, r.size.x * scale, r.size.y * scale)
 	c.draw_texture_rect_region(s.tex, dst, r, mod)
 	_glow(s, i, dst, Transform2D(0.0, off), mod)
 
@@ -31,9 +32,19 @@ static func fx_rot(c: CanvasItem, s: Dictionary, frame: int, ang: float, x: floa
 	var r: Rect2 = s.frames[i]
 	scale /= s.get("d", 1.0)
 	c.draw_set_transform(Vector2(x, y) + off, ang, Vector2(scale, scale))
-	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, mod)
+	c.draw_texture_rect_region(s.tex, Rect2(-s.pv[i], r.size), r, mod)
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
-	_glow(s, i, Rect2(-s.pivot, r.size), Transform2D(ang, Vector2(scale, scale), 0.0, Vector2(x, y) + off), mod)
+	_glow(s, i, Rect2(-s.pv[i], r.size), Transform2D(ang, Vector2(scale, scale), 0.0, Vector2(x, y) + off), mod)
+
+## 시트 한 프레임을 아무 변환으로나 그린다 (한쪽으로만 늘이기, 돌린 뒤 타원으로 누르기). m 은 화면 px 기준, 원점은 그림의 중심
+static func fx_mat(c: CanvasItem, s: Dictionary, frame: int, m: Transform2D, mod := Color.WHITE) -> void:
+	var i := clampi(frame, 0, s.n - 1)
+	var r: Rect2 = s.frames[i]
+	var xf := Transform2D(0.0, off) * m * Transform2D(0.0, Vector2.ONE / float(s.get("d", 1.0)), 0.0, Vector2.ZERO)
+	c.draw_set_transform_matrix(xf)
+	c.draw_texture_rect_region(s.tex, Rect2(-s.pv[i], r.size), r, mod)
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+	_glow(s, i, Rect2(-s.pv[i], r.size), xf, mod)
 
 ## 띠 그림(strip-*)을 a 에서 ang 방향으로 길이 L, 폭 w 만큼 깐다. 그림은 가로로 끝이 이어져 있고 scroll(화면 px)만큼 앞으로 흘려 움직인다.
 ## stretch: 세로로 늘어난 만큼 가로도 늘릴지 (0 이면 결의 길이가 늘 같다). top 이면 a 가 띠의 가운데가 아니라 위 끝이다
@@ -122,6 +133,17 @@ static func cone(g, a: Vector2, b: Vector2, w0: float, w1: float, col: Color, k 
 			var n1: Vector2 = nr * lerpf(w0, w1, u1)
 			c2.draw_primitive(PackedVector2Array([p0 + n0, p1 + n1, p1 - n1, p0 - n0]), PackedColorArray([cl, cl, cl, cl]), PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]), s.tex))
 
+## 예고 띠: 쏘는 쪽으로 흐르는 빛 화살촉과 빛줄기, 또렷한 테두리. w 는 판정 폭 그대로. 속이 비쳐 실제 광선과 구분된다. t 는 예고가 시작된 뒤의 시간
+static func lane(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0, t := 0.0) -> void:
+	if w < 0.5 or k <= 0.01: return
+	var hot := col.lerp(Color.WHITE, 0.35)
+	c.draw_set_transform(a + off, ang, Vector2.ONE)
+	c.draw_rect(Rect2(0, -w / 2.0, L, w), Color(col, 0.07 * k))
+	strip(c, g.A.fx["strip-lane"], a, ang, L, w, t * 90.0, Color(hot, 0.62 * k), false, 1.0)
+	c.draw_set_transform(a + off, ang, Vector2.ONE)
+	for sd in [-1.0, 1.0]: c.draw_line(Vector2(0, sd * (w / 2.0 + 0.5)), Vector2(L, sd * (w / 2.0 + 0.5)), Color(hot, minf(1.0, 0.95 * k)), 1.2, true)
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+
 ## 빛기둥: 색을 입힌 몸 + 다른 빠르기로 흐르는 흰 심지 + 번짐 + 뿌리의 섬광. w 는 보이는(판정) 폭, k 는 밝기
 static func beam(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0, flare := true, core := 1.0) -> void:
 	if w < 0.5 or k <= 0.01: return
@@ -181,9 +203,9 @@ static func _efx(c: CanvasItem, g, under: bool, over := false) -> void:
 			var r: Rect2 = f.s.frames[i]
 			var scv: Vector2 = Vector2(-f.sc, f.sc) / float(f.s.get("d", 1.0))
 			c.draw_set_transform(Vector2(f.x, f.y) + off, f.rot, scv)
-			c.draw_texture_rect_region(f.s.tex, Rect2(-f.s.pivot, r.size), r, f.mod)
+			c.draw_texture_rect_region(f.s.tex, Rect2(-f.s.pv[i], r.size), r, f.mod)
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
-			_glow(f.s, i, Rect2(-f.s.pivot, r.size), Transform2D(f.rot, scv, 0.0, Vector2(f.x, f.y) + off), f.mod)
+			_glow(f.s, i, Rect2(-f.s.pv[i], r.size), Transform2D(f.rot, scv, 0.0, Vector2(f.x, f.y) + off), f.mod)
 		elif f.rot != 0.0: fx_rot(c, f.s, fr, f.rot, f.x, f.y, f.mod, f.sc)
 		else: fx_frame(c, f.s, fr, f.x, f.y, f.sc, f.mod)
 
@@ -197,6 +219,7 @@ static func field(c: CanvasItem, g) -> void:
 	for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
 		if not p.gone and p.def.has_method("draw_back"): p.def.draw_back(c, g, p)
 	Relics.BX.off = off
+	if Relics.BX.D == null: Relics.BX.D = load("res://game/run/draw.gd")   # 서로 부르는 사이라 여기서 넘겨준다
 	Relics.draw_under(c, g)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
@@ -275,13 +298,16 @@ static func _env(c: CanvasItem, g) -> void:
 		var on_boss: bool = g.boss != null and g.boss.def.get("dark_light", "") == "boss"
 		var ctr := Vector2(g.boss.x, g.boss.y) if on_boss else Vector2(g.me.x, g.me.y)
 		var r0: float = lerp(400.0, 88.0, k2)
-		# 가장자리가 부드러운 구멍: 안쪽부터 점점 진해지는 고리 몇 겹 + 바깥 전체
-		for j in 6:
-			var r: float = r0 + j * 6.0
-			c.draw_arc(ctr, r + 3.0, 0, TAU, 48, Color(0.01, 0.0, 0.03, 0.14 * k2), 6.0)
-		var ro: float = r0 + 36.0
-		var big := 700.0
-		c.draw_arc(ctr, ro + big / 2.0, 0, TAU, 64, Color(0.01, 0.0, 0.03, 0.74 * k2), big)
+		# 가장자리가 부드럽게 짙어지는 구멍 그림(strip-dark) + 그 바깥을 채우는 네 면
+		var dk := Color(1, 1, 1, 0.74 * k2)
+		var R: float = r0 * 1.5
+		var hole := Rect2(ctr - Vector2(R, R), Vector2(R, R) * 2.0)
+		c.draw_texture_rect(g.A.fx["strip-dark"].tex, hole, false, dk)
+		var ink := Color("030008", 0.74 * k2)
+		c.draw_rect(Rect2(-40, -40, C.W + 80, maxf(0.0, hole.position.y + 40.0)), ink)
+		c.draw_rect(Rect2(-40, hole.end.y, C.W + 80, maxf(0.0, C.H + 40.0 - hole.end.y)), ink)
+		c.draw_rect(Rect2(-40, hole.position.y, maxf(0.0, hole.position.x + 40.0), hole.size.y), ink)
+		c.draw_rect(Rect2(hole.end.x, hole.position.y, maxf(0.0, C.W + 40.0 - hole.end.x), hole.size.y), ink)
 
 ## 최종보스가 차원을 여는 연출 (페이즈가 바뀌는 무적 시간). 0~0.3 하늘에 금이 가며 길어지고,
 ## 0.3~0.8 렌즈 모양으로 벌어져 그 세계의 빛이 보이고, 0.8~1 크게 번지며 사라진다(배경에 스며든다).
@@ -543,33 +569,20 @@ static func _beams(c: CanvasItem, g) -> void:
 			# 넓은 띠(문·벽처럼 화면을 크게 막는 광선)는 속을 아주 옅게 칠해, 그 안의 탄과 기체가 가려지지 않게 한다.
 			# 속은 옅고 테두리만 또렷하게: 실제 광선(흰 심지가 꽉 찬 띠)과 한눈에 구분되도록 한다
 			var wide: bool = b.width > 30.0
+			lane(c, g, a, b.ang, L, b.width, col, (0.55 + 0.45 * k + 0.12 * pulse) * em * (0.6 if wide else 1.0), b.t)
 			c.draw_set_transform(a + off, b.ang, Vector2.ONE)
-			var fill: float = (0.03 + 0.07 * k + 0.03 * pulse) if wide else (0.06 + 0.14 * k + 0.06 * pulse)
-			c.draw_rect(Rect2(0, -hw, L, b.width), Color(col, fill * em))
-			var edge := Color(col.lerp(Color.WHITE, 0.35), (0.6 + 0.4 * k) * em)
-			c.draw_line(Vector2(0, -hw - 0.5), Vector2(L, -hw - 0.5), edge, 1.2, true)
-			c.draw_line(Vector2(0, hw + 0.5), Vector2(L, hw + 0.5), edge, 1.2, true)
 			if not many:
 				var gap: float = hw + 1.0 + (1.0 - k) * (hw * 1.5 + 6.0)
-				var closing := Color(col, 0.35 + 0.3 * k)
+				var closing := Color(col.lerp(Color.WHITE, 0.2), 0.35 + 0.3 * k)
 				c.draw_line(Vector2(0, -gap - 0.5), Vector2(L, -gap - 0.5), closing, 1.0, true)
 				c.draw_line(Vector2(0, gap + 0.5), Vector2(L, gap + 0.5), closing, 1.0, true)
-			# 가운데 점선: 쏘는 방향으로 흐른다
-			var flow: float = fmod(b.t * 90.0, 12.0)
-			var d: float = flow - 12.0
-			while d < L and em >= 1.0:
-				c.draw_line(Vector2(max(d, 0.0), 0), Vector2(min(d + 6.0, L), 0), Color(1, 1, 1, 0.55 + 0.4 * pulse), 1.2, true)
-				d += 12.0
-			if b.warn - b.t < 0.1: c.draw_rect(Rect2(0, -hw, L, b.width), Color(1, 1, 1, 0.12 if wide else (0.22 if many else 0.4)))
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
+			# 켜지기 직전: 빛결이 한 번 번쩍인다
+			if b.warn - b.t < 0.1: strip(c, g.A.fx["strip-beam"], a, b.ang, L, b.width, g.time * 260.0, Color(col.lerp(Color.WHITE, 0.6), 0.16 if wide else (0.26 if many else 0.5)))
 			# 예고 띠도 은은하게 빛난다
 			var gk: float = ((0.03 + 0.05 * k) if wide else (0.08 + 0.12 * k)) * em
 			var gcol := Color(col.r * gk, col.g * gk, col.b * gk)
-			var ga := a + off
-			var gang: float = b.ang
-			glow.append(func(c2: CanvasItem):
-				c2.draw_set_transform(ga, gang, Vector2.ONE)
-				c2.draw_rect(Rect2(0, -hw - 3, L, b.width + 6), gcol))
+			halo(g, a, b.ang, L, b.width * 1.25 + 10.0, gcol, 1.6)
 		else:
 			var k2: float = (b.t - b.warn) / b.life
 			var w: float = g.beam_w(b)

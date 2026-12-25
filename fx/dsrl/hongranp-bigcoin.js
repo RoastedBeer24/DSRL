@@ -1,15 +1,17 @@
 // 홍란 판돈 큰 엽전(반복): 네모 구멍 둘레에 두 겹 테, 구멍 네 옆의 글자 자리(돋을 점), 아래로 늘어진 붉은 술.
 // 엽전이 살짝 흔들리며(폭이 조금 줄었다 늘었다) 겉면에 비스듬한 빛이 훑고 지나간다. 0.8초.
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran big coin", desc: "A big brass coin with a square hole, looping: double rim, four raised character marks around the hole, a red tassel hanging below that sways; the coin wobbles slightly and a diagonal sheen sweeps across.",
   tags: ["dsrl", "dokkaebi", "coin", "loop"],
-  size: [44, 52], origin: [22, 22], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [88, 104], density: 2, origin: [44, 44], duration: 0.8, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#3a1a08", "#a86a14", "#ffc44a", "#fff0a8", "#e0483e", "#7a1a1a"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = (t / meta.duration) * Math.PI * 2;
   const w = 0.86 + 0.14 * Math.cos(ph), RR = 17, HS = 5;
   const sheen = -1.2 + 2.6 * ((t / meta.duration) % 1);

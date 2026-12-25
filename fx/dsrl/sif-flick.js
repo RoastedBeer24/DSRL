@@ -1,13 +1,15 @@
 // 시페르비아: 손가락 튕김 (0.35초). 원점은 손끝. 하얀 십자 반짝임이 탁 튀고 작은 하늘빛 고리가 퍼진다.
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL siferbia finger flick", desc: "A white cross glint snaps out of the fingertip and a small sky-blue ring spreads.",
-  tags: ["dsrl", "spark", "one-shot"], size: [32, 32], origin: [16, 16], duration: 0.35, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "spark", "one-shot"], size: [64, 64], density: 2, origin: [32, 32], duration: 0.35, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a3a8a", "#6ab8ff", "#cfe0ff", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 1) return;
   const a = 1 - ease.inQuad(k);

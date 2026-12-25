@@ -2,15 +2,17 @@
 // 하얀 섬광 뒤 금빛 육각 고리가 탁 벌어지고, 여덟 갈래 반짝임 빛살이 뻗었다 줄어들며, 금가루가 하트 모양 궤적처럼 위로 흩날려 오른다.
 // 색: palette(꿀 금, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng, sparkle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa ho beat", desc: "One beat of a haughty 'oh-ho-ho' laugh: a white pop, a golden hexagon ring snapping open, an eight-ray sparkle that flares and shrinks, gold glitter rising and drifting.",
   tags: ["dsrl", "holy", "ui", "one-shot"],
-  size: [44, 44], origin: [22, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 48], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a3a08", "#c07a10", "#ffc23a", "#ffe890", "#ffffff"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

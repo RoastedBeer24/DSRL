@@ -2,11 +2,12 @@
 // 다 넘어간 책장은 글자 점과 별가루로 흩어져 위로 사라진다. 떠날 때는 그대로, 나타날 때는 거꾸로 돌려 쓴다. 0.4초.
 // 중심은 기체 판정점.
 import { fit, ease, WHITE, clamp, Rng, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea page turn", desc: "A pale page embroidered with a constellation unfolds in front of the body, turns over around its left edge to cover it, then dissolves into glyph dots and stardust drifting up.",
   tags: ["dsrl", "library", "teleport", "page", "one-shot"],
-  size: [52, 64], origin: [26, 34], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [104, 128], density: 2, origin: [52, 68], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1c1840", "#3a3090", "#8a6ae0", "#c8b8ff", "#ece4ff", "#ffd060"], seed: 13 },
 };
 
@@ -14,6 +15,7 @@ const PW = 22, PH = 30;           // 책장 크기
 const STARS = [[0.25, 0.22], [0.55, 0.35], [0.4, 0.6], [0.75, 0.7], [0.6, 0.88]];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.98) return;
   const TURN = 0.55;

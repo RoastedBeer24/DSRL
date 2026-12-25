@@ -2,17 +2,19 @@
 // 네 갈래 반짝이가 한 번 켜졌다 꺼진다. 0.4초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
 import { heartSdf } from "../pickups/_lib.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra heart pop", desc: "A heart note lands: a white flash, a heart-shaped ring of light swells outward and thins, five tiny hearts pop up and scatter, a four-ray sparkle winks once.",
   tags: ["dsrl", "impact", "one-shot", "music"],
-  size: [40, 40], origin: [20, 20], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 40], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#a8206a", "#ff4a9a", "#ffaad2", "#8af0ff"], seed: 5 },
 };
 
 const MINI = [[-1, -1], [1, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

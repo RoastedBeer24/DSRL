@@ -1,14 +1,16 @@
 // 홍란 '둔갑': 적 탄이 엽전으로 둔갑하는 순간의 작은 연기. 금빛·붉은 김이 몽글 부풀었다 사라지고 가운데가 반짝. 0.35초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran poof", desc: "A small transformation puff: gold and red smoke balls swell and fade, a tiny glint in the middle.",
   tags: ["dsrl", "dokkaebi", "smoke", "one-shot"],
-  size: [22, 22], origin: [11, 11], duration: 0.35, loop: false, fps: 30, bg: "dark",
+  size: [44, 44], density: 2, origin: [22, 22], duration: 0.35, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a1a3a", "#e0483e", "#ffc44a", "#fff0a8"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

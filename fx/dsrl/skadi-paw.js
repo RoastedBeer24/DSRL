@@ -2,11 +2,12 @@
 // 발자국 안쪽이 얼음빛으로 차올라 빛나다가, 서리가 살짝 피고 흐려진다.
 // 색: palette(얼음, 어두운 → 밝은), navy(그늘)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi paw print", desc: "A wolf paw print pressed into snow: a navy hollow appears, fills with glowing ice light, frosts over and fades.",
   tags: ["dsrl", "ice", "decal", "one-shot"],
-  size: [20, 20], origin: [10, 10], duration: 1.2, loop: false, fps: 20, bg: "dark",
+  size: [40, 40], density: 2, origin: [20, 20], duration: 1.2, loop: false, fps: 20, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a"],
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 2), D = meta.duration;
   if (t >= D - 0.02) return;
   const press = ease.outCubic(clamp(t / 0.15));

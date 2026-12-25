@@ -2,6 +2,7 @@
 // 네 귀퉁이 꺾쇠가 45도 돌아간 채 바깥에서 조여 들어와 바로 서고, 가운데 십자 눈금이 켜져 깜빡인다.
 // 끝에 꺾쇠가 한 번 더 조이며 하얗게 번쩍인다(그 순간 광선이 나간다). 탄과 헷갈리지 않게 가는 선만. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const bline = (p, x0, y0, x1, y1, c, a) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
@@ -11,11 +12,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scifi lockon", desc: "A target lock: four corner brackets rotated 45 degrees close in and square up, a centre crosshair blinks on, then a last snap and white flash as it fires.",
   tags: ["dsrl", "scifi", "ui", "one-shot"],
-  size: [58, 58], origin: [29, 29], duration: 0.85, loop: false, fps: 30, bg: "dark",
+  size: [116, 116], density: 2, origin: [58, 58], duration: 0.85, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a14", "#8a1a2a", "#ff4a5a", "#ffa0a8", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const close = ease.outCubic(Math.min(1, t / 0.4));

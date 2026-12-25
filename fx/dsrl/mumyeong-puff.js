@@ -1,14 +1,16 @@
 // 무명객: 깃·칼바람이 맞은 자리의 작은 바람 터짐(한 번, 0.22초). 짧은 바람 띠 둘이 감겨 돌고, 흰 반짝임과 가루가 튄다.
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mumyeong puff", desc: "A small wind hit: two short wind bands curl round, a white glint, a few specks fly off.",
   tags: ["dsrl", "wind", "impact", "one-shot"],
-  size: [28, 28], origin: [14, 14], duration: 0.22, loop: false, fps: 30, bg: "dark",
+  size: [56, 56], density: 2, origin: [28, 28], duration: 0.22, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   if (u >= 0.97) return;
   const e = ease.outCubic(u), fa = 1 - ease.inQuad(u);

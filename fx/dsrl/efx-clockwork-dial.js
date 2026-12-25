@@ -2,6 +2,7 @@
 // 눈금 열두 개가 차례로 켜지며 바늘이 똑딱 돈다. 39% 지점(탄이 멈추는 순간) 하얗게 번쩍하며 바늘이 멈추고,
 // 96% 지점(탄이 다시 흐르는 순간) 눈금이 바깥으로 튕겨 흩어진다. 게임이 재생 속도로 두 순간을 맞춘다(sp). 1.4초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -20,11 +21,12 @@ const seg = (p, x0, y0, x1, y1, w, c, a) => {
 export const meta = {
   name: "DSRL clockwork dial", desc: "Time stop: a clock face rim snaps in around the caster, twelve ticks light in turn, a hand ticks round, freezes in a white flash, then the ticks burst outward as time resumes.",
   tags: ["dsrl", "clock", "time", "one-shot"],
-  size: [104, 104], origin: [52, 52], duration: 1.4, loop: false, fps: 30, bg: "dark",
+  size: [208, 208], density: 2, origin: [104, 104], duration: 1.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1e06", "#8a6210", "#ffc860", "#fff0b0", "#ffffff"], seed: 1, stop: 0.39, go: 0.96 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, ST = o.stop, GO = o.go;
   if (k >= 0.995) return;
   const R = new Rng(o.seed);

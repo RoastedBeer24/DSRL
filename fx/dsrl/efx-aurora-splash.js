@@ -1,15 +1,17 @@
 // 오로라 빙하 성채 중간보스 빙하 고래 수인: 물기둥이 솟는 자리의 물보라. 위로 왕관처럼 튀는 물줄기,
 // 포물선으로 떨어지는 물방울, 옆으로 번지는 거품 고리. 위를 본다(바닥에서 솟는 쪽이 위). 0.7초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurora splash", desc: "A water spout splash facing up: a crown of water jets, droplets falling on arcs, a foam ring spreading flat.",
   tags: ["dsrl", "aurora", "water", "one-shot"],
-  size: [76, 64], origin: [38, 52], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [152, 128], density: 2, origin: [76, 104], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#081830", "#1c76bc", "#5aa0e0", "#c4ecff", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const R = new Rng(o.seed);

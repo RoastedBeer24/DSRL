@@ -492,12 +492,12 @@ static func _draw_wolves(c, g) -> void:
 			continue
 		var fr: int = D.loop_frame(g, s, f.id * 5)
 		var r: Rect2 = s.frames[clampi(fr, 0, s.n - 1)]
-		var sc := Vector2(f.bank, 1.0)
+		var sc: Vector2 = Vector2(f.bank, 1.0) / float(s.d)
 		var mod := Color(1.8, 1.8, 1.9) if f.flash > 0.0 else Color.WHITE
 		c.draw_set_transform(q + D.off, 0.0, sc)
-		c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, mod)
+		c.draw_texture_rect_region(s.tex, Rect2(-s.pv[clampi(fr, 0, s.n - 1)], r.size), r, mod)
 		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-		D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pivot, r.size), Transform2D(0.0, sc, 0.0, q + D.off), mod, 0.5)
+		D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pv[clampi(fr, 0, s.n - 1)], r.size), Transform2D(0.0, sc, 0.0, q + D.off), mod, 0.5)
 
 var boss := {
 	"id": "skadi", "name": "스카디", "title": "설원의 사냥꾼", "color": COL, "music": "boss-skadi",

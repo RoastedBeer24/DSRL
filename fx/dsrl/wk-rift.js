@@ -1,14 +1,16 @@
 // 와카모: '들여다본 것' — 하늘에 벌어진 차원의 틈 (2초 반복). 원점이 틈 가운데. 몸 뒤에 깔린다.
 // 세로로 갈라진 검보라 틈 테두리가 일렁이고, 안에서 서로 다른 색의 차원 조각(사각·삼각)이 천천히 빠져나와 흩어진다.
 import { fit, WHITE, TAU, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL wakamo rift", desc: "A vertical rift in the sky with a shimmering violet rim; shards of other dimensions in different colors drift out and scatter.",
-  tags: ["dsrl", "void", "loop"], size: [128, 128], origin: [64, 64], duration: 2.0, loop: true, fps: 20, bg: "dark",
+  tags: ["dsrl", "void", "loop"], size: [256, 256], density: 2, origin: [128, 128], duration: 2.0, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#140a28", "#4a2a8a", "#b08cff", "#7ac8ff", "#e8c060", "#ff9ac8"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = t / meta.duration;
   // 틈 (위아래가 뾰족한 렌즈)
   for (let y = -44; y <= 44; y++) {

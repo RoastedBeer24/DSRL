@@ -2,11 +2,12 @@
 // 넷(위아래 큰 둘, 안쪽 작은 둘)이 뒤에서 감싸고, 숨 쉬듯 벌어졌다 오므라든다. 봉오리 끝이 벌어지며 호박빛이
 // 맥박친다(쏘는 입). 덩굴 줄기는 게임이 코드로 그린다(봉오리 뒤쪽 -x 에서 이어진다).
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva vine bud", desc: "A vine turret head aiming right, looping: a plump pink bud held by four pointed green sepals that breathe open and shut, an amber glow pulsing at the tip.",
   tags: ["dsrl", "forest", "plant", "turret", "loop"],
-  size: [30, 28], origin: [13, 14], duration: 0.8, loop: true, fps: 15, bg: "dark",
+  size: [60, 56], density: 2, origin: [26, 28], duration: 0.8, loop: true, fps: 15, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], leaf: ["#16361a", "#2f6e22", "#5aa83a", "#a8e070"], glow: ["#c86a10", "#ffb040", "#ffe8a0"] },
 };
 
@@ -25,6 +26,7 @@ function leaf(p, bx, by, a, L, W, Lc, bend) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), L = fit(o.leaf, 4), G = fit(o.glow, 3), ph = (t / meta.duration) * Math.PI * 2;
   const br = 0.5 + 0.5 * Math.sin(ph);          // 0 오므림 → 1 벌어짐
   // 안쪽 작은 꽃받침 둘 (봉오리 뒤)

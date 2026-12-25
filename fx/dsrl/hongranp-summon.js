@@ -1,15 +1,17 @@
 // 홍란 '나와라!': 방망이 끝의 별이 번쩍 펴지고(네 갈래 반짝임), 둘레로 붉고 보랏빛 도는 도깨비 연기가 몽글 피어났다 흩어지며,
 // 금빛 불티가 튄다. 도깨비불이 나타나는 자리. 0.45초. (색을 곱해 불똥·꺼짐에도 쓴다)
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran summon", desc: "A dokkaebi summon pop: a four-point star flashes open, puffy red-violet smoke blooms in a ring and drifts apart, gold sparks fly.",
   tags: ["dsrl", "dokkaebi", "smoke", "spawn", "one-shot"],
-  size: [40, 40], origin: [20, 20], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 40], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a1450", "#8a2a6a", "#e0483e", "#ffc44a", "#fff0a8"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

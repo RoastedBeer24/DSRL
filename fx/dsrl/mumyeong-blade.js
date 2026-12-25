@@ -2,11 +2,12 @@
 // 앞날은 흰 심지, 안쪽으로 옥빛이 진짜 알파로 옅어진다. 양 끝은 뒤로 휘며 실처럼 가늘어지고, 뒤로 바람결 잔상 두 겹이 따른다.
 // 날을 따라 흐르는 하이라이트 하나.
 import { fit, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mumyeong wind blade", desc: "A thin crescent of cutting wind flying convex side first: white leading edge, jade body fading inward, wispy tips swept back, two faint afterimages.",
   tags: ["dsrl", "wind", "projectile", "loop"],
-  size: [26, 40], origin: [18, 20], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [52, 80], density: 2, origin: [36, 40], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"], seed: 2 },
 };
 
@@ -21,6 +22,7 @@ function lens(x, y, cx, wMax) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * TAU);
   p.each(-17, -20, 8, 20, (x, y, sx, sy) => {
     const m = lens(x, y, CX, 4.4);

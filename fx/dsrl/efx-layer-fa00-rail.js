@@ -2,6 +2,7 @@
 // 0~0.2 두 가닥 레일이 앞으로 미끄러져 나온다. 그 사이로 빛 알갱이가 빨려 들고, 레일 사이에 번개가 튀며 앞 끝의 빛 덩이가 자란다.
 // 0.85~1.0 레일이 하얗게 달아오르고, 1.0 에 포구 섬광이 앞으로 터지며(그 순간 광선이 나간다) 레일이 반동으로 물러나 꺼진다. 1.25초.
 import { fit, ease, rand, seg, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const bline = (p, x0, y0, x1, y1, c, a) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
@@ -11,11 +12,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL fa00 rail", desc: "A side railgun charging toward +x: twin rails slide out, motes stream in between them, arcs crackle and a ball of light grows at the tip; the rails glow white, then a forward muzzle flash and recoil.",
   tags: ["dsrl", "scifi", "one-shot"],
-  size: [60, 36], origin: [10, 18], duration: 1.25, loop: false, fps: 30, bg: "dark",
+  size: [120, 72], density: 2, origin: [20, 36], duration: 1.25, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06202a", "#0e5a6a", "#2ec8e0", "#a8f8ff", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const slide = ease.outCubic(seg(t, 0, 0.2));

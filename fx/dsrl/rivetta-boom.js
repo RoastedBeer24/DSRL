@@ -1,15 +1,17 @@
 // 리베타: 폭탄 폭발 (0.8초). 하얀 섬광 → 금빛 심지의 불덩이가 부풀며 주황·빨강으로 식고, 둘레로 흰 충격 고리가 번지며,
 // 놋쇠 불티가 사방으로 튀어 떨어지고, 불덩이가 갈색 연기로 바뀌어 위로 피어오르며 옅어진다. 폭발 범위 반지름 22 가 불덩이 크기
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rivetta bomb blast", desc: "A bomb blast: a white flash, a fireball with a golden heart cooling to orange and red, a white shock ring, brass sparks flung out and falling, and brown smoke billowing up.",
   tags: ["dsrl", "explosion", "steampunk", "one-shot"],
-  size: [84, 84], origin: [42, 46], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [168, 168], density: 2, origin: [84, 92], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0a08", "#b0201a", "#ff7a2a", "#ffd86a", "#ffffff"], smoke: ["#1e1612", "#4a3a30", "#7a6656", "#b8a690", "#e8dcc8"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), S = fit(o.smoke, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

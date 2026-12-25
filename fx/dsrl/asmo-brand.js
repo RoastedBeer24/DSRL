@@ -4,17 +4,19 @@
 // 하트 모양은 asmo.gd 의 _heart_pt 와 같은 곡선 (크기 sc).
 // 색: palette(자홍, 어두운 → 밝은), ink(먹빛)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL asmo heart brand", desc: "A magenta heart sigil draws itself from the top notch down both sides, a keyhole forms in the middle, the inside pulses faster and faster, then it flashes white and fades.",
   tags: ["dsrl", "heart", "telegraph", "ground", "one-shot"],
-  size: [64, 60], origin: [32, 28], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [128, 120], density: 2, origin: [64, 56], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1050", "#c0309a", "#ff5fd0", "#ffc0ec", "#ffffff"], ink: ["#0c0612", "#1e0c2e", "#3a1a5a"], sc: 1.35 },
 };
 
 const hp = (u, s) => [16 * Math.sin(u) ** 3 * s, -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u) + 1) * s];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), I = fit(o.ink, 3), D = meta.duration, s = o.sc;
   if (t >= D - 0.01) return;
   const k = t / D;

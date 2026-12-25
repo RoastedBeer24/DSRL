@@ -2,11 +2,12 @@
 // 바람결 두 줄이 휘어 지나간다. 오른쪽을 본다(게임이 쏘는 방향으로 돌린다). 0.7초.
 // 깃털은 불투명 도트(어두운 깃 + 밝은 깃대), 바람결과 빛은 진짜 알파.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dokkaebi feathers", desc: "A wingbeat of black feathers: dark violet feathers scatter in a forward cone, tumbling and drifting, two wind streaks curl past. Faces right.",
   tags: ["dsrl", "dokkaebi", "wind", "one-shot"],
-  size: [80, 72], origin: [14, 36], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [160, 144], density: 2, origin: [28, 72], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#120a22", "#3a2468", "#8a6ad8", "#d0c0ff", "#ffffff"], seed: 3 },
 };
 
@@ -24,6 +25,7 @@ function feather(p, x, y, th, L, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

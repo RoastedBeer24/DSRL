@@ -1,14 +1,16 @@
 // 시페르비아: 티아라의 광휘 모으기 (1.1초. 게임이 sp 로 예고 시간에 맞춘다). 원점이 티아라 보석.
 // 푸른 마름모 보석이 맺히고, 바깥에서 빛살이 모여들며 점점 밝아지다가 끝에 하얗게 번쩍인다.
 import { fit, ease, WHITE, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL siferbia tiara charge", desc: "A blue diamond gem forms, light streaks gather inward, brightening until a white flash.",
-  tags: ["dsrl", "charge", "telegraph", "one-shot"], size: [64, 64], origin: [32, 32], duration: 1.1, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "charge", "telegraph", "one-shot"], size: [128, 128], density: 2, origin: [64, 64], duration: 1.1, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a2460", "#2a6ad0", "#6ab8ff", "#cfe0ff", "#e8c060"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const s = 2 + 4 * ease.outCubic(clamp(k / 0.5)), end = clamp((k - 0.88) / 0.12);

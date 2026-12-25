@@ -2,11 +2,12 @@
 // 펴지며 밀려나고, 가운데 호박빛 꽃술이 터지듯 빛나며, 꽃잎은 끝에서 흩날려 떨어진다. 바깥으로 연두 바람결 고리.
 // 0.6초. 꽃이 터지는 반지름은 게임이 정한다(시트 반지름 약 24).
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva bloom", desc: "A flower blooms on landing, seen from above: eight petals unfold in layers, an amber stamen core bursts bright, petals scatter, a lime wind ring spreads.",
   tags: ["dsrl", "forest", "flower", "burst", "one-shot"],
-  size: [62, 64], origin: [31, 32], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [124, 128], density: 2, origin: [62, 64], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], gold: ["#c86a10", "#ffb040", "#ffe8a0"], leaf: ["#2f6e22", "#7ac84a", "#c8f08a"], seed: 7 },
 };
 
@@ -23,6 +24,7 @@ function petal(p, x, y, th, L, W, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gold, 3), Lf = fit(o.leaf, 3), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

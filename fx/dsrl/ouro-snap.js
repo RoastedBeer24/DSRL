@@ -1,15 +1,17 @@
 // 우로보로스(플레이어) 버스트 '한입': 용의 턱이 닫히는 순간, 이빨이 맞물린 틈을 따라 번쩍이는 섬광(한 번).
 // 화면 폭만 한 흰 빛의 틈이 가운데에서 양옆으로 찢어지고, 이빨 자리마다 위아래로 빛 가시가 솟으며 불티가 튄다. 0.4초.
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL ouro snap", desc: "Dragon jaws snapping shut: a screen-wide white seam tears outward from the centre, spikes of light jut up and down where the fangs meet, sparks spray, an amber line lingers.",
   tags: ["dsrl", "dragon", "gold", "impact", "one-shot"],
-  size: [280, 76], origin: [140, 38], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [560, 152], density: 2, origin: [280, 76], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a3208", "#b87414", "#f0ae2c", "#ffd95e", "#fff6cc"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   if (u >= 0.97) return;
   const open = ease.outExpo(clamp(u / 0.22));            // 틈이 양옆으로 찢어진다

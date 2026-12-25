@@ -17,6 +17,7 @@ extends RefCounted
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const FONT = preload("res://assets/ui/fonts/Galmuri9.ttf")
+const RD = preload("res://game/content/worlds/rift_dragon.gd")   # 균열 그림(crack)을 같이 쓴다
 
 var id := "rift_forest"
 var name := "눈먼 가지의 틈"
@@ -472,11 +473,6 @@ static func shift_fx(g, e) -> void:
 			g.sfx("mumyeong-cry", 0.3, 0.7, true)
 
 # ══ 연출 (보기용. 호스트·게스트가 각자 그린다)
-static func _glow_line(pts: PackedVector2Array, col: Color, w: float) -> void:
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_polyline(pts, col, w))
-
 ## 뜨인 눈 한 프레임 (구운 vedr-eye 에서 눈동자가 가운데 멎은 장)
 static func _eye(c: CanvasItem, g, q: Vector2, sc: float, a: float, gold := false) -> void:
 	var sh = g.A.fx.get("vedr-eye-gold" if gold else "vedr-eye")
@@ -508,9 +504,9 @@ static func _tile(c: CanvasItem, g, name: String, o: Vector2, ang: float, ln: fl
 	c.draw_set_transform(o + D.off, ang, Vector2(1.0, sy))
 	var x := 0.0
 	while x < ln:
-		var w: float = minf(r.size.x, ln - x)
-		c.draw_texture_rect_region(sh.tex, Rect2(x, -r.size.y / 2.0, w, r.size.y), Rect2(r.position, Vector2(w, r.size.y)), mod)
-		x += r.size.x
+		var w: float = minf(r.size.x / sh.d, ln - x)
+		c.draw_texture_rect_region(sh.tex, Rect2(x, -r.size.y / 2.0 / sh.d, w, r.size.y / sh.d), Rect2(r.position, Vector2(w * sh.d, r.size.y)), mod)
+		x += r.size.x / sh.d
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 static func _glow_seg(p0: Vector2, p1: Vector2, col: Color, w: float) -> void:
@@ -626,11 +622,11 @@ static func _draw_string(c: CanvasItem, g, b) -> void:
 	if b.t < b.warn:
 		var k: float = clampf(b.t / b.warn, 0.0, 1.0)
 		var tip: Vector2 = o.lerp(end, minf(1.0, b.t / 0.3))
-		c.draw_line(o + D.off, tip + D.off, Color(vio, 0.03 + 0.09 * k), b.width - 2.0)
+		D.halo(g, o, b.ang, o.distance_to(tip), b.width, vio, 0.06 + 0.16 * k)
 		c.draw_line(o + D.off, tip + D.off, Color(vio.lerp(Color.WHITE, 0.25 + 0.35 * k), 0.3 + 0.45 * k), 1.2, true)
 	else:
 		var f: float = 1.0 - clampf((b.t - b.warn) / b.life, 0.0, 1.0)
-		c.draw_line(o + D.off, end + D.off, Color(vio, 0.3 + 0.2 * f), b.width - 2.0)
+		D.strip(c, g.A.fx["strip-beam"], o, b.ang, b.len, b.width - 2.0, 0.0, Color(vio, 0.35 + 0.25 * f))
 		c.draw_line(o + D.off, end + D.off, Color(vio.lerp(Color.WHITE, 0.75), 0.6 + 0.4 * f), 3.0, true)
 		_glow_seg(o, end, Color(0.22 * f, 0.15 * f, 0.32 * f), 8.0)
 
@@ -641,7 +637,8 @@ static func _draw_unseen(c: CanvasItem, g, b) -> void:
 	var o := Vector2(b.x, b.y) + D.off
 	var end: Vector2 = o + Vector2.from_angle(b.ang) * b.len
 	var nrm: Vector2 = Vector2.from_angle(b.ang + PI / 2.0) * (b.width / 2.0 - 1.0)
-	c.draw_line(o, end, Color(gold, 0.2 * a), b.width - 2.0)
+	c.draw_line(o, end, Color(gold, 0.12 * a), b.width - 2.0)
+	D.halo(g, o - D.off, b.ang, b.len, b.width * 1.5, gold, 0.35 * a)
 	for sd in [-1.0, 1.0]: c.draw_line(o + nrm * sd, end + nrm * sd, Color(gold, 0.95 * a), 1.6, true)
 	var txt := "보지 못한 실"
 	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -709,28 +706,11 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 		var th: float = -PI / 2.0 + u * 1.7 + sin(g.time * 0.7 + i) * 0.04
 		var dir := Vector2.from_angle(th)
 		var col := Color(Color(VIO if i % 2 else WHT), (0.16 + 0.08 * sin(g.time * 2.0 + i * 1.3)) * a)
-		c.draw_line(h + D.off, h + dir * 150.0 + D.off, col, 1.0)
+		D.streak(c, h + dir * 150.0, h, Color(col, 1.0), col.a * 1.6, 1.0)
 	# 보라 균열: 몸 뒤로 세로로 갈라진 금 (페이즈마다 벌어진다)
 	var w: float = [0.8, 1.4, 2.2, 3.4][clampi(e.phase, 0, 3)]
 	if e.state == "shift": w += sin(e.st * 6.0) * 1.2 + e.st
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for i in 11:
-		var t: float = -1.0 + 2.0 * i / 10.0
-		var jig: float = (3.0 if i % 2 else -3.0) * (0.5 + 0.5 * sin(i * 1.9))
-		var hw: float = w * sqrt(maxf(0.0, 1.0 - t * t)) + 0.4
-		var base: Vector2 = ctr + Vector2(jig, t * 60.0) + D.off
-		left.append(base + Vector2(hw, 0))
-		right.append(base - Vector2(hw, 0))
-	var poly := left.duplicate()
-	for i in range(10, -1, -1): poly.append(right[i])
-	c.draw_colored_polygon(poly, Color(INK, 0.85 * a))
-	var vc := Color(Color(VIO), (0.55 + 0.15 * sin(g.time * 3.0)) * a)
-	c.draw_polyline(left, vc, 1.5)
-	c.draw_polyline(right, vc, 1.5)
-	var gk: float = 0.3 * a
-	_glow_line(left, Color(gk * 0.7, gk * 0.4, gk), 5.0)
-	_glow_line(right, Color(gk * 0.7, gk * 0.4, gk), 5.0)
+	RD.crack(c, g, ctr, w, a)
 
 ## 몸 앞(탄 위): 갈 길, 실과 맞은편 눈, 급강하. 든 손끝의 빛
 static func draw_fx(c: CanvasItem, g, e) -> void:

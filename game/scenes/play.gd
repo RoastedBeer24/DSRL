@@ -810,7 +810,7 @@ func _draw_fin(c: CanvasItem) -> void:
 	for i in 2:
 		var kk: float = clampf(k * 1.4 - i * 0.25, 0.0, 1.0)
 		if kk <= 0.0: continue
-		c.draw_arc(at, 12.0 + kk * 260.0, 0.0, TAU, 64, Color(1, 0.95, 0.8, (1.0 - kk) * 0.9), 3.0 - i)
+		D.ring(c, at, 12.0 + kk * 260.0, Color(1, 0.95, 0.8), (1.0 - kk) * 0.9, 0.0, TAU, 3.4 - i)
 	if app.save.d.display.flash:
 		var a: float = (1.0 - k) * 0.35
 		for j in 6:

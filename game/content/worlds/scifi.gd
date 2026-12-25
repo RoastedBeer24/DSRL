@@ -291,11 +291,10 @@ static func patrolbot_draw(c: CanvasItem, g, e) -> void:
 		var k: float = sin(PI * clampf(b.t / b.warn, 0.0, 1.0))
 		var w: float = b.width * 1.6
 		var col: Color = b.col
-		var pts := PackedVector2Array([lamp + D.off, Vector2(b.x - w, g.H) + D.off, Vector2(b.x + w, g.H) + D.off])
-		c.draw_polygon(pts, PackedColorArray([Color(col, 0.38 * k), Color(col, 0.04 * k), Color(col, 0.04 * k)]))
-		c.draw_rect(Rect2(Vector2(b.x - b.width / 2.0, 0.0) + D.off, Vector2(b.width, g.H)), Color(col, 0.10 * k))
-		D.streak(c, Vector2(b.x - w, g.H), lamp, col, 0.35 * k, 1.0)
-		D.streak(c, Vector2(b.x + w, g.H), lamp, col, 0.35 * k, 1.0)
+		D.lane(c, g, Vector2(b.x, 0.0), PI / 2.0, g.H, b.width, col, 0.65 * k, b.t)
+		D.cone(g, lamp, Vector2(b.x, g.H + 60.0), 5.0, w * 2.6, col, 1.5 * k)
+		D.cone(g, lamp, Vector2(b.x, g.H + 60.0), 2.0, w * 1.1, col.lerp(Color.WHITE, 0.5), 0.8 * k)
+		D.light(g, lamp, 14.0, col.lerp(Color.WHITE, 0.4), 0.8 * k)
 		D.ring(c, lamp, 3.0, Color.WHITE, 0.9 * k, 0.0, TAU, 1.5)
 
 ## 탐조등: 빛줄기(맞지 않는 예고 띠)가 한쪽 끝에서 반대쪽으로 천천히 훑고, 빛이 지나간 자리 위에서 탄이 떨어진다.

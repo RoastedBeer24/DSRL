@@ -2,6 +2,7 @@
 // 첫 두 칸 흰 섬광 원뿔 → 진홍·주황 불덩이가 앞으로 밀려 나가며 식고 → 청록 유령 연기가 앞으로 번져 옅어진다. 불티 몇 줄기.
 // 색: palette(불, 어두운 → 밝은), ghost(연기)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 반투명 1px 선 (망점 없이)
 const lineB = (p, x0, y0, x1, y1, c, a) => {
@@ -12,7 +13,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scarlet muzzle", desc: "A cannon muzzle blast: a white cone flash, crimson fireballs pushed forward and cooling, teal ghost smoke billowing out and thinning, a few sparks.",
   tags: ["dsrl", "pirate", "muzzle", "one-shot"],
-  size: [56, 36], origin: [6, 18], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [112, 72], density: 2, origin: [12, 36], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#3a0610", "#9a1828", "#ff4a50", "#ffa860", "#fff0c8"],
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"], seed: 3,
@@ -20,6 +21,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const F = fit(o.palette, 5), G = fit(o.ghost, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   // 섬광 원뿔

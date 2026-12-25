@@ -1,17 +1,19 @@
 // 세계수의 숲: 뿌리가 땅을 뚫고 솟는다. 흙덩이가 튀고, 굽은 뿌리 세 가닥이 채찍처럼 솟아 끝이 말리며,
 // 잎사귀 몇 장이 흩날린다. 위를 본다(땅이 아래). 실바 '사계' 바닥의 뿌리, 덩굴 벽이 돋을 때, 니힐 차원. 0.9초.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL forest roots", desc: "Roots burst from the ground facing up: soil clods fly, three curved roots whip upward and curl at the tips, a few leaves flutter off.",
   tags: ["dsrl", "forest", "nature", "one-shot"],
-  size: [64, 72], origin: [32, 60], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [128, 144], density: 2, origin: [64, 120], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c1a0e", "#357530", "#6fc46a", "#c8f0a0", "#ffffff"], seed: 6 },
 };
 
 const BARK = hex("#6a4a2a"), BARK2 = hex("#3a2614"), BARKL = hex("#9a7a4a"), SOIL = hex("#4a3420");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

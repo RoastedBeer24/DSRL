@@ -2,11 +2,12 @@
 // 잔 입에서 루비·에메랄드 알이 반짝이며 쏟아져 떨어지다 사라진다. 잔은 다시 서며 반짝임과 함께 사라진다.
 // 색: palette(금, 어두운 → 밝은), gem(루비 어두운·밝은, 에메랄드 어두운·밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia jeweled chalice", desc: "A golden chalice set with a ruby fades in with a gleam, tips to the right and pours a stream of glittering ruby and emerald beads that fall away, then rights itself and vanishes in a sparkle.",
   tags: ["dsrl", "gold", "prop", "one-shot"],
-  size: [44, 50], origin: [16, 18], duration: 0.85, loop: false, fps: 30, bg: "dark",
+  size: [88, 100], density: 2, origin: [32, 36], duration: 0.85, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#4a2a04", "#8a5a0c", "#d09a1c", "#ffd24a", "#fff4c0"],
     gem: ["#7a0a1e", "#ff4a6a", "#0a6a3a", "#4aff9a"], seed: 4,
@@ -22,6 +23,7 @@ function halfw(y) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gem, 4), D = meta.duration;
   if (t >= D - 0.01) return;
   const inA = ease.outCubic(clamp(t / 0.12)), outA = 1 - clamp((t - 0.68) / 0.15);

@@ -1,15 +1,17 @@
 // 실바(플레이어) 덩굴 포탑의 가시 씨(반복): 오른쪽으로 날아가는 짙은 초록 가시. 끝이 호박빛으로 달아오르고,
 // 몸통에는 연두 결이 흐르며, 뒤로 작은 잎 지느러미 둘이 파닥인다. 지나온 길에 연두 빛가루. 반투명은 진짜 알파.
 import { fit, WHITE, clamp, cycle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva thorn", desc: "A flying thorn seed, looping: a dark green spike with an amber-hot tip, a lime grain flowing along it, two leaf fins fluttering behind, green motes trailing.",
   tags: ["dsrl", "forest", "thorn", "projectile", "loop"],
-  size: [28, 12], origin: [19, 6], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [56, 24], density: 2, origin: [38, 12], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#123012", "#2a6a1e", "#5aa83a", "#a8e070", "#ffffff"], tip: ["#c86a10", "#ffb040", "#ffe8a0"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), T = fit(o.tip, 3), ph = (t / meta.duration) * Math.PI * 2;
   // 가시 몸통: 뒤(-10)는 두껍고 앞(+7)으로 뾰족
   p.each(-11, -3, 8, 3, (x, y, sx, sy) => {

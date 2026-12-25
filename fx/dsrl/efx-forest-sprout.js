@@ -2,17 +2,19 @@
 // 통통 흔들리다가, 1.3초 째에 납작 눌렸다 '퐁' 하고 포자를 뿜으며 사라진다(그 자리에서 탄이 터진다). 1.7초.
 // 갓·줄기는 불투명 도트(외곽선 있음), 포자와 빛은 진짜 알파.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL forest sprout", desc: "A little mushroom sprouts: soil heaves, a stem rises, a white-spotted cap swells and wobbles, then at 1.3 s it squashes and pops in a puff of spores.",
   tags: ["dsrl", "forest", "nature", "one-shot"],
-  size: [48, 56], origin: [24, 40], duration: 1.7, loop: false, fps: 30, bg: "dark",
+  size: [96, 112], density: 2, origin: [48, 80], duration: 1.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a1a04", "#b86a10", "#f0b030", "#ffe890", "#ffffff"], seed: 2 },
 };
 
 const POP = 1.3, STEM = hex("#f0e6d0"), STEM2 = hex("#b8a888"), EDGE = hex("#2a1408"), SOIL = hex("#4a3420"), SOIL2 = hex("#2a1e12");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

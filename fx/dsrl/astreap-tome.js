@@ -2,11 +2,12 @@
 // 떨리다가 사슬이 끊어져 금빛 고리 조각이 튀고, 표지가 양쪽으로 열리며 책장 사이에서 별빛 기둥이 솟고
 // 책장 몇 장이 펄럭인다. 표지에는 금빛 초승달. 0.8초.
 import { fit, ease, WHITE, clamp, Rng, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea forbidden tome", desc: "An indigo grimoire bound by crossed gold chains trembles, the chains snap and gold links fly, the covers swing open and a pillar of starlight rises from the pages while a few pages flutter. A gold crescent on the cover.",
   tags: ["dsrl", "library", "book", "burst", "one-shot"],
-  size: [112, 80], origin: [56, 52], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [224, 160], density: 2, origin: [112, 104], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#140f30", "#2a2266", "#4a3aa8", "#8a6ae0", "#c8b8ff", "#ece4ff", "#ffd060", "#fff0b0"], seed: 31 },
 };
 
@@ -16,6 +17,7 @@ function bline(p, x0, y0, x1, y1, c, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 8), k = t / meta.duration, R = new Rng(o.seed);
   const SNAP = 0.28, OPEN = 0.62;
   const shake = k < SNAP ? Math.round(Math.sin(t * 90) * (k / SNAP) * 1.2) : 0;

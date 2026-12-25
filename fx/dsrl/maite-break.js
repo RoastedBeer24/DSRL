@@ -2,11 +2,12 @@
 // 모래 먼지가 일어 흘러내리며, 금빛 불티 몇이 튄다. (석판 반 크기 hw·hh)
 // 색: palette(돌, 어두운 → 밝은), accent(금)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite tablet break", desc: "A stone tablet shatters: a white flash outline, sandstone chunks burst out and fall with gravity, sand dust pours down, a few gold sparks.",
   tags: ["dsrl", "desert", "debris", "one-shot"],
-  size: [64, 72], origin: [32, 30], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [128, 144], density: 2, origin: [64, 60], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#3a2410", "#6a4a28", "#a07a48", "#c8a070", "#ecd4a0"],
     accent: ["#8a6410", "#ffd24a", "#fff4c4"], hw: 12, hh: 15, seed: 5,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 3), D = meta.duration;
   if (t >= D * 0.98) return;
   const R = new Rng(o.seed), hw = o.hw, hh = o.hh;

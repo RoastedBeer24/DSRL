@@ -3,15 +3,17 @@
 // 가장자리는 흰 테 → 보랏빛으로 빛난다. 가장자리에서 하얀 조각이 떨어져 나가 흩어지고, 둘레의 보랏빛 티끌이 틈으로 빨려 든다.
 // 0.55 무렵 가장 넓게 열리고 끝으로 갈수록 다시 닫힌다. 1초 (게임이 sp 로 늘이고 줄인다). 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rift tear", desc: "A horizontal tear in space: a white zigzag crack races out, splits open onto a starry void with glowing white-violet lips, flakes peel off, motes are drawn in, then it seals.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [144, 48], origin: [72, 24], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [288, 96], density: 2, origin: [144, 48], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#08000e", "#3a1470", "#b47aff", "#e6ccff", "#ffffff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.98) return;
   const R = new Rng(o.seed);

@@ -1,15 +1,17 @@
 // 시그리 버스트 시작(한 번): 발키리의 빛 날개. 가운데 섬광에서 큰 날개 한 쌍이 위로 활짝 펼쳐진다.
 // 깃은 겹겹의 긴 빛 깃(흰 깃대 → 하늘 → 오로라빛 끝)이고, 다 펼친 뒤 깃이 하나씩 떨어져 흩날리며 사라진다. 0.9초.
 import { fit, ease, WHITE, Rng, clamp, hex, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri valkyrie wings", desc: "Valkyrie wings of light: from a central flash a great pair of wings sweeps up and open, layered long feathers (white quill, sky body, aurora tips); fully spread they shed feathers that drift and fade.",
   tags: ["dsrl", "ice", "holy", "wings", "burst", "one-shot"],
-  size: [132, 84], origin: [66, 60], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [264, 168], density: 2, origin: [132, 120], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], aurora: ["#5affc0", "#40e0d0", "#b080ff"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, u = t / D;
   if (u >= 0.97) return;
   const AU = o.aurora.map(hex), R = new Rng(o.seed);

@@ -3,16 +3,18 @@
 // mode "on": 켜진 실. 흰 심지에 보라 가장자리, 결이 끝 쪽으로 빠르게 흐르고 가장자리에서 불티가 튄다.
 // strands 3 이면 '모든 미래의 현': 세 가닥이 한 줄을 이룬다(warn), 켜지면 줄 전체가 빛난다(on).
 import { fit, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir fate thread tile", desc: "A tileable thread of fate: in warn mode a thin trembling white thread with a violet haze and a bead of light flowing along it; in on mode a lit beam with a white core, violet edges and fast ripples. Three strands make a wide string.",
   tags: ["dsrl", "rift", "beam", "tile", "loop"],
-  size: [48, 32], origin: [0, 16], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [96, 64], density: 2, origin: [0, 32], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1a0f3a", "#5a2ea8", "#b47aff", "#e8dcff", "#ffffff"], mode: "warn", strands: 1 },
 };
 const TW = 48;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, n = o.strands;
   if (o.mode === "warn") {
     if (n > 1) p.each(0, -15, TW, 15, (x, y, sx, sy) => p.blendPx(sx, sy, C[1], 0.16 + 0.05 * Math.sin((x / TW) * TAU + k * TAU)));

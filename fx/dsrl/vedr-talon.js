@@ -1,11 +1,12 @@
 // 균열의 베드르폴니르 '간파': 내리꽂히는 발톱(한 번, 0.42초).
 // 굽은 발톱 금 셋이 위에서 아래로 할퀴고 지나가고(흰 심지, 보라 가장자리), 찍힌 자리에서 고리와 조각이 튄다. 뒤에 먹빛 할퀸 자국이 남아 옅어진다.
 import { fit, WHITE, clamp, ease, Rng, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir talon strike", desc: "Three curved talon rakes slash downward with white cores and violet edges, an impact ring and shards burst from the struck spot, and dark gouges linger and fade.",
   tags: ["dsrl", "rift", "impact", "one-shot"],
-  size: [84, 84], origin: [42, 42], duration: 0.42, loop: false, fps: 30, bg: "dark",
+  size: [168, 168], density: 2, origin: [84, 84], duration: 0.42, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0f3a", "#5a2ea8", "#b47aff", "#e8dcff", "#ffffff"], seed: 4 },
 };
 const INK = "#0a0518";
@@ -24,6 +25,7 @@ function fadeInk(p, u) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   const head = ease.outQuart(clamp(u / 0.3));            // 발톱 끝이 내려온 정도
   const fade = 1 - clamp((u - 0.28) / 0.24);

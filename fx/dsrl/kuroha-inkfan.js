@@ -2,6 +2,7 @@
 // 부채가 지나간 자리에 붓으로 그은 듯한 먹 호가 휙 그어졌다가 마르며 옅어진다. 붓 자국 끝에는 붉은 먹이 맺힌다.
 // 물보라 줄기는 머리가 보랏빛으로 빛나 어두운 하늘에서도 읽힌다. 0.35초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TA = (p, cx, cy, r, w, a0, a1, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, (x, y, sx, sy) => {
   const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d > r) return;
@@ -13,11 +14,12 @@ const TA = (p, cx, cy, r, w, a0, a1, c, a) => p.each(cx - r - 1, cy - r - 1, cx 
 export const meta = {
   name: "DSRL kuroha ink fan", desc: "An ink fan swing facing right: a cone of ink spray bursts forward with violet-lit heads, and a brushed arc of ink sweeps across, tipped with crimson, drying away.",
   tags: ["dsrl", "liquid", "muzzle", "one-shot"],
-  size: [60, 56], origin: [10, 28], duration: 0.35, loop: false, fps: 30, bg: "dark",
+  size: [120, 112], density: 2, origin: [20, 56], duration: 0.35, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#07040b", "#1c1028", "#5a3a8a", "#c8a8ff", "#ff4a6a"], seed: 9 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

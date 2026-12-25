@@ -1,11 +1,12 @@
 // 홍란 버스트 끝 '대박!': 판돈 큰 엽전이 내리꽂힌 자리. 흰 원판이 번쩍, 금빛 충격 고리 두 겹과 붉은 고리가 퍼지고,
 // 금빛 빛살 열둘이 뻗었다 줄어들며, 엽전 스무 닢이 사방으로 튀어 돌며 떨어지고, 붉은 불티가 흩날린다. 0.8초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran jackpot", desc: "The jackpot slam: a white disc flashes, two gold shock rings and a red ring spread, twelve gold rays shoot out and retract, twenty coins spray out spinning and fall, red embers scatter.",
   tags: ["dsrl", "dokkaebi", "coin", "explosion", "one-shot"],
-  size: [128, 128], origin: [64, 64], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [256, 256], density: 2, origin: [128, 128], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a1a3a", "#e0483e", "#a86a14", "#ffc44a", "#fff0a8"], seed: 21 },
 };
 
@@ -14,6 +15,7 @@ const RING = (p, R, th, c, a) => p.each(-R - 2, -R - 2, R + 2, R + 2, (x, y, px,
 });
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

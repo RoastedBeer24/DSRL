@@ -1,14 +1,16 @@
 // 와카모: 침봉 바늘이 꽃으로 피어나는 순간 (0.5초). 원점이 꽃 가운데.
 // 다섯 잎 매화가 확 피며 금빛 꽃술이 반짝이고, 잎이 흩어지며 희미한 고리가 퍼진다.
 import { fit, ease, WHITE, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL wakamo bloom", desc: "A five-petal plum blossom bursts open with gold stamens, then its petals scatter and a faint ring spreads.",
-  tags: ["dsrl", "flower", "burst", "one-shot"], size: [48, 48], origin: [24, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "flower", "burst", "one-shot"], size: [96, 96], density: 2, origin: [48, 48], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#7a2a5a", "#e07aa8", "#ffc8dc", "#e8c060", "#fff0b0"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const g = ease.outBack ? ease.outBack(clamp(k / 0.4)) : ease.outCubic(clamp(k / 0.4)), sh = clamp((k - 0.45) / 0.55), a = 1 - ease.inQuad(sh);

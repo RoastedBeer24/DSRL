@@ -3,11 +3,12 @@
 // 바닥 패턴의 시작(금서 해방)과 니힐 메아리(보랏빛으로 물들여)에 쓴다.
 // 색: palette(자홍 빛, 어두운 → 밝은), cover(표지), brass(사슬·자물쇠), paper(페이지)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL asmo chained tome", desc: "A dark grimoire bound in an X of chains shudders as the chains glow magenta, the chains snap and links fly, the covers burst open with magenta light and a rune circle, and pages scatter.",
   tags: ["dsrl", "book", "arcane", "shadow", "one-shot"],
-  size: [80, 72], origin: [40, 38], duration: 1.4, loop: false, fps: 30, bg: "dark",
+  size: [160, 144], density: 2, origin: [80, 76], duration: 1.4, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#5a1050", "#c0309a", "#ff5fd0", "#ffc0ec", "#ffffff"],
     cover: ["#12081c", "#2a1240", "#4a2470"], brass: ["#5a4628", "#a88a50", "#e0c890"], paper: ["#8a7458", "#c8b490", "#fff6e4"], seed: 9,
@@ -17,6 +18,7 @@ export const meta = {
 const SNAP = 0.4, OPEN = 0.62;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), V = fit(o.cover, 3), B = fit(o.brass, 3), Pp = fit(o.paper, 3), D = meta.duration;
   if (t >= D - 0.01) return;
   const R = rng(o.seed);

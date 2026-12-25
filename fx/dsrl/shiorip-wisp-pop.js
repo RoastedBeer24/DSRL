@@ -1,14 +1,16 @@
 // 시오리 혼불이 맞을 때(한 번): 흰 섬광 → 푸른 고리가 퍼지고, 혼 부스러기 대여섯이 위로 흔들리며 흩어진다. 0.3초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL shiori wisp pop", desc: "A soul wisp bursting on impact: a white flash, a thin blue ring spreading out, five soul flecks wavering upward and fading.",
   tags: ["dsrl", "ghost", "impact", "soul", "one-shot"],
-  size: [24, 28], origin: [12, 16], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [48, 56], density: 2, origin: [24, 32], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t / D >= 0.97) return;
   const R = new Rng(o.seed);

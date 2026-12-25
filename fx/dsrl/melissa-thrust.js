@@ -2,15 +2,17 @@
 // 하얀 섬광과 함께 날카로운 빛 가시가 앞으로 쭉 뻗고(끝이 가늘다), 가시 둘레로 바람을 가르는 속도선, 끝에서 작은 충격 고리.
 // 색: palette(호박 금, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa sting thrust", desc: "A stinger thrust facing right: a white flash, a sharp tapering spike of light shooting forward, speed lines splitting the air around it, a small shock ring at the tip.",
   tags: ["dsrl", "melee", "projectile", "one-shot"],
-  size: [72, 26], origin: [6, 13], duration: 0.35, loop: false, fps: 30, bg: "dark",
+  size: [144, 52], density: 2, origin: [12, 26], duration: 0.35, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a2a04", "#c0600a", "#ffa820", "#ffe080", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

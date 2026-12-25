@@ -2,11 +2,12 @@
 // 작은 금 방울이 좌우로 흔들리고, 양옆으로 소리 물결 호가 두 번 퍼진다.
 // 색: bell(방울), palette(소리)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari bell", desc: "A small gold bell swinging side to side with two pairs of sound arcs spreading out.",
   tags: ["dsrl", "dokkaebi", "sound", "one-shot"],
-  size: [34, 26], origin: [17, 6], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [68, 52], density: 2, origin: [34, 12], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"],
     bell: ["#6a5010", "#d8b050", "#fff0b0"], ink: "#2a2434",
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), B = fit(o.bell, 3), INK = fit([o.ink], 1)[0], k = t / meta.duration;
   if (k >= 0.99) return;
   const fade = 1 - clamp((k - 0.8) / 0.2);

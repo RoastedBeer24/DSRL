@@ -158,11 +158,11 @@ func init(g, p) -> void:
 func _fx_flip(c: CanvasItem, sh: Dictionary, frame: int, ang: float, x: float, y: float, flip: float, sc: float, mod := Color.WHITE) -> void:
 	var i := clampi(frame, 0, sh.n - 1)
 	var r: Rect2 = sh.frames[i]
-	var s2 := Vector2(sc, sc * flip)
+	var s2: Vector2 = Vector2(sc, sc * flip) / float(sh.d)
 	c.draw_set_transform(Vector2(x, y) + D.off, ang, s2)
-	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, r.size), r, mod)
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[i], r.size), r, mod)
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(sh, i, Rect2(-sh.pivot, r.size), Transform2D(ang, s2, 0.0, Vector2(x, y) + D.off), mod)
+	D._glow(sh, i, Rect2(-sh.pv[i], r.size), Transform2D(ang, s2, 0.0, Vector2(x, y) + D.off), mod)
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:

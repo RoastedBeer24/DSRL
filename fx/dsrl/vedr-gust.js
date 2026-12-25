@@ -2,16 +2,18 @@
 // 옅은 청록 바람 줄기가 물결치며 흐른다. 탄(흰·금·보라 깃)과 헷갈리지 않게 탄에 없는 색만 쓰고 깃은 싣지 않는다.
 // 줄기는 한 바퀴에 타일 너비의 정수배를 가므로 이음매 없이 반복되고, 왼쪽·오른쪽 끝이 이어진다.
 import { fit, Rng, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir gust tile", desc: "A tileable band of wind blowing right: thin wavy pale teal streaks, no white heads, no feathers, so it never reads as bullets.",
   tags: ["dsrl", "wind", "tile", "loop"],
-  size: [96, 64], origin: [0, 0], duration: 0.6, loop: true, fps: 20, bg: "dark",
+  size: [192, 128], density: 2, origin: [0, 0], duration: 0.6, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0e3a3a", "#1f6e6a", "#3fa8a0", "#7fd8cc", "#b8f0e6"], pale: "#4a9890", seed: 11 },
 };
 const TW = 96;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, R = new Rng(o.seed);
   for (let i = 0; i < 13; i++) {
     const y0 = 3 + (i * 58) / 12 + R.range(-1.5, 1.5), n = i % 3 === 0 ? 2 : 1, len = R.range(16, 38), x0 = R.range(0, TW), m = 1 + (i % 2), ph = R.range(0, TAU);

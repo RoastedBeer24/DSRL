@@ -1,15 +1,17 @@
 // 시페르비아: 손바닥이 짓누른 칸 바닥의 충격 (0.55초). 원점은 바닥 가운데. 바닥에 깔린다.
 // 바닥을 따라 은빛 충격선이 양쪽으로 갈라져 나가고, 남색 금이 번개처럼 갈라지며, 은가루가 튀었다가 가라앉는다.
 import { fit, ease, WHITE, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL siferbia palm slam", desc: "Silver shockwave splits along the ground both ways, navy cracks branch out, silver dust jumps and settles.",
   tags: ["dsrl", "impact", "ground", "one-shot"],
-  size: [96, 40], origin: [48, 34], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [192, 80], density: 2, origin: [96, 68], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a2460", "#2a3a8a", "#6ab8ff", "#cfe0ff", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const fade = 1 - ease.inQuad(clamp((k - 0.45) / 0.55));

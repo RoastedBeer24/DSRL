@@ -3,6 +3,7 @@
 // eclipse 를 켜면 일식: 가운데가 검은 원반이고 둘레만 타오른다(일식 페이즈, 니힐의 검은 태양).
 // 게임이 재생 속도를 광선 예고 시간에 맞춘다(sp). 1.0초. 빛줄기는 반지름 32 안쪽, 광선 예고 띠와 헷갈리지 않게 짧고 옅게.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -12,11 +13,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL desert sun", desc: "A sun disc gathering: twelve rays sprout and turn, a corona pulses, a white flare as the beams fire, rays scatter. Optional eclipse: a black disc, only the rim burning.",
   tags: ["dsrl", "sun", "holy", "charge", "one-shot"],
-  size: [84, 84], origin: [42, 42], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [168, 168], density: 2, origin: [84, 84], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1606", "#8a5210", "#ffb03a", "#fff0a0", "#ffffff"], seed: 3, eclipse: false, core: "#120818" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, EC = o.eclipse, CORE = hex(o.core);
   if (k >= 0.98) return;
   const R = new Rng(o.seed);

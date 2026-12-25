@@ -3,11 +3,12 @@
 // 위로 왕관 모양 빛 가시 다섯이 솟았다 스러지고, 금가루가 반짝이며 내려앉는다.
 // 색: palette(꿀 금, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng, sparkle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa royal crown", desc: "A queen's grand flourish: a white flash, a ring of twelve honey-filled hexagon cells bursting out and turning, a big hexagon frame opening, five crown spikes of light rising over the top, glitter settling down.",
   tags: ["dsrl", "holy", "aura", "one-shot"],
-  size: [112, 100], origin: [56, 52], duration: 1.0, loop: false, fps: 24, bg: "dark",
+  size: [224, 200], density: 2, origin: [112, 104], duration: 1.0, loop: false, fps: 24, bg: "dark",
   options: { palette: ["#6a3a08", "#c07a10", "#ffc23a", "#ffe890", "#ffffff"], seed: 9 },
 };
 
@@ -17,6 +18,7 @@ const hexIn = (x, y, r) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

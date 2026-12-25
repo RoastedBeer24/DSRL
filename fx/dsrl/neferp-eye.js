@@ -2,11 +2,12 @@
 // 눈동자는 흰 심지의 작은 태양이 맥박치고 빛살이 돈다. 눈 아래로 곧은 눈물 줄과 말려 올라가는 꼬리 무늬, 뒤로 옅은 빛살 후광.
 // 광선은 눈동자(중심 0,0)에서 게임이 그린다. 0.8초. open 옵션으로 덜 뜬 눈을 그린다(neferp-eye-open 이 같은 그림을 쓴다).
 import { fit, WHITE, clamp, TAU, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer eye of Ra", desc: "A Wedjat sun eye open in the sky: gold brow band, almond lids rimmed gold over deep lapis, a pulsing small-sun pupil with turning rays, the straight tear line and curled tail below, faint ray halo behind.",
   tags: ["dsrl", "sun", "holy", "loop", "burst"],
-  size: [136, 96], origin: [68, 44], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [272, 192], density: 2, origin: [136, 88], duration: 0.8, loop: true, fps: 20, bg: "dark",
   // 짙은 금, 금, 연금, 주황, 청금석, 청록
   options: { palette: ["#8a4a0a", "#ffc030", "#fff0a0", "#ff8a2a", "#16206a", "#5ae8d8"], open: 1 },
 };
@@ -70,4 +71,5 @@ export function eye(p, t, o, open) {
   if (O > 0.6) { p.blend(-2, -3, WHITE, 1); p.blend(-3, -3, WHITE, 0.6); p.blend(-2, -4, WHITE, 0.6); }
 }
 
-export function draw(p, t, o) { eye(p, t, o, o.open); }
+export function draw(p, t, o) {
+  p = hd(p); eye(p, t, o, o.open); }

@@ -1,15 +1,17 @@
 // 태엽 공중 도시: 톱니바퀴 (톱니 고리를 뿌릴 때 보스 둘레). 톱니 여덟 개 달린 금빛 바퀴 윤곽이 돌며 커지고,
 // 톱니 끝에서 불티가 튄 뒤 바퀴가 옅어진다. 안쪽 바퀴살이 반대로 돈다. 0.6초. 탄(톱니 탄)보다 훨씬 크고 옅게.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL clockwork gear", desc: "A cog flourish: an eight-toothed golden gear outline spins up and spreads, spokes turning the other way, sparks flicking off the teeth, then it fades.",
   tags: ["dsrl", "gear", "clockwork", "one-shot"],
-  size: [76, 76], origin: [38, 38], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [152, 152], density: 2, origin: [76, 76], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1606", "#8a5210", "#ffb347", "#ffe0a0", "#ffffff"], seed: 5, teeth: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, N = o.teeth;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

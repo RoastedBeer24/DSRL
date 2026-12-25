@@ -2,15 +2,17 @@
 // 날 끝이 한쪽 끝에서 반대쪽 끝으로 0.1초 만에 쓸며 흰 날·연파랑 몸·파랑 꼬리로 이어진 넓은 초승달을 그리고,
 // 안쪽에 흐르는 속도선과 붉은 실 한 줄이 남는다. 그은 자리는 혼 부스러기로 풀려 바깥으로 흩어지며 사라진다. 0.34초.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL shiori slash", desc: "A reaper's wide scythe sweep in front of the wielder (facing right): the blade tip races from one end to the other, leaving a broad crescent with a white edge, pale-blue body and blue smear lines, a crimson thread inside, then it unravels into drifting soul dust.",
   tags: ["dsrl", "slash", "scythe", "soul", "one-shot"],
-  size: [68, 108], origin: [10, 54], duration: 0.34, loop: false, fps: 30, bg: "dark",
+  size: [136, 216], density: 2, origin: [20, 108], duration: 0.34, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], red: "#ff4a6a", seed: 5, span: 2.5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, SP = o.span;
   if (t / D >= 0.97) return;
   const R = new Rng(o.seed);

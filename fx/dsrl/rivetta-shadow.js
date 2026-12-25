@@ -2,17 +2,19 @@
 // 짙은 반투명 그림자 원이 점점 빠르게 커지고(떨어질수록 가까워진다), 바깥에 붉은 조준 고리(끊긴 호 넷)가 돌며
 // 네 꺾쇠가 고리로 조여 든다. 마지막 0.12초에 고리가 하얗게 번쩍인다(곧 터진다). 고리 반지름 22 = 폭발 범위
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rivetta bomb shadow", desc: "A falling bomb's shadow: a dark translucent disc swells faster and faster inside a spinning red reticle whose four brackets close in, flashing white just before impact.",
   tags: ["dsrl", "warning", "telegraph", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#14080a", "#6a1018", "#d8283a", "#ff8a8a", "#ffffff"], seed: 1 },
 };
 
 const RR = 22;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.995) return;
   const flash = k > 0.9;

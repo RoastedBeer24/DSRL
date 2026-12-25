@@ -2,15 +2,17 @@
 // 빠르게 퍼지며 얇아지고, 불티가 떨어져 나와 식는다. 처음 두 프레임은 하얀 섬광. 탄과 헷갈리지 않게 이어진 띠로 그린다. 0.55초.
 // 색은 팔레트(어두운 → 밝은). 붉은 여우불이 기본이고, 보랏빛은 변형으로 굽는다. 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL youkai foxfire ring", desc: "A foxfire wreath: a ring whose outer edge licks like flame snaps outward from a white flash, thins and sheds embers.",
   tags: ["dsrl", "fire", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0612", "#8a1428", "#ff3a4a", "#ffa088", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

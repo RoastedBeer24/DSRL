@@ -2,6 +2,7 @@
 // 하얀 물결 한 프레임 → 들쭉날쭉한 거품 테가 퍼지며 끊어지고, 물방울이 꼬리를 끌며 튀어 나가 감속하며 사라진다.
 // 둥근 알갱이가 탄처럼 보이지 않게 물방울은 1~2px 에 꼬리를 달고 짧게 산다. 색은 팔레트(어두운 → 밝은), 무작위는 시드로만.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 고리: 반지름 r(각도마다 달라도 된다), 굵기 w 의 띠를 진짜 알파로. keep(ang) 이 false 면 그 각도는 비운다
 const sring = (p, r, w, c, a, keep) => {
@@ -16,11 +17,12 @@ const sring = (p, r, w, c, a, keep) => {
 export const meta = {
   name: "DSRL temple splash", desc: "Top-down water burst: a white slap, a scalloped foam crown that spreads and tears apart, droplets with tails flung out and braking.",
   tags: ["dsrl", "water", "splash", "one-shot"],
-  size: [52, 52], origin: [26, 26], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [104, 104], density: 2, origin: [52, 52], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#062030", "#0a6a8a", "#3ad0f0", "#a8f4ff", "#ffffff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed), ph = R.range(0, 6.28);

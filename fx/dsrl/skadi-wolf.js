@@ -3,11 +3,12 @@
 // 크게 흔들리는 복슬 꼬리, 네 다리로 뛰는 갤럽. 발밑에서 눈가루가 튀어 뒤로 흩어진다.
 // 색: fur(그늘 → 흰), navy(윤곽·하네스), ice(눈·결정)
 import { fit, WHITE, cycle, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi snow wolf", desc: "A white snow wolf galloping right: shaggy fur lit from above, navy outline and harness with an ice crystal pendant, glowing ice-blue eye, bushy swaying tail, snow kicked up behind.",
   tags: ["dsrl", "ice", "critter", "loop"],
-  size: [52, 32], origin: [27, 18], duration: 0.5, loop: true, fps: 16, bg: "dark",
+  size: [104, 64], density: 2, origin: [54, 36], duration: 0.5, loop: true, fps: 16, bg: "dark",
   options: {
     fur: ["#5a6a9a", "#9cb2da", "#d4e2f6", "#f4f8ff", "#ffffff"],
     navy: ["#141c3c", "#2a3a78", "#4a62b8"],
@@ -30,6 +31,7 @@ function leg(px, py, a, bend) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const F = fit(o.fur, 5), N = fit(o.navy, 3), I = fit(o.ice, 3);
   const ph = (t / meta.duration) * TAU;
   const by = -Math.sin(ph * 2) * 0.8 - Math.sin(ph) * 0.6;      // 몸이 들썩인다

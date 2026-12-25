@@ -2,15 +2,17 @@
 // 가는 흰 머리 가닥 스물 남짓이 아래로 부채꼴을 그리며 물결치듯 길게 흘러내리고, 끝으로 갈수록 옅다. 다 퍼진 뒤 스르르 사라진다.
 // 색: palette(머리)
 import { fit, ease, WHITE, clamp, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari hair spill", desc: "Twenty thin white hair strands pouring downward in a wavy fan, fading toward the tips, then dissolving.",
   tags: ["dsrl", "dokkaebi", "hair", "one-shot"],
-  size: [140, 96], origin: [70, 8], duration: 1.2, loop: false, fps: 20, bg: "dark",
+  size: [280, 192], density: 2, origin: [140, 16], duration: 1.2, loop: false, fps: 20, bg: "dark",
   options: { palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"], seed: 4, count: 22 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), k = t / meta.duration, R = new Rng(o.seed * 31);
   const grow = ease.outCubic(clamp(k / 0.55)), fade = 1 - ease.inQuad(clamp((k - 0.7) / 0.3));
   for (let i = 0; i < o.count; i++) {

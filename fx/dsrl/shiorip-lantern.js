@@ -2,15 +2,17 @@
 // 속에서 타는 푸른 혼불이 종이를 비춰 가운데는 차가운 흰빛, 가장자리는 따뜻한 등롱 빛으로 물든다.
 // 불이 일렁일 때마다 종이 밝기가 흔들리고, 아래에 매단 붉은 술이 살랑인다.
 import { fit, WHITE, clamp, mix, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL shiori lantern", desc: "A round paper lantern hanging on a string, looping: black rims, bamboo ribs across, a blue soul flame inside lighting the paper cool white at the heart and warm amber at the edges, the light breathing with the flame, a red tassel swaying below.",
   tags: ["dsrl", "lantern", "ghost", "soul", "loop"],
-  size: [28, 48], origin: [14, 20], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [56, 96], density: 2, origin: [28, 40], duration: 0.8, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], warm: ["#3a1004", "#a8400c", "#ff8a2a", "#ffd090", "#fff4e0"], red: "#ff4a6a", dark: "#1a1014" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), W = fit(o.warm, 5), ph = (t / meta.duration) * Math.PI * 2;
   const flick = 0.5 + 0.5 * Math.sin(ph * 2) * 0.6 + 0.2 * Math.sin(ph * 3 + 1);
   const rx = 8, ry = 10;

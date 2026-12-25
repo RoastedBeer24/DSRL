@@ -2,6 +2,7 @@
 // 주황 등롱이 한 번 부풀며 하얗게 달아오르고, 대나무 살을 따라 갈라져 종이 조각이 흩날린 뒤
 // 속에 있던 푸른 혼불이 둥글게 퍼져 나간다. 0.6초. 따뜻한 주황(등롱)과 푸른 혼(팔레트)이 섞인다.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL underworld lantern", desc: "A paper lantern swells white-hot, splits along its ribs into fluttering paper flakes, and releases a ring of blue soul light.",
   tags: ["dsrl", "lantern", "ghost", "burst", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], warm: ["#3a1004", "#a8400c", "#ff8a2a", "#ffd090", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), Wm = fit(o.warm, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

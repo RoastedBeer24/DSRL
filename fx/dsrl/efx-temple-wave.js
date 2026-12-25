@@ -1,15 +1,17 @@
 // 가라앉은 신전: 수문 물보라 (게 수인의 수문이 닫히는 순간, 문 안쪽 가장자리). 오른쪽을 본다(게임이 돌린다).
 // 문 가장자리를 따라 세로로 긴 물마루가 앞으로 말려 나와 하얀 거품을 뿌리고, 물방울이 앞으로 튀었다 가라앉는다.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL temple wave", desc: "Floodgate spray facing right: a tall foam crest curls forward off the gate edge, throws white spray and droplets that arc out and settle.",
   tags: ["dsrl", "water", "wave", "one-shot"],
-  size: [48, 72], origin: [8, 36], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [96, 144], density: 2, origin: [16, 72], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#062030", "#0a6a8a", "#3ad0f0", "#a8f4ff", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed), ph = R.range(0, 6);

@@ -2,6 +2,7 @@
 // 분침·시침이 거꾸로(반시계) 휙휙 돌며, 판 둘레에 반시계로 도는 화살 호 셋이 감겨 든다. 끝에 한 번 째깍 번쩍. 0.7초.
 // 금빛 팔레트, 판은 옅게. flip 으로 시계 방향(다시 흐름)이 된다.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -25,11 +26,12 @@ const hand = (p, ang, L, c, a) => {
 export const meta = {
   name: "DSRL clockwork rewind", desc: "A small clock face appears, its hands whirl backwards while three arrow arcs wind around it counter-clockwise, ending in a bright tick.",
   tags: ["dsrl", "clock", "time", "rewind", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1e06", "#8a6210", "#ffc860", "#fff0b0", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const dir = o.flip ? -1 : 1;

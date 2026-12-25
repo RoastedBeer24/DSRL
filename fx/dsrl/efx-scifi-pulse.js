@@ -2,6 +2,7 @@
 // 하얀 섬광 뒤 얇은 육각형 둘이 시차를 두고 번지며, 꼭짓점마다 빛점이 맺히고, 데이터 조각(짧은 점선)이 바깥으로 흩어진다.
 // 0.45초. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 육각형 테 (꼭짓점이 위아래)
 const hexring = (p, r, w, rot, c, a) => p.each(-r - w - 2, -r - w - 2, r + w + 2, r + w + 2, (x, y, sx, sy) => {
@@ -14,11 +15,12 @@ const hexring = (p, r, w, rot, c, a) => p.each(-r - w - 2, -r - w - 2, r + w + 2
 export const meta = {
   name: "DSRL scifi pulse", desc: "A hexagonal shockwave: a white flash, two thin hexagons spreading one after the other with light beads on the corners, data fragments flicking outward.",
   tags: ["dsrl", "scifi", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

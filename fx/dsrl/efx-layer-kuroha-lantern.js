@@ -2,6 +2,7 @@
 // 0~0.25 불씨 하나가 깜빡이며 붙고, 둥근 종이 등롱 테두리(가로 살 셋)가 그려진다. 속에서 여우불이 일렁이며 차오르고
 // 불티가 위로 날린다. 0.85~1.0 불이 확 부풀어 하얗게 번쩍이고(그 순간 행렬이 출발), 1.2초에 꺼진다. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, rand, seg, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const bline = (p, x0, y0, x1, y1, c, a) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
@@ -22,11 +23,12 @@ const sring = (p, R, w, c, a) => p.each(-R - w, -R - w, R + w, R + w, (x, y, sx,
 export const meta = {
   name: "DSRL kuroha lantern", desc: "A paper lantern of foxfire lights at the screen edge: an ember catches, the round lantern frame draws in, the flame swells and flickers with rising sparks, then flares white and goes out.",
   tags: ["dsrl", "fire", "one-shot"],
-  size: [40, 48], origin: [20, 26], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [80, 96], density: 2, origin: [40, 52], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a14", "#8a2a1a", "#ff8a3a", "#ffd0a0", "#ffffff"], seed: 1, violet: "#b46aff" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), V = fit([o.violet], 1)[0];
   if (t >= meta.duration - 0.02) return;
   const frame = ease.outCubic(seg(t, 0.05, 0.3));

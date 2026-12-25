@@ -1,15 +1,17 @@
 // 리베타: 날개 기총 총구 섬광 (0.2초, 오른쪽이 앞 — 게임에서 rot 로 돌린다). 총구에서 흰 별꼴 불꽃이 '팍' 터지고
 // 앞으로 뻗는 불혀 셋(가운데가 길다)이 금빛 → 주황으로 식으며 짧아진다. 놋쇠 탄피 하나가 옆으로 튀어 돌고, 작은 불티 셋이 앞으로 흩어진다.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rivetta muzzle flash", desc: "A wing machine-gun muzzle flash: a white star pop, three tongues of flame that cool from gold to orange, a spinning brass casing and a few sparks.",
   tags: ["dsrl", "steampunk", "gun", "one-shot"],
-  size: [32, 22], origin: [8, 11], duration: 0.2, loop: false, fps: 30, bg: "dark",
+  size: [64, 44], density: 2, origin: [16, 22], duration: 0.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1408", "#c83a1a", "#ff8a2a", "#ffd86a", "#ffffff"], brass: ["#5a3a10", "#b07a2a", "#e8b84a", "#fff0b0", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), B = fit(o.brass, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

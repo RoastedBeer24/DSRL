@@ -1,6 +1,7 @@
 // 노엘의 물약병이 깨질 때: 하얀 섬광, 유리 조각이 빙글 돌며 튀어 떨어지고, 물약이 왕관처럼 사방으로 튀며,
 // 물약 색 연기가 둥글게 피어오르고 거품 몇 개가 떠올라 톡 꺼진다. 색은 팔레트(어두운 → 밝은)로, 물약 종류마다 변형. 0.6초.
 import { fit, ease, Rng, clamp, WHITE, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); for (let i = 0; i <= n; i++) p.blend(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, a); };
 const TR = (p, cx, cy, r, w, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, (x, y, sx, sy) => { const d = Math.hypot(x - cx, y - cy); if (d <= r && d >= r - w) p.blendPx(sx, sy, c, a); });
@@ -8,11 +9,12 @@ const TR = (p, cx, cy, r, w, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1,
 export const meta = {
   name: "DSRL noel shatter", desc: "A potion bottle shatters: a white flash, spinning glass slivers that fall, a crown splash of potion, a puff of potion-coloured smoke and a few bubbles that pop.",
   tags: ["dsrl", "arcane", "liquid", "one-shot"],
-  size: [64, 64], origin: [32, 30], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 60], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a0a3a", "#c02a8a", "#ff6ac8", "#ffc0ec"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

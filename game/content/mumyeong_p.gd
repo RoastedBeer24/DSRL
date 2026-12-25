@@ -485,16 +485,16 @@ func _bird(c: CanvasItem, g, x: float, y: float, ang: float, a: float, sc := 1.0
 	var fl: float = a * (0.82 + 0.18 * sin(g.time * 43.0 + seed_))
 	var scan: int = int(g.time * 14.0)
 	var gl: int = int(g.time * 9.0) + seed_
-	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot + Vector2(1.5, 0.0), r.size), r, Color(1.0, 0.35, 0.9, 0.22 * fl))
-	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot - Vector2(1.5, 0.0), r.size), r, Color(0.3, 0.6, 1.0, 0.3 * fl))
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[i] + Vector2(1.5, 0.0), r.size), r, Color(1.0, 0.35, 0.9, 0.22 * fl))
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[i] - Vector2(1.5, 0.0), r.size), r, Color(0.3, 0.6, 1.0, 0.3 * fl))
 	var rows: int = int(r.size.y)
 	for yy in rows:
 		var la: float = 1.0 if (yy + scan) % 3 != 0 else 0.4
 		var dx: float = 0.0
 		if (yy * 7 + gl * 13) % 23 == 0: dx = 2.0 if (yy + gl) % 2 == 0 else -2.0
-		c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot + Vector2(dx, yy), Vector2(r.size.x, 1.0)), Rect2(r.position + Vector2(0, yy), Vector2(r.size.x, 1.0)), Color(0.55, 0.95, 1.0, la * fl))
+		c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[i] + Vector2(dx, yy), Vector2(r.size.x, 1.0)), Rect2(r.position + Vector2(0, yy), Vector2(r.size.x, 1.0)), Color(0.55, 0.95, 1.0, la * fl))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(sh, i, Rect2(-sh.pivot, r.size), xf, Color(0.4, 0.85, 1.0, fl), 0.9)
+	D._glow(sh, i, Rect2(-sh.pv[i], r.size), xf, Color(0.4, 0.85, 1.0, fl), 0.9)
 
 func _draw_feather(c: CanvasItem, g, s: Dictionary) -> void:
 	if s.get("bird", false):
@@ -514,13 +514,13 @@ func _draw_blade(c: CanvasItem, g, s: Dictionary) -> void:
 		return
 	var sc: float = s.get("sc", 1.0)
 	# 칼날 돌풍: 앞뒤로 길고 좁게
-	var xf := Transform2D(s.ang, Vector2(sc * (1.5 if s.get("thin", false) else 1.0), sc), 0.0, Vector2(s.x, s.y) + D.off)
+	var xf := Transform2D(s.ang, Vector2(sc * (1.5 if s.get("thin", false) else 1.0), sc) / float(sh.d), 0.0, Vector2(s.x, s.y) + D.off)
 	var i: int = D.loop_frame(g, sh, s.seed)
 	var r: Rect2 = sh.frames[i]
 	c.draw_set_transform_matrix(xf)
-	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, r.size), r, Color(1, 1, 1, a))
+	c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[i], r.size), r, Color(1, 1, 1, a))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(sh, i, Rect2(-sh.pivot, r.size), xf, Color(1, 1, 1, a), 0.8)
+	D._glow(sh, i, Rect2(-sh.pv[i], r.size), xf, Color(1, 1, 1, a), 0.8)
 
 func _draw_cyc(c: CanvasItem, g, s: Dictionary) -> void:
 	var sh = g.A.fx.get("mumyeong-cyclone")

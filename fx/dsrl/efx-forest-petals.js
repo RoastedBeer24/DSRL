@@ -2,11 +2,12 @@
 // 바람결 두 줄이 돌며 사라진다. 꽃잎 고리를 쏠 때. 계절마다 색 변형(여름 잎, 가을 단풍, 겨울 서리). 0.9초.
 // 꽃잎은 진짜 알파의 작은 타원(밝은 면 + 그늘 면), 바람결은 옅은 호.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL forest petals", desc: "A petal whirl: petals and leaves spiral out from the center and drift away, two wind arcs turning and fading. Season variants by palette.",
   tags: ["dsrl", "forest", "nature", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0a20", "#c04a80", "#ff9ac8", "#ffe0ee", "#ffffff"], seed: 4 },
 };
 
@@ -21,6 +22,7 @@ function petal(p, x, y, th, L, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

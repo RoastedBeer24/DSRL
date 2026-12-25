@@ -3,6 +3,7 @@
 // 0.8초부터 통이 붉게·하얗게 점점 빨리 깜빡이고, 1.12초에 터진다(섬광·진홍 불덩이·청록 충격 고리·나뭇조각). 그 순간 탄이 나간다.
 // 색: palette(불), ghost(고리), wood(통)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 반투명 1px 선 (망점 없이)
 const lineB = (p, x0, y0, x1, y1, c, a) => {
@@ -13,7 +14,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scarlet powder keg", desc: "A powder keg drops in and thuds down, its fuse sparks and burns down, the keg blinks red-white faster and faster, then blows up with a flash, crimson fireballs, a teal shock ring and splinters.",
   tags: ["dsrl", "pirate", "explosion", "telegraph", "one-shot"],
-  size: [72, 80], origin: [36, 44], duration: 1.6, loop: false, fps: 30, bg: "dark",
+  size: [144, 160], density: 2, origin: [72, 88], duration: 1.6, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0810", "#8a1424", "#ff4050", "#ffa060", "#fff0c8"],
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
@@ -24,6 +25,7 @@ export const meta = {
 const BOOM = 1.12;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const F = fit(o.palette, 5), G = fit(o.ghost, 5), Wd = fit(o.wood, 4), D = meta.duration;
   if (t >= D - 0.02) return;
   if (t < BOOM) {

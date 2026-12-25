@@ -1,17 +1,19 @@
 // 엘리제(플레이어) 태엽 팔 주먹 명중: 오른쪽으로 내지른 일격. 흰 섬광 한 장, 주먹 끝에서 납작한 충격 고리가 앞으로 쏠려 퍼지고,
 // 앞쪽 부채꼴로 속도선 여섯, 양옆(위·아래)으로 피스톤 증기가 뿜어져 나와 부풀며 옅어진다. 놋쇠 불티 몇 개. 0.4초.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL elisep punch", desc: "A clockwork punch impact facing right: one white flash, a squashed shock ring skewed forward, six speed lines, steam jets blasting out to both sides, brass sparks.",
   tags: ["dsrl", "impact", "melee", "steam", "one-shot"],
-  size: [52, 52], origin: [22, 26], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [104, 104], density: 2, origin: [44, 52], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1606", "#8a5214", "#e0a03a", "#ffe08a", "#ffffff"], seed: 7 },
 };
 
 const S1 = hex("#9a948a"), S2 = hex("#d8d2c4"), S3 = hex("#f6f2ea");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

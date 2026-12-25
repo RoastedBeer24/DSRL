@@ -2,17 +2,19 @@
 // 가는 먹 줄기와 방울이 흩뿌려져 늘어졌다 떨어지며, 가운데 먹 얼룩은 번지면서 엷어져 보랏빛 테만 남았다 마른다.
 // 검은 먹이 어두운 하늘에서도 읽히도록 덩어리마다 보랏빛 윤기와 붉은 테가 돈다. 0.6초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); for (let i = 0; i <= n; i++) p.blend(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, a); };
 
 export const meta = {
   name: "DSRL kuroha ink splat", desc: "An ink glob splats: a crown of ink bursts out, thin streaks and droplets fling, stretch and fall, the stain spreads and thins to a violet rim and dries.",
   tags: ["dsrl", "liquid", "impact", "one-shot"],
-  size: [56, 56], origin: [26, 28], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [52, 56], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#07040b", "#1c1028", "#5a3a8a", "#c8a8ff", "#ff4a6a"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

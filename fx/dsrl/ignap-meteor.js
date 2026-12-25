@@ -1,15 +1,17 @@
 // 이그나(플레이어) 버스트 운석(반복): 오른쪽으로 떨어지는 불타는 운석.
 // 검붉은 바위 속에 녹은 금이 갈라져 빛나고, 앞머리는 흰빛으로 달아오른 불꽃 덮개, 뒤로 굵은 불꽃 꼬리와 연기, 불티.
 import { fit, WHITE, clamp, hex, tileNoise, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna meteor", desc: "A burning meteor falling right, looping: a dark red rock with molten gold cracks, a white-hot flame cap at the front, a thick fire tail and smoke behind, sparks.",
   tags: ["dsrl", "fire", "dragon", "meteor", "projectile", "loop"],
-  size: [52, 26], origin: [36, 13], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [104, 52], density: 2, origin: [72, 26], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], rock: "#3a1410", smoke: "#2a1416" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = t / meta.duration, ROCK = hex(o.rock), SM = hex(o.smoke);
   // 꼬리: 연기(바깥) + 불꽃(안)
   p.each(-36, -11, 2, 11, (x, y, sx, sy) => {

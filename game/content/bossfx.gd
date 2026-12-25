@@ -17,6 +17,7 @@ const T_SEAL = preload("res://assets/bosses/valerie-seal.png")
 const T_HAND = preload("res://assets/bosses/loki-hand.png")
 const UP := -PI / 2.0
 static var off := Vector2.ZERO   # 화면 흔들림 (relics.gd draw 가 draw.gd 의 값을 넘긴다)
+static var D = null              # game/run/draw.gd (빛 고리·광선·띠 도구). draw.gd 가 그리기 전에 넣어 준다
 const A := 0.8                 # 그림 불투명도: 적 탄보다 옅게
 const BOSS_KILL := 100.0       # 보스에게 이만큼(×구역 배율) 주면 한 번 처치한 것으로 친다 (사용자 확정: 방향)
 
@@ -177,7 +178,7 @@ static func _pic(c: CanvasItem, g, look: String, x: float, y: float, ang := 0.0,
 		var f: Dictionary = g.A.fx[look]
 		tex = f.tex
 		src = f.frames[int(t * f.fps) % int(f.n)]
-		pv = f.pivot
+		pv = f.pv[int(t * f.fps) % int(f.n)]
 		sc /= f.d
 	else: return
 	_blit(c, tex, src, pv, x, y, ang, Vector2(sc, sc), Color(mod, al))
@@ -1177,7 +1178,7 @@ static func _draw_marks(c: CanvasItem, g, p, r: Dictionary) -> void:
 				var e = g._foe_by_id.get(r.ink.id)
 				if e != null:
 					_pic(c, g, "kuroha-talisman", e.x, e.y - 4.0, 0.0, 0.8, A, 0.0)
-					c.draw_arc(Vector2(e.x, e.y), 16.0, UP, UP + TAU * clampf(r.ink.t / n.hold, 0.0, 1.0), 32, Color(1.0, 0.3, 0.45, 0.8), 1.5)
+					D.ring(c, Vector2(e.x, e.y), 16.0, Color(1.0, 0.3, 0.45), 0.8, UP, UP + TAU * clampf(r.ink.t / n.hold, 0.0, 1.0), 1.875)
 		"skadi1":
 			if r.has("lock"): _draw_scope(c, Vector2(r.lock.x, r.lock.y), r.lock.t / n.aim)
 		"aurelia2":
@@ -1220,7 +1221,7 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 			var src: Rect2 = g.A.char_src(sheet, g.player_frame(p))
 			var dst: Rect2 = g.A.char_dst(sheet, g.W - p.x, p.y)
 			c.draw_texture_rect_region(sheet.tex, dst, src, Color(0.8, 0.7, 1.0, 0.38))
-			c.draw_arc(dst.get_center(), 22.0, 0.0, TAU, 32, Color(0.85, 0.8, 1.0, 0.3), 1.0)
+			D.ring(c, dst.get_center(), 22.0, Color(0.85, 0.8, 1.0), 0.3, 0.0, TAU, 1.25)
 		"mirabel3":
 			if r.get("on", false): _pic(c, g, "efx-mirabel-kaleido", r.mx, r.my, 0.0, 0.45, 0.7, t)
 		"fa003":
@@ -1231,12 +1232,12 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 			if r.has("box"):
 				var im: Texture2D = g.A.enemies["mimic"].tex
 				c.draw_texture(im, Vector2(roundf(r.box.x - im.get_width() / 2.0), roundf(r.box.y - im.get_height() / 2.0 + sin(t * 3.0) * 2.0)), Color(1, 1, 1, 0.9))
-				c.draw_arc(Vector2(r.box.x, r.box.y), 15.0, UP, UP + TAU * clampf(r.box.n / n.need, 0.0, 1.0), 32, Color(1.0, 0.85, 0.35, 0.8), 1.5)
+				D.ring(c, Vector2(r.box.x, r.box.y), 15.0, Color(1.0, 0.85, 0.35), 0.8, UP, UP + TAU * clampf(r.box.n / n.need, 0.0, 1.0), 1.875)
 		"elise1":
 			if r.has("stop"):
 				_pic(c, g, "elisep-dial", p.x, p.y, 0.0, 0.5, 0.55, t)
 				for s in r.kept:
-					if not s.dead: c.draw_arc(Vector2(s.x, s.y), 4.0, 0.0, TAU, 12, Color(1.0, 0.85, 0.4, 0.5), 1.0)
+					if not s.dead: D.ring(c, Vector2(s.x, s.y), 4.0, Color(1.0, 0.85, 0.4), 0.5, 0.0, TAU, 1.25)
 		"elise2":
 			for i in 4:
 				var a: float = t * 1.4 + i * PI / 2.0
@@ -1250,11 +1251,11 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 			var o := Vector2(p.x, p.y - 32.0)
 			c.draw_line(o + Vector2(-13.0, -tl), o + Vector2(13.0, tl), Color(1.0, 0.82, 0.4, 0.75), 1.5)
 			c.draw_line(o, o + Vector2(0, 8), Color(1.0, 0.82, 0.4, 0.75), 1.5)
-			for d in [-1.0, 1.0]: c.draw_arc(o + Vector2(13.0 * d, tl * d + 3.0), 4.0, 0.0, PI, 10, Color(1.0, 0.82, 0.4, 0.75), 1.5)
+			for d in [-1.0, 1.0]: D.ring(c, o + Vector2(13.0 * d, tl * d + 3.0), 4.0, Color(1.0, 0.82, 0.4), 0.75, 0.0, PI, 1.875)
 		"nefer1":
 			var k: float = clampf(r.t / n.every, 0.0, 1.0)
-			c.draw_circle(Vector2(p.x, p.y - 30.0), 4.0 + 2.0 * k, Color(1.0, 0.75 + 0.2 * k, 0.3, 0.3 + 0.5 * k))
-			c.draw_arc(Vector2(p.x, p.y - 30.0), 8.0, UP, UP + TAU * k, 24, Color(1.0, 0.85, 0.4, 0.8), 1.0)
+			_orb(c, g, Vector2(p.x, p.y - 30.0), 4.0 + 2.0 * k, Color(1.0, 0.75 + 0.2 * k, 0.3), 0.3 + 0.6 * k)
+			D.ring(c, Vector2(p.x, p.y - 30.0), 8.0, Color(1.0, 0.85, 0.4), 0.8, UP, UP + TAU * k, 1.25)
 		"nefer3":
 			if r.get("wind", 0.0) > 0.0:
 				var d: float = 1.0 if r.k % 2 == 0 else -1.0
@@ -1268,14 +1269,14 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 				var x0: float = r.q.c * g.W / 3.0
 				var k: float = r.q.t / n.show
 				var y: float = g.H * 0.6
-				_draw_grad(c, Rect2(x0 + 2.0, y, g.W / 3.0 - 4.0, g.H - y), Color(0.45, 0.8, 1.0, 0.0), Color(0.45, 0.8, 1.0, 0.10 + 0.10 * k))
+				D.lane(c, g, Vector2(x0 + g.W / 6.0, g.H), -PI / 2.0, g.H - y, g.W / 3.0 - 4.0, Color(0.45, 0.8, 1.0), 0.3 + 0.25 * k, t)
 				_pic(c, g, "maite-rise", x0 + g.W / 6.0, y - 4.0, 0.0, 0.6, A, 0.3)
 				c.draw_rect(Rect2(x0 + 12.0, y + 16.0, (g.W / 3.0 - 24.0) * k, 2.0), Color(0.6, 0.9, 1.0, 0.8))
 		"hongran3":
 			if g.boss != null and g.boss.state in ["fight", "shift"]:
 				var won: bool = r.get("win", false)
 				_pic(c, g, "hongranp-coin", p.x + 20.0, p.y - 18.0, 0.0, 1.0, A if won else 0.6, t)
-				if not won: c.draw_arc(Vector2(p.x + 20.0, p.y - 18.0), 7.0, UP, UP + TAU * clampf(r.get("bt", 0.0) / n.need, 0.0, 1.0), 24, Color(1.0, 0.85, 0.35, 0.8), 1.0)
+				if not won: D.ring(c, Vector2(p.x + 20.0, p.y - 18.0), 7.0, Color(1.0, 0.85, 0.35), 0.8, UP, UP + TAU * clampf(r.get("bt", 0.0) / n.need, 0.0, 1.0), 1.25)
 		"meari1":
 			if r.has("gx"):
 				var sheet: Dictionary = g.A.chars[p.look].sheet
@@ -1292,8 +1293,10 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 					var a: float = i * TAU / 6.0 + t * 0.3
 					var e: Vector2 = q + Vector2.from_angle(a) * (n.r - 6.0)
 					var s := Vector2.from_angle(a + PI / 2.0) * 4.0
-					c.draw_colored_polygon(PackedVector2Array([e + s, e + Vector2.from_angle(a) * 9.0, e - s, e - Vector2.from_angle(a) * 6.0]), Color(0.6, 0.88, 1.0, 0.35 + 0.35 * k))
-				c.draw_arc(q, n.r, 0.0, TAU, 40, Color(0.75, 0.95, 1.0, 0.45), 1.0)
+					var ax := Vector2.from_angle(a)
+					c.draw_colored_polygon(PackedVector2Array([e + s, e + ax * 9.0, e - ax * 6.0]), Color(0.85, 0.97, 1.0, 0.45 + 0.4 * k))
+					c.draw_colored_polygon(PackedVector2Array([e - s, e + ax * 9.0, e - ax * 6.0]), Color(0.42, 0.74, 1.0, 0.45 + 0.4 * k))
+				D.ring(c, q, n.r, Color(0.75, 0.95, 1.0), 0.45, 0.0, TAU, 1.25)
 		"valerie3":
 			if r.has("ed"):
 				var x0: float = r.ed.c * g.W / 3.0
@@ -1308,11 +1311,13 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 			if r.has("lt"):
 				var q := Vector2(r.lt.x, r.lt.y)
 				var al: float = clampf(minf(r.lt.t * 3.0, (n.life - r.lt.t) * 2.0), 0.0, 1.0) * (1.0 if r.lt.in else 0.6)
-				c.draw_colored_polygon(PackedVector2Array([Vector2(q.x - 8.0, 0), Vector2(q.x + 8.0, 0), q + Vector2(n.r, 0), q - Vector2(n.r, 0)]), Color(1.0, 0.92, 0.6, 0.10 * al))
+				var gc := Color(1.0, 0.9, 0.55)
+				D.cone(g, Vector2(q.x, -30.0), q + Vector2(0, 26.0), 14.0, n.r * 2.5, gc, 0.8 * al)
+				D.cone(g, Vector2(q.x, -30.0), q + Vector2(0, 26.0), 5.0, n.r * 1.1, Color.WHITE, 0.16 * al)
+				D.light(g, q, n.r * 1.25, gc, 0.55 * al)
 				var el := PackedVector2Array()
-				for i in 33: el.append(q + Vector2(cos(i * TAU / 32.0) * n.r, sin(i * TAU / 32.0) * n.r / 1.5))
-				c.draw_colored_polygon(el.slice(0, 32), Color(1.0, 0.92, 0.6, 0.16 * al))
-				c.draw_polyline(el, Color(1.0, 0.9, 0.55, 0.7 * al), 1.0)
+				for i in 41: el.append(q + Vector2(cos(i * TAU / 40.0), sin(i * TAU / 40.0) / 1.5) * n.r)
+				c.draw_polyline(el, Color(gc, 0.75 * al), 1.6, true)
 		"astrea1":
 			for q in r.get("stars", []): _pic(c, g, "star:gold", q.x, q.y, 0.0, 0.8, 0.75, t)
 		"astrea2":
@@ -1346,11 +1351,20 @@ static func _draw_scope(c: CanvasItem, q: Vector2, k: float) -> void:
 	k = clampf(k, 0.0, 1.0)
 	var col := Color("b8e6ff").lerp(Color("ff5a6a"), clampf((k - 0.7) / 0.3, 0.0, 1.0))
 	var rr: float = lerpf(44.0, 14.0, k * (2.0 - k))
-	for i in 4: c.draw_arc(q, rr, i * PI / 2.0 + 0.25 + k, i * PI / 2.0 + PI / 2.0 - 0.25 + k, 12, Color(col, 0.85), 1.5)
+	for i in 4: D.ring(c, q, rr, col, 0.85, i * PI / 2.0 + 0.25 + k, i * PI / 2.0 + PI / 2.0 - 0.25 + k, 1.875)
 	for i in 4:
 		var d := Vector2.from_angle(i * PI / 2.0)
 		c.draw_line(q + d * 4.0, q + d * (rr + 6.0), Color(col, 0.6), 1.0)
 	c.draw_circle(q, 1.5, Color(col, 0.95))
+
+## 빛 구슬: 색을 입힌 몸 + 흰 심지 + 번짐 (strip-orb 의 두 칸). relics.gd 도 쓴다
+static func _orb(c: CanvasItem, g, at: Vector2, sz: float, col: Color, al := 1.0) -> void:
+	var s: Dictionary = g.A.fx["strip-orb"]
+	var R := Vector2(sz, sz) * 1.2
+	var n: float = s.tex.get_height()
+	c.draw_texture_rect_region(s.tex, Rect2(at - R, R * 2.0), Rect2(0, 0, n, n), Color(col.r, col.g, col.b, al))
+	c.draw_texture_rect_region(s.tex, Rect2(at - R, R * 2.0), Rect2(n, 0, n, n), Color(1, 1, 1, al))
+	D.light(g, at, sz * 3.0 + 3.0, col, 0.5 * al)
 
 static func _draw_grad(c: CanvasItem, q: Rect2, top: Color, bot: Color) -> void:
 	c.draw_polygon(PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]), PackedColorArray([top, top, bot, bot]))
@@ -1364,7 +1378,7 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 			var k: float = clampf(a.t / maxf(a.warn, 0.01), 0.0, 1.0)
 			if a.t > a.warn:
 				var f: float = clampf((a.t - a.warn) / 0.35, 0.0, 1.0)
-				if a.dmg > 0.0: c.draw_arc(q, a.r * (0.5 + 0.5 * f), 0.0, TAU, 32, Color(a.col, 0.7 * (1.0 - f)), 2.0)
+				if a.dmg > 0.0: D.ring(c, q, a.r * (0.5 + 0.5 * f), a.col, 0.7 * (1.0 - f), 0.0, TAU, 2.5)
 				if look == "net": _draw_net(c, a, 1.0 - f, 1.5)
 				return
 			match look:
@@ -1379,27 +1393,27 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 					_pic(c, g, ["noel-potion-fire", "noel-potion-ice", "noel-potion-bolt"][a.v], s.x, s.y, a.t * 9.0, 1.0, 0.95, 0.0)
 				"shadow":
 					c.draw_circle(q, a.r * k, Color(0, 0, 0, 0.28))
-					c.draw_arc(q, a.r, 0.0, TAU, 28, Color(a.col, 0.4 * k), 1.0)
+					D.ring(c, q, a.r, a.col, 0.4 * k, 0.0, TAU, 1.25)
 				"stamp":
 					var s: float = lerpf(1.5, 0.6, k)
 					_pic(c, g, "seal:red", q.x, q.y - 40.0 * (1.0 - k * k), 0.0, 4.0 * s, A * k, 0.0)
 				"word": _draw_word(c, q, k, false, Color(0.95, 0.2, 0.15, 0.9))
 				"weight": _pic(c, g, "weight:gold", q.x, lerpf(0.0, q.y, k * k), 0.0, 1.4, A, 0.0)
-				"pillar": c.draw_rect(Rect2(q.x - 8.0, lerpf(-70.0, q.y - 46.0, k * k), 16.0, 52.0), Color(0.85, 0.72, 0.48, 0.75))
+				"pillar": _pic(c, g, "strip-pillar", q.x, lerpf(-44.0, q.y - 20.0, k * k), 0.0, 1.0, 0.9, 0.0)
 				"mask":
 					var s := q + Vector2.from_angle(a.ang) * 26.0
 					_pic(c, g, "meari-mask", s.x, s.y, 0.0, 0.5, A * minf(1.0, a.t * 5.0), a.t)
 				"trap":
 					_pic(c, g, "skadi-trap", q.x, q.y, 0.0, 1.2, A, 0.0)
-					c.draw_arc(q, a.r, 0.0, TAU, 32, Color(a.col, 0.35), 1.0)
+					D.ring(c, q, a.r, a.col, 0.35, 0.0, TAU, 1.25)
 				"hand":
 					c.draw_circle(q, a.r * (0.5 + 0.5 * k), Color(0.02, 0.05, 0.12, 0.35 * k))
 					var sz: Vector2 = T_HAND.get_size()
 					if k > 0.6: _blit(c, T_HAND, Rect2(Vector2.ZERO, sz), sz / 2.0, q.x, q.y - 80.0 * (1.0 - (k - 0.6) / 0.4), 0.0, Vector2(0.5, 0.5), Color(1, 1, 1, 0.75))
 				"ring":
-					for i in 6: c.draw_arc(q, a.r, i * TAU / 6.0 + a.t, i * TAU / 6.0 + a.t + 0.6, 6, Color(a.col, 0.6), 1.0)
+					for i in 6: D.ring(c, q, a.r, a.col, 0.6, i * TAU / 6.0 + a.t, i * TAU / 6.0 + a.t + 0.6, 1.25)
 				"meteor":
-					c.draw_arc(q, a.r, 0.0, TAU, 32, Color(a.col, 0.4 * k), 1.0)
+					D.ring(c, q, a.r, a.col, 0.4 * k, 0.0, TAU, 1.25)
 					var s := q + Vector2(50.0, -150.0) * (1.0 - k)
 					_pic(c, g, "ignap-meteor", s.x, s.y, atan2(150.0, -50.0), 0.9, A, a.t)
 				"hive":
@@ -1420,31 +1434,28 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 			var d := Vector2.from_angle(a.ang)
 			if a.t <= a.warn:
 				var k: float = a.t / maxf(a.warn, 0.01)
-				c.draw_line(q, q + d * a.len * (k if a.get("grow", false) else 1.0), Color(a.col, 0.15 + 0.25 * k), 1.0)
+				D.streak(c, q, q + d * a.len * (k if a.get("grow", false) else 1.0), a.col, 0.15 + 0.3 * k, 1.2)
 				return
 			var f: float = clampf((a.t - a.warn) / 0.3, 0.0, 1.0)
 			if a.get("ball", false):
 				var s: Vector2 = q + d * a.len * f
 				_pic(c, g, "cannon:red", s.x, s.y, 0.0, 1.3, A, 0.0)
-				c.draw_line(q, s, Color(a.col, 0.3 * (1.0 - f)), a.w * 0.6)
+				D.trail(c, g, [q, q.lerp(s, 0.5), s], a.w * 0.2, a.w * 0.7, 0.0, 0.5 * (1.0 - f), [a.col], 0.3)
 				return
 			if a.get("lance", false):
 				var s: Vector2 = q + d * a.len * f
 				_pic(c, g, "sigrip-lance", s.x, s.y, a.ang, 0.8, A, a.t)
 			var hw: float = a.w * (1.0 - f)
-			c.draw_line(q, q + d * a.len, Color(a.col, 0.45 * (1.0 - f)), hw * 1.6 + 1.0)
-			c.draw_line(q, q + d * a.len, Color(1, 1, 1, 0.5 * (1.0 - f)), hw * 0.5 + 0.5)
+			D.beam(c, g, q, a.ang, a.len, hw * 1.3 + 1.0, a.col, 0.75 * (1.0 - f), false, 0.7)
 		"pool":
 			var al: float = clampf(minf(a.t * 4.0, (a.life - a.t) * 3.0), 0.0, 1.0)
 			match look:
 				"web": _pic(c, g, "efx-tsuzura-web", q.x, q.y, 0.0, a.r / 60.0, 0.6 * al, 0.5)
 				"whirl": _pic(c, g, "scarlet-maelstrom", q.x, q.y, 0.0, a.r / 42.0, 0.6 * al, a.t)
 				_:
-					var el := PackedVector2Array()
-					for i in 24: el.append(q + Vector2(cos(i * TAU / 24.0) * a.r, sin(i * TAU / 24.0) * a.r * 0.7) * (1.0 + 0.05 * sin(a.t * 5.0 + i * 2.0)))
-					c.draw_colored_polygon(el, Color(a.col.r * 0.45, a.col.g * 0.45, a.col.b * 0.45, 0.45 * al))
-					el.append(el[0])
-					c.draw_polyline(el, Color(a.col, 0.7 * al), 1.0)
+					var br: float = 1.0 + 0.03 * sin(a.t * 4.0)
+					_pic(c, g, "strip-pool", q.x, q.y, 0.0, a.r / 37.0 * br, 0.72 * al, 0.0, Color(a.col.r, a.col.g, a.col.b).lerp(Color.WHITE, 0.15))
+					D.light(g, q, a.r * 1.3, a.col, 0.22 * al)
 					for i in 3:
 						var bt: float = fmod(a.t * 0.9 + i * 0.33, 1.0)
 						c.draw_circle(q + Vector2(cos(i * 2.4) * a.r * 0.5, sin(i * 2.4) * a.r * 0.35 - bt * 5.0), 1.8 * (1.0 - bt), Color(a.col, 0.8 * al))
@@ -1455,26 +1466,26 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 					var sheet: Dictionary = g.A.chars["rivetta"].sheet
 					c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, q.x, q.y), g.A.char_src(sheet, 0), Color(1, 1, 1, 0.8))
 				"aurora":
-					for i in 27:
-						var x: float = i * 10.0 + 5.0
-						var h: float = 16.0 + 8.0 * sin(i * 0.7 + a.t * 2.0)
-						_draw_grad(c, Rect2(x - 5.0, q.y - h + sin(i * 0.5 + a.t) * 5.0, 10.0, h + 6.0), Color(0.5, 0.7, 1.0, 0.0), Color(0.45, 0.95, 0.75, 0.5))
+					# 흐르는 빛의 장막 (시그리와 같은 그림). 앞선 위쪽 끝이 밝고 아래로 흘러내린다
+					D.strip(c, g.A.fx["strip-aurora"], Vector2(0.0, q.y - 30.0 + 2.0 * sin(a.t * 3.0)), 0.0, g.W, 38.0, a.t * 26.0, Color(0.55, 1.0, 0.8, 0.75), true, 0.0)
+					D.halo(g, Vector2(0.0, q.y - 4.0), 0.0, g.W, 34.0, Color(0.3, 0.9, 0.7), 0.3)
 				"wolf":
 					var v := Vector2(a.get("vx", 1.0), a.get("vy", 0.0))
 					var s: Dictionary = g.A.fx["skadi-wolf"]
-					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, v.angle() if v.x >= 0.0 else v.angle() + PI, Vector2(0.75 if v.x >= 0.0 else -0.75, 0.75) / float(s.d), Color(1, 1, 1, A))
+					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pv[int(a.t * s.fps) % int(s.n)], q.x, q.y, v.angle() if v.x >= 0.0 else v.angle() + PI, Vector2(0.75 if v.x >= 0.0 else -0.75, 0.75) / float(s.d), Color(1, 1, 1, A))
 				"chain":
 					var m: int = int(absf(q.x - a.x0) / 8.0)
 					for i in m: _pic(c, g, "chain:cyan", a.x0 + signf(a.vx) * i * 8.0, q.y + sin(i * 0.8 + a.t * 20.0) * 3.0, 0.0, 1.0, A, 0.0)
 		"zone":
 			var al: float = clampf(minf(a.t * 4.0, (a.life - a.t) * 3.0), 0.0, 1.0)
-			c.draw_circle(q, a.r, Color(a.col, 0.10 * al))
-			c.draw_arc(q, a.r, 0.0, TAU, 48, Color(a.col, 0.7 * al), 1.0)
+			c.draw_circle(q, a.r, Color(a.col, 0.05 * al))
+			D.light(g, q, a.r * 1.15, a.col, 0.30 * al)
+			D.ring(c, q, a.r, a.col, 0.7 * al, 0.0, TAU, 1.25)
 			if look == "life": _draw_word(c, q, clampf(a.t / 0.5, 0.0, 1.0), true, Color(1.0, 0.82, 0.35, 0.85 * al))
 			else:
 				for i in 8:
 					var u: float = i * TAU / 8.0 + a.t * 0.4
-					c.draw_line(q + Vector2.from_angle(u) * (a.r - 5.0), q + Vector2.from_angle(u) * a.r, Color(a.col, 0.8 * al), 1.5)
+					D.streak(c, q + Vector2.from_angle(u) * (a.r - 6.0), q + Vector2.from_angle(u) * a.r, a.col, 0.85 * al, 1.6)
 		"ally":
 			var al: float = clampf(minf(a.t * 4.0, (a.life - a.t) * 4.0), 0.0, 1.0)
 			match look:
@@ -1485,11 +1496,10 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 				"para": _en(c, g, "paratrooper", q, al)
 		"bee": _pic(c, g, "melissa-bee", q.x, q.y, 0.0, 0.7, A, a.t)
 		"statue":
-			var h: float = 9.0
-			c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -h - 4), q + Vector2(h * 0.7, -2), q + Vector2(h * 0.5, h), q + Vector2(-h * 0.5, h), q + Vector2(-h * 0.7, -2)]), Color(0.95, 0.72, 0.2, 0.8))
-			c.draw_line(q + Vector2(-2, -h), q + Vector2(-3, h - 2), Color(1.0, 0.95, 0.7, 0.9), 1.5)
+			_pic(c, g, "aurelia-idol", q.x, q.y, 0.0, 0.95, 0.95, 0.0)
+			D.light(g, q, 22.0, Color(1.0, 0.8, 0.35), 0.35)
 			_pic(c, g, "aurelia-glint", q.x, q.y - 6.0, 0.0, 0.5, 0.8, a.t)
-			c.draw_arc(q, N.aurelia1.clear, 0.0, TAU, 24, Color(1.0, 0.85, 0.4, 0.4), 1.0)
+			D.ring(c, q, N.aurelia1.clear, Color(1.0, 0.85, 0.4), 0.4, 0.0, TAU, 1.25)
 		"pop":
 			var al: float = clampf(minf(a.t * 5.0, (a.life - a.t) * 4.0), 0.0, 1.0)
 			match look:
@@ -1499,7 +1509,7 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 				"tome": _pic(c, g, "astreap-tome", q.x, q.y, 0.0, 0.5, 0.85 * al, a.t)
 				"galleon":
 					var s: Dictionary = g.A.fx["scarlet-galleon"]
-					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pivot, q.x, q.y, PI / 2.0, Vector2(0.45, 0.45 if a.left else -0.45) / float(s.d), Color(1, 1, 1, 0.8 * al))
+					_blit(c, s.tex, s.frames[int(a.t * s.fps) % int(s.n)], s.pv[int(a.t * s.fps) % int(s.n)], q.x, q.y, PI / 2.0, Vector2(0.45, 0.45 if a.left else -0.45) / float(s.d), Color(1, 1, 1, 0.8 * al))
 				"ship":
 					var sz: Vector2 = T_SHIP.get_size()
 					_blit(c, T_SHIP, Rect2(Vector2.ZERO, sz), sz / 2.0, q.x, q.y - 20.0 * (1.0 - al), 0.0, Vector2(0.45, 0.45), Color(1, 1, 1, 0.75 * al))

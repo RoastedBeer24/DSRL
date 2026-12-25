@@ -2,11 +2,12 @@
 // 정면일 때 테두리 톱니와 가운데 루비, 둘레에 새긴 용 비늘 무늬가 보이고, 거울처럼 매끈한 면 위로 흰 빛줄기가 비스듬히 훑고 지나간다.
 // 옆으로 서면 두께(옆면)가 띠로 보인다. 색: palette(금, 어두운 → 밝은), gem(루비)
 import { fit, WHITE, TAU, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia mirror coin", desc: "A large mirror-polished gold coin spinning on its vertical axis: milled rim, a ruby in the center, engraved scales around it, a white glint sweeping across the face; edge-on it shows its thickness.",
   tags: ["dsrl", "gold", "prop", "loop"],
-  size: [26, 26], origin: [13, 13], duration: 0.9, loop: true, fps: 20, bg: "dark",
+  size: [52, 52], density: 2, origin: [26, 26], duration: 0.9, loop: true, fps: 20, bg: "dark",
   options: {
     palette: ["#4a2a04", "#8a5a0c", "#d09a1c", "#ffd24a", "#fff4c0"],
     gem: ["#5a0618", "#e8203e", "#ffb0c0"],
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gem, 3), R = 10;
   const ph = (t / meta.duration) * TAU;
   const cw = Math.cos(ph), sx = Math.abs(cw), w = Math.max(1.2, R * sx), face = cw >= 0;

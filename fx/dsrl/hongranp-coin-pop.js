@@ -1,14 +1,16 @@
 // 홍란 엽전이 맞았을 때: 흰 십자 반짝임이 번쩍 줄어들고, 금빛 테가 퍼지며, 작은 금 부스러기가 튄다. 0.3초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran coin pop", desc: "A coin hit: a white four-point glint flashes and shrinks, a thin gold ring spreads, tiny gold flecks spray out.",
   tags: ["dsrl", "dokkaebi", "coin", "impact", "one-shot"],
-  size: [24, 24], origin: [12, 12], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [48, 48], density: 2, origin: [24, 24], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#a86a14", "#ffc44a", "#fff0a8"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 3), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

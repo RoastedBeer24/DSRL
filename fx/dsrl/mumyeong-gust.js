@@ -3,11 +3,12 @@
 // 흰 깃 몇 장이 휘돌며 날린다. 같은 그림을 키워 버스트 끝의 큰 돌풍(mumyeong-gale)으로도 쓴다. 망점 없이 진짜 알파.
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
 import { feather } from "./mumyeong-foresee.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mumyeong gust", desc: "A gust kicked up by a leap, seen from above: three spiral wind bands unwind outward (white heads, jade tapering tails), a center flash, a thin ring and a few white feathers whirling away.",
   tags: ["dsrl", "wind", "one-shot"],
-  size: [84, 84], origin: [42, 42], duration: 0.42, loop: false, fps: 30, bg: "dark",
+  size: [168, 168], density: 2, origin: [84, 84], duration: 0.42, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"], seed: 11 },
 };
 
@@ -54,5 +55,6 @@ export function swirl(p, u, C, seed, S, arcs, nf) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   swirl(p, t / meta.duration, fit(o.palette, 5), o.seed, 1, 3, 4);
 }

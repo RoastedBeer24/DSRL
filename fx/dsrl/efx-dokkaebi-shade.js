@@ -2,17 +2,19 @@
 // 빨려 들고(맺히는 동안), 끝에 가운데서 그림자 가시 셋이 위로 솟았다가 연기처럼 흩어진다. 1.2초.
 // 게임은 재생 속도(sp)를 맞춰 0.9초 째에 가시가 솟게 한다. 웅덩이는 진짜 알파 타원, 가시는 흰 날의 검은 가시.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dokkaebi shade", desc: "A shadow pool spreads where you passed, wisps drawn into it; at the end three shadow thorns stab upward and dissolve like smoke.",
   tags: ["dsrl", "dokkaebi", "shadow", "one-shot"],
-  size: [48, 52], origin: [24, 34], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [96, 104], density: 2, origin: [48, 68], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a0614", "#2a1450", "#6a3ab8", "#c09aff", "#ffffff"], seed: 8 },
 };
 
 const POP = 0.9;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

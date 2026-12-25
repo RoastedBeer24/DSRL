@@ -2,15 +2,17 @@
 // 흰 깃대가 앞끝까지 곧게 뻗고, 양옆 깃가지가 뒤로 비스듬히 갈라지며 얼음빛(흰 → 하늘 → 파랑)으로 식는다.
 // 깃 가장자리에 오로라빛(초록·보라)이 번갈아 스치고, 뒤로 서리 가루가 반짝이며 떨어진다.
 import { fit, WHITE, clamp, cycle, hex, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri ice feather", desc: "A crystal ice feather flying right, looping: a straight white quill, barbs sweeping back and cooling white to sky to blue, an aurora sheen (green then violet) sliding along the vane edge, frost glitter falling off behind.",
   tags: ["dsrl", "ice", "feather", "projectile", "loop"],
-  size: [30, 14], origin: [19, 7], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [60, 28], density: 2, origin: [38, 14], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], aurora: ["#5affc0", "#b080ff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   const A0 = hex(o.aurora[0]), A1 = hex(o.aurora[1]);
   const sheen = mix(A0, A1, 0.5 + 0.5 * Math.sin(ph));

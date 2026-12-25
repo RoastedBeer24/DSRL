@@ -1,16 +1,18 @@
 // 네페르(플레이어)의 태양 구슬(반복): 작은 태양 하나. 흰 심지 → 연금빛 → 금 → 주황 테, 둘레에 짧은 빛살 여덟이 돌며
 // 길고 짧게 번갈아 숨 쉬고, 코로나 테가 반짝 일렁인다. 탄을 돌리지 않고 그린다(꼬리는 게임이 그린다). 0.4초.
 import { fit, WHITE, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer sun orb", desc: "A tiny sun: white core, pale gold, gold, orange rim; eight short rays turn and breathe long/short, a flickering corona.",
   tags: ["dsrl", "projectile", "loop", "sun", "holy"],
-  size: [17, 17], origin: [8, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [34, 34], density: 2, origin: [16, 16], duration: 0.4, loop: true, fps: 20, bg: "dark",
   // 테, 금, 연금, 빛살
   options: { palette: ["#c0480c", "#ffb02a", "#fff0a0", "#ffd860"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, rot = k * TAU / 4;
   // 빛살: 가늘고 끝이 옅어진다. 짝수·홀수가 번갈아 길어진다
   for (let i = 0; i < 8; i++) {

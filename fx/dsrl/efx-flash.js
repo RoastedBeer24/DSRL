@@ -1,6 +1,7 @@
 // 보스 패턴 공용: 광선 섬광 (광선이 나가는 순간, 출발점). 오른쪽을 본다(게임이 광선 방향으로 돌린다).
 // 하얀 렌즈 섬광이 앞쪽으로 길게 찢어지고, 앞쪽 부채꼴로 불티가 튀며, 출발점 둘레에 짧은 고리. 0.3초.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 고리: 반지름 r, 굵기 w 의 띠를 진짜 알파로 (망점 없이)
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL efx flash", desc: "Beam muzzle flash facing right: a white lens flare stretched forward, a quick ring at the origin, sparks sprayed in a forward cone.",
   tags: ["dsrl", "beam", "one-shot"],
-  size: [48, 34], origin: [12, 17], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [96, 68], density: 2, origin: [24, 34], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a1a", "#8a1f3a", "#ff4a5a", "#ffa0a8", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.95) return;
   const R = new Rng(o.seed);

@@ -3,11 +3,12 @@
 // 끝에 고리가 하얗게 한 번 번쩍인다(그 순간 화살이 꽂힌다).
 // 색: palette(얼음, 어두운 → 밝은), navy(그림자)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi arrow-rain mark", desc: "Where the volley will land: a dotted ice ring tightens on the snow, three navy arrow shadows darken in the middle, four ticks follow in, and a white blink at the end.",
   tags: ["dsrl", "ice", "ui", "telegraph", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a"],
@@ -15,6 +16,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 2), D = meta.duration, k = t / D;
   if (k >= 0.99) return;
   const born = ease.outCubic(clamp(t / 0.15));

@@ -1,15 +1,17 @@
 // 태엽 공중 도시: 증기 분출 (증기 기둥이 내리꽂힐 때 배관 끝과 닿는 곳에서). 하얀 쉿 소리 같은 짧은 분사 뒤
 // 뭉게뭉게한 증기 덩이 여럿이 부풀며 퍼지고 위가 밝게 빛을 받으며 옅어진다. 망점 없이 진짜 알파. 0.9초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL clockwork steam", desc: "A steam burst: a hissing white jet, then billowing puffs that swell outward, lit on top, thinning away.",
   tags: ["dsrl", "steam", "smoke", "one-shot"],
-  size: [64, 56], origin: [32, 32], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [128, 112], density: 2, origin: [64, 64], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a3028", "#7a6a5a", "#c8b8a0", "#f4ead8", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

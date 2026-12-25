@@ -1,11 +1,12 @@
 // 실바(플레이어) 버스트 '세계수 개화'의 꽃 한 송이(정면 위에서 본 꽃): 연두 싹이 맺히고, 꽃잎 다섯 장이 겹으로
 // 피어나며(바깥 진분홍, 안쪽 연분홍), 호박빛 꽃술이 반짝인다. 활짝 핀 채 잠깐 머물다 꽃잎이 떨어지며 옅어진다. 1.2초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva blossom", desc: "One World Tree blossom: a green bud forms, five petals open in two layers, an amber stamen twinkles, it holds open, then petals drop and fade.",
   tags: ["dsrl", "forest", "flower", "one-shot"],
-  size: [36, 40], origin: [18, 18], duration: 1.2, loop: false, fps: 24, bg: "dark",
+  size: [72, 80], density: 2, origin: [36, 36], duration: 1.2, loop: false, fps: 24, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], gold: ["#c86a10", "#ffb040", "#ffe8a0"], leaf: ["#2f6e22", "#7ac84a", "#c8f08a"], seed: 11 },
 };
 
@@ -25,6 +26,7 @@ function petal(p, x, y, th, L, W, C, a, inner) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gold, 3), Lf = fit(o.leaf, 3), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

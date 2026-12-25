@@ -2,11 +2,12 @@
 // 분홍·청록 두 겹 하트 테가 크게 퍼진다. 작은 하트·음표·별이 사방으로 터져 나가 느려지며 팔랑 떨어지고, 네 갈래 반짝이가 여기저기 켜졌다 꺼진다. 1초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
 import { heartSdf } from "../pickups/_lib.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra encore finale", desc: "Sparkles rush in and a heart swells at the center, flashes white, then a double heart ring (pink and cyan) blasts outward; little hearts, notes and stars burst out, slow and flutter down, four-ray glints wink everywhere.",
   tags: ["dsrl", "music", "explosion", "one-shot"],
-  size: [144, 144], origin: [72, 72], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [288, 288], density: 2, origin: [144, 144], duration: 1.0, loop: false, fps: 30, bg: "dark",
   // 짙은 분홍, 분홍, 연분홍, 청록, 연보라, 금
   options: { palette: ["#a8206a", "#ff4a9a", "#ffb0d8", "#6af0ff", "#b89aff", "#ffe07a"], seed: 11 },
 };
@@ -23,6 +24,7 @@ const heartRing = (p, W, th, c, a) => {
 const glint = (p, x, y, L, c, a) => { p.blend(x, y, WHITE, a); for (let d = 1; d <= L; d++) { const k = a * (1 - d / (L + 1)); p.blend(x + d, y, c, k); p.blend(x - d, y, c, k); p.blend(x, y + d, c, k); p.blend(x, y - d, c, k); } };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration;
   if (k >= 0.98) return;
   const R = new Rng(o.seed), POP = 0.2;

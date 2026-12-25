@@ -3,6 +3,7 @@
 // 끝에서부터 빛 조각으로 부서지며 옅어진다. 피는 순간 하얀 섬광과 고리. 1.2초. 색은 팔레트(어두운 → 밝은).
 // 흰 변형(efx-rift-bloom-white)은 게임이 col 로 연 세계의 빛깔을 입힌다.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -12,11 +13,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL rift bloom", desc: "A void flower under the caster: eight petals of dark void with white-to-violet rims unfold and turn, then crumble from the tips into motes; a white flash and ring as it opens.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [100, 100], origin: [50, 50], duration: 1.2, loop: false, fps: 24, bg: "dark",
+  size: [200, 200], density: 2, origin: [100, 100], duration: 1.2, loop: false, fps: 24, bg: "dark",
   options: { palette: ["#08000e", "#3a1470", "#b47aff", "#e6ccff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

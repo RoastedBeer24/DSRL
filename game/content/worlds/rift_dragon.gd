@@ -349,10 +349,7 @@ static func shift_fx(g, e) -> void:
 			g.efx("efx-rift-bloom-white", 0.0, 0.0, {"follow": e.id, "sc": 1.0})
 
 # ══ 연출 (보기용. 호스트·게스트가 각자 그린다)
-static func _disc(c: CanvasItem, q: Vector2, r: float, col: Color) -> void:
-	c.draw_circle(q + D.off, r, col)
-
-## 검은 구멍: 검은 원 + 도는 테(보라, out 이면 금색) + 빨려 드는(또는 뿜는) 빛줄기
+## 검은 구멍: 도는 빛 소용돌이(보라, out 이면 금색) + 부드러운 검은 속(strip-hole 두 칸) + 빨려 드는(또는 뿜는) 빛줄기
 static func _draw_hole(c: CanvasItem, g, q: Vector2, r: float, k: float, out: bool, flash := 0.0) -> void:
 	if k <= 0.0: return
 	var rr: float = r * k
@@ -364,15 +361,16 @@ static func _draw_hole(c: CanvasItem, g, q: Vector2, r: float, k: float, out: bo
 		if not out: u = 1.0 - u
 		var d0: float = rr + 3.0 + u * 22.0
 		var dir := Vector2.from_angle(a + u * 0.8)
-		c.draw_line(q + dir * d0 + D.off, q + dir * (d0 + 6.0) + D.off, Color(rim, 0.5 * k * (1.0 - absf(u - 0.5) * 2.0)), 1.0)
-	_disc(c, q, rr + 2.5, Color(rim, 0.35 * k))
-	_disc(c, q, rr, Color(INK, 0.96 * k))
-	c.draw_arc(q + D.off, rr + 0.5, g.time * 3.0, g.time * 3.0 + PI * 1.3, 20, Color(rim, 0.9 * k), 1.5)
-	c.draw_arc(q + D.off, rr + 0.5, g.time * 3.0 + PI, g.time * 3.0 + PI * 1.5, 12, Color(1, 1, 1, 0.7 * k), 0.8)
-	var gk: float = (0.4 + flash * 0.6) * k
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_arc(q + D.off, rr + 2.0, 0.0, TAU, 24, Color(rim.r * gk, rim.g * gk, rim.b * gk), 5.0))
+		D.streak(c, q + dir * d0, q + dir * (d0 + 7.0), rim, 0.6 * k * (1.0 - absf(u - 0.5) * 2.0), 1.2)
+	var s: Dictionary = g.A.fx["strip-hole"]
+	var n: float = s.tex.get_height()
+	var R: float = rr * 2.0   # 칸 반지름의 절반이 구멍
+	var box := Rect2(-R, -R, R * 2.0, R * 2.0)
+	c.draw_set_transform(q + D.off, g.time * (-2.4 if out else 2.4), Vector2(1.0 if out else -1.0, 1.0))
+	c.draw_texture_rect_region(s.tex, box, Rect2(0, 0, n, n), Color(rim.lerp(Color.WHITE, 0.25), k))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	c.draw_texture_rect_region(s.tex, Rect2(q - Vector2(R, R), box.size), Rect2(n, 0, n, n), Color(1, 1, 1, 0.97 * k))
+	D.light(g, q, rr * 2.2, rim, (0.45 + flash * 0.55) * k)
 
 ## 조이는 고리 예고: 반지름 len 의 점선 고리(틈은 밝게 비워 화살표), 안쪽으로 조여 드는 눈금
 static func _draw_coil(c: CanvasItem, g, b) -> void:
@@ -422,15 +420,16 @@ static func _draw_gulp(c: CanvasItem, g, b) -> void:
 	var k: float = clampf(b.t / b.warn, 0.0, 1.0) * clampf((b.warn + b.life - b.t) / 0.3, 0.0, 1.0)
 	var red := Color("ff4a7a")
 	var bw: float = lerpf(4.0, 10.0, k)
-	for r in [Rect2(0, 0, g.W, bw), Rect2(0, g.H - bw, g.W, bw), Rect2(0, 0, bw, g.H), Rect2(g.W - bw, 0, bw, g.H)]:
-		c.draw_rect(Rect2(r.position + D.off, r.size), Color(red if on else Color(VIO), (0.35 if on else 0.2) * k))
+	# 가장자리에서 안으로 번지는 빛 네 줄
+	for r in [[Vector2.ZERO, 0.0, g.W], [Vector2(0, g.H), 0.0, g.W], [Vector2.ZERO, PI / 2.0, g.H], [Vector2(g.W, 0), PI / 2.0, g.H]]:
+		D.halo(g, r[0], r[1], r[2], bw * 5.0, red if on else Color(VIO), (0.75 if on else 0.45) * k)
 	var to: Vector2 = b.to
 	for i in 14:
 		var a: float = i * TAU / 14.0 + g.time * 0.4
 		var u: float = fposmod(g.time * (1.6 if on else 0.8) + i * 0.37, 1.0)
 		var d0: float = 220.0 * (1.0 - u) + 20.0
 		var dir := Vector2.from_angle(a)
-		c.draw_line(to + dir * d0 + D.off, to + dir * (d0 + 10.0) + D.off, Color(Color(VIO).lerp(Color.WHITE, 0.3), 0.35 * k * u), 1.0)
+		D.streak(c, to + dir * (d0 + 12.0), to + dir * d0, Color(VIO), 0.5 * k * u, 1.2)
 	var txt: String = "대시 봉인" if on else "곧 대시 봉인"
 	var blink: bool = on or int(b.t * 8.0) % 2 == 0
 	var tw: float = FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -456,25 +455,13 @@ static func _draw_void(c: CanvasItem, g, b) -> void:
 		elif inward.x > 0.0: fill = Rect2(r.position.x, r.position.y, r.size.x * k, r.size.y)
 		else: fill = Rect2(r.end.x - r.size.x * k, r.position.y, r.size.x * k, r.size.y)
 		c.draw_rect(Rect2(r.position + D.off, r.size), Color(Color(VIO), 0.10 + 0.08 * sin(g.time * 14.0)))
-	c.draw_rect(Rect2(fill.position + D.off, fill.size), Color(INK, 0.97 if on else 0.75))
-	# 지워진 자리 표시: 옅은 보라 빗금 (배경이 어두워 검은 채움만으로는 안 보인다)
-	var hk: float = 0.16 if on else 0.08 + 0.1 * k
-	var step := 9.0
-	var s0: float = fposmod(g.time * 6.0, step)
-	if horiz:
-		var x: float = fill.position.x - fill.size.y + s0
-		while x < fill.end.x:
-			var a0 := Vector2(maxf(x, fill.position.x), fill.end.y - (maxf(x, fill.position.x) - x))
-			var a1 := Vector2(minf(x + fill.size.y, fill.end.x), fill.end.y - (minf(x + fill.size.y, fill.end.x) - x))
-			c.draw_line(a0 + D.off, a1 + D.off, Color(Color(VIO), hk), 1.0)
-			x += step
-	else:
-		var y: float = fill.position.y - fill.size.x + s0
-		while y < fill.end.y:
-			var b0 := Vector2(fill.position.x, y)
-			var b1 := Vector2(fill.end.x, y + fill.size.x)
-			if b1.y > 0.0 and b0.y < g.H: c.draw_line(b0 + D.off, b1 + D.off, Color(Color(VIO), hk), 1.0)
-			y += step
+	# 지워진 자리: 성운이 비치는 검은 허공(strip-void). 그림의 위쪽(뜯긴 테)이 남는 화면 쪽을 본다
+	var o := Vector2(0.0, fill.position.y - 3.0)
+	var va := 0.0
+	if not horiz:
+		o = Vector2(fill.end.x + 3.0, 0.0) if inward.x > 0.0 else Vector2(fill.position.x - 3.0, g.H)
+		va = PI / 2.0 if inward.x > 0.0 else -PI / 2.0
+	D.strip(c, g.A.fx["strip-void"], o, va, g.W if horiz else g.H, (fill.size.y if horiz else fill.size.x) + 3.0, g.time * 5.0, Color(1, 1, 1, 1.0 if on else 0.75), true, 0.6)
 	# 안쪽 테: 들쭉날쭉한 보라 선 (천천히 일렁인다)
 	var pts := PackedVector2Array()
 	var n := 24
@@ -485,8 +472,8 @@ static func _draw_void(c: CanvasItem, g, b) -> void:
 		elif inward.x > 0.0: pts.append(Vector2(r.end.x + j, r.position.y + r.size.y * u) + D.off)
 		else: pts.append(Vector2(r.position.x + j, r.position.y + r.size.y * u) + D.off)
 	var ea: float = 0.9 if on else 0.35 + 0.5 * k
-	c.draw_polyline(pts, Color(Color(VIO), ea), 1.5)
-	c.draw_polyline(pts, Color(1.0, 0.9, 1.0, ea * 0.5), 0.6)
+	c.draw_polyline(pts, Color(Color(VIO), ea * (0.5 if on else 1.0)), 1.5, true)
+	c.draw_polyline(pts, Color(1.0, 0.9, 1.0, ea * 0.5), 0.8, true)
 	var gk: float = 0.3 * ea
 	D.glow.append(func(c2: CanvasItem):
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -514,45 +501,21 @@ static func draw_back(c: CanvasItem, g, e) -> void:
 	marks(c, g)
 	# 뱀 고리: 타원 위를 도는 비늘 마디. 머리가 꼬리를 물고 있다 (페이즈가 오를수록 빨리 돈다)
 	var ctr := Vector2(e.x, e.y + 4.0)
-	var n := 30
 	var spin: float = g.time * (0.5 + 0.25 * e.phase)
 	var rx: float = 44.0 + 2.0 * sin(g.time * 1.7)
-	var ry := 50.0
-	for i in n:
-		var u: float = float(i) / n
-		var th: float = spin + u * TAU
-		var q: Vector2 = ctr + Vector2(cos(th) * rx, sin(th) * ry)
-		var sz: float = 2.2 + 1.6 * u   # 꼬리(가늘다) → 머리(굵다)
-		var col: Color = Color(0.1, 0.05, 0.16, 0.9 * a) if i % 3 else Color(Color(GOLD), 0.75 * a)
-		c.draw_circle(q + D.off, sz, col)
-		if i % 3 == 0: c.draw_circle(q + D.off, sz * 0.4, Color(1.0, 0.9, 0.7, 0.5 * a))
-	var hq: Vector2 = ctr + Vector2(cos(spin) * rx, sin(spin) * ry)   # 머리 = 꼬리 끝과 맞닿은 자리
-	c.draw_circle(hq + D.off, 4.6, Color(0.1, 0.05, 0.16, a))
-	c.draw_circle(hq + Vector2.from_angle(spin + PI / 2.0) * 1.5 + D.off, 1.0, Color(Color(VIO).lerp(Color.WHITE, 0.4), a))
+	# 고리 그림(ouro-coil, 반지름 50)을 돌린 뒤 타원으로 누른다
+	D.fx_mat(c, g.A.fx["ouro-coil"], 0, Transform2D(0.0, Vector2(rx / 50.0, 1.0), 0.0, ctr) * Transform2D(spin, Vector2.ZERO), Color(1, 1, 1, 0.95 * a))
 	# 보라 균열: 몸 뒤로 세로로 갈라진 금 (페이즈마다 벌어진다)
 	var w: float = [1.0, 1.8, 2.8, 4.2][clampi(e.phase, 0, 3)]
 	if e.phase == 3 and e.hp / e.mx < 0.12: w = 6.5
 	if e.state == "shift": w += sin(e.st * 6.0) * 1.5 + e.st * 1.2
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for i in 11:
-		var t: float = -1.0 + 2.0 * i / 10.0
-		var jig: float = (3.0 if i % 2 else -3.0) * (0.5 + 0.5 * sin(i * 1.9))
-		var hw: float = w * sqrt(maxf(0.0, 1.0 - t * t)) + 0.4
-		var base: Vector2 = ctr + Vector2(jig, t * 62.0) + D.off
-		left.append(base + Vector2(hw, 0))
-		right.append(base - Vector2(hw, 0))
-	var poly := left.duplicate()
-	for i in range(10, -1, -1): poly.append(right[i])
-	c.draw_colored_polygon(poly, Color(INK, 0.85 * a))
-	var vc := Color(Color(VIO), (0.6 + 0.15 * sin(g.time * 3.0)) * a)
-	c.draw_polyline(left, vc, 1.5)
-	c.draw_polyline(right, vc, 1.5)
-	var gk: float = 0.35 * a
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_polyline(left, Color(gk * 0.7, gk * 0.4, gk), 5.0)
-		c2.draw_polyline(right, Color(gk * 0.7, gk * 0.4, gk), 5.0))
+	crack(c, g, ctr, w, a)
+
+## 세로로 갈라진 균열 (rift-crack). w 는 가운데 반폭. 균열의 보스들이 같이 쓴다
+static func crack(c: CanvasItem, g, ctr: Vector2, w: float, a: float) -> void:
+	var s: Dictionary = g.A.fx["rift-crack"]
+	D.fx_mat(c, s, D.loop_frame(g, s), Transform2D(0.0, Vector2(0.35 + w / 6.0, 1.0), 0.0, ctr), Color(1, 1, 1, a))
+	D.light(g, ctr, 60.0, Color(VIO), 0.22 * a)
 
 ## 몸 앞: 싸우는 동안 입(구멍)으로 빨려 드는 빛 (삼키기·무 페이즈)
 static func draw_fx(c: CanvasItem, g, e) -> void:

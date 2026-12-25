@@ -1,15 +1,17 @@
 // 무명객 기본 공격 '바람깃'(반복): 오른쪽으로 날아가는 흰 깃 한 장. 깃대는 희고 깃 가장자리로 갈수록 옥빛,
 // 뒤쪽 깃가지는 바람에 갈라진다. 깃 뒤로 바람결 두 줄이 물결치며 흐르고 흰 가루가 떨어진다. 망점 없이 진짜 알파.
 import { fit, WHITE, clamp, cycle, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mumyeong wind feather", desc: "A white feather riding the wind to the right, looping: white quill, vanes cooling to jade at the edge, barbs split at the back, two wind streaks rippling behind, pale dust falling off.",
   tags: ["dsrl", "wind", "feather", "projectile", "loop"],
-  size: [36, 14], origin: [24, 7], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [72, 28], density: 2, origin: [48, 14], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * TAU;
   // 바람결: 깃 뒤로 벌어지며 물결친다 (앞은 밝고 뒤로 갈수록 옅다)
   for (let s = -1; s <= 1; s += 2) {

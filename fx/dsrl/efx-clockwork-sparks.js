@@ -2,15 +2,17 @@
 // 하얀 마찰 섬광 → 앞쪽 부채꼴로 쇳불티가 길게 늘어지며 튀고, 감속하며 아래로 처져 식는다(하양 → 금 → 주황).
 // 0.45초. 색은 팔레트(어두운 → 밝은), 무작위는 시드로만.
 import { fit, ease, WHITE, Rng, clamp, flyV, fly } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL clockwork sparks", desc: "Grinding sparks facing right: a white friction flash, a cone of stretched metal sparks that brake, droop and cool,.",
   tags: ["dsrl", "sparks", "metal", "one-shot"],
-  size: [56, 52], origin: [10, 22], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [112, 104], density: 2, origin: [20, 44], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1606", "#8a4a10", "#ff9a3a", "#ffd890", "#ffffff"], seed: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

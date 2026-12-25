@@ -1,11 +1,13 @@
 // 파순: 환희가 하늘을 덮는 순간 (0.8초). 금빛 물결이 원점에서 온 화면으로 번지고 꽃잎이 함께 쓸려 간다.
 import { fit, ease, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL pasun rapture", desc: "A wave of golden light with rose petals sweeps outward from the origin and thins into sparkles.",
-  tags: ["dsrl", "wave", "light", "one-shot"], size: [160, 160], origin: [80, 80], duration: 0.8, loop: false, fps: 24, bg: "dark",
+  tags: ["dsrl", "wave", "light", "one-shot"], size: [320, 320], density: 2, origin: [160, 160], duration: 0.8, loop: false, fps: 24, bg: "dark",
   options: { palette: ["#a86a10", "#ffcf4a", "#fff4c8", "#ff8ab8", "#ffe0ee"] },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const R = 76 * ease.outCubic(k), a = 1 - ease.inQuad(k);

@@ -3,11 +3,12 @@
 // 둘레에 픽셀 조각(1~3px 가로 토막)이 깜빡인다. 가운데에 옅은 네모(건너올 데이터 탄의 그림자).
 // 끝에 하얗게 번쩍이며 가로로 찢어지는 줄이 튀고 사라진다(그 순간 탄이 나타난다).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL cyan glitch mark", desc: "A glitch target: corner brackets split into pink and cyan, jittering and slowly converging, pixel shards flicker around, then a white flash with a horizontal tear.",
   tags: ["dsrl", "scifi", "glitch", "ui", "one-shot"],
-  size: [36, 22], origin: [18, 11], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [72, 44], density: 2, origin: [36, 22], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"],
     accent: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], seed: 2,
@@ -26,6 +27,7 @@ const brackets = (p, h, dx, dy, c, a) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const fr = Math.floor(t * 30), Q = new Rng(o.seed * 13 + fr);

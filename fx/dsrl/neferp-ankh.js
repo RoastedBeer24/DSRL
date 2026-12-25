@@ -1,11 +1,12 @@
 // 네페르 앙크 광선의 발사 표시: 빛가루가 모여 금빛 앙크(고리 + 가로대 + 기둥)가 위에서 아래로 그려지고, 고리 안이 청록빛으로 차오른다.
 // 0.4 지점에서 하얗게 번쩍(광선이 나가는 순간)하고, 앙크가 위로 조금 떠오르며 흩어진다. 0.5초. 중심은 가로대 가운데.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer ankh flash", desc: "Motes gather into a golden ankh drawn top to bottom, its loop fills with turquoise light, a white flash as the beam fires, then the ankh lifts and scatters.",
   tags: ["dsrl", "holy", "charge", "one-shot", "sun"],
-  size: [32, 40], origin: [16, 18], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [64, 80], density: 2, origin: [32, 36], duration: 0.5, loop: false, fps: 30, bg: "dark",
   // 짙은 금, 금, 연금, 청록
   options: { palette: ["#a8600c", "#ffc030", "#fff0a0", "#5ae8d8"], seed: 9 },
 };
@@ -24,6 +25,7 @@ function ankhPts() {
 const PTS = ankhPts();
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.98) return;
   const draw = ease.outCubic(clamp(k / 0.32)), fire = clamp((k - 0.4) / 0.1), out = clamp((k - 0.55) / 0.45);

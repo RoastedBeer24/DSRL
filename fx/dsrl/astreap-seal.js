@@ -1,11 +1,12 @@
 // 아스트레아 버스트 끝 '봉인'(한 번): 화면 가운데 위에 마법진. 바깥 고리가 한 바퀴 그려지고, 다섯 별이 차례로 박히며
 // 오망성 선이 이어진 뒤, 고리 안쪽의 글자 점이 돌다가 가운데로 오므라들어 흰 섬광과 여덟 갈래 빛살로 닫힌다. 0.9초.
 import { fit, ease, WHITE, clamp, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea seal", desc: "A sealing circle: the outer ring is drawn around once, five stars pin in turn and a pentagram links them, glyph dots orbit inside, then everything snaps shut into the center with a white flash and eight light rays.",
   tags: ["dsrl", "library", "seal", "burst", "one-shot"],
-  size: [128, 128], origin: [64, 64], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [256, 256], density: 2, origin: [128, 128], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a2266", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"], seed: 41 },
 };
 
@@ -15,6 +16,7 @@ function bline(p, x0, y0, x1, y1, c, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const CLOSE = 0.6;
