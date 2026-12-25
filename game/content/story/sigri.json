@@ -4945,5 +4945,122 @@
     "text": "나는 옆자리 이름을 모르는 술은 싫다. ……그대의 이름은 기억하마, 파순."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "길을 막는 이여. 겨루기 전에 이름을 듣고 싶다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이름? 없어. 남들이 부르는 건 있는데 관심 없어."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "없다고? 그럼 나는 누구와 겨룬 것이 되는가."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그 창 차갑지? 줘. 시원할 때 먹게."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그냥은 줄 수 없다. 정식으로 결투를 청하마. 그대가 이기면 창을 걸겠다. 지면,"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "기다리기 싫어. 지금 먹을래."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "아직 말이 끝나지 않았다! 무는 것은 반칙이다!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이기면 먹는다며. 먼저 먹었으니까 내가 이긴 거야."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "순서가 거꾸로다! ……됐다. 위로 가야 하니 길게 말하지 않겠다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "이거 받아! 많아!"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "결투에 돈을 뿌리는 이는 처음이군."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "나도 긴 거 있다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "이제 제대로 겨루겠군. 오너라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌다. 그럼 창은 못 먹어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "못 먹는다. 내가 이겼으니까."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "근데 여기 봐. 이빨 자국 났어. 나 이만큼은 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "정말이군. 거인도 흠집을 못 낸 창인데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이제 그거 줘. 자국 난 건 아무도 안 쓰잖아."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "아니다. 겨룬 이의 이름을 남기는 창이다. 그대는 이름이 없으니 이걸로 됐다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "무슨 말인지 모르겠어. 옆에도 물어 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "하나면 충분하다."
+   }
+  ]
  }
 }

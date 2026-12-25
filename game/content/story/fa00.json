@@ -4625,5 +4625,127 @@
     "text": "자랑이 아닙니다. 보고입니다."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "전부 쇠다. 팔도 쇠, 다리도 쇠, 등에 그것도 쇠!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "정정합니다. 본 기체는 식량이 아닙니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말하는 쇠는 처음이야. 먹으면 배 속에서도 말해?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "불가능합니다. 분해되면 정지합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 지금 말하는 너는 어디로 가?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……어디에도 남지 않을 것으로 추정합니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "흐응. 뭐, 그건 안 먹는 데니까 괜찮아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "괜찮지 않습니다. 본 기체가 귀환하지 않으면 후속기가 수색을 시작합니다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "하나 더 온다고?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "접근을 불허합니다. 본 기체도, 후속기도."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "미사일도 쇠지? 더 쏴 줘!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "탄약이 섭취되고 있습니다. 전례가 없습니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "너로 만들면 더 크겠다!"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "거부합니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "저렇게 많은데 한입도 못 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "damaged",
+    "text": "보고. 외장 일부가 이탈했습니다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "저기 떨어진 거? 먹어도 돼?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "회수할 필요가 없는 부분입니다. 허가합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "탄 맛 나. 너 일 엄청 많이 했지?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "파편으로 가동 이력을 판독한 것입니까."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "몰라. 그냥 그런 맛이야. 나머지는 언제 떨어져?"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "예정에 없습니다. 후속기가 고쳐 주겠다고 했습니다."
+   }
+  ]
  }
 }

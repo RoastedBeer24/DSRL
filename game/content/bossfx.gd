@@ -67,6 +67,9 @@ const N := {
 	"meari1": {"back": 3.0, "gap": 0.3, "k": 0.14},
 	"meari2": {"every": 10.0},
 	"meari3": {"every": 6.0, "dmg": 8.0, "last": 45.0},
+	"bulgasari1": {"need": 6, "k": 0.03, "max": 5, "pct": 3, "top": 15},
+	"bulgasari2": {"every": 5.0, "dmg": 58.0, "r": 32.0},
+	"bulgasari3": {"every": 7.0, "dmg": 30.0, "n": 5, "gap": 0.2, "forge": 26.0},
 	"sigri1": {"every": 5.0, "dmg": 36.0, "sdmg": 5.0},
 	"sigri2": {"every": 10.0, "life": 4.0, "r": 26.0, "base": 6, "max": 16, "dmg": 7.0},
 	"sigri3": {"every": 8.0, "dmg": 74.0, "slow": 0.35},
@@ -585,6 +588,20 @@ static func update(g, p, r: Dictionary, dt: float) -> void:
 					var an: float = atan2(e.y - p.y, e.x - p.x)
 					_line(r, p.x, p.y - 8.0, an, Vector2(e.x - p.x, e.y - p.y).length() + 10.0, 5.0, n.dmg, 0.05, "b8e6ff")
 					_fx(g, "skadi-bloom", e.x, e.y)
+		"bulgasari2":   # 흑철 이빨이 적을 베어 문다. 그 자리의 적 탄도 함께 삼킨다
+			var e = _near(g, p)
+			if r.t >= n.every and e != null:
+				r.t = 0.0
+				_hit(r, e.x, e.y, n.r, n.dmg, 0.35, "ff5a3a", {"on": e.id, "fx": "bulgasari-bite", "fsc": 0.75})
+				_act(r, {"a": "zone", "look": "", "x": e.x, "y": e.y, "r": n.r + 14.0, "wait": 0.35, "life": 0.6, "col": Color("ff5a3a")})
+		"bulgasari3":   # 달군 대검을 옆에서 옆으로 휘두르고 적 자리에 꽂는다
+			var e = _near(g, p)
+			if r.t >= n.every and p.firing and e != null:
+				r.t = 0.0; r.k += 1
+				var an: float = atan2(e.y - p.y, e.x - p.x)
+				var d: float = 1.0 if r.k % 2 == 0 else -1.0
+				for i in int(n.n): _line(r, p.x, p.y - 10.0, an + d * (i - (n.n - 1) / 2.0) * n.gap, 330.0, 16.0, n.dmg, 0.25 + i * 0.05, "ff8a3a")
+				_hit(r, e.x, e.y, 26.0, n.forge, 0.6, "ff8a3a", {"on": e.id, "fx": "bulgasari-forge", "fsc": 0.6})
 		"skadi3":
 			var e = _near(g, p)
 			if r.t >= n.every and e != null:
@@ -1035,7 +1052,7 @@ static func _bee_home(p, i: int, t: float) -> Vector2:
 static func after_hurt(g, e, p, r: Dictionary, src: String, dmg: float, base: float) -> void:
 	if src == "web": return
 	var n: Dictionary = N[r.id]
-	if e.boss and r.id in ["lyra2", "hongran1", "aurelia1"]:
+	if e.boss and r.id in ["lyra2", "hongran1", "aurelia1", "bulgasari1"]:
 		r.boss_acc = r.get("boss_acc", 0.0) + dmg
 		if r.boss_acc >= _kill_need(g):
 			r.boss_acc = 0.0
@@ -1096,6 +1113,10 @@ static func on_kill(g, p, r: Dictionary, e) -> void:
 		"hongran1":
 			r.cnt = r.get("cnt", 0) + 1
 			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["pouch", e.x, e.y, g.rng.randi() % 2])
+		"bulgasari1":
+			if r.get("lv", 0) >= n.max: return
+			r.cnt = r.get("cnt", 0) + 1
+			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["link"])
 		"aurelia1":
 			r.cnt = r.get("cnt", 0) + 1
 			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["statue", e.x, e.y + (e.r + 10.0 if e.boss else 0.0)])
@@ -1114,6 +1135,11 @@ static func on_net(g, p, r: Dictionary, d: Array) -> void:
 	var n: Dictionary = N[r.id]
 	match d[0]:
 		"gl": _glitch(g, p, r, d[1], d[2], d[3])
+		"link":   # 흑철 고리가 한 마디 자란다. 이번 판이 끝날 때까지 줄지 않는다
+			var lv: int = r.get("lv", 0)
+			p.mods.dmg *= (1.0 + n.k * (lv + 1)) / (1.0 + n.k * lv)
+			r.lv = lv + 1
+			r.pop = g.time
 		"echo":
 			_shard(g, p, d[1], d[2] - 10.0, UP, d[3], "soul:white", {"sp": 320.0})
 		"note":
@@ -1207,6 +1233,16 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 				var e := q + Vector2.from_angle(a) * 24.0
 				c.draw_polyline(PackedVector2Array([q, m, e]), Color(0.16, 0.05, 0.2, 0.75), 3.0)
 				_pic(c, g, "kuroha-wisp", e.x, e.y, 0.0, 0.45, A, t + i * 0.1)
+		"bulgasari1":   # 등 뒤의 흑철 고리: 먹은 만큼 가시 마디가 늘어난다
+			var lv: int = r.get("lv", 0)
+			var q := Vector2(p.x, p.y - 2.0)
+			var hot: float = maxf(0.0, 1.0 - (t - r.get("pop", -9.0)) / 0.6)
+			var iron := Color("6a5a62").lerp(Color("ff7a4a"), hot)
+			c.draw_arc(q, 25.0, UP - 0.2 - 0.5 * lv, UP + 0.2 + 0.5 * lv, 40, Color(iron, 0.8), 2.0)
+			for i in range(-lv, lv + 1):
+				var v := Vector2.from_angle(UP + i * 0.5)
+				var s := v.orthogonal() * 2.0
+				c.draw_primitive(PackedVector2Array([q + v * 25.0 + s, q + v * (32.0 + 2.0 * hot), q + v * 25.0 - s]), PackedColorArray([Color(iron, 0.9), Color("ffd0c0", 0.9), Color(iron, 0.9)]), PackedVector2Array())
 		"tsuzura2":
 			var y: float = r.get("y", p.y - n.dy)
 			var sh: float = r.get("sh", 0.0)
@@ -1477,6 +1513,7 @@ static func _draw_act(c: CanvasItem, g, p, r: Dictionary, a: Dictionary) -> void
 					var m: int = int(absf(q.x - a.x0) / 8.0)
 					for i in m: _pic(c, g, "chain:cyan", a.x0 + signf(a.vx) * i * 8.0, q.y + sin(i * 0.8 + a.t * 20.0) * 3.0, 0.0, 1.0, A, 0.0)
 		"zone":
+			if look == "": return   # 탄만 지우는 자리 (불가사리의 한 입)
 			var al: float = clampf(minf(a.t * 4.0, (a.life - a.t) * 3.0), 0.0, 1.0)
 			c.draw_circle(q, a.r, Color(a.col, 0.05 * al))
 			D.light(g, q, a.r * 1.15, a.col, 0.30 * al)

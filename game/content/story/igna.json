@@ -4820,5 +4820,122 @@
     "text": "끝나면 그다음 날은 무슨 재미로 일어나느냐."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "따뜻하다. 너 화로야?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "화로라니. 나는 화룡이다. 말을 가려 해라."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "잘됐다. 나 맨날 식은 것만 먹었거든. 이 숟가락 좀 구워 줘."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "내 불에 그런 것을 들이밀지 마라!"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "빨개졌다! 맛있어! 너 어디 가지 말고 여기 있어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "저 하늘을 막으러 가는 길이다. 네 밥을 데울 틈은 없다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "싫어! 이제 식은 거 못 먹는단 말이야!"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "용을 보고 도망은커녕 붙잡는 녀석은 처음이군. 좋다, 뜨거운 맛을 보여 주마."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "응! 뜨거운 맛!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "이것도 구워 줘! 저것도!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "던지지 마라! 안 구워 준다!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "잘 달궈졌다! 고마워!"
+    },
+    {
+     "who": "me",
+     "face": "shock",
+     "text": "내 불로 벼린 것이냐?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뜨거운 거 너무 많이 먹었나 봐. 못 일어나겠어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "네가 먹은 것이 다 장터 사람들의 밥줄이라 들었다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 그래서?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "힘없는 자의 것을 빼앗는 건 보기 싫다. 덤비려거든 강한 놈에게 덤벼라."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그래서 너한테 덤볐잖아."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "……그건 그렇군."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그러니까 하나만 더 구워 줘."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "배짱은 인정하마. 하나만이다. 빨리 내놔라."
+   }
+  ]
  }
 }

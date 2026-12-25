@@ -4580,5 +4580,132 @@
     "text": "그 얼굴이 보고 싶었다네."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "뭐야뭐야? 눈알이 날아다녀! 먹었다!"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "야! 내 드론! 방금 띄운 건데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "톡톡 튀는 맛이야. 더 없어?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "없어! 뭐야 너, 비밀번호도 없고 뚫을 구멍도 없고. 입밖에 없잖아."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "입 있으면 됐지."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "그래? 근데 걔 아직 안 꺼졌거든~ 지금 네 배 속이 다 보여, 허접."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭐 있어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "솥이랑, 저울이랑, 자물쇠랑…… 뭐 이렇게 깊어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "야. 이거 왜 바닥이 안 나와?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "바닥? 그런 거 없는데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "웃으면서 말하지 마. 소름 돋잖아."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "눈알 또 나왔다! 이리 와!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "이건 안 줘! 저리 가!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "네가 본 데서 꺼냈어!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "저런 건 안 보였는데?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "힘 빠졌어. 다 없어졌어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "다는 아니야. 드론 신호가 아직 잡혀."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그래? 지금 뭐 보여?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "캄캄해. ……아직도 떨어지는 중이야."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "심심하겠다. 하나 더 넣어 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "됐거든! 끊을 거야. 훔쳐보는 거 좋아하는데 이건 싫어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜? 볼 거 많은데."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "많아서 싫다고. 아, 오늘 잠은 다 잤네."
+   }
+  ]
  }
 }

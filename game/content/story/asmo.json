@@ -4970,5 +4970,127 @@
     "text": "와. 나보다 심한 사람 처음 봐."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "미안, 나 지금 엄청 바빠. 내 사서한테 줄 머리핀 샀거든. 빨리 갖다주려고."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "머리핀? 손에 든 그거?"
+   },
+   {
+    "who": "me",
+    "face": "shy",
+    "text": "응! 예쁘지? 장터에서 제일 예쁜 걸로 골랐…… 어?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "맛있다. 은이네."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "먹었어? 지금 그걸 먹었어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "작아서 한입이야. 또 없어?"
+   },
+   {
+    "who": "me",
+    "face": "cry",
+    "text": "한참 고른 거란 말이야! 이 ㅁㅁㅁ야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응? 입만 움직이고 소리가 안 나. 뭐라고 했어?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "몰라도 돼! 당장 뱉어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "엽전 줄게. 또 사!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "하나밖에 없는 거였어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "머리핀도 여기 들어갔다! 찾아봐!"
+    },
+    {
+     "who": "me",
+     "face": "shock",
+     "text": "그걸 왜 녹여!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "여기. 머리핀 뱉었어."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "그냥 쇳덩이잖아. 꽃 모양 다 없어졌어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꼭꼭 씹었거든."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "이걸 어떻게 줘. ……그래도 버리긴 싫어."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그럼 내가 먹을게. 이리 줘."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "안 줘!"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그냥 갖다줄래. 무슨 일 있었는지 얘기하면 조금은 웃어 줄지도 몰라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네 거 하나 없어졌는데 왜 웃어?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그러니까. 걔 웃는 거 되게 보기 힘들거든."
+   }
+  ]
  }
 }

@@ -4530,5 +4530,127 @@
     "text": "창문에도 자물쇠를 달아야겠어요. 저 빨리 갈게요."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "등에서 돌아가는 거, 그거 뭐야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태엽 열쇠예요. 이게 돌아야 제가 움직여요."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "빼면 안 움직여? 그럼 먹기 편하겠다. 뒤돌아 봐."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "그런 말을 웃으면서 하시면 어떡해요. 저 지금 무서웠어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 무서워? 안 움직이면 안 아프잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "제가 안 움직이면 박사님을 누가 말려요. 저녁도 안 드시고 밤새 일만 하실 텐데요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "박사님? 걔도 태엽 달렸어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니요. 사람이에요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 너만 먹을게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "싫어요. 저 화났어요. 비켜 주세요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "단추도 반짝거려! 그것부터!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "안 돼요! 어제 닦은 거예요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "뒤로 돌아! 열쇠 보여 줘!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "절대 안 돌 거예요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고리 깨졌어. 등이 허전해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아프세요? 어디 봐요. 이음매가 다 나갔네요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너 이런 거 고칠 줄 알아? 고쳐 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "고치면 이제 남의 물건 안 드실 거예요?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "아니? 더 많이 먹을 건데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 안 고칠래요. 고장 난 걸 두고 가는 거 정말 싫은데, 참을게요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "할 줄 알면서! 치사해!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 오늘은 치사할래요."
+   }
+  ]
  }
 }

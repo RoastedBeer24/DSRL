@@ -5305,5 +5305,132 @@
     "text": "그런 걸로 웃지 마. ……갈게. 할 일이 남았어."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어, 산에 사는 여우다. 빈손이야? 에이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너구나, 홍란 언니네 솥 먹고 다닌다는 애가."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "솥은 벌써 다 먹었어. 이제 저 위로 갈 거야. 너는 오지 마. 내 거 줄어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나 먹으러 가는 거 아니야. 근데 너, 밥은 누가 챙겨 줘?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아무도. 곳간에서 눈 떴는데 배고프길래 옆에 있는 거 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "처음부터 혼자였구나. 나는 스승님이 데려다 키워 주셨는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 울상이야? 너도 배고파?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "조금. 떡 있는데 나눠 먹을래?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "다 먹었어. 이제 쇠 줘. 없으면 가서 가져와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 돼. 그건 장터 사람들 거잖아. 그리고 저 위는 위험해. 넌 여기 있어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "더 줘! 더 없어?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "떡은 네가 다 먹었잖아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "배고픈데 왜 자꾸 때려!"
+    },
+    {
+     "who": "me",
+     "face": "sad",
+     "text": "나도 싫어! 그러니까 비켜 줘!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "힘 빠졌어. 배고파."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "많이 아파? 어디 봐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 아파. 나 안 죽어. 배만 고파."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내려올 때 밥 싸 올게. 따뜻한 걸로."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "밥 말고 솥째로 갖고 와."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "솥은 안 돼! 스승님한테 혼나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 안 기다려. ……언제 오는데?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "금방 올게. 그동안 남의 거 먹으면 안 돼."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그건 싫은데."
+   }
+  ]
  }
 }

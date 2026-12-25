@@ -4705,5 +4705,122 @@
     "text": "그치? 얼른 보러 가야겠다~"
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "어라. 내 단검 한 자루 어디 갔지."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "이거? 휘어서 먹기 좋게 생겼어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "이야, 내 허리에서 뭘 빼 간 건 네가 처음이야~ 솜씨 좋은데?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그냥 있길래 가졌어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 바꾸자. 단검 돌려주면 이 금화 줄게. 어때?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "둘 다 줘."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "도적보다 더하네~"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너도 위에 쇠 훔치러 가지? 그것도 내 거야. 못 가."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "아니. 친구 데리러 가. 그건 양보 못 하니까 단검 내놔."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "돈 많다! 근데 너는 안 줘!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "뿌리면서 할 소리야~?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "이만큼 큰 거 본 적 있어?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "왕 무덤에서 한 번. 건드리지도 않았어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "단검 가져가. 조금 씹었어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "고마워~ 그리고 이것도 챙겼어."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "내 열쇠! 그거 내가 먹은 거야! 언제 가져갔어!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "고리 깨질 때 꾸러미째 굴러 나오던데? 장터 사람들 거지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "도둑이다. 도둑이야!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "응, 그게 내 일이야~"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "집 문 못 여는 사람들이 있을 거 아냐. 이건 주인한테 갈 거야."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "아직 소화도 안 됐단 말이야!"
+   }
+  ]
  }
 }

@@ -5200,5 +5200,122 @@
     "text": "갈래. 지금 가면 저녁 같이 먹을 수 있어."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "차갑다. 쇠다! 한입만!"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "아얏! 너 지금 내 팔 물었어?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "뭐야, 쇠 아니잖아. 차가운데 왜 쇠가 아니야? 속았어!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "나 강시라서 원래 차가워. 배고파? 만두 같이 먹을래?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "같이? 같이 먹으면 내 게 줄잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "대신 맛있다고 말할 사람이 있잖아. 혼자 먹으면 심심해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "난 혼자서도 말해. 맛있다. 봐, 되지?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그건 좀 쓸쓸한데. 아무튼 이거 엄청 매우니까 조금씩,"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "입에서 불나. 이거 뭐야! 달군 쇠보다 뜨거워!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그걸 통째로 넣으면 어떡해!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "쇠 줘. 쇠로 입 식힐래!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "물 마셔, 물!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "너 나한테 독 먹였지!"
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "아니야, 우리 동네에선 순한 맛이야!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아직도 매워."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안. 안 매운 것도 있는데 먹을래? 자."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "남은 거 다 줘. 너는 먹지 마. 다 내 거야."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "싫어. 나도 먹을 거야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "치사해."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "네가 더 치사해. 아, 그리고 여기 지나가는 사람들 물면 안 돼!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "사람은 안 물어. 너는 실수였어."
+   }
+  ]
  }
 }

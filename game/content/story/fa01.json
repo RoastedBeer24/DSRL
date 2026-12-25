@@ -4745,5 +4745,127 @@
     "text": "그때는 또 말리러 올게. 이번처럼 세게."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "팔은 문짝, 다리는 난로, 어깨는…… 모르는 맛! 너 되게 여러 가지다!"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "보기만 해도 알아? 맞아, 다 다른 데서 주운 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "누가 이렇게 골고루 모았어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내가. 버려졌을 때 옆에 있던 고철로 고쳤거든."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "이게 왜 고철이야? 다 맛있는 건데. 버린 애가 바보네."
+   },
+   {
+    "who": "me",
+    "face": "teary",
+    "text": "그렇게 말해 준 사람은 처음이야. 고마…… 잠깐, 왜 팔을 잡아?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "어깨부터 먹으려고. 모르는 맛이니까."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "놔! 이거 내가 하나하나 맞춘 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "또 주우면 되잖아."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "안 돼. 나 이 몸으로 언니 구하러 가야 돼!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "왼팔은 덤으로 줘!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "덤 아니야. 둘 다 내 팔이야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "나도 여러 가지 섞었다! 봐!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "와, 그건 좀 잘 만들었다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배고파. 어깨 맛 아직도 모르겠어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안, 이건 못 줘. 이거 없으면 나 못 날아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 주웠다는 데는 어디야? 거기 남은 거 있어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "많지. 우리 동네는 버려진 게 산처럼, 아."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "산처럼?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "아니야, 못 들은 걸로 해. 거기 아직 움직이는 애들도 있단 말이야!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "산처럼 있대. 산처럼!"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "따라오면 진짜 가만 안 둬!"
+   }
+  ]
  }
 }
