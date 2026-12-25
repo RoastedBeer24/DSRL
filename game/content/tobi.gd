@@ -90,7 +90,11 @@ func init(g, p) -> void:
 		"storm": 0.0, "storm_t": 0.0, "storm_cd": 0.0, "cells": [], "rolled": {}, "rolls": [], "tails": [], "frozen": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
-	k.draw_snow = func(c, s): D.fx_rot(c, fxs["tobi-snow"], D.loop_frame(g, fxs["tobi-snow"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
+	k.draw_snow = func(c, s):   # 크게 던지는 눈덩이는 네 배로 곱게 구운 그림(tobi-snow-big)
+		var sc: float = s.get("sc", 1.0)
+		var big: bool = sc > 1.4
+		var sh: Dictionary = fxs["tobi-snow-big" if big else "tobi-snow"]
+		D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, Color.WHITE, sc / 4.0 if big else sc)
 	# 편지 명중: 수신인 지정과 재배송 (on_hit 은 피해 전에 불린다. s.dmg 를 바꾸면 이번 피해가 바뀐다)
 	k.letter_hit = func(s, e):
 		if p.up.addressee > 0 and s.get("src", "") == "main":
@@ -460,6 +464,7 @@ func on_dash_end(_g, p) -> void:
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var snow: Dictionary = g.A.fx["tobi-snow"]
+	var big: Dictionary = g.A.fx["tobi-snow-big"]   # 네 배로 곱게 구운 큰 눈덩이
 	# 서리 길: 얼어붙은 띠
 	for fr in k.frost:
 		var a: float = clamp((FROST.life - fr.t) * 2.0, 0.0, 1.0)
@@ -508,12 +513,12 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 눈사태 · 큰 눈덩이 · 데굴데굴: 편지 그림을 크게 굴린다
 	for bl in k.balls:
 		if bl.t < 0.0: continue
-		D.fx_rot(c, snow, D.loop_frame(g, snow, bl.seed), PI / 2.0, bl.x, bl.y, Color.WHITE, bl.r / 4.0)
+		D.fx_rot(c, big, D.loop_frame(g, big, bl.seed), PI / 2.0, bl.x, bl.y, Color.WHITE, bl.r / 16.0)
 	if not k.big.is_empty():
 		D.ring(c, Vector2(k.big.x, k.big.y), k.big.r, ICE, 0.5, 0.0, TAU, 1.5)
-		D.fx_rot(c, snow, D.loop_frame(g, snow), k.big.spin, k.big.x, k.big.y, Color.WHITE, k.big.r / 4.0)
+		D.fx_rot(c, big, D.loop_frame(g, big), k.big.spin, k.big.x, k.big.y, Color.WHITE, k.big.r / 16.0)
 	for rl in k.rolls:
-		D.fx_rot(c, snow, D.loop_frame(g, snow, 2), rl.spin, rl.x, rl.y, Color.WHITE, ROLL.r / 4.0)
+		D.fx_rot(c, big, D.loop_frame(g, big, 2), rl.spin, rl.x, rl.y, Color.WHITE, ROLL.r / 16.0)
 	# 데굴데굴 돌진: 몸을 감싼 눈 고리
 	if p.dash_t > 0.0 and p.up.rolling > 0:
 		D.ring(c, Vector2(p.x, p.y), ROLL.body + 2.0, ICE, 0.8, g.time * 20.0, g.time * 20.0 + PI * 1.4, 2.0)
@@ -523,7 +528,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 눈덩이 굴리기: 머리 위에서 커지는 눈덩이
 	if k.snow > 0.0:
 		var f: float = k.snow / SNOWBALL.cap
-		D.fx_rot(c, snow, D.loop_frame(g, snow, 3), g.time * 3.0, p.x, p.y - 22.0 - 6.0 * f, Color(1, 1, 1, 0.5 + 0.5 * f), 0.8 + 2.5 * f)
+		D.fx_rot(c, big, D.loop_frame(g, big, 3), g.time * 3.0, p.x, p.y - 22.0 - 6.0 * f, Color(1, 1, 1, 0.5 + 0.5 * f), (0.8 + 2.5 * f) / 4.0)
 	# 수신인: 머리 위 우표
 	if p.up.addressee > 0 and k.addr >= 0 and g._foe_by_id.has(k.addr):
 		var e = g._foe_by_id[k.addr]

@@ -1,10 +1,11 @@
 // 실바(플레이어) 꽃씨가 맞은 자리: 흰 번쩍임과 함께 꽃잎 다섯 장이 돌며 흩어지고, 금빛 꽃가루 고리가 퍼진다. 0.35초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva seed pop", desc: "A blossom hit: a white flick, five pink petals spin outward and fall away, a ring of gold pollen puffs out.",
   tags: ["dsrl", "forest", "flower", "impact", "one-shot"],
-  size: [32, 32], origin: [16, 16], duration: 0.38, loop: false, fps: 30, bg: "dark",
+  size: [64, 64], density: 2, origin: [32, 32], duration: 0.38, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], gold: ["#c86a10", "#ffb040", "#ffe8a0"], seed: 3 },
 };
 
@@ -19,6 +20,7 @@ function petal(p, x, y, th, L, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gold, 3), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

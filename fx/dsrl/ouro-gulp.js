@@ -1,11 +1,12 @@
 // 우로보로스(플레이어) 버스트 '한입': 고리가 탄 하나를 삼키는 순간(한 번). 금빛 빛줄기가 한 점으로 빨려들고,
 // 조여 드는 고리와 함께 십자 반짝임이 번쩍였다 꺼진다. 0.24초. 망점 없이 진짜 알파(흰 심지 → 흰 금 → 금 → 호박).
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL ouro gulp", desc: "A projectile swallowed by the serpent ring: gold streaks pulled into a point, a ring collapsing inward, a four-point glint that flashes and dies.",
   tags: ["dsrl", "dragon", "gold", "impact", "one-shot"],
-  size: [36, 36], origin: [18, 18], duration: 0.24, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [36, 36], duration: 0.24, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a3208", "#b87414", "#f0ae2c", "#ffd95e", "#fff6cc"], seed: 3 },
 };
 
@@ -16,6 +17,7 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 });
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   if (u >= 0.97) return;
   // 조여 드는 고리: 바깥에서 한 점으로

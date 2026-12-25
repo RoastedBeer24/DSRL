@@ -2,11 +2,12 @@
 // 화살표 커서가 위에서 살짝 떨어져 내려와 눌리고(1px 내려앉음), 끝점에서 네모 물결 둘이 시차를 두고 번지며
 // 작은 + 반짝임 넷이 대각선으로 튄다. 커서 끝점이 원점. 색: palette(커서 테두리·물결), accent(물결 둘째).
 import { fit, ease, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL cyan cursor click", desc: "A big pointer cursor drops in and clicks: two square ripples spread from the tip one after the other and four tiny plus sparks pop diagonally.",
   tags: ["dsrl", "scifi", "ui", "one-shot"],
-  size: [36, 36], origin: [14, 14], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [28, 28], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"],
     accent: ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"], seed: 1,
@@ -34,6 +35,7 @@ const vl = (p, x, y0, y1, c, a) => { for (let y = Math.round(y0); y <= Math.roun
 const sq = (p, r, c, a) => { r = Math.round(r); hl(p, -r, r, -r, c, a); hl(p, -r, r, r, c, a); vl(p, -r, -r + 1, r - 1, c, a); vl(p, r, -r + 1, r - 1, c, a); };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const press = 0.14;

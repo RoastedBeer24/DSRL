@@ -1,15 +1,17 @@
 // 태양의 사막: 스카라베가 갈라질 때. 하얀 딱 소리 같은 섬광 → 금빛 딱지 조각 두 장이 양옆으로 돌며 튀어 나가고,
 // 모래 알갱이가 부채꼴로 흩뿌려진 뒤 가라앉는다. 0.4초. 탄과 헷갈리지 않게 조각은 각지고 짧게 산다.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL desert scarab", desc: "A scarab splits: a white crack, two golden wing-case shards spin away to the sides, a spray of sand grains that brakes and settles.",
   tags: ["dsrl", "scarab", "split", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.42, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.42, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a04", "#8a6210", "#ffc23a", "#fff0a0", "#ffffff"], seed: 7, sand: ["#5a3a14", "#c89050", "#f0d090"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), S = fit(o.sand, 3), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

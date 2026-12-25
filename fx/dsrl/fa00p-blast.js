@@ -2,6 +2,7 @@
 // 고리 두 겹(빠른 흰 고리, 느린 청록 고리)이 퍼지며, 길게 늘어진 불티와 짙은 청록 연기 덩어리가 감속하며 옅어진다.
 // 반지름 18 안팎. 연기는 진짜 알파의 매끈한 원(망점 없음), 위가 밝다.
 import { fit, ease, WHITE, Rng, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,13 +12,14 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL fa00p blast", desc: "A heavy cyan detonation: two white frames, a swelling fireball that cools, a fast white ring and a slow cyan ring, long sparks and soft dark-teal smoke.",
   tags: ["dsrl", "impact", "explosion", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06262c", "#0e6f80", "#2fd0e8", "#a8f8ff", "#ffffff"], seed: 9 },
 };
 
 const SMOKE = hex("#16343c"), SMOKE_L = hex("#2c5660");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

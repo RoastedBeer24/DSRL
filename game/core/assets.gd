@@ -71,10 +71,12 @@ func load_all() -> void:
 		var id: String = f.trim_suffix(".json")
 		var j: Dictionary = json("res://assets/fx/" + f)
 		var frames: Array = []
+		var px: Dictionary = j.meta.pixelfx
+		var pvs: Array = []   # 프레임마다의 중심. 여백을 잘라 담은 시트(scripts/trim-fx.py)라 프레임마다 다르다
 		for fr in j.frames:
 			frames.append(Rect2(fr.frame.x, fr.frame.y, fr.frame.w, fr.frame.h))
-		var px: Dictionary = j.meta.pixelfx
-		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "loop": px.loop,
+			pvs.append(Vector2(px.pivot[0] - fr.spriteSourceSize.x, px.pivot[1] - fr.spriteSourceSize.y))
+		fx[id] = {"tex": load("res://assets/fx/%s.png" % id), "frames": frames, "fps": float(px.fps), "n": frames.size(), "pivot": Vector2(px.pivot[0], px.pivot[1]), "pv": pvs, "loop": px.loop,
 			"d": float(px.get("density", 1))}   # d: 밀도. 2 면 화면 크기의 두 배로 구운 그림이라 절반으로 줄여 그린다 (draw.gd)
 		var dn: float = fx[id].d
 		# 빛 번짐(블룸) 그림: 프레임마다 사방으로 GLOW_PAD 넓힌 칸이 가로 한 줄로 있다 (scripts/make-glow.py)

@@ -1,17 +1,19 @@
 // 우로보로스(플레이어) 버스트 '한입': 한입에 물린 적 위에 뜨는 이빨 자국(한 번). 위아래 송곳니 줄이 벌어졌다가 탁 닫히고,
 // 맞물린 틈에서 흰 금빛 섬광과 조각이 튄다. 0.34초. 게임이 적 크기에 맞춰 키운다.
 import { fit, WHITE, clamp, ease, Rng, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL ouro chomp", desc: "A bite landing on an enemy: two rows of fangs snap shut, a white-gold flash tears along the seam, shards and sparks fly.",
   tags: ["dsrl", "dragon", "gold", "bite", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.34, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.34, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a3208", "#b87414", "#f0ae2c", "#ffd95e", "#fff6cc"], seed: 9 },
 };
 
 const IV = [hex("#6e4a44"), hex("#dcc79c"), hex("#f6ebcc")];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   if (u >= 0.97) return;
   const shut = ease.inCubic(clamp(u / 0.26));           // 0 벌어짐 → 1 닫힘

@@ -2,6 +2,7 @@
 // 물약 물보라가 사방으로 튀며, 작은 거품 고리 몇 개가 흔들리며 떠오르다 톡 꺼진다. 0.65초.
 // 색은 팔레트(어두운 → 밝은). 기본은 초록 물약, 니힐이 연 차원에서는 보랏빛 변형. 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, x0, y0, r, w, c, a) => p.each(x0 - r - w - 1, y0 - r - w - 1, x0 + r + w + 1, y0 + r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x - x0, y - y0) - r);
@@ -11,11 +12,12 @@ const sring = (p, x0, y0, r, w, c, a) => p.each(x0 - r - w - 1, y0 - r - w - 1, 
 export const meta = {
   name: "DSRL fantasy potion pop", desc: "A potion bottle shatters: a white flash, glass slivers spinning out and falling, a splash of potion, little bubble rings wobbling up and popping.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [56, 66], origin: [28, 30], duration: 0.65, loop: false, fps: 30, bg: "dark",
+  size: [112, 132], density: 2, origin: [56, 60], duration: 0.65, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a2a10", "#1a7a2a", "#5ae86a", "#c8ffc0", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

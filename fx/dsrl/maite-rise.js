@@ -2,11 +2,12 @@
 // 소용돌이치며 빨려 들고, 금빛 선이 네 변을 따라 그어지며, 가운데에 청금석 빛이 한 번 고였다 퍼진다. 석판 몸은 게임이 그린다.
 // 색: palette(모래, 어두운 → 밝은), glyph(기호 빛)
 import { fit, ease, clamp, Rng, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite tablet rise", desc: "Sand motes spiral into a rectangle, gold light traces its four edges, a lapis glow gathers in the middle and blooms; the stone tablet itself is drawn by the game.",
   tags: ["dsrl", "desert", "spawn", "one-shot"],
-  size: [56, 60], origin: [28, 30], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [112, 120], density: 2, origin: [56, 60], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#5a3a14", "#a87a3a", "#e8c470", "#fff0c0", "#ffffff"],
     glyph: ["#1a3a9a", "#4a7cff", "#8ad4ff", "#e0f4ff"], hw: 13, hh: 16, seed: 3,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.glyph, 4), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const R = new Rng(o.seed), hw = o.hw, hh = o.hh;

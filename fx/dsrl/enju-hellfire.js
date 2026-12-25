@@ -3,15 +3,17 @@
 // 불티가 춤추며 떠오르고, 바닥에 붉은 불씨 고리가 잠깐 남는다.
 // 색: palette(지옥불, 어두운 → 밝은)
 import { fit, ease, clamp, Rng, WHITE, noise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL enju hellfire burst", desc: "Hellfire bursting up from the ground: staggered tongues of flame, crimson outside and orange to yellow-white inside, swaying as they die down, embers dancing upward, a red ember ring left on the ground.",
   tags: ["dsrl", "underworld", "fire", "one-shot"],
-  size: [52, 72], origin: [26, 58], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [104, 144], density: 2, origin: [52, 116], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0606", "#a0101a", "#ff4a1a", "#ffa030", "#fff0a0"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

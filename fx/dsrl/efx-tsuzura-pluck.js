@@ -1,6 +1,7 @@
 // 츠즈라: 은실이 튕기는 순간. 실을 따라 흰 빛이 번쩍이고, 세 반파로 크게 떨리며 잦아들고(매듭은 게임의 실이 그린다),
 // 은빛·금빛 실밥 부스러기가 실과 수직으로 튀어 흩어진다. 게임이 rot 로 실 방향에 맞춘다. 0.5초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, rand, seg, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const HL = 56;   // 실 반 길이
 const bline = (p, x0, y0, x1, y1, c, a) => {
@@ -11,11 +12,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL tsuzura pluck", desc: "A taut silver silk thread is plucked: a white flash runs along it, it shivers in a three-loop standing wave that dies down, and silver and gold lint flicks off perpendicular.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [124, 32], origin: [62, 16], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [248, 64], density: 2, origin: [124, 32], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0e30", "#6a4ab8", "#c8c4f0", "#ffe08a", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const k = t / meta.duration;

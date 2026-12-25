@@ -2,11 +2,12 @@
 // 0~0.35초 물결 고리가 퍼지며 나선 팔 셋이 자라고, 팔이 돌며 안쪽으로 감겨 든다(물거품 점이 팔을 탄다).
 // 가운데는 진홍빛이 비치는 깊은 눈. 끝 0.4초에 안쪽으로 빨려 들며 사라진다. 색: ghost(물살), palette(가운데 진홍)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL scarlet maelstrom", desc: "A maelstrom where the anchor bit: a ripple ring spreads, three spiral current arms grow and wind inward with foam riding them around a deep crimson eye, then it all gets sucked in.",
   tags: ["dsrl", "pirate", "water", "whirlpool", "one-shot"],
-  size: [84, 84], origin: [42, 42], duration: 2.4, loop: false, fps: 25, bg: "dark",
+  size: [168, 168], density: 2, origin: [84, 84], duration: 2.4, loop: false, fps: 25, bg: "dark",
   options: {
     ghost: ["#062030", "#0c6a7a", "#3ae0e0", "#b0fff4", "#ffffff"],
     palette: ["#1a0410", "#6a0f20", "#d8283e", "#ff8090"], seed: 6,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const G = fit(o.ghost, 5), S = fit(o.palette, 4), D = meta.duration;
   if (t >= D - 0.02) return;
   const born = ease.outCubic(clamp(t / 0.35)), end = clamp((t - (D - 0.45)) / 0.43), live = 1 - ease.inQuad(end);

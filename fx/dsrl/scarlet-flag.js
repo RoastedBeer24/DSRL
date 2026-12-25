@@ -3,11 +3,12 @@
 // 0.55~1.0초 해골 눈구멍에 청록 유령불이 차오르고 1.0초에 번쩍(그 순간 해골 탄이 나간다). 1.75초부터 유령불로 흩어져 사라진다.
 // 색: ghost(눈·테), bone(해골)
 import { fit, ease, WHITE, clamp, noise2, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL scarlet jolly roger", desc: "A pirate flag: the pole shoots up and a black tattered flag unfurls and ripples, skull and crossbones; teal ghost fire fills the eye sockets and flashes, then the flag burns away into ghost embers.",
   tags: ["dsrl", "pirate", "flag", "one-shot"],
-  size: [60, 64], origin: [30, 32], duration: 2.2, loop: false, fps: 25, bg: "dark",
+  size: [120, 128], density: 2, origin: [60, 64], duration: 2.2, loop: false, fps: 25, bg: "dark",
   options: {
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
     bone: ["#8a8070", "#e8e0d0"], cloth: ["#0a0610", "#1c1224", "#2c1c34"], seed: 5,
@@ -15,6 +16,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const G = fit(o.ghost, 5), Bn = fit(o.bone, 2), Cl = fit(o.cloth, 3), D = meta.duration;
   if (t >= D - 0.02) return;
   const rise = ease.outBack(clamp(t / 0.35)), unf = ease.outCubic(clamp((t - 0.12) / 0.35));

@@ -2,6 +2,7 @@
 // 가운데 하얀 섬광에서 짧은 지그재그 전기 갈래 대여섯이 뻗어 두 프레임마다 모양을 바꾸며 깜빡이고,
 // 끝에서 작은 불티가 튄다. 둥근 알갱이는 없다. 0.32초. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng, bolt } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const zap = (p, pts, core, rim, a) => {
   for (let i = 1; i < pts.length; i++) {
@@ -21,11 +22,12 @@ const zap = (p, pts, core, rim, a) => {
 export const meta = {
   name: "DSRL youkai spark", desc: "An electric crackle: from a white flash five or six short jagged arcs reach out, re-forming every two frames, tiny sparks flying off their tips.",
   tags: ["dsrl", "lightning", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 0.32, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 0.32, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a04", "#8a6a10", "#ffe04a", "#fff6b0", "#ffffff"], seed: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.95) return;
   if (t < 0.06) {

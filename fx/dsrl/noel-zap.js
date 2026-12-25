@@ -1,16 +1,18 @@
 // 노엘의 번개 물약: 번개가 닿은 적에서 튀는 노란 전기 불꽃. 흰 섬광, 짧은 갈래 번개 넷, 튀는 불똥. 0.3초.
 import { fit, ease, Rng, clamp, WHITE, bolt } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); for (let i = 0; i <= n; i++) p.blend(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, a); };
 
 export const meta = {
   name: "DSRL noel zap", desc: "An electric spark where lightning lands: a white flash, four short forked bolts and flying sparks.",
   tags: ["dsrl", "lightning", "impact", "one-shot"],
-  size: [40, 40], origin: [20, 20], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 40], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a4a0a", "#ffd23a", "#fff6a0"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 3), k = t / meta.duration;
   if (k >= 0.95) return;
   const fr = Math.floor(t * 30 / 2);                              // 두 프레임마다 번개 모양이 바뀐다

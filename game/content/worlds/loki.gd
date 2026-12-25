@@ -287,7 +287,7 @@ static func draw_back(c, g, _e) -> void:
 		match b.style:
 			"x-lk-wind": _draw_wind(c, g, b)
 			"x-lk-snow":
-				if b.t < b.warn: _draw_snow_warn(c, b)
+				if b.t < b.warn: _draw_snow_warn(c, g, b)
 			"x-lk-fake": _draw_fake(c, g, b)
 			"x-lk-hand": _draw_shadow(c, b)
 
@@ -296,9 +296,9 @@ static func draw_fx(c, g, _e) -> void:
 		if b.dead: continue
 		match b.style:
 			"x-lk-hand": _draw_hand(c, b)
-			"x-lk-clap": _draw_clap(c, b)
+			"x-lk-clap": _draw_clap(c, g, b)
 			"x-lk-ice": _draw_ice(c, b)
-			"x-lk-whip": _draw_whip(c, b)
+			"x-lk-whip": _draw_whip(c, g, b)
 			"x-lk-chain": _draw_chain(c, g, b)
 			"x-lk-snow":
 				if b.t >= b.warn: _draw_snow(c, g, b)
@@ -336,17 +336,10 @@ static func _draw_hand(c, b) -> void:
 		_tex(c, T_HAND, q + Vector2(0, -26.0 * u * u), Vector2(1.15 + 0.08 * (1.0 - u), 1.15 - 0.1 * (1.0 - u)), 1.0 - u * u)
 
 ## 양손 박수: 좌우 띠 예고 → 손이 가운데로 뻗어 부딪친다
-static func _draw_clap(c, b) -> void:
+static func _draw_clap(c, g, b) -> void:
 	var k: float = clampf(b.t / b.warn, 0.0, 1.0)
-	var hw: float = b.width / 2.0
 	var s: float = 1.0 if b.ang < 1.0 else -1.0
-	var x0: float = b.x if s > 0.0 else b.x - b.len
-	if b.t < b.warn:
-		c.draw_rect(Rect2(x0, b.y - hw, b.len, b.width), Color(Color(COL), 0.05 + 0.13 * k))
-		for t in [-1.0, 1.0]: c.draw_line(Vector2(x0, b.y + t * hw), Vector2(x0 + b.len, b.y + t * hw), Color(Color(COL).lerp(Color.WHITE, 0.3), 0.5 + 0.45 * k), 1.3, true)
-		for i in 4:
-			var x: float = b.x + s * (fmod(b.t * 90.0, 32.0) + i * 32.0)
-			c.draw_polyline(PackedVector2Array([Vector2(x - s * 7, b.y - 11), Vector2(x, b.y), Vector2(x - s * 7, b.y + 11)]), Color(1, 1, 1, 0.25 + 0.4 * k), 1.8, true)
+	if b.t < b.warn: D.lane(c, g, Vector2(b.x, b.y), 0.0 if s > 0.0 else PI, b.len, b.width, Color(COL), 0.4 + 0.6 * k, b.t)
 	# 손: 예고 동안 가장자리에서 손끝만 떨다가, 마지막 0.16초에 뻗는다
 	var left: float = b.warn - b.t
 	var reach: float = 4.0 + 3.0 * sin(b.t * 30.0) * k
@@ -393,14 +386,13 @@ static func _links(c, q: Vector2, ang: float, ln: float, a: float, sc := 1.0) ->
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 채찍 예고: 칸마다 옅은 부채꼴이 차례로 밝아져 훑을 방향이 보인다. 켜진 칸에 사슬이 지나간다
-static func _draw_whip(c, b) -> void:
+static func _draw_whip(c, g, b) -> void:
 	var d := Vector2.from_angle(b.ang)
 	var q := Vector2(b.x, b.y)
 	if b.t < b.warn:
 		var k: float = clampf(b.t / b.warn, 0.0, 1.0)
 		var wv: float = 0.5 + 0.5 * sin(b.t * 9.0 - b.warn * 60.0)
-		var n := Vector2(-d.y, d.x)
-		c.draw_colored_polygon(PackedVector2Array([q + d * 14.0, q + d * b.len + n * 26.0, q + d * b.len - n * 26.0]), Color(Color(COL), 0.035 + 0.075 * k + 0.05 * wv))
+		D.cone(g, q + d * 14.0, q + d * (b.len + 40.0), 2.0, 58.0, Color(COL), 0.16 + 0.34 * k + 0.2 * wv)
 		c.draw_line(q + d * 14.0, q + d * b.len, Color(Color(COL).lerp(Color.WHITE, 0.4 * k), 0.12 + 0.35 * k), 0.9, true)
 	else:
 		_links(c, q, b.ang, b.len, 1.0 - 0.4 * clampf((b.t - b.warn) / 0.1, 0.0, 1.0), 1.25)
@@ -427,43 +419,27 @@ static func _draw_wind(c, g, b) -> void:
 		var ln: float = 14.0 + (i * 13) % 22
 		c.draw_line(Vector2(x, y), Vector2(x - s * ln, y - 1.5), Color(0.85, 0.95, 1.0, (0.12 + 0.05 * (i % 4)) * a), 1.0, true)
 
-static func _draw_snow_warn(c, b) -> void:
+static func _draw_snow_warn(c, g, b) -> void:
 	var k: float = clampf(b.t / b.warn, 0.0, 1.0)
-	var x0: float = b.x - b.width / 2.0
-	c.draw_rect(Rect2(x0, b.y, b.width, b.len), Color(Color(COL), 0.04 + 0.13 * k))
-	# 아래로 흐르는 꺾쇠
-	var y: float = b.y + fmod(b.t * 110.0, 48.0)
-	while y < b.y + b.len - 6.0:
-		c.draw_polyline(PackedVector2Array([Vector2(b.x - 9, y - 6), Vector2(b.x, y), Vector2(b.x + 9, y - 6)]), Color(1, 1, 1, 0.15 + 0.45 * k), 1.8, true)
-		y += 48.0
-	for s in [0.0, b.width]: c.draw_line(Vector2(x0 + s, b.y), Vector2(x0 + s, b.y + b.len), Color(Color(COL).lerp(Color.WHITE, 0.4), 0.3 + 0.5 * k), 1.2, true)
+	D.lane(c, g, Vector2(b.x, b.y), PI / 2.0, b.len, b.width, Color(COL), 0.3 + 0.6 * k, b.t * 1.2)
+	# 곧 무너질 눈이 위에서 부슬부슬 쌓인다
+	D.strip(c, g.A.fx["strip-snowhead"], Vector2(b.x + b.width / 2.0, b.y + 4.0 + 8.0 * k), PI, b.width, 20.0 + 12.0 * k, b.x, Color(1, 1, 1, 0.25 + 0.6 * k))
 
-## 눈사태: 앞머리가 순식간에 바닥까지 내려오고, 눈덩이가 소용돌이치며 흘러내린다
+## 눈사태: 앞머리가 순식간에 바닥까지 내려오고, 뭉친 눈이 쏟아져 흐른다
 static func _draw_snow(c, g, b) -> void:
 	var t: float = b.t - b.warn
 	var h: float = b.len * minf(1.0, t / 0.14)
 	# 맞는 동안에는 흐려지지 않는다 (끝나기 직전에만 짧게)
 	var out: float = clampf((b.life - t) / 0.12, 0.0, 1.0)
 	var x0: float = b.x - b.width / 2.0
-	c.draw_rect(Rect2(x0, b.y, b.width, h), Color(0.42, 0.62, 0.84, 0.6 * out))
-	# 뒤에서 앞으로 세 겹: 파란 그늘 덩이 → 옅은 덩이 → 흰 덩이. 겹마다 빠르기가 다르다
-	for ly in 3:
-		var n: int = int(b.width * h / [1100.0, 1100.0, 1300.0][ly])
-		var col: Color = [Color(0.36, 0.56, 0.82, 0.3), Color(0.66, 0.82, 0.96, 0.32), Color(0.9, 0.96, 1.0, 0.5)][ly]
-		col.a *= out
-		for i in n:
-			var h1: float = fposmod(sin(i * 12.9898 + ly * 4.1 + b.x) * 43758.5453, 1.0)
-			var h2: float = fposmod(sin(i * 78.233 + ly * 9.7 + b.x) * 12543.123, 1.0)
-			var r: float = minf([13.0, 8.0, 3.0][ly] * (0.6 + 0.8 * h2), b.width / 2.0)
-			var px: float = x0 + r + h1 * maxf(0.0, b.width - r * 2.0)
-			var py: float = b.y + fposmod(h2 * 977.0 + g.time * (330.0 + ly * 130.0), maxf(1.0, h))
-			c.draw_circle(Vector2(px, py), r, col)
-			if ly == 2: c.draw_line(Vector2(px, py), Vector2(px, maxf(b.y, py - 16.0)), Color(1, 1, 1, 0.18 * out), r, true)
-	# 앞머리와 윗머리의 뭉게구름
-	for i in int(b.width / 9.0) + 1:
-		var cx: float = minf(x0 + i * 9.0 + 3.0, x0 + b.width - 3.0)
-		c.draw_circle(Vector2(cx, b.y + h - 2.0), 6.0 + (i * 5) % 4, Color(1, 1, 1, 0.95 * out))
-		c.draw_circle(Vector2(cx, b.y + 2.0 * sin(g.time * 9.0 + i * 1.7)), 7.0 + (i * 5) % 5, Color(0.92, 0.97, 1.0, 0.95 * out))
+	var top := Vector2(b.x, b.y)
+	D.strip(c, g.A.fx["strip-snow"], top, PI / 2.0, h, b.width, g.time * 330.0 + b.x * 3.0, Color(1, 1, 1, 0.8 * out), false, 0.35)
+	for sd in [-1.0, 1.0]: c.draw_line(Vector2(b.x + sd * b.width / 2.0, b.y), Vector2(b.x + sd * b.width / 2.0, b.y + h), Color(0.95, 0.99, 1.0, 0.7 * out), 1.4, true)
+	D.halo(g, top, PI / 2.0, h, b.width + 18.0, Color(COL), 0.16 * out)
+	# 앞머리와 윗머리: 겹겹이 부푼 눈구름 (그림의 위가 앞이라 뒤집어 깐다)
+	var hd: Dictionary = g.A.fx["strip-snowhead"]
+	D.strip(c, hd, Vector2(x0 + b.width, b.y + h - 14.0), PI, b.width, 44.0, g.time * 26.0, Color(1, 1, 1, out))
+	D.strip(c, hd, Vector2(x0, b.y + 6.0 + 1.5 * sin(g.time * 9.0)), 0.0, b.width, 40.0, g.time * 18.0, Color(1, 1, 1, out))
 
 ## 빙산: 땅에서 솟았다가 눈사태가 끝나면 부서져 가라앉는다. 뒤(아래)는 안전하다는 뜻으로 맑은 빛이 드리운다
 static func _draw_berg(c, b) -> void:

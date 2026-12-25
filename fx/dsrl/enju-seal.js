@@ -4,11 +4,12 @@
 // 자국은 0.8초까지 남았다가 가장자리부터 마른 듯 부스러지며 사라진다.
 // 색: palette(인주, 어두운 → 밝은), accent(금)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL enju guilty seal stamp", desc: "A square seal slams down: a white square flash, a crimson seal print with a bold glyph bounces and settles, a shock ring spreads white to orange to crimson, gold sparks fly from the corners, ink flecks splash; the print crumbles away.",
   tags: ["dsrl", "underworld", "impact", "one-shot"],
-  size: [88, 88], origin: [44, 44], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [176, 176], density: 2, origin: [88, 88], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0408", "#7a0c16", "#d8202a", "#ff6a3a", "#ffd0a8"],
     accent: ["#6a4a10", "#ffd24a", "#fff4c4"], seed: 7,
@@ -31,6 +32,7 @@ const GLYPH = [
 ];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 3), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

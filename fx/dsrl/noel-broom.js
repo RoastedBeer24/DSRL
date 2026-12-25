@@ -2,17 +2,19 @@
 // 나무 자루와 짚 솔, 그 위에 걸터앉은 망토 차림의 마녀(뾰족 모자, 고양이 귀, 펄럭이는 망토 자락)는 짙은 보라 실루엣에
 // 밝은 테를 둘렀고, 솔 뒤로 금빛·하늘빛 별가루와 바람 줄기가 길게 흩날린다. 반복.
 import { fit, WHITE, cycle, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 
 export const meta = {
   name: "DSRL noel broom ride", desc: "A witch riding a broom dashes right: a violet silhouette with a pointed hat, cat ears and a fluttering cape, a wooden handle and straw brush, stardust and wind streaks streaming behind. Loop.",
   tags: ["dsrl", "arcane", "loop"],
-  size: [100, 44], origin: [62, 24], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [200, 88], density: 2, origin: [124, 48], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1a1030", "#3a2a6a", "#8a7aff", "#c8b8ff", "#ffc83a", "#7ae0ff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration, ph = k * Math.PI * 2, bob = Math.sin(ph) * 0.8;
   const WOOD = hex("#8a5a2a"), WOOD2 = hex("#c08a4a"), STRAW = hex("#e8c060"), STRAW2 = hex("#a07a30");
   // 바람 줄기와 별가루 (뒤)

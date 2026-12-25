@@ -2,11 +2,12 @@
 // 하얀 섬광 뒤 경고 판(분홍 테 + 붉은 머리띠 + 'SYSTEM DOWN' 글자)이 가로로 '팍' 펼쳐져 지직이고(줄마다 어긋남, 색 분리),
 // 0.75초쯤 판이 네모 조각(2~4px)으로 부서져 사방으로 흩어지며 떨어진다. 둘레에 가로 찢김 줄이 튄다.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL cyan system down", desc: "A system crash: a white flash, an error panel with SYSTEM DOWN snaps open and glitches line by line, then shatters into square pixel shards that scatter and fall.",
   tags: ["dsrl", "scifi", "glitch", "one-shot"],
-  size: [150, 116], origin: [75, 44], duration: 1.3, loop: false, fps: 30, bg: "dark",
+  size: [300, 232], density: 2, origin: [150, 88], duration: 1.3, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"],
     accent: ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"],
@@ -20,6 +21,7 @@ const hl = (p, x0, x1, y, c, a) => { for (let x = Math.round(x0); x <= Math.roun
 const vl = (p, x, y0, y1, c, a) => { for (let y = Math.round(y0); y <= Math.round(y1); y++) p.blend(x, y, c, a); };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 5), R = fit(o.alarm, 5), k = t / meta.duration;
   if (k >= 0.98) return;
   const fr = Math.floor(t * 30), Q = new Rng(o.seed * 7 + fr);

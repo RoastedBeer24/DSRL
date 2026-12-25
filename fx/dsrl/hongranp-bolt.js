@@ -1,14 +1,16 @@
 // 홍란 도깨비불이 쏘는 불덩이(반복): 오른쪽으로 날아가는 작은 푸른 불덩이. 머리는 흰 심지, 꼬리는 두 갈래로 너울대며 흩어진다.
 import { fit, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran fire bolt", desc: "A small blue fire bolt flying right, looping: white-hot round head, a short flickering forked tail.",
   tags: ["dsrl", "dokkaebi", "fire", "projectile", "loop"],
-  size: [20, 10], origin: [14, 5], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [40, 20], density: 2, origin: [28, 10], duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#3a1a6a", "#2a4ac8", "#3ac8ff", "#a8fff4"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), ph = (t / meta.duration) * Math.PI * 2;
   p.each(-13, -4, 3, 4, (x, y, sx, sy) => {
     if (x > 0) return;

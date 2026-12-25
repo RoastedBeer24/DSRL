@@ -2,6 +2,7 @@
 // 하얀 섬광 뒤 네 갈래 반짝임 여덟 개가 사방으로 날아가 감속하며 반짝반짝 깜빡이고, 얇은 고리가 번진다.
 // 다섯 뿔 별탄과 헷갈리지 않게 반짝임은 가는 십자 빛으로만 그린다. 0.6초. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -20,11 +21,12 @@ const twinkle = (p, x, y, L, C, a) => {
 export const meta = {
   name: "DSRL fantasy star burst", desc: "A starry firework: a white flash, eight four-point twinkles flying out, braking and blinking, a thin ring spreading.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1e06", "#8a6210", "#ffd24a", "#fff0a0", "#ffffff"], seed: 11 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

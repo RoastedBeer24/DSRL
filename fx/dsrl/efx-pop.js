@@ -1,6 +1,7 @@
 // 보스 패턴 공용: 터짐 (표식이 터질 때). 하얀 섬광, 빠르게 퍼지며 옅어지는 고리, 감속하며 흩어지는 불티.
 // 탄보다 크게 보이지 않도록 반지름 16 안팎. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 고리: 반지름 r, 굵기 w 의 띠를 진짜 알파로 (망점 없이)
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL efx pop", desc: "A compact burst: one white hero frame, a ring snapping out and thinning, sparks that brake and fade.",
   tags: ["dsrl", "impact", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a1a", "#8a1f3a", "#ff4a5a", "#ffa0a8", "#ffffff"], seed: 7 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

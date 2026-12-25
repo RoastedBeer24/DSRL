@@ -1,6 +1,7 @@
 // 가라앉은 신전: 노랫소리 물결 (리라가 음표 고리를 부를 때). 출렁이는 두 겹의 소리 고리가 퍼지고,
 // 네 꼭지 반짝임이 고리를 타고 흩어진다. 음표 탄과 헷갈리지 않게 음표 모양은 그리지 않는다. 0.6초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 네 꼭지 반짝임 (진짜 알파로): 가운데 하양, 팔 끝으로 갈수록 색이 짙고 옅어진다
 const twinkle = (p, x, y, arm, c, a) => {
@@ -21,11 +22,12 @@ const wring = (p, r, amp, n, ph, w, c, a) => p.each(-r - amp - w - 1, -r - amp -
 export const meta = {
   name: "DSRL temple song", desc: "A sung wave: two rippling sound rings spreading from the singer, four-point glints riding out on them.",
   tags: ["dsrl", "sound", "wave", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0a24", "#8a2a70", "#ff7ad8", "#ffc8f0", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

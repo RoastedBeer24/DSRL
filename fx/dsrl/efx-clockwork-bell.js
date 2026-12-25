@@ -1,6 +1,7 @@
 // 태엽 공중 도시: 종소리 (종지기의 종이 울릴 때, 자정의 종). 한 프레임 하얀 타격 뒤 굵은 금빛 고리 셋이
 // 차례로 퍼지며 가늘어지고, 고리마다 바깥으로 짧은 떨림 선이 돋았다 사라진다. 0.75초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL clockwork bell", desc: "A bell toll: a white strike, three golden rings spreading one after another and thinning, short vibration ticks bristling off each ring.",
   tags: ["dsrl", "bell", "sound", "one-shot"],
-  size: [92, 92], origin: [46, 46], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [184, 184], density: 2, origin: [92, 92], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1e06", "#8a6210", "#ffc860", "#fff0b0", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed), ph = R.range(0, 1);

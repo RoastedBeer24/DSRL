@@ -534,9 +534,9 @@ func _draw_wolves(c: CanvasItem, g, p) -> void:
 		var lunge: float = sin(clampf(w.bt / 0.16, 0.0, 1.0) * PI) * 7.0
 		var at := Vector2(w.x + w.dir * lunge, w.y)
 		c.draw_circle(at + Vector2(0, 9.0), 7.0, Color(0, 0, 0, 0.22))
-		var xf := Vector2(-sc if w.dir < 0.0 else sc, sc)
+		var xf: Vector2 = Vector2(-sc if w.dir < 0.0 else sc, sc) / float(sh.d)
 		c.draw_set_transform(at + D.off, 0.0, xf)
-		c.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, r.size), r, Color(1.15, 1.2, 1.3) if fz else Color.WHITE)
+		c.draw_texture_rect_region(sh.tex, Rect2(-sh.pv[fr], r.size), r, Color(1.15, 1.2, 1.3) if fz else Color.WHITE)
 		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-		D._glow(sh, fr, Rect2(-sh.pivot, r.size), Transform2D(0.0, xf, 0.0, at + D.off), Color(1, 1, 1), 0.8 if fz else 0.25)
+		D._glow(sh, fr, Rect2(-sh.pv[fr], r.size), Transform2D(0.0, xf, 0.0, at + D.off), Color(1, 1, 1), 0.8 if fz else 0.25)
 		if fz: D.dot(c, Rect2(at.x + w.dir * 11.0, at.y - 5.0, 1.5, 1.5), ICE, 0.9)

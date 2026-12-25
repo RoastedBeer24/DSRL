@@ -454,11 +454,11 @@ static func _draw_parrot(c, g, e, b) -> void:
 		al *= 1.0 - f2
 	var fr: int = D.loop_frame(g, s)
 	var r: Rect2 = s.frames[clampi(fr, 0, s.n - 1)]
-	var sc := Vector2(-1.0 if vx < 0.0 else 1.0, 1.0)
+	var sc: Vector2 = Vector2(-1.0 if vx < 0.0 else 1.0, 1.0) / float(s.d)
 	c.draw_set_transform(pos.round() + D.off, 0.0, sc)
-	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, Color(1, 1, 1, al))
+	c.draw_texture_rect_region(s.tex, Rect2(-s.pv[clampi(fr, 0, s.n - 1)], r.size), r, Color(1, 1, 1, al))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pivot, r.size), Transform2D(0.0, sc, 0.0, pos.round() + D.off), Color(1, 1, 1, al))
+	D._glow(s, clampi(fr, 0, s.n - 1), Rect2(-s.pv[clampi(fr, 0, s.n - 1)], r.size), Transform2D(0.0, sc, 0.0, pos.round() + D.off), Color(1, 1, 1, al))
 
 var boss := {
 	"id": "scarlet", "name": "스칼렛", "title": "유령선 선장", "color": RED, "music": "boss-scarlet",

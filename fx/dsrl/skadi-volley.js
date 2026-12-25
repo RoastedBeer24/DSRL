@@ -2,15 +2,17 @@
 // 얼음 화살 다섯이 부채꼴로 하늘로 솟구치며 빛줄기를 남기고 사라진다.
 // 색: palette(얼음, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi skyward volley", desc: "Arrows loosed at the sky: a white bowstring flash, five ice arrows shoot upward in a narrow fan leaving light streaks, vanishing high above.",
   tags: ["dsrl", "ice", "projectile", "one-shot"],
-  size: [48, 96], origin: [24, 84], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [96, 192], density: 2, origin: [48, 168], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   if (t < 0.08) {

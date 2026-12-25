@@ -1,15 +1,17 @@
 // 쿠로하 버스트 '흑월'의 검은 달(반복): 먹빛 원반 둘레에 진홍 테와 붉은 코로나 불꽃이 일렁이고,
 // 둘레의 보랏빛 티끌과 먹 가닥이 나선을 그리며 달 속으로 빨려 든다. 가운데는 아주 어둡고 테 안쪽에 옅은 그믐 빛.
 import { fit, WHITE, clamp, cycle } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL kuroha black moon", desc: "A black moon, looping: an ink-dark disc with a crimson rim and flickering red corona, violet motes and ink strands spiralling into it, a faint crescent glint inside the rim.",
   tags: ["dsrl", "shadow", "loop"],
-  size: [96, 96], origin: [48, 48], duration: 1.2, loop: true, fps: 20, bg: "dark",
+  size: [192, 192], density: 2, origin: [96, 96], duration: 1.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#030205", "#140a1c", "#4a1a5a", "#ff2a4a", "#ffa0b8", "#b47aff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = (t / meta.duration) * Math.PI * 2, R0 = 20;
   // 빨려 드는 티끌과 먹 가닥 (나선)
   cycle(t, meta.duration, 26, 5, (g) => g.range(0.5, 1.1), (age, L, r) => {

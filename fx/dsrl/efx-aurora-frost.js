@@ -1,15 +1,17 @@
 // 오로라 빙하 성채 시그리 '서리 결계': 수정이 맺히는 자리에 여섯 갈래 서리꽃이 가운데서부터 자라나고
 // 가지 끝이 반짝인 뒤, 수정이 굳을 때 하얗게 번쩍이며 사라진다. 0.75초 (맺힘 0.7초에 맞춘다).
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurora frost", desc: "A six-armed frost flower grows from the center where a crystal forms, branch tips twinkle, then it flashes white as the crystal sets.",
   tags: ["dsrl", "aurora", "ice", "one-shot"],
-  size: [36, 36], origin: [18, 18], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [36, 36], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c2a4a", "#2f7fcc", "#7fd0f0", "#d8f4ff", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const g = ease.outCubic(clamp(k / 0.75)), out = clamp((k - 0.86) / 0.1), flash = k > 0.82 && k < 0.92;

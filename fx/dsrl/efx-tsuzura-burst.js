@@ -1,6 +1,7 @@
 // 츠즈라: 고치·새끼 거미가 터진다. 보랏빛 실 뭉치가 부풀어 터지며 여덟 가닥 은실이 바깥으로 풀리고,
 // 작은 새끼 거미 그림자들이 사방으로 흩어지며, 금빛 티끌이 반짝인다. 0.55초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, rand, seg, hex, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const bline = (p, x0, y0, x1, y1, c, a) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
@@ -10,11 +11,12 @@ const bline = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL tsuzura burst", desc: "A violet silk bundle swells and bursts: eight silver strands unravel outward, tiny spiderling silhouettes scatter in all directions, gold motes twinkle.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0a2e", "#5a2a9a", "#b47aff", "#ffd86a", "#ffffff"], silk: "#d8d4f8", seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const k = t / meta.duration, SILK = hex(o.silk);

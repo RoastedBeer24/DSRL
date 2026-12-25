@@ -3,11 +3,12 @@
 // 탄은 돌리지 않고 똑바로 세워 그린다(음표가 뒤집히지 않게). 꼬리는 게임이 그린다.
 import { fit, WHITE, clamp } from "../../core/index.js";
 import { heartSdf } from "../pickups/_lib.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra heart note", desc: "An upright eighth note whose head is a heart: white core, bright pink, pink body, deep rim; the stem rises from its right shoulder with a fluttering flag. It throbs once per loop (one beat) and tiny sparkles wink around it.",
   tags: ["dsrl", "projectile", "loop", "music"],
-  size: [24, 26], origin: [11, 15], duration: 0.5, loop: true, fps: 20, bg: "dark",
+  size: [48, 52], density: 2, origin: [22, 30], duration: 0.5, loop: true, fps: 20, bg: "dark",
   // 테, 몸, 밝은 몸, 반짝이 색
   options: { palette: ["#a8206a", "#ff4a9a", "#ffaad2", "#8af0ff"] },
 };
@@ -18,6 +19,7 @@ const star4 = (p, x, y, L, c, a) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   // 두근: 박자 처음에 빨리 부풀었다 천천히 돌아온다
   const beat = Math.exp(-k * 7) * (k < 0.05 ? k / 0.05 : 1), s = 1 + 0.2 * beat, W = 5.4 * s;

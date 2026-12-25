@@ -1,11 +1,12 @@
 // 실바(플레이어) 꽃잎 흩날림: 분홍·흰 꽃잎 열 장과 연두 잎 몇 장이 위로 솟구쳤다가 나풀나풀 돌며 흩어져 내려앉는다.
 // 도약을 뛰어오를 때, 탄이 꽃잎이 되어 사라질 때. 0.7초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva petal flurry", desc: "A petal flurry: ten pink and white petals and a few green leaves burst up, then flutter and spin down as they scatter.",
   tags: ["dsrl", "forest", "flower", "one-shot"],
-  size: [52, 48], origin: [26, 26], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [104, 96], density: 2, origin: [52, 52], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], leaf: ["#2f6e22", "#7ac84a", "#c8f08a"], seed: 9 },
 };
 
@@ -21,6 +22,7 @@ function petal(p, x, y, th, L, flat, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), Lf = fit(o.leaf, 3), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

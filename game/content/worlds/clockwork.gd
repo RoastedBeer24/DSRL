@@ -310,21 +310,16 @@ static func bell_draw(c, g, e) -> void:
 	var ph: int = mini(e.phase, 1)
 	var q := Vector2(e.x, e.y)
 	var gold := Color("f0c060")
-	# 시계판: 옅은 판 + 열두 눈금 (세 시 방향마다 굵게)
+	# 시계판: 금빛 테와 열두 눈금 (bell-dial)
 	# (보스 그림 위에 그려지므로 판은 속을 칠하지 않고 테만)
-	D.ring(c, q, BR.face, gold, 0.45)
-	D.ring(c, q, BR.face - 4.0, gold, 0.15, 0.0, TAU, 1.0)
-	for i in 12:
-		var a: float = i * TAU / 12.0
-		var d := Vector2(cos(a), sin(a))
-		var ln: float = 5.0 if i % 3 == 0 else 2.5
-		c.draw_line(q + d * (BR.face - ln), q + d * (BR.face - 0.5), Color(1.0, 0.9, 0.6, 0.8), 1.0)
+	D.fx_frame(c, g.A.fx["bell-dial"], 0, q.x, q.y, BR.face / 30.0, Color(1, 1, 1, 0.8))
 	# 바늘: 탄줄 방향과 같다 (둘이면 반대편에도)
 	var ha: float = P.DOWN + BR.sp[ph] * tm
 	for i in BR.n[ph]:
 		var d2 := Vector2(cos(ha + i * PI), sin(ha + i * PI))
 		D.streak(c, q, q + d2 * BR.hand, gold, 1.0, 2.0)
-		c.draw_circle(q + d2 * BR.hand, 2.0, Color(1, 0.95, 0.7, 0.9))
+		D.light(g, q + d2 * BR.hand, 7.0, gold, 0.8)
+		c.draw_circle(q + d2 * BR.hand, 2.0, Color(1, 0.95, 0.7, 0.9), true, -1.0, true)
 	# 짧은 시침은 천천히
 	D.streak(c, q, q + Vector2(cos(ha * 0.083 - PI / 2.0), sin(ha * 0.083 - PI / 2.0)) * 16.0, gold, 0.7, 2.5)
 	c.draw_circle(q, 2.5, Color(1, 0.95, 0.75))
@@ -334,23 +329,13 @@ static func bell_draw(c, g, e) -> void:
 	var sw: float = sin(tm * 9.0) * (0.55 if k < 0.5 else 0.12)
 	var bp := q + Vector2(0, -36.0)
 	var flash: float = clampf(1.0 - absf(k - 0.5) / 0.12, 0.0, 1.0)
-	_bell_shape(c, bp, sw, gold.lerp(Color.WHITE, flash * 0.7))
+	_bell_shape(c, g, bp, sw, flash)
 	if flash > 0.0: D.ring(c, bp + Vector2(0, 4), 8.0 + (1.0 - flash) * 10.0, gold, flash)
 
-## 작은 종 하나 (코드 그림): 위 고리에 매달려 sw 라디안 흔들린다
-static func _bell_shape(c, p: Vector2, sw: float, col: Color) -> void:
-	c.draw_set_transform(p + D.off, sw, Vector2.ONE)
-	var pts := PackedVector2Array([Vector2(-2, 0), Vector2(2, 0), Vector2(4, 5), Vector2(6, 10), Vector2(-6, 10), Vector2(-4, 5)])
-	c.draw_colored_polygon(pts, Color(col.r * 0.75, col.g * 0.6, col.b * 0.3, 0.95))
-	c.draw_line(Vector2(-1.5, 2), Vector2(-3.5, 9), Color(1, 1, 0.85, 0.8), 1.0)
-	c.draw_line(Vector2(-6, 10), Vector2(6, 10), col, 1.5)
-	c.draw_circle(Vector2(0, 11.5), 1.5, col)
-	c.draw_arc(Vector2(0, -1.5), 1.5, PI, TAU, 6, col, 1.0)
-	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	var gp := p + D.off + Vector2(0, 6)
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_circle(gp, 9.0, Color(col.r * 0.25, col.g * 0.2, col.b * 0.08), true, -1.0, true))
+## 작은 종 하나 (bell-gold): 위 고리에 매달려 sw 라디안 흔들린다. fl 은 울리는 순간의 번쩍임
+static func _bell_shape(c, g, p: Vector2, sw: float, fl: float) -> void:
+	D.fx_rot(c, g.A.fx["bell-gold"], 0, sw, p.x, p.y, Color(1.0 + fl, 1.0 + fl, 1.0 + fl * 0.8), 0.8)
+	D.light(g, p + Vector2(0, 6), 12.0 + 10.0 * fl, Color(1.0, 0.8, 0.35), 0.3 + 0.6 * fl)
 
 # 톱니 기관사: 깜빡이는 궤도를 따라 톱니가 굴러오고, 던진 렌치가 되돌아온다
 static func gearwright_1(g, e) -> void:

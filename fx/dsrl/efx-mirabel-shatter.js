@@ -1,6 +1,7 @@
 // 마법 왕국 미라벨: 거울이 깨진다. 가운데에서 하얀 금이 갈래갈래 번쩍 가고, 각진 유리 조각들이 돌며 흩어진다.
 // 조각은 돌 때마다 면이 빛을 받아 은빛·흰빛으로 번쩍였다가 보랏빛 그림자로 어두워진다(거울 조각의 반짝임). 0.75초.
 import { fit, ease, WHITE, Rng, clamp, hex, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 진짜 반투명 선 (p.line 의 알파는 망점이 되므로)
 const seg = (p, ax, ay, bx, by, c, a) => {
@@ -11,7 +12,7 @@ const seg = (p, ax, ay, bx, by, c, a) => {
 export const meta = {
   name: "DSRL mirabel shatter", desc: "A mirror shatters: white cracks flash, angular glass shards tumble outward, each facet flashing silver-white as it turns to the light and dimming to violet.",
   tags: ["dsrl", "fantasy", "mirror", "glass", "one-shot"],
-  size: [64, 66], origin: [32, 31], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [128, 132], density: 2, origin: [64, 62], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1e0e3a", "#5a3a9a", "#a884f0", "#e6dcff", "#ffffff"], seed: 4 },
 };
 
@@ -28,6 +29,7 @@ function inTri(pts, lx, ly) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

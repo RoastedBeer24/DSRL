@@ -2,6 +2,7 @@
 // 땅에 닿는 순간 달빛 금가루로 흩어진다(그 자리에서 결과대로 탄이 나간다). 0.75초.
 // 윷가락은 불투명 도트(앞면 흰 나무에 검은 눈금, 뒷면 갈색 둥근 등), 꼬리와 금가루만 진짜 알파.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,7 +12,7 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL dokkaebi yut", desc: "Four yut sticks tossed up, tumbling and flipping face/back, falling back and bursting into moonlit gold dust.",
   tags: ["dsrl", "dokkaebi", "one-shot"],
-  size: [72, 72], origin: [36, 44], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 88], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a1a08", "#8a5a2a", "#ffb84a", "#ffe08a", "#ffffff"], seed: 5 },
 };
 
@@ -34,6 +35,7 @@ function stick(p, x, y, th, s) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

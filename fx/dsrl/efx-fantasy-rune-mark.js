@@ -2,6 +2,7 @@
 // 그 안에 룬 한 자(세로 획 + 갈래 획)가 붓끝 빛으로 한 획씩 새겨진다. 고리 바깥 네 귀퉁이에 꺾쇠가 돌아 들어오며
 // 끝으로 갈수록 밝아지고, 마지막 프레임에 하얗게 차오른다(그 자리에서 터진다). 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sarc = (p, r, w, a0, a1, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -21,11 +22,12 @@ const STROKES = [[[0, -7], [0, 7]], [[0, -3], [4, -7]], [[0, -3], [-4, -7]], [[0
 export const meta = {
   name: "DSRL fantasy rune mark", desc: "A rune being carved: a small ring drawn around, then a stave rune scribed stroke by stroke with a bright nib, corner brackets turning in, brightening to white at the end.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [40, 40], origin: [20, 20], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 40], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1430", "#1f3f9a", "#5a8aff", "#b8ccff", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const hot = Math.max(0, (k - 0.6) / 0.35);                    // 끝으로 갈수록 밝게

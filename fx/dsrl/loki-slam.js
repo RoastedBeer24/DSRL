@@ -1,13 +1,15 @@
 // 로키(서리 거인): 거인의 손이 바닥을 친다. 얼음 가시가 방사형으로 솟았다가 부서져 조각으로 흩어지고 눈가루가 고리로 밀려난다. 0.65초.
 import { fit, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL loki slam", desc: "A frost giant's hand hits the ground: ice spikes burst outward, shatter into shards, and a ring of powder snow rolls away.",
   tags: ["dsrl", "aurora", "ice", "one-shot"],
-  size: [112, 96], origin: [56, 50], duration: 0.65, loop: false, fps: 30, bg: "dark",
+  size: [224, 192], density: 2, origin: [112, 100], duration: 0.65, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#14285a", "#2a78c8", "#5ad8ff", "#b8f2ff", "#ffffff"], seed: 11 },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const R = new Rng(o.seed), out = 1 - (1 - k) * (1 - k);

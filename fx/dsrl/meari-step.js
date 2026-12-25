@@ -2,11 +2,12 @@
 // 바닥에 납작한 메아리 물결(타원) 두 겹이 퍼지고, 처음에 창백한 금빛 범 발톱 자국 셋이 번쩍 긁힌다.
 // 색: palette(물결), claw(발톱)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari echo step", desc: "Flat echo ripples spreading on the floor from a footprint, with three pale gold claw scratches flashing at the start.",
   tags: ["dsrl", "dokkaebi", "impact", "one-shot"],
-  size: [34, 22], origin: [17, 11], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [68, 44], density: 2, origin: [34, 22], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"],
     claw: ["#7a6420", "#f0d890", "#fff8dc"],
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), G = fit(o.claw, 3), k = t / meta.duration;
   if (k >= 0.99) return;
   for (let r = 0; r < 2; r++) {

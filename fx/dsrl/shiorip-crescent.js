@@ -1,15 +1,17 @@
 // 시오리 낫바람(반복): 오른쪽으로 날아가는 초승달 칼바람. 앞날은 흰 날, 몸은 연파랑 → 파랑으로 식고,
 // 뒤쪽 안쪽 가장자리에서 혼불 혀가 너울거리며 떨어져 나간다. 가운데에 붉은 실 한 가닥(시오리의 붉은 끈).
 import { fit, WHITE, clamp, cycle, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL shiori crescent", desc: "A flying scythe-wind crescent facing right, looping: a white leading edge, a pale-to-blue body, soul-flame tongues flickering off its trailing hollow, a thin crimson thread inside.",
   tags: ["dsrl", "slash", "soul", "projectile", "loop"],
-  size: [28, 44], origin: [14, 22], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [56, 88], density: 2, origin: [28, 44], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#0a1030", "#2040a0", "#5a8aff", "#b0d0ff", "#ffffff"], red: "#ff4a6a" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   const cx = -10, Ro = 18, SP = 1.05;
   p.each(-12, -20, 10, 20, (x, y, sx, sy) => {

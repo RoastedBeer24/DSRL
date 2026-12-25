@@ -2,6 +2,7 @@
 // 흰 섬광 → 진홍 불덩이 무리가 부풀었다 식어 검붉은 연기로, 청록 유령불 충격 고리가 번지고, 불티와 나뭇조각이 튀어 떨어진다.
 // 색: palette(불), ghost(유령불·고리)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 반투명 1px 선 (망점 없이)
 const lineB = (p, x0, y0, x1, y1, c, a) => {
@@ -12,7 +13,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scarlet blast", desc: "A cannonball blast: white flash, crimson fireballs swelling and cooling into dark smoke, a teal ghost-fire shock ring, sparks and wood splinters flying.",
   tags: ["dsrl", "pirate", "explosion", "one-shot"],
-  size: [80, 80], origin: [40, 40], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [160, 160], density: 2, origin: [80, 80], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0810", "#8a1424", "#ff4050", "#ffa060", "#fff0c8"],
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
@@ -21,6 +22,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const F = fit(o.palette, 5), G = fit(o.ghost, 5), Wd = o.wood.map ? fit(o.wood, 2) : [0, 0], D = meta.duration;
   if (t >= D - 0.01) return;
   // 충격 고리 (청록 유령불)

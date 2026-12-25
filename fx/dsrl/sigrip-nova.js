@@ -1,11 +1,12 @@
 // 시그리 버스트 충격(한 번): 오로라 창이 하늘 끝에 닿아 터진다. 흰 섬광, 여덟 갈래 빛살(발할라의 별),
 // 오로라빛 고리 두 겹이 퍼지고, 얼음 결정 조각이 사방으로 흩어진다. 0.7초.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL sigri valhalla nova", desc: "The aurora lance bursting at the top of the sky: a white flash, an eight-point star of light rays, two aurora rings spreading, ice crystal shards scattering everywhere.",
   tags: ["dsrl", "ice", "aurora", "holy", "explosion", "one-shot"],
-  size: [112, 112], origin: [56, 56], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [224, 224], density: 2, origin: [112, 112], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1a30", "#2a5a90", "#5aa0e0", "#a8e0ff", "#ffffff"], aurora: ["#5affc0", "#40e0d0", "#b080ff"], seed: 3 },
 };
 
@@ -23,6 +24,7 @@ function bring(p, r, w, col, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, u = t / D;
   if (u >= 0.97) return;
   const AU = o.aurora.map(hex), R = new Rng(o.seed);

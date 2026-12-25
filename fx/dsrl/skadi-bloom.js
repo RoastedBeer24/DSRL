@@ -2,11 +2,12 @@
 // 가시 끝에서 조각이 튀며 반투명 눈안개가 퍼졌다 사라진다. 가운데에 박힌 화살 깃이 잠깐 보인다.
 // 색: palette(얼음, 어두운 → 밝은), navy(가시 테)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi ice bloom", desc: "Where an ice arrow strikes: a white flash, six crystal spikes bloom outward like petals, shards fly off the tips and a translucent snow haze spreads and fades.",
   tags: ["dsrl", "ice", "impact", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a"], seed: 5,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 2), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

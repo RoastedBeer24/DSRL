@@ -1,11 +1,13 @@
 // 파순: 땅에서 가시덤불이 돋는 순간 (0.6초). 원점이 바닥 가운데, 위로 자란다. 칸 폭에 맞춰 늘려 쓴다.
 import { fit, ease, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL pasun briar", desc: "Black thorny vines with crimson tips shoot up from the ground, quiver and sink.",
-  tags: ["dsrl", "thorn", "ground", "one-shot"], size: [92, 72], origin: [46, 70], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "thorn", "ground", "one-shot"], size: [184, 144], density: 2, origin: [92, 140], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#12060e", "#3a1022", "#8a1838", "#ff4a70", "#ffc0d0"] },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 1) return;
   const g = ease.outCubic(clamp(k / 0.25)), a = 1 - ease.inQuad(clamp((k - 0.6) / 0.4));

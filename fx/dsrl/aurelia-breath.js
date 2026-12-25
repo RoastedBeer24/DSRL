@@ -2,17 +2,19 @@
 // 부풀고(가까울수록 희고 멀수록 짙은 금), 안개 속에 금가루가 반짝이며 흩날리고, 가운데로 곧은 빛줄기가 먼저 뻗는다.
 // 끝 무렵 안개는 옅어지며 금가루만 남아 떨어진다. 색: palette(금, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia golden breath", desc: "A dragon's golden breath: a white flash at the mouth, a cone of gold mist billows outward (white near the mouth, deep gold far away) full of glittering gold dust, a straight bright core shoots ahead first, then the mist thins and the glitter drifts down.",
   tags: ["dsrl", "gold", "breath", "one-shot"],
-  size: [160, 150], origin: [8, 75], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [320, 300], density: 2, origin: [16, 150], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#5a3806", "#a87010", "#e8b028", "#ffe070", "#fff8d8"], half: 0.56, len: 140, seed: 9,
   },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, H = o.half, L = o.len;
   if (t >= D - 0.01) return;
   const end = 1 - ease.inQuad(clamp((t - 0.45) / 0.34));

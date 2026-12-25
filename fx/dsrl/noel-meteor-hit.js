@@ -1,6 +1,7 @@
 // 노엘의 유성이 떨어진 자리: 흰 섬광과 함께 금빛 별꼴 빛살이 터지고, 충격파 고리가 퍼지며,
 // 금빛·하늘빛 별 조각이 튀고 보랏빛 먼지가 피어오른다. 0.6초.
 import { fit, ease, Rng, clamp, WHITE, star } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TR = (p, cx, cy, r, w, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, (x, y, sx, sy) => { const d = Math.hypot(x - cx, y - cy); if (d <= r && d >= r - w) p.blendPx(sx, sy, c, a); });
 const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); for (let i = 0; i <= n; i++) p.blend(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, a); };
@@ -8,11 +9,12 @@ const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.h
 export const meta = {
   name: "DSRL noel meteor impact", desc: "A falling star lands: a white flash, gold star-shaped rays, a shockwave ring, gold and sky-blue star bits flying, violet dust rising.",
   tags: ["dsrl", "impact", "explosion", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a2a9a", "#ff8a3a", "#ffc83a", "#fff0a0", "#7ae0ff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

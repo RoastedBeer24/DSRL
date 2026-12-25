@@ -2,11 +2,12 @@
 // 충격파 고리가 흰빛 → 금 → 청금석으로 퍼지며, 여덟 갈래 빛살이 짧게 뻗는다. 성역 원·수수께끼 답 칸의 판결 때
 // 색: palette(금, 어두운 → 밝은), glyph(청금석)
 import { fit, ease, clamp, Rng, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL maite verdict ankh", desc: "Judgement flash: a big golden ankh rises and scatters into light, a shock ring spreads white to gold to lapis, eight short rays shoot out.",
   tags: ["dsrl", "desert", "holy", "one-shot"],
-  size: [80, 80], origin: [40, 40], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [160, 160], density: 2, origin: [80, 80], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#6a4a10", "#b8862a", "#ffd24a", "#fff0a8", "#ffffff"],
     glyph: ["#1a3a9a", "#4a7cff", "#8ad4ff", "#e0f4ff"], seed: 9,
@@ -29,6 +30,7 @@ const ANKH = [
 ];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.glyph, 4), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

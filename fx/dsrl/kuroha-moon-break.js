@@ -1,6 +1,7 @@
 // 흑월이 깨질 때: 검은 달에 흰 금이 번개처럼 번지고, 한 번 하얗게 번쩍인 뒤 원반이 검은 조각으로 갈라져
 // 붉은 테를 단 채 바깥으로 흩어지고, 가운데서 먹물이 왕관처럼 터져 위·옆·아래로 쏟아진다. 진홍 충격파 고리 둘. 0.9초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TA = (p, cx, cy, r, w, c, a) => p.each(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, (x, y, sx, sy) => {
   const d = Math.hypot(x - cx, y - cy); if (d <= r && d >= r - w) p.blendPx(sx, sy, c, a);
@@ -10,11 +11,12 @@ const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.h
 export const meta = {
   name: "DSRL kuroha black moon break", desc: "The black moon shatters: white cracks race across it, a white flash, the disc splits into black shards with crimson edges flying out, ink bursts out in a crown, two crimson shockwave rings.",
   tags: ["dsrl", "shadow", "explosion", "one-shot"],
-  size: [140, 140], origin: [70, 70], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [280, 280], density: 2, origin: [140, 140], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#030205", "#140a1c", "#4a1a5a", "#ff2a4a", "#ffa0b8", "#b47aff"], seed: 11 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration, R0 = 20;
   if (k >= 0.98) return;
   const R = new Rng(o.seed);

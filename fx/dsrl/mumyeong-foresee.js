@@ -2,11 +2,12 @@
 // 아몬드꼴 눈이 번쩍 뜨인다(위아래 눈꺼풀 선, 옥빛 홍채 고리, 네 갈래로 반짝이는 흰 눈동자, 눈 위 깃 속눈썹 셋).
 // 눈에서 고리가 퍼지고 흰 깃이 사방으로 흩날린 뒤, 눈이 감기며 사라진다. 망점 없이 진짜 알파.
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mumyeong foresight", desc: "The hawk's foresight: an almond eye snaps open (lid lines, jade iris ring, a four-point white glint for a pupil, three feather lashes), a ring spreads from it, white feathers scatter, the eye closes and fades.",
   tags: ["dsrl", "wind", "eye", "one-shot"],
-  size: [76, 76], origin: [38, 38], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [152, 152], density: 2, origin: [76, 76], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#12403a", "#2f9480", "#7fe0b8", "#d2fbe4", "#ffffff"], seed: 7 },
 };
 
@@ -28,6 +29,7 @@ export function feather(p, x, y, th, L, C, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration, R = new Rng(o.seed);
   if (u >= 0.97) return;
   // 눈이 뜨이는 정도: 번쩍 떴다가(살짝 넘침) 머물고, 끝에 감긴다

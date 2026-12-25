@@ -1,15 +1,17 @@
 // 리베타: 비행운 증기 덩이 (0.9초). 복엽기 배기관과 날개 끝에서 줄줄이 남기는 흰 김. 처음엔 작고 진한 흰 덩이가
 // 뭉게뭉게 부풀며(작은 원판 넷이 서로 다른 빠르기로) 위쪽은 밝고 아래쪽은 푸르스름한 그늘이 지고, 끝으로 갈수록 옅게 흩어진다. 망점 없이 진짜 알파
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rivetta contrail puff", desc: "A contrail puff: a small dense white blob that billows into four soft lobes, lit on top with a cool shade below, thinning away.",
   tags: ["dsrl", "steam", "smoke", "one-shot"],
-  size: [28, 28], origin: [14, 14], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [56, 56], density: 2, origin: [28, 28], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a4458", "#8a96ac", "#d4dcea", "#f4f8ff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

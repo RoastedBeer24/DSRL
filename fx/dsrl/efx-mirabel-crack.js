@@ -1,6 +1,7 @@
 // 마법 왕국 미라벨 바닥 '깨지는 거울': 하늘 자체가 거울처럼 금이 간다. 가운데에서 꺾인 금이 여덟 갈래로 빠르게 뻗고,
 // 갈래마다 잔가지가 돋으며, 금과 금 사이를 거미줄 같은 동심 금이 잇는다. 하얗게 번쩍였다가 보랏빛으로 식으며 사라진다. 1.1초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 진짜 반투명 선 (p.line 의 알파는 망점이 되므로)
 const seg = (p, ax, ay, bx, by, c, a) => {
@@ -11,11 +12,12 @@ const seg = (p, ax, ay, bx, by, c, a) => {
 export const meta = {
   name: "DSRL mirabel crack", desc: "The sky cracks like a mirror: jagged cracks race out in eight branches with twigs, joined by spiderweb rings; a white flash cooling to violet before it fades.",
   tags: ["dsrl", "fantasy", "mirror", "crack", "one-shot"],
-  size: [150, 150], origin: [75, 75], duration: 1.1, loop: false, fps: 30, bg: "dark",
+  size: [300, 300], density: 2, origin: [150, 150], duration: 1.1, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1e0e3a", "#5a3a9a", "#a884f0", "#e6dcff", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

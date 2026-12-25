@@ -1,15 +1,17 @@
 // 오로라 빙하 성채: 수정이 깨진다. 하얀 금이 번쩍 가고, 각진 얼음 파편이 돌며 흩어지고,
 // 옅은 서리 김이 남았다가 사라진다. 서리 결계가 깨질 때, 눈덩이가 부서질 때(흰 변형) 등. 0.55초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurora shatter", desc: "A crystal shatters: a white crack flash, angular ice shards tumbling outward, a thin frost mist that lingers and fades.",
   tags: ["dsrl", "aurora", "ice", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c2a4a", "#2f7fcc", "#7fd0f0", "#d8f4ff", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const R = new Rng(o.seed);

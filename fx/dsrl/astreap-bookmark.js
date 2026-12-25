@@ -1,15 +1,17 @@
 // 아스트레아 책갈피(반복, 오른쪽으로 날아감): 남보라 비단 책갈피 끈. 머리에 금빛 초승달 장식이 달려 있고,
 // 끈 꼬리는 둘로 갈라져 물결치며 뒤로 흐른다. 끈에는 금실 별 자수. 0.4초.
 import { fit, WHITE, clamp, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea bookmark", desc: "A flying indigo silk bookmark ribbon heading right, a gold crescent charm at its head, the forked tail rippling behind, gold star stitches along the ribbon.",
   tags: ["dsrl", "library", "projectile", "loop"],
-  size: [44, 18], origin: [32, 9], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [88, 36], density: 2, origin: [64, 18], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1c1840", "#3a3090", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = (t / meta.duration) * Math.PI * 2;
   // 끈: 머리(x=0)에서 뒤로 28, 폭 4 → 꼬리에서 갈라진다
   for (let x = 0; x > -30; x--) {

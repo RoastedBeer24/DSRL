@@ -214,7 +214,7 @@ static func update(g, p, dt: float) -> void:
 					r.t = 0.0
 					var col: Color = _col(r)
 					g.add_shot({"x": r.dx, "y": r.dy - 6.0, "ang": -PI / 2.0, "sp": 420.0, "dmg": r.dmg, "r": 3.0, "owner": p.idx, "src": "relic",
-						"draw": func(c, s): _draw_bolt(c, s, col)})
+						"draw": func(c, s): _draw_bolt(c, g, s, col)})
 			"dashtrail":
 				if p.dash_t > 0.0 and r.t > 0.03:
 					r.t = 0.0
@@ -279,17 +279,14 @@ static func _orb(g, p, r: Dictionary, i: int) -> Vector2:
 
 static func _shard(g, p, x: float, y: float, ang: float, dmg: float, col: Color, sp: float, sz := 3.0) -> Dictionary:
 	return g.add_shot({"x": x, "y": y, "ang": ang, "sp": sp, "dmg": dmg, "r": sz + 1.0, "turn": 7.0, "range": 320.0, "life": 2.2,
-		"owner": p.idx, "src": "relic", "sz": sz, "draw": func(c, s): _draw_orb(c, Vector2(s.x, s.y), s.sz, col)})
+		"owner": p.idx, "src": "relic", "sz": sz, "draw": func(c, s): _draw_orb(c, g, Vector2(s.x, s.y), s.sz, col)})
 
 # ══ 그리기
-static func _draw_orb(c: CanvasItem, at: Vector2, sz: float, col: Color) -> void:
-	c.draw_circle(at, sz + 2.0, Color(col.r, col.g, col.b, 0.25))
-	c.draw_circle(at, sz, col)
-	c.draw_circle(at, maxf(1.0, sz * 0.45), Color(1, 1, 1, 0.95))
+static func _draw_orb(c: CanvasItem, g, at: Vector2, sz: float, col: Color) -> void:
+	BX._orb(c, g, at, sz, col, col.a)
 
-static func _draw_bolt(c: CanvasItem, s: Dictionary, col: Color) -> void:
-	c.draw_line(Vector2(s.x, s.y + 5.0), Vector2(s.x, s.y - 3.0), col, 2.0)
-	c.draw_line(Vector2(s.x, s.y + 2.0), Vector2(s.x, s.y - 2.0), Color.WHITE, 1.0)
+static func _draw_bolt(c: CanvasItem, g, s: Dictionary, col: Color) -> void:
+	BX.D.trail(c, g, [Vector2(s.x, s.y + 7.0), Vector2(s.x, s.y), Vector2(s.x, s.y - 4.0)], 1.5, 4.0, 0.0, 1.0, [col], 0.9)
 
 ## 적 그림 아래에 까는 것 (보스를 가리지 않게)
 static func draw_under(c: CanvasItem, g) -> void:
@@ -306,9 +303,10 @@ static func draw(c: CanvasItem, g) -> void:
 			match r.kind:
 				"bx": BX.draw(c, g, p, r)
 				"orbit":
-					for i in r.n: _draw_orb(c, _orb(g, p, r, i), r.sz, col)
+					for i in r.n: _draw_orb(c, g, _orb(g, p, r, i), r.sz, col)
 				"aura":
-					c.draw_arc(Vector2(p.x, p.y), r.r, 0.0, TAU, 40, Color(col.r, col.g, col.b, 0.35), 1.0)
+					BX.D.ring(c, Vector2(p.x, p.y), r.r, col, 0.4, 0.0, TAU, 1.4)
+					BX.D.light(g, Vector2(p.x, p.y), r.r, col, 0.14)
 				"drone":
 					var at: Vector2 = Vector2(r.get("dx", p.x), r.get("dy", p.y))
 					c.draw_rect(Rect2(at - Vector2(3, 2), Vector2(6, 4)), col)
@@ -316,10 +314,10 @@ static func draw(c: CanvasItem, g) -> void:
 				"dashtrail":
 					for x in r.list:
 						var a: float = 1.0 - x.t / x.life
-						_draw_orb(c, Vector2(x.x, x.y + sin(x.t * 20.0) * 1.5), 2.0 + 2.0 * a, Color(col.r, col.g, col.b, a))
+						_draw_orb(c, g, Vector2(x.x, x.y + sin(x.t * 20.0) * 1.5), 2.0 + 2.0 * a, Color(col.r, col.g, col.b, a))
 				"dashshot":
 					for x in r.list:
-						c.draw_circle(Vector2(x.x, x.y), 8.0, Color(col.r, col.g, col.b, 0.4 * (1.0 - x.t / 0.5)))
+						_draw_orb(c, g, Vector2(x.x, x.y), 7.0, Color(col.r, col.g, col.b, 0.7 * (1.0 - x.t / 0.5)))
 				"mine":
 					for x in r.list:
 						if x.get("mine", false):
@@ -327,21 +325,23 @@ static func draw(c: CanvasItem, g) -> void:
 							c.draw_polyline(PackedVector2Array([Vector2(x.x, x.y - 5), Vector2(x.x + 2, x.y - 1), Vector2(x.x + 5, x.y), Vector2(x.x + 2, x.y + 1),
 								Vector2(x.x, x.y + 5), Vector2(x.x - 2, x.y + 1), Vector2(x.x - 5, x.y), Vector2(x.x - 2, x.y - 1), Vector2(x.x, x.y - 5)]), Color(col.r, col.g, col.b, tw), 1.0)
 						elif x.get("boom", false):
-							c.draw_arc(Vector2(x.x, x.y), r.r * (0.4 + x.t / x.life), 0.0, TAU, 32, Color(col.r, col.g, col.b, 1.0 - x.t / x.life), 2.0)
+							BX.D.ring(c, Vector2(x.x, x.y), r.r * (0.4 + x.t / x.life), col, 1.0 - x.t / x.life, 0.0, TAU, 2.6)
+							BX.D.light(g, Vector2(x.x, x.y), r.r * 1.2, col, 0.7 * (1.0 - x.t / x.life))
 				"chain":
 					for x in r.list:
 						var a: float = 1.0 - x.t / 0.4
-						var m: Vector2 = Vector2((x.x + x.x2) / 2.0 + sin(x.t * 50.0) * 6.0, (x.y + x.y2) / 2.0)
-						c.draw_polyline(PackedVector2Array([Vector2(x.x, x.y), m, Vector2(x.x2, x.y2)]), Color(col.r, col.g, col.b, a), 2.0)
-						c.draw_polyline(PackedVector2Array([Vector2(x.x, x.y), m, Vector2(x.x2, x.y2)]), Color(1, 1, 1, a), 1.0)
+						var d := Vector2(x.x2 - x.x, x.y2 - x.y)
+						BX.D.strip(c, g.A.fx["strip-bolt"], Vector2(x.x, x.y), d.angle(), d.length(), 16.0, floorf(x.t * 30.0) * 47.0, Color(col.lerp(Color.WHITE, 0.45), a))
+						BX.D.halo(g, Vector2(x.x, x.y), d.angle(), d.length(), 20.0, col, 0.6 * a)
 				"mark":
 					for x in r.list:
 						var a: float = 1.0 - x.t / 0.8
 						var rr: float = 26.0 - 10.0 * x.t / 0.8
-						c.draw_arc(Vector2(x.x, x.y), rr, 0.0, TAU, 32, Color(col.r, col.g, col.b, a), 1.5)
-						c.draw_line(Vector2(x.x - rr - 4.0, x.y), Vector2(x.x + rr + 4.0, x.y), Color(col.r, col.g, col.b, a), 1.0)
-						c.draw_line(Vector2(x.x, x.y - rr - 4.0), Vector2(x.x, x.y + rr + 4.0), Color(col.r, col.g, col.b, a), 1.0)
+						BX.D.ring(c, Vector2(x.x, x.y), rr, col, a, 0.0, TAU, 1.8)
+						BX.D.streak(c, Vector2(x.x - rr - 4.0, x.y), Vector2(x.x + rr + 4.0, x.y), col, a, 1.2)
+						BX.D.streak(c, Vector2(x.x, x.y - rr - 4.0), Vector2(x.x, x.y + rr + 4.0), col, a, 1.2)
 				"killburst", "dashnova", "counter":
 					for x in r.list:
 						var a: float = 1.0 - x.t / 0.4
-						c.draw_arc(Vector2(x.x, x.y), x.r * (0.3 + 0.7 * x.t / 0.4), 0.0, TAU, 32, Color(col.r, col.g, col.b, a), 2.0)
+						BX.D.ring(c, Vector2(x.x, x.y), x.r * (0.3 + 0.7 * x.t / 0.4), col, a, 0.0, TAU, 2.6)
+						BX.D.light(g, Vector2(x.x, x.y), x.r * 1.1, col, 0.5 * a)

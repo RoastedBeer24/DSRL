@@ -2,15 +2,17 @@
 // 우산 끝이 그리는 물의 호가 앞쪽으로 휙 퍼지며 얇아지고, 그 호에서 물보라 줄기가 가늘게 튀어 나가며 떨어진다.
 // 둥근 알갱이는 쓰지 않는다(빗방울 탄과 헷갈리지 않게). 0.42초. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL youkai rain flick", desc: "An umbrella shaken forward: a thin arc of water sweeps out and thins, fine spray streaks fly off it and fall away.",
   tags: ["dsrl", "water", "one-shot"],
-  size: [52, 52], origin: [10, 26], duration: 0.42, loop: false, fps: 30, bg: "dark",
+  size: [104, 104], density: 2, origin: [20, 52], duration: 0.42, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1a3a", "#2a5ab0", "#5aa8ff", "#b8e4ff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

@@ -1,13 +1,15 @@
 // 시페르비아: 별이 쌀알로 갈라질 때 (0.4초). 원점이 별 가운데. 금빛 네 갈래 반짝임과 작은 금가루.
 import { fit, ease, WHITE, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL siferbia star split", desc: "A golden four-point twinkle pops where the star splits, with a pinch of gold dust.",
-  tags: ["dsrl", "spark", "gold", "one-shot"], size: [32, 32], origin: [16, 16], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "spark", "gold", "one-shot"], size: [64, 64], density: 2, origin: [32, 32], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#8a5a10", "#e8c060", "#fff0b0", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 1) return;
   const a = 1 - ease.inQuad(k), L = 2 + 9 * Math.sin(Math.min(1, k / 0.6) * Math.PI);

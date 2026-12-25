@@ -2,15 +2,17 @@
 // 입가는 흰빛으로 끓고, 바깥으로 갈수록 노랑 → 주황 → 진홍으로 식으며 가장자리가 너울대고 끝이 연기처럼 흩어진다.
 // 불덩이 결이 입에서 밖으로 굴러 나가고(이음매 없는 흐름), 불티가 튄다. spread·len 으로 부채의 폭·길이를 바꾼다(청염 변형).
 import { fit, WHITE, clamp, tileNoise, tileFbm } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna fire breath", desc: "A short cone of dragon fire breathed to the right, looping: white boiling at the mouth, cooling to yellow, orange and crimson outward, wavering edges, billows rolling outward seamlessly, sparks.",
   tags: ["dsrl", "fire", "dragon", "breath", "cone", "loop"],
-  size: [132, 104], origin: [6, 52], duration: 0.4, loop: true, fps: 24, bg: "dark",
+  size: [264, 208], density: 2, origin: [12, 104], duration: 0.4, loop: true, fps: 24, bg: "dark",
   options: { palette: ["#3a0808", "#b0181e", "#ff5a1e", "#ffa030", "#ffe070", "#fff8d0"], spread: 0.42, len: 118, seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = t / meta.duration, S = o.spread, L = o.len;
   const H = Math.ceil(Math.tan(S + 0.12) * L) + 2;
   p.each(-2, -H, L + 6, H, (x, y, sx, sy) => {

@@ -1,15 +1,17 @@
 // 마법 왕국 미라벨: 거울이 빛을 되받아치는 순간의 반짝임. 흰 점이 번쩍이며 긴 가로·세로 빛살과 짧은 대각 빛살이 뻗고,
 // 납작한 은빛 고리가 퍼지며, 작은 반짝이 셋이 늦게 깜빡인다. 광선이 꺾이는 점, 탄이 반사되는 점, 거울이 맺히는 점에. 0.45초.
 import { fit, ease, WHITE, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mirabel glint", desc: "A mirror glint: a white point flashes, long horizontal and vertical rays with short diagonals shoot out, a flat silver ring spreads and three tiny sparkles blink late.",
   tags: ["dsrl", "fantasy", "mirror", "sparkle", "one-shot"],
-  size: [36, 36], origin: [18, 18], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [36, 36], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1450", "#6a44b0", "#b48aff", "#e6dcff", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   // 빛살: 빠르게 뻗고 천천히 가늘어진다

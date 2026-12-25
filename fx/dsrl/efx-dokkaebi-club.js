@@ -2,17 +2,19 @@
 // 끝에서 '뚝딱' 하고 팔방 별빛이 터지며 금가루가 튄다(그때 주머니가 날아간다). 오른쪽을 본다. 0.55초.
 // 궤적은 진짜 알파 띠(앞쪽 흰 날 → 금빛 → 주황 꼬리), 별빛은 여덟 갈래 빛줄기.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dokkaebi club", desc: "A golden club swing: a half-moon smear sweeping down, then a starburst 'ttukddak' at its end with gold dust flicked out. Faces right.",
   tags: ["dsrl", "dokkaebi", "melee", "one-shot"],
-  size: [64, 64], origin: [24, 30], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [48, 60], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a1a08", "#c86a1a", "#ffb84a", "#ffe89a", "#ffffff"], seed: 6 },
 };
 
 const A0 = -2.3, A1 = 0.55, SW = 0.16, RAD = 17;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

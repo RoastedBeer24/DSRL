@@ -3,6 +3,7 @@
 // 가로로 찢긴 글리치 조각(초록·자홍·흰색의 가는 막대)이 좌우로 튀어 나가며 옅어진다. 첫 프레임은 흰 세로 섬광.
 // 망점 없이 진짜 알파. 바깥 번짐은 게임이 더한다.
 import { ease, WHITE, Rng, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const GREEN = hex("#3dff8a"), GREEN_D = hex("#0e8a4a"), MAG = hex("#ff3df0"), MAG_D = hex("#8a1a80");
 const sring = (p, cx, r, w, c, a) => p.each(cx - r - w - 1, -r - w - 1, cx + r + w + 1, r + w + 1, (x, y, sx, sy) => {
@@ -13,11 +14,12 @@ const sring = (p, cx, r, w, c, a) => p.each(cx - r - w - 1, -r - w - 1, cx + r +
 export const meta = {
   name: "DSRL fa00p glitch", desc: "A chromatic-aberration burst for a sandevistan-style dash: green and magenta rings split apart, torn horizontal glitch slivers fly sideways, a white vertical flash first.",
   tags: ["dsrl", "dash", "glitch", "one-shot"],
-  size: [80, 56], origin: [40, 28], duration: 0.36, loop: false, fps: 30, bg: "dark",
+  size: [160, 112], density: 2, origin: [80, 56], duration: 0.36, loop: false, fps: 30, bg: "dark",
   options: { seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const D = meta.duration, k = t / D;
   if (k >= 0.96) return;
   const R = new Rng(o.seed);

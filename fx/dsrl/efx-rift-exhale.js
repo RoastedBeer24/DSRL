@@ -1,6 +1,7 @@
 // 니힐: 들이쉰 공허를 하얀 조각으로 내쉴 때 (보스 몸에서). 하얀 섬광, 흰 테에서 보랏빛으로 식는 고리가 퍼지고,
 // 가늘고 날카로운 빛 조각(쐐기)이 사방으로 튀어 나가 감속하며 돈다. 0.6초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL rift exhale", desc: "A void exhaled as white shards: a white flash, a ring cooling from white to violet, thin sharp slivers flung out, braking and spinning.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [92, 92], origin: [46, 46], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [184, 184], density: 2, origin: [92, 92], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#08000e", "#3a1470", "#b47aff", "#e6ccff", "#ffffff"], seed: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

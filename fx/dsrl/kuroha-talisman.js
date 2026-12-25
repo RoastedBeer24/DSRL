@@ -2,11 +2,12 @@
 // 코하쿠의 흰 부적과 반대로 종이는 어둡고, 테두리와 글씨가 붉게 달아올라 빛을 낸다. 둘레에 진짜 알파의 붉은 빛 테 한 칸,
 // 뒤로는 보랏빛 그을음 잔상 두 겹과 흩어지는 검은 재 몇 점. 움직임: 글씨를 따라 흐르는 흰 띠와 테의 맥동.
 import { fit, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL kuroha talisman", desc: "A black ofuda flying right: dark paper with a smouldering crimson rim and burning red curse glyphs, a translucent red halo, violet soot afterimages and a few ash flecks. Seamless loop.",
   tags: ["dsrl", "projectile", "loop", "shadow"],
-  size: [36, 16], origin: [25, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [72, 32], density: 2, origin: [50, 16], duration: 0.4, loop: true, fps: 20, bg: "dark",
   // 종이 어둠, 종이, 종이 밝은 면, 붉은 테, 글씨, 그을음(보라)
   options: { palette: ["#0c0710", "#1e1226", "#3a2840", "#ff3a5a", "#ff9ab0", "#7a3aa0"] },
 };
@@ -22,6 +23,7 @@ function glyph(x, y) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);
   const band = -8 + k * 16;
   paint(p, -25, -8, 11, 8, (fx, fy) => {

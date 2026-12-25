@@ -1,17 +1,19 @@
 // 용암 용의 둥지: 용암이 분출한다. 용암 수면이 하얗게 달아오르며 부풀고, 위로 용암 물줄기와 덩어리가 솟구쳐
 // 포물선으로 떨어지고, 검은 연기가 오른다. 위를 본다(바닥이 아래). 이그나 불기둥이 솟는 순간, 거북 연쇄 분화. 0.8초.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dragon erupt", desc: "A lava eruption facing up: the lava surface swells white-hot, a fountain of lava jets and globs bursts up and falls back in arcs, black smoke rises.",
   tags: ["dsrl", "dragon", "lava", "one-shot"],
-  size: [96, 80], origin: [48, 68], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [192, 160], density: 2, origin: [96, 136], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0a08", "#a8240e", "#ff6a1a", "#ffb43a", "#fff0a0"], seed: 3 },
 };
 
 const SMOKE = hex("#2a1a1e"), SMOKE2 = hex("#4a3434");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

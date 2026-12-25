@@ -1,16 +1,18 @@
 // 네페르 순간이동(떠남): 몸이 금빛 빛기둥으로 하얗게 타오르다가 빛가루와 모래알로 흩어져 위로 흩날린다.
 // 발밑에 짧은 빛살 고리가 한 번 번지고, 모래알은 아래로 사르르 떨어진다. 0.45초. 중심은 기체 판정점.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer sun scatter", desc: "The body flares into a white-gold light pillar, then bursts into light motes and sand that drift upward; a short ray ring at the feet, sand trickles down.",
   tags: ["dsrl", "teleport", "sun", "one-shot"],
-  size: [44, 60], origin: [22, 32], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [88, 120], density: 2, origin: [44, 64], duration: 0.45, loop: false, fps: 30, bg: "dark",
   // 짙은 금, 금, 연금, 모래
   options: { palette: ["#b0600c", "#ffc030", "#fff0a0", "#e8b870"], seed: 21 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.98) return;
   // 빛기둥: 몸 모양의 타원이 하얗게 → 가늘어지며 사라진다

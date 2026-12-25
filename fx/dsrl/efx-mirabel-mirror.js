@@ -1,11 +1,12 @@
 // 마법 왕국 미라벨 '거울 반사': 거울 조각이 자리를 잡는다. 은 테두리가 위에서부터 양쪽으로 그어지며 타원 거울이 맺히고,
 // 보랏빛 유리 속으로 흰 반사광이 두 번 비껴 지나간 뒤 옅어진다. 긴 축이 가로(게임이 거울 면 방향으로 돌린다). 1.6초.
 import { fit, ease, WHITE, clamp, hex, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL mirabel mirror", desc: "A floating oval mirror shard forms: a silver rim traced from the top both ways, violet glass fading in, two white sheens sweeping across, then it fades. Long axis horizontal.",
   tags: ["dsrl", "fantasy", "mirror", "one-shot"],
-  size: [40, 22], origin: [20, 11], duration: 1.6, loop: false, fps: 30, bg: "dark",
+  size: [80, 44], density: 2, origin: [40, 22], duration: 1.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0c34", "#4a2a8a", "#9a6ae0", "#e2d4ff", "#ffffff"], seed: 1 },
 };
 
@@ -13,6 +14,7 @@ const RX = 14, RY = 6;
 const SIL = [hex("#5a5e7e"), hex("#a8aed0"), hex("#e4e8fa")];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.98) return;
   const form = clamp(t / 0.28);                         // 테두리가 그어지는 정도

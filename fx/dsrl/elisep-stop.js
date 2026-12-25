@@ -2,15 +2,17 @@
 // 테가 12시에서부터 시계 방향으로 그어지며, 열두 시 표시가 바깥에서 차례로 날아와 박힌다(흰 꼬리).
 // 마지막에 판 전체가 하얗게 '찰칵' 번쩍인 뒤 옅어진다(그 뒤는 반복 시계판 elisep-dial 이 잇는다). 0.55초.
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL elisep stop", desc: "Time stop cast: a white flash and a ring snapping out to the dial rim, the rim drawn clockwise from twelve, hour marks flying in one by one, then a white click-flash across the face.",
   tags: ["dsrl", "clock", "time", "one-shot"],
-  size: [150, 150], origin: [75, 75], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [300, 300], density: 2, origin: [150, 150], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1606", "#8a5214", "#e0a03a", "#ffe08a", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, R = 60;
   if (k >= 0.97) return;
   const click = clamp((t - 0.4) / 0.12);                     // 마지막 번쩍임 0→1

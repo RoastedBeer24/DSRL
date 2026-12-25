@@ -2,6 +2,7 @@
 // 아래(원점)에서 창백한 손이 물결처럼 솟아올라 손가락 다섯이 위로 뻗고, 끝에 혼불 같은 빛이 맺힌 뒤
 // 0.95초쯤(혼이 솟는 순간) 손이 쥐듯 오므라들며 흩어진다. 1.2초. 가운데 하양 → 연파랑 → 파랑, 둘레는 옅게.
 import { fit, ease, WHITE, Rng, clamp, noise2 } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 매끈한 굵은 선: (x0,y0)→(x1,y1), 굵기 w0→w1, 밝기는 선 가운데가 진하다
 const stroke = (p, x0, y0, x1, y1, w0, w1, C, a) => {
@@ -21,11 +22,12 @@ const stroke = (p, x0, y0, x1, y1, w0, w1, C, a) => {
 export const meta = {
   name: "DSRL underworld hand", desc: "A pale ghost hand surging up from the bottom edge, five fingers reaching with soul lights at their tips, then clenching and dispersing.",
   tags: ["dsrl", "ghost", "hand", "soul", "one-shot"],
-  size: [48, 96], origin: [24, 92], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [96, 192], density: 2, origin: [48, 184], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1030", "#2848a8", "#6a9aff", "#c0d8ff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.98) return;
   const R = new Rng(o.seed), sd = o.seed * 5;

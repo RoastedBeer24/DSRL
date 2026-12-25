@@ -1,11 +1,12 @@
 // 홍란 도약 '뚝딱!': 방망이가 내려찍힌 자리. 세로 흰 섬광이 번쩍하고, 납작한 금빛·붉은 충격 고리 두 겹이 바닥을 따라 퍼지며,
 // 양옆으로 흙먼지 김이 밀려나고, 별 반짝임과 엽전 부스러기가 위로 튀었다 떨어진다. 0.5초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL hongran club slam", desc: "A dokkaebi club slam on landing: a vertical white flash, two flat gold and red shock rings spread along the ground, dust puffs push sideways, star glints and coin flecks hop up and fall.",
   tags: ["dsrl", "dokkaebi", "impact", "one-shot"],
-  size: [80, 52], origin: [40, 32], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [160, 104], density: 2, origin: [80, 64], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#6a1a3a", "#e0483e", "#ffc44a", "#fff0a8", "#8a6a9a"], seed: 11 },
 };
 
@@ -14,6 +15,7 @@ const RING = (p, R, th, c, a, sq) => p.each(-R - 2, -R * sq - 2, R + 2, R * sq +
 });
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

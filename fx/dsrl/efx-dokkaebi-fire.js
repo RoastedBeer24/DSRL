@@ -2,6 +2,7 @@
 // 끝에 위로 휙 꺼지며 불티를 남긴다. 홍란 '나와라 뚝딱'의 도깨비불, 니힐 차원 등. 1.2초.
 // 불꽃은 흰 심지 → 밝은 청록 → 푸른 몸 → 보랏빛 가장자리, 가장자리는 진짜 알파.
 import { fit, ease, WHITE, Rng, clamp, noise2 } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL dokkaebi fire", desc: "A dokkaebi wisp-fire lights: a small flash, a blue ghost flame swells and flickers, then flicks upward and goes out leaving embers.",
   tags: ["dsrl", "dokkaebi", "fire", "one-shot"],
-  size: [36, 48], origin: [18, 32], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [72, 96], density: 2, origin: [36, 64], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1450", "#2a4ac8", "#3ac8ff", "#a8fff4", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   const R = new Rng(o.seed);

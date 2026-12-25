@@ -2,16 +2,18 @@
 // 먹빛 아몬드꼴 틈이 번쩍 벌어지고, 보라 홍채 속 세로로 찢어진 눈동자가 좌우를 훑은 뒤 가운데에 멎는다.
 // 둘레에서는 여덟 가닥 실이 안쪽으로 조여 들고 점선 고리가 좁혀진다(깃이 모여들 자리). 끝에 눈이 감기며 흰 금 한 줄이 남는다.
 import { fit, WHITE, clamp, ease, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir seeing eye", desc: "A dark almond slit snaps open on the field: violet iris with a vertical slit pupil that darts left and right then settles, eight threads and a dashed ring tighten around it, then the lid shuts leaving a white line.",
   tags: ["dsrl", "rift", "eye", "telegraph", "one-shot"],
-  size: [76, 76], origin: [38, 38], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [152, 152], density: 2, origin: [76, 76], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0f3a", "#5a2ea8", "#b47aff", "#e8dcff", "#ffffff"] },
 };
 const INK = "#0a0518";
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration;
   if (u >= 0.985) return;
   const open = ease.outBack(clamp(u / 0.18)) * (1 - ease.inCubic(clamp((u - 0.86) / 0.11)));

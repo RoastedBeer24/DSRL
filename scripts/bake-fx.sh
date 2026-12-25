@@ -12,6 +12,7 @@ PFX="$ROOT/.pixelfx"
 [ -f "$PFX/tools/render.mjs" ] || "$ROOT/scripts/setup-pixelfx.sh"
 mkdir -p "$PFX/src/fx/dsrl" "$ROOT/assets/fx"
 cp "$ROOT"/fx/dsrl/*.js "$PFX/src/fx/dsrl/"
+cp -r "$ROOT/fx/dsrl/lib" "$PFX/src/fx/dsrl/"
 cd "$PFX"
 # 원본의 meta 에 density: 2 가 있으면 시트 정보에도 적는다. 게임은 그만큼 줄여 그려 2배로 곱게 보인다 (draw.gd)
 put_density() {
@@ -25,18 +26,33 @@ PY
 }
 names=("$@")
 [ ${#names[@]} -gt 0 ] || names=($(cd "$ROOT/fx/dsrl" && ls *.js | sed 's/\.js$//'))
-for n in "${names[@]}"; do
-  if [ -f "$ROOT/fx/dsrl/$n.js" ]; then
-    node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
-    cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
-    put_density "$n" "$ROOT/assets/fx/$n.json"
-    echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
-  fi
-done
+bake_one() {
+  local n="$1"
+  [ -f "$ROOT/fx/dsrl/$n.js" ] || return 0
+  node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
+  cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
+  put_density "$n" "$ROOT/assets/fx/$n.json"
+  echo "구움: $n  (확인용 시트: $PFX/records/dsrl/$n/contact.png)"
+}
+bake_variant() {
+  local v="$1" from="$2" opts="$3" od="$PFX/records/variants/$1"
+  rm -rf "$od"; mkdir -p "$od"
+  node tools/render.mjs "dsrl/$from" --sheet --all --zoom 3 --opts "$opts" --out "$od" >/dev/null
+  cp "$od/dsrl/$from/$from.png" "$ROOT/assets/fx/$v.png"
+  cp "$od/dsrl/$from/$from.json" "$ROOT/assets/fx/$v.json"
+  put_density "$from" "$ROOT/assets/fx/$v.json"
+  echo "구움(변형): $v ← $from  (확인용 시트: $od/dsrl/$from/contact.png)"
+}
+# 넷씩 동시에 굽는다. 하나라도 실패하면 멈춘다
+pids=()
+slot() { if [ ${#pids[@]} -ge 4 ]; then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi; }
+drain() { local q; for q in ${pids[@]+"${pids[@]}"}; do wait "$q"; done; pids=(); }
+for n in "${names[@]}"; do slot; bake_one "$n" & pids+=($!); done
+drain
 # 색 변형: 이름으로 준 원본의 변형, 또는 이름으로 준 변형 자체
 VJ="$ROOT/fx/dsrl"
 if ls "$VJ"/variants*.json >/dev/null 2>&1; then
-  python3 - "$VJ" "${names[@]}" <<'PY' | while IFS=$'\t' read -r v from opts; do
+  while IFS=$'\t' read -r v from opts; do slot; bake_variant "$v" "$from" "$opts" & pids+=($!); done < <(python3 - "$VJ" "${names[@]}" <<'PY'
 import json, sys, glob
 vs = {}
 for f in sorted(glob.glob(sys.argv[1] + "/variants*.json")): vs.update(json.load(open(f)))
@@ -46,15 +62,11 @@ for v, d in vs.items():
     if v in want or d["from"] in want:
         print(v, d["from"], json.dumps(d.get("opts", {})), sep="\t")
 PY
-    od="$PFX/records/variants/$v"
-    rm -rf "$od"; mkdir -p "$od"
-    node tools/render.mjs "dsrl/$from" --sheet --all --zoom 3 --opts "$opts" --out "$od" >/dev/null
-    cp "$od/dsrl/$from/$from.png" "$ROOT/assets/fx/$v.png"
-    cp "$od/dsrl/$from/$from.json" "$ROOT/assets/fx/$v.json"
-    put_density "$from" "$ROOT/assets/fx/$v.json"
-    echo "구움(변형): $v ← $from  (확인용 시트: $od/dsrl/$from/contact.png)"
-  done
+)
+  drain
 fi
+# 프레임의 빈 여백을 잘라 다시 담는다 (이미 자른 시트는 건너뛴다)
+python3 "$ROOT/scripts/trim-fx.py"
 # 빛 번짐(블룸) 그림도 다시 만든다
 python3 "$ROOT/scripts/make-glow.py"
 # Godot 가져오기 (새 그림의 .import). 잠금 안에서 돌려 동시에 두 번 가져오지 않는다

@@ -1,15 +1,17 @@
 // 네페르 순간이동(나타남): 사방에서 빛가루가 한 점으로 모여들고 위에서 가는 햇살 기둥이 내리꽂힌 뒤,
 // 하얗게 번쩍이며 빛살 여덟과 금빛 테(반지름 약 28, 나타나는 섬광의 피해 범위)가 퍼진다. 0.4초. 중심은 기체 판정점.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer sun gather", desc: "Light motes rush to a point while a thin sunbeam drops from above, then a white flash with eight rays and a gold ring spreading to radius ~28.",
   tags: ["dsrl", "teleport", "sun", "one-shot"],
-  size: [64, 80], origin: [32, 48], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [128, 160], density: 2, origin: [64, 96], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#b0600c", "#ffc030", "#fff0a0", "#5ae8d8"], seed: 33 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, R = new Rng(o.seed), POP = 0.3;
   if (k >= 0.98) return;
   if (k < POP) {

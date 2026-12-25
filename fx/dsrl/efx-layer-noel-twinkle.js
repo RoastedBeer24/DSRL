@@ -2,6 +2,7 @@
 // 0~0.15 작은 빛점이 톡 튀며 네 갈래 빛살이 뻗고, 그 뒤 천천히 돌며 빛살이 길어졌다 줄었다 숨 쉰다. 둘레에 작은 반짝이 셋이 돈다.
 // 0.85~1.0 빛살이 짧게 조였다가 하얗게 번쩍이며 둥근 테가 퍼진다(그 순간 별이 터진다). 1.15초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, seg, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const ray = (p, ang, len, c, a) => {
   const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -15,11 +16,12 @@ const sring = (p, R, w, c, a) => p.each(-R - w, -R - w, R + w, R + w, (x, y, sx,
 export const meta = {
   name: "DSRL noel twinkle", desc: "A star twinkle: a point of light pops, four rays reach out and slowly turn and breathe with three tiny sparkles orbiting, then the rays pinch in and it flashes white with an expanding thin ring.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [36, 36], origin: [18, 18], duration: 1.15, loop: false, fps: 30, bg: "dark",
+  size: [72, 72], density: 2, origin: [36, 36], duration: 1.15, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a2a0a", "#8a6a1a", "#ffd24a", "#fff0a0", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const pop = ease.outBack(seg(t, 0, 0.15));

@@ -2,15 +2,17 @@
 // 날카로운 초승달 검기가 위에서 아래로 한 번에 그어진다: 바깥 날은 하얗고 안쪽으로 푸르게 옅어지며 양끝이 바늘처럼 가늘다.
 // 그은 뒤 앞으로 조금 밀리며 뒤에서부터 사라지고, 날 끝에서 반짝임 두셋. 0.3초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL fantasy slash", desc: "A sword-arc slash facing right: a sharp crescent swept top to bottom, white edge to blue inside, needle tips, vanishing from the back, a couple of glints.",
   tags: ["dsrl", "melee", "one-shot"],
-  size: [48, 56], origin: [10, 28], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [96, 112], density: 2, origin: [20, 56], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1430", "#1f3f9a", "#5a8aff", "#b8ccff", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.95) return;
   const R = new Rng(o.seed);

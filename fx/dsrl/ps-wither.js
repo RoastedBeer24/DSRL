@@ -1,11 +1,13 @@
 // 파순: 쫓아오던 꽃잎이 시드는 순간 (0.4초). 색이 바래며 부스러져 내린다.
 import { fit, ease, clamp, rand, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL pasun wither", desc: "A pink petal loses its colour and crumbles into falling dust.",
-  tags: ["dsrl", "petal", "fade", "one-shot"], size: [24, 28], origin: [12, 10], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "petal", "fade", "one-shot"], size: [48, 56], density: 2, origin: [24, 20], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a2430", "#8a5a70", "#ff9cc4", "#fff0f6"] },
 };
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 1) return;
   const f = ease.inQuad(k);

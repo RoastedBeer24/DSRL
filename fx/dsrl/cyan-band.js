@@ -2,11 +2,12 @@
 // 1~2px 높이의 가는 주사선 토막들이 좌우로 어긋나 밀리고(분홍·청록 색 분리), 사이사이 흰 토막이 번쩍이며,
 // 몇 프레임마다 모양이 확 바뀐다(지직). 진짜 알파로 옅게만 그려 아래 탄·기체를 가리지 않는다(탄은 게임이 맨 위에 그린다).
 import { fit, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL cyan glitch band", desc: "A horizontal screen tear: thin scanline slivers shoved sideways with pink and cyan split, white sparks, the shape snapping every few frames.",
   tags: ["dsrl", "scifi", "glitch", "screen", "one-shot"],
-  size: [280, 20], origin: [140, 10], duration: 0.4, loop: false, fps: 30, bg: "dark",
+  size: [560, 40], density: 2, origin: [280, 20], duration: 0.4, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#042028", "#0c6a78", "#3ee8f0", "#b4fcff", "#ffffff"],
     accent: ["#2a0620", "#8a1a62", "#ff5fc8", "#ffc4ec", "#ffffff"], seed: 4,
@@ -16,6 +17,7 @@ export const meta = {
 const hl = (p, x0, x1, y, c, a) => { for (let x = Math.max(-140, Math.round(x0)); x <= Math.min(139, Math.round(x1)); x++) p.blend(x, y, c, a); };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   // 지직: 3프레임마다 모양이 바뀐다

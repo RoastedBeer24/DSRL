@@ -2,15 +2,17 @@
 // 초승달 날이 한쪽 끝에서 반대쪽 끝으로 쓸고 지나가며 그려지고(하얀 날 끝, 분홍빛 몸, 가는 꼬리),
 // 그은 자리가 혼 부스러기로 흩어지며 사라진다. 0.5초. 날은 반지름 26 안팎, 탄 줄보다 안쪽.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL underworld scythe", desc: "A reaper's crescent facing right: the blade sweeps from one tip to the other drawing a white-edged crescent, then the cut crumbles into drifting soul dust.",
   tags: ["dsrl", "slash", "scythe", "one-shot"],
-  size: [64, 80], origin: [16, 40], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [128, 160], density: 2, origin: [32, 80], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#200a24", "#8a2a80", "#ff6ac0", "#ffc8ec", "#ffffff"], seed: 9, span: 2.3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, SP = o.span;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

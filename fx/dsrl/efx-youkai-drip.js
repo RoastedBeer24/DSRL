@@ -2,6 +2,7 @@
 // 닿은 자리에서 잔물결 고리가 차례로 번진다. 끝으로 갈수록 가운데에 물빛이 고여 밝아지고, 끝 프레임에서 터질 준비.
 // 둥근 탄처럼 보이지 않게 고리는 가늘고 옅게. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL youkai drip", desc: "A raindrop falls onto still water; thin ripples spread from where it landed one after another while light pools in the middle.",
   tags: ["dsrl", "water", "one-shot"],
-  size: [44, 72], origin: [22, 50], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [88, 144], density: 2, origin: [44, 100], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"], seed: 6 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

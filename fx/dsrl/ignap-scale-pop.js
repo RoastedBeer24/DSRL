@@ -1,14 +1,16 @@
 // 이그나(플레이어) 불꽃 비늘이 맞은 자리(한 번): 흰 섬광이 번쩍이고 비늘이 루비 조각으로 깨져 튀며, 불꽃 고리가 퍼졌다 꺼진다. 0.3초.
 import { fit, WHITE, clamp, ease, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna scale pop", desc: "A flame scale hitting: a white flash, the scale cracks into ruby shards that spin out, a thin fire ring spreads and dies, embers drift.",
   tags: ["dsrl", "fire", "dragon", "impact", "one-shot"],
-  size: [30, 30], origin: [15, 15], duration: 0.3, loop: false, fps: 30, bg: "dark",
+  size: [60, 60], density: 2, origin: [30, 30], duration: 0.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), u = t / meta.duration, R = new Rng(o.seed);
   const f = 1 - clamp(t / 0.08);
   if (f > 0) { p.disc(0, 0, 4 + 3 * f, C[4], 0.6 * f); p.disc(0, 0, 1.5 + 3 * f, WHITE, f); }

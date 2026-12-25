@@ -2,11 +2,12 @@
 // 작은 하트와 반짝임으로 흩어진다. 유혹의 눈짓·하트 낙인이 터질 때·귓속말이 나올 자리에 쓴다.
 // 색: palette(자홍, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL asmo kiss", desc: "A pink heart pops out with a white core, swells, floats up a little and bursts into tiny hearts and sparkles.",
   tags: ["dsrl", "heart", "charm", "one-shot"],
-  size: [40, 40], origin: [20, 22], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 44], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a1050", "#c0309a", "#ff5fd0", "#ffc0ec", "#ffffff"], seed: 7 },
 };
 
@@ -18,6 +19,7 @@ const heart = (x, y, s) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

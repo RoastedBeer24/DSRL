@@ -1,15 +1,17 @@
 // 실바(플레이어) 덩굴 포탑이 돋는 자리: 흙빛 빛이 들썩이며 덩굴 싹이 돌돌 말려 솟고, 잎 두 장이 퐁 펴지며
 // 연두 빛가루가 튄다. 끝에 꽃봉오리 자리가 흰빛으로 번쩍. 0.5초. (색을 곱해 시들 때도 쓴다)
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva sprout", desc: "A vine sprout pops up: a glow heaves, a curling tendril rises and unrolls, two leaves snap open, lime motes fly, a white flick where the bud forms.",
   tags: ["dsrl", "forest", "plant", "spawn", "one-shot"],
-  size: [40, 40], origin: [20, 24], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 48], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#16361a", "#2f6e22", "#5aa83a", "#a8e070", "#ffffff"], gold: ["#c86a10", "#ffb040", "#ffe8a0"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gold, 3), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

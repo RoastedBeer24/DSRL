@@ -2,11 +2,12 @@
 // 가운데에서 들쭉날쭉한(톱니) 웃음 물결 고리 둘이 하양·창백한 금빛으로 퍼지고, 처음에 하얀 초승달 웃음이 번쩍인다.
 // 색: palette(하양), gold(금빛)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari laugh beat", desc: "A jagged sawtooth laugh ripple in white and pale gold spreading from the center, with a white crescent grin flashing first.",
   tags: ["dsrl", "dokkaebi", "sound", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"],
     gold: ["#7a6420", "#f0d890", "#fff8dc"],
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), G = fit(o.gold, 3), k = t / meta.duration;
   if (k >= 0.99) return;
   for (let r = 0; r < 2; r++) {

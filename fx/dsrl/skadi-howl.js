@@ -2,15 +2,17 @@
 // 소리 물결(괄호 모양 호) 셋이 차례로 퍼지며 커지다 흐려진다. 호 끝에 하얀 서리 반짝임.
 // 색: palette(얼음, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi howl", desc: "A wolf's howl: an icy breath plume from the mouth and three sound-wave arcs spreading right one after another, fading with white frost glints at their tips.",
   tags: ["dsrl", "ice", "sound", "one-shot"],
-  size: [60, 48], origin: [10, 24], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [120, 96], density: 2, origin: [20, 48], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.02) return;
   // 입김

@@ -1,11 +1,12 @@
 // 균열의 베드르폴니르 '간파' 예고: 대시가 끝날 자리를 움켜쥐려는 발톱(한 번, 0.7초).
 // 앞발톱 셋과 뒷발톱 하나가 바깥에서 굽은 채 조여 들고, 찍힐 자리(반지름 15)의 테가 점점 붉게 깜빡인다. 끝에 발톱 끝이 맞닿으며 번쩍인다.
 import { fit, WHITE, clamp, ease, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir talon warning", desc: "Four hooked talons (three front, one hind) close in around a marked circle whose rim blinks redder and faster, ending in a flash as the tips meet.",
   tags: ["dsrl", "rift", "telegraph", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0f3a", "#5a2ea8", "#b47aff", "#e8dcff", "#ffffff"], hot: "#ff6a9a" },
 };
 const RAD = 15;
@@ -20,6 +21,7 @@ function claw(p, a, d0, len, C, al) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), u = t / meta.duration;
   const k = ease.inQuad(clamp(u / 0.92)), fin = clamp(u / 0.1);
   const bl = 0.5 + 0.5 * Math.sin(u * u * 70);

@@ -2,11 +2,12 @@
 // 분홍 꽃잎 다섯 장이 바람개비처럼 돌고(안쪽은 연분홍 → 흰빛), 가운데 호박빛 씨앗이 빛난다.
 // 뒤로 연두 꽃받침과 짧은 줄기가 끌리고, 금빛 꽃가루가 흩어진다. 반투명은 진짜 알파.
 import { fit, WHITE, clamp, cycle, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva flower seed", desc: "A tiny flying blossom, looping: five pink petals spinning like a pinwheel around a glowing amber seed, a green sepal and stem trailing behind, gold pollen falling off.",
   tags: ["dsrl", "forest", "flower", "projectile", "loop"],
-  size: [28, 18], origin: [18, 9], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [56, 36], density: 2, origin: [36, 18], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#5a1838", "#c04a80", "#ff8ac0", "#ffd0e6", "#ffffff"], leaf: ["#2a5a1a", "#7ac84a", "#c8f08a"], core: ["#c86a10", "#ffb040", "#ffe8a0"] },
 };
 
@@ -24,6 +25,7 @@ function petal(p, x, y, th, L, W, C) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), L = fit(o.leaf, 3), S = fit(o.core, 3), ph = (t / meta.duration) * Math.PI * 2;
   // 줄기와 꽃받침: 뒤로 끌린다 (살짝 흔들림)
   for (let x = -11; x <= -2; x++) {

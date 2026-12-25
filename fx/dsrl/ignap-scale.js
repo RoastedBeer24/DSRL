@@ -2,15 +2,17 @@
 // 앞이 뾰족한 둥근 비늘(검붉은 바탕 → 진홍 → 밝은 붉은 결)에 금빛 테가 두르고, 가운데 흰빛 광택이 스친다.
 // 뒤로는 비늘에서 타오르는 불꽃 꼬리(흰 → 노랑 → 주황 → 붉은 끝)가 너울대고 불티가 떨어진다.
 import { fit, WHITE, clamp, hex, mix, tileNoise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna flame scale", desc: "A ruby dragon scale flying right, looping: a pointed rounded scale (dark red base, crimson body, bright ridges) with a gold rim and a white sheen sliding over it, a flickering flame tail streaming behind and embers dropping off.",
   tags: ["dsrl", "fire", "dragon", "scale", "projectile", "loop"],
-  size: [30, 16], origin: [20, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [60, 32], density: 2, origin: [40, 16], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], gold: "#ffd870" },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = t / meta.duration, G = hex(o.gold);
   // 불꽃 꼬리: 비늘 뒤(-x)로 늘어지는 불길. 흐르는 잡음으로 너울댄다 (한 바퀴에 정확히 4칸 흘러 이음매 없음)
   p.each(-20, -6, -1, 6, (x, y, sx, sy) => {

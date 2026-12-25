@@ -2,17 +2,19 @@
 // 그 사이로 반짝이 몇 개가 튄다. 홍란 '둔갑 장터'에서 엽전이 둔갑하는 순간, 주머니가 터지는 순간 등. 0.6초.
 // 연기는 진짜 알파 원판(위쪽을 밝게), 반짝이는 십자. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dokkaebi poof", desc: "Transformation smoke: a white pop, six round puffs swelling outward and thinning, a few twinkles flicked out between them.",
   tags: ["dsrl", "dokkaebi", "smoke", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1e3e", "#6a5a8a", "#b8a8d8", "#ece4ff", "#ffffff"], spark: "#ffd86a", seed: 4 },
 };
 
 const hexn = (h) => { const v = parseInt(h.replace("#", ""), 16); return (255 << 24) | ((v & 255) << 16) | (v & 0xff00) | ((v >> 16) & 255); };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D, S = hexn(o.spark || "#ffd86a");
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

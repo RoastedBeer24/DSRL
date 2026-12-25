@@ -3,15 +3,17 @@
 // 가운데에 번들거리는 꿀 웅덩이가 잠깐 남았다가 스며든다. 방울과 웅덩이에 하얀 윤기.
 // 색: palette(꿀, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa honey splash", desc: "A sticky honey splash: a white pop, a gooey honey crown rising and slumping, fat droplets arcing out with stretched tails, a glossy puddle that lingers and soaks away.",
   tags: ["dsrl", "water", "impact", "one-shot"],
-  size: [40, 36], origin: [20, 20], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [80, 72], density: 2, origin: [40, 40], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#5a2a04", "#b0600a", "#f0a020", "#ffd060", "#fff2c0"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

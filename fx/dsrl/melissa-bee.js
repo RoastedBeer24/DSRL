@@ -3,11 +3,12 @@
 // 오른손에 아래를 겨눈 작은 금 창. 호박빛 반투명 날개 넷이 빠르게 붕붕 떨고, 날개 끝에 빛이 스친다.
 // 색: gold(어두운 → 밝은), black(줄무늬·윤곽), wing(날개)
 import { fit, WHITE, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa worker bee", desc: "A chubby worker bee guard seen from the front: gold helmet with a tiny plume, big black eyes, fluffy yellow collar, gold and black striped body ending in a black stinger, a tiny gold spear pointing down, four amber translucent wings buzzing fast.",
   tags: ["dsrl", "nature", "critter", "loop"],
-  size: [30, 30], origin: [15, 15], duration: 0.25, loop: true, fps: 24, bg: "dark",
+  size: [60, 60], density: 2, origin: [30, 30], duration: 0.25, loop: true, fps: 24, bg: "dark",
   options: {
     gold: ["#5a3006", "#b06a0c", "#ffbe30", "#ffe58a", "#fff8dc"],
     black: ["#120a04", "#2c1e10", "#4e3a22"],
@@ -19,6 +20,7 @@ export const meta = {
 const E = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const G = fit(o.gold, 5), K = fit(o.black, 3), Wg = fit(o.wing, 3), R = fit(o.red, 3);
   const ph = (t / meta.duration) * TAU;
   const by = Math.sin(ph) * 0.5;          // 날갯짓에 몸이 살짝 들썩인다

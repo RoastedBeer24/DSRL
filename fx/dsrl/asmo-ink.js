@@ -3,11 +3,12 @@
 // 얼룩은 천천히 스며들며 사라진다. 마도서에서 잉크를 털 때, 번지는 얼룩의 떨어질 자리, 바닥 연출에 쓴다.
 // 색: palette(자홍 테, 어두운 → 밝은), ink(먹빛, 어두운 → 밝은)
 import { fit, ease, WHITE, clamp, rng, noise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL asmo ink splat", desc: "A dark ink drop falls and splats: a ragged violet puddle spreads with a glowing magenta rim, droplets arc out and land as tiny stains, then the puddle soaks away.",
   tags: ["dsrl", "ink", "splash", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#5a1050", "#c0309a", "#ff5fd0", "#ffc0ec", "#ffffff"],
     ink: ["#0c0612", "#1e0c2e", "#3a1a5a", "#7a4ac0"], seed: 11,
@@ -17,6 +18,7 @@ export const meta = {
 const HIT = 0.18;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), I = fit(o.ink, 4), D = meta.duration;
   if (t >= D - 0.01) return;
   const R = rng(o.seed);

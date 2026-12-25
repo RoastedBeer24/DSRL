@@ -1,15 +1,17 @@
 // 세계수의 숲: 포자가 터진다. 퐁 하고 작은 섬광, 둥근 포자 구름이 부풀며 옅어지고, 빛나는 포자 알갱이가
 // 천천히 떠올라 흔들리다 사라진다. 실바 '포자와 덩굴'의 포자, 버섯 지휘자의 박자·버섯. 0.9초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL forest spore", desc: "A spore pop: a small flash, a round spore cloud swelling and thinning, glowing motes drifting up and swaying out.",
   tags: ["dsrl", "forest", "nature", "one-shot"],
-  size: [48, 56], origin: [24, 32], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [96, 112], density: 2, origin: [48, 64], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a04", "#8a6a1a", "#e8c050", "#fff0a8", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

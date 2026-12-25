@@ -1,15 +1,17 @@
 // 룬 검기사: 새긴 룬이 터질 때. 대각선 넷으로 가는 빛 칼날이 뻗어(룬 탄이 나가는 네 방향) 끝이 뾰족하게 사라지고,
 // 하얀 섬광과 마름모 고리가 퍼지며, 룬 조각 같은 짧은 획 몇 개가 흩어진다. 0.42초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL fantasy rune cross", desc: "A carved rune bursting: four thin light blades shoot out along the diagonals and taper away, a white flash, a diamond ring spreading, short rune fragments scattering.",
   tags: ["dsrl", "arcane", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 0.42, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 0.42, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a1430", "#1f3f9a", "#5a8aff", "#b8ccff", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

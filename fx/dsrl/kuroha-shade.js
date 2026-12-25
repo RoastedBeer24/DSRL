@@ -2,6 +2,7 @@
 // 위로 솟아 휘어지며 몸을 감싸듯 오므라든 뒤 가라앉는다. 테에는 붉은 빛이 돌고 보랏빛 티끌이 떠오른다.
 // 사라질 때와 나타날 때 같은 그림을 쓴다. 기준점은 몸 가운데. 0.45초.
 import { fit, ease, Rng, clamp, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const TE = (p, cx, cy, rx, ry, c, a) => p.each(cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (x, y, sx, sy) => {
   const dx = (x - cx) / rx, dy = (y - cy) / ry; if (dx * dx + dy * dy <= 1) p.blendPx(sx, sy, c, a);
@@ -10,11 +11,12 @@ const TE = (p, cx, cy, rx, ry, c, a) => p.each(cx - rx - 1, cy - ry - 1, cx + rx
 export const meta = {
   name: "DSRL kuroha shade", desc: "A shadow teleport: a black pool spreads under the body, shadow tendrils rise, curl inward around the body and sink back, a crimson rim and violet motes rising.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [48, 56], origin: [24, 30], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [96, 112], density: 2, origin: [48, 60], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#050308", "#1a0e22", "#4a2a6a", "#ff3a5a", "#d8b0ff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

@@ -3,6 +3,7 @@
 // 떨어지는 포탄의 그림자(어두운 타원)가 커진다. 끝에 고리가 하얗게 한 번 번쩍인다(그 순간 포탄이 터진다).
 // 색: palette(X 표·그림자 테, 진홍), ghost(고리)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 반투명 1px 선 (망점 없이)
 const lineB = (p, x0, y0, x1, y1, c, a) => {
@@ -13,7 +14,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 export const meta = {
   name: "DSRL scarlet bombard mark", desc: "A bombardment target: a teal spyglass ring tightening with four ticks, a crimson X blinking faster, the falling shot's shadow growing, a white blink at the end.",
   tags: ["dsrl", "pirate", "ui", "telegraph", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 1.0, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 1.0, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#3a0610", "#9a1828", "#ff4a5a", "#ffb0b8", "#ffffff"],
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
@@ -21,6 +22,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const S = fit(o.palette, 5), G = fit(o.ghost, 5), D = meta.duration, k = t / D;
   if (k >= 0.99) return;
   const born = ease.outCubic(clamp(t / 0.15));

@@ -1,6 +1,7 @@
 // 쿠로하의 먹물 산탄 한 방울: 오른쪽으로 날아가는 먹 덩어리. 머리는 둥글고 검게 윤이 나며 위쪽에 보랏빛 윤기,
 // 뒤로는 가늘어지며 출렁이는 먹 꼬리와, 떨어져 따라오는 작은 방울 둘. 가장자리에 붉은 기가 살짝 돈다. 반복.
 import { fit, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 진짜 알파로 칠하는 도형 (p.arc·p.ellipse·p.line 은 알파가 1 보다 작으면 망점이 된다)
 const TE = (p, cx, cy, rx, ry, c, a) => p.each(cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (x, y, sx, sy) => {
@@ -17,12 +18,13 @@ const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.h
 export const meta = {
   name: "DSRL kuroha ink shot", desc: "A glob of ink flying right: a glossy black round head with a violet sheen, a wobbling tapering ink tail and two trailing droplets, a faint crimson rim. Seamless loop.",
   tags: ["dsrl", "projectile", "loop", "liquid"],
-  size: [26, 14], origin: [19, 7], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [52, 28], density: 2, origin: [38, 14], duration: 0.3, loop: true, fps: 20, bg: "dark",
   // 먹, 먹 밝은 면, 보랏빛 윤기, 윤기 밝음, 붉은 테
   options: { palette: ["#07040b", "#1c1028", "#5a3a8a", "#c8a8ff", "#ff4a6a"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, w = Math.sin(k * Math.PI * 2);
   // 꼬리: 머리에서 뒤로 가늘어지며 위아래로 출렁인다
   for (let x = -12; x <= 0; x += 0.5) {

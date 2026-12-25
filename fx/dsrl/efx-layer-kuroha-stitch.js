@@ -3,6 +3,7 @@
 // 0.3~0.8 부적이 꽂힐 일곱 자리에 붉은 X 꿰맴이 차례로 새겨진다. 0.85~1.0 균열이 팽팽히 달아오르고,
 // 1.0 에 하얗게 번쩍이며 실이 당겨져 균열이 닫히고 먹 방울이 튄다. 1.3초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, rand, seg, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const L = 138, N = 7, GAP = 38;                                   // 균열 반 길이, 꿰맴 수와 간격 (youkai.gd KL 과 같게)
 const bline = (p, x0, y0, x1, y1, c, a) => {
@@ -19,11 +20,12 @@ const jag = (x) => {
 export const meta = {
   name: "DSRL kuroha stitch", desc: "A long jagged dimensional crack tears open from the middle, red X stitches appear along it one by one, it strains and glows, then snaps shut in a white flash with ink droplets.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [292, 44], origin: [146, 22], duration: 1.3, loop: false, fps: 30, bg: "dark",
+  size: [584, 88], density: 2, origin: [292, 44], duration: 1.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a0210", "#3a0c26", "#d0283e", "#ff8a98", "#ffffff"], seed: 1 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const open = ease.outCubic(seg(t, 0, 0.35));                    // 찢어진 길이

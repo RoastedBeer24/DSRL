@@ -1,6 +1,7 @@
 // 쿠로하의 저주 표식이 다 차서 터질 때: 붉은 원 안에 여우 눈 모양 표식이 맺혔다가 안으로 조여들고,
 // 한 번 하얗게 번쩍인 뒤 검은 조각과 붉은 불티가 사방으로 튀고, 먹빛 연기가 둥글게 번지며 사라진다. 0.6초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 // 진짜 알파로 칠하는 도형 (p.arc·p.ellipse·p.line 은 알파가 1 보다 작으면 망점이 된다)
 const TE = (p, cx, cy, rx, ry, c, a) => p.each(cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (x, y, sx, sy) => {
@@ -17,11 +18,12 @@ const TL = (p, x0, y0, x1, y1, c, a) => { const n = Math.max(1, Math.ceil(Math.h
 export const meta = {
   name: "DSRL kuroha curse pop", desc: "A curse seal bursts: a crimson ring with a fox-eye glyph tightens inward, a white flash, black shards and red sparks fly out, a ring of dark smoke spreads and fades.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [72, 72], origin: [36, 34], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 68], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0a050e", "#2a1430", "#a01a3a", "#ff3a5a", "#ffa0b8"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.98) return;
   const R = new Rng(o.seed);

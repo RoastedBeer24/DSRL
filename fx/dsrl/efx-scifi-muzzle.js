@@ -2,15 +2,17 @@
 // 첫 두 프레임에 하얀 심지와 세 갈래 가시(앞쪽 길게, 양옆 짧게), 작은 육각 고리가 번지고, 불티 두셋. 0.22초.
 // 색은 팔레트(어두운 → 밝은). 기본은 청록, 붉은 변형이 있다.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL scifi muzzle", desc: "A compact muzzle flash facing right: a white core with three spikes (long forward, short to the sides), a small hexagon ring, a couple of sparks.",
   tags: ["dsrl", "scifi", "one-shot"],
-  size: [40, 30], origin: [11, 15], duration: 0.22, loop: false, fps: 30, bg: "dark",
+  size: [80, 60], density: 2, origin: [22, 30], duration: 0.22, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.95) return;
   const R = new Rng(o.seed);

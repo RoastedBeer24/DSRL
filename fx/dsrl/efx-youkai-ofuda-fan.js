@@ -2,15 +2,17 @@
 // 먹물 붓질 한 획이 앞쪽 부채꼴로 휙 그어진다: 속은 짙은 먹, 바깥 날은 붉은 주홍, 앞날에 흰 빛.
 // 붓끝에서 붉은 불티가 몇 점 흩어진다. 0.38초. 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL youkai ofuda fan", desc: "A black-ink brush stroke swept in a forward fan with a crimson edge and a white leading glint, a few crimson sparks.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [52, 48], origin: [10, 24], duration: 0.38, loop: false, fps: 30, bg: "dark",
+  size: [104, 96], density: 2, origin: [20, 48], duration: 0.38, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#0c0410", "#3a0c26", "#d0283e", "#ff8a98", "#ffffff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

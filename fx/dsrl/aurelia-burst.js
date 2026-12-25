@@ -2,11 +2,12 @@
 // 무게에 끌려 떨어지며 빙글빙글 돌고(옆으로 서면 가는 막대), 루비·에메랄드 조각이 반짝이며 섞여 날고,
 // 금가루 먼지가 반투명하게 피어올랐다 가라앉는다. 색: palette(금, 어두운 → 밝은), gem(루비·에메랄드, 각 어두운·밝은), dust
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia hoard collapse", desc: "A heap of gold coins collapses: a white flash, coins burst out and tumble down under gravity flipping edge-on, ruby and emerald chips glitter among them, and a translucent gold dust cloud puffs up and settles.",
   tags: ["dsrl", "gold", "impact", "one-shot"],
-  size: [84, 72], origin: [42, 40], duration: 0.75, loop: false, fps: 30, bg: "dark",
+  size: [168, 144], density: 2, origin: [84, 80], duration: 0.75, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#4a2a04", "#8a5a0c", "#d09a1c", "#ffd24a", "#fff4c0"],
     gem: ["#7a0a1e", "#ff4a6a", "#0a6a3a", "#4aff9a"], dust: ["#8a6420", "#e8c070"], seed: 11,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gem, 4), U = fit(o.dust, 2), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D, end = 1 - ease.inQuad(clamp((t - 0.45) / 0.29));

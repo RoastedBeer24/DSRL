@@ -2,11 +2,12 @@
 // 가로·세로로 긴 빛살 넷과 짧은 대각 빛살 넷이 뻗었다가 살짝 돌며 줄어들고, 둘레에 작은 별가루가 흩어져 깜빡인다.
 // 색: palette(금, 어두운 → 밝은), gem(루비·에메랄드 별가루)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL aurelia glint", desc: "A jewel-like glint: a white flash with four long cross rays and four short diagonal rays that twist slightly and shrink, ringed by twinkling gold, ruby and emerald star dust.",
   tags: ["dsrl", "gold", "sparkle", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#6a4808", "#c08a18", "#ffd24a", "#fff2b0", "#ffffff"],
     gem: ["#ff3a5a", "#2adf8a"], seed: 3,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gem, 2), D = meta.duration;
   if (t >= D - 0.01) return;
   const k = t / D;

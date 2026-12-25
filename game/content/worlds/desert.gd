@@ -396,33 +396,19 @@ static func _whirl(g, e) -> void:
 # 그림(보기용) 수치: 회오리가 가로지르는 빠르기, 독 웅덩이가 남는 시간·번지는 빠르기 (임시값)
 const SS := {"tw_sp": 98.0, "pool_t": 2.6, "pool_sp": 8.0}
 
-## 모래 회오리 한 줄기 (코드 그림): 발밑은 가늘고 위로 갈수록 넓어지는 도는 모래 고리 + 둘레를 도는 모래알
-static func _twister(c, x: float, y: float, t: float, k: float) -> void:
-	var sand := Color("f0d090")
-	for i in 9:
-		var h: float = float(i) / 8.0
-		var cy: float = y + 14.0 - h * 64.0
-		var rx: float = (4.0 + h * 20.0) * k
-		var sway: float = sin(t * 5.0 + h * 3.0) * 4.0 * h
-		var ph: float = t * 11.0 + i * 0.9
-		c.draw_set_transform(Vector2(x + sway, cy) + D.off, 0.0, Vector2(1.0, 0.32))
-		c.draw_arc(Vector2.ZERO, rx, 0.0, TAU, 20, Color(sand, 0.4 * k), 4.0, true)
-		c.draw_arc(Vector2.ZERO, rx, ph, ph + 2.4, 10, Color(1.0, 0.95, 0.8, 0.9 * k), 2.0, true)
-		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-		# 띠를 도는 모래알
-		var gp := Vector2(x + sway + cos(ph) * rx, cy + sin(ph) * rx * 0.32)
-		c.draw_rect(Rect2(gp.x - 0.5, gp.y - 0.5, 1.5, 1.5), Color(1, 0.9, 0.6, k))
-	var gx := Vector2(x, y - 20.0) + D.off
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_circle(gx, 28.0 * k, Color(0.16 * k, 0.12 * k, 0.05 * k), true, -1.0, true))
+## 모래 회오리 한 줄기: 감아 도는 깔때기 그림(saha-tornado, 발밑이 y+14) + 흔들림 + 발밑 먼지빛
+static func _twister(c, g, x: float, y: float, t: float, k: float) -> void:
+	var s: Dictionary = g.A.fx["saha-tornado"]
+	var sc: float = 0.82 * k
+	D.light(g, Vector2(x, y + 8.0), 24.0 * k, Color("f0d090"), 0.35)
+	D.fx_rot(c, s, D.loop_frame(g, s, int(x * 0.02)), 0.07 * sin(t * 5.0), x, y + 14.0 - 27.0 * sc, Color(1, 1, 1, 0.92 * k), sc)
 
 ## 모래 정령 소녀가 직접 그리는 것 (양쪽): 가로지르는 회오리
 static func sandspirit_draw(c, g, _e) -> void:
 	for b in g.bul:
 		if b.dead or b.tag != "twister": continue
 		var k: float = clampf(b.t / 0.25, 0.0, 1.0) * clampf((b.fuse - b.t) / 0.3, 0.0, 1.0)
-		_twister(c, b.x, b.y, b.t, k)
+		_twister(c, g, b.x, b.y, b.t, k)
 
 ## 전갈 수인 전사가 직접 그리는 것 (양쪽): 독이 떨어진 자리에 남아 번지는 독 웅덩이와 끓는 거품
 static func scorpion_draw(c, g, _e) -> void:
@@ -430,11 +416,8 @@ static func scorpion_draw(c, g, _e) -> void:
 		if b.dead or b.tag != "pool": continue
 		var k: float = clampf(b.t / 0.2, 0.0, 1.0) * clampf((SS.pool_t - b.t) / 0.5, 0.0, 1.0)
 		var r: float = 10.0 + SS.pool_sp * b.t
-		c.draw_set_transform(Vector2(b.x, b.y) + D.off, 0.0, Vector2(1.0, 0.55))
-		c.draw_circle(Vector2.ZERO, r + 2.0, Color(0.1, 0.3, 0.05, 0.35 * k))
-		c.draw_circle(Vector2.ZERO, r, Color(0.35, 0.85, 0.2, 0.28 * k))
-		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(0.7, 1.0, 0.45, 0.7 * k), 1.0, true)
-		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+		D.fx_mat(c, g.A.fx["strip-pool"], 0, Transform2D(0.0, Vector2(r / 37.0, r * 0.55 / 25.5), 0.0, Vector2(b.x, b.y)), Color(0.55, 1.0, 0.35, 0.85 * k))
+		D.light(g, Vector2(b.x, b.y), r * 1.3, Color(0.4, 0.9, 0.2), 0.25 * k)
 		for i in 4:
 			var q: float = fmod(b.t * 1.6 + i * 0.27, 1.0)
 			var bp := Vector2(b.x + cos(i * 2.1 + b.id) * r * 0.55, b.y + sin(i * 1.7 + b.id) * r * 0.28)

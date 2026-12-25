@@ -2,11 +2,12 @@
 // 비쳐 보이는 청록 몸, 갈고리 부리(상아색), 하얗게 빛나는 눈, 머리 깃, 퍼덕이는 날개(깃 결이 보이는 부채꼴), 길게 늘어진 꼬리깃.
 // 날개 끝과 꼬리에서 유령불이 흩어져 뒤로 흐른다. 색: ghost(어두운 → 밝은), beak
 import { fit, WHITE, cycle, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL scarlet ghost parrot", desc: "A translucent teal ghost parrot flying right: hooked ivory beak, glowing white eye, crest, flapping feathered wings, long tail feathers, ghost wisps streaming behind.",
   tags: ["dsrl", "pirate", "ghost", "critter", "loop"],
-  size: [52, 44], origin: [26, 22], duration: 0.48, loop: true, fps: 25, bg: "dark",
+  size: [104, 88], density: 2, origin: [52, 44], duration: 0.48, loop: true, fps: 25, bg: "dark",
   options: {
     ghost: ["#06302e", "#14806e", "#3ef0d0", "#b0fff0", "#ffffff"],
     beak: ["#8a6a30", "#f0dca0"], seed: 2,
@@ -21,6 +22,7 @@ const lineB = (p, x0, y0, x1, y1, c, a) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const G = fit(o.ghost, 5), Bk = fit(o.beak, 2), ph = (t / meta.duration) * TAU;
   const bob = Math.round(Math.sin(ph) * 1.2);
   // ── 꼬리깃 (뒤로 길게, 셋)

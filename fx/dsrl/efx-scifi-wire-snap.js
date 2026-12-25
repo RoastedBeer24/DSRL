@@ -2,6 +2,7 @@
 // 줄이 "팅" 하고 떨리며(옆으로 출렁이다 빠르게 잦아드는 물결) 밝아지고, 하얀 빛 펄스가 줄을 따라 앞으로 달려 나가며,
 // 시작점에서 불티가 튀고 작은 고리가 번진다. 0.35초. 색은 팔레트(어두운 → 밝은). 무작위는 시드로만.
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL scifi wire snap", desc: "A wire snapping taut, facing right: the line twangs (a sideways ripple dying fast) and brightens, a white pulse races along it, sparks and a small ring at the anchor.",
   tags: ["dsrl", "scifi", "one-shot"],
-  size: [84, 30], origin: [11, 15], duration: 0.35, loop: false, fps: 30, bg: "dark",
+  size: [168, 60], density: 2, origin: [22, 30], duration: 0.35, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#14181f", "#4a5468", "#a8b4c8", "#e8eef8", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.96) return;
   const R = new Rng(o.seed);

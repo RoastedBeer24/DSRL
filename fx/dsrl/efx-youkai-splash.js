@@ -1,6 +1,7 @@
 // 가라카사 소녀: 표식이 터져 물방울 고리가 퍼질 때. 하얀 섬광 뒤 물기둥 왕관이 사방으로 튀고(가는 줄기),
 // 두 겹의 물결 고리가 빠르게 번지며 얇아진다. 0.55초. 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL youkai splash", desc: "A water burst: a white flash, a crown of thin spray streaks thrown all around, two ripple rings racing out and thinning.",
   tags: ["dsrl", "water", "one-shot"],
-  size: [64, 64], origin: [32, 32], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [128, 128], density: 2, origin: [64, 64], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06222a", "#107a8a", "#4ae8ff", "#b0f8ff", "#ffffff"], seed: 9 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

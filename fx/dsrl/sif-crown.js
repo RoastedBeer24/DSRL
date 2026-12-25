@@ -1,13 +1,15 @@
 // 시페르비아: 왕관 고리가 퍼질 때 (0.45초). 원점이 왕좌 자리. 왕관 모양 다섯 뿔의 금빛 테가 커지며 사라진다.
 import { fit, ease, WHITE, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL siferbia crown ring", desc: "A golden crown-shaped rim with five points grows out of the throne and fades.",
-  tags: ["dsrl", "ring", "gold", "one-shot"], size: [72, 72], origin: [36, 36], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  tags: ["dsrl", "ring", "gold", "one-shot"], size: [144, 144], density: 2, origin: [72, 72], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#8a5a10", "#e8c060", "#fff0b0", "#6ab8ff"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration;
   if (k >= 1) return;
   const a = 1 - ease.inQuad(k), R = 6 + 16 * ease.outCubic(k);

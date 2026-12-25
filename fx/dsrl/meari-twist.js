@@ -3,11 +3,12 @@
 // 들쭉날쭉한 금이 사방으로 뻗는다. 끝에 웃음이 다시 오므라들며 사라진다.
 // 색: palette(빛), ink(먹), split(색 분리)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL meari twist", desc: "A white flash, a huge ink grin with white teeth tearing open ear to ear, pink and ice chromatic echoes sliding apart, jagged cracks radiating.",
   tags: ["dsrl", "dokkaebi", "mask", "telegraph", "one-shot"],
-  size: [52, 36], origin: [26, 14], duration: 0.5, loop: false, fps: 30, bg: "dark",
+  size: [104, 72], density: 2, origin: [52, 28], duration: 0.5, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#24202e", "#5a5a78", "#b8bcd4", "#eef0fa", "#ffffff"],
     ink: ["#14101c", "#2a2434", "#4a4258"], split: ["#ff6a9a", "#7ae8ff"],
@@ -28,6 +29,7 @@ const grin = (x, y, w, h) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const P = fit(o.palette, 5), I = fit(o.ink, 3), S = fit(o.split, 2), k = t / meta.duration;
   if (k >= 0.99) return;
   const open = ease.outBack(clamp(k / 0.35)) * (1 - ease.inQuad(clamp((k - 0.7) / 0.3)));

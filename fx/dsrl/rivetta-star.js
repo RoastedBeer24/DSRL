@@ -1,11 +1,12 @@
 // 리베타: 에이스의 격추 표시 별 (0.9초). 바닥 패턴 '정면 돌파'에 들어설 때와 기체를 노려 급강하하기 직전.
 // 빨간 오각 별(금 테)이 크게 내리찍히듯 작아지며 박히고(하얀 한 칸), 금 고리가 퍼지고, 별 끝 다섯에서 금 반짝임이 튀고, 별은 반짝이다 사라진다
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL rivetta ace star", desc: "An ace's kill-mark star: a red five-point star with a gold rim slams in from large, a white hero frame, a golden ring spreads, sparkles fly from the five tips, then it glints and fades.",
   tags: ["dsrl", "emblem", "steampunk", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0810", "#a8141e", "#ff3a3a", "#ff9a8a", "#ffffff"], gold: ["#4a2e08", "#a8741a", "#ffcc4a", "#fff0b0", "#ffffff"], seed: 3 },
 };
 
@@ -22,6 +23,7 @@ const inStar = (x, y, R) => {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), G = fit(o.gold, 5), k = t / meta.duration;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

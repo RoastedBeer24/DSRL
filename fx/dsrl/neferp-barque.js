@@ -1,15 +1,17 @@
 // 네페르 강화 '태양의 배'(반복): 하늘을 건너는 작은 태양의 배(만제트). 양끝이 연꽃 봉오리처럼 말려 올라간 금빛 초승달 배,
 // 배전에 청금석 줄무늬, 가운데 돛대 위에 태양 원반이 떠 빛살이 돈다. 배 밑으로 빛 물결이 흘러간다. 1초.
 import { fit, WHITE, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer sun barque", desc: "A small solar barque crossing the sky: a gold crescent hull with curled lotus ends, lapis stripes on the gunwale, a sun disc above the mast with turning rays, light ripples streaming beneath.",
   tags: ["dsrl", "sun", "loop", "summon"],
-  size: [44, 32], origin: [22, 18], duration: 1.0, loop: true, fps: 16, bg: "dark",
+  size: [88, 64], density: 2, origin: [44, 36], duration: 1.0, loop: true, fps: 16, bg: "dark",
   options: { palette: ["#7a4008", "#d89018", "#ffd24a", "#fff0a0", "#2a3c9a", "#ff8a2a"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), k = t / meta.duration, bob = Math.sin(k * TAU) * 0.8;
   // 빛 물결
   for (let i = 0; i < 3; i++) {

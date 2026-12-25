@@ -1,11 +1,12 @@
 // 아스트레아 별자리 별이 박힘(한 번): 별이 적 위에 박히는 순간. 길게 뻗는 네 갈래 금빛 빛살이 번쩍였다 줄어들고,
 // 흰 고리가 퍼지며, 작은 반짝이 여섯이 둘레에서 깜빡인다. 0.45초.
 import { fit, ease, WHITE, clamp, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea constellation pin", desc: "A star pinning into place: four long gold rays flash and shrink, a white ring spreads, and six tiny twinkles blink around it.",
   tags: ["dsrl", "library", "star", "one-shot"],
-  size: [44, 44], origin: [22, 22], duration: 0.45, loop: false, fps: 30, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 0.45, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a3090", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"], seed: 9 },
 };
 
@@ -15,6 +16,7 @@ function bring(p, r, col, a) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.97) return;
   const f = 1 - k;

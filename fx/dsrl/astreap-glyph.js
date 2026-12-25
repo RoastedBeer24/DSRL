@@ -1,11 +1,12 @@
 // 아스트레아 별 글자(반복): 금빛 흰 심지의 네 갈래 별(세로 빛살이 길다)이 반짝이고, 둘레를 보랏빛 작은 글자 획 셋이
 // 천천히 돈다(별자리 자수의 바늘땀처럼). 바깥은 옅은 남보라 번짐. 중심은 판정점. 0.4초 반복.
 import { fit, WHITE, clamp, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea star glyph", desc: "A small four-point star with a white-gold core and long vertical rays, twinkling, with three tiny violet glyph strokes slowly orbiting it and a soft indigo halo.",
   tags: ["dsrl", "library", "star", "projectile", "loop"],
-  size: [24, 24], origin: [12, 12], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [48, 48], density: 2, origin: [24, 24], duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#3a3090", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"] },
 };
 
@@ -13,6 +14,7 @@ export const meta = {
 const STROKES = [[[0, 0], [1, 0], [1, 1]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 1], [2, 0]]];
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
   const tw = 0.5 + 0.5 * Math.sin(ph);
   // 번짐 (부드러운 원)

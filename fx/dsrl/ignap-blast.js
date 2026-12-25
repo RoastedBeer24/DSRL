@@ -1,15 +1,17 @@
 // 이그나(플레이어) 운석이 떨어진 자리(한 번): 흰 섬광 → 불덩이가 부풀었다가 식으며(흰 → 노랑 → 주황 → 진홍) 터지고,
 // 충격파 고리가 퍼지며 바위 파편과 녹은 덩어리가 튀고, 검붉은 연기가 피어오르며 사라진다. 0.55초.
 import { fit, WHITE, clamp, ease, hex, Rng, tileNoise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna meteor blast", desc: "A meteor impact: white flash, a fireball swells and cools white to yellow, orange and crimson, a shockwave ring spreads, rock chips and molten blobs fly out, dark red smoke rises and fades.",
   tags: ["dsrl", "fire", "dragon", "explosion", "impact", "one-shot"],
-  size: [76, 76], origin: [38, 40], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [152, 152], density: 2, origin: [76, 80], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], smoke: "#2a1416", rock: "#3a1410", seed: 9 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), u = t / meta.duration, R = new Rng(o.seed), SM = hex(o.smoke), ROCK = hex(o.rock);
   // 섬광
   const f = 1 - clamp(t / 0.07);

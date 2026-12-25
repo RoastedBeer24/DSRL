@@ -2,6 +2,7 @@
 // 세 갈래 나선 팔을 따라 보랏빛 티끌이 감겨 들어오고, 옅은 고리가 거듭 오그라들며, 가운데 공허의 눈이 점점 커진다.
 // 끝(2.2초 ~)에 눈이 한 점으로 오므라들며 하얗게 번쩍인다(그때 하얀 조각을 내쉰다). 색은 팔레트(어두운 → 밝은).
 import { fit, ease, WHITE, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,11 +12,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL rift inhale", desc: "A void vortex under the caster: violet motes spiral in along three arms, faint rings keep tightening, a dark eye grows in the middle, then pinches to a point with a white flash.",
   tags: ["dsrl", "shadow", "one-shot"],
-  size: [120, 120], origin: [60, 60], duration: 2.4, loop: false, fps: 20, bg: "dark",
+  size: [240, 240], density: 2, origin: [120, 120], duration: 2.4, loop: false, fps: 20, bg: "dark",
   options: { palette: ["#08000e", "#3a1470", "#b47aff", "#e6ccff", "#ffffff"], seed: 2 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D - 0.05) return;
   const R = new Rng(o.seed);

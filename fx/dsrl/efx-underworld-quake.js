@@ -1,6 +1,7 @@
 // 저승 등불 거리: 철퇴 충격 (야차가 내려칠 때). 하얀 타격 → 별 모양 균열이 사방으로 쩍 갈라지고,
 // 돌 조각이 굴러 튀며 감속하고, 먼지 고리가 퍼진다. 0.6초. 색은 팔레트(어두운 금 → 밝은), 무작위는 시드로만.
 import { fit, ease, WHITE, Rng, rng, clamp, bolt } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL underworld quake", desc: "A mace impact: a white strike, a star of cracks splitting outward, stone chips tumbling out and braking, a ring of dust spreading.",
   tags: ["dsrl", "impact", "crack", "one-shot"],
-  size: [56, 56], origin: [28, 28], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 56], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a06", "#7a5418", "#e0a040", "#ffe0a0", "#ffffff"], seed: 4 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

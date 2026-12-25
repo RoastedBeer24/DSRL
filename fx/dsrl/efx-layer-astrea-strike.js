@@ -2,17 +2,19 @@
 // 0~0.95 펜 끝(흰 빛, 금빛 꼬리)이 가로로 지나가며 옅은 보랏빛 점선을 남긴다(예고 광선과 겹침).
 // 1.0 점선이 한꺼번에 굵은 보랏빛 획으로 번쩍이고, 1.05~1.4 획이 글자 가루로 부서져 흩어진다. 가운데가 원점, 폭 270.
 import { fit, ease, WHITE, Rng, clamp, seg } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const W = 270;
 
 export const meta = {
   name: "DSRL astrea strike", desc: "An unseen quill draws a dotted strikethrough across the screen, then it flashes into a bold violet stroke and crumbles into glyph dust.",
   tags: ["dsrl", "library", "arcane", "one-shot"],
-  size: [288, 28], origin: [144, 14], duration: 1.4, loop: false, fps: 30, bg: "dark",
+  size: [576, 56], density: 2, origin: [288, 28], duration: 1.4, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a0a3a", "#6a4ab8", "#a98bff", "#fff0c0", "#ffffff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const R = new Rng(o.seed);

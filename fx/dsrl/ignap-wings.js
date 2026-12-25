@@ -2,11 +2,12 @@
 // 날개뼈는 흑금(검은 뼈에 금빛 테), 손가락뼈 셋 사이의 막은 불길(진홍 → 주황, 가장자리 노랑)이고 뒷전은 물결 모양.
 // 다 펼친 뒤 한 번 크게 내려치고, 막이 불티로 부서져 흩날리며 사라진다. 0.7초. 돌진 시작(작게)과 버스트(크게)에 쓴다.
 import { fit, WHITE, clamp, ease, hex, Rng, tileNoise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna dragon wings", desc: "Dragon wings of fire: from a burst of flame a pair of bat-like wings sweeps up and open, black-gold bones with three finger spars, membranes of fire (crimson to orange, yellow edges) with scalloped trailing edges; one big downbeat, then the membranes break into embers and fade.",
   tags: ["dsrl", "fire", "dragon", "wings", "burst", "one-shot"],
-  size: [124, 80], origin: [62, 56], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [248, 160], density: 2, origin: [124, 112], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], bone: "#1a0a08", gold: "#ffd870", seed: 5 },
 };
 
@@ -20,6 +21,7 @@ function inPoly(pts, x, y) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), D = meta.duration, u = t / D, R = new Rng(o.seed);
   if (u >= 0.98) return;
   const BONE = hex(o.bone), G = hex(o.gold);

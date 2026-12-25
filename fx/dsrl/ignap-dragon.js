@@ -2,11 +2,12 @@
 // 검붉은 몸(반투명 그림자)에 녹은 불빛 테가 두르고, 등줄기를 따라 용암빛 비늘 줄이 빛난다. 뿔 둘, 금빛 눈.
 // 박쥐꼴 날개가 크게 오르내리며 펄럭이고(한 바퀴 0.6초), 꼬리는 물결치며, 입에서는 불길이 새어 나온다.
 import { fit, WHITE, clamp, hex, tileNoise } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL igna dragon shadow", desc: "The shadow of a huge fire dragon seen from above, flying right, looping: a dark translucent crimson body with a molten rim, a glowing lava line of scales down the spine, two horns, gold eyes, great bat wings beating, the tail rippling, fire leaking from the jaws.",
   tags: ["dsrl", "fire", "dragon", "silhouette", "burst", "loop"],
-  size: [180, 132], origin: [90, 66], duration: 0.6, loop: true, fps: 20, bg: "dark",
+  size: [360, 264], density: 2, origin: [180, 132], duration: 0.6, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#2a0606", "#8a1020", "#e0283a", "#ff7a2e", "#ffc44a", "#fff4b0"], body: "#1a0405", wing: "#2c0608", gold: "#ffd870" },
 };
 
@@ -22,6 +23,7 @@ function inPoly(pts, x, y) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 6), ph = t / meta.duration, BODY = hex(o.body), WING = hex(o.wing), G = hex(o.gold);
   const flap = Math.sin(ph * TAU);                 // 1 위로 다 편 날개 → -1 내려친 날개
   // 등줄기: x 에 따른 가운데 y (꼬리 쪽일수록 크게 물결)

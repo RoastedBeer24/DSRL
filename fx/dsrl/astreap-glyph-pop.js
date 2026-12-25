@@ -1,15 +1,17 @@
 // 아스트레아 별 글자 명중(한 번): 흰 십자 섬광이 번쩍하고 네 갈래 빛살이 뻗었다 잦아들며,
 // 보랏빛 작은 글자 점들이 둥글게 흩어진다. 0.27초.
 import { fit, ease, WHITE, clamp, Rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL astrea glyph pop", desc: "A white cross flash with four rays that stretch and fade, and tiny violet glyph dots scattering in a ring.",
   tags: ["dsrl", "library", "star", "impact", "one-shot"],
-  size: [28, 28], origin: [14, 14], duration: 0.27, loop: false, fps: 30, bg: "dark",
+  size: [56, 56], density: 2, origin: [28, 28], duration: 0.27, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a3090", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.97) return;
   const f = 1 - k;

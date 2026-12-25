@@ -1,15 +1,17 @@
 // 네페르 버스트 '라의 눈'이 감기는 순간의 태양 섬광: 흰 원반이 번쩍 부풀고 긴 빛살 열여섯이 사방으로 뻗었다 사라지며,
 // 금·주황 두 겹 테가 크게 퍼지고, 불티가 흩어져 느려진다. 0.8초.
 import { fit, ease, WHITE, Rng, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL nefer solar flare", desc: "A white disc flashes and swells, sixteen long rays shoot out and fade, gold and orange double rings spread wide, embers scatter and slow.",
   tags: ["dsrl", "sun", "explosion", "one-shot", "burst"],
-  size: [144, 144], origin: [72, 72], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [288, 288], density: 2, origin: [144, 144], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#b0480c", "#ff8a2a", "#ffc030", "#fff0a0"], seed: 41 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), k = t / meta.duration, R = new Rng(o.seed);
   if (k >= 0.98) return;
   // 원반

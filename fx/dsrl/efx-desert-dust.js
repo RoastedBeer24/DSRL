@@ -1,6 +1,7 @@
 // 태양의 사막: 모래 먼지 (전갈이 모래에서 솟을 때, 회오리가 들어올 때). 모래가 확 터져 오르며 황토빛
 // 먼지 덩이가 부풀어 퍼지고(위가 밝다), 굵은 모래알이 흩어져 떨어진다. 아래에 옅은 모래 고리. 0.8초. 진짜 알파.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a, sy = 1) => p.each(-r - w - 1, -r * sy - w - 1, r + w + 1, r * sy + w + 1, (x, y, sx, sy2) => {
   const d = Math.abs(Math.hypot(x, y / sy) - r);
@@ -10,11 +11,12 @@ const sring = (p, r, w, c, a, sy = 1) => p.each(-r - w - 1, -r * sy - w - 1, r +
 export const meta = {
   name: "DSRL desert dust", desc: "A sand burst: dust erupts and swells into ochre billows lit on top, coarse grains fly out and drop, a faint ring of sand spreads underneath.",
   tags: ["dsrl", "sand", "dust", "one-shot"],
-  size: [88, 64], origin: [44, 30], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [176, 128], density: 2, origin: [88, 60], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a2410", "#7a5428", "#c8904a", "#f0d090", "#fff4d8"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

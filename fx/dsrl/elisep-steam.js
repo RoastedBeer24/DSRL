@@ -1,15 +1,17 @@
 // 엘리제(플레이어) 증기 한 줌: 대시 길·태엽 팔 배기구에 남는 작은 김. 첫 순간 흰 분사, 덩이 다섯이 부풀며 위로 조금 뜨고
 // 위가 밝게 빛을 받으며 옅어진다. 진짜 알파(망점 없음). 0.6초.
 import { fit, ease, WHITE, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL elisep steam", desc: "A small steam puff: a white hiss, five lumps swelling and drifting up, lit on top, thinning away.",
   tags: ["dsrl", "steam", "smoke", "one-shot"],
-  size: [32, 30], origin: [16, 17], duration: 0.6, loop: false, fps: 30, bg: "dark",
+  size: [64, 60], density: 2, origin: [32, 34], duration: 0.6, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a3632", "#8a847a", "#cfc8ba", "#f6f2ea", "#ffffff"], seed: 3 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

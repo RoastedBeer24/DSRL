@@ -2,15 +2,17 @@
 // 먹빛 보라 몸에 날개 앞 가장자리와 칼깃 끝만 금빛으로 탄다. 날개가 살짝 접혔다 펴지며 칼깃 끝이 갈라진다. 눈 둘은 금빛 점.
 // 게임이 급강하 길을 따라 옮겨 그린다(예고는 옅게, 본체는 진하게).
 import { fit, WHITE, clamp, TAU } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL vedrfolnir eagle shadow", desc: "Top-down shadow of a diving eagle, head down: ink-violet body with only the wing leading edges and primary tips burning gold, wings flexing slightly, two gold eyes.",
   tags: ["dsrl", "rift", "bird", "loop"],
-  size: [132, 92], origin: [66, 46], duration: 0.5, loop: true, fps: 16, bg: "dark",
+  size: [264, 184], density: 2, origin: [132, 92], duration: 0.5, loop: true, fps: 16, bg: "dark",
   options: { palette: ["#0a0518", "#2a1a4a", "#8a6410", "#ffd24a", "#fff4c4"] },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration, fl = Math.sin(k * TAU);
   const S = 58 - 5 * (0.5 + 0.5 * fl);                         // 날개 반폭: 접혔다 펴진다
   p.each(-65, -45, 65, 45, (x, y, sx, sy) => {

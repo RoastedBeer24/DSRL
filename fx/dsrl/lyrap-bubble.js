@@ -1,17 +1,19 @@
 // 리라가 타고 뛰어오르는 큰 거품(반복): 속은 거의 비치고, 테두리는 무지갯빛(청록 → 분홍 → 연보라)이 천천히 돌며,
 // 몸이 살짝 출렁인다. 왼쪽 위에 흰 초승달 하이라이트, 오른쪽 아래에 작은 반사점. 서라운드 앰프·거품 감옥에도 쓴다.
 import { fit, WHITE, TAU, clamp, mix } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL lyra bubble", desc: "A big soap-film bubble: nearly clear inside, an iridescent rim (cyan to pink to lilac) slowly turning, a gentle wobble, a white crescent highlight top-left and a small glint bottom-right.",
   tags: ["dsrl", "water", "loop"],
-  size: [44, 44], origin: [22, 22], duration: 1.2, loop: true, fps: 20, bg: "dark",
+  size: [88, 88], density: 2, origin: [44, 44], duration: 1.2, loop: true, fps: 20, bg: "dark",
   // 청록, 분홍, 연보라, 속빛
   options: { palette: ["#6af0ff", "#ff8ad2", "#b89aff", "#9ae8ff"], r: 17 },
 };
 
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 4), ph = t / meta.duration, R0 = o.r;
   const rad = (a) => R0 + 0.7 * Math.sin(3 * a + ph * TAU) + 0.4 * Math.sin(2 * a - ph * TAU * 2);
   p.each(-R0 - 3, -R0 - 3, R0 + 3, R0 + 3, (x, y, px, py) => {

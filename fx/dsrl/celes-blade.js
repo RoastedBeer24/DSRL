@@ -3,11 +3,12 @@
 // 가장자리에서 안쪽으로 금빛 → 연금빛 → 흰 심지. 둘레에 진짜 알파의 옅은 테 한 칸, 폼멜 뒤로 매끈하게 옅어지는 꼬리.
 // 움직임은 은은하게: 칼날을 따라 미끄러지는 하이라이트 하나와 밝기 맥동만 둔다. 바깥 빛 번짐은 게임이 더한다.
 import { fit, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL celes blade", desc: "A sword-shaped bolt of pure light pointing right: a crisp symmetric blade, crossguard, grip and pommel as one glowing silhouette, white core to gold rim, with a smooth fading tail.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [34, 13], origin: [22, 6], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [68, 26], density: 2, origin: [44, 12], duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#7a5a1e", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 1 },
 };
 
@@ -30,6 +31,7 @@ function depth(x, y) {
 }
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), k = t / meta.duration;
   const pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);             // 0 → 1 → 0, 이음매 없음
   const hx = -8 + k * 22;                                           // 칼날을 따라 미끄러지는 하이라이트

@@ -2,17 +2,19 @@
 // 불티가 튄다. 반복 시트(게임이 숨결 시간만큼 재생하고 보스를 따라간다). 0.5초 한 바퀴.
 // 불길은 진짜 알파 혀(흰 심지 → 노랑 → 주황 → 붉은 끝), 이음매 없이 돈다.
 import { fit, WHITE, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL dragon maw", desc: "Fire roaring at a dragon's mouth while she breathes: flame tongues lapping in a downward fan around a white-hot core, sparks spitting out. Seamless loop.",
   tags: ["dsrl", "dragon", "fire", "loop"],
-  size: [56, 56], origin: [28, 18], duration: 0.5, loop: true, fps: 30, bg: "dark",
+  size: [112, 112], density: 2, origin: [56, 36], duration: 0.5, loop: true, fps: 30, bg: "dark",
   options: { palette: ["#3a0a08", "#c83010", "#ff7a2e", "#ffc44a", "#fff4b0"], seed: 1 },
 };
 
 const TAU = Math.PI * 2;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, ph = t / D;
   // 불의 혀: 아래쪽 반원 둘레에 일곱 개, 길이가 이음매 없이 일렁인다
   for (let i = 0; i < 7; i++) {

@@ -3,11 +3,12 @@
 // 방울이 사방으로 튀어 꼬리를 끌며 날다 둥글게 맺히고, 금빛 티끌이 몇 점 반짝인다. 덩어리는 말라 가며 줄고 테만 남았다 사라진다.
 // 색: palette(먹, 어두운 → 밝은), accent(금 티끌)
 import { fit, ease, clamp, Rng, WHITE } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL enju vermilion ink splat", desc: "A vermilion ink splat: a white press flash, a crimson blob splashing out with a bright core and sheen, droplets flung with tails, a few gold flecks, drying to a rim and fading.",
   tags: ["dsrl", "underworld", "liquid", "one-shot"],
-  size: [60, 60], origin: [30, 30], duration: 0.7, loop: false, fps: 30, bg: "dark",
+  size: [120, 120], density: 2, origin: [60, 60], duration: 0.7, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#2a0408", "#7a0c16", "#d8202a", "#ff6a3a", "#ffd0a8"],
     accent: ["#6a4a10", "#ffd24a", "#fff4c4"], seed: 3,
@@ -15,6 +16,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), A = fit(o.accent, 3), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

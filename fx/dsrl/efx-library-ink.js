@@ -1,15 +1,17 @@
 // 별의 도서관 중간보스 문어 수인 '먹물': 먹물을 뿜는다. 앞쪽으로 검보랏빛 먹 덩어리가 철썩 튀어 번지고,
 // 방울이 흩뿌려져 떨어지며, 가장자리에 보랏빛 윤기가 돈다. 오른쪽을 본다(게임이 쏘는 방향으로 돌린다). 0.8초.
 import { fit, ease, Rng, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL library ink", desc: "An ink squirt facing right: a splat of dark violet ink bursting forward and spreading, droplets flung out and falling, a violet sheen on the rims.",
   tags: ["dsrl", "library", "liquid", "one-shot"],
-  size: [80, 80], origin: [14, 36], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [160, 160], density: 2, origin: [28, 72], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#06030c", "#1a0c30", "#4a2a7a", "#a080e0", "#f0e0ff"], seed: 5 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

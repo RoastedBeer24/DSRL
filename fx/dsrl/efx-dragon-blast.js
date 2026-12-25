@@ -2,6 +2,7 @@
 // 충격 고리와 용암 덩어리가 포물선으로 튄다. 이그나 '용암 분화' 운석, 니힐 차원, 화산 거북 화산탄 등. 0.8초.
 // 불과 연기는 진짜 알파 원판(위쪽을 밝게), 덩어리는 빛나는 심지의 검붉은 돌.
 import { fit, ease, WHITE, Rng, clamp, hex } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w + 1, (x, y, sx, sy) => {
   const d = Math.abs(Math.hypot(x, y) - r);
@@ -11,13 +12,14 @@ const sring = (p, r, w, c, a) => p.each(-r - w - 1, -r - w - 1, r + w + 1, r + w
 export const meta = {
   name: "DSRL dragon blast", desc: "A meteor blast: white flash, fire puffs swelling and cooling yellow to orange to red to rising black smoke, a shock ring, lava chunks arcing out.",
   tags: ["dsrl", "dragon", "explosion", "one-shot"],
-  size: [96, 100], origin: [48, 48], duration: 0.8, loop: false, fps: 30, bg: "dark",
+  size: [192, 200], density: 2, origin: [96, 96], duration: 0.8, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#3a0a08", "#a8240e", "#ff6a1a", "#ffb43a", "#fff0a0"], seed: 4 },
 };
 
 const SMOKE = hex("#2a1a1e"), SMOKE2 = hex("#4a3434");
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration, k = t / D;
   if (k >= 0.97) return;
   const R = new Rng(o.seed);

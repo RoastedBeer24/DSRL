@@ -2,11 +2,12 @@
 // 줄무늬 조각과 작은 별이 튄다.
 // 색: palette(꿀 금, 어두운 → 밝은), black(줄무늬), wing(날개)
 import { fit, ease, WHITE, clamp, rng } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL melissa bee pop", desc: "A worker bee knocked out: a puff of yellow fuzz, two little wings fluttering down, striped bits and tiny stars flying off.",
   tags: ["dsrl", "nature", "death", "one-shot"],
-  size: [40, 40], origin: [20, 18], duration: 0.55, loop: false, fps: 30, bg: "dark",
+  size: [80, 80], density: 2, origin: [40, 36], duration: 0.55, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#6a3a08", "#c07a10", "#ffc23a", "#ffe890", "#ffffff"],
     black: ["#120a04", "#3a2814"], wing: ["#d0801a", "#ffe8b0"], seed: 4,
@@ -14,6 +15,7 @@ export const meta = {
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), K = fit(o.black, 2), Wg = fit(o.wing, 2), D = meta.duration;
   if (t >= D - 0.01) return;
   // 털뭉치 연기: 노랗게 부풀었다 옅어진다

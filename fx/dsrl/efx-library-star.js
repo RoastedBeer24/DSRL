@@ -1,17 +1,19 @@
 // 별의 도서관 아스트레아 '별자리': 별이 자리를 잡는 곳에 옅은 별빛이 먼저 맺혔다가, 0.8초 째에 별이 박히며
 // 네 갈래 긴 빛살과 작은 반짝이 둘레가 번쩍인 뒤 천천히 반짝이며 잦아든다. 1.3초.
 import { fit, ease, WHITE, clamp, rand } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL library star", desc: "A star settling into a constellation: a faint glimmer gathers, then at 0.8 s it pins in with long four-way rays and a ring of tiny twinkles, twinkling down.",
   tags: ["dsrl", "library", "star", "one-shot"],
-  size: [48, 48], origin: [24, 24], duration: 1.3, loop: false, fps: 30, bg: "dark",
+  size: [96, 96], density: 2, origin: [48, 48], duration: 1.3, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#2a1a08", "#8a6a1a", "#ffd24a", "#fff0b0", "#ffffff"], seed: 2 },
 };
 
 const PIN = 0.8;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), D = meta.duration;
   if (t >= D * 0.97) return;
   if (t < PIN) {

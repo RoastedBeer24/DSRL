@@ -3,11 +3,12 @@
 // 잠기는 순간 하얗게 번쩍이며 토막이 십자 자리에 멈추고 십자선이 뻗는다. 그 뒤 가운데 마름모가 점점 빨리 깜빡이다 사라진다.
 // 색: palette(얼음 고리, 어두운 → 밝은), navy(테)
 import { fit, ease, WHITE, clamp } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL skadi lock-on", desc: "A hunter's scope reticle: four icy arc segments with a navy rim spin in and tighten, then lock with a white flash, crosshairs extend and the center diamond blinks faster.",
   tags: ["dsrl", "ice", "ui", "telegraph", "one-shot"],
-  size: [72, 72], origin: [36, 36], duration: 1.2, loop: false, fps: 30, bg: "dark",
+  size: [144, 144], density: 2, origin: [72, 72], duration: 1.2, loop: false, fps: 30, bg: "dark",
   options: {
     palette: ["#123a6a", "#3a8ad8", "#9ad8ff", "#e0f6ff", "#ffffff"],
     navy: ["#0c1430", "#26367a"],
@@ -17,6 +18,7 @@ export const meta = {
 const LOCK = 0.8;
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5), N = fit(o.navy, 2), D = meta.duration;
   if (t >= D - 0.02) return;
   const k = clamp(t / LOCK), locked = t >= LOCK, u = clamp((t - LOCK) / (D - LOCK));

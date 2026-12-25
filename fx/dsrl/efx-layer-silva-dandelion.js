@@ -2,15 +2,17 @@
 // 0~0.1 흰 솜털 공이 부풀고, 0.08~0.9 갓털 달린 홀씨(가는 대 + 작은 우산)가 빙글 돌며 퍼지다 천천히 가라앉고 옅어진다.
 // 흰 갓털, 크림 대, 연두 씨앗. 0.9초.
 import { fit, ease, WHITE, Rng, clamp, seg } from "../../core/index.js";
+import { hd } from "./lib/hd.js";
 
 export const meta = {
   name: "DSRL silva dandelion", desc: "A dandelion puffball bursts and its parachute seeds scatter outward, spinning and drifting down as they fade.",
   tags: ["dsrl", "forest", "nature", "one-shot"],
-  size: [96, 96], origin: [48, 48], duration: 0.9, loop: false, fps: 30, bg: "dark",
+  size: [192, 192], density: 2, origin: [96, 96], duration: 0.9, loop: false, fps: 30, bg: "dark",
   options: { palette: ["#1a3010", "#6fc46a", "#d8f0a0", "#fff8e0", "#ffffff"], seed: 8 },
 };
 
 export function draw(p, t, o) {
+  p = hd(p);
   const C = fit(o.palette, 5);
   if (t >= meta.duration - 0.02) return;
   const R = new Rng(o.seed);
