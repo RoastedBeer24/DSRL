@@ -5,10 +5,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL elly arrow", desc: "A slim elven arrow: white glinting head, pale shaft, green leaf fletching and a faint green trail.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [22, 8], origin: [14, 4], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [44, 16], origin: [28, 8], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1a4a1a", "#3aa04a", "#9be86a", "#e8ffd0", "#d8c090"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, glint = k < 0.5;

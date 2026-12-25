@@ -1,31 +1,27 @@
-// 루카 새끼 용의 불꽃: 작은 용이 뱉는 길쭉한 불덩이. 오른쪽이 진행 방향. 흰 머리 → 노랑 → 주황,
-// 꼬리는 두 갈래로 일렁이며 진짜 알파로 옅어진다.
-import { fit, WHITE } from "../../core/index.js";
-
+// 루카의 새끼 용이 뿜는 불길 한 덩이: 앞이 뭉툭하고 뒤가 거칠게 찢긴다. 오른쪽이 진행 방향. 2배 밀도.
+import { fit, WHITE, clamp, mix, rand, TAU } from "../../core/index.js";
 export const meta = {
-  name: "DSRL luka flame", desc: "A small elongated dragon-fire bolt: white-yellow head, orange body, a forked flickering tail.",
-  tags: ["dsrl", "projectile", "fire", "loop"],
-  size: [18, 9], origin: [12, 4], duration: 0.25, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#6a1a04", "#e0501a", "#ffa030", "#fff0a0", "#ffffff"], seed: 1 },
+  name: "DSRL luka flame", desc: "A blunt gout of dragon fire, bright at the head and ragged behind, flying right.",
+  tags: ["dsrl", "fire", "loop"], size: [44, 28], origin: [28, 14], duration: 0.3, loop: true, fps: 20, bg: "dark", density: 2,
+  options: { palette: ["#7a1c08", "#e0500e", "#ffa02a", "#ffe486", "#ffffff"] },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
-
+const hash = (i, j, s) => { const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+// 부드러운 얼룩. gx 방향은 n 칸마다 되풀이되어, 한 바퀴 동안 n 칸을 흘리면 이음매가 없다
+const nz = (gx, gy, n, s) => {
+  const i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), h = (a, b) => hash(((a % n) + n) % n, b, s);
+  return (h(i, j) * (1 - su) + h(i + 1, j) * su) * (1 - sv) + (h(i, j + 1) * (1 - su) + h(i + 1, j + 1) * su) * sv;
+};
+const heat = (C, k) => { const q = clamp(k) * (C.length - 1), i = Math.min(C.length - 2, Math.floor(q)); return mix(C[i], C[i + 1], Math.round((q - i) * 3) / 3); };
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2, pulse = 0.5 - 0.5 * Math.cos(ph);
-  paint(p, -12, -4.5, 6, 4.5, (x, y) => {
-    // 머리: 앞이 둥근 물방울
-    const hx = Math.max(0, x - 0.5), d = Math.hypot(hx / 1.3, y);
-    if (x >= -1 && d <= 3.0) return [d < 1.0 + 0.4 * pulse ? WHITE : d < 2.0 ? C[3] : C[2], 1];
-    if (x > -1) return;
-    const q = Math.min(1, -(x + 1) / 11);
-    // 두 갈래 꼬리: 위아래 줄기가 엇갈려 흔들린다
-    const sp = 1.4 * q;
-    const a = Math.abs(y - sp - Math.sin(ph + q * 6) * 0.7 * q);
-    const b = Math.abs(y + sp - Math.sin(ph + 2 + q * 6) * 0.7 * q);
-    const h = 2.6 * (1 - q) + 0.4;
-    const v = Math.min(a, b) / h;
-    if (v > 1) return;
-    const c = q < 0.25 ? C[3] : v < 0.5 && q < 0.6 ? C[2] : C[1];
-    return [c, Math.min(1, (1 - q) * 1.6)];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  p.each(-28, -14, 13, 14, (x, y, sx, sy) => {
+    const bk = clamp(-x / 28), cy = Math.sin(k * TAU - bk * 4) * 4.0 * bk;
+    const n = nz(x / 7 + k * 6, y / 4 + 30, 6, 11) * 0.6 + nz(x / 3.5 + k * 12, y / 2.5 + 11, 12, 12) * 0.4;
+    const w = x >= 0 ? Math.sqrt(Math.max(0, 100 - x * x)) : 10 * Math.pow(Math.max(0, 1 - bk), 0.9);
+    if (w <= 0.2) return;
+    const e = Math.abs(y - cy) / w + (n - 0.5) * (0.12 + 2.0 * bk);
+    if (e > 1.12) return;
+    if (e > 0.94) { p.blendPx(sx, sy, C[1], clamp((1.12 - e) / 0.18) * 0.85 * (1 - bk * 0.5)); return; }
+    p.blendPx(sx, sy, heat(C, 0.16 + (1 - e) * (1.0 - 0.7 * bk) + (n - 0.45) * 0.3), Math.min(1, (1 - bk) * 2.2));
   });
 }

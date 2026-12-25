@@ -12,13 +12,14 @@ const PAD := 8.0                        # assets.gd 의 GLOW_PAD
 
 static func _glow(s: Dictionary, frame: int, dst: Rect2, xf: Transform2D, mod: Color, k := 1.0) -> void:
 	if not s.has("glow"): return
-	var sc: float = dst.size.x / s.frames[frame].size.x
+	var sc: float = dst.size.x / s.frames[frame].size.x * s.get("d", 1.0)
 	glow.append([s.glow, s.gframes[frame], dst.grow(PAD * sc), xf, Color(mod.r * k, mod.g * k, mod.b * k, mod.a)])
 
 ## 이펙트 시트의 한 프레임을 (x, y)에 중심(피벗)을 맞춰 그린다.
 static func fx_frame(c: CanvasItem, s: Dictionary, frame: int, x: float, y: float, scale := 1.0, mod := Color.WHITE) -> void:
 	var i := clampi(frame, 0, s.n - 1)
 	var r: Rect2 = s.frames[i]
+	scale /= s.get("d", 1.0)   # 2배 밀도 그림은 절반으로 줄여 그린다
 	var pv: Vector2 = s.pivot * scale
 	var dst := Rect2(roundf(x - pv.x), roundf(y - pv.y), r.size.x * scale, r.size.y * scale)
 	c.draw_texture_rect_region(s.tex, dst, r, mod)
@@ -28,10 +29,113 @@ static func fx_frame(c: CanvasItem, s: Dictionary, frame: int, x: float, y: floa
 static func fx_rot(c: CanvasItem, s: Dictionary, frame: int, ang: float, x: float, y: float, mod := Color.WHITE, scale := 1.0) -> void:
 	var i := clampi(frame, 0, s.n - 1)
 	var r: Rect2 = s.frames[i]
+	scale /= s.get("d", 1.0)
 	c.draw_set_transform(Vector2(x, y) + off, ang, Vector2(scale, scale))
 	c.draw_texture_rect_region(s.tex, Rect2(-s.pivot, r.size), r, mod)
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
 	_glow(s, i, Rect2(-s.pivot, r.size), Transform2D(ang, Vector2(scale, scale), 0.0, Vector2(x, y) + off), mod)
+
+## 띠 그림(strip-*)을 a 에서 ang 방향으로 길이 L, 폭 w 만큼 깐다. 그림은 가로로 끝이 이어져 있고 scroll(화면 px)만큼 앞으로 흘려 움직인다.
+## stretch: 세로로 늘어난 만큼 가로도 늘릴지 (0 이면 결의 길이가 늘 같다). top 이면 a 가 띠의 가운데가 아니라 위 끝이다
+static func strip(c: CanvasItem, s: Dictionary, a: Vector2, ang: float, L: float, w: float, scroll: float, mod := Color.WHITE, top := false, stretch := 0.0) -> void:
+	if w <= 0.0 or L <= 0.0: return
+	var sz: Vector2 = s.tex.get_size()
+	var d: float = s.d
+	var along: float = d / lerpf(1.0, maxf(0.25, w * d / sz.y), stretch)
+	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	c.draw_set_transform(a + off, ang, Vector2.ONE)
+	c.draw_texture_rect_region(s.tex, Rect2(0.0, 0.0 if top else -w / 2.0, L, w), Rect2(fposmod(-scroll * along, sz.x), 0.0, L * along, sz.y), mod)
+	c.draw_set_transform(off, 0.0, Vector2.ONE)
+
+## 띠 둘레의 번짐 (가운데가 밝고 가장자리로 사라진다)
+static func halo(g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0) -> void:
+	var s: Dictionary = g.A.fx["strip-halo"]
+	glow.append([s.tex, Rect2(Vector2(8, 0), Vector2(8, s.tex.get_height())), Rect2(0.0, -w / 2.0, L, w), Transform2D(ang, a + off), Color(col.r * k, col.g * k, col.b * k)])
+
+## 길을 따라 휘는 빛 꼬리. pts[0] 이 오래된 끝. 폭은 w0→w1, 밝기는 k0→k1, 색은 cols 를 고르게 이어 물들인다
+static func trail(c: CanvasItem, g, pts: Array, w0: float, w1: float, k0: float, k1: float, cols: Array, core := 0.8) -> void:
+	var n: int = pts.size()
+	if n < 2: return
+	var body: Dictionary = g.A.fx["strip-beam"]
+	var hot: Dictionary = g.A.fx["strip-core"]
+	var hl: Dictionary = g.A.fx["strip-halo"]
+	var L := PackedVector2Array()
+	var R := PackedVector2Array()
+	var us := PackedFloat32Array()
+	var dist := 0.0
+	for i in n:
+		var d: Vector2 = pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]
+		var nr: Vector2 = d.normalized().orthogonal() * lerpf(w0, w1, float(i) / (n - 1)) * 0.5
+		L.append(pts[i] + nr)
+		R.append(pts[i] - nr)
+		if i > 0: dist += (pts[i] - pts[i - 1]).length()
+		us.append(dist * body.d / body.tex.get_width() - fmod(g.time * 2.0, 1.0))
+	var tint: Array = []
+	for i in n:
+		var q: float = float(i) / (n - 1) * (cols.size() - 1)
+		tint.append(cols[int(q)].lerp(cols[mini(int(q) + 1, cols.size() - 1)], fmod(q, 1.0)))
+	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var gq: Array = []
+	for i in range(1, n):
+		if (pts[i] - pts[i - 1]).length_squared() < 0.04: continue
+		var a0: float = lerpf(k0, k1, float(i - 1) / (n - 1))
+		var a1: float = lerpf(k0, k1, float(i) / (n - 1))
+		var q := PackedVector2Array([L[i - 1], L[i], R[i], R[i - 1]])
+		var uv := PackedVector2Array([Vector2(us[i - 1], 0), Vector2(us[i], 0), Vector2(us[i], 1), Vector2(us[i - 1], 1)])
+		c.draw_primitive(q, PackedColorArray([Color(tint[i - 1], a0), Color(tint[i], a1), Color(tint[i], a1), Color(tint[i - 1], a0)]), uv, body.tex)
+		if core > 0.0:
+			var w := Color.WHITE
+			c.draw_primitive(q, PackedColorArray([Color(w, a0 * core), Color(w, a1 * core), Color(w, a1 * core), Color(w, a0 * core)]), uv, hot.tex)
+		var m0: Vector2 = (L[i - 1] + R[i - 1]) * 0.5
+		var m1: Vector2 = (L[i] + R[i]) * 0.5
+		var e0: Vector2 = (L[i - 1] - m0) * 1.6 + (L[i - 1] - m0).normalized() * 5.0
+		var e1: Vector2 = (L[i] - m1) * 1.6 + (L[i] - m1).normalized() * 5.0
+		gq.append([PackedVector2Array([m0 + e0 + off, m1 + e1 + off, m1 - e1 + off, m0 - e0 + off]), _dim(tint[i - 1], a0 * 0.5), _dim(tint[i], a1 * 0.5)])
+	var guv := PackedVector2Array([Vector2(0.4, 0), Vector2(0.6, 0), Vector2(0.6, 1), Vector2(0.4, 1)])
+	glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for e in gq: c2.draw_primitive(e[0], PackedColorArray([e[1], e[2], e[2], e[1]]), guv, hl.tex))
+
+static func _dim(col: Color, k: float) -> Color:
+	return Color(col.r * k, col.g * k, col.b * k)
+
+## 둥근 빛 무리 (더하기 합성). r 은 빛이 닿는 끝
+static func light(g, pos: Vector2, r: float, col: Color, k := 1.0) -> void:
+	if k <= 0.0 or r <= 0.0: return
+	var s: Dictionary = g.A.fx["strip-light"]
+	glow.append([s.tex, s.frames[0], Rect2(-r, -r, r * 2.0, r * 2.0), Transform2D(0.0, pos + off), _dim(col, k)])
+
+## 조명 기둥: a(등)에서 b(바닥)로 벌어지며 사라진다. 폭은 w0→w1
+static func cone(g, a: Vector2, b: Vector2, w0: float, w1: float, col: Color, k := 1.0) -> void:
+	var s: Dictionary = g.A.fx["strip-cone"]
+	var nr: Vector2 = (b - a).normalized().orthogonal() * 0.5
+	# 사다리꼴 하나로는 결이 접혀 보여 길이로 여덟 토막 낸다
+	glow.append(func(c2: CanvasItem):
+		c2.draw_set_transform(off, 0.0, Vector2.ONE)
+		var cl := _dim(col, k)
+		for i in 8:
+			var u0: float = i / 8.0
+			var u1: float = (i + 1) / 8.0
+			var p0: Vector2 = a.lerp(b, u0)
+			var p1: Vector2 = a.lerp(b, u1)
+			var n0: Vector2 = nr * lerpf(w0, w1, u0)
+			var n1: Vector2 = nr * lerpf(w0, w1, u1)
+			c2.draw_primitive(PackedVector2Array([p0 + n0, p1 + n1, p1 - n1, p0 - n0]), PackedColorArray([cl, cl, cl, cl]), PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]), s.tex))
+
+## 빛기둥: 색을 입힌 몸 + 다른 빠르기로 흐르는 흰 심지 + 번짐 + 뿌리의 섬광. w 는 보이는(판정) 폭, k 는 밝기
+static func beam(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0, flare := true, core := 1.0) -> void:
+	if w < 0.5 or k <= 0.01: return
+	var fx: Dictionary = g.A.fx
+	var hot := col.lerp(Color.WHITE, 0.18)
+	strip(c, fx["strip-beam"], a, ang, L, w, g.time * 260.0, Color(hot.r * 1.12, hot.g * 1.12, hot.b * 1.12, k))
+	if core > 0.0: strip(c, fx["strip-core"], a, ang, L, w, g.time * 420.0, Color(1, 1, 1, k * core), false, 1.0 if w > 20.0 else 0.0)
+	halo(g, a, ang, L, w * 1.5 + 16.0, col, 0.55 * k)
+	if flare:
+		var fs: float = clampf(w / 18.0, 0.45, 1.9)
+		var fl: Dictionary = fx["beam-flare"]
+		var fi: int = loop_frame(g, fl)
+		fx_rot(c, fl, fi, ang, a.x, a.y, Color(col.r * 1.1, col.g * 1.1, col.b * 1.1, k), fs)
+		fx_rot(c, fx["beam-flare-core"], fi, ang, a.x, a.y, Color(1, 1, 1, k * lerpf(0.6, 1.0, core)), fs)
 
 ## 빛 고리: 매끈한 심지 + 번짐. a0~a1 이 TAU 보다 짧으면 호. k 는 밝기.
 static func ring(c: CanvasItem, pos: Vector2, r: float, col: Color, k := 1.0, a0 := 0.0, a1 := TAU, w := 1.5) -> void:
@@ -75,7 +179,7 @@ static func _efx(c: CanvasItem, g, under: bool, over := false) -> void:
 		if f.get("flip", false):
 			var i := clampi(fr, 0, f.s.n - 1)
 			var r: Rect2 = f.s.frames[i]
-			var scv := Vector2(-f.sc, f.sc)
+			var scv: Vector2 = Vector2(-f.sc, f.sc) / float(f.s.get("d", 1.0))
 			c.draw_set_transform(Vector2(f.x, f.y) + off, f.rot, scv)
 			c.draw_texture_rect_region(f.s.tex, Rect2(-f.s.pivot, r.size), r, f.mod)
 			c.draw_set_transform(off, 0.0, Vector2.ONE)
@@ -153,20 +257,18 @@ static func _env(c: CanvasItem, g) -> void:
 	if g.lava > 0.0:
 		# 차오르는 용암: 바닥 띠 + 일렁이는 표면 + 빛
 		var fy: float = g.floor_y()
-		var top := Color("ffb040")
-		c.draw_rect(Rect2(0, fy, C.W, C.H - fy + 2), Color("8a1a08"))
-		for x in range(0, C.W, 2):
-			var wv: float = sin(x * 0.11 + g.time * 2.2) * 2.0 + sin(x * 0.05 - g.time * 1.3) * 1.5
-			c.draw_rect(Rect2(x, fy + wv - 1.0, 2, 3), top)
-			c.draw_rect(Rect2(x, fy + wv + 2.0, 2, 4), Color("e85a14"))
-		for i in 10:
-			var bx: float = fposmod(i * 61.0 + g.time * 7.0, C.W)
-			var by: float = fy + 10.0 + fposmod(i * 23.0, max(4.0, C.H - fy - 12.0))
-			c.draw_rect(Rect2(bx, by, 2, 1), Color("ffd070"))
-		var gfy: float = fy + off.y
-		glow.append(func(c2: CanvasItem):
-			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			c2.draw_rect(Rect2(0, gfy - 8.0, C.W, 14.0), Color(0.35, 0.12, 0.02)))
+		# 뒤쪽 물결(어둡고 반대로 흐른다) 위에 앞쪽 껍질. 그림의 겉면은 띠 위에서 4 아래라 그만큼 올려 깐다
+		var lv: Dictionary = g.A.fx["strip-lava"]
+		c.draw_rect(Rect2(0, fy + 40.0, C.W, maxf(0.0, C.H - fy - 38.0)), Color("2a0705"))
+		strip(c, lv, Vector2(0, fy - 7.5 + sin(g.time * 0.9) * 1.0), 0.0, C.W, 96.0, 50.0 - g.time * 5.0, Color(0.75, 0.6, 0.6), true)
+		strip(c, lv, Vector2(0, fy - 4.5 + sin(g.time * 1.4) * 1.0), 0.0, C.W, 96.0, g.time * 9.0, Color.WHITE, true)
+		if C.H - fy > 88.0:   # 아래쪽은 겉면 물결을 뺀 속만 뒤집어 잇는다
+			c.draw_set_transform(off, 0.0, Vector2.ONE)
+			c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			var iy: float = fy + 91.0 + sin(g.time * 1.4) * 1.0
+			var hh: float = 56.0 * lv.d
+			c.draw_texture_rect_region(lv.tex, Rect2(0, iy, C.W, 56.0), Rect2(fposmod(-g.time * 9.0 * lv.d, lv.tex.get_width()), lv.tex.get_height() - hh, C.W * lv.d, -hh), Color.WHITE)
+		halo(g, Vector2(0, fy + 2.0), 0.0, C.W, 44.0, Color("ff7a1e"), 0.5 + 0.1 * sin(g.time * 3.0))
 	if g.dark > 0.0 and not g.me.gone:
 		var k2: float = g.dark
 		# 빛의 중심: 보통은 기체(시야가 좁아진다). 보스 정의의 dark_light 가 "boss" 면 보스만 비춘다(네페르 일식: 기체는 어둠 속에 흐리게)
@@ -210,25 +312,23 @@ static func _portal(c: CanvasItem, g) -> void:
 	# 안쪽: 그 세계의 하늘빛 (가운데가 밝다)
 	if wd > 1.5:
 		c.draw_colored_polygon(poly, Color(cA, 0.95 * fade))
+		# 소용돌이치는 성운 두 겹: 뒤는 느리고 크게, 앞은 빠르고 밝게
+		var rf: Dictionary = g.A.fx["strip-rift"]
+		c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		for ly in 2:
+			var uv := PackedVector2Array()
+			var sp: float = g.time * (0.10 if ly == 0 else -0.17)
+			for q in poly: uv.append((q - ctr).rotated(g.time * (0.12 if ly == 0 else -0.2)) / (200.0 if ly == 0 else 120.0) + Vector2(sp, sp * 0.6))
+			c.draw_colored_polygon(poly, Color((cB if ly == 0 else cE).lerp(Color.WHITE, 0.15), (0.9 if ly == 0 else 0.55) * fade), uv, rf.tex)
 		var inner := PackedVector2Array()
 		for q in poly: inner.append(ctr + (q - ctr) * Vector2(0.55, 0.9))
-		c.draw_colored_polygon(inner, Color(cB, 0.9 * fade))
+		c.draw_colored_polygon(inner, Color(cB, 0.3 * fade))
 		for i in 10:
 			var a: float = i * 2.39 + g.time * 0.6
 			var q2: Vector2 = ctr + Vector2(cos(a) * wd * 0.5, sin(a * 1.7) * L * 0.6)
 			c.draw_rect(Rect2(q2.round(), Vector2(1, 1)), Color(cE, 0.8 * fade))
 	# 가장자리: 그 세계의 빛 + 흰 심지, 빛 번짐
-	c.draw_polyline(left, Color(cE, 0.9 * fade), 2.0)
-	c.draw_polyline(right, Color(cE, 0.9 * fade), 2.0)
-	c.draw_polyline(left, Color(1, 1, 1, 0.8 * fade), 1.0)
-	c.draw_polyline(right, Color(1, 1, 1, 0.8 * fade), 1.0)
-	var gl := Color(cE.r * 0.35 * fade, cE.g * 0.35 * fade, cE.b * 0.35 * fade)
-	var gp: Vector2 = off
-	glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(gp, 0.0, Vector2.ONE)
-		c2.draw_polyline(left, gl, 8.0)
-		c2.draw_polyline(right, gl, 8.0)
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	for side in [left, right]: trail(c, g, Array(side), 5.0, 5.0, 0.95 * fade, 0.95 * fade, [cE, cE], 0.9)
 	# 균열에서 튀어나가는 조각
 	for i in 14:
 		var a2: float = i * TAU / 14.0 + i * 0.37
@@ -476,8 +576,7 @@ static func _beams(c: CanvasItem, g) -> void:
 			if b.width > C.BEAM_WIDE:
 				# 화면을 크게 덮는 광선: 흰 심지로 꽉 채우면 눈이 부시고 안의 탄·기체가 가려진다. 속은 제 색으로 비치게, 흰빛은 테두리에만
 				var kw: float = clampf(w / b.width, 0.0, 1.0)
-				c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.42 * kw), w)
-				c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.4), 0.16 * kw), w * 0.6)
+				strip(c, g.A.fx["strip-beam"], a, b.ang, L, w, g.time * 260.0, Color(b.col, 0.55 * kw))
 				var nv: Vector2 = Vector2(-sin(b.ang), cos(b.ang)) * maxf(0.0, w / 2.0 - 1.5)
 				for sd in [-1.0, 1.0]:
 					c.draw_line(a + nv * sd, e + nv * sd, Color(b.col, 0.95), 4.0, true)
@@ -489,19 +588,8 @@ static func _beams(c: CanvasItem, g) -> void:
 						c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 						c2.draw_line(ea, ee, ec, 9.0))
 				continue
-			# 본체: 색 테두리 → 흰 심지
-			c.draw_line(a, e, Color(b.col.r, b.col.g, b.col.b, 0.9), w, true)
-			c.draw_line(a, e, Color(b.col.lerp(Color.WHITE, 0.6), 1.0), max(1.0, w - 3.0), true)
-			c.draw_line(a, e, Color.WHITE, max(1.0, w - 6.0), true)
-			# 빛 번짐: 넓고 옅은 띠 두 겹
-			var bc: Color = b.col
-			var a2 := a + off
-			var e2 := e + off
-			var fade: float = 1.0 - k2
-			glow.append(func(c2: CanvasItem):
-				c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				c2.draw_line(a2, e2, Color(bc.r * 0.25 * fade, bc.g * 0.25 * fade, bc.b * 0.25 * fade), w + 14.0)
-				c2.draw_line(a2, e2, Color(bc.r * 0.45 * fade, bc.g * 0.45 * fade, bc.b * 0.45 * fade), w + 6.0))
+			# 본체: 빛결이 흐르는 몸 + 흰 심지 + 뿌리의 섬광 (뿌리가 화면 안에 있을 때만)
+			beam(c, g, a, b.ang, L, w, b.col, 1.0 - 0.35 * k2, Rect2(-6, -6, C.W + 12, C.H + 12).has_point(a))
 
 ## 은실 (츠즈라의 예고선, 판정 없음): 가늘게 빛나는 실. 예고(warn)가 길면 시작점에서 뿜어져 나와 팽팽해지고, 빛 한 점이 실을 타고 흐른다.
 ## 끝나기 직전 떨리기 시작해, 튕기는 순간(warn 끝) 크게 떨며 life 동안 사라진다. 마디(wave 반파의 경계)마다 금 매듭이 맺힌다
@@ -584,7 +672,11 @@ static func _wall(c: CanvasItem, g, b) -> void:
 		lite = Color("fff0b0")
 	if b.t < b.warn:
 		var k: float = b.t / b.warn
-		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(base, 0.10 + 0.15 * k))
+		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(base, 0.07 + 0.08 * k))
+		# 곧 솟을 벽의 결이 가운데서부터 차오른다
+		var wp: Dictionary = g.A.fx["strip-" + (b.style if g.A.fx.has("strip-" + b.style) else "fire")]
+		strip(c, wp, Vector2(b.x, b.y), b.ang, b.len, b.width * (0.35 + 0.6 * k), g.time * 12.0, Color(1, 1, 1, 0.10 + 0.22 * k), false, 0.6)
+		c.draw_set_transform(a, b.ang, Vector2.ONE)
 		if b.style == "water":   # 물의 문 예고: 문이 닫힐 테두리를 또렷하게
 			for sd in [-1.0, 1.0]: c.draw_line(Vector2(0, sd * hw), Vector2(b.len, sd * hw), Color(lite, 0.45 + 0.45 * k), 1.0)
 		var y := 6.0
@@ -601,23 +693,9 @@ static func _wall(c: CanvasItem, g, b) -> void:
 			wa = 0.55 * minf(1.0, k2 * 1.6)
 		elif b.style == "sun":
 			wa = 0.5 * minf(1.0, k2 * 1.6)
-		c.draw_rect(Rect2(0, -w / 2.0, b.len, w), Color(base, wa))
-		var y2 := fmod(g.time * (8.0 if vine else 40.0), 12.0) - 12.0
-		while y2 < b.len:
-			for i in 3:
-				var off2: float = (i - 1) * w * 0.3 + sin(y2 * 0.2 + i * 2.0 + g.time * (1.0 if vine else 5.0)) * w * 0.1
-				c.draw_line(Vector2(y2, off2), Vector2(y2 + 8.0, off2 + (2.0 if vine else -1.0)), lite, 2.0 if vine else 1.5)
-			if vine: c.draw_rect(Rect2(y2 + 4.0, -w / 2.0 - 1.0, 2.0, 2.0), Color("d8ffb8"))
-			y2 += 12.0
-		c.draw_line(Vector2(0, -w / 2.0), Vector2(b.len, -w / 2.0), lite, 1.0)
-		c.draw_line(Vector2(0, w / 2.0), Vector2(b.len, w / 2.0), lite, 1.0)
-		var ga := a
-		var gang: float = b.ang
-		var gl: float = b.len
-		var gc := Color(lite.r * 0.22, lite.g * 0.22, lite.b * 0.22)
-		glow.append(func(c2: CanvasItem):
-			c2.draw_set_transform(ga, gang, Vector2.ONE)
-			c2.draw_rect(Rect2(0, -w / 2.0 - 4.0, gl, w + 8.0), gc))
+		var ws: Dictionary = g.A.fx["strip-" + (b.style if g.A.fx.has("strip-" + b.style) else "fire")]
+		strip(c, ws, Vector2(b.x, b.y), b.ang, b.len, w, g.time * {"vine": 14.0, "fire": 70.0, "water": 150.0, "sun": 60.0}.get(b.style, 60.0), Color(1, 1, 1, wa), false, 0.6)
+		halo(g, Vector2(b.x, b.y), b.ang, b.len, w * 1.3 + 14.0, lite, 0.16 if vine else 0.3)
 	c.draw_set_transform(off, 0.0, Vector2.ONE)
 
 static func _bullets(c: CanvasItem, g) -> void:

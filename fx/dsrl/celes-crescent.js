@@ -6,11 +6,11 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL celes crescent", desc: "A wide crescent of light flying convex side first: white leading edge, gold body fading inward, one clean afterimage.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [18, 42], origin: [11, 21], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [36, 84], origin: [22, 42], density: 2, duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#27356b", "#c9a04a", "#ffe9a0", "#fff8dc", "#ffffff"], seed: 2 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 const R = 28, CX = -22, SP = 0.72;
 // 초승달 좌표: u 0(위 끝) → 1(아래 끝), v 0(안쪽) → 1(앞날). 밖이면 null

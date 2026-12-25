@@ -6,11 +6,11 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL fa01 spark", desc: "A tiny clean homing spark: a white point with a symmetric plus of rays that smoothly breathe.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [10, 10], origin: [5, 5], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [20, 20], origin: [10, 10], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#7a2e0a", "#d9661a", "#ffb347", "#fff4d0", "#ffffff"], seed: 4 },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, s = 0.5 + 0.5 * Math.cos(k * Math.PI * 2);

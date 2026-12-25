@@ -5,10 +5,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL page glyph", desc: "A floating written rune trap: a slowly turning dotted violet circle around a pulsing golden glyph.",
   tags: ["dsrl", "arcane", "loop"],
-  size: [20, 20], origin: [10, 10], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [40, 40], origin: [20, 20], density: 2, duration: 0.8, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#24164a", "#5a3a9a", "#a08aff", "#ffe9a0", "#ffd76a"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 // 글자 획 (선분들, 픽셀 가운데를 지나도록 .5): 세로 획 하나와 양쪽으로 갈라진 짧은 획, 가로 획 둘
 const STROKES = [[0.5, -5.5, 0.5, 4.5], [0.5, -1.5, -3.5, -4.5], [0.5, -1.5, 4.5, -4.5], [-2.5, 4.5, 3.5, 4.5], [-1.5, 1.5, 2.5, 1.5]];

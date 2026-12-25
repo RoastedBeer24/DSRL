@@ -7,12 +7,12 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL talisman", desc: "A glowing paper ofuda flying right: a crisp bright paper strip with a warm rim, red glyph strokes and a seal, a soft translucent halo and two fading afterimages. Seamless loop.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [36, 16], origin: [25, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [72, 32], origin: [50, 16], density: 2, duration: 0.4, loop: true, fps: 20, bg: "dark",
   // 종이 그림자, 종이, 종이 밝은 면, 먹 테두리, 붉은 글씨, 빛
   options: { palette: ["#c9b48a", "#f4ead0", "#ffffff", "#5a3a2a", "#d8243c", "#ffd9a0"] },
 };
 
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 // 종이 칸: x -8 ~ 7, y -3 ~ 2 (칸 번호). 글씨: 세 획 + 점, 앞쪽에 인장
 function glyph(x, y) {

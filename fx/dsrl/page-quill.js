@@ -5,10 +5,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL page quill", desc: "A flying quill pen: golden nib, white shaft, violet feather vanes and a faint ink trail.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [20, 8], origin: [12, 4], duration: 0.3, loop: true, fps: 20, bg: "dark",
+  size: [40, 16], origin: [24, 8], density: 2, duration: 0.3, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#24164a", "#5a3a9a", "#a08aff", "#e8e0ff", "#ffd76a"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, glint = Math.floor(k * 4);

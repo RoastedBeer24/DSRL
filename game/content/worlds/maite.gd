@@ -851,16 +851,9 @@ static func _draw_scale(c: CanvasItem, g, e) -> void:
 	var gold := Color(GOLD)
 	# 기둥과 받침 (마이트에게서 내려온다)
 	_gl(c, Vector2(piv.x, e.y + 14.0), piv + Vector2(0.0, 10.0), gold, k * 0.8, 1.4)
-	c.draw_circle(piv, 3.5, Color(0.5, 0.36, 0.12, k))
-	_gdot(c, piv, 2.2, gold, k)
-	# 저울대: 금 바탕에 청금석 띠
+	# 저울대: 청금석을 박은 금 막대, 가운데 날개 편 해 원반 (fx/dsrl/maite-balance.js)
+	var fxs: Dictionary = g.A.fx
 	var d := Vector2(cos(tilt), sin(tilt)) * K.sc_l
-	c.draw_line(piv - d, piv + d, Color(0.45, 0.32, 0.1, k), 4.0, true)
-	_gl(c, piv - d, piv + d, gold, k, 1.4)
-	for i in 6:
-		var u: float = -0.85 + i * 0.34
-		var m: Vector2 = piv + d * u
-		c.draw_circle(m, 1.1, Color(Color(LAPIS), k), true, -1.0, true)
 	var tm: float = mk.t if mk else 0.0
 	var parts: PackedStringArray = mk.style.split(":") if mk else PackedStringArray()
 	var h: float = float(parts[1]) if mk else 0.0
@@ -869,13 +862,13 @@ static func _draw_scale(c: CanvasItem, g, e) -> void:
 	for sd in [-1.0, 1.0]:
 		var end: Vector2 = piv + d * sd
 		var pan: Vector2 = pan_pos(g, tilt, sd)
-		# 세 가닥 줄
+		# 사슬 세 가닥과 접시: 얕은 금 그릇 (maite-pan). 사슬은 저울대 끝 고리에서 접시 테로 내려온다
 		for j in [-1.0, 0.0, 1.0]:
-			c.draw_line(end, pan + Vector2(j * 12.0, -2.0), Color(Color(GOLD), 0.55 * k), 0.6, true)
-		# 접시: 얕은 그릇
-		c.draw_arc(pan, 13.0, 0.0, PI, 16, Color(0.45, 0.32, 0.1, k), 3.0, true)
-		_garc(c, pan, 13.0, 0.0, PI, gold, k, 1.0)
-		_gl(c, pan + Vector2(-14.0, 0.0), pan + Vector2(14.0, 0.0), gold, k * 0.8, 0.8)
+			var a0: Vector2 = end + Vector2(j * 1.5, 2.0)
+			var a1: Vector2 = pan + Vector2(j * 14.0, -1.5 if j == 0.0 else 0.0)
+			var n: int = int((a1 - a0).length() / 2.0)
+			for q in n: c.draw_rect(Rect2(a0.lerp(a1, (q + 0.5) / n) - Vector2(0.5, 0.5), Vector2(1.0, 1.0 if q % 2 else 1.5)), Color(gold if q % 2 else Color(0.62, 0.44, 0.14), 0.95 * k))
+		D.fx_rot(c, fxs["maite-pan"], 0, 0.0, pan.x, pan.y, Color(1, 1, 1, k))
 		if mk == null or tm > K.wg_dump: continue
 		if sd == h:
 			# 돌 추: 하늘에서 떨어져 차례로 쌓인다
@@ -895,6 +888,7 @@ static func _draw_scale(c: CanvasItem, g, e) -> void:
 				var rest: Vector2 = pan + Vector2(0.0, -5.0)
 				var at := Vector2(rest.x + sin(f * 9.0) * 6.0 * (1.0 - f), lerpf(-10.0, rest.y, f))
 				_feather(c, at, 0.9, Color(LAPIS).lerp(Color.WHITE, 0.4), 1.0)
+	D.fx_rot(c, fxs["maite-balance"], 0, tilt, piv.x, piv.y, Color(1, 1, 1, k))
 
 var boss := {
 	"id": "maite", "name": "마이트", "title": "스핑크스 판관", "color": COL, "music": "boss-maite",

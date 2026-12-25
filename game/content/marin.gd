@@ -3,6 +3,7 @@
 # 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/marin-*.js → assets/fx/).
 extends RefCounted
 
+const C = preload("res://game/core/cfg.gd")
 const D = preload("res://game/run/draw.gd")
 const UP := -PI / 2.0
 
@@ -326,14 +327,16 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var at: Vector2 = Vector2(p.x, p.y + 10.0) + dir * 8.0   # 발치에서 조금 앞: 마루와 양 끝이 몸 밖으로 보이게
 		var kk: float = g.dash_k(p)
 		D.fx_rot(c, sf2, D.loop_frame(g, sf2), dir.angle() + PI / 2.0, at.x, at.y, Color(1, 1, 1, 1.0 - kk * kk * 0.6), 1.5 if p.up.bigwave > 0 else 1.0)
-	var wv: Dictionary = g.A.fx["marin-wave"]
+	# 해일: 뒤쪽 물결(느리고 어둡다)과 앞쪽 물마루 두 겹이 서로 반대로 흐른다. 썰물은 위아래를 뒤집는다
+	var wv: Dictionary = g.A.fx["strip-tide"]
 	for w in k.waves:
-		if w.t < 0.0: continue
-		var f: int = D.loop_frame(g, wv)
-		var x := -24.0 + fmod(g.time * 40.0, 48.0) - 48.0
-		while x < g.W + 24.0:
-			D.fx_frame(c, wv, f, x + 24.0, w.y)
-			x += 48.0
+		var dn: float = w.get("dir", -1.0)
+		var at := Vector2(-4.0, w.y - 12.0) if dn < 0.0 else Vector2(C.W + 4.0, w.y + 32.0)
+		var wa: float = 0.0 if dn < 0.0 else PI
+		var up := Vector2(0, 7.0 * dn)
+		D.strip(c, wv, at + up, wa, C.W + 8.0, 64.0, g.time * -34.0 + 60.0, Color(0.55, 0.75, 0.95, 0.7), true)
+		D.strip(c, wv, at, wa, C.W + 8.0, 64.0, g.time * 58.0, Color.WHITE, true)
+		D.halo(g, Vector2(-4.0, w.y - 2.0), 0.0, C.W + 8.0, 34.0, Color(0.3, 0.8, 1.0), 0.6)
 	# 만조: 발밑에 물빛 점
 	if k.spring > 0.0:
 		for i in 6:

@@ -542,9 +542,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var bx: float = p.x
 		var top := Vector2(bx, -10.0)
 		var bot := Vector2(bx, p.y - 58.0)
-		c.draw_line(top, bot, Color(VIOLET, 0.25 * la), 14.0)
-		c.draw_line(top, bot, Color(LAV, 0.4 * la), 6.0)
-		D.streak(c, bot, top, LAV, 0.8 * la, 2.0)
+		D.beam(c, g, bot, -PI / 2.0, bot.y - top.y, 15.0, VIOLET, 0.8 * la, true, 0.5)
 	# 책장: 화면 위쪽 모서리에 묶여 아래로 넘어온다. 넘어온 면은 옅은 종이 + 글줄 + 별자리, 가장자리는 말려 빛난다
 	for i in bk.pages.size():
 		var pg: Dictionary = bk.pages[i]
@@ -629,9 +627,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var v: float = bm.t / LINK.life
 		var kk: float = 1.0 - v * v
 		var w: float = LINK.w * (1.0 - 0.6 * v)
-		c.draw_line(bm.a, bm.b, Color(VIOLET, 0.35 * kk), w * 3.0, true)
-		c.draw_line(bm.a, bm.b, Color(LAV, 0.85 * kk), w * 1.4, true)
-		c.draw_line(bm.a, bm.b, Color(1, 1, 1, kk), max(1.0, w * 0.5), true)
+		D.beam(c, g, bm.a, (bm.b - bm.a).angle(), bm.a.distance_to(bm.b), w * 3.0, LAV, kk)
 		D.streak(c, bm.a, bm.b, LAV, 0.7 * kk, w * 0.6)
 		for q in [bm.a, bm.b]:
 			var L: float = 5.0 * kk + 1.0

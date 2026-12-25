@@ -5,10 +5,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL tobi crystal", desc: "A tall faceted ice crystal with a slow white glint sweeping up its faces and frost shards at its base.",
   tags: ["dsrl", "ice", "object", "loop"],
-  size: [16, 22], origin: [8, 12], duration: 0.8, loop: true, fps: 20, bg: "dark",
+  size: [32, 44], origin: [16, 24], density: 2, duration: 0.8, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#1a3a6a", "#3a7ac8", "#8fd0ff", "#d8f4ff", "#ffffff"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration;

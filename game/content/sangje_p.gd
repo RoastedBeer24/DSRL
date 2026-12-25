@@ -510,8 +510,9 @@ func _draw_gate(c: CanvasItem, g, p) -> void:
 		var lit: float = o * (0.85 + 0.15 * sin(g.time * 9.0))
 		c.draw_rect(Rect2(cx - hw, top, hw * 2.0, hh), Color(LIGHT, lit * a))
 		# 문에서 쏟아지는 빛
-		var pts := PackedVector2Array([Vector2(cx - hw, top + hh), Vector2(cx + hw, top + hh), Vector2(cx + 160.0, C.H), Vector2(cx - 160.0, C.H)])
-		c.draw_polygon(pts, PackedColorArray([Color(LIGHT, 0.34 * lit * a), Color(LIGHT, 0.34 * lit * a), Color(GOLD, 0.0), Color(GOLD, 0.0)]))
+		var lt := Vector2(cx, top + hh * 0.35)
+		D.cone(g, lt, Vector2(cx, C.H + 60.0), hw * 2.0, 380.0, GOLD, 0.8 * lit * a)
+		D.cone(g, lt, Vector2(cx, C.H - 40.0), hw * 1.1, 170.0, LIGHT, 0.5 * lit * a)
 		_shine(Vector2(cx, top + hh * 0.5), 90.0, GOLD, lit * a)
 	var dw: float = hw * (1.0 - 0.82 * o)
 	c.draw_texture_rect(_tex("gate-l"), Rect2(cx - hw, top, dw, hh), false, Color(1, 1, 1, a))

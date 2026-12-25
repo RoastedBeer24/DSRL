@@ -105,6 +105,9 @@ main.gd (Control, 창 전체)
 - `screen` 이 그리는 동안 `D.glow`(= `ui.glow`)에 번짐 항목을 쌓고, 그 뒤 `glow_layer` 가 더하기 합성으로 그린다. 항목은 `[텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, 색]` 또는 `Callable(c)`.
 - 이펙트·적 탄의 번짐 그림은 `scripts/make-glow.py` 가 굽는다 (`assets/fx/glow/`, `assets/bullets/glow/`, 둘레 여백 8 = `assets.gd GLOW_PAD` = `draw.gd PAD`). `bake-fx.sh` 가 끝에 같이 돌린다. 탄 그림을 바꾸면 `make-sprites.py` 다음에 직접 돌린다.
 - `D.fx_frame`·`D.fx_rot`·적 탄은 번짐을 알아서 붙인다. 코드로 그리는 빛은 `D.ring`(고리·호), `D.streak`(빛줄기), `D.dot`(작은 표시)을 쓴다.
+- **2배 밀도 이펙트:** pixelfx 원본의 `meta` 에 `density: 2` 를 적고 `size`·`origin` 을 화면 크기의 두 배로 잡는다. `bake-fx.sh` 가 시트 `.json` 에 밀도를 옮기고, `D.fx_frame`·`D.fx_rot`·`efx` 가 절반으로 줄여 그린다. 새 이펙트는 이 밀도로 만든다. 시트를 직접 그리는 코드(`s.tex`, `s.pivot`)는 `s.d` 로 나눠야 한다.
+- **띠 그림(`strip-*`):** 한 장짜리이고 가로로 끝이 이어진다. `D.strip` 이 흘려 움직이고, 번짐은 `make-glow.py` 가 굽지 않으니 `D.halo` 로 붙인다. 광선은 `D.beam`(몸·심지·번짐·뿌리 섬광을 한 번에), 벽은 광선의 `style`(`strip-<style>`: vine·fire·water·sun), 휘는 꼬리는 `D.trail`, 둥근 빛은 `D.light`, 조명 기둥은 `D.cone`. 넓은 면을 `draw_rect`·`draw_circle` 로 칠하지 말고 이 도구를 먼저 쓴다. 보이는 폭은 판정 폭에 맞춘다.
+- 배경 구름은 `strip-clouds`(여섯 송이, 회색 농담)에 세계의 `bg` 색을 곱해 그린다(`bg.gd`). 탄이 묻히지 않게 농담 차이를 작게 둔다.
 - 화면 흔들림은 `D.off` 로 번짐에도 똑같이 준다.
 - 적 탄은 뒤에 조금 크게 그린 검은 그림자(`C.BULLET_RIM`·`C.BULLET_RIM_A`)를 깔아, 밝은 배경(사막·용암)에서도 윤곽이 보이게 한다. 몸이 어두워 배경에 묻히는 보스는 정의에 `"rim": "<색>"` 을 주면 1픽셀 윤곽을 두른다.
 - pixelfx 이펙트를 새로 만들 때: 반투명은 진짜 알파로 칠하고(`out.a<1`·알파 있는 `p.dot` 은 망점이 된다), `p.glow` 같은 바깥 번짐은 넣지 않는다.

@@ -308,12 +308,8 @@ static func _draw_decree(c, g, b) -> void:
 	var col: Color = b.col
 	var x0: float = b.x - b.width / 2.0
 	var h: float = g.H * (1.0 - pow(1.0 - k, 3.0))
-	c.draw_rect(Rect2(x0, 0, b.width, h), Color(col, (0.10 if on else 0.06) * out))
-	# 가장자리 놋쇠 줄 두 겹
-	for s in [0.0, b.width]:
-		c.draw_line(Vector2(x0 + s, 0), Vector2(x0 + s, h), Color(col, 0.7 * out), 1.5)
-		var sx: float = x0 + s + (3.0 if s == 0.0 else -3.0)
-		c.draw_line(Vector2(sx, 0), Vector2(sx, h), Color(Color(BRASS), 0.35 * out), 1.0)
+	D.strip(c, g.A.fx["strip-rug"], Vector2(b.x, 0.0), PI / 2.0, h, b.width, 0.0, Color(col.lerp(Color.WHITE, 0.25), (0.95 if on else 0.7) * out))
+	c.draw_rect(Rect2(x0, 0, b.width, h), Color(col, (0.05 if on else 0.02) * out))
 	# 규칙 그림
 	for y in [250.0, 400.0]:
 		if y < h: _icon(c, g, kind, Vector2(b.x, y), col, (0.5 if on else 0.3) * out)
@@ -348,7 +344,7 @@ static func draw_marks(c, g) -> void:
 	for b in g.beams:
 		if b.dead: continue
 		match b.style:
-			"x-vl-crack": _draw_crack(c, b)
+			"x-vl-crack": _draw_crack(c, g, b)
 			"x-vl-rush": _draw_rush(c, g, b)
 
 static func draw_fx(c, g, e) -> void:
@@ -357,10 +353,10 @@ static func draw_fx(c, g, e) -> void:
 	if e.state == "fight" and e.phase == 2:
 		for i in 3:
 			var u: float = fmod(g.time * 0.8 + i / 3.0, 1.0)
-			c.draw_arc(Vector2(e.x, e.y + 20.0 - u * 34.0), 20.0 + 16.0 * u, 0.0, TAU, 28, Color(1.0, 0.95, 0.86, 0.28 * (1.0 - u)), 2.0, true)
+			D.ring(c, Vector2(e.x, e.y + 20.0 - u * 34.0), 20.0 + 16.0 * u, Color(1.0, 0.9, 0.75), 0.4 * (1.0 - u))
 
 ## 균열 길: 판정 폭 그대로의 옅은 띠 속에서 지그재그 금이 해머 자리부터 뻗어 나가며 달아오른다. 켜지면 하얀 증기로 가득 찬다
-static func _draw_crack(c, b) -> void:
+static func _draw_crack(c, g, b) -> void:
 	var k: float = clampf(b.t / b.warn, 0.0, 1.0)
 	var hw: float = b.width / 2.0
 	var col: Color = b.col
@@ -370,30 +366,17 @@ static func _draw_crack(c, b) -> void:
 		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(col, 0.05 + 0.12 * k + 0.05 * pulse))
 		for s in [-1.0, 1.0]: c.draw_line(Vector2(0, s * hw), Vector2(b.len, s * hw), Color(col.lerp(Color.WHITE, 0.3), 0.5 + 0.45 * k), 1.2, true)
 		var reach: float = b.len * minf(1.0, k * 1.6)
-		var pts := PackedVector2Array()
-		var x := 0.0
-		var i := 0
-		while x < reach:
-			pts.append(Vector2(x, (hw * 0.55) * sin(i * 2.4 + b.ang * 9.0)))
-			x += 13.0
-			i += 1
-		if pts.size() > 1:
-			c.draw_polyline(pts, Color(0.12, 0.03, 0.03, 0.8), 3.5, true)
-			c.draw_polyline(pts, Color(1.0, 0.55 + 0.4 * k, 0.25 + 0.5 * k, 0.6 + 0.4 * k), 1.3, true)
+		D.strip(c, g.A.fx["strip-crack"], Vector2(b.x, b.y), b.ang, reach, 32.0, b.ang * 90.0, Color(1.0, 0.7 + 0.3 * k, 0.6 + 0.4 * k, 0.65 + 0.35 * k))
+		D.halo(g, Vector2(b.x, b.y), b.ang, reach, b.width * 1.4, Color(1.0, 0.4, 0.12), 0.3 * k)
 	else:
 		var f: float = clampf((b.t - b.warn) / maxf(b.life, 0.01), 0.0, 1.0)
-		c.draw_rect(Rect2(0, -hw, b.len, b.width), Color(1.0, 0.78, 0.45, 0.75 * (1.0 - f * 0.5)))
-		var px := 6.0
-		var n := 0
-		while px < b.len:   # 가장자리에서 뭉게뭉게 부푸는 증기
-			c.draw_circle(Vector2(px, (hw - 1.0) * (1.0 if n % 2 == 0 else -1.0)), hw * (0.38 + 0.22 * f) + (n * 7) % 3, Color(1.0, 0.95, 0.85, 0.7 * (1.0 - f)))
-			px += 11.0
-			n += 1
-		c.draw_rect(Rect2(0, -hw * 0.62, b.len, b.width * 0.62), Color(1, 1, 1, 0.9 * (1.0 - f * 0.6)))
+		# 판정 폭을 가득 채운 하얀 증기. 가장자리의 뭉게김은 폭 바로 밖까지 부푼다
+		D.strip(c, g.A.fx["strip-steam"], Vector2(b.x, b.y), b.ang, b.len, b.width * (1.12 + 0.3 * f), g.time * 90.0, Color(1, 1, 1, 0.95 * (1.0 - f * f)), false, 0.6)
+		D.halo(g, Vector2(b.x, b.y), b.ang, b.len, b.width * 2.0, Color(1.0, 0.75, 0.45), 0.5 * (1.0 - f))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 돌진로: 넓은 진홍 띠와 앞으로 밀려가는 꺾쇠. 달리는 동안은 증기 줄기가 남는다
-static func _draw_rush(c, _g, b) -> void:
+static func _draw_rush(c, g, b) -> void:
 	var k: float = clampf(b.t / b.warn, 0.0, 1.0)
 	var hw: float = b.width / 2.0
 	var col: Color = b.col
@@ -409,10 +392,11 @@ static func _draw_rush(c, _g, b) -> void:
 	else:
 		var f: float = clampf((b.t - b.warn) / maxf(b.life, 0.01), 0.0, 1.0)
 		var head: float = b.len * minf(1.0, f * 1.6)
-		for i in 9:   # 몸 뒤로 길게 늘어지는 증기 줄기
-			var yy: float = (float(i) / 8.0 - 0.5) * b.width * 0.9
-			var tail: float = maxf(0.0, head - 60.0 - (i * 29) % 50)
-			c.draw_line(Vector2(tail, yy), Vector2(head, yy), Color(1.0, 0.93, 0.82, (0.75 - 0.25 * (i % 3)) * (1.0 - f)), 1.4 + (i % 3) * 0.8, true)
+		var tail: float = maxf(0.0, head - 130.0)   # 몸 뒤로 길게 늘어지는 증기
+		var dv := Vector2.from_angle(b.ang)
+		var pts: Array = []
+		for i in 9: pts.append(Vector2(b.x, b.y) + dv * lerpf(tail, head, i / 8.0))
+		if head - tail > 4.0: D.trail(c, g, pts, b.width * 1.05, b.width * 0.7, 0.0, 0.9 * (1.0 - f), [Color(col), Color(1.0, 0.85, 0.65)], 0.9)
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 근위 비행선: 위에서 미끄러져 내려와 포문을 겨누고, 쏘고 나면 올라간다

@@ -36,12 +36,15 @@ TEX_MAX = 8192  # game/core/cfg.gd 의 TEX_MAX 와 같게
 def fx():
     for js in sorted(glob.glob(os.path.join(ROOT, 'fx', '*.json'))):
         name = os.path.basename(js)[:-5]
-        j = json.load(open(js))
+        if name.startswith(('strip-', 'silvap-tree', 'silvap-crown')): continue      # 띠 그림의 번짐은 strip-halo 로 따로 그린다. 세계수는 뒤에 깔리는 그림이라 빛나지 않는다
+        j = json.load(open(js)); den = int(j['meta']['pixelfx'].get('density', 1))   # 2배 밀도 그림은 화면 크기로 줄여 흐린다
         sheet = Image.open(os.path.join(ROOT, 'fx', name + '.png')).convert('RGBA')
         cells = []
         for f in j['frames']:
             r = f['frame']
-            cells.append(bloom(sheet.crop((r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']))))
+            cel = sheet.crop((r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']))
+            if den > 1: cel = cel.resize((r['w'] // den, r['h'] // den), Image.BOX)
+            cells.append(bloom(cel))
         # 가로가 TEX_MAX 를 넘으면 다음 줄로 접는다 (게임의 assets.gd 가 같은 규칙으로 칸을 찾는다)
         rh = max(c.height for c in cells)
         pos = []; x = y = 0; W = 0

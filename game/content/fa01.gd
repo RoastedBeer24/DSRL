@@ -313,31 +313,13 @@ func _leap_volley(g, p, at: Vector2, n: int) -> void:
 		g.add_shot(s)
 	g.add_fx("fa01-spark", at.x, at.y)
 
-## 빔 기둥: 몸통 조각을 이어 붙이고, 포구를 섬광으로 가린다. a 만큼 기울여 그린다(0 = 위).
-## 평소 빔은 16×32 조각을 폭에 맞게 늘리고, 버스트는 폭 48로 그린 넓은 조각(56×32)을 쓴다.
+## 빔 기둥: 빛결이 흐르는 띠(D.beam)를 포구에서 위로 세운다. a 만큼 기울여 그린다(0 = 위). w 는 보이는 폭.
+## 버스트의 넓은 기둥은 화면을 오래 덮으므로 흰 심지를 옅게 해 눈부시지 않게 한다
 func _column(c: CanvasItem, g, p, w: float, wide: bool, a := 0.0, tint_in := Color(-1, 0, 0)) -> void:
-	var beam: Dictionary = g.A.fx["fa01-beam-wide" if wide else "fa01-beam"]
-	var mz: Dictionary = g.A.fx["fa01-muzzle-wide" if wide else "fa01-muzzle"]
-	var src: Rect2 = beam.frames[D.loop_frame(g, beam)]
-	var dw: float = roundf(w * 56.0 / 46.0) if wide else roundf(w)   # 넓은 조각은 가장자리 여백까지 56
 	var o := Vector2(roundf(p.x), roundf(p.y) - 16.0)
-	# 넓은 기둥은 화면을 오래 덮으므로 흰 심지를 따뜻한 색으로 눌러 눈부시지 않게 한다
-	var tint := Color(0.96, 0.8, 0.62) if wide else Color(1.0, 0.92, 0.82)
-	if tint_in.r >= 0.0: tint = tint_in
-	c.draw_set_transform(o, a, Vector2.ONE)
-	var y := 0.0
-	while y > -560.0:
-		y -= 32.0
-		c.draw_texture_rect_region(beam.tex, Rect2(-dw / 2.0, y, dw, 32.0), src, tint)
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# 빛 번짐: 기둥 둘레에 넓고 옅은 띠 두 겹 (조각마다 번짐을 붙이면 이음매가 겹쳐 보인다)
-	var go: Vector2 = o + D.off
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(go, a, Vector2.ONE)
-		c2.draw_rect(Rect2(-dw / 2.0 - 10.0, -560.0, dw + 20.0, 560.0), Color(0.28, 0.12, 0.03))
-		c2.draw_rect(Rect2(-dw / 2.0 - 4.0, -560.0, dw + 8.0, 560.0), Color(0.34, 0.18, 0.06))
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
-	D.fx_frame(c, mz, D.loop_frame(g, mz), p.x, p.y - 16.0, 1.0 if wide or w < 24.0 else 2.0)
+	var col: Color = Color(1.0, 0.62, 0.2) if tint_in.r < 0.0 else Color(1.0, 0.62, 0.2) * tint_in
+	col = Color(col.r * 1.25, col.g * 1.25, col.b * 1.25)   # 넓은 몸통이 갈색으로 가라앉지 않게
+	D.beam(c, g, o, UP + a, 560.0, w, col, 1.0, true, 0.62 if wide else 0.95)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -348,7 +330,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			_column(c, g, fake, ORBIT.w, false, 0.0, Color(1.0, 0.85, 0.7))
 	if k.rail_t > 0.0:
 		var rk: float = k.rail_t / RAIL.flash
-		c.draw_rect(Rect2(k.rail_x - RAIL.w / 2.0 * rk, 0, RAIL.w * rk, p.y - 16.0), Color(1.0, 0.95, 0.8, rk))
+		D.beam(c, g, Vector2(k.rail_x, p.y - 16.0), UP, 560.0, RAIL.w * rk, Color(1.0, 0.86, 0.5), rk)
 	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0), true)
 	elif (k.beam_t > 0.0 or k.od_t > 0.0) and p.firing:
 		var red: bool = p.up.overload >= 2 and k.over > 0.0

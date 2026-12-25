@@ -394,26 +394,11 @@ static func _draw_spot(c, g, e, low: bool) -> void:
 	var tgt := Vector2(e.x, e.y + 12.0)
 	var srcs: Array = [Vector2(-10.0, -12.0), Vector2(g.W + 10.0, -12.0)]
 	if low: srcs.append(Vector2(g.W / 2.0, -20.0))
-	var warm := Color(PALE)
 	for s: Vector2 in srcs:
 		var d: Vector2 = (tgt - s).normalized()
-		var n := Vector2(-d.y, d.x)
-		var far: Vector2 = tgt + d * 18.0
-		var poly := PackedVector2Array([s + n * 3.0, s - n * 3.0, far - n * 30.0, far + n * 30.0])
-		var cols := PackedColorArray([Color(warm, 0.10 * k), Color(warm, 0.10 * k), Color(warm, 0.0), Color(warm, 0.0)])
-		c.draw_polygon(poly, cols)
-		var mid := PackedVector2Array([s + n * 1.0, s - n * 1.0, tgt - n * 12.0, tgt + n * 12.0])
-		c.draw_polygon(mid, PackedColorArray([Color(warm, 0.08 * k), Color(warm, 0.08 * k), Color(warm, 0.04 * k), Color(warm, 0.04 * k)]))
-		var gs := s + D.off
-		var gt := tgt + D.off
-		var gk: float = 0.16 * k
-		D.glow.append(func(c2: CanvasItem):
-			c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			c2.draw_polyline_colors(PackedVector2Array([gs, gt]), PackedColorArray([Color(gk, gk * 0.9, gk * 0.6), Color(gk * 0.5, gk * 0.45, gk * 0.3)]), 22.0, true))
+		D.cone(g, s, tgt + d * 90.0, 8.0, 84.0, Color(1.0, 0.86, 0.5), 0.75 * k)
 	# 발밑에 비친 빛 웅덩이
-	c.draw_set_transform(tgt + Vector2(0, 14) + D.off, 0.0, Vector2(1.0, 0.32))
-	c.draw_circle(Vector2.ZERO, 34.0, Color(warm, 0.10 * k))
-	c.draw_circle(Vector2.ZERO, 22.0, Color(warm, 0.10 * k))
+	D.light(g, tgt + Vector2(0, 14), 46.0, Color(1.0, 0.85, 0.5), 0.3 * k)
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 둘레에 떠 도는 금화 (몸 뒤, 기울어진 타원 궤도. 탄과 헷갈리지 않게 작고 몸 가까이)

@@ -4,10 +4,10 @@ import { fit, WHITE } from "../../core/index.js";
 export const meta = {
   name: "DSRL marin harpoon", desc: "A short harpoon of water: white-cored pointed tip, thin shaft, fading droplet tail.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [18, 8], origin: [12, 4], duration: 0.2, loop: true, fps: 20, bg: "dark",
+  size: [36, 16], origin: [24, 8], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#103a6b", "#1f7fc0", "#4fd0e8", "#c8f6ff", "#ffffff"], seed: 1 },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);

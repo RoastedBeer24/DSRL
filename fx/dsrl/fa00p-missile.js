@@ -6,12 +6,12 @@ import { fit, WHITE, hex } from "../../core/index.js";
 export const meta = {
   name: "DSRL fa00p missile", desc: "A tiny micro-missile facing right: white warhead, dark metal body with one cyan band, two tail fins and a pulsing cyan exhaust flame.",
   tags: ["dsrl", "projectile", "loop"],
-  size: [18, 8], origin: [11, 4], duration: 0.15, loop: true, fps: 20, bg: "dark",
+  size: [36, 16], origin: [22, 8], density: 2, duration: 0.15, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#06262c", "#0e6f80", "#2fd0e8", "#a8f8ff", "#ffffff"], seed: 1 },
 };
 
 const METAL = hex("#5a6878"), METAL_D = hex("#2e3644"), METAL_L = hex("#a8b4c4");
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, s = 0.5 + 0.5 * Math.cos(k * Math.PI * 2);

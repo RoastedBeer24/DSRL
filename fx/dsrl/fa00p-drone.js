@@ -6,12 +6,12 @@ import { fit, WHITE, hex } from "../../core/index.js";
 export const meta = {
   name: "DSRL fa00p drone", desc: "A sleek delta-wing attack drone seen from above, facing right: metal wings lit on top, a cyan light running along the leading edges, blinking wingtip lights, a pulsing sensor eye and a short cyan thruster flame.",
   tags: ["dsrl", "drone", "loop"],
-  size: [24, 16], origin: [12, 8], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  size: [48, 32], origin: [24, 16], density: 2, duration: 0.4, loop: true, fps: 20, bg: "dark",
   options: { palette: ["#06262c", "#0e6f80", "#2fd0e8", "#a8f8ff", "#ffffff"], seed: 4 },
 };
 
 const L = hex("#c4d0e0"), M = hex("#7a889e"), Dk = hex("#475266"), DD = hex("#2a3140");
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => { const r = fn(x, y); if (r) p.blendPx(sx, sy, r[0], r[1]); });
+const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
 
 export function draw(p, t, o) {
   const C = fit(o.palette, 5), k = t / meta.duration, s = 0.5 + 0.5 * Math.cos(k * Math.PI * 2);

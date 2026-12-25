@@ -728,84 +728,38 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var by: float = C.H + 6.0
 	var top: float = lerp(by, WT.crown_y + 20.0, gu)
 	var tm: float = g.time
-	# 뿌리: 밑동에서 양옆으로 뻗는다
-	for i in 6:
-		var sd: float = -1.0 if i % 2 == 0 else 1.0
-		var reach: float = (60.0 + i * 18.0) * gu
-		var pts := PackedVector2Array()
-		for j in 9:
-			var u: float = j / 8.0
-			pts.append(Vector2(tx + sd * (10.0 + reach * u), by - 4.0 - i * 3.0 - sin(u * PI) * (6.0 + i * 2.0) + u * u * 10.0))
-		c.draw_polyline(pts, Color(BARK, 0.55 * a), 3.0 - i * 0.3, true)
-		c.draw_polyline(pts, Color(LIME, 0.25 * a), 1.0, true)
-	# 줄기: 밑이 굵고 위로 갈수록 가늘다. 살짝 굽이치며, 가운데 빛줄기가 오른다
-	var L := PackedVector2Array()
-	var R2 := PackedVector2Array()
-	var core := PackedVector2Array()
-	for j in 13:
-		var u: float = j / 12.0
-		var y: float = lerp(by, top, u)
-		var x: float = tx + sin(u * 3.2 + 0.4) * 9.0 * u
-		var w: float = lerp(26.0, 9.0, u)
-		L.append(Vector2(x - w, y))
-		R2.append(Vector2(x + w, y))
-		core.append(Vector2(x, y))
-	var body := PackedVector2Array(L)
-	var rv := R2.duplicate()
-	rv.reverse()
-	body.append_array(rv)
-	c.draw_colored_polygon(body, Color(0.16, 0.1, 0.05, 0.55 * a))
-	c.draw_polyline(L, Color(0.45, 0.3, 0.15, 0.6 * a), 1.5, true)
-	c.draw_polyline(R2, Color(0.3, 0.2, 0.1, 0.6 * a), 1.5, true)
-	# 나무결
-	for j in 3:
-		var gp := PackedVector2Array()
-		for q in core.size(): gp.append(core[q] + Vector2((j - 1) * lerp(14.0, 5.0, q / 12.0), 0))
-		c.draw_polyline(gp, Color(0.4, 0.27, 0.12, 0.35 * a), 1.0, true)
+	# 뿌리·줄기·가지: 한 장 그림(silvap-tree)이 땅에서 솟는다. 다 자라면 가지 끝이 우듬지 높이에 닿는다
+	var tr: Dictionary = g.A.fx["silvap-tree"]
+	var tsz: Vector2 = tr.frames[0].size / tr.d
+	var tv: Vector2 = tr.pivot / tr.d
+	var gy: float = (by - top) / (by - WT.crown_y - 20.0)
+	c.draw_set_transform(Vector2(tx, by) + D.off, 0.0, Vector2(0.55 + 0.45 * gu, gy))
+	c.draw_texture_rect_region(tr.tex, Rect2(-tv, tsz), tr.frames[0], Color(0.72, 0.78, 0.7, 0.72 * a))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	# 줄기를 타고 오르는 수액빛
 	var pulse: float = 0.5 + 0.5 * sin(tm * 5.0)
-	c.draw_polyline(core, Color(LIME, (0.35 + 0.25 * pulse) * a), 2.0, true)
-	c.draw_polyline(core, Color(1, 1, 0.85, 0.5 * a), 1.0, true)
-	var gcore := PackedVector2Array()
-	for q in core: gcore.append(q + D.off)
 	var ga: float = a * gu
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_polyline(gcore, Color(0.12 * ga, 0.28 * ga, 0.08 * ga), 10.0, true))
+	D.halo(g, Vector2(tx, by), -PI / 2.0, by - top, 70.0, LIME, 0.16 * ga)
+	for i in 5:
+		var u: float = fposmod(tm * 0.45 + i * 0.2, 1.0)
+		D.light(g, Vector2(tx + sin(u * 3.2 + 0.4) * 9.0 * u, lerp(by, top, u)), 26.0 - 10.0 * u, LIME, (0.3 + 0.15 * pulse) * ga * sin(u * PI))
 	# 가지와 우듬지: 줄기 끝에서 가지가 뻗고 잎 덩어리가 부풀며 꽃이 맺힌다
 	var cu: float = clamp((t - WT.grow * 0.5) / (WT.grow * 0.9), 0.0, 1.0)
 	cu = 1.0 - pow(1.0 - cu, 2.0)
 	if cu <= 0.0: return
-	var crown := Vector2(core[12].x, top)
+	var crown := Vector2(tx - 0.4, top)
 	var blobs: Array = []
 	for i in 13:
 		var an: float = PI + i * PI / 12.0
 		var dx: float = cos(an) * (40.0 + 95.0 * absf(cos(an))) * cu
 		var dy: float = sin(an) * (40.0 + 20.0 * (i % 3)) * cu - 6.0
 		blobs.append([crown + Vector2(dx, dy), (22.0 + 8.0 * ((i * 7) % 3)) * cu])
-	# 가지: 줄기 끝 여러 높이에서 갈라져 위로 휘며 잎 덩어리로 뻗는다 (밑이 굵고 끝이 가늘다)
+	var lf: Dictionary = g.A.fx["silvap-crown"]
 	for i in blobs.size():
-		var end: Vector2 = blobs[i][0]
-		var sd: float = signf(end.x - crown.x)
-		var st: Vector2 = crown + Vector2(sd * 3.0, 6.0 + absf(i - 6) * 2.5)
-		var ctl := Vector2(lerp(st.x, end.x, 0.55), min(st.y, end.y) - 8.0)
-		var bp := PackedVector2Array()
-		for j in 9:
-			var u: float = j / 8.0
-			bp.append(st.lerp(ctl, u).lerp(ctl.lerp(end, u), u))
-		for j in 8:
-			var w: float = lerp(3.4, 1.0, j / 7.0)
-			c.draw_line(bp[j], bp[j + 1], Color(0.22, 0.14, 0.07, 0.6 * a), w + 1.0)
-			c.draw_line(bp[j], bp[j + 1], Color(0.42, 0.28, 0.13, 0.55 * a), w * 0.5)
-	var glows: Array = []
-	for bl in blobs:
+		var bl: Array = blobs[(i * 5) % blobs.size()]
 		var q: Vector2 = bl[0] + Vector2(sin(tm * 1.3 + bl[0].x) * 1.5, cos(tm * 1.1 + bl[0].y) * 1.0)
-		c.draw_circle(q, bl[1], Color(0.1, 0.32, 0.1, 0.32 * a))
-		c.draw_circle(q + Vector2(-bl[1] * 0.25, -bl[1] * 0.3), bl[1] * 0.6, Color(0.25, 0.55, 0.2, 0.22 * a))
-		D.ring(c, q, bl[1], LIME, 0.25 * a, PI * 1.05, PI * 1.95, 1.0)
-		glows.append([q + D.off, bl[1]])
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		for gl in glows: c2.draw_circle(gl[0], gl[1] * 0.8, Color(0.03 * ga, 0.08 * ga, 0.03 * ga)))
+		D.fx_rot(c, lf, i % 3, sin(tm * 1.1 + i) * 0.03 + (i % 5 - 2) * 0.12, q.x, q.y, Color(0.62, 0.68, 0.62, 0.85 * a), bl[1] / 27.0)
+	D.light(g, crown + Vector2(0, -20.0), 150.0 * cu, LIME, 0.2 * ga)
 	# 우듬지의 꽃: 잎 덩어리마다 꽃이 맺혀 반짝인다 (만개 때 크게 핀다)
 	var fin_k: float = clamp((t - wt.t2) / 0.25, 0.0, 1.0) if wt.fin else 0.0
 	for i in blobs.size():

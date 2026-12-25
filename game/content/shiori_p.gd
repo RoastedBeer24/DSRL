@@ -613,12 +613,10 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var end_t: float = hv.cut_t + HARV.end - HARV.cut
 	var a: float = clamp(t / 0.3, 0.0, 1.0) * clamp((end_t - t) / 0.5, 0.0, 1.0)
 	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.01, 0.02, 0.07, 0.38 * a))
-	var lp: Vector2 = k.lan + D.off
+	var lp: Vector2 = k.lan
 	var lit: float = a * (1.0 + (0.6 if not hv.cut and t > hv.cut_t - 0.3 else 0.0))
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_circle(lp, 70.0, Color(0.05 * lit, 0.08 * lit, 0.2 * lit))
-		c2.draw_circle(lp, 34.0, Color(0.12 * lit, 0.1 * lit, 0.12 * lit)))
+	D.light(g, lp, 120.0, Color(0.25, 0.42, 1.0), 0.42 * lit)
+	D.light(g, lp, 52.0, Color(1.0, 0.85, 0.75), 0.4 * lit)
 	if not hv.cut:
 		var sk: float = clamp((t - HARV.from) / hv.spread, 0.0, 1.0)
 		if sk > 0.0 and sk < 1.0:
