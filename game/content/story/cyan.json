@@ -337,6 +337,13 @@
     "face": "pout",
     "text": "……알았어. 말은 해 볼게. 될지는 모르겠지만."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "문도 없고 벽도 없네. 뚫을 게 하나도 없잖아. 재미없어."
+   }
   ]
  },
  "_ending": [
@@ -4437,6 +4444,140 @@
     "who": "boss",
     "face": "smug",
     "text": "……재수 없네. 맞아. 가 봐. 여기 자료는 내가 뒤져 볼게."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "뭐야 여기. 지도에 없는데? 내가 만든 지도에 없는 데가 있다고?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "문지기도 자물쇠도 없는 곳이라네. 그대 같은 아이가 반길 만한 데지."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "흐응. 넌 뭐 하는 녀석인데?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "파순. 금지라면 질색하는 이라네. 보아하니 그대도 그렇군."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "오, 말 좀 통하네~ 너도 검열 싫어해?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "세상에서 제일. 그러니 무엇이든 열고 무엇이든 뿌려도 좋네. 본좌가 허락하마."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "아. 방금 확 식었어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어째서?"
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "허락받고 뚫는 게 무슨 해킹이야. 견학이지. 못 들어오게 해야 들어갈 맛이 나는 거라고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 귀찮은 일은 남에게 넘기고 놀아도 좋네. 그 큰 눈을 막으라고 시킨 이도 없지 않나."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "응, 없어. 그래서 하는 거야. 누가 시켰으면 절대 안 했어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "청개구리로군."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "칭찬 고마워~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "반칙을 써도 좋네."
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "그 말 좀 하지 마! 하기 싫어지잖아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "도망쳐도 좋고."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그럼 안 도망가!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "본좌가 좋다고 할 때마다 손해를 보았군."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "이제 알았어? 난 하지 말라는 것만 하거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하지 말라고 했으면 이겼으려나. 아니지, 그 말은 입에 담기도 싫군."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "킥킥. 자존심은 있네. 그럼 여기 데이터 좀 떠 간다?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "얼마든지."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아, 진짜! 훔치는 맛 떨어지게!"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그 얼굴이 보고 싶었다네."
    }
   ]
  }

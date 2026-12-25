@@ -1,6 +1,7 @@
 # 제목 화면: 혼자 하기, 같이 하기(LAN), 보스 도감, 상점, 설정.
 # 캐릭터는 초상화 양옆 화살표(좌우 키)로 하나씩 넘기거나, 초상화 아래 얼굴 아이콘 줄에서 눌러 바로 고른다
-# (줄은 끌어서 넘겨 볼 수 있고, 고른 캐릭터가 가운데로 온다)
+# (줄은 끌어서 넘겨 볼 수 있고, 고른 캐릭터가 가운데로 온다).
+# '무작위'(R, 패드 Y)는 해금한 캐릭터를 잠깐 돌리다가 하나를 고른다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -20,12 +21,15 @@ var msg_t := 0.0
 var buy := false          # 해금: 한 번 더 누르면 산다
 var strip_o := 0.0        # 아이콘 줄에서 가운데에 오는 자리 (캐릭터 번호, 소수)
 var _sp := {}             # 아이콘 줄을 끄는 손가락: id → 지난 x
+var _roll := {}           # 무작위로 도는 중: {t 지난 시간, n 바뀐 수, to 뽑힌 캐릭터}
 var _sdrag := 0.0         # 끈 뒤 잠시 그 자리에 둔다 (남은 초)
 const STRIP := Rect2(8, 236, 254, 22)   # 아이콘 줄 칸
 const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
 const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
 const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
+const RAND_BTN := Rect2(220, 190, 46, 24)     # 무작위 고르기. 심도 단추의 맞은편
+const ROLL := {"t": 0.55, "gap": 0.06}          # 무작위: 도는 시간과 얼굴이 바뀌는 간격 (임시값)
 const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누르면 심도 창(depth.gd). 키 [ ] 는 바로 한 단계씩
 
 func _init(a) -> void:
@@ -63,6 +67,34 @@ func _pick_to(i: int) -> void:
 	app.snd.play("select")
 	buy = false
 	msg = ""
+
+## 무작위 고르기를 시작한다
+func _random() -> void:
+	var to = Content.random_char(app.save.d, ch.id)
+	app.snd.play("select")
+	if to == null:
+		_say("고를 수 있는 다른 캐릭터가 없습니다")
+		return
+	buy = false
+	msg = ""
+	_sdrag = 0.0
+	_roll = {"t": 0.0, "n": 0, "to": to}
+
+## 도는 동안: 해금한 얼굴들을 스쳐 지나가다가 뽑힌 캐릭터에서 멈춘다. 저장은 멈출 때 한 번만
+func _step_roll(dt: float) -> void:
+	_roll.t += dt
+	if _roll.t >= ROLL.t:
+		var to = _roll.to
+		_roll = {}
+		ch = Content.character(str(app.save.d["char"]))   # 스쳐 간 얼굴을 지우고 정식으로 고른다
+		_pick_to(Content.characters().find(to))
+		return
+	var n: int = int(_roll.t / ROLL.gap)
+	if n == _roll.n: return
+	_roll.n = n
+	var c = Content.random_char(app.save.d, ch.id)
+	if c != null: ch = c
+	app.snd.play("tick")
 
 ## 고른 심도 (연 단계를 넘지 않게)
 func _depth() -> int:
@@ -121,6 +153,10 @@ func update(dt: float) -> void:
 	if msg_t <= 0.0:
 		msg = ""
 		buy = false
+	if not _roll.is_empty():
+		_step_roll(dt)
+		_update_strip(dt)
+		return
 	# 설정에서 초기화하고 돌아오면 저장된 캐릭터가 바뀌어 있을 수 있다
 	if ch.id != app.save.d["char"] and Content.character(app.save.d["char"]) != null: ch = Content.character(app.save.d["char"])
 	var inp = app.inp
@@ -129,6 +165,9 @@ func update(dt: float) -> void:
 	if inp.tapped(_arrow(-1)): turn = -1
 	elif inp.tapped(_arrow(1)): turn = 1
 	if turn != 0: _pick(turn)
+	if inp.random_hit() or inp.tapped(RAND_BTN):
+		_random()
+		return
 	_update_strip(dt)
 	# 초상화를 누르면 캐릭터 정보창
 	if inp.tapped(Rect2(71, 86, 128, 128)):
@@ -299,6 +338,7 @@ func draw(c: CanvasItem) -> void:
 	_draw_strip(c)
 	ui.button(BADGE_BTN, "배지", false, {"size": "s"})
 	ui.button(HIST_BTN, "기록", false, {"size": "s"})
+	ui.button(RAND_BTN, "무작위", not _roll.is_empty(), {"size": "s"})
 	if int(app.save.d.get("depth_max", 0)) > 0:
 		var dv: int = _depth()
 		ui.button(DEPTH_BTN, "심도 %d" % dv if dv > 0 else "심도 끔", dv > 0, {"size": "s", "color": Color("ff9a6a") if dv > 0 else Color("8a7a9a")})

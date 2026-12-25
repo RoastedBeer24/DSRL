@@ -342,6 +342,18 @@
     "face": "surprised",
     "text": "하늘에 책장이 떠 있어. 저 꼭대기에 누가 앉아 있는데?"
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃잎이 이글이 코에 붙었어. 가만있어 봐, 떼어 줄게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 여기 사람들, 다 누워 있네. 축제 끝난 건가?"
+   }
   ]
  },
  "_ending": [
@@ -4887,6 +4899,145 @@
     "who": "boss",
     "face": "cold",
     "text": "가세요, 견습. 듣고 있으니 불쾌하네요."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "우와, 뭐야 여기. 이글아, 떨어지지 마!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "새끼 용까지 데리고. 어디로 가는 견습인지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "저 위로! 난 루카고 얘는 이글이야. 하늘 막으러 가는 중이야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "루카라. 그대는 기사라고 불리고 싶지. 자면서도 그 생각이군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 티 나?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "그럼 지금 부르지. 루카 경. 시험도 서약도 없이, 오늘부터 용기사여도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……와. 방금 심장 엄청 뛰었어. 한 번만 더 해 줘."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "루카 경."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "으아, 좋다! 근데 너 용 타 봤어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "없네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 안 되지! 안 타 본 사람이 어떻게 인정을 해. 이글이도 지금 고개 젓잖아."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "루카 경, 뒤가 비었군."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "알아! 그리고 아직 경 아니야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "이만하면 기사라 해도 좋지."
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "자꾸 들으니까 진짜 같잖아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "어째서 아직 서 있나."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "이글이가 뒤에서 밀어 주고 있어!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "견습에게 졌다고 하는 편이 본좌는 더 즐겁겠군."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "진짜? 그럼 나 어디 가서 자랑해도 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "좋고말고. 부풀려도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 부풀려도 이그나 님은 안 믿으실걸. 나도 안 믿기는데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 용이 끝내 인정하지 않으면 여기로 와도 좋아. 본좌는 언제든 불러 줄 테니."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "고마운데 안 올래. 아까 그거 들으니까 이그나 님이 해 주시면 얼마나 좋을까 싶더라."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "본좌가 불러 주었는데 다른 이를 떠올리다니."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "미안! 이글아, 가자! 다리 아직 움직여!"
    }
   ]
  }

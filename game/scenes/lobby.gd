@@ -139,6 +139,18 @@ func _pick(dir: int) -> void:
 	app.snd.play("select")
 	_send_char()
 
+## 무작위: 해금한 캐릭터 중 하나로 바꾸고 상대에게 알린다
+func _random() -> void:
+	app.snd.play("select")
+	var c = Content.random_char(app.save.d, str(app.save.d["char"]))
+	if c == null: return
+	app.save.d["char"] = c.id
+	app.save.flush()
+	_send_char()
+
+func _rand_btn() -> Rect2:
+	return Rect2(C.W - 66, 146, 46, 17)
+
 func _tool(i: int) -> Rect2:
 	return Rect2(14 + i * 62, 300, 58, 22)
 
@@ -312,6 +324,9 @@ func update(dt: float) -> void:
 			if turn != 0:
 				_pick(turn)
 				return
+			if inp.random_hit() or inp.tapped(_rand_btn()):
+				_random()
+				return
 			for i in TOOLS.size():
 				if inp.tapped(_tool(i)):
 					_open_tool(TOOLS[i][1])
@@ -411,6 +426,7 @@ func draw(_c: CanvasItem) -> void:
 			var mine = Content.character(app.save.d["char"])
 			ui.button(_arrow(-1), "◀", false)
 			ui.button(_arrow(1), "▶", false)
+			ui.button(_rand_btn(), "무작위", false, {"size": "s"})
 			var mn: String = mine.name if mine else ""
 			ui.text("내 캐릭터", C.W / 2, 158, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 			ui.text(mn, C.W / 2, 172, {"size": ui.fit(mn, C.W - 104, ["m", "s"]), "align": "center", "color": mine.color if mine else Color.WHITE})

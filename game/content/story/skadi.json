@@ -402,6 +402,13 @@
     "face": "base",
     "text": "처음 보는 놈이다. 조심한다."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "따뜻하다. 너무 따뜻하다. 이런 데서 졸면 못 일어난다."
+   }
   ]
  },
  "_ending": [
@@ -4737,6 +4744,140 @@
     "who": "boss",
     "face": "base",
     "text": "알았다. 가라. 끝내고 와라."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜라. 할 일이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "겨울을 막는 일이지. 겨울이 끝나면 그 일도 없어지겠군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래야 한다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그런데 그대 속에는 다른 것도 있네. 눈이 그친 아침에 갈 데가 없어 서 있는 그대가."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……함부로 들여다보지 마라."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "겨울이 끝나지 않기를 바라도 좋네. 바란다고 죄가 되지는 않아."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "생각한 적은 있다. 막는 것 말고 할 줄 아는 게 남았나 하고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그래도 애들이 언 손으로 문을 여는 걸 더 보고 싶지는 않다."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "할 일이 없으면 사냥이나 가면 된다. 그게 낫다."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "짧게도 끝내는군. 조금 더 괴로워해도 좋을 것을."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "겨누는 데 망설임이 없군."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "망설이면 놓친다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "숨이 가쁘군. 쉬어 가면 어떤가."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "짐승은 안 기다려 준다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "이리 매서운 바람은 처음이네. 시원해."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "밑에서는 그걸로 사람이 죽는다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "속을 들켰는데 화도 안 내는군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맞는 말이었다. 화낼 일이 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그럼 그 마음은 어찌할 텐가. 아직 거기 있는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "있으라지. 막는 데 방해는 안 된다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "언젠가 정말로 할 일이 떨어지면?"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "성채에 말 많은 토끼가 하나 있다. 심심하게는 안 둔다."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "달랠 구석이 없군, 그대는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "떨고 있다. 망토라도 덮어라. 나는 간다."
    }
   ]
  }

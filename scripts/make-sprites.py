@@ -917,6 +917,38 @@ def rivet_paint(u, v):
     return lerp(rgba('#ffffff'), rgba('#ffb04a'), min(1.0, max(0.0, math.hypot(u + 0.9, v + 0.9) / 3.2)))
 uv_sprite('bullets/rivet-gold.png', 9, 9, rivet_paint)
 sdf_sprite('bullets/iceblade-cyan.png', 22, 11, poly([(10, 0), (2, -4.2), (-8, -1.8), (-5, 0), (-8, 1.8), (2, 4.2)]), bright(['#12407a', '#4ac0f0', '#d8f8ff']), cx=11, cy=5.5)
+# ── 파순 (욕망을 부리는 하늘): 분홍은 천천히 흐르는 것, 진홍은 칼날, 검정은 가시, 금은 감로와 거둬 가는 것
+PS_PINK = ['#b0346a', '#ff9cc4', '#fff4f8']
+PS_RED = ['#6a0a24', '#ff3a5c', '#ffe8ec']
+# 꽃잎: 한쪽이 뾰족하고 끝이 살짝 갈라진 벚꽃잎보다 긴 잎 (오른쪽이 앞)
+def pspetal_sdf(u, v): return max(teardrop(3.0, 5.5, 2.0)(-u + 0.6, v), -(math.hypot(u - 5.2, v) - 1.2))
+sdf_sprite('bullets/pspetal-pink.png', 13, 9, pspetal_sdf, energy(PS_PINK, 0.8))
+# 검은 꽃잎: 속은 검고 테가 진홍으로 빛난다 (어두운 배경에서도 윤곽이 보이게)
+def psdark_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.9: return rgba('#ff5a86')
+    if dd < 1.6: return rgba('#8a1840')
+    return rgba('#1c0a16')
+sdf_sprite('bullets/pspetal-dark.png', 14, 10, pspetal_sdf, psdark_paint)
+# 칼날: 꽃잎이 날을 세운 모습. 가늘고 곧다
+sdf_sprite('bullets/psblade-red.png', 20, 7, poly([(9.4, 0), (1.5, -2.6), (-8.6, -0.9), (-6.4, 0), (-8.6, 0.9), (1.5, 2.6)]), energy(PS_RED, 0.75))
+# 가시: 검은 줄기 가시, 끝과 테만 붉다
+def psthorn_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.8: return rgba('#ff4a70')
+    if dd < 1.4: return rgba('#6a1030')
+    return rgba('#12060e')
+sdf_sprite('bullets/psthorn-dark.png', 18, 10, poly([(8.4, 0), (-3.0, -2.0), (-7.0, -4.2), (-5.4, 0), (-7.0, 4.2), (-3.0, 2.0)]), psthorn_paint)
+# 금 방울: 둥근 금 구슬에 꽃 모양 홈
+def psgold_paint(u, v):
+    r = math.hypot(u, v); a = math.atan2(v, u)
+    if r > 4.4: return None
+    if r > 3.6: return rgba('#8a5a10')
+    if abs(r - 1.6 - 0.7 * abs(math.cos(2.5 * a))) < 0.45: return rgba('#b07818')
+    return lerp(rgba('#ffffff'), rgba('#ffcf4a'), min(1.0, math.hypot(u + 1.2, v + 1.4) / 3.8))
+uv_sprite('bullets/psgold-gold.png', 11, 11, psgold_paint)
+# 감로 방울: 금빛 물방울, 속은 분홍 (오른쪽이 앞)
+sdf_sprite('bullets/psdew-gold.png', 13, 8, teardrop(2.8, 6.4, 2.2), energy(['#a8741a', '#ffd878', '#fff0f6'], 0.75))
 # 로키의 얼음 뱀: 머리는 PixelLab 그림(assets/bosses/loki-serpent.png, 아래를 본다)을 오른쪽을 보게 돌려 줄인다. 마디는 비늘 원
 def serpent():
     im = Image.open(os.path.join(ROOT, 'bosses/loki-serpent.png')).convert('RGBA').rotate(90, expand=True)

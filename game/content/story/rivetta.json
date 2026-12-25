@@ -357,6 +357,13 @@
     "face": "grin",
     "text": "하늘 꼭대기에서 혼자 있기 심심하겠다. 말 걸어 볼까."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃잎이 엔진에 다 들어가겠네! 이거 청소하려면 하루 종일이야!"
+   }
   ]
  },
  "_ending": [
@@ -4852,6 +4859,140 @@
     "who": "boss",
     "face": "grin",
     "text": "비밀! 얼른 가!"
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바람을 많이 마셨겠군. 이쪽 잔을 들어도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "술이야? 와, 잔 예쁘다! 근데 비행 중엔 안 마셔. 착륙하면 모를까!"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "아쉽군. 여기엔 내려앉을 땅이 없는데."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그럼 못 마시네! 아깝다!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그대는 떨어뜨린 이를 꼭 돌아보더군. 그 버릇 때문에 늘 반 박자 늦고."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "어, 그거 알아챈 사람 별로 없는데."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "돌아보지 않아도 좋네. 그러면 그대를 따라올 이가 없지. 듣기 좋으라고 하는 말이 아니라네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맞아, 나도 알아. 뒤돌아보다가 맞은 적도 있어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "근데 살았는지 모르고 돌아오면 밥이 안 넘어가더라. 한 번 그래 봤어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "빨라져서 뭐 해, 밥맛이 없는데! 난 이대로 이길래!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "꽃잎이 따라가지를 못하는군."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "이 정도로 놀라면 안 되지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "또 돌아보는군."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "버릇이라니까!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다 태우고 날면 더 빠를 텐데."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "돌아갈 연료는 남겨야지."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "야, 괜찮아? 어디 부러졌어? 대답해 봐!"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "정말로 돌아왔군. 그대로 날아가도 되는 것을."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "말하는 거 보니까 멀쩡하네. 다행이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "본좌라면 그대가 떨어져도 돌아보지 않았을 텐데."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그럴 것 같더라! 괜찮아, 난 떨어지면 알아서 올라오거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "여기는 이제 지루해질 텐데. 그대가 가고 나면."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼 가끔 나와서 날아! 하늘에 누워만 있는 거 너무 아깝잖아!"
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "땀이 나는 즐거움은 남이 할 때가 제일 좋다네."
    }
   ]
  }

@@ -387,6 +387,13 @@
     "face": "base",
     "text": "책장뿐이군. 저 위에 누가 앉아 있다."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "향이 짙다. 숨을 얕게 쉬어야겠다."
+   }
   ]
  },
  "_ending": [
@@ -4582,6 +4589,140 @@
     "who": "me",
     "face": "base",
     "text": "그러니까 안 다치게 하겠다."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "한참을 서 있기만 하는군. 묻지 않으려나, 본좌가 누구인지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "관심 없다. 비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "말은 그렇게 짧은데 속에 참는 것이 참 많아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그대, 단장 노릇보다 그 가희를 따라다니는 게 좋지. 온 바다를 돌며 노래나 듣고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그래. 좋다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "오, 순순히 인정하는군."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "그럼 단장 자리는 내려놓아도 좋네. 신전은 다른 이가 지킬 테고, 그 애도 반길 테지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "반길 거다. 며칠은."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그러다 누가 그 녀석을 데려가려고 하면, 나는 구경꾼이라 아무것도 못 한다. 그건 싫다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "마음 놓고 노래하려면 누가 문 앞에 서 있어야 한다. 그게 나였으면 좋겠다. 됐나."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "한마디쯤 더 해도 좋네."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "싫다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "숨이 가쁘군. 이제야 말이 나오려나."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "시끄럽다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "참지 않아도 좋다니까."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "지금 안 참고 있다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "이겼으면 호통이라도 쳐 주지. 이리 조용해서야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "할 말 없다. 일어설 수 있나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "누워 있는 것도 즐겁네. 그대는 이겼는데 기쁘지도 않나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "균열이 남았다. 아직 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 언제 기뻐하지?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "돌아가면. 그 녀석이 밥 먹자고 한다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그런 얼굴도 할 줄 알면서. 이 정도면 본좌도 배가 부르군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……간다."
    }
   ]
  }

@@ -54,7 +54,8 @@ main.gd (Control, 창 전체)
 | `g.slow_bullets(t, k)` | 화면의 적 탄을 잠시 느리게 |
 | `g.add_decoy(x, y, t)` | 미끼(적 탄이 조준하는 대상). 돌려받은 사전의 `x`·`y`·`t` 를 콘텐츠가 고친다 |
 | `g.block_bullet(b)` | 캐릭터가 탄을 막을 때 (양쪽에서 동작) |
-| `g.clear_bullet(b)`, `g.clear_ring(...)` | 탄 지우기 |
+| `g.hold_bullets(list, t, cap)` | 정한 탄들만 t 초 동안 cap(초당 거리)보다 빨리 못 가게 붙든다. 0 이면 멈춤. 게스트에도 같은 탄을 같은 자리로 알린다(상제의 뜰·구름). 오래 붙들려면 조금씩 되풀이해 부른다 |
+| `g.clear_bullet(b)`, `g.clear_ring(...)`, `g.drop_bullets(list)` | 탄 지우기. `drop_bullets` 는 정한 탄만 점수·터짐 없이(파순의 시드는 꽃잎) |
 | `g.add_fx("이름", x, y)` | 이펙트 (`assets/fx/`) |
 | `g.spawn_enemy(key, x, y, move, 구역 id)` | 보스가 졸개를 부를 때. `move` "hold" 면 웨이브에 안 섞이고 보스가 쓰러질 때 같이 사라진다. 점수·하트·처치 게이지를 주지 않는다(`kill`). 수 제한은 콘텐츠가 센다(순찰 안드로이드 드론, 츠즈라 새끼 거미, 홍란 주머니, 그슨대 분신, 문어 마법서, 불사조 새끼, 꼬마 버섯, 스칼렛 미믹 상자, 리베타 낙하산 병사·윙맨 드론, 엔쥬 저승사자, 스카디 흰 늑대, 멜리사 일벌 근위병). 적 정의는 구역 파일(`temple.gd` 의 `mimic`, `clockwork.gd` 의 `paratrooper`·`wingdrone`, `underworld.gd` 의 `saja`), 움직임·사격은 보스 파일(`scarlet.gd`·`rivetta.gd`·`enju.gd`). 스카디 흰 늑대(`aurora.gd` 의 `skadiwolf`)는 가장자리에서 예고한 길로 화면을 가로질러 돌진하므로 적 `fire` 대신 보스 페이즈가 매 걸음 직접 움직인다(`skadi.gd` 의 `_wolf_step`: in → aim → run → rest …, `f.v.life = 0` 이면 다음 걸음에 사라진다). 스카디 덫(`skaditrap`)도 졸개다: 쏴서 부술 수 있고, 정의의 `"nocontact": true` 라 몸에 닿아도 맞지 않는다(`run.gd` 의 몸 충돌이 이 표시를 본다). 닫힘은 `_trap_step`. 늑대 적 그림 `assets/enemies/skadiwolf.png` 는 투명한 2×2 자리표이고, 실제 그림(이펙트 `skadi-wolf`)은 보스 `"draw"` 훅이 늑대 자리에 그린다(`bank`·`bank_x` 로 방향, `flash` 로 맞은 번쩍임). 멜리사 일벌 근위병(`forest.gd` 의 `mlbee`)도 같은 방식이다(움직임은 `melissa.gd` 의 `_bee_step`: in → aim → run, 정찰 scout, 빠짐 out. `f.v.life = 0` 이면 사라진다). 적 그림은 투명한 자리표 `skadiwolf` 를 같이 쓰고, 실제 그림(이펙트 `melissa-bee`, 앞모습)은 보스 `"draw"` 훅이 일벌 자리에 그린다(위치 변화로 방향을 구해 게스트도 같게. 빨리 날 때 그림의 아래가 앞). 잡히면 정의의 `death` 가 `melissa-beepop`. 적의 `fire` 는 `e.y` 가 8 보다 크고 `H * 0.68` 보다 작을 때만 불리므로 화면 위에서 스스로 내려오는 졸개는 y 8 아래에서 시작하지 않는다 |
 | `g.boss_attack(e, 모션)` | 보스 공격 모션. 모션 이름을 주면 페이즈와 상관없이 그 모션(패턴마다 다른 모션). 안 주면 시트에 `attack2`·`attack3`… 이 있으면 그 페이즈의 공격 모션을 쓴다. 또 `shift`(페이즈 전환 동안 반복), `down`(쓰러질 때 한 번, 물러날 때도 마지막 칸)이 있으면 자동으로 쓴다 (`run.gd` 의 `boss_anim`·`boss_frame`). 캐릭터 시트의 `burst` 는 버스트를 쓸 때 한 번 (`burst_anim`) |
@@ -93,7 +94,7 @@ main.gd (Control, 창 전체)
 - **격파 연출:** 보스 `bossDown` 때 `C.FINISH`(시간·배율) 만큼 느리게(갱신 dt 와 `snd.tempo`), `_draw_fin` 의 고리·흰 테두리. 중간보스는 절반.
 - **위험 신호:** 목숨이 1이 되면 `danger` 효과음과 붉은 테두리(`_draw_danger`), 모바일 진동(`C.DANGER`, 설정 > 조작 '진동').
 - **자동 일시정지:** main.gd `_notification` — 모바일에서 앱이 내려가거나 초점을 잃으면 일시정지를 연다(코옵 게스트 제외).
-- **게임패드:** `inp.gd` 의 `PAD`. 십자키·왼쪽 스틱 이동, A 대시·확인, B 버스트·뒤로, X 버스트, LB·LT 저속, RB·RT 대시, Start 일시정지. 키 설정 화면에서는 바꾸지 않는다.
+- **게임패드:** `inp.gd` 의 `PAD`. 십자키·왼쪽 스틱 이동, A 대시·확인, B 버스트·뒤로, X 버스트, LB·LT 저속, RB·RT 대시, Start 일시정지, Y 는 제목·코옵 방의 무작위 캐릭터(`inp.random_hit()`, 고르기는 `index.gd random_char`). 키 설정 화면에서는 바꾸지 않는다.
 - **설명 강조:** `ui.text(..., {"rich": true})` 가 줄을 조각으로 나눠 그린다. 낱말 표는 `game/content/keywords.gd`(갈래별 색, main 이 `ui.kw` 로 넘김), 수치는 숫자만(부호·% 포함, 단위 글자는 빼고) 하늘색, '→' 뒤 다음 단계 수치는 초록. 설정 > 화면 '설명 강조'(`display.kw`, 기본 켬)로 끈다. 쓰는 곳: 강화 고르기 카드·갈림길, 카드 목록(도감·캐릭터 정보).
 - **강화 비교:** upgrade.gd `_cmp` 가 설명의 숫자를 지금 단계와 다음 단계로 견줘 '지금→다음' 으로 보인다. 진화 재료는 '★ 진화 재료'.
 

@@ -40,6 +40,8 @@ class Bullet:
 	var tag := ""             # 무리 이름: morph() 로 한꺼번에 둔갑시킬 때 쓴다
 	var blink := 0.0           # 둔갑 예고로 깜빡이는 남은 시간 (그리기만)
 	var ghost := 0.0           # 예고: 생긴 뒤 이 시간 동안은 흐리게 보이고 판정(맞음·스침)이 없다
+	var cap_t := 0.0           # 붙들림: 이 시간 동안 빠르기가 cap 을 넘지 못한다 (hold_bullets. 상제의 뜰·구름)
+	var cap := 0.0
 	var vivid := false         # 멈춘 시간에 시전자가 둔 탄: 잿빛 화면 위에 색 그대로 그린다
 	var on_fuse: Callable
 	var on_clear: Callable     # 플레이어 쪽 효과(버스트·탄 지우기 등)로 지워질 때 (호스트만. 멜리사 벌집 칸)
@@ -1313,6 +1315,34 @@ func slow_bullets(t: float, k: float) -> void:
 	bslow_k = k
 	out.append(["bsl", bslow_t, bslow_k])
 
+## 정한 탄들을 지운다 (점수·터짐 없이). 게스트 화면에서도 사라진다
+func drop_bullets(list: Array) -> void:
+	if not auth: return
+	for b in list:
+		if b.dead: continue
+		_drop_bullet(b)
+		if mode == "host": _cleared.append(b.id)
+
+## 정한 탄들만 t 초 동안 cap(초당 거리)보다 빨리 가지 못하게 붙든다. 0 이면 그 자리에 멈춘다 (상제). 광선·장판에는 듣지 않는다.
+## 탄은 양쪽이 각자 굴리므로 호스트가 정한 탄과 그 자리를 게스트에 알려 어긋나지 않게 한다. 오래 붙들려면 조금씩 되풀이해 부른다
+func hold_bullets(list: Array, t: float, cap: float) -> void:
+	if not auth or list.is_empty(): return
+	var a := PackedFloat32Array()
+	for b in list:
+		b.cap_t = t
+		b.cap = cap
+		if mode == "host": a.append_array([b.id, b.x, b.y])
+	if mode == "host": out.append(["bh", a, t, cap])
+
+func _apply_hold(a: PackedFloat32Array, t: float, cap: float) -> void:
+	for i in range(0, a.size(), 3):
+		var b: Bullet = _bul_by_id.get(int(a[i]))
+		if b == null or b.dead: continue
+		b.x = a[i + 1]
+		b.y = a[i + 2]
+		b.cap_t = t
+		b.cap = cap
+
 ## 미끼: (x, y)에 t 초. 그동안 적의 조준이 이쪽으로 간다
 func add_decoy(x: float, y: float, t: float) -> Dictionary:
 	var d := {"x": x, "y": y, "t": t}
@@ -1544,7 +1574,12 @@ func _update_bullets() -> void:
 					b.ang0 = b.ang
 				b.halt = 0.0
 		if bslow_t > 0.0: mv *= 1.0 - bslow_k
-		b.x += cos(b.ang) * mv * bd + b.wx * bd
+		var wx: float = b.wx
+		if b.cap_t > 0.0:   # 붙들린 탄: 정한 빠르기까지만 간다 (제 빠르기는 그대로라 풀리면 다시 달린다)
+			b.cap_t -= bd
+			mv = minf(mv, b.cap)
+			wx = clampf(wx, -b.cap, b.cap)
+		b.x += cos(b.ang) * mv * bd + wx * bd
 		b.y += sin(b.ang) * mv * bd
 		if b.bounce > 0:
 			if (b.x < 4.0 and cos(b.ang) < 0) or (b.x > W - 4.0 and cos(b.ang) > 0):
@@ -2150,6 +2185,7 @@ func apply_event(e: Array) -> void:
 		"b": _mk_bullet(e[1], e[2], e[3], e[4], e[5], e[6], e[7])
 		"l": _mk_beam(e[1], e[2], e[3], e[4])
 		"mo": _apply_morph(e[1], e[2])
+		"bh": _apply_hold(e[1], e[2], e[3])
 		"rl": if e[1] < players.size(): Relics.on_net(self, players[e[1]], e[2], e[3])   # 보스 카드의 장면
 		"F": _efx_local(e[1], e[2], e[3], e[4])
 		"S": emit("sfx", e[1], [e[2], e[3]])   # 호스트 패턴의 효과음 (sfx net)

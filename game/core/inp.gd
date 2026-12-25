@@ -24,11 +24,11 @@ var stick := Vector2.ZERO # 조이스틱 기울기 (-1~1)
 var btn_hit := {}         # 이번 갱신에 눌린 화면 버튼
 var capture: Callable     # 키 설정 화면이 다음 키 입력을 가로챌 때
 var text_input := ""      # 이번 갱신에 들어온 글자 (이름·IP 입력용)
-# 게임패드: 버튼 → 동작 (고정 배치. 십자키는 이동·메뉴, A 대시·확인, B 버스트·뒤로, X 버스트, LB 저속, RB 대시, Start 일시정지)
+# 게임패드: 버튼 → 동작 (고정 배치. 십자키는 이동·메뉴, A 대시·확인, B 버스트·뒤로, X 버스트, LB 저속, RB 대시, Start 일시정지, Y 는 캐릭터를 고르는 화면에서 무작위)
 const PAD := {
 	JOY_BUTTON_DPAD_UP: ["up"], JOY_BUTTON_DPAD_DOWN: ["down"], JOY_BUTTON_DPAD_LEFT: ["left"], JOY_BUTTON_DPAD_RIGHT: ["right"],
 	JOY_BUTTON_A: ["dash", "confirm"], JOY_BUTTON_B: ["burst", "back"], JOY_BUTTON_X: ["burst"],
-	JOY_BUTTON_LEFT_SHOULDER: ["focus"], JOY_BUTTON_RIGHT_SHOULDER: ["dash"], JOY_BUTTON_START: ["pause"],
+	JOY_BUTTON_LEFT_SHOULDER: ["focus"], JOY_BUTTON_RIGHT_SHOULDER: ["dash"], JOY_BUTTON_START: ["pause"], JOY_BUTTON_Y: ["random"],
 }
 const PAD_DEAD := 0.25
 var pad := {}             # 눌려 있는 패드 동작
@@ -217,6 +217,10 @@ func hit(action: String) -> bool:
 	for k in save.d["keys"][action]:
 		if k and hit_keys.has(int(k)): return true
 	return false
+
+## 캐릭터 무작위 고르기 (제목 화면·코옵 방): R 키 또는 패드 Y
+func random_hit() -> bool:
+	return hit_keys.has(KEY_R) or pad_hit.has("random")
 
 func key_hit(k: int) -> bool:
 	return hit_keys.has(k)

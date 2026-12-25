@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "ps-nectar 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 4",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 5",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 6",
+   "frame": {
+    "x": 56,
+    "y": 64,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 7",
+   "frame": {
+    "x": 112,
+    "y": 64,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 8",
+   "frame": {
+    "x": 168,
+    "y": 64,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 9",
+   "frame": {
+    "x": 224,
+    "y": 64,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 10",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 11",
+   "frame": {
+    "x": 56,
+    "y": 128,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 12",
+   "frame": {
+    "x": 112,
+    "y": 128,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 13",
+   "frame": {
+    "x": 168,
+    "y": 128,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 14",
+   "frame": {
+    "x": 224,
+    "y": 128,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 15",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 16",
+   "frame": {
+    "x": 56,
+    "y": 192,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 17",
+   "frame": {
+    "x": 112,
+    "y": 192,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "ps-nectar 18",
+   "frame": {
+    "x": 168,
+    "y": 192,
+    "w": 56,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 64
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ps-nectar.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 280,
+   "h": 256
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ps-nectar",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "dsrl/ps-nectar",
+   "name": "DSRL pasun nectar",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    56,
+    64
+   ],
+   "pivot": [
+    28,
+    40
+   ],
+   "columns": 5
+  }
+ }
+}
