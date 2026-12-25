@@ -44,26 +44,27 @@ const VIO := "b08cff"     # 꼬리 끝 보라
 const K := {
 	"y": 92.0, "bob": 3.0, "sway": 22.0,
 	# 이케바나: 한 박자 = 침봉 꽂기 → 가위 → 잘린 자리에서 매화가 핀다
-	"ik_first": 1.2, "ik_iv": 4.4, "kz_sp": 260.0, "kf_r1": 30.0, "kf_r2": 54.0, "row_n": 9, "row_dy": -70.0,
+	"ik_first": 1.2, "ik_iv": 3.7, "kz_sp": 260.0, "kf_r1": 30.0, "kf_r2": 54.0, "row_n": 9, "row_dy": -70.0,
 	"ik_cut": 1.15, "ik_snip": 0.45, "bl_sp": 40.0, "bl_spread": 0.5,
 	"br_n": 7, "br_sp0": 92.0, "br_dsp": 16.0, "br_split": 0.95,
 	"ts_every": 2, "ts_sp": 40.0, "ts_acc": 150.0, "ts_max": 170.0, "ts_fall": 1.1, "ts_n": 6, "ts_bsp": 58.0,
 	# 여우불 기만: 여우의 시집가기
-	"pr_iv": 0.34, "pr_sp": 86.0, "pr_real": 3,                # 행렬 초롱에서: 셋 중 하나가 진짜
-	"ff_first": 1.6, "ff_iv": 3.2, "ff_r": 40.0, "ff_real": 3, "ff_wait": 0.85, "ff_step": 0.09, "ff_sp": 142.0,
+	"pr_iv": 0.3, "pr_sp": 86.0, "pr_real": 2,                 # 행렬 초롱에서: 둘 중 하나가 진짜
+	"ff_first": 1.6, "ff_iv": 2.8, "ff_r": 40.0, "ff_real": 4, "ff_wait": 0.85, "ff_step": 0.09, "ff_sp": 142.0,
 	"near": 30.0,                                              # 가짜가 흩어지는 거리 (기체에서)
-	"cl_first": 2.6, "cl_iv": 3.6, "cl_n": 9, "cl_spread": 1.0, "cl_sp": 112.0,
+	"cl_first": 2.6, "cl_iv": 3.1, "cl_n": 9, "cl_spread": 1.0, "cl_sp": 112.0,
 	# 아홉 꼬리
-	"tl_first": 1.4, "tl_iv": 3.0, "tl_spread": 0.62, "tl_w": 22.0, "tl_warn": 0.75, "tl_life": 0.4, "tl_step": 0.12,
+	"tl_first": 1.4, "tl_iv": 2.6, "tl_spread": 0.62, "tl_w": 22.0, "tl_warn": 0.75, "tl_life": 0.4, "tl_step": 0.12,
 	"fu_n": 4, "fu_sp": 30.0,                                  # 광선이 지면 꼬리털이 흩날린다
-	"kr_iv": 2.6, "kr_n": 16, "kr_sp": 70.0,                   # 여우불 고리
-	# 흠 없는 강함: 6초 박자
-	"cy_iv": 6.0, "cy_first": 1.0,
+	"kr_iv": 1.9, "kr_n": 16, "kr_sp": 70.0,                   # 여우불 고리
+	"kr1_iv": 3.0, "ff3_iv": 6.5, "ff4_iv": 5.0,               # 다른 페이즈에 겹치는 것: 1페이즈 여우불 고리, 3·4페이즈 여우불 아홉
+	# 흠 없는 강함: cy_iv 초 박자
+	"cy_iv": 5.4, "cy_first": 1.0,
 	"ba_r": 92.0, "ba_n": 28, "ba_gap": 5, "ba_sp": 32.0, "ba_ghost": 0.75,
 	"ta_at": 1.2, "ta_n": 9, "ta_y": 150.0, "ta_sp": 150.0, "ta_hold": 0.9, "ta_step": 0.1,
 	"be_at": [3.3, 3.75, 4.2], "be_n": 18, "be_sp": 74.0,
 	# 들여다본 것
-	"lo_iv": 0.22, "lo_rot": 0.27, "lo_arms": 3, "lo_sp": 64.0, "lo_kz": 4.6, "lo_ff": 5.2,
+	"lo_iv": 0.19, "lo_rot": 0.27, "lo_arms": 3, "lo_sp": 64.0, "lo_kz": 4.6, "lo_ff": 4.2,
 }
 const RIFT_DY := -30.0   # 틈은 머리 위
 const PH_TINT := [Color(0, 0, 0, 0.0), Color(0.02, 0.03, 0.1, 0.38), Color(0.55, 0.3, 0.95, 0.08), Color(0.95, 0.78, 0.35, 0.05)]
@@ -367,7 +368,8 @@ var boss := {
 			P.run_later(g, e)
 			hover(g, e)
 			if not e.cd.has("ik"): e.cd["ik"] = K.ik_first
-			if P.tick(g, e, "ik", K.ik_iv): ikebana(g, e),
+			if P.tick(g, e, "ik", K.ik_iv): ikebana(g, e)
+			if P.tick(g, e, "kr", K.kr1_iv): fox_ring(g, e),
 		# 2) 여우불 기만: 여우의 시집가기 행렬 + 여우불 아홉 + 분신과 자리 바꾸기. 가짜는 코앞에서 흩어진다
 		func(g, e):
 			P.run_later(g, e)
@@ -385,7 +387,9 @@ var boss := {
 			if not e.cd.has("tl"): e.cd["tl"] = K.tl_first
 			if P.tick(g, e, "tl", K.tl_iv): tails(g, e)
 			if not e.cd.has("kr"): e.cd["kr"] = 1.6
-			if P.tick(g, e, "kr", K.kr_iv): fox_ring(g, e),
+			if P.tick(g, e, "kr", K.kr_iv): fox_ring(g, e)
+			fakes(g)
+			if P.tick(g, e, "ff", K.ff3_iv): foxfires(g, e),
 		# 4) 흠 없는 강함: 결계 → 부적 줄 → 방울의 박자 + 가끔 꼬리. 바닥은 들여다본 것
 		func(g, e):
 			if finale(g, e): return
@@ -393,7 +397,9 @@ var boss := {
 			hover(g, e)
 			perfect(g, e)
 			if not e.cd.has("tl"): e.cd["tl"] = 7.5
-			if P.tick(g, e, "tl", K.cy_iv * 2.0): tails(g, e),
+			if P.tick(g, e, "tl", K.cy_iv * 2.0): tails(g, e)
+			fakes(g)
+			if P.tick(g, e, "ff", K.ff4_iv): foxfires(g, e),
 	],
 	"draw_back": func(c, g, e): draw_back(c, g, e),
 	"draw": func(c, g, e): draw_fx(c, g, e),

@@ -41,27 +41,29 @@ const VIO := "b47aff"
 
 const K := {
 	# 감시 드론: 화면에 떠 있는 셋. 차례로 기체를 '포착'(조준선 + 조여 드는 조준경 lk_t 초) → 그 길로 진홍 데이터 탄 lk_n 발
-	"lk_iv": 0.9, "lk_first": 0.9, "lk_t": 0.85, "lk_n": 5, "lk_gap": 0.06, "lk_sp": 170.0,
+	"lk_iv": 0.75, "lk_first": 0.9, "lk_t": 0.85, "lk_n": 5, "lk_gap": 0.06, "lk_sp": 170.0,
 	# 1) 감시망: 빨간 오류 창이 열리며 아래로 예고 띠 → 지워진 데이터 탄이 쏟아진다(좌우 번갈아). 권한 고리(맺혔다 퍼지는 분홍 고리)
-	"dp_iv": 3.0, "dp_first": 1.8, "dp_open": 0.7, "dp_rows": 5, "dp_gap": 0.13, "dp_cols": 3, "dp_dx": 11.0, "dp_sp": 92.0,
-	"rg_iv": 2.8, "rg_n": 12, "rg_sp": 54.0, "rg_t": 0.45,
+	"dp_iv": 2.5, "dp_first": 1.8, "dp_open": 0.7, "dp_rows": 5, "dp_gap": 0.13, "dp_cols": 4, "dp_dx": 11.0, "dp_sp": 92.0,
+	"rg_iv": 2.2, "rg_n": 16, "rg_sp": 62.0, "rg_t": 0.45,
 	# 2) 루트 권한: 삭제. 아래쪽 화면을 cell 칸 격자로 보고(위 gy0 부터 6열×7행), 칸들이 er_warn 초 동안 지워지다(진행 막대) er_life 초 판정.
 	#    차례: 바둑판(기체 칸 포함) → 열(기체 곁 두 열만 남김) → 바둑판 → 행(기체 위나 아래 두 행만 남김). 기체 둘레 er_rows 행만
-	"cell": 45.0, "gy0": 165.0, "er_iv": 3.2, "er_first": 1.2, "er_warn": 1.15, "er_life": 0.45, "er_rows": 2,
+	"cell": 45.0, "gy0": 165.0, "er_iv": 2.8, "er_first": 1.2, "er_warn": 1.15, "er_life": 0.45, "er_rows": 2,
 	#    복사-붙여넣기 부채(날아가다 깜빡이면 옆자리에 흐린 사본 → 사본도 같이 날아간다)와 되감기 고리(깜빡인 뒤 왔던 길로 되돌아온다)를 번갈아
-	"cp_iv": 2.5, "cp_first": 0.5, "cp_n": 7, "cp_spread": 0.9, "cp_sp": 76.0, "cp_fly": 0.8, "cp_warn": 0.5, "cp_dx": 46.0,
-	"rw_n": 16, "rw_sp": 62.0, "rw_fly": 1.4, "rw_warn": 0.5,
+	"cp_iv": 2.0, "cp_first": 0.5, "cp_n": 9, "cp_spread": 1.1, "cp_sp": 76.0, "cp_fly": 0.8, "cp_warn": 0.5, "cp_dx": 46.0,
+	"rw_n": 20, "rw_sp": 62.0, "rw_fly": 1.4, "rw_warn": 0.5,
+	#    다른 페이즈에 겹치는 것: 1페이즈 되감기 고리(rw1_iv), 3페이즈 드론 포착(lk3_iv)과 복사-붙여넣기 부채(cp3_iv)
+	"rw1_iv": 3.6, "lk3_iv": 2.6, "cp3_iv": 3.8,
 	# 3) 드래그 앤 드롭: 진홍 탄 덩어리(dg_cols×dg_rows)가 맺히고, 큰 커서가 선택 상자를 끌어 그린다(dg_sel) → 놓을 자리(그때의 기체 자리)와
 	#    끌 길이 미리 보이고(dg_aim) → 덩어리째 끌려가(dg_move) → 잠깐 놓였다가(dg_hold) 바깥으로 흩어진다
-	"dg_iv": 3.2, "dg_first": 0.8, "dg_cols": 5, "dg_rows": 3, "dg_dx": 11.0, "dg_sel": 0.7, "dg_aim": 0.7, "dg_move": 0.9, "dg_hold": 0.35, "dg_out": 58.0, "dg_reach": 230.0, "dg_above": 50.0,
+	"dg_iv": 2.8, "dg_first": 0.8, "dg_cols": 5, "dg_rows": 3, "dg_dx": 11.0, "dg_sel": 0.7, "dg_aim": 0.7, "dg_move": 0.9, "dg_hold": 0.35, "dg_out": 58.0, "dg_reach": 230.0, "dg_above": 50.0,
 	#    밑바탕: 맺혔다 퍼지는 청록 데이터 고리
-	"r3_iv": 2.6, "r3_n": 12, "r3_sp": 52.0,
+	"r3_iv": 2.1, "r3_n": 18, "r3_sp": 52.0,
 	#    커서 왕관: 머리 위 커서 다섯이 차례로 '딸깍' 하고 맺혔다가 기체를 쫓는다
-	"cr_iv": 0.85, "cr_first": 1.4, "cr_t": 0.45, "cr_sp": 70.0, "cr_home": 1.3, "cr_home_t": 1.6,
+	"cr_iv": 0.7, "cr_first": 1.4, "cr_t": 0.45, "cr_sp": 78.0, "cr_home": 1.3, "cr_home_t": 1.9,
 	# 4) 관리자 방화벽: 화면 끝에 포트가 표시된 진홍 레이저 벽 세 겹(포트 높이가 계단으로 어긋남), 다음은 반대쪽에서.
 	#    드론 포착(lk4_iv 마다), 맺혔다 퍼지는 지워진 데이터 고리
 	"fw_iv": 12.4, "fw_first": 0.8, "fw_warn": 1.0, "fw_sp": 72.0, "fw_h": 26.0, "fw_gap": 96.0, "fw_step": 26.0, "fw_w": 6.0, "fw_n": 3,
-	"lk4_iv": 2.2, "r4_iv": 2.6, "r4_n": 12, "r4_sp": 50.0,
+	"lk4_iv": 2.2, "r4_iv": 2.3, "r4_n": 16, "r4_sp": 50.0,
 	# 바닥(체력 12% 아래) 강제 종료: 위에서부터 한 줄씩 지워 내려오는 삭제 띠(빈칸 하나가 굽이친다) + 균열 조각과 진홍 데이터의 나선 + 드론
 	"sd_iv": 0.95, "sd_warn": 1.3, "sd_life": 0.45, "fn_iv": 0.4, "fn_sp": 66.0, "lkf_iv": 2.4,
 	#    오류 창 바둑판(원본 시안의 시스템 다운): 3×2 자리 중 한 색 칸에 빨간 오류 창이 열려 지워진 데이터 탄 고리
@@ -543,7 +545,8 @@ var boss := {
 			if P.tick(g, e, "d", K.dp_iv): dump(g, e)
 			if P.tick(g, e, "r", K.rg_iv):
 				e.v.ro = e.v.get("ro", 0.0) + 0.37
-				P.charged_ring(g, e.x, e.y, K.rg_n, K.rg_sp, e.v.ro, "packet:pink", K.rg_t),
+				P.charged_ring(g, e.x, e.y, K.rg_n, K.rg_sp, e.v.ro, "packet:pink", K.rg_t)
+			if P.tick(g, e, "rw", K.rw1_iv): rewind_ring(g, e),
 		# 2) 루트 권한: 삭제 — 격자 칸 삭제 + 복사-붙여넣기 부채·되감기 고리 (번갈아). 보스는 위 가운데에 앉아 있다
 		func(g, e):
 			P.run_later(g, e)
@@ -566,6 +569,8 @@ var boss := {
 			if e.pt >= K.cr_first + nk * K.cr_iv:
 				e.v.cn = nk + 1
 				crown_fire(g, e, nk)
+			if P.tick(g, e, "l3", K.lk3_iv): lock(g, e)
+			if P.tick(g, e, "c3", K.cp3_iv): copy_fan(g, e)
 			zone_step(g, e, 0)
 			dodge_step(g, e, 0),
 		# 4) 관리자 방화벽: 세 겹 방화벽 + 드론 포착 + 지워진 데이터 고리. 바닥은 강제 종료

@@ -44,6 +44,9 @@ const K := {
 	"pm_first": 2.2, "pm_iv": 4.8, "pm_warn": 1.45, "pm_life": 0.3, "pm_top": 132.0, "pm_n": 4, "pm_sp": 44.0,
 	# 무게 줄: wt_iv 초마다 위에서 무게 wt_n 개의 줄이 내려온다(점점 빨라진다). 틈(폭 wt_gap)은 좌우로 천천히 흔들린다(wt_wob)
 	"wt_iv": 1.9, "wt_n": 12, "wt_gap": 52.0, "wt_sp": 32.0, "wt_acc": 0.5, "wt_max": 84.0, "wt_wob": 80.0,
+	#    손바닥과 겹칠 때(1페이즈): 줄이 기체 높이를 지나고 pm_beat 초 넘게 떨어진 때에 손바닥이 떨어지게 기다렸다가 내리고, 빈 칸은 다음 줄의 틈과 가까운 쪽.
+	#    wt_y0·wt_t0 은 줄이 최고 속도에 닿는 높이와 그때까지의 시간
+	"pm_beat": 0.75, "wt_y0": 96.0, "wt_t0": 1.93,
 	# 눈길: 눈에서 기체 쪽으로 쌀알 gz_n 발 부채
 	"gz_iv": 2.9, "gz_first": 1.4, "gz_n": 5, "gz_spread": 0.55, "gz_sp": 100.0,
 	# 손가락 하나: 튕긴 이슬이 느려지며 멈추고(fl_acc), fl_grow 초에 커다란 구슬이 되어 fl_burst 초에 고리 fl_n 발로 터진다(fl_bsp)
@@ -55,9 +58,9 @@ const K := {
 	#    금빛 기둥: 끌어당기기 시작하면 왕좌에서 pi_n 개가 튀어나가 pi_halt 초 만에(반지름 약 pi_sp × pi_halt) 멈춰 서고, 끝나면 바깥으로 퍼진다(pi_out)
 	"pi_n": 14, "pi_sp": 150.0, "pi_halt": 0.36, "pi_out": 56.0,
 	#    왕관 고리: cr_n 발 고리에서 cr_gap 발을 비운다. 틈은 기체 쪽에서 고리마다 cr_turn 씩 비껴 오간다
-	"cr_iv": 1.15, "cr_n": 28, "cr_gap": 5, "cr_sp": 54.0, "cr_turn": 0.45,
+	"cr_iv": 0.95, "cr_n": 28, "cr_gap": 5, "cr_sp": 58.0, "cr_turn": 0.55,
 	#    팔걸이의 손짓: 끌어당기는 동안 ar_iv 초마다 두 팔걸이에서 기체 쪽으로 쌀알 한 쌍
-	"ar_iv": 0.45, "ar_sp": 96.0,
+	"ar_iv": 0.38, "ar_sp": 96.0,
 	# 티아라의 광휘: 티아라에서 기체 쪽과 그 양옆(ry_off)으로 광선 셋
 	"ry_iv": 3.8, "ry_first": 2.0, "ry_warn": 1.1, "ry_life": 0.4, "ry_w": 9.0, "ry_off": 0.34,
 	# 바닥(체력 12% 아래): 천상천하. 가슴의 보석에서 lo_arms 갈래 두 겹 나선이 맞돌고 lo_flip 초마다 도는 방향이 바뀐다 + lo_pm 초마다 손바닥
@@ -108,6 +111,9 @@ static func palm(g, e) -> void:
 		if pc + d >= 0 and pc + d < 3 and pc + d != int(e.v.get("pmg", -1)): opts.append(pc + d)
 	if opts.is_empty(): opts.append(pc + 1 if pc + 1 < 3 else pc - 1)
 	var gap: int = opts[g.rng.randi() % opts.size()]
+	if e.phase == 0 and e.def.id == "siferbia" and opts.size() > 1:   # 무게 줄과 함께 나올 때: 짓누른 바로 다음 줄의 틈과 가까운 칸
+		var gx: float = gap_x(g, e.pt + K.pm_warn + K.wt_iv / 2.0 - K.wt_t0 - (tp.y - K.wt_y0) / K.wt_max)
+		if absf((opts[1 - opts.find(gap)] + 0.5) * cw - gx) < absf((gap + 0.5) * cw - gx): gap = opts[1 - opts.find(gap)]
 	e.v.pmg = gap
 	# 누르는 칸: 붙어 있으면 한 손바닥, 떨어져 있으면(가운데가 빔) 두 손바닥
 	var spans: Array = [[0, 1]] if gap == 2 else ([[1, 2]] if gap == 0 else [[0, 0], [2, 2]])
@@ -132,12 +138,24 @@ static func palm(g, e) -> void:
 				var x: float = x0 + w * (i + 0.5) / n
 				g2.shoot(x, g2.H - 6.0, -PI / 2.0 + g2.rng.randf_range(-0.12, 0.12), K.pm_sp, "dew:silver", {"ghost": 0.25}))
 
+## 손바닥이 떨어질 때 무게 줄이 기체 높이를 지나고 있지 않은가 (줄의 틈과 빈 칸을 한꺼번에 찾게 되는 일이 없게)
+static func beat_ok(g, e) -> bool:
+	var tp = g.target_for(e.x, e.y)
+	var at: float = K.pm_warn + K.pm_life / 2.0
+	for b in g.bul:
+		if not b.dead and b.tag == "wtrow" and b.y > K.wt_y0 and absf((tp.y - b.y) / K.wt_max - at) < K.pm_beat: return false
+	return true
+
+## t 초에 나온 무게 줄의 틈 자리
+static func gap_x(g, t: float) -> float:
+	return g.W / 2.0 + sin(t * 0.45) * K.wt_wob
+
 ## 무게 줄: 위에서 내려오며 점점 빨라진다. 틈은 좌우로 천천히 흔들린다
 static func weights(g, e) -> void:
-	var gx: float = g.W / 2.0 + sin(e.pt * 0.45) * K.wt_wob
+	var gx: float = gap_x(g, e.pt)
 	e.v.wk = int(e.v.get("wk", 0)) + 1
 	var kind: String = "weight:gold" if e.v.wk % 2 else "slab:blue"
-	P.row_gap(g, -8.0, P.DOWN, K.wt_sp, K.wt_n, gx, K.wt_gap, kind, {"acc": K.wt_acc, "max": K.wt_max})
+	P.row_gap(g, -8.0, P.DOWN, K.wt_sp, K.wt_n, gx, K.wt_gap, kind, {"acc": K.wt_acc, "max": K.wt_max, "tag": "wtrow"})
 
 ## 눈길: 내려다보는 눈에서 기체 쪽으로 부채
 static func gaze(g, e) -> void:
@@ -283,7 +301,10 @@ var boss := {
 			P.run_later(g, e)
 			sit(g, e)
 			if not e.cd.has("pm"): e.cd["pm"] = K.pm_first
-			if P.tick(g, e, "pm", K.pm_iv): palm(g, e)
+			if P.tick(g, e, "pm", K.pm_iv): e.v.pmw = true
+			if e.v.get("pmw", false) and beat_ok(g, e):
+				e.v.pmw = false
+				palm(g, e)
 			if P.tick(g, e, "wt", K.wt_iv): weights(g, e)
 			if not e.cd.has("gz"): e.cd["gz"] = K.gz_first
 			if P.tick(g, e, "gz", K.gz_iv): gaze(g, e),
@@ -312,7 +333,7 @@ var boss := {
 			if not e.cd.has("cr"): e.cd["cr"] = 0.6
 			if P.tick(g, e, "cr", K.cr_iv): crown(g, e)
 			if not e.cd.has("gz"): e.cd["gz"] = 2.0
-			if P.tick(g, e, "gz", K.gz_iv * 1.2): gaze(g, e),
+			if P.tick(g, e, "gz", K.gz_iv * 0.9): gaze(g, e),
 		# 4) 오만: 티아라의 광휘 + 손바닥 + 손가락 + 끌어당김(기둥 없이)과 왕관 고리. 바닥은 천상천하
 		func(g, e):
 			if finale(g, e): return
@@ -327,7 +348,7 @@ var boss := {
 			if not e.cd.has("pl"): e.cd["pl"] = 6.0
 			if P.tick(g, e, "pl", K.pl_iv * 1.3): pull(g, e, K.pl_push * 0.8, false)
 			if not e.cd.has("cr"): e.cd["cr"] = 2.4
-			if P.tick(g, e, "cr", K.cr_iv * 1.6): crown(g, e),
+			if P.tick(g, e, "cr", K.cr_iv * 1.95): crown(g, e),
 	],
 	"draw_back": func(c, g, e): draw_back(c, g, e),
 	"draw": func(c, g, e): draw_fx(c, g, e),

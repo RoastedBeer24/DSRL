@@ -39,21 +39,21 @@ const K := {
 	# 꽃잎 고리·칼날 부채 (모든 페이즈의 바탕)
 	"ring_n": 20, "ring_sp": 52.0, "fan_n": 5, "fan_spread": 0.8, "fan_sp": 118.0,
 	# 1) 환영: dz_iv 초마다. dz_warn 초 밝아진 뒤 시작. dz_two 번째부터 둘씩
-	"dz_first": 1.0, "dz_iv": 3.4, "dz_warn": 0.9, "dz_two": 3, "r1_iv": 1.9, "f1_iv": 1.9,
+	"dz_first": 1.0, "dz_iv": 2.9, "dz_warn": 0.9, "dz_two": 2, "r1_iv": 1.6, "f1_iv": 1.6,
 	"cr_n": 5, "cr_v": 3, "cr_gap": 0.32, "cr_sp": 92.0, "cr_home": 2.1, "cr_t": 1.6,        # 갈애
 	"av_n": 8, "av_r": 34.0, "av_ghost": 0.95, "av_sp": 96.0, "av_v": 2, "av_gap": 0.55,       # 혐오
 	"gr_n": 20, "gr_fly": 0.85, "gr_hold": 0.8, "gr_sp": 128.0, "gr_safe": 44.0,               # 탐욕
 	# 2) 꽃비: rn_dur 초 동안 rn_iv 마다 한 장 → rn_stop 초 멈춤(방향선) → 칼날 bl_sp
-	"rn_dur": 2.5, "rn_iv": 0.07, "rn_sp": 52.0, "rn_stop": 0.75, "rn_rest": 0.7, "bl_sp": 165.0, "rn_near": 26.0,
+	"rn_dur": 2.5, "rn_iv": 0.06, "rn_sp": 52.0, "rn_stop": 0.75, "rn_rest": 0.4, "bl_sp": 165.0, "rn_near": 26.0,
 	"bk_t": 0.95, "bk_n": 5, "bk_sp": 58.0, "bk_sp2": 80.0,
 	# 3) 타화자재: 고르는 시간 ce_pick, 가시가 돋는 예고 ce_warn, 이어지는 공격 ce_dur, 쉬는 시간 ce_rest
-	"ce_first": 1.0, "ce_pick": 2.0, "ce_warn": 0.5, "ce_dur": 3.5, "ce_rest": 0.9, "ce_top": 190.0, "ce_gate": 7.0,
-	"ce_g": [20.0, 8.0, 0.0], "ce_iv": [0.36, 0.5, 0.75], "ce_gap": [2, 3, 4], "ce_sp": 82.0, "ce_fan": [1.2, 2.0, 0.0], "r3_iv": 2.4,
+	"ce_first": 1.0, "ce_pick": 2.0, "ce_warn": 0.5, "ce_dur": 3.5, "ce_rest": 0.6, "ce_top": 190.0, "ce_gate": 7.0,
+	"ce_g": [20.0, 8.0, 0.0], "ce_iv": [0.36, 0.5, 0.75], "ce_gap": [2, 3, 4], "ce_sp": 82.0, "ce_fan": [1.2, 2.0, 0.0], "r3_iv": 1.9, "bk3_iv": 3.4,
 	# 4) 나선 + 환희
-	"sp_iv": 0.085, "sp_rot": 0.21, "sp_sp": 58.0, "jy_first": 3.0, "jy_iv": 6.0, "jy_warn": 1.8, "jy_life": 0.45, "jy_r": 23.0, "jy_quiet": 1.0,
-	"lure_n": 14, "lure_sp": 66.0, "r4_iv": 2.6,
+	"sp_iv": 0.085, "sp_rot": 0.21, "sp_sp": 58.0, "jy_first": 3.0, "jy_iv": 5.4, "jy_warn": 1.8, "jy_life": 0.45, "jy_r": 23.0, "jy_quiet": 1.0,
+	"lure_n": 14, "lure_sp": 66.0, "r4_iv": 2.1, "f4_iv": 2.6,
 	# 바닥: 가시 조각 fr_n 개(조각마다 fr_k 개)가 기체 둘레 fr_r 에서 비스듬히 조여 든다
-	"lo_iv": 4.2, "fr_at": 2.3, "fr_n": 6, "fr_k": 3, "fr_r": 88.0, "fr_sp": 40.0, "fr_skew": 0.3, "fr_ghost": 0.8, "lo_rn_iv": 0.08,
+	"lo_iv": 3.9, "fr_at": 2.3, "fr_n": 6, "fr_k": 3, "fr_r": 88.0, "fr_sp": 40.0, "fr_skew": 0.3, "fr_ghost": 0.8, "lo_rn_iv": 0.08,
 }
 # 칸에 놓이는 물건 (K.ce_* 배열의 차례)
 const CUP := 0
@@ -458,7 +458,7 @@ var boss := {
 				e.v.rm = n + 1
 				petal_rain(g, e, n % 3, K.rn_dur, K.rn_iv)
 				for t in [0.5, 1.5]: P.later(g, e, t, func(g2, e2): black_flower(g2, e2))
-				if n > 0: P.later(g, e, 0.9, func(g2, e2): blade_fan(g2, e2))
+				for t in ([0.9] if n == 0 else [0.9, 2.1]): P.later(g, e, t, func(g2, e2): blade_fan(g2, e2))
 				P.later(g, e, K.rn_dur + K.rn_stop + 0.3, func(g2, e2): petal_ring(g2, e2)),
 		# 3) 타화자재
 		func(g, e):
@@ -469,7 +469,8 @@ var boss := {
 			if not e.cd.has("ce"): e.cd["ce"] = K.ce_first
 			if P.tick(g, e, "ce", K.ce_pick + K.ce_warn + K.ce_dur + K.ce_rest): offer(g, e)
 			consequence(g, e)
-			if P.tick(g, e, "r3", K.r3_iv): petal_ring(g, e, 16),
+			if P.tick(g, e, "r3", K.r3_iv): petal_ring(g, e, 16)
+			if P.tick(g, e, "bk", K.bk3_iv): black_flower(g, e),
 		# 4) 욕망을 부리는 하늘. 체력 12% 아래는 모두 허락한다
 		func(g, e):
 			_start(g, e)
@@ -480,7 +481,8 @@ var boss := {
 			if not e.cd.has("jy"): e.cd["jy"] = K.jy_first
 			if P.tick(g, e, "jy", K.jy_iv): rapture(g, e)
 			spiral(g, e)
-			if P.tick(g, e, "r4", K.r4_iv) and e.pt > float(e.v.get("quiet", 0.0)): petal_ring(g, e, 12, 74.0),
+			if P.tick(g, e, "r4", K.r4_iv) and e.pt > float(e.v.get("quiet", 0.0)): petal_ring(g, e, 12, 74.0)
+			if P.tick(g, e, "f4", K.f4_iv) and e.pt > float(e.v.get("quiet", 0.0)): blade_fan(g, e),
 	],
 	"draw_back": func(c, g, e): draw_back(c, g, e),
 	"draw": func(c, g, e): draw_fx(c, g, e),
