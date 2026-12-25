@@ -45,7 +45,7 @@ const K := {
 	"sp_iv": 0.17, "sp_rot": 0.21, "sp_sp": 76.0, "sp_lead": 0.6,
 	# 본다: 기체가 가던 방향으로 fs_lead 초 뒤에 있을 자리(가만히 있으면 지금 자리)에 눈이 fs_warn 초 뜨고,
 	#    그 둘레 반지름 fs_r 에서 깃 fs_n 발이 그 자리로 모여들어 지나간다(fs_sp)
-	"fs_first": 1.6, "fs_lead": 0.85, "fs_warn": 0.9, "fs_r": 46.0, "fs_n": 8, "fs_sp": 66.0,
+	"fs_first": 1.6, "fs_lead": 0.85, "fs_warn": 1.05, "fs_r": 46.0, "fs_n": 7, "fs_sp": 66.0,
 	# 선견 사격: 진짜 탄이 닿을 때 기체가 있을 자리를 겨눈 조각. ss_gap 초 간격으로 이어 쏜다
 	"ss_gap": 0.13, "ss_sp": 124.0, "ss_lead": 0.45,
 	# 간파: 대시를 시작하면 도착점에 발톱 표식이 뜨고 rd_warn 초 뒤(도착하고 조금 뒤) 반지름 rd_r 자리를 찍는다. 한 번 읽은 뒤 rd_cd 초는 쉰다
@@ -57,7 +57,7 @@ const K := {
 	"vl_n": 13, "vl_sp": 62.0, "vl_gap": 48.0, "vl_far": 84.0, "vl_lead": 0.7,
 	# 버릇: 아래쪽을 3×3 칸으로 나눠 기체가 머문 시간을 잰다. hb_iv 초마다 가장 오래 머문 칸이 hb_warn 초 예고된 뒤 hb_life 초 봉해진다(닿으면 피해).
 	#    봉해진 칸의 눈은 hb_shot 초마다 기체가 갈 자리로 눈동자를 쏜다(잔상 먼저)
-	"hb_iv": 5.6, "hb_first": 3.0, "hb_warn": 1.5, "hb_life": 6.2, "hb_top": 194.0, "hb_decay": 0.5, "hb_shot": 1.7, "hb_sp": 72.0, "hb_lead": 0.55,
+	"hb_iv": 5.6, "hb_first": 3.0, "hb_warn": 1.8, "hb_life": 5.4, "hb_top": 194.0, "hb_decay": 0.5, "hb_shot": 1.7, "hb_sp": 72.0, "hb_lead": 0.55,
 	# 삼킨 수리: wd_iv 초마다 돌풍. wd_warn 초 예고 뒤 wd_life 초 동안 화면 전체에서 기체를 옆으로 밀고(wd_push), 바람을 타는 탄("w")도 옆으로 흐른다(wd_wx)
 	"wd_iv": 6.4, "wd_first": 1.6, "wd_warn": 1.2, "wd_life": 3.2, "wd_push": 38.0, "wd_wx": 40.0, "wf_iv": 0.22, "wf_sp": 112.0,
 	#    날갯짓: 두 날개 끝에서 칼깃 wb_n 장이 초승달 꼴로 기체 쪽으로 날아간다
@@ -65,7 +65,7 @@ const K := {
 	#    급강하: 기체가 갈 줄(폭 dv_w)로 그림자가 dv_warn 초 먼저 지나가고, 이어 dv_life 초 동안 그 줄이 찍힌다. 찍힌 줄에서 칼깃이 좌우로 번진다(dv_sp, dv_fuse 초 뒤 사라진다)
 	"dv_iv": 5.8, "dv_first": 4.2, "dv_warn": 1.05, "dv_life": 0.26, "dv_w": 44.0, "dv_n": 7, "dv_sp": 40.0, "dv_fuse": 4.2,
 	# 바닥(체력 12% 아래): 모든 미래. 화면을 fn_n 줄(세로) 또는 fn_m 줄(가로)로 나눈 현이 fn_warn 초 보인 뒤 fn_life 초 켜진다. 한 줄(보지 못한 실)만 비어 있다
-	"fn_iv": 3.1, "fn_first": 1.4, "fn_n": 9, "fn_m": 7, "fn_warn": 1.25, "fn_life": 0.45, "fn_top": 116.0, "fnr_iv": 2.1, "fnr_n": 10, "fnr_sp": 44.0,
+	"fn_iv": 3.8, "fn_first": 1.4, "fn_n": 9, "fn_m": 7, "fn_warn": 1.25, "fn_life": 0.45, "fn_top": 116.0, "fnr_iv": 2.1, "fnr_n": 10, "fnr_sp": 44.0,
 }
 
 static func _tm(g, e) -> float:
