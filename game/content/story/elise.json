@@ -4520,5 +4520,132 @@
     "text": "그래서 여기 안 남는 거야! 우리 네지는 틀린 데부터 말하거든! 정확하게!"
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "방금 봤어! 그 화로를 통째로 삼켰지! 다 어디로 들어가는 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배로."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네 배는 그대로잖아! 몸무게는? 재 봤어?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "저울은 먹었는데."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "하하! 그럼 잴 수가 없군!"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "너 등에 팔 많다. 하나 줘."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "이건 내가 만든 태엽 팔이야. 하나에 12킬로그램이고, 관절은,"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "기름 맛 난다. 맛있어."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "내 팔!"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……소리도 안 났어. 12킬로그램이 들어갔는데 너는 한 뼘도 안 가라앉았고."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "신기해? 그럼 나머지도 줘."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "남은 세 개도 줘!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "안 돼! 균열 조사할 손이 모자라!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "이거 네 팔도 들어갔다!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "벌써 녹였어? 몇 도에서?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "힘 빠져. 배 속이 텅 비었어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "결론을 말하지. 네가 먹은 쇠가 어디로 가는지, 난 전혀 모르겠어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나도 몰라. 맨날 없어져."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "너도 몰라? 최고군! 알아낼 게 하나 더 생겼어!"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 또 먹어 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "오늘은 됐어! 팔이 셋인 걸 네지가 보면 큰일이라고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "네지는 무서운 애야?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "화는 안 내. 한숨을 쉬지. 그게 더 곤란해."
+   }
+  ]
  }
 }

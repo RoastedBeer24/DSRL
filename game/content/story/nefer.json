@@ -4825,5 +4825,122 @@
     "text": "이 몸은 바쁘다. 사죄하러 갈 집이 아직 많이 남았느니라."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너 되게 반짝거린다. 걸어 다니는 엽전이야?"
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "엽전이라니. 태양신을 모시는 대신관, 네페르니라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "배가 고파 길을 막은 모양이구나. 딱하니 이 팔찌를 하사하마."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그냥 줘? 너 좋은 애다!"
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "신전의 장인이 공들여 두드린 순금이니라. 천천히 맛보거라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "퉤. 물렁해. 맛없어."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "배, 뱉었느냐? 지금 그것을 뱉은 것이냐?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "돌려줄게. 지팡이가 더 딱딱해 보여. 그거 줘."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "침이 묻지 않았느냐! 하사품을 뱉은 자에게 줄 지팡이는 없다!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 가만있어. 내가 가져갈게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "너도 이거 받아! 하사하마!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "이 몸의 말투를 흉내 내지 마라!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "이건 안 물렁해!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "맛 타령을 싸우면서도 하느냐!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나 아까 그 팔찌 먹을래. 배고프니까 맛없어도 참을게."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "참는다고? 순금을 참고 먹는다고?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "……가져가거라. 어차피 침이 묻었느니라."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "다 먹었다. 역시 맛없어."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "받았으면 고맙다고 하거라. 사하도 그 말은 할 줄 안다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "맛없었다니까."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "이 일은 아무에게도 말하지 말거라. 특히 자칼 귀를 단 녀석에게는."
+   }
+  ]
  }
 }

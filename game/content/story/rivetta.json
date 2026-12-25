@@ -4995,5 +4995,127 @@
     "text": "땀이 나는 즐거움은 남이 할 때가 제일 좋다네."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "어? 꼬리가 왜 이렇게 무거워. 야, 거기 누구야!"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "이거 엄청 커! 날아다니는 솥이야?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "비행기야. 꼬리 날개에서 입 떼!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "조금밖에 안 먹었어. 티도 안 나."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "지금 왼쪽으로 기울잖아. 완전 티 나!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그럼 오른쪽도 먹어 줄게. 똑같아지게."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "그렇게 맞추는 거 아니야!"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "나 이거 타고 저 위까지 가야 돼. 좋은 말로 할 때 내려."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나도 위에 갈 건데. 가는 동안 배고프니까 이거 먹고."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "안 내린다 이거지? 좋아, 꽉 잡아. 지금부터 거꾸로 난다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "하늘이 돈다. 또 해 줘!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "왜 좋아하는 건데?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "나도 날개 뽑았다!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "그거 칼이잖아!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "떨어졌다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "야, 괜찮아? 기다려, 내가 내려갈게!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 가까이 와."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "멀쩡하네. 다행이다, 꽤 높은 데서…… 잠깐, 뭐 씹어?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "바퀴. 동그래서 맛있어."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "야! 걱정돼서 내려왔더니!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "하나 남았어. 하나로도 구르잖아."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그건 손수레지! 아, 몰라. 뜨는 데는 바퀴 필요 없어. 내리는 건 그때 생각할래."
+   }
+  ]
  }
 }

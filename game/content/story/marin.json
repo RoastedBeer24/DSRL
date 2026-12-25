@@ -4725,5 +4725,122 @@
     "text": "……간다."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 작살 바다에서 온 거지? 짜겠다. 짠 건 아직 못 먹어 봤는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "먹는 것이 아니다. 비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "여기 내 자리야. 저 위에서 쇠 떨어지면 내가 제일 먼저 주울 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럴 일은 없다. 막으러 왔다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭘?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저 하늘."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "막으면 쇠도 안 떨어지잖아!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그렇게 된다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말도 조금 하면서 나쁜 말만 해."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "못 막아! 저거 내 거야!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "누구의 것도 아니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "작살 주면 봐줄게!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그럼 받아라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "찌르기만 하고 한입도 안 주고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바다 밑에 닻이 많다. 가라앉은 배에서 떨어진 것이다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "닻? 그거 커?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너보다 크다. 장터 물건에 손대지 않으면 하나 건져 오마."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "진짜지? 그럼 나 3일 안 먹을게. 아니, 이틀. 아니, 하루."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하루?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하루도 엄청 긴 거야."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "……그래. 됐다. 하루만 참아라."
+   }
+  ]
  }
 }

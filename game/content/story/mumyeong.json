@@ -4890,5 +4890,132 @@
     "text": "싫어. 우리끼리 웃을래."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭐야, 새잖아. 깃털은 안 먹어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "다행이네. 얘가 지금 엄청 긴장했거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 쪼끄만 거? 걔는 뭐 하는 애야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "앞일을 조금 볼 줄 알아."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 나 내일 뭐 먹어?"
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "문고리래. 모레는 냄비 뚜껑이고. 근데 그쪽, 그러고도 계속 배고프대."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 그다음 날은?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 놀라네. 보통은 이런 말 들으면 얼굴이 굳던데."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "왜? 먹을 게 계속 있다는 거잖아. 좋은 얘기야. 더 해 봐!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "위에 가던 길이라 오래는 못 있어. 비켜 주면 안 될까?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "싫어! 끝까지 다 듣고!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "나 지금 뭐 할 것 같아? 맞혀 봐!"
+    },
+    {
+     "who": "me",
+     "face": "wry",
+     "text": "던진대. 어, 진짜 던지네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "자꾸 맞히지 마. 재미없어!"
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "얘가 신났어. 조금만 봐줘."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "걔는 나 지는 것도 알고 있었어?"
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "알았대. 나한테는 말 안 하고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 말 안 했대?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "들으면 내가 대충 싸울까 봐 그랬대. 맞는 말이라 할 말이 없네."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "걔 똑똑하다. 걔 발에 쇠고리 하나 끼우자. 그럼 나도 먹을 수 있어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그건 안 돼. 얘 벌써 내 머리카락 속에 숨었어."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 나 지금 무슨 생각 하는지도 맞혀 봐."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "배고프다는 생각. 이건 얘한테 안 물어봐도 알겠다."
+   }
+  ]
  }
 }

@@ -5000,5 +5000,127 @@
     "text": "상제님도 너 때문에 속깨나 끓이셨겠네. 비켜. 나 급해."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아, 하필 아라야."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "하필이라니. 대문 문고리 먹은 거 너 맞지."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "하나만 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "두 개 다 없어졌어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나 먹고, 또 하나 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "문고리가 없어서 밤새 내가 등으로 문을 막고 있었어. 그건 알아?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "봤어! 졸다가 넘어졌잖아!"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "……보고 웃었구나. 사람들 찾는 것도 급한데 왜 또 여기 와 있어."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "위에서 맛있는 냄새가 나서. 그 방울 주면 비켜 줄게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 줘. 그리고 너도 위에는 못 가. 거긴 들어갔다가 못 나오는 데야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "방패 무겁지? 내가 먹어 줄까?"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "손대지 마!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "오늘따라 왜 이렇게 세!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "장터에선 지붕 무너질까 봐 살살 한 거야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "또 잡혔다. 아라는 힘만 세."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이제 장터 물건 먹지 마. 약속해."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "응, 약속."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "대답이 너무 빠르잖아. 하나도 안 들었지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "들었어. 약속하면 놔주잖아. 맨날 그랬어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내가 맨날 그렇게 놔줬어? ……그러니까 네가 말을 안 듣지."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "아라, 배고파. 방울 하나만."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "안 돼! 사람들부터 찾고 올 테니까, 너는 그다음이야."
+   }
+  ]
  }
 }

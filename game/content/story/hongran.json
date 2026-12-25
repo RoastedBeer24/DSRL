@@ -4785,5 +4785,127 @@
     "text": "고마워. 계산은 확실하네."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "찾았다. 우리 집 대문 고리까지 먹은 거 너지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "홍란이다. 오늘은 뭐 갖고 왔어?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "너 줄 거 없어. 나 지금 손님들 찾으러 가는 길이야. 비켜."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "안 돼. 저 위 쇠는 내가 먼저 맡았어. 가고 싶으면 엽전 내고 가."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "네가 나한테 통행료를 받아? 좋아, 그럼 내기로 하자. 자, 판돈."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "고마워. 짭짤하다."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "판돈을 먹으면 어떡해! 아직 시작도 안 했는데!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나한테 내밀었잖아. 그럼 주는 거 아니야?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "너랑은 내기가 안 된다는 걸 또 깜빡했네."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "됐어. 오늘은 그냥 힘으로 지나간다!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "이 엽전, 다 너희 집 거다!"
+    },
+    {
+     "who": "me",
+     "face": "shock",
+     "text": "어쩐지 돈통이 비더라니!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "국밥집 솥이랑 대장간 모루 넣었어!"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "그걸 자랑이라고 해?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다 깨졌다. 모으는 데 오래 걸렸는데."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "국밥집 할머니, 벌써 며칠째 가게를 못 열었어. 알아?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "국밥은 안 먹었어. 솥만 먹었어."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "그게 그거야. 우리 곳간에서 났다고 내가 너무 봐줬나 보다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "나 홍란 좋아. 뭐라고 해도 맨날 봐주잖아."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "이제 안 봐줘. 손님들 데리고 오면 네가 먹은 거 하나하나 다 셈할 거야."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 셈하기 전까지는 공짜네?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "공짜 아니야!"
+   }
+  ]
  }
 }

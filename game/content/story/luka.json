@@ -5040,5 +5040,122 @@
     "text": "미안! 이글아, 가자! 다리 아직 움직여!"
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 갑옷 왜 이렇게 찌그러졌어? 누가 벌써 씹었어?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아니, 내가 넘어져서 그래. 오늘도 두 번 넘어졌어."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "두들긴 거면 부드럽겠다. 어깨에 있는 애는 뭐야? 걔도 먹을래."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "이글이는 안 돼. 얘는 먹는 거 아니야!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "조금만 물어볼게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그러지 마, 이글이가 먼저 문단 말이야. 아, 물었다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아야! 얘가 나 물었어."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "잘했어, 이글아! 미안하지만 우리 지나갈게. 하늘 막으러 가야 해."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "못 가! 나도 걔 물 거야. 한 번씩 물어야 똑같아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "걔 이빨 뭘로 만들었어?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "원래 튼튼해!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "이만큼 크면 못 물겠지!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "이글아, 저건 물지 마!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아야. 야, 쪼끄만 거. 내 고리 조각 물고 가지 마."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "이글아, 뱉어. 남의 거야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 놓네. 얘도 배고파?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니, 반짝거려서 좋은가 봐. 얘가 이렇게 고집부리는 거 처음 봐."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그럼 하나 가져. 나 원래 아무한테도 안 줘."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "진짜? 고마워. 이글이도 좋대!"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "아니야, 역시 아까워. 도로 줘!"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "이글아, 뛰어!"
+   }
+  ]
  }
 }

@@ -1,0 +1,6 @@
+{
+ "_doc": "바리의 서천꽃 네 가지: 뼈살이(흰)·피살이(붉은)·숨살이(푸른). 살살이는 기본 분홍",
+ "bari-bloom-bone": {"from": "bari-bloom", "opts": {"palette": ["#5a5040", "#c8b890", "#f4ecd8", "#ffffff", "#ffffff"]}},
+ "bari-bloom-blood": {"from": "bari-bloom", "opts": {"palette": ["#4a0410", "#b0142a", "#ff4a4e", "#ffb0a0", "#ffffff"]}},
+ "bari-bloom-breath": {"from": "bari-bloom", "opts": {"palette": ["#0c2050", "#2a62c8", "#6ab4ff", "#d0f0ff", "#ffffff"]}}
+}

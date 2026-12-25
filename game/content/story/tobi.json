@@ -4810,5 +4810,127 @@
     "text": "체면이 뭐가 중요해! 아, 나 늦었다! 갈게!"
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "뭐야뭐야? 가방이 덜그럭거려. 안에 뭐 들었어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "배달할 거. 다 받는 사람 있는 거니까 만지면 안 돼, 진짜로 안 돼!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "덜그럭거리는 게 제일 맛있는 건데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 손잡이가 헐거워서 나는 소리고, 안에는 편지랑 양말이랑, 아 이거 말하면 안 되는데."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "양말은 안 먹어. 손잡이 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 가방을 어떻게 들어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "입에 물어."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "해 봤는데 침 묻었다고 혼났어. 아니, 이게 아니라, 나 저 위로 가야 돼!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그럼 도망가 봐. 내가 잡으면 손잡이는 내 거야."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "나 엄청 빠른데? 좋아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "거기 서! 손잡이!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "서라고 서는 배달부가 어디 있어!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "왜 안 잡혀!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "기다리는 사람들이 있으니까!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "못 잡았어. 편지가 뭐가 좋다고 그렇게 뛰어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "받으면 다들 웃거든. 바로 안 뜯고 한참 들고 있는 사람도 있고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나한테는 왜 아무것도 안 와?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 그건…… 아직 보낸 사람이 없어서?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "싫어. 나도 줘! 남들만 받고!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "알았어, 알았어. 그럼 내가 하나 쓸게. 뭐라고 써 줄까?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "글씨는 됐고, 쇠로 만들어 줘. 두껍게."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그건 무거워서 내가 못 들고 와!"
+   }
+  ]
  }
 }

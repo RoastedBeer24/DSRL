@@ -76,6 +76,10 @@ const T := {
 		["장산범의 발자국", "3초 전의 내 그림자가 같은 길을 걸으며, 준 피해의 14%만큼 함께 쏜다.", "meari1"],
 		["종이 탈", "{every}초마다 다른 보스 카드의 기술 하나를 흉내 낸다.", "meari2"],
 		["장산범의 웃음", "{every}초마다 적 둘레에 탈 넷이 뜨고 박자대로 터진다. 마지막 탈이 가장 크다 (피해 {last}).", "meari3"]],
+	"bulgasari": [
+		["흑철 고리", "적을 {need}마리 쓰러뜨릴 때마다 고리가 한 마디 자라 모든 피해 +{pct}%. 다섯 마디, +{top}%까지.", "bulgasari1"],
+		["베어 문 자리", "{every}초마다 적을 베어 물고 (피해 {dmg}) 그 자리의 적 탄까지 삼킨다.", "bulgasari2"],
+		["달군 대검", "{every}초마다 달군 대검으로 앞을 휩쓸고 (피해 {dmg}) 적에게 꽂아 쇳물을 튀긴다 (피해 {forge}).", "bulgasari3"]],
 	"sigri": [
 		["발키리의 빙창", "{every}초마다 얼음 창이 적의 세로줄을 꿰뚫고 (피해 {dmg}), 지나간 자리에서 얼음 조각이 양옆으로 튄다.", "sigri1"],
 		["서리 결계", "{every}초마다 앞에 서리 결계가 놓여 적 탄을 머금고, 그 수만큼 얼음 조각으로 깨진다 (피해 {dmg}).", "sigri2"],
@@ -119,7 +123,7 @@ const T := {
 		["여왕의 독침", "{every}초마다 길게 찌른다 (피해 {dmg}). 같은 적을 찌를수록 아파진다 (최대 +{max}).", "melissa3"]],
 }
 const COL := {"kuroha": "ff6a7a", "tsuzura": "e8e0ff", "noel": "8a9aff", "mirabel": "c8a8ff", "fa00": "5ff0ff", "cyan": "4af0e8", "lyra": "7fe8ff", "scarlet": "ff4a64",
-	"elise": "e8c070", "rivetta": "ff6a5a", "shiori": "e06a8a", "enju": "ff8a5a", "nefer": "ffd24a", "maite": "ffd98a", "hongran": "ff7a5e", "meari": "f0eef8", "sigri": "7fd0f0",
+	"elise": "e8c070", "rivetta": "ff6a5a", "shiori": "e06a8a", "enju": "ff8a5a", "nefer": "ffd24a", "maite": "ffd98a", "hongran": "ff7a5e", "meari": "f0eef8", "bulgasari": "ff8a6a", "sigri": "7fd0f0",
 	"skadi": "b8e6ff", "valerie": "ffc86a", "loki": "5ad8ff", "igna": "ff7a2e", "aurelia": "ffd24a", "astrea": "a98bff", "asmo": "ff5ac8", "silva": "a8e06a", "melissa": "ffc23a"}
 
 ## 카드 id: 첫째 loot_<보스>, 둘째·셋째 loot_<보스>_2·_3 (저장의 카드 도감이 이 id 를 쓴다)

@@ -5000,5 +5000,142 @@
     "text": "조금 기다려지는군. 게으른 용이 화내는 얼굴이라니."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어, 너도 배고프지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 어떻게 알았어?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "얼굴 보면 알아. 먹어도 먹어도 모자라지? 나도 그래."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "맞아. 꽤 오래됐어."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 같이 저 위에 가자. 쇠 엄청 많아. 나 먹고 남으면 너 줄게."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안 남길 것 같은데."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "응. 안 남겨."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나는 먹으러 가는 거 아니야. 막으러 가. 저게 더 벌어지면 다들 곤란해지거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배고픈데 왜 안 먹어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다 먹어 버리면 낮잠 잘 데도 없어지니까."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "이상해! 배고프면 먹는 거야! 비켜, 네 것까지 내가 먹을래!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "먹는다! 다 먹는다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "천천히 먹어. 체하겠다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "너는 그걸 어떻게 참아!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "잘 참는 건 아니야. 그냥 자는 거지."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배고파. 아까보다 더."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도 그래. 하나 물어봐도 돼? 쇠는 무슨 맛이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "차갑고 찌릿해. 오래 쓴 건 짭짤하고, 새 거는 떫어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그렇구나. 오래 쓴 게 짭짤하구나."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "용인데 쇠도 안 먹어 봤어?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "먹어는 봤어. 근데 나는 맛을 몰라. 뭘 먹어도."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배는 고픈데 맛도 안 나? 그건 싫다. 진짜 싫다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "응. 그래서 네 얘기 재밌었어. 다른 건 무슨 맛인지도 나중에 들려줘."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 많이 먹어 봐야겠네!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……내가 말을 잘못했네."
+   }
+  ]
  }
 }

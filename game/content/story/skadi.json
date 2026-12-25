@@ -4880,5 +4880,127 @@
     "text": "떨고 있다. 망토라도 덮어라. 나는 간다."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "화살 많다. 끝에 달린 거 다 쇠지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜라. 위로 간다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그거 다 주면 비켜 줄게."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "못 준다. 이걸로 막을 것이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "그럼 하나만 먹고, 하나만 더 먹고, 또 하나만 더 먹을게."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 다 먹는다는 말이다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "어떻게 알았어?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "눈 속에서 굶은 이들을 안다. 한 입이면 고맙다고 했다. 너는 굶은 게 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "지금 나한테 잔소리했지! 그런 거 싫어!"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "싫으면 덤벼라. 시간이 없다."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "안 주면 뺏을래!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "해 봐라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "화살보다 큰 거다!"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "크군. 빈틈도 크다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나도 못 뺏었어. 배고파. 쇠 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "이 판에도 쇠 타령인가. 쇠뇌를 당했군."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "쇠뇌? 그거 쇠야? 어디 있어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……아니다. 됐다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 말을 하다 말아? 있는 거지? 숨겼지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "없다. 방금 그건 그런 뜻이 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "쇠뇌 줘! 쇠뇌!"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "간다. 말을 말 걸 그랬군."
+   }
+  ]
  }
 }

@@ -5450,5 +5450,117 @@
     "text": "네가 알 바 아니야!"
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "너희 산에 큰 종 있다며! 얼마나 커? 한입에 들어가?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "장터 솥을 다 먹었다는 게 너구나. 종 근처에는 얼씬도 하지 마."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "왜? 안 먹고 두면 녹슬어. 아깝잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "앉아 봐. 남의 물건에 손을 댔으면 주인한테 말은 했어야지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아. 이거 그거다. 잔소리."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "맞아. 저울은 왜 먹었어. 장사는 어떻게 하라고. 이는 닦고 다녀?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 들려. 귀 막았어."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "막고도 대답은 하네."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "너 싫어! 위에도 안 보내 줄 거야! 거기 있는 쇠도 다 내 거야!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "말하지 말고 싸워!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "돈 함부로 뿌리지 마."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "이거 크지! 이제 할 말 없지?"
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "있어. 자세가 엉망이야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 이제 잔소리 안 들어도 되지?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "무슨 소리야. 아직 종 얘기 남았어."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "가! 저 위로 얼른 가! 길 비켰잖아!"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "처음부터 비켰으면 됐잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……저녁은 그냥 쌀밥으로 먹어. 그런 것만 먹으니까 맨날 배고프지."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "지금 나 걱정했지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "안 했어. 귀 다시 막아."
+   }
+  ]
  }
 }

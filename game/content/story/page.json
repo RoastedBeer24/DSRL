@@ -5040,5 +5040,127 @@
     "text": "욕심이 그것뿐이라니. 본좌가 건질 것이 없군."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "쇠 달린 책이다! 저번 것도 맛있었는데!"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "저, 저번 거요? 책을 드셨어요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하늘에서 떨어졌어. 모서리에 쇠가 있길래 통째로 먹었어. 종이는 퍽퍽했어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그거 저희 도서관 책이에요! 제가 찾던 거예요!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "이제 내 거야. 내 배 속에 있으니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "표지가 무슨 색이었어요? 혹시 파란색이요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응. 파랬어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "『바다풀 도감』이에요. 다음 사람이 기다리는 책이에요. 돌려주세요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "싫은데. 너 지금 엄청 떨면서 말하네?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "떠, 떨리는 건 떨리는 거고, 책은 책이에요!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "책 대신 이거 가져!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "돈으로는 안 돼요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "배 속에 있는 거 다 꺼낸다!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그럼 책부터 꺼내 주세요!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고리 깨졌다. 어, 책 나왔어."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "있다! 글자는 하나도 안 지워졌어요!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "모서리는 먹었어. 근데 글자가 뭐가 좋아?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "여기 보세요. 이 풀은 밤이 되면 바다 밑에서 빛이 난대요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "흐응. ……그건 무슨 맛이야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 적혀 있어요. 돌아가서 다른 책도 찾아볼게요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그럼 다음 장. 다음 장도 넘겨 봐."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "저 이제 가야 하는데…… 한, 한 장만이에요!"
+   }
+  ]
  }
 }

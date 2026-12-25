@@ -5505,5 +5505,122 @@
     "text": "오게. 언제든 허락하지. 놀러 와도 좋고."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "너 고리 두 개네! 나는 하나인데! 하나 내놔!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "장터에 늘 배고픈 이가 있다더니, 당신이군요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "금은 물렁해서 별로야. 근데 나보다 많은 건 싫어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "갖고 싶을 때는 '주세요'라고 먼저 하는 겁니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "주세요?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네, 잘하셨습니다. 그런데 이건 드릴 수 없어요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "뭐야! 하라는 대로 했잖아!"
+   },
+   {
+    "who": "me",
+    "face": "stern",
+    "text": "청한다고 다 받는 것은 아닙니다. 장터 저울은 묻지도 않고 드셨다지요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "이제 물어보면 되지. 저 위에 있는 쇠 다 주세요. 너는 집에 가 주세요."
+   },
+   {
+    "who": "me",
+    "face": "stern",
+    "text": "그것도 안 됩니다. 저는 저 하늘을 막으러 가야 해요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "구슬도 주세요! 머리에 쓴 것도 주세요!"
+    },
+    {
+     "who": "me",
+     "face": "worried",
+     "text": "하나씩 하십시오, 하나씩."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "주세요 했는데 안 주는 게 어딨어!"
+    },
+    {
+     "who": "me",
+     "face": "stern",
+     "text": "여기 있습니다. 저도 싫다고 말씀드렸어요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "주세요. 주세요. 주세요."
+   },
+   {
+    "who": "me",
+    "face": "worried",
+    "text": "……제가 괜한 것을 가르쳤나 봅니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "이거 재밌다. 장터에서도 하고 다닐래."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그러세요. 대신 싫다는 분 것은 그냥 두셔야 합니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "싫다고 하기 전에 먹으면?"
+   },
+   {
+    "who": "me",
+    "face": "stern",
+    "text": "안 됩니다. 저울은 제가 새로 보내 드릴 테니, 이번에는 손대지 마세요."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "저울이 또 와? 언제 와?"
+   }
+  ]
  }
 }

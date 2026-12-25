@@ -5120,5 +5120,127 @@
     "text": "할 거예요. 조금 늦게 시작할지는 몰라도요."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "활이다! 하나만 쏴 줘!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다치실 텐데요. 비켜 주시면 안 쏠게요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "안 비킬 거니까 쏴."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그럼 발밑에 한 발만…… 방금 입으로 받으셨어요?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "끝에만 먹고 막대기는 뱉었어. 맛있다. 또!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 안 쏠래요. 저는 위에 가야 해요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "안 쏘면 못 가! 배고프단 말이야!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "쏴도 못 가고 안 쏴도 못 가네요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "응."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "알겠어요. 다 못 받으실 만큼 쏠게요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "이것도 먹고! 저것도 먹고!"
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "세 발에 한 발은 놓치시네요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "이거 막대기잖아! 끝에 아무것도 없어!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "네. 아까부터 빼고 쐈어요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "막대기에 맞아서 졌어. 이상해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "드실 때마다 눈을 감으셔서, 그때 맞혔어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "맛있으면 눈이 감기는 거야."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그건 저도 그래요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "빼 놓은 건 어디 뒀어?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "말 안 할래요."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "주머니지! 지금 주머니 봤지!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "눈이 좋으시네요. 저 이만 갈게요. 따라오지 마세요."
+   }
+  ]
  }
 }

@@ -5385,5 +5385,122 @@
     "text": "두고 봐. 나 셀레스도 웃긴 사람이야."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "우와, 등 뒤에 그 고리 뭐야? 멋지다!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "내가 먹은 거야. 솥이랑 저울이랑, 또 까먹었어."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "먹었다고? 진짜? 그럼 이 병마개도 먹을 수 있어?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "먹었어. 또 줘."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "대박. 이건 어때? 연금술로 만든 거라 좀 다를걸?"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "찌릿해! 맛있어! 근데 너한테서 은갑옷 냄새도 나. 그게 더 좋은 냄새야."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "어? 그거 셀레스 건데."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "걔도 위로 갔어? 그럼 내가 먼저 가서 먹을래. 너는 여기 있어."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그건 안 돼. 걔 안 다치려고 입는 거란 말이야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "갑옷! 셀레스 갑옷!"
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "안 준다니까!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "찌릿한 것도 섞었다!"
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "내 병마개도 들어갔어?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배가 이상해. 간질간질해."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "아, 그거 내가 준 것 때문일 거야. 조금 있으면 입에서 분홍 연기 나와."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "나왔다! 이거 재밌어. 또 줘!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그치? 나 이런 거 진짜 많아! 대신 셀레스 건 건드리면 안 돼."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "싫어. 맛있는 냄새 났단 말이야."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "그럼 일주일 동안 연기 안 멈추는 걸로 준다~"
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "일주일이나? 줘!"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "이게 왜 안 통해! 미라벨 님도 이건 싫어했는데!"
+   }
+  ]
  }
 }

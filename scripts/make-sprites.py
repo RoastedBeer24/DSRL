@@ -962,3 +962,26 @@ def serp_paint(u, v):
     if abs(u + 1.5 - abs(v) * 0.5) < 0.55 and r < 4.2: return rgba('#5ab8f0')
     return lerp(rgba('#ffffff'), rgba('#7ad8ff'), min(1.0, max(0.0, (math.hypot(u, v + 1.6)) / 5.0)))
 uv_sprite('bullets/serp-cyan.png', 13, 12, serp_paint)
+
+# ── 불가사리 (쇠를 먹는 마수): 흑철 조각(검은 쇠에 진홍 테), 달궈진 쇳물 조각, 이빨 자국이 난 엽전
+def iron_paint(rim, glow, core):
+    r0, r1, c0 = rgba(rim), rgba(glow), rgba(core)
+    def f(dd, dmax):
+        if dd < 0: return None
+        if dd < 0.8: return r0
+        if dd < 1.5: return r1
+        return c0
+    return f
+iron_sdf = poly([(9.4, 0.4), (3.0, -3.6), (-4.6, -3.0), (-8.6, -0.6), (-5.4, 1.0), (-6.6, 3.2), (2.2, 3.0)])
+sdf_sprite('bullets/iron-red.png', 20, 10, iron_sdf, iron_paint('#ff5a46', '#a01624', '#1c0c14'), cx=10, cy=5)
+sdf_sprite('bullets/iron-orange.png', 20, 10, iron_sdf, energy(['#a02a10', '#ff9a3a', '#fff2c8'], 0.9), cx=10, cy=5)
+def bcoin_paint(u, v):
+    r = math.hypot(u, v)
+    if r > 5.2: return None
+    for bu, bv in ((4.6, -3.4), (5.4, -0.4), (2.0, -5.2)):          # 이빨 자국 셋
+        if math.hypot(u - bu, v - bv) < 2.1: return None
+    if abs(u) < 1.3 and abs(v) < 1.3: return rgba('#5a2a08')
+    if r > 4.3: return rgba('#8a5210')
+    if r > 3.6: return rgba('#ffe9a0')
+    return lerp(rgba('#ffd24a'), rgba('#d8902a'), min(1.0, max(0.0, (u + v) / 8 + 0.45)))
+uv_sprite('bullets/bcoin-gold.png', 12, 12, bcoin_paint)

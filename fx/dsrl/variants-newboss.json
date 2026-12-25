@@ -1,5 +1,6 @@
 {
- "_doc": "발레리·로키 이펙트의 니힐 메아리 색 (rift.gd 의 _x_valerie·_x_loki)",
+ "_doc": "발레리·로키·불가사리 이펙트의 니힐 메아리 색 (rift.gd 가 부르는 각 보스 파일의 echo)",
  "valerie-vent-nihil": {"from": "valerie-vent", "opts": {"palette": ["#1a0830", "#5a1a9a", "#b05aff", "#e0b8ff", "#ffffff"]}},
- "loki-slam-nihil": {"from": "loki-slam", "opts": {"palette": ["#1a0830", "#5a1a9a", "#b05aff", "#e0b8ff", "#ffffff"]}}
+ "loki-slam-nihil": {"from": "loki-slam", "opts": {"palette": ["#1a0830", "#5a1a9a", "#b05aff", "#e0b8ff", "#ffffff"]}},
+ "bulgasari-bite-nihil": {"from": "bulgasari-bite", "opts": {"palette": ["#1a0830", "#5a1a9a", "#b05aff", "#e0b8ff", "#ffffff"]}}
 }

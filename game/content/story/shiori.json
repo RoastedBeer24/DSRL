@@ -5200,5 +5200,127 @@
     "text": "그러면 문 앞에서 나부터 만나게 될 거다."
    }
   ]
+ },
+ "bulgasari": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 낫, 날 갈았지? 언제 갈았어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "오늘 아침이다. 네 이야기는 들었다. 쇠를 먹고, 죽지 않는다고."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "응, 나 안 죽어. 그러니까 넌 나 못 데려가. 낫만 두고 가면 되겠다."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "두고 갈 수 없다. 길 잃은 이들을 데리고 돌아갈 때 쓴다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "돌아가면 뭐 있는데? 맛있는 거?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "쉴 곳이 있다. 배고픔도 거기서 끝난다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그게 왜 끝나? 그럼 뭐 하고 놀아?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "너에게는 벌로 들리는군. 됐다. 위에 급한 일이 있다. 비켜라."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "싫어. 그 낫 한입만. 자루는 남겨 줄게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "더 때려 봐! 나 안 죽는다니까!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안다. 그래도 넘어지기는 하더군."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "feast",
+     "text": "내 것도 크다! 네 낫보다 커!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "무거워 보인다. 발등을 조심해라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "넘어졌다. 이제 나 데려가?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "데려가지 않는다. 너는 명부에 없다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "거봐. 난 계속 먹을 거야. 끝까지!"
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "끝까지 배가 고프다는 말이기도 하다. 괜찮은가."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "배고프니까 먹지. 그게 왜 안 괜찮아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그렇군. 내가 괜한 것을 물었다."
+   },
+   {
+    "who": "boss",
+    "face": "feast",
+    "text": "근데 거기 달린 방울은? 그것도 안 줘?"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "안 준다. 장터 사람들 부엌도 그만 뒤져라. 저들은 굶으면 정말로 죽는다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그래? 약하네."
+   }
+  ]
  }
 }

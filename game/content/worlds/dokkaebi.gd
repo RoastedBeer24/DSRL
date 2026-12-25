@@ -4,6 +4,7 @@ extends RefCounted
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
 const MR = preload("res://game/content/worlds/meari.gd")   # 두 번째 구역 보스 메아리 (장산범)
+const BGS = preload("res://game/content/worlds/bulgasari.gd")   # 세 번째 구역 보스 불가사리
 
 var id := "dokkaebi"
 var name := "도깨비 달밤 장터의 하늘"
@@ -20,6 +21,11 @@ var enemies := {
 			if P.tick(g, e, "a", 1.8): P.fan(g, e, P.aim(g, e), 3, 0.4, 116.0, "coin:silver"),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.3, "coin:gold")},
 	# 홍란이 "나와라 뚝딱"으로 불러내는 엽전 주머니 (잡을 수 있다). 다 차면 터지고, 먼저 잡으면 터지지 않는다
+	# 불가사리가 먹으려는 쇠붙이 (웨이브에는 안 나온다. 먼저 부수면 못 먹는다). 움직임은 bulgasari.gd 의 _food_step, 그림은 불가사리 그리기.
+	# 시트 그림은 비어 있는 것을 쓴다. 몸에 닿아도 맞지 않는다. 세 가지는 모양만 다르다
+	"bgs_coin": {"spr": "skadiwolf", "hp": 46.0, "r": 10.0, "score": 80, "nocontact": true},
+	"bgs_bell": {"spr": "skadiwolf", "hp": 46.0, "r": 10.0, "score": 80, "nocontact": true},
+	"bgs_pin": {"spr": "skadiwolf", "hp": 46.0, "r": 10.0, "score": 80, "nocontact": true},
 	"pouch_g": {"spr": "coinpouch", "hp": 22.0, "r": 9.0, "score": 60,
 		"fire": func(g, e): pouch_tick(g, e, true),
 		"death": func(g, e): g.efx("efx-pop-gold", e.x, e.y, {"sc": 0.8})},
@@ -494,8 +500,8 @@ static func _thorn(g, e, n: int) -> void:
 	P.mark(g, p.x, p.y, 0.9, "void:violet", func(g2, x, y):
 		for i in n: g2.shoot(x, y, -P.DOWN + (float(i) / (n - 1) - 0.5) * 1.6, 74.0, "void:violet", {"ghost": 0.15}), false)
 
-# 구역 보스는 홍란과 메아리 중 하나 (구역마다 무작위)
-var more_bosses := [MR.new().boss]
+# 구역 보스는 홍란·메아리·불가사리 중 하나 (구역마다 무작위)
+var more_bosses := [MR.new().boss, BGS.new().boss]
 
 var midbosses := [
 	{"id": "gseusae", "name": "그슨새", "title": "주젱이를 쓴 그림자", "color": "8a7ad8",
