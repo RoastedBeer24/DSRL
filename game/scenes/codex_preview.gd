@@ -66,7 +66,7 @@ func _build() -> void:
 	g.spawn_boss(mid, def if mid < 0 else {})
 	g.phase = "mid" if mid >= 0 else "boss"
 	var e = g.boss
-	if def.has("dims"): e.dims = [dim, dim, dim]
+	if def.has("dims"): e.dims = [dim]
 	var target: int = mini(ph, def.phases.size() - 1)
 	var mk: Array = g.phase_marks(e.def)
 	var idle := {"ax": 0.0, "ay": 0.0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.UP, "burst": false, "pause": false}
@@ -135,8 +135,8 @@ func update(dt: float) -> void:
 	g.update(dt, Bot.decide(g, g.me, {"burst": false}))
 	g.out.clear(); g.req.clear()
 	g.ended = ""
-	# 바닥에서 차원이 계속 바뀌는 보스(니힐): 배경도 지금 열린 하늘로
-	if _low() and g.dim_id != "" and g.dim_id != low_dim:
+	# 마지막 페이즈에서 차원이 계속 바뀌는 보스(니힐): 배경도 지금 열린 하늘로
+	if ph >= def.phases.size() - 1 and g.dim_id != "" and g.dim_id != low_dim:
 		low_dim = g.dim_id
 		dim_bg = Bg.new(Content.world(low_dim), 7)
 

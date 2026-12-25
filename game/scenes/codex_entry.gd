@@ -99,7 +99,7 @@ func _layout() -> void:
 	# 최종보스: 열 수 있는 차원
 	if def.has("dims"):
 		y += 3.0
-		body.append(["열리는 차원  (페이즈 2~4에 하나씩)", bx, y, Color("8a7a9a")])
+		body.append(["열리는 차원  (2·3페이즈에 셋씩)", bx, y, Color("8a7a9a")])
 		y += LH + 2.0
 		var dt: Dictionary = Content.codex_text().get("_dims", {})
 		for w in Content.worlds():

@@ -644,7 +644,7 @@ func test(cmd: String) -> void:
 		var src: Dictionary = preload("res://game/content/worlds/rift.gd").SRC
 		for wid in src:
 			if g.boss and src[wid].has(cmd.substr(5)):
-				g.boss.dims = [wid, wid, wid]
+				g.boss.dims = [wid]
 				g.boss.eord = [src[wid].find(cmd.substr(5))]
 		return
 	if cmd.begins_with("floor-"):   # 최종보스를 바닥으로 보내고 그 히든 보스의 하늘만 연다 (예: floor-siferbia, floor-siferbia-alt)
@@ -654,8 +654,9 @@ func test(cmd: String) -> void:
 				g.boss.hp = g.boss.mx * 0.1
 				g.boss.v.fforce = i
 				g.boss.v.falt = cmd.ends_with("-alt")
+				g.boss.v.fl_low = true
 				if g.boss.v.has("fl0"):   # 이미 바닥이면 곧바로 그 하늘로 넘긴다
-					g.boss.v.fl0 = g.boss.pt - fl.F.calm
+					g.boss.v.fl0 = g.boss.pt - fl.F.calm[1]
 					g.boss.v.nh_n = -1
 		return
 	if cmd.begins_with("mid-"):   # 그 중간보스를 바로 부른다 (예: mid-yaksha)

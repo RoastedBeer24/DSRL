@@ -21,12 +21,14 @@ func _init() -> void:
 		var rng := RandomNumberGenerator.new()
 		for s in 60:
 			rng.seed = s
-			var e := {"dims": [w.id, w.id, w.id], "phase": 1 + s % 3, "eord": RIFT.echo_order(rng)}
+			var e := {"dims": [w.id, w.id, w.id], "phase": 1 + s % 2, "eord": RIFT.echo_order(rng)}
 			last = ""
 			for k in 96:
 				var id: String = RIFT.echo_src(e, k)[1]
 				if id == last: bad.append("%s: %s 가 바로 이어 나온다" % [w.id, id])
 				last = id
+				var pr: Array = RIFT.echo_pair(e, k)   # 3페이즈: 둘째 보스는 다른 보스이고, 혼자 쓰는 기술이 끼지 않는다
+				if not pr.is_empty() and (pr[1] == id or RIFT.SOLO.has(pr[1]) or RIFT.SOLO.has(id)): bad.append("%s: %s 와 %s 를 함께 쓴다" % [w.id, id, pr[1]])
 				got[id] = got.get(id, 0) + 1
 		for id in ids:
 			total += 1

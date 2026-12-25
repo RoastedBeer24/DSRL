@@ -307,6 +307,11 @@ var nihil := {
 		if e.v.has("ns") and e.pt >= e.v.ns:
 			e.v.erase("ns")
 			shatter(g, "nlat"),
+	# 하늘이 바뀔 때 굳어 있던 결계를 깨뜨린다 (남아서 안 사라지지 않게)
+	"end": func(g, e):
+		e.v.erase("nb")
+		e.v.erase("ns")
+		shatter(g, "nlat"),
 }
 
 # ══ 중간보스: 구역 중간에 둘 중 하나가 나온다. 이야기·전용 곡 없음 (수치·패턴은 초안)
