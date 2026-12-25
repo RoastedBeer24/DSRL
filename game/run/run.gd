@@ -88,7 +88,7 @@ class Foe:
 	var move := ""
 	var flash := 0.0
 	var phase := 0
-	var dims: Array = []           # 최종보스: 페이즈 2부터 차례로 여는 세계 id
+	var dims: Array = []           # 최종보스: 페이즈 2부터 차례로 여는 세계 id (맨 끝은 마지막 페이즈에 처음 열릴 히든 보스의 하늘)
 	var eord: Array = []           # 최종보스: 차원 메아리로 불러낼 보스를 고르는 무작위 수열 (rift.gd 의 echo_src)
 	var state := "fight"       # 보스: enter → fight ⇄ shift → down → leave
 	var st := 0.0
@@ -386,15 +386,15 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 		if ann.t > ann.dur: ann = {}
 	# 차원 열기: 페이즈가 바뀌는 무적 시간 동안 균열이 열리고, 다 열리면 그 세계가 배경에 스며든다
 	portal = 0.0
-	if boss and not boss.dims.is_empty() and boss.phase >= 1 and boss.phase - 1 < boss.dims.size():
-		var did: String = boss.dims[boss.phase - 1]
+	var did: String = dim_open(boss) if boss else ""
+	if did != "":
 		if boss.state == "shift":
 			portal = clamp(boss.st / C.BOSS.shift, 0.0, 1.0)
 			portal_id = did
 			if portal > 0.55: dim_id = did
 		elif boss.state == "fight":
 			dim_id = did
-			# 바닥에서 차원이 계속 바뀌는 보스(니힐)는 지금 열린 하늘을 직접 알려 준다
+			# 마지막 페이즈에서 차원이 계속 바뀌는 보스(니힐)는 지금 열린 하늘을 직접 알려 준다
 			if boss.def.has("dim_now"):
 				var nd: String = boss.def.dim_now.call(self, boss)
 				if nd != "": dim_id = nd
@@ -1053,6 +1053,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 			var j := rng.randi() % (i + 1)
 			var t = ws[i]; ws[i] = ws[j]; ws[j] = t
 		e.dims = ws.slice(0, def.dims)
+		if def.has("dim_tail"): e.dims.append(def.dim_tail.call(rng))   # 마지막 페이즈에 처음 열릴 하늘
 		# 메아리로 불러낼 보스는 순서 없이 무작위 (같은 보스가 바로 이어 나오지는 않게). 게스트도 같은 그림을 그리도록 'B' 로 보낸다
 		e.eord = def.echo_order.call(rng) if def.has("echo_order") else []
 	dim_id = ""
@@ -1181,14 +1182,19 @@ func boss_attack(e: Foe, mo := "") -> void:
 
 ## 최종보스가 지금 페이즈에 연 세계 (없으면 null)
 func dim_world(e: Foe):
-	if e.phase < 1 or e.phase - 1 >= e.dims.size(): return null
-	return Content.world(e.dims[e.phase - 1])
+	var id := dim_open(e)
+	return null if id == "" else Content.world(id)
+
+## 지금 열려 있는(전환 중이면 여는 중인) 차원의 세계 id. 정의의 "dim_of": func(e, 페이즈가 시작된 뒤 지난 초) 가 정한다 (호스트·게스트가 같은 답)
+func dim_open(e: Foe) -> String:
+	if e.dims.is_empty() or not e.def.has("dim_of"): return ""
+	return e.def.dim_of.call(e, 0.0 if e.state != "fight" else (e.pt if auth else e.st))
 
 ## 보스 페이즈 이름. 최종보스는 연 차원의 이름을 붙인다
 func phase_name(e: Foe) -> String:
 	var names: Array = e.def.get("phase_names", [])
 	var nm: String = names[e.phase] if e.phase < names.size() else ""
-	if e.def.has("dim_now") and e.state == "fight" and e.def.dim_now.call(self, e) != "": return "공허 개화"   # 바닥: 차원이 계속 바뀐다
+	if e.def.has("low_name") and e.state == "fight" and e.phase == names.size() - 1 and e.hp / e.mx < 0.12: return e.def.low_name   # 바닥에 이름이 따로 있는 보스(니힐)
 	var w = dim_world(e)
 	if w and w.get("nihil"): nm = (nm + " · " if nm != "열린 차원" else "열린 차원 · ") + w.nihil.name
 	return nm

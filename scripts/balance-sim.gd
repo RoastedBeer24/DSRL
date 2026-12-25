@@ -129,7 +129,7 @@ func _audit(id: String, only: String) -> void:
 			for i in n:
 				if i == 0 or i == n - 1: specs.append([w, -1, i, false, "", bdef])
 			specs.append([w, -1, n - 1, true, "", bdef])
-			for w2 in Content.worlds(): specs.append([w, -1, 1, false, w2.id, bdef])
+			for w2 in Content.worlds(): for i2 in [1, 2]: specs.append([w, -1, i2, false, w2.id, bdef])
 		else:   # 구역 보스, 히든 보스
 			for zd in Content.zone_bosses(w):
 				for i in zd.phases.size(): specs.append([w, -1, i, false, "", zd])
@@ -159,7 +159,7 @@ func _audit_one(ch, w, sp: Array, use_dash: bool) -> Dictionary:
 	g.spawn_boss(sp[1], sp[5] if sp[1] < 0 and sp.size() > 5 else {})
 	g.phase = "mid" if sp[1] >= 0 else "boss"
 	var e = g.boss
-	if sp[4] != "": e.dims = [sp[4], sp[4], sp[4]]
+	if sp[4] != "": e.dims = [sp[4]]
 	var mk: Array = g.phase_marks(e.def)
 	var R := {"hits": 0, "cramp": 0.0, "surprise": 0, "avg": 0.0, "max": 0, "vmax": 0.0, "warn": 99.0}
 	g.on("playerHit", func(_a, _b): R.hits += 1)

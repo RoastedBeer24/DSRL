@@ -1,8 +1,10 @@
-# 니힐의 바닥(체력 12% 아래) '공허 개화': 하늘이 버티지 못하고 차원이 turn 초마다 계속 바뀐다. 열리는 곳은 히든 보스들의 하늘이고,
-# 그때마다 배경이 그 하늘로 물들며 니힐 뒤에 그 보스의 그림자가 서서 제 패턴을 한 번 쓴다 (사용자 확정: 세 차원이 아니라 무작위 히든 보스).
+# 니힐의 4페이즈 '공허 개화': 하늘이 버티지 못하고 차원이 turn 초마다 계속 바뀐다. 열리는 곳은 히든 보스들의 하늘이고,
+# 그때마다 배경이 그 하늘로 물들며 니힐 뒤에 그 보스의 그림자가 서서 제 패턴을 한 번 쓴다 (사용자 확정).
+# 바닥(체력 12% 아래) '종막'에서는 그 위로, 2·3페이즈에 열었던 차원의 보스 하나가 옆 균열에서 무작위로 함께 나온다 (사용자 확정).
 # 순서는 일곱을 섞은 주머니에서 하나씩 (한 바퀴 돌기 전에는 되풀이하지 않고, 바퀴가 바뀔 때도 바로 이어 나오지 않는다).
 # 패턴은 히든 보스 파일의 함수를 그대로 부른다. 수치도 그쪽 K 를 따른다. 여기 F 는 박자뿐이다 (전부 임시값).
-# 지금 열린 하늘은 보이지 않는 표시 광선 "x-nhdim"(len = SRC 순번)으로 나른다: 배경(dim_now)·그림자를 호스트·게스트가 같은 광선을 보고 정한다.
+# 지금 열린 하늘은 보이지 않는 표시 광선 "x-nhdim"(len = SRC 순번), 옆 균열의 메아리는 "x-nhecho:<세계>:<보스>"(len = 좌우 번호)로 나른다:
+# 배경(dim_now)·그림자를 호스트·게스트가 같은 광선을 보고 정한다.
 # 새 히든 보스를 넣으면 SRC 와 _cast 에도 넣는다 (scripts/check-nihil-echo.gd 가 빠진 보스를 찾는다).
 extends RefCounted
 
@@ -24,50 +26,84 @@ const SRC := [
 	["desire_sky", "pasun"],
 ]
 
-# calm 첫 차원이 열리기 전의 고요, turn 한 차원의 길이, cast 열린 뒤 패턴이 나오기까지,
-# 니힐 자신의 두 갈래 공허 나선: va_from~va_to 동안만 sp_iv(체력 12% → 0%) 간격으로
-const F := {"calm": 1.3, "turn": 4.0, "cast": 0.5, "va_from": 1.0, "va_to": 3.5, "sp_iv": [0.36, 0.28], "sp_rot": 0.23, "sp": 72.0}
+# calm 첫 차원이 열리기 전의 고요(페이즈 시작, 종막 시작), turn 한 차원의 길이, cast 열린 뒤 패턴이 나오기까지,
+# 니힐 자신의 두 갈래 공허 나선: va_from~va_to 동안만 sp_iv(페이즈 시작 → 체력 0) 간격으로,
+# 종막의 옆 균열: ec_show 균열이 벌어지기 시작, ec_at 기술을 쓰는 때, ec_life 닫히기까지
+const F := {"calm": [0.4, 1.3], "turn": 4.0, "cast": 0.5, "va_from": 1.0, "va_to": 3.5, "sp_iv": [0.30, 0.22], "sp_rot": 0.23, "sp": 72.0,
+	"ec_show": 0.4, "ec_at": 1.2, "ec_life": 1.6}
+const LOW := 0.12
 
-static func step(g, e) -> void:
+## echo_src·solo·trail·echo·echo_at 은 rift.gd 의 메아리 목록과 함수 (서로 preload 할 수 없어 받아 쓴다)
+static func step(g, e, echo_src: Dictionary, solo: Array, trail: Callable, echo: Callable, echo_at: Callable) -> void:
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2, 100.0)
 	RY.trail_rec(g, e)         # 구미 추격이 되짚을 길
 	RF.watch(g, e, false)      # 베드르폴니르가 읽을 빠르기
-	if not e.v.has("fl0"):
+	trail.call(g, e)           # 메아리 발자국이 되짚을 길
+	var low: bool = e.hp / e.mx < LOW
+	if not e.v.has("fl0") or (low and not e.v.has("fl_low")):
 		e.v.fl0 = e.pt
+		e.v.nh_n = -1
 		e.v["_q"] = []
+		if low: e.v.fl_low = true
 		g.boss_attack(e)
-		g.clear_ring(e.x, e.y, 320.0, 1.7)   # 공허가 피며 화면의 탄을 거둔다
+		if low: g.clear_ring(e.x, e.y, 320.0, 1.7)   # 공허가 피며 화면의 탄을 거둔다
 		g.efx("efx-rift-bloom", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 2.0})
 		g.efx("efx-mirabel-crack", e.x, e.y, {"sc": 2.4, "col": "e0b0ff", "under": true})   # 이펙트: 하늘이 거울처럼 금 간다
 		g.efx("efx-rift-exhale", e.x, e.y, {"sc": 1.6})
-	var ft: float = e.pt - e.v.fl0 - F.calm
+	var ft: float = e.pt - e.v.fl0 - F.calm[1 if low else 0]
 	if ft < 0.0: return
 	var n: int = int(ft / F.turn)
 	if int(e.v.get("nh_n", -1)) != n:
 		e.v.nh_n = n
 		_open(g, e, _next(g, e))
+		if low: _side(g, e, n, echo_src, solo, echo, echo_at)
 	var u: float = ft - n * F.turn
 	if u < F.va_from or u > F.va_to: return
-	var hk: float = clampf(1.0 - e.hp / e.mx / 0.12, 0.0, 1.0)
+	var mk: Array = g.phase_marks(e.def)
+	var hk: float = clampf(1.0 - e.hp / e.mx / (1.0 - mk[3]), 0.0, 1.0)
 	if P.tick(g, e, "nh_s", lerpf(F.sp_iv[0], F.sp_iv[1], hk)):
 		e.v.nh_a = float(e.v.get("nh_a", 0.0)) + F.sp_rot * (1.0 if n % 2 == 0 else -1.0)
 		for k in 2: g.shoot(e.x, e.y, e.v.nh_a + k * PI, F.sp, "void:violet")
 
+## 종막: 앞서 연 차원의 보스 하나가 옆 균열에서 함께 나온다. 안전한 자리가 몇 곳뿐인 기술(solo)은 히든 보스와 겹치면 피할 길이 없어 뺀다
+static func _side(g, e, n: int, echo_src: Dictionary, solo: Array, echo: Callable, echo_at: Callable) -> void:
+	var ds: Array = e.dims.filter(func(w): return echo_src.has(w))
+	if ds.is_empty(): return
+	var wid: String = ds[g.rng.randi() % ds.size()]
+	var ids: Array = echo_src[wid].filter(func(b): return not solo.has(b) and b != e.v.get("ec_last", ""))
+	if ids.is_empty(): return
+	var bid: String = ids[g.rng.randi() % ids.size()]
+	e.v.ec_last = bid
+	P.later(g, e, F.ec_show, func(g2, _e2):
+		g2.beam(-40.0, -40.0, 0.0, {"warn": F.ec_at - F.ec_show + F.ec_life, "life": 0.0, "width": 1.0, "len": float(n % 2), "style": "x-nhecho:%s:%s" % [wid, bid], "noflash": true}))
+	P.later(g, e, F.ec_at, func(g2, e2): echo.call(g2, e2, [wid, bid], echo_at.call(g2, n)))
+
 ## 주머니에서 다음 히든 보스를 꺼낸다 (시험·검사는 e.v.fforce 로 하나만)
 static func _next(g, e) -> int:
 	if e.v.has("fforce"): return e.v.fforce
+	if not e.v.has("bag") and e.get("dims"):   # 처음은 페이즈가 바뀔 때 이미 열린 하늘 (dims 맨 끝)
+		for i in SRC.size():
+			if SRC[i][0] == e.dims[-1]:
+				var rest: Array = range(SRC.size()).filter(func(x): return x != i)
+				_shuffle(g, rest)
+				e.v.bag = rest
+				e.v.flast = i
+				return i
 	var bag: Array = e.v.get("bag", [])
 	if bag.is_empty():
 		bag = range(SRC.size())
-		for i in range(bag.size() - 1, 0, -1):
-			var j: int = g.rng.randi() % (i + 1)
-			var t = bag[i]; bag[i] = bag[j]; bag[j] = t
+		_shuffle(g, bag)
 		if bag[0] == int(e.v.get("flast", -1)): bag.append(bag.pop_front())
 	var k: int = bag.pop_front()
 	e.v.bag = bag
 	e.v.flast = k
 	return k
+
+static func _shuffle(g, a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j: int = g.rng.randi() % (i + 1)
+		var t = a[i]; a[i] = a[j]; a[j] = t
 
 ## 차원이 바뀐다: 앞 차원의 남은 예약과 탄을 거두고, 그 하늘의 빛으로 균열이 터진 뒤 패턴이 나온다
 static func _open(g, e, k: int) -> void:
@@ -111,7 +147,7 @@ static func _cast(g, e, bid: String, alt: bool) -> void:
 				for t in [1.4, 2.4]: P.later(g, e, t, func(g2, e2): RD.breath(g2, e2))
 		"vedrfolnir_rift":   # 모든 미래(세로) + 본다 / 실뜨기 → 모든 미래(가로)
 			if alt:
-				RF.cradle(g, e, 3)
+				RF.cradle(g, e, 2)   # 뒤이어 한 줄만 안전한 띠가 오므로 실은 성기게
 				P.later(g, e, 1.6, func(g2, e2): RF.all_futures(g2, e2, true))
 			else:
 				RF.all_futures(g, e, false)
@@ -171,8 +207,12 @@ static func draw_back(c: CanvasItem, g, e, lens: Callable, ghost: Callable) -> v
 	# 그림자는 니힐보다 크고 옅게, 조금 위에 선다 (니힐이 묻히지 않게)
 	ghost.call(c, g, s[1], q - Vector2(0.0, 14.0), 0.5 * k, Color(w.bg[3]), b.t - F.cast, 1.55)
 
-## 몸 앞: 히든 보스들의 예고 그림 (x- 표시 광선)
-static func draw_fx(c: CanvasItem, g) -> void:
+## 몸 앞: 히든 보스들의 예고 그림 (x- 표시 광선), 종막의 옆 균열. draw_echo·echo_at 은 rift.gd 의 것
+static func draw_fx(c: CanvasItem, g, draw_echo: Callable, echo_at: Callable) -> void:
+	for b in g.beams:
+		if b.dead or not b.style.begins_with("x-nhecho:"): continue
+		var w = load(INDEX).world(b.style.get_slice(":", 1))
+		if w: draw_echo.call(c, g, w.bg, b.style.get_slice(":", 2), echo_at.call(g, int(b.len)), b.t + F.ec_show - F.ec_at)
 	HS.marks_fx(c, g)
 	RF.marks_fx(c, g)
 	DS.marks_fx(c, g)
