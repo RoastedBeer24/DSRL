@@ -427,6 +427,18 @@
     "face": "base",
     "text": "제일 높은 데 앉아서 내려다보고 있네. 기분 나쁜 녀석이야."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뭐야, 이 냄새. 머리가 멍해지려고 해."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "바닥에 누운 녀석들도 이걸 맡은 건가. 얼른 끝내야겠네."
+   }
   ]
  },
  "_ending": [
@@ -5302,6 +5314,140 @@
     "who": "me",
     "face": "smirk",
     "text": "코하쿠한테는 말하지 마. 좋아서 난리 칠 테니까."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "비켜. 놀아 줄 시간 없어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "쌀쌀맞기도 하지. 실은 그 말투가 제일 싫으면서."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "……뭐?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고맙다는 말이 목까지 왔다가 늘 '됐어'가 되어 나오지. 밤에 누워서 후회하고."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "남의 속 뒤지지 마. 천마라고 해서 대단한 건 줄 알았더니, 취미 한번 더럽네."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "여기엔 본좌뿐이네. 그 애한테 못 한 말, 마음 놓고 해도 좋아. 소문은 내지 않지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "내가 할 것 같아?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "한 번 뱉으면 얼마나 후련할지, 그대도 궁금하잖나."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "후련하긴 하겠지. 솔직히 좀 그래."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "근데 걔도 아직 못 들은 말이야. 그걸 왜 네가 먼저 들어."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "귀 끝이 붉군."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "더워서 그래!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "그 애가 영영 모르면 어쩌려고."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "대충 다 알아, 걔는. 그게 더 짜증 나."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "딱 한마디만. 듣고 싶군."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "꺼지라는 말은 어때."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "결국 한마디도 못 들었군. 애가 타는 것도 나쁘지 않아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "진 주제에 신났네."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그대는 이기고도 찜찜한 얼굴인데."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "어디 가서 떠들면 진짜 가만 안 둬."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럴 일은 없네. 남이 먼저 말해 버리면 본좌도 재미가 없거든."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……한 번은 할 거야. 제대로."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "언제?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "네가 알 바 아니야!"
    }
   ]
  }

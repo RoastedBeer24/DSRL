@@ -21,6 +21,7 @@ const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/rift_forest.gd"),
 	preload("res://game/content/worlds/high_shelf.gd"),
 	preload("res://game/content/worlds/wakamo_garden.gd"),
+	preload("res://game/content/worlds/desire_sky.gd"),
 ]
 const CHAR_SCRIPTS := [
 	preload("res://game/content/kohaku.gd"),
@@ -53,6 +54,7 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/asmo_p.gd"),
 	preload("res://game/content/rivetta_p.gd"),
 	preload("res://game/content/skadi_p.gd"),
+	preload("res://game/content/sangje_p.gd"),
 ]
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")
@@ -207,6 +209,12 @@ static func find_boss(id: String):
 ## 해금이 필요한 캐릭터인가 (캐릭터 스크립트에 unlock := true). 기본 캐릭터는 처음부터 쓸 수 있다.
 static func locked(save_d: Dictionary, c) -> bool:
 	return c.get("unlock") == true and not save_d.unlocked.has(c.id)
+
+## 무작위 고르기: 쓸 수 있는(해금한) 캐릭터 중 지금 캐릭터(cur)가 아닌 하나. 하나뿐이면 null.
+## 화면에서 고르는 것이라 판의 시드(g.rng)와 상관없다
+static func random_char(save_d: Dictionary, cur: String):
+	var all: Array = characters().filter(func(c): return c.id != cur and not locked(save_d, c))
+	return null if all.is_empty() else all[randi() % all.size()]
 
 static func price(c) -> int:
 	var p = c.get("price")

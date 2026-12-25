@@ -407,6 +407,18 @@
     "face": "flustered",
     "text": "되게 심심해 보이는데. 말 걸어도 되나."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃향기 좋다. 노래하고 싶어지는 데네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 저 사람들, 박수 치다가 잠든 것 같아. 아무도 안 깨어나."
+   }
   ]
  },
  "_ending": [
@@ -4797,6 +4809,140 @@
     "who": "boss",
     "face": "cold",
     "text": "가세요. 더 있으면 제 뜰이 시끄러워지겠어요."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오늘은 부르지 않아도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "어? 다들 만나면 한 곡 해 달라고 하던데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "목이 잠겼지 않나. 종일 웃느라 뺨도 아프고. 본좌 앞에서는 그냥 앉아만 있어도 좋아."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "너 말 진짜 다정하게 한다. 나 조금 울 뻔했어."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "울어도 좋지. 잘 부르지 않아도, 예쁘지 않아도 여기서는 아무도 뭐라 하지 않네."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 조금만 쉬었다 갈까. ……근데 내가 여기 있으면 너는 뭐가 좋아?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "구경거리가 생기지. 그대를 찾아 헤매는 벗의 얼굴 같은 것."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "뭐?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "묻기에 답했네. 그 애는 온 바다를 뒤질 테지. 지쳐도 멈추지 않고. 상당한 별미일 거라네."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "마린이 힘든 걸 구경하겠다고? 하나도 안 쉬고 싶어졌어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "쉰 목으로도 잘만 부르는군."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "너 들으라고 부르는 거 아니야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "음이 조금 나간들 누가 알겠나."
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "안 나갔거든!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "속인 것은 하나도 없네만."
+    },
+    {
+     "who": "me",
+     "face": "sad",
+     "text": "알아. 그래서 더 무서워."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "좋은 공연이었네. 손뼉 칠 힘이 없는 게 아쉽군."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "칭찬해도 안 넘어가. 아까는 넘어갈 뻔했지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "다정한 말에 그렇게 약해서야. 앞으로도 고생이 많겠군."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그건 마린도 맨날 하는 말이야!"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그 벗은 걱정할 때 어떤 얼굴을 하나. 조금 더 듣고 싶은데."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "안 알려 줘. 너한테는 아까워."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이런. 오늘 들은 것 중에 제일 야박하군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다음 공연에 너는 안 부를 거야. 나 이런 말 처음 해 봐."
    }
   ]
  }

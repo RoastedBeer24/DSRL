@@ -402,6 +402,18 @@
     "face": "base",
     "text": "많이 심심해 보여요. 말을 걸어 볼까요."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃이 참 곱네요. 그런데 다 꺾인 꽃이에요."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "누워 있는 아이들도 많이 말랐어요. 물이라도 먹여야 할 텐데."
+   }
   ]
  },
  "_ending": [
@@ -4962,6 +4974,145 @@
     "who": "boss",
     "face": "cold",
     "text": "필요 없어요. 후후. 가세요, 정원사님."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "숲 밖으로 나와 보니 어떻던가."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "신기한 게 많았어요. 발은 조금 아프지만요."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "많이 즐거웠군. 숲이 떠오르지 않은 저녁도 있었고."
+   },
+   {
+    "who": "me",
+    "face": "shock",
+    "text": "……그건."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "맞아요. 하루는 엘리 생각을 한 번도 안 했어요. 자려고 누웠다가 깜짝 놀랐지요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미안해할 것이 무어 있나. 그만큼 즐거웠다는데."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "이대로 돌아가지 않아도 좋네. 오래 돌보았으니 이제 그대가 놀 차례지. 숲은 그대 없이도 자라고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그러더라고요. 나 없이도 잘 자라요. 예전에는 그게 참 무서웠는데."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 조금만 더 놀다 갈까 봐요. 엘리한테 늦는다고 편지부터 쓰고요."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "돌아갈 생각을 하면서 논다고? 그건 나들이지."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "네, 나들이예요. 나는 처음 해 봐요."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "꽃비는 마음에 드나."
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "곱네요. 맞으면 아프지만요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "여기 뿌리를 내리면 어떻겠나."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "여긴 흙이 없어서 안 되겠어요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "숲이 그대를 잊으면 어쩌려고."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "그럼 가서 다시 인사하면 되지요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "분명 흔들렸는데 말이지."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "흔들렸어요. 덕분에 숨기던 것도 말해 버렸고요."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "후련하던가."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "조금요. 당신은 놀다가 지치면 어디로 돌아가나요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "돌아가지 않네. 누운 데가 집이지."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그럼 다녀왔다고 말할 사람도 없겠네요."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "천마를 돌보려 드는 이는 또 처음이군."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "미안해요, 버릇이라서요. 이만 가 볼게요."
    }
   ]
  }

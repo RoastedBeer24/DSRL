@@ -427,6 +427,13 @@
     "face": "lewd",
     "text": "웬일로 밖에 나왔대. 놀러 가야지."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우와, 하늘에서 꽃이 펑펑 내려! 책갈피 할 거 하나만 주워 가야지."
+   }
   ]
  },
  "_ending": [
@@ -4827,6 +4834,140 @@
     "who": "me",
     "face": "soft",
     "text": "알았어. 갈게. 그래도 너 예뻐. 흠 있는 지금이 더."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "안녕! 여기 꽃 예쁘다. 한 송이 꺾어 가도 돼? 줄 사람이 있거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꽃으로 웃을 사람이 아닌 것 같은데."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "알아. 저번에 준 건 말려서 책갈피로 쓰더라. 그래도 버리지는 않았어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그대는 힘이 모자란 것도 아니지. 그 사서 하나 데려다 곁에 두는 것쯤 쉬운 일이고."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "빼앗아도 좋네. 싫다고 해도 데려다 그대 것으로 삼아도 좋아."
+   },
+   {
+    "who": "me",
+    "face": "cold",
+    "text": "……방금 뭐라고 했어?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "악마에게 못 할 말은 아니지 않나."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "싫다는데 끌고 오면 그게 뭐야. 그건 걔가 나한테 온 게 아니잖아."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "허락은 걔한테 받는 거야. 네가 뭔데 대신 해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "놀랍군. 악마가 본좌보다 깐깐할 줄이야."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "하늘까지 붉어졌군. 화가 단단히 났어."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "네가 건드렸잖아!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "언제까지 기다릴 셈인가."
+    },
+    {
+     "who": "me",
+     "face": "shy",
+     "text": "악마는 오래 살거든?"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "화냈다가 웃었다가, 바쁘군."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "사랑하면 원래 이래!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그대 속은 숨긴 것이 하나도 없군. 이리 환한 속은 드물어."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "숨길 게 뭐 있어. 사서가 밖에서 하지 말라는 ㅁㅁ 얘기 빼고는 다 말해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 애는 그대를 가둔 이라네. 밉지 않나."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "안 미워. 그때는 내가 진짜 나빴거든."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "이런. 뉘우치는 악마라니, 흥이 식는군."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "너는 안 뉘우쳐?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "본좌가? 무엇을?"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "와. 나보다 심한 사람 처음 봐."
    }
   ]
  }

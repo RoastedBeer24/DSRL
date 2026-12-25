@@ -7,7 +7,8 @@ const Content = preload("res://game/content/index.gd")
 const D = preload("res://game/run/draw.gd")
 const CARD := {"x": 10.0, "w": 250.0, "h": 118.0, "y0": 118.0, "gap": 132.0}
 # 카드가 셋 이상이면 (히든 세계가 둘 이상 열림) 카드를 낮추고 위로 당겨 화면 안에 다 들어가게 한다
-const CARD_MANY := {"top": 72.0, "bottom": 436.0, "gap": 4.0}
+# 여덟 장부터는(한 장이 low 보다 낮아지면) 고른 카드만 open 높이로 펴서 설명을 다 보이고, 나머지는 한 줄만 보인다
+const CARD_MANY := {"top": 72.0, "bottom": 436.0, "gap": 4.0, "low": 46.0, "open": 56.0}
 
 var app
 var play
@@ -39,7 +40,19 @@ func _rect(i: int) -> Rect2:
 	var n: int = opts.size()
 	if n <= 2: return Rect2(CARD.x, CARD.y0 + i * CARD.gap, CARD.w, CARD.h)
 	var h: float = minf(CARD.h, (CARD_MANY.bottom - CARD_MANY.top - (n - 1) * CARD_MANY.gap) / n)
+	if h < CARD_MANY.low:
+		var h2: float = (CARD_MANY.bottom - CARD_MANY.top - (n - 1) * CARD_MANY.gap - CARD_MANY.open) / (n - 1)
+		return Rect2(CARD.x, CARD_MANY.top + i * (h2 + CARD_MANY.gap) + (CARD_MANY.open - h2 if i > sel else 0.0), CARD.w, CARD_MANY.open if i == sel else h2)
 	return Rect2(CARD.x, CARD_MANY.top + i * (h + CARD_MANY.gap), CARD.w, h)
+
+## 설명 글을 n 줄까지만. 더 있으면 끝을 … 로 줄인다
+static func _cut(txt: String, n: int) -> String:
+	var ls: PackedStringArray = txt.split("\n")
+	if ls.size() <= n: return txt
+	ls = ls.slice(0, n)
+	var last: String = ls[n - 1].strip_edges()
+	ls[n - 1] = last.substr(0, last.length() - 1).rstrip(" .,") + "…"
+	return "\n".join(ls)
 
 func update(dt: float) -> void:
 	t += dt
@@ -71,7 +84,7 @@ func draw(c: CanvasItem) -> void:
 	var k: float = clampf(t / 0.6, 0.0, 1.0)
 	ui.dim(0.97 * k)
 	ui.text("갈림길", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
-	var nw: String = ["두", "세", "네", "다섯", "여섯", "일곱"][clampi(opts.size() - 2, 0, 5)]
+	var nw: String = ["두", "세", "네", "다섯", "여섯", "일곱", "여덟"][clampi(opts.size() - 2, 0, 6)]
 	ui.text(ui.wrap("하늘이 %s 갈래로 찢어져 있다. 어느 쪽으로 갈까?" % nw, C.W - 30, "s"), C.W / 2, 48 if opts.size() > 2 else 56, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
 	for i in opts.size():
 		var o: Dictionary = opts[i]
@@ -90,9 +103,9 @@ func draw(c: CanvasItem) -> void:
 		var tag_col: Color = Color("ff8aa8") if o.id != "" else Color("8ad4ff")
 		var name_col: Color = Color("ffe9a0") if on else Color.WHITE
 		if tight:
-			ui.text(o.name, tx, r.position.y + (3.0 if very else 5.0), {"color": name_col})
+			ui.text(o.name, tx, r.position.y + (5.0 if r.size.y < 46.0 else 3.0 if very else 5.0), {"color": name_col})
 			ui.text(tag, r.end.x - 8.0, r.position.y + (5.0 if very else 7.0), {"size": "s", "align": "right", "color": tag_col})
-			ui.text(ui.wrap(o.hint, r.end.x - tx - 6.0, "s"), tx, r.position.y + (20.0 if very else 24.0), {"size": "s", "color": Color("d8c8e8"), "lh": 11 if very else 12})
+			ui.text(_cut(ui.wrap(o.hint, r.end.x - tx - 6.0, "s"), 3 if r.size.y >= 50.0 else 1), tx, r.position.y + (21.0 if r.size.y < 46.0 else 20.0 if very else 24.0), {"size": "s", "color": Color("d8c8e8"), "lh": 11 if very else 12})
 		else:
 			ui.text(tag, tx, r.position.y + top, {"size": "s", "color": tag_col})
 			ui.text(o.name, tx, r.position.y + top + 16.0, {"color": name_col})

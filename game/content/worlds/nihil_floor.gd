@@ -1,6 +1,6 @@
 # 니힐의 바닥(체력 12% 아래) '공허 개화': 하늘이 버티지 못하고 차원이 turn 초마다 계속 바뀐다. 열리는 곳은 히든 보스들의 하늘이고,
 # 그때마다 배경이 그 하늘로 물들며 니힐 뒤에 그 보스의 그림자가 서서 제 패턴을 한 번 쓴다 (사용자 확정: 세 차원이 아니라 무작위 히든 보스).
-# 순서는 여섯을 섞은 주머니에서 하나씩 (한 바퀴 돌기 전에는 되풀이하지 않고, 바퀴가 바뀔 때도 바로 이어 나오지 않는다).
+# 순서는 일곱을 섞은 주머니에서 하나씩 (한 바퀴 돌기 전에는 되풀이하지 않고, 바퀴가 바뀔 때도 바로 이어 나오지 않는다).
 # 패턴은 히든 보스 파일의 함수를 그대로 부른다. 수치도 그쪽 K 를 따른다. 여기 F 는 박자뿐이다 (전부 임시값).
 # 지금 열린 하늘은 보이지 않는 표시 광선 "x-nhdim"(len = SRC 순번)으로 나른다: 배경(dim_now)·그림자를 호스트·게스트가 같은 광선을 보고 정한다.
 # 새 히든 보스를 넣으면 SRC 와 _cast 에도 넣는다 (scripts/check-nihil-echo.gd 가 빠진 보스를 찾는다).
@@ -14,12 +14,14 @@ const RD = preload("res://game/content/worlds/rift_dragon.gd")
 const RF = preload("res://game/content/worlds/rift_forest.gd")
 const HS = preload("res://game/content/worlds/high_shelf.gd")
 const WG = preload("res://game/content/worlds/wakamo_garden.gd")
+const DS = preload("res://game/content/worlds/desire_sky.gd")
 const INDEX := "res://game/content/index.gd"
 
 # [세계 id, 히든 보스 id]
 const SRC := [
 	["rift_youkai", "kohaku_rift"], ["rift_scifi", "cyan_rift"], ["rift_dragon", "ouroboros_rift"],
 	["rift_forest", "vedrfolnir_rift"], ["high_shelf", "siferbia"], ["wakamo_garden", "wakamo"],
+	["desire_sky", "pasun"],
 ]
 
 # calm 첫 차원이 열리기 전의 고요, turn 한 차원의 길이, cast 열린 뒤 패턴이 나오기까지,
@@ -130,6 +132,11 @@ static func _cast(g, e, bid: String, alt: bool) -> void:
 				e.v.kn = int(e.v.get("kn", 0)) / 2 * 2   # 다음이 홀수 → 꽃 모양
 				WG.ikebana(g, e)
 				P.later(g, e, 1.7, func(g2, e2): WG.fox_ring(g2, e2))
+		"pasun":   # 꽃비가 멈췄다 칼날로 / 환희 (빛나는 자리는 함정, 맨땅만 안전)
+			if alt: DS.rapture(g, e)
+			else:
+				DS.petal_rain(g, e, 1 + g.rng.randi() % 2, 1.6, 0.11)
+				P.later(g, e, 0.6, func(g2, e2): DS.black_flower(g2, e2))
 
 # ══ 그리기 (보기용. 호스트·게스트가 각자 표시 광선을 보고)
 ## 지금 열린 하늘의 표시 광선 (없으면 null)
@@ -149,6 +156,7 @@ static func draw_back(c: CanvasItem, g, e, lens: Callable, ghost: Callable) -> v
 	HS.marks(c, g)
 	RD.marks(c, g)
 	RF.marks(c, g)
+	DS.marks(c, g)
 	var b = _now(g)
 	if b == null: return
 	var s: Array = SRC[clampi(int(b.len), 0, SRC.size() - 1)]
@@ -167,6 +175,7 @@ static func draw_back(c: CanvasItem, g, e, lens: Callable, ghost: Callable) -> v
 static func draw_fx(c: CanvasItem, g) -> void:
 	HS.marks_fx(c, g)
 	RF.marks_fx(c, g)
+	DS.marks_fx(c, g)
 	var lit: Dictionary = RS.marks(c, g)
 	for i in RS.DRONES.size():   # 포착 중인 드론만 비친다
 		var k: float = lit.get(RS.DRONES[i], 0.0)

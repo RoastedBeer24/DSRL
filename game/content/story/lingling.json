@@ -457,6 +457,18 @@
     "face": "base",
     "text": "저도 그렇게 말씀드리고 싶어요. 제 말은 안 들으시지만요."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우와, 꽃밭이다! 폭신폭신해!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어? 이 사람들 왜 낮잠을 이렇게 오래 자?"
+   }
   ]
  },
  "_ending": [
@@ -5047,6 +5059,145 @@
     "who": "me",
     "face": "pout",
     "text": "물어본 건데! 알았어, 갈게!"
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "우와, 꽃 엄청 많다! 여기서 뭐 하고 놀아?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "들어서자마자 그걸 묻다니. 무엇이든 하고 논다네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "근데 판관님이 파순이랑은 놀지 말라고 했는데. 네가 파순이야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그렇다네. 그래서, 안 놀 셈인가?"
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "음. 조금만 놀까? 조금이면 안 들키지 않을까?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "조금이 아니어도 좋지. 해도 지지 않고, 그만 들어오라는 이도 없네."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "진짜? 그럼 시오리도 불러도 돼? 시오리 술래잡기 진짜 못해!"
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "사신은 사양하지. 규칙을 들고 와서 판을 깰 테니."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "시오리는 안 돼? 그럼 나 혼자 놀아?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "오래 놀다 보면 그 애 생각은 나지 않게 되네. 정말이라네."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그게 제일 싫어! 나 안 놀아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "술래는 본좌가 하지."
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "도망가자! 아니, 나 화났지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "정말로 즐겁지 않은가?"
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "조금 즐거워! 그래서 더 화나!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "더 있어도 좋은데."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "늦으면 시오리가 찾으러 다닌단 말이야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "이렇게 뛰어 본 것이 얼마 만인지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "너 같이 놀 사람 없어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "많았지. 다들 놀다가 집에 가는 것을 잊었네."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "그 사람들 집에서는? 안 기다렸어?"
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "기다렸겠지. 본좌가 챙길 일은 아니었고."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "너 진짜 나빠. 재밌는데 나빠."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "오늘 들은 말 중에 제일 마음에 드는군."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "갈래. 지금 가면 저녁 같이 먹을 수 있어."
    }
   ]
  }

@@ -327,6 +327,13 @@
     "face": "grin",
     "text": "책장이 하늘까지 닿았군! 저 꼭대기에 앉은 녀석이 악마인가?"
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃이 위에서도 옆에서도 떨어진다! 바람도 없는데! 측정기 어디 뒀지!"
+   }
   ]
  },
  "_ending": [
@@ -4372,6 +4379,145 @@
     "who": "me",
     "face": "laugh",
     "text": "하하! 틀림없지!"
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "여기 좋은데! 구경꾼도 없고 말리는 사람도 없고! 실험하기 딱이야!"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "무엇이든 해도 좋네. 하늘을 멈추든 뒤집든."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "하하! 안 된다고 해도 할 거였어! 그런데 그 말, 무슨 힘이라도 있는 건가? 원리가 뭐지?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "힘은 없네. 이미 하고 싶어 하는 이의 등에 손을 얹는 것뿐."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "이를테면 이런 것. 망쳐도 그대 탓이 아니라고 여겨도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "……"
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그건 좀 세군. 도시 시간이 엉켰던 날, 누가 그 말을 해 줬으면 했거든."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그러니 이제 편히 터뜨리면 되지 않겠나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 돼. 내 탓이 아니면 난 기록을 안 남겨. 내가 나를 알거든."
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "뭘 틀렸는지 모르면 똑같이 또 터진다고! 그럼 네지가 또 밤새 치워야 해!"
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "벌이 무서운 것도 아니고 기록이라니. 학자란 참."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "잘도 터지는군. 좋아, 더!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "반응이 아주 좋군!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "그 안전장치, 거추장스럽지 않나."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "네지가 단 건 못 떼! 혼나!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "다 타 버리면 더 곱겠는데."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "안 되지! 나는 집에 갈 거야!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "마지막에 터진 것은 실패였지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "시, 실패가 아니야! 예상보다 조금 컸을 뿐이지!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "본좌 눈에는 그게 제일 아름다웠네."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "크흠. 그런가. 뭐, 색은 괜찮았지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "여기 머물면 매일 그런 소리를 들을 텐데."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "집요하군! 그런데 너, 칭찬만 하고 어디가 틀렸는지는 말을 안 해."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "틀린 데를 왜 찾나. 재미없게."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "그래서 여기 안 남는 거야! 우리 네지는 틀린 데부터 말하거든! 정확하게!"
    }
   ]
  }

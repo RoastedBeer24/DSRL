@@ -372,6 +372,18 @@
     "face": "wry",
     "text": "얘가 돌아가재. 되게 센 사람인가 봐."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃이 눈처럼 와. 예쁘다."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "얘는 싫대. 눈 감고 내 머리카락 속으로 들어갔어."
+   }
   ]
  },
  "_ending": [
@@ -4737,6 +4749,145 @@
     "who": "me",
     "face": "base",
     "text": "이해 안 해도 돼. 우리는 갈게."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "둘이서 왔군. 하나는 본좌를 노려보고 있고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안, 얘가 낯을 가려. 지나가기만 할게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "본좌는 그대 말고 그 작은 새에게 할 말이 있네."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "얘한테? 별일이네. 해 봐."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "새여. 이 사람이 아무 데도 가지 않기를 바라지. 날개를 묶어서라도 붙들어 두어도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……너 그런 생각 했어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "대답을 안 하네. 했나 보다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "밤마다 했지. 말은 못 하고."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "몰랐어. 미안. 말하지 그랬어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "(삐.) 생각은 했는데 싫대. 묶어 두면 내가 종일 시무룩해서 보기 싫을 거래."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "맞아, 나 엄청 그럴 거야. 얘가 나를 잘 알아."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "새가 먼저 보고 피하는군."
+    },
+    {
+     "who": "me",
+     "face": "smile",
+     "text": "눈이 좋거든. 나보다 훨씬."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "새여, 지금 붙들어도 늦지 않네."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "얘 떨잖아. 그만 말 걸어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "둘이 같이 화를 내는군."
+    },
+    {
+     "who": "me",
+     "face": "wry",
+     "text": "얘가 더 화났어. 내가 말리는 중이야."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "작은 새 하나를 못 꾀었군."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "얘 고집 세. 나도 이겨 본 적이 없어."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그래도 속은 들켰지. 앞으로 그대는 떠날 때마다 마음에 걸릴 테고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 그래서 이제 물어보고 가려고. 같이 갈지, 오늘은 쉴지."
+   },
+   {
+    "who": "boss",
+    "face": "bored",
+    "text": "그렇게 풀어 버리면 뒤가 싱거운데."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "방금 얘가 네 흉 봤는데."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "들려줘도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "싫어. 우리끼리 웃을래."
    }
   ]
  }

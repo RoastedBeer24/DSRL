@@ -452,6 +452,18 @@
     "face": "surprised",
     "text": "이런 데 누가 앉아 있네. 균열을 막고 가려는데, 꼭 이런 게 하나 더 있더라~"
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "하늘에 이불을 깔아 놓은 것 같아! 뛰어들어도 되나?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "어, 먼저 누운 사람들이 있네. 불러도 웃기만 해."
+   }
   ]
  },
  "_ending": [
@@ -5232,6 +5244,145 @@
     "who": "boss",
     "face": "cold",
     "text": "다시는 오지 말아요."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "와, 하늘에서 꽃이 내려! 이거 네가 한 거야?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "마음에 드나. 치울 이도 혼낼 이도 없으니 더 어질러도 좋네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "진짜? 폭죽 터뜨려도? 저기 다 분홍색으로 칠해도?"
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "전부 좋지. 본좌는 말리는 법이 없다네."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "최고다! 너 우리 학원에 있었으면 나랑 제일 친했을 거야!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "본좌도 장난을 즐기네. 한번은 사이좋은 두 벗에게 속에 있는 말을 다 해도 좋다고 했지."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그래서? 둘이 더 친해졌어?"
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그날로 갈라섰다네. 한쪽은 아직도 자다가 울더군. 볼 때마다 새로워."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그건 장난 아니야. 당한 사람도 나중에 웃어야 장난이지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "본좌는 많이 웃었네만."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "너만 웃었잖아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "고양이가 털을 세웠군."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "할퀼 거야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "혼나지 않는 장난, 그립지 않나."
+    },
+    {
+     "who": "me",
+     "face": "smirk",
+     "text": "난 혼나는 것까지 세트거든~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "더 어질러도 좋네!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그럼 네 자리부터 엎을게!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "남아난 것이 없군. 훌륭해."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "화 안 내? 엎은 보람이 없네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어질러도 좋다고 한 것은 본좌니까."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그럼 그 두 사람 어디 사는지 말해 줘. 내가 가서 화해시켜 볼래."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "이 하늘 아래 어딘가라네. 잘되든 못되든 본좌는 구경할 거고."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "구경은 마음대로 해. 나도 친구랑 못 보고 지낸 적 있어서 그래. 그거 진짜 별로야."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "말썽쟁이가 남의 사이를 붙이겠다니. 아주 볼만하겠군."
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "두고 봐. 나 셀레스도 웃긴 사람이야."
    }
   ]
  }

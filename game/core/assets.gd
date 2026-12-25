@@ -38,6 +38,7 @@ const BULLET_SHAPES := {
 	"branch": {"r": 1.8, "rot": true}, "kitsune": {"r": 2.6, "rot": true}, "wkfuda": {"r": 2.4, "rot": true}, "suzu": {"r": 3.2},
 	"medal": {"r": 3.4}, "rivet": {"r": 2.6}, "iceblade": {"r": 2.6, "rot": true}, "serp": {"r": 3.6, "rot": true}, "serphead": {"r": 4.5, "rot": true},
 	"nawa": {"r": 3.0, "spin": 2.0}, "fur": {"r": 1.9, "rot": true},
+	"pspetal": {"r": 2.1, "rot": true}, "psblade": {"r": 1.8, "rot": true}, "psthorn": {"r": 2.0, "rot": true}, "psgold": {"r": 3.0, "spin": 2.0}, "psdew": {"r": 2.2, "rot": true},
 }
 
 ## 폴더의 파일 이름들. 내보낸 빌드에서는 원본 대신 .import / .remap 만 남으므로 그것까지 풀어서 돌려준다.

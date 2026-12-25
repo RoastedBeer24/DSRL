@@ -332,6 +332,13 @@
     "face": "base",
     "text": "어, 맨 위에 누가 앉아 있어. 주인인가."
    }
+  ],
+  "desire_sky": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "꽃길이네~ 이렇게 대놓고 반기는 데는 꼭 함정이 있더라."
+   }
   ]
  },
  "_ending": [
@@ -4557,6 +4564,145 @@
     "who": "boss",
     "face": "cold",
     "text": "……가세요. 꽃잎이 떨어지잖아요."
+   }
+  ]
+ },
+ "pasun": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그대는 늘 데리러 가는 쪽이더군."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "초면에 세게 나오네~ 누구셔?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "파순이라네. 그 대신관이 토라져도 그대가 가고, 사라져도 그대가 가고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뭐, 내가 발이 빠르니까."
+   },
+   {
+    "who": "boss",
+    "face": "grant",
+    "text": "한 번쯤은 앉아서 기다려도 좋네. 그 애가 그대를 데리러 오는지."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……그건 좀 궁금하다."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그렇지? 온다면 얼마나 기쁘겠나. 오지 않는다면 그것도 알아 둘 일이고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "올 거야. 엄청 투덜대면서 와."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "근데 걔 신전 밖 길을 하나도 몰라~ 나 찾으러 나왔다가 저 혼자 헤맬걸."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그러다 모래폭풍이라도 만나면 어떡해. 그냥 내가 가는 게 속 편해."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "앉아 있으면 편할 텐데."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "좀이 쑤셔서 못 해~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "grant",
+     "text": "서운했다고 말해도 좋네."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "걔가 지금 제일 힘들어. 나중에 할래."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "delight",
+     "text": "능청이 다 떨어졌군."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "바빠서 그래. 비켜."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "휴, 끝났다~ 너 진짜 질기네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나만 듣지. 그 애가 올 거라고 어찌 그리 믿나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "예전에 유적에서 하루 늦게 나온 적이 있거든. 신전에 밤새 불이 켜져 있더라."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "그래서, 고맙다고 했나?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아니~ 기름 아깝다고 놀렸지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그대도 어지간하군. 그 애는 뭐라던가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "신전 일이라 켜 둔 거래. 귀까지 빨개져서."
+   },
+   {
+    "who": "boss",
+    "face": "delight",
+    "text": "하하, 거짓말도 그쯤 되면 귀엽군. 본좌는 흉내도 못 내겠네."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그치? 얼른 보러 가야겠다~"
    }
   ]
  }
