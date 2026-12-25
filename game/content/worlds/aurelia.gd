@@ -52,9 +52,9 @@ const K := {
 	# 바닥(12% 아래) 나만 봐: 거울 금화 셋(fm_iv, 기체 위 fm_r 거리) + 황금 숨결(fb_iv) + 느린 보석 두 줄 나선(fs_iv).
 	#    숨결 예고가 반사광 예고와 겹치지 않게 박자를 맞췄다 (거울 1.3·4.3·7.3… 숨결 4.6·10.6… → 숨결 예고 5.8~6.7초)
 	"fm_iv": 3.0, "fm_first": 1.3, "fm_r": 92.0, "fb_iv": 6.0, "fb_first": 4.6, "fb_n": 11, "fs_iv": 0.42, "fs_sp": 50.0, "fs_w": 0.36,
-	# 겹 1 동전 던지기(2구역부터): 아우렐리아가 금화를 튕겨 올리고, 기체 자리에 떨어질 자리 표시(L1_t) → 금화가 떨어져 L1_n 개 고리.
-	#    L1_k 번, L1_gap 간격(그때의 기체 자리)
-	"L1_iv": 4.8, "L1_first": 2.2, "L1_t": 1.0, "L1_k": 2, "L1_gap": 0.5, "L1_n": 8, "L1_sp": 56.0,
+	# 겹 1 동전 던지기(2구역부터): 아우렐리아가 큰 금화를 튕겨 올리고, 기체 자리에 떨어질 자리 표시(L1_t) → 금화가 떨어져 붉은 금화 L1_n 개 고리.
+	#    큰 공격(반사광·금화 소나기·더미·숨결)이 나오는 동안은 던지지 않고, 던진 금화가 떨어질 때까지(L1_t + L1_rest)는 페이즈 공격이 박자째 기다린다
+	"L1_iv": 4.8, "L1_first": 2.2, "L1_t": 1.1, "L1_rest": 0.3, "L1_n": 6, "L1_sp": 56.0,
 	# 겹 2 보석 목걸이(3구역): 기체 둘레 반지름 L2_r 에 보석 L2_n 자리가 맺히고(L2_t, 걸쇠 자리 L2_gap 칸은 비어 있다) 가운데로 조여 든다(L2_sp)
 	"L2_iv": 6.8, "L2_first": 3.6, "L2_r": 66.0, "L2_n": 18, "L2_gap": 4, "L2_t": 1.1, "L2_sp": 34.0,
 }
@@ -72,6 +72,15 @@ static func _mouth(e) -> Vector2:
 
 static func _gem(i: int) -> String:
 	return "gem:red" if i % 2 == 0 else "gem:green"
+
+# ══ 큰 공격과 겹 1(동전 던지기)이 서로 비켜 주기
+## 큰 공격이 t 초 동안 이어진다고 적어 둔다
+static func _hold(e, t: float) -> void:
+	e.v.busy = maxf(e.v.get("busy", -1.0), e.pt + t)
+
+## 던진 금화가 아직 떨어지는 중인가 (그 페이즈의 공격이 모두 기다린다)
+static func _tossing(e) -> bool:
+	return e.pt < e.v.get("toss", -1.0)
 
 # ══ 거울 금화 (1페이즈·바닥·니힐 메아리가 같이 쓴다)
 ## 거울 금화 하나: src 에서 금화(q)까지, 금화에서 기체까지 반사광 길을 warn 초 예고 → 빛이 꺾여 나간다. 반사 뒤 금화는 rn 개 금화 고리로 부서진다
@@ -124,9 +133,11 @@ static func _wink(g, e) -> void:
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
 	if not e.v.has("pos"): e.v.pos = Vector2(g.W / 2.0, 80.0)
+	if _tossing(e): return   # 박자째 멈춘다 (한 공격만 미루면 엇갈리던 공격끼리 겹친다)
 	if not e.cd.has("m"): e.cd["m"] = K.mr_first
 	if P.tick(g, e, "m", K.mr_iv):
 		_mirrors(g, e)
+		_hold(e, K.mr_warn + K.mr_life)
 		# 반사가 끝나면 무대의 다른 자리로 걸어가 포즈를 잡는다
 		P.later(g, e, K.mr_warn + 0.4, func(g2, e2):
 			var spots := [84.0, 135.0, 186.0]
@@ -178,6 +189,7 @@ static func _hoard(g, e) -> void:
 	var crash: float = land_last + K.hd_hold + K.hd_blink
 	e.v.hk = e.v.get("hk", 0) + 1
 	var tag := "Ah%d" % e.v.hk
+	_hold(e, crash + K.hd_gem_t)
 	_mk(g, cx, cy, crash + 0.2, "x-au-heap:%.2f:%.2f" % [K.hd_mark, crash])
 	g.efx("aurelia-glint", cx, cy, {"sc": 1.0, "a": 0.9})
 	for r in nr:
@@ -217,8 +229,11 @@ static func _chalice(g, e) -> void:
 static func phase2(g, e) -> void:
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.55) * 54.0, 74.0)
+	if _tossing(e): return   # 박자째 멈춘다 (한 공격만 미루면 엇갈리던 공격끼리 겹친다)
 	if not e.cd.has("s"): e.cd["s"] = K.cs_first
-	if P.tick(g, e, "s", K.cs_iv): _shower(g, e)
+	if P.tick(g, e, "s", K.cs_iv):
+		_shower(g, e)
+		_hold(e, K.cs_warn + K.cs_n * K.cs_gap + (K.cs_cols - 1) * 0.12)
 	if not e.cd.has("h"): e.cd["h"] = K.hd_first
 	if P.tick(g, e, "h", K.hd_iv): _hoard(g, e)
 	if not e.cd.has("c"): e.cd["c"] = K.ch_first
@@ -268,8 +283,11 @@ static func phase3(g, e) -> void:
 	if finale(g, e): return
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.45) * 40.0, 78.0)
+	if _tossing(e): return   # 박자째 멈춘다 (한 공격만 미루면 엇갈리던 공격끼리 겹친다)
 	if not e.cd.has("b"): e.cd["b"] = K.bt_first
-	if P.tick(g, e, "b", K.bt_iv): _breath(g, e, K.bt_n)
+	if P.tick(g, e, "b", K.bt_iv):
+		_breath(g, e, K.bt_n)
+		_hold(e, K.bt_t + K.bt_wait + K.bt_warn + K.bt_life)
 	if not e.cd.has("r"): e.cd["r"] = K.r3_first
 	if P.tick(g, e, "r", K.r3_iv):
 		P.charged_ring(g, e.x, e.y, K.r3_n, K.r3_sp, g.rng.randf() * TAU, "coin:gold", K.r3_t, {"no_fx": true})
@@ -309,28 +327,30 @@ static func finale(g, e) -> bool:
 static func _lrest(e) -> bool:
 	return e.hp / e.mx < 0.12
 
-## 겹 1 · 동전 던지기: 아우렐리아가 손끝으로 금화를 튕겨 올린다. 그때의 기체 자리에 돌아가는 금화 그림자가 내려앉고(L1_t)
-## 금화가 떨어져 금화 고리가 퍼진다. L1_gap 뒤 한 번 더 (그때의 기체 자리)
+## 겹 1 · 동전 던지기: 아우렐리아가 손끝으로 큰 금화를 튕겨 올린다. 그때의 기체 자리에 붉은 바닥 표시가 차오르고(L1_t)
+## 다 차는 순간 금화가 떨어져 붉은 금화 고리가 퍼진다. 큰 공격이 끝나기를 기다렸다가 던진다
 static func aurelia_l1(g, e) -> void:
 	if _lrest(e): return
-	if not e.cd.has("L1c"): e.cd["L1c"] = K.L1_first
-	if not P.tick(g, e, "L1c", K.L1_iv): return
-	for k in K.L1_k:
-		P.later(g, e, k * K.L1_gap, func(g2, e2):
-			var h := _hand(e2)
-			g2.efx("aurelia-glint", h.x, h.y - 6.0, {"sc": 0.6, "a": 0.9})
-			var tp = g2.target_for(e2.x, e2.y)
-			var q := Vector2(clampf(tp.x, 12.0, g2.W - 12.0), clampf(tp.y, 130.0, g2.H - 12.0))
-			_mk(g2, q.x, q.y, K.L1_t + 0.2, "x-au-toss:%.2f" % K.L1_t)
-			P.later(g2, e2, K.L1_t, func(g3, _e3):
-				g3.efx("aurelia-glint", q.x, q.y, {"sc": 0.9, "a": 1.0})
-				P.ring_at(g3, q.x, q.y, K.L1_n, K.L1_sp, g3.rng.randf() * TAU, "coin:gold", {"ghost": 0.1})))
+	e.cd["L1c"] = maxf(e.cd.get("L1c", K.L1_first) - g.dt, 0.0)
+	if e.cd["L1c"] > 0.0 or e.pt < e.v.get("busy", -1.0): return
+	e.cd["L1c"] = K.L1_iv
+	e.v.toss = e.pt + K.L1_t + K.L1_rest
+	var h := _hand(e)
+	g.efx("aurelia-glint", h.x, h.y - 6.0, {"sc": 0.9, "a": 1.0})
+	var tp = g.target_for(e.x, e.y)
+	var q := Vector2(clampf(tp.x, 12.0, g.W - 12.0), clampf(tp.y, 130.0, g.H - 12.0))
+	_mk(g, q.x, q.y, K.L1_t + 0.2, "x-au-toss:%.2f" % K.L1_t)
+	g.sfx("warn", 0.2, 0.3, true)
+	P.later(g, e, K.L1_t, func(g2, _e2):
+		g2.efx("aurelia-glint", q.x, q.y, {"sc": 1.1, "a": 1.0})
+		P.ring_at(g2, q.x, q.y, K.L1_n, K.L1_sp, g2.rng.randf() * TAU, "coin:red", {"ghost": 0.1}))
 
 ## 겹 2 · 보석 목걸이: 기체 둘레 고리에 루비·에메랄드가 흐리게 맺히고(걸쇠 자리 몇 칸은 비어 있다) 금 사슬로 이어진 채
 ## 가운데로 조여 든다. 걸쇠 틈이나 보석 사이로 빠져나간다
 static func aurelia_l2(g, e) -> void:
 	if _lrest(e): return
 	if not e.cd.has("L2c"): e.cd["L2c"] = K.L2_first
+	if e.pt < e.v.get("toss", -9.0) + 0.8: return   # 던진 금화가 터져 퍼질 때까지 미룬다
 	if not P.tick(g, e, "L2c", K.L2_iv): return
 	var tp = g.target_for(e.x, e.y)
 	var c := Vector2(clampf(tp.x, 40.0, g.W - 40.0), clampf(tp.y, 160.0, g.H - 40.0))
@@ -494,20 +514,26 @@ static func _draw_breath(c, g, b, q: PackedStringArray) -> void:
 		D.streak(c, p + d * l, p + d * 10.0, col.lerp(Color.WHITE, 0.4 if on else 0.0), (0.35 + 0.45 * k) * fade, 1.2)
 	D.ring(c, p, R * (0.35 + 0.65 * k), col, 0.3 * fade * k, b.ang - half, b.ang + half, 1.0)
 
-## 동전이 떨어질 자리: 돌아가는 금화 그림자가 작아지며 내려앉고(위에서 떨어지는 금화), 남은 시간만큼 테가 줄어든다
+## 동전이 떨어질 자리: 붉은 바닥 원이 가운데서부터 차오르고 테가 착지 순간에 닫힌다. 큰 금화가 돌며 그 자리로 떨어진다
 static func _draw_toss(c, g, b, q: PackedStringArray) -> void:
 	var land: float = float(q[1])
 	var p := Vector2(b.x, b.y)
 	var k: float = clampf(b.t / maxf(land, 0.01), 0.0, 1.0)
 	if b.t > land: return
-	c.draw_set_transform(p + Vector2(0, 3) + D.off, 0.0, Vector2(1.0, 0.4))
-	c.draw_circle(Vector2.ZERO, 5.0 + 5.0 * k, Color(0.1, 0.06, 0.0, 0.35 * k))
-	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
-	D.ring(c, p, lerpf(20.0, 9.0, k), Color(COL), 0.55 + 0.4 * k, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - k), 1.2)
+	const R := 20.0
+	var red := Color(RUBY)
+	var hot: Color = red.lerp(Color.WHITE, 0.55 if k > 0.7 and int(b.t * 16.0) % 2 == 0 else 0.0)   # 떨어지기 직전 깜빡인다
+	c.draw_circle(p, R, Color(red, 0.16))
+	c.draw_circle(p, R * k, Color(red, 0.2 + 0.2 * k))
+	D.ring(c, p, R, red, 0.5, 0.0, TAU, 1.0)
+	D.ring(c, p, R, hot, 1.0, -PI / 2.0, -PI / 2.0 + TAU * k, 2.0)
+	for i in 4:
+		var d := Vector2.from_angle(PI / 4.0 + i * PI / 2.0)
+		D.streak(c, p + d * (R + 7.0), p + d * (R + 1.0), hot, 0.9, 1.2)
 	var s = g.A.fx.get("aurelia-coin")
-	var fy: float = p.y - (1.0 - k * k) * 120.0
-	if s != null: D.fx_frame(c, s, D.loop_frame(g, s), p.x, fy, 0.55, Color(1, 1, 1, 0.4 + 0.6 * k))
-	else: c.draw_circle(Vector2(p.x, fy), 4.0, Color(COL))
+	var fy: float = p.y - (1.0 - k * k) * 150.0
+	if s != null: D.fx_frame(c, s, D.loop_frame(g, s), p.x, fy, 1.15, Color(1, 1, 1, clampf(b.t / 0.12, 0.0, 1.0)))
+	else: c.draw_circle(Vector2(p.x, fy), 8.0, Color(COL))
 
 ## 보석 목걸이: 같은 목걸이(이름 An…)의 보석을 가운데 둘레 각도 순으로 금 사슬로 잇는다 (걸쇠 틈은 잇지 않는다)
 static func _draw_necklace(c, g) -> void:

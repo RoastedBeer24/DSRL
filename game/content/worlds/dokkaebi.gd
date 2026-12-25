@@ -405,12 +405,13 @@ static func gseundae_1(g, e) -> void:
 static func gseundae_2(g, e) -> void:
 	P.run_later(g, e)
 	_trail(g, e)
-	# 그림자 거인: 커다란 그림자 덩어리가 내려오다 멈춰 맺힌 뒤 갈라진다 + 가시가 더 자주
+	# 그림자 거인: 커다란 그림자 덩어리 둘이 양옆으로 벌어져 내려오다 멈춰 맺힌 뒤 갈라진다 + 가시가 더 자주
 	if P.tick(g, e, "t", 1.0): _thorn(g, e, 6)
 	if P.tick(g, e, "b", 2.8):
 		g.boss_attack(e)
 		for sx in [-1.0, 1.0]:
-			g.shoot(e.x + sx * 30.0, e.y, P.DOWN + sx * 0.35, 70.0, "voidbig:violet", {"fuse": 1.6, "tag": "giant", "on_fuse": func(g2, b):
+			var to := Vector2(clampf(e.x + sx * 68.0, 28.0, g.W - 28.0), e.y + 105.0)   # 터질 자리 (화면 안)
+			g.shoot(e.x + sx * 30.0, e.y, (to - Vector2(e.x + sx * 30.0, e.y)).angle(), 70.0, "voidbig:violet", {"fuse": 1.6, "tag": "giant", "on_fuse": func(g2, b):
 				g2.efx("efx-dokkaebi-poof-dark", b.x, b.y, {"sc": 1.5})   # 이펙트: 그림자 덩어리가 연기로 갈라진다
 				P.ring_at(g2, b.x, b.y, 10, 60.0, g2.rng.randf() * TAU, "void:violet", {"ghost": 0.15})})
 
@@ -464,16 +465,16 @@ static func _trail(g, e) -> void:
 	if tr.size() > 8: tr.pop_front()
 	e.v.tr = tr
 
-# 그림자 추적(1페이즈) 수치: 주기, 점 사이 간격(초), 맺힘(초), 점마다 가시 수·빠르기·남는 시간
-const GS1 := {"iv": 2.4, "step": 0.1, "warn": 0.6, "n": 3, "sp": 42.0, "life": 3.6}
+# 그림자 추적(1페이즈) 수치 (임시값): 주기, 자취 점 수(오래된 쪽부터), 점 사이 간격(초), 맺힘(초), 점마다 가시 수·빠르기·남는 시간
+const GS1 := {"iv": 3.0, "pts": 6, "step": 0.1, "warn": 0.6, "n": 3, "sp": 42.0, "life": 2.4}
 
-## 그림자 추적: 지난 2초의 자취 8점에서 오래된 자리부터 차례로(step) 그림자가 고여 맺혔다가(warn) 가시가 사방으로 느리게 솟는다.
+## 그림자 추적: 지난 2초의 자취에서 오래된 여섯 자리를 차례로(step) 그림자가 고여 맺혔다가(warn) 가시가 사방으로 느리게 솟는다.
 ## 그림자가 기체를 뒤따라 기어오는 모양이 된다
 static func _creep(g, e) -> void:
 	var tr: Array = e.v.get("tr", [])
 	if tr.is_empty(): return
 	g.boss_attack(e)
-	var pts: Array = tr.duplicate()
+	var pts: Array = tr.slice(0, GS1.pts)
 	for i in pts.size():
 		var p: Vector2 = pts[i]
 		var off: float = g.rng.randf() * TAU

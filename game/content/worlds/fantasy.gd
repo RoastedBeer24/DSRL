@@ -48,21 +48,29 @@ static func finale(g, e) -> bool:
 
 # ══ 구역에 따른 패턴 겹 (깊은 구역에서 페이즈 패턴 위에 덧붙는다. 타이머 이름은 "L…", 수치는 임시값)
 ## 노엘 겹: 1 별자리 긋기(2구역부터) · 2 반짝이 변신 주문(3구역)
+#   별자리: 탄이 계속 쏟아지는 2·3페이즈에서는 드물게(cs_iv2) 긋고 별마다 한 발만 바깥으로 남긴다(1페이즈는 cs_burst 발).
+#   긋는 동안(cs_busy)은 물약을 던지지 않고, 발자국·빗자루 별똥도 드문드문 흘린다(cs_slow 배 간격)
 const NL := {
-	"cs_iv": 4.6, "cs_first": 1.8, "cs_n": 5, "cs_r": 84.0, "cs_t": 1.3, "cs_step": 0.16, "cs_burst": 3, "cs_sp": 58.0,
+	"cs_iv": 4.6, "cs_iv2": 6.5, "cs_busy": 1.4, "cs_slow": 1.4, "cs_first": 1.8, "cs_n": 5, "cs_r": 84.0, "cs_t": 1.3, "cs_step": 0.16, "cs_burst": 3, "cs_sp": 58.0,
 	"tf_iv": 5.6, "tf_first": 3.4, "tf_n": 7, "tf_sp": 30.0, "tf_t": 1.4, "tf_blink": 0.5, "tf_sp2": 34.0, "tf_acc": 1.4, "tf_max": 128.0,
 }
 
 static func _lrest(e) -> bool:
 	return e.hp / e.mx < 0.12
 
+## 별자리를 긋는 중인가 (다른 공격이 비켜 준다)
+static func _drawing(e) -> bool:
+	return e.pt < e.v.get("cs_end", -1.0)
+
 ## 겹 1 · 별자리 긋기: 기체 둘레에 별 다섯이 차례로 반짝이며 맺히고, 별과 별을 잇는 선(예고)이 그어진다.
-## 선이 모두 이어지면 한꺼번에 빛줄기가 되고, 별은 작은 별 넷으로 흩어진다. 별자리는 열린 선이라 빠져나갈 길이 있다
+## 선이 모두 이어지면 한꺼번에 빛줄기가 되고, 별은 작은 푸른 별로 흩어진다(금빛·분홍 별과 헷갈리지 않게 푸른색). 별자리는 열린 선이라 빠져나갈 길이 있다
 static func noel_l1(g, e) -> void:
 	if _lrest(e): return
 	P.run_later(g, e)
 	if not e.cd.has("L1_cs"): e.cd["L1_cs"] = NL.cs_first
-	if not P.tick(g, e, "L1_cs", NL.cs_iv): return
+	if not P.tick(g, e, "L1_cs", NL.cs_iv if e.phase == 0 else NL.cs_iv2): return
+	e.v.cs_end = e.pt + NL.cs_busy
+	var burst: int = NL.cs_burst if e.phase == 0 else 1
 	var tp = g.target_for(e.x, e.y)
 	var a0: float = g.rng.randf() * TAU
 	var c := Vector2(tp.x, tp.y) + Vector2.from_angle(g.rng.randf() * TAU) * 30.0
@@ -74,20 +82,20 @@ static func noel_l1(g, e) -> void:
 		q.y = clamp(q.y, 130.0, g.H - 18.0)
 		pts.append(q)
 	var t: float = NL.cs_t
-	g.efx("efx-fantasy-magic-circle-gold", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.8, "a": 0.7})   # 이펙트: 별자리를 긋는 마법진
+	g.efx("efx-fantasy-magic-circle-blue", 0.0, 0.0, {"follow": e.id, "under": true, "sc": 0.8, "a": 0.7})   # 이펙트: 별자리를 긋는 마법진
 	for i in pts.size():
 		var q: Vector2 = pts[i]
 		var t0: float = i * NL.cs_step
 		# 별이 맺힌다 (흐림) → 빛줄기와 함께 흩어진다
 		P.later(g, e, t0, func(g2, _e2):
 			g2.efx("efx-layer-noel-twinkle", q.x, q.y, {"sp": 1.0 / (t - t0)})
-			P.mark(g2, q.x, q.y, t - t0, "star:gold", func(g3, x, y):
-				g3.efx("efx-fantasy-star-burst", x, y, {"sc": 0.7, "a": 0.85})
-				P.ring_at(g3, x, y, NL.cs_burst, NL.cs_sp, g3.rng.randf() * TAU, "star:gold", {"ghost": 0.12}), false))
+			P.mark(g2, q.x, q.y, t - t0, "star:blue", func(g3, x, y):
+				g3.efx("efx-fantasy-star-burst-blue", x, y, {"sc": 0.7, "a": 0.85})
+				P.ring_at(g3, x, y, burst, NL.cs_sp, (Vector2(x, y) - c).angle(), "star:blue", {"ghost": 0.12}), false))
 		if i + 1 < pts.size():
 			var b: Vector2 = pts[i + 1]
 			P.later(g, e, t0, func(g2, _e2):
-				g2.beam(q.x, q.y, atan2(b.y - q.y, b.x - q.x), {"warn": t - t0, "life": 0.22, "width": 5.0, "color": "ffe8a0", "len": q.distance_to(b)}))
+				g2.beam(q.x, q.y, atan2(b.y - q.y, b.x - q.x), {"warn": t - t0, "life": 0.22, "width": 5.0, "color": "a8d0ff", "len": q.distance_to(b)}))
 
 ## 겹 2 · 반짝이 변신 주문: 기체 위쪽에 보랏빛 반짝이가 가로 한 줄로 내려앉는다(흐림 → 느리게 내려옴).
 ## 반짝이가 깜빡이면 하나하나 분홍 별로 변해 그 자리에서 기체를 노리고 점점 빨라진다. 거리가 달라 차례로 도착하니 옆으로 비키면 된다
@@ -95,6 +103,7 @@ static func noel_l2(g, e) -> void:
 	if _lrest(e): return
 	P.run_later(g, e)
 	if not e.cd.has("L2_tf"): e.cd["L2_tf"] = NL.tf_first
+	if _drawing(e): return   # 별자리가 그어지는 동안은 주문을 미룬다
 	if not P.tick(g, e, "L2_tf", NL.tf_iv): return
 	var tp = g.target_for(e.x, e.y)
 	e.v.L2k = e.v.get("L2k", 0) + 1
@@ -178,13 +187,13 @@ var boss := {
 			if P.tick(g, e, "b", 2.3): P.fan(g, e, P.aim(g, e), 3, 0.7, 134.0, "star:pink", {"bounce": 1}),
 		# 2) 발자국 산책: 노엘의 그림자 고양이가 화면 위를 좌우로 산책하며 발자국을 찍고(흐리게 찍혔다가), 발자국이 줄지어 떨어진다 + 물약병
 		func(g, e):
-			if P.tick(g, e, "p", 0.2):
+			if P.tick(g, e, "p", 0.2 * (NL.cs_slow if _drawing(e) else 1.0)):
 				e.v.n = e.v.get("n", 0) + 1
 				var q: Vector2 = cat_pos(g, e.pt)
 				var x: float = q.x + (7.0 if e.v.n % 2 else -7.0)
 				g.shoot(x, q.y + 6.0, P.DOWN, 92.0, "paw:violet", {"halt": 0.001, "hold": NC.stamp, "ghost": NC.stamp})
 				if e.v.n % 4 == 0: g.efx("efx-layer-noel-twinkle-violet", x, q.y + 6.0, {"sc": 0.5, "a": 0.7})
-			if P.tick(g, e, "t", 2.4):
+			if not _drawing(e) and P.tick(g, e, "t", 2.4):
 				g.boss_attack(e)
 				g.efx("efx-fantasy-magic-circle", 0.0, 0.0, {"follow": e.id, "under": true})   # 이펙트: 물약을 부르는 마법진
 				potion(g, e, 12),
@@ -198,9 +207,9 @@ var boss := {
 				e.v.side = -e.v.side
 				g.boss_attack(e)
 				g.efx("efx-fantasy-star-burst", e.x, e.y, {"sc": 1.2})   # 이펙트: 빗자루를 홱 틀며 별가루가 튄다
-				potion(g, e, 10)
+				if not _drawing(e): potion(g, e, 10)
 			# 빗자루 별똥 꼬리: 무작위 분사 대신 좌우로 번갈아 기우는 정해진 각도 (0.14초마다. 읽을 수 있게)
-			if P.tick(g, e, "s", 0.14):
+			if P.tick(g, e, "s", 0.14 * (NL.cs_slow if _drawing(e) else 1.0)):
 				e.v.sn = e.v.get("sn", 0) + 1
 				var sd: float = 1.0 if e.v.sn % 2 == 0 else -1.0
 				g.shoot(e.x, e.y + 8.0, P.DOWN + sd * (0.12 + 0.2 * absf(sin(e.pt * 2.2))), 80.0 + 30.0 * float(e.v.sn % 3) / 2.0, "star:gold")
@@ -254,22 +263,43 @@ static func runeknight_1(g, e) -> void:
 	# 검격: 조준한 호
 	if P.tick(g, e, "s", 1.5): _slash(g, e, 7, 1.1, 100.0)
 
+# 룬 감옥 수치 (임시값): 주기, 고리 반지름, 맺힘(초), 조이는 빠르기, 틈의 반각(라디안), 틈 앞으로 비어 있어야 하는 거리
+const RK := {"iv": 4.2, "r": 78.0, "warn": 0.9, "sp": 42.0, "gap": 0.65, "room": 112.0}
+
+## arrive 초 뒤에 기체에 닿을 공격이, 감옥이 조여 드는 동안(맺힘이 끝난 뒤 ~ 다 조일 때)에 겹치는가. 지금 감옥과 다음 감옥을 본다
+static func _caged(e, arrive: float) -> bool:
+	var at: float = e.pt + arrive
+	for t0 in [e.v.get("cage", -99.0), e.pt + e.cd.get("p", RK.iv)]:
+		if at > t0 + RK.warn - 0.1 and at < t0 + RK.warn + RK.r / RK.sp + 0.25: return true
+	return false
+
+## 감옥의 틈 방향: 틈으로 나간 자리가 화면 안쪽인 쪽에서 고른다
+static func _cage_gap(g, tp) -> float:
+	for k in 16:
+		var a: float = g.rng.randf() * TAU
+		var q: Vector2 = Vector2(tp.x, tp.y) + Vector2.from_angle(a) * RK.room
+		if q.x > 16.0 and q.x < g.W - 16.0 and q.y > 170.0 and q.y < g.H - 20.0: return a
+	return (Vector2(g.W / 2.0, g.H * 0.62) - Vector2(tp.x, tp.y)).angle()
+
 static func runeknight_2(g, e) -> void:
 	P.run_later(g, e)
-	# 룬 감옥: 기체를 둘러싼 룬 고리가 맺힌 뒤 안쪽으로 천천히 조여 온다 (한쪽은 비어 있다)
-	if P.tick(g, e, "p", 3.4):
+	# 룬 감옥: 기체를 둘러싼 룬 고리가 맺힌 뒤 안쪽으로 천천히 조여 온다 (화면 안쪽으로 한쪽이 비어 있다)
+	if P.tick(g, e, "p", RK.iv):
+		e.v.cage = e.pt
 		g.boss_attack(e)
 		g.efx("efx-fantasy-magic-circle-violet", 0.0, 0.0, {"follow": e.id, "under": true})   # 이펙트: 감옥을 여는 마법진
 		var tp = g.target_for(e.x, e.y)
-		var gap: float = g.rng.randf() * TAU
+		var gap: float = _cage_gap(g, tp)
 		for i in 16:
 			var a: float = float(i) / 16.0 * TAU
-			if abs(angle_difference(a, gap)) < 0.45: continue
-			var x: float = tp.x + cos(a) * 78.0
-			var y: float = tp.y + sin(a) * 78.0
-			P.charged(g, x, y, a + PI, 42.0, "glyph:violet", 0.9, {"no_fx": true})
-			g.efx("efx-fantasy-rune-mark", x, y, {"sc": 0.7, "sp": 1.0 / 0.9, "col": "e0c8ff"})   # 이펙트: 고리의 룬마다 새겨진다
-	if P.tick(g, e, "s", 1.7): _slash(g, e, 5, 0.8, 110.0)
+			if abs(angle_difference(a, gap)) < RK.gap: continue
+			var x: float = tp.x + cos(a) * RK.r
+			var y: float = tp.y + sin(a) * RK.r
+			P.charged(g, x, y, a + PI, RK.sp, "glyph:violet", RK.warn, {"no_fx": true})
+			g.efx("efx-fantasy-rune-mark", x, y, {"sc": 0.7, "sp": 1.0 / RK.warn, "col": "e0c8ff"})   # 이펙트: 고리의 룬마다 새겨진다
+	# 검격: 감옥이 조여 드는 동안에는 닿지 않게 때를 비켜 낸다
+	var me = g.target_for(e.x, e.y)
+	if not _caged(e, Vector2(me.x - e.x, me.y - e.y).length() / 110.0) and P.tick(g, e, "s", 1.7): _slash(g, e, 5, 0.8, 110.0)
 
 ## 검격: 조준한 호 + 그 방향으로 초승달 검기 이펙트
 static func _slash(g, e, n: int, spread: float, sp: float) -> void:
@@ -324,6 +354,8 @@ const ML := {"sw_iv": 4.2, "sw_first": 2.0, "sw_n": 5, "sw_gap": 56.0, "sw_t": 1
 static func runeknight_l(g, e) -> void:
 	P.run_later(g, e)
 	if not e.cd.has("L1_sw"): e.cd["L1_sw"] = ML.sw_first
+	# 룬 감옥이 조여 드는 동안에는 내리꽂히지 않게 미룬다 (새겨지고 기체 높이까지 떨어지는 시간)
+	if e.phase == 1 and _caged(e, ML.sw_t + 130.0 / ML.sw_sp): return
 	if not P.tick(g, e, "L1_sw", ML.sw_iv): return
 	var tp = g.target_for(e.x, e.y)
 	var y: float = clamp(tp.y - 130.0, 120.0, g.H - 200.0)
