@@ -2883,6 +2883,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭘 그렇게 두드려. 시끄러워."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "측정 중이다! 그 사슬, 이음매가 하나도 없군! 누가 벼렸지?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "내가. 용 목에 걸어도 안 끊어져."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "훌륭하군! 하나만 팔지그래!"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "안 돼. 이건 지크린데 거야. 발목에 채울 거거든."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……용도가 나쁘군. 좋은 물건을 그런 데 쓰면 안 되지."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "네가 뭔데 쓸 데를 정해!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "장난감이 많네."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "장난감이라니! 특허가 셋이야!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "안 끊어진다고 했지."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "끊을 필요는 없지! 고리를 푸는 거다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "내가 만든 걸 푸는 사람은 처음 봤어."
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "만든 사람 버릇이 보이더군. 다 왼쪽으로 감았지."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왼손잡이라서. ……지크린데가 웃었어, 그거 보고."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그럼 그 사슬로 정원에 그네를 만들어. 튼튼하니 둘이 앉아도 되겠군."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "용 잡는 사슬로? 바보 같네. 도면 있어?"
+   },
+   {
+    "who": "me",
+    "face": "smug",
+    "text": "지금 그려 주지! 30초면 된다!"
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

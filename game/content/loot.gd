@@ -104,6 +104,10 @@ const T := {
 		["황금 조각상", "셋째로 쓰러뜨린 적마다 금 조각상으로 굳어 {life}초 동안 탄을 막다가 부서진다 (피해 {dmg}).", "aurelia1"],
 		["금화 더미", "적을 맞힐수록 머리 위에 금화가 쌓이다가 와르르 무너진다 (피해 {dmg}).", "aurelia2"],
 		["무대 조명", "{every}초마다 바닥에 조명이 {life}초 켜진다. 안에 서 있는 동안 모든 피해 +30%.", "aurelia3"]],
+	"kriemhild": [
+		["앙갚음", "맞거나 버스트를 쓰면 둘레에 가시가 터지고 (피해 {dmg}), {dur}초 동안 모든 피해 +{pct}%.", "kriemhild1"],
+		["놓지 않는 사슬", "{every}초마다 체력이 가장 많은 적에게 {life}초 동안 사슬을 건다 (초당 피해 {dps}). 가까울수록 최대 {top}배.", "kriemhild2"],
+		["가시 장미 울타리", "{every}초마다 양옆에 울타리가 {life}초 선다. 닿은 적 탄을 지우고 꽃잎을 날린다 (피해 {dmg}).", "kriemhild3"]],
 	"astrea": [
 		["별자리 그물", "맞힌 자리에 별이 남는다. 다섯이 모이면 별자리로 이어지며 피해 {dmg}.", "astrea1"],
 		["별빛 글줄", "{every}초마다 빛나는 글 한 줄이 쉼표마다 멈추며 올라가 닿은 적을 거듭 때린다.", "astrea2"],
@@ -124,7 +128,7 @@ const T := {
 }
 const COL := {"kuroha": "ff6a7a", "tsuzura": "e8e0ff", "noel": "8a9aff", "mirabel": "c8a8ff", "fa00": "5ff0ff", "cyan": "4af0e8", "lyra": "7fe8ff", "scarlet": "ff4a64",
 	"elise": "e8c070", "rivetta": "ff6a5a", "shiori": "e06a8a", "enju": "ff8a5a", "nefer": "ffd24a", "maite": "ffd98a", "hongran": "ff7a5e", "meari": "f0eef8", "bulgasari": "ff8a6a", "sigri": "7fd0f0",
-	"skadi": "b8e6ff", "valerie": "ffc86a", "loki": "5ad8ff", "igna": "ff7a2e", "aurelia": "ffd24a", "astrea": "a98bff", "asmo": "ff5ac8", "silva": "a8e06a", "melissa": "ffc23a"}
+	"skadi": "b8e6ff", "valerie": "ffc86a", "loki": "5ad8ff", "igna": "ff7a2e", "aurelia": "ffd24a", "kriemhild": "ff6a80", "astrea": "a98bff", "asmo": "ff5ac8", "silva": "a8e06a", "melissa": "ffc23a"}
 
 ## 카드 id: 첫째 loot_<보스>, 둘째·셋째 loot_<보스>_2·_3 (저장의 카드 도감이 이 id 를 쓴다)
 static func card_id(boss_id: String, i := 0) -> String:

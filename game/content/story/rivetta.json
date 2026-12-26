@@ -3325,6 +3325,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "와, 붉은 머리! 멀리서도 눈에 확 띄더라!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "날아다니는 애네. 사방에 여자 울리고 다니게 생겼어."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "뭐? 안 그래! 아, 근데 내 비행기에 태워 주면 다들 좋아하긴 해."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "봐. 이런 애야. 이런 애가 지크린데를 태우면 그대로 안 돌아와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나는 태우면 꼭 집 앞까지 데려다줘. 그게 규칙이야."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "거짓말! 다들 처음에는 그렇게 말해!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "날개 묶으면 떨어지지?"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "묶이기 전에 돌면 되지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "하늘에도 울타리를 칠 거야."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "하늘에 그런 거 치지 마. 다들 다녀야 하니까."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌어. 하늘에서 떨어지는 거, 생각보다 무섭네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "손 잡고 있어. 천천히 내릴게."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……집 앞까지 데려다준다는 거, 진짜였구나."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "그럼! 근데 너 집이 어디야?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "빙하 성채 외곽. 장미 정원이 있는 별장이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "멋지다! 정원에 비행기 내려도 돼?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "장미를 밟으면 바퀴를 떼어 버릴 거야. 내려 줘서 고마워."
+   }
+  ]
+ },
  "octopus": {
   "meet": [
    {

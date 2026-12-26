@@ -12,6 +12,7 @@ const RV = preload("res://game/content/worlds/rivetta.gd")
 const ASM = preload("res://game/content/worlds/asmo.gd")
 const VAL = preload("res://game/content/worlds/valerie.gd")
 const LOK = preload("res://game/content/worlds/loki.gd")
+const KRM = preload("res://game/content/worlds/kriemhild.gd")
 const BGS = preload("res://game/content/worlds/bulgasari.gd")
 const FLOOR = preload("res://game/content/worlds/nihil_floor.gd")
 # 세계 목록(index.gd)은 이 파일을 미리 불러오므로, 여기서는 쓸 때 불러온다 (서로 미리 부르면 순환)
@@ -51,7 +52,7 @@ const SRC := {
 	"desert": ["maite", "nefer", "scorpion"],
 	"dokkaebi": ["meari", "hongran", "gseusae", "bulgasari"],
 	"aurora": ["skadi", "sigri", "yeti", "loki"],
-	"dragon": ["aurelia", "igna", "phoenix"],
+	"dragon": ["aurelia", "igna", "phoenix", "kriemhild"],
 	"library": ["asmo", "astrea", "octopus"],
 	"forest": ["melissa", "silva", "beetle"],
 }
@@ -272,6 +273,7 @@ static func _cast(g, e, bid: String, at: Vector2) -> void:
 		"valerie": VAL.echo(g, e, at)
 		"loki": LOK.echo(g, e, at)
 		"bulgasari": BGS.echo(g, e, at)
+		"kriemhild": KRM.echo(g, e, at)
 		"sigri": _x_sigri(g, e, at)
 		"yeti": _x_yeti(g, e, at)
 		"turtle": _x_turtle(g, e, at)
@@ -976,6 +978,7 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 	ASM.draw_marks(c, g)   # 아스모 메아리의 잉크 웅덩이 (표시 광선 "x-asmo-…")
 	VAL.draw_marks(c, g)   # 발레리 메아리의 균열 길 ("x-vl-crack")
 	LOK.draw_fx(c, g, e)   # 로키 메아리의 거인의 손 ("x-lk-hand")
+	KRM.draw_marks(c, g)   # 크림힐트 메아리의 가시 줄 ("x-kr-crack")
 	BGS.draw_marks(c, g)   # 불가사리 메아리의 한 입 ("x-bg-bite")
 	if e.state == "shift":
 		_draw_portal_ghosts(c, g, e)

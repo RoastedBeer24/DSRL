@@ -2372,6 +2372,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "기사네. 그쪽은 왜 그렇게 숨차게 뛰어와."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "니베우스 기사단 셀레스티나입니다. 찾는 사람이 있어 급히 지나가려 합니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "찾아서 뭐 하게. 데려와도 또 나갈걸."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "……그럴 겁니다. 그래도 찾으러 갈 겁니다."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "묶어 두면 되잖아. 사슬 빌려줄까?"
+   },
+   {
+    "who": "me",
+    "face": "resolute",
+    "text": "사양하겠습니다. 저는 그 사람이 웃으면서 돌아오는 게 좋습니다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "잘난 척하지 마! 나도 처음엔 그랬어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "방패 치워. 답답해."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "답답하신 쪽은 당신으로 보입니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "왜 안 쓰러져!"
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "기다리는 데는 익숙합니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하. 사람을 묶겠다고 이걸 들고 다녔네, 내가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다치신 곳을 보여 주십시오. 붕대가 있습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 네 사람이나 찾아. 그 사람, 너한테 말없이 나갔지?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "늘 그렇습니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "찾으면 한 대 때려. 그다음에 안아 줘. 순서 바꾸면 안 돼."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "규정에는…… 참고하겠습니다."
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {

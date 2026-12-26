@@ -617,6 +617,113 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "요, 용살자 크림힐트 님! 진짜다! 이글이, 숨어!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "새끼 용이네. 걱정 마, 얌전한 놈은 안 건드려."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "정말요? 다행이다. 저 위로 좀 지나가도 돼요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "견습. 너 저기 화룡 좋아하지. 얼굴에 다 쓰여 있어."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "네?! 조, 존경하는 거예요!"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "그럼 다른 사람이 못 보게 해. 나는 그러려고. 전부 치우고 둘만 남을 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그건 싫어요. 저는 이그나 님이 사람들이랑 웃는 거 보고 싶어요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "……착한 척하는 애가 제일 싫어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "고삐를 꽉 잡아. 떨어진다."
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "안 떨어져요! 매일 연습했거든요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "그 불, 치워! 불은 싫어!"
+    },
+    {
+     "who": "me",
+     "face": "surprised",
+     "text": "아, 죄송해요! 이글이, 작게!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하아. 불 냄새 나면 아직도 다리가 굳어. 우습지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 우스워요. 이글이도 큰 소리 나면 숨어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……그 새끼 용, 손 내밀어도 돼?"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "네! 턱 밑을 긁어 주면 좋아해요!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "따뜻하네. 이런 용도 있었구나. 옛날엔 몰랐어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "또 만지러 오세요. 지크린데 님이랑요!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "걔는 여기 여자 용이 많아서 안 돼. 나만 올게."
+   }
+  ]
+ },
  "nihil": {
   "meet": [
    {

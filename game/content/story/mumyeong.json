@@ -3501,6 +3501,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "여어. 바람이 얼얼하다 했더니, 사슬이 날아다니네."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "술 냄새. 너 그 숲에 사는 수리지. 지크린데랑 술 마신 적 있어?"
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "……한 번. 그 애가 먼저 뻗었어. 밤새 네 얘기만 하더라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "무슨 얘기."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 만든 수프가 짜다는 얘기."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "짜면 짜다고 나한테 말을 해야지!"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "됐어. 이제 나한테만 말하게 될 거야. 들을 사람이 나밖에 없을 테니까."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "취한 것보다 고약하네. 깨워 줄게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "느긋하네. 언제까지 그럴까."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "술 깰 때까지. 아직 멀었어."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "네 머리 위의 새, 조용하네."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "이 녀석은 화나면 조용해져."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "짰어? 정말로?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그게 제일 궁금해? 짜긴 한데 세 그릇 먹었대."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "바보. 짜면 두 그릇에서 그만 먹어야지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "직접 들어. 하늘 닫히면 여기로 뛰어올 텐데."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "넌 말 전해 주는 게 익숙하네. 귀찮아 보이면서."
+   },
+   {
+    "who": "me",
+    "face": "wry",
+    "text": "귀찮지. 다음에는 수프로 갚아. 싱겁게."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

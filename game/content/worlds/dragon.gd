@@ -19,6 +19,8 @@ var enemies := {
 			if P.tick(g, e, "a", 1.9): P.fan(g, e, P.aim(g, e), 3, 0.5, 108.0, "rice:red", {"bounce": 1}),
 		"death": func(g, e): P.ring(g, e, 6, 72.0, 0.4, "flame:orange")},
 	# 불사조 수인이 날개에서 떨궈 내는 불사조 새끼 (졸개. 잡을 수 있다). 웨이브에는 나오지 않는다
+	# 크림힐트가 기체 곁에 박는 말뚝 (웨이브에는 안 나온다. 부수면 사슬이 풀린다). 그림은 크림힐트 그리기 (kriemhild.gd _draw_stake). 체력은 임시값
+	"kr_stake": {"spr": "skadiwolf", "hp": 60.0, "r": 10.0, "score": 80, "nocontact": true},
 	"chick": {"spr": "firechick", "hp": 24.0, "r": 7.0, "score": 150, "fire": func(g, e): chick_tick(g, e)},
 }
 
@@ -197,8 +199,8 @@ static func igna_draw(c: CanvasItem, g, e) -> void:
 		D.ring(c, q, 6.0 + fl, Color("ff9a3a"), 0.7, 0.0, TAU, 1.5)
 		D.dot(c, Rect2(q - Vector2(1.5, 1.5), Vector2(3, 3)), Color(1, 1, 0.9), 0.8)
 
-# 두 번째 구역 보스: 황금룡 아우렐리아 (aurelia.gd). 구역마다 이그나와 무작위로 번갈아 나온다
-var more_bosses := [preload("res://game/content/worlds/aurelia.gd").new().boss]
+# 두 번째·세 번째 구역 보스: 황금룡 아우렐리아 (aurelia.gd), 용살자 크림힐트 (kriemhild.gd). 구역마다 이그나와 함께 무작위로 하나가 나온다
+var more_bosses := [preload("res://game/content/worlds/aurelia.gd").new().boss, preload("res://game/content/worlds/kriemhild.gd").new().boss]
 
 # 최종보스 니힐이 이 세계의 차원을 열었을 때 쓰는 힘 (페이즈 2~4 중 하나에 무작위로). 세계를 추가하면 함께 만든다
 var nihil := {

@@ -3220,6 +3220,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "me",
+    "face": "base",
+    "text": "크림힐트! 별장에 없어서 찾았어! 편지는 없어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "알아. 매번 없잖아."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "지크린데는 편지 안 쓰더라. 맨날 '곧 간다고 전해 줘'만 해."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "그 말을 왜 이제 해! 언제!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "지난달이랑, 그 전달이랑, 그 전전달!"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "곧이 석 달이야? 그래, 내가 가야겠다. 길에 있는 건 다 없애고."
+   },
+   {
+    "who": "me",
+    "face": "teary",
+    "text": "길은 없애면 안 돼! 나 다녀야 돼!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "너는 살려 둘까 했는데."
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "진짜? 고마워! 그럼 비켜 줘!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "왜 이렇게 빨라!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "배달 늦으면 혼나거든!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "토비. 너 왜 거꾸로 처박혀 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네가 던졌어! 근데 재밌었어!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "미안. 뺨에 묻은 거 닦아. 편지 하나 쓸 테니까 배달해 줘."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "할래! 뭐라고 써?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "'당장 돌아와.' 그 넉 자면 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다섯 자인데?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "세지 마! 얼른 가!"
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

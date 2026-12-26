@@ -3631,6 +3631,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "날개? 벌레야, 사람이야."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "사, 사서예요! 책을 찾고 있어요!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "책 하나 때문에 여기까지 기어올라왔어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네. 혼자 있으면 무서워할 거라서요. 책이요."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다정하네. 다정한 애들은 위험해. 지크린데가 꼭 돌아보거든."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "그, 그분은 책 좋아하세요?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "안 읽어! 표지 그림만 봐!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "떨면서도 안 도망가네."
+    },
+    {
+     "who": "me",
+     "face": "flustered",
+     "text": "다, 다리가 안 움직이는 거예요!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "불을 꺼 줄까? 날개가 타기 전에."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "시, 싫어요! 책 읽으려면 켜야 해요!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "장미에 종이가 끼어 있어. 이거 네 거야?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "앗, 네! 찾던 책의 42쪽이에요!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "읽어 봤어. 두 사람이 배를 타고 떠나는 데서 끊겼더라."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "다음 쪽에서 길을 잃어요. 그래서 싸워요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "화해해?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 지도를 같이 그려요. 도서관에 오시면 빌려드릴게요!"
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

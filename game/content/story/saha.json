@@ -2564,6 +2564,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "허리춤에 그거, 훔친 거지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "빌린 건데~ 누님은 눈이 좋네."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "말투가 딱 그 부류네. 여자 앞에서 웃으면 다 넘어가는 줄 아는."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "넘어가면 좋고~ 근데 나 지금은 좀 바빠. 저거 닫아야 해서."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "그런 애들은 없어져야 돼. 지크린데한테 물든단 말이야."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그 사람이 누군지 몰라도, 나는 훔칠 생각 없어. 약속."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "훔칠 가치도 없다는 거야?!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "능글맞게 피하지 마!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "정면으로 맞으면 아프잖아~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "사슬은 못 풀걸."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "자물쇠는 전문인데? 자, 하나."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "정말 풀었네. 하나도 안 부러뜨리고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "도둑이 물건을 망가뜨리면 안 되지~ 손목 괜찮아, 누님?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "멀쩡해. 네 친구는 좋겠다. 이런 데까지 뛰어다니고."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "걔는 몰라. 말 안 했거든."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "말을 해! 왜 다들 말을 안 해! 가서 해!"
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "아, 알았어, 알았어!"
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {

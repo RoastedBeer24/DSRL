@@ -2487,6 +2487,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "말이 없네. 구경하러 온 얼굴은 아니고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "마린이다. 위로 간다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "왜 가는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "친구 목을 망가뜨린 놈이 있다."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "친구? 그 정도로 화난 얼굴이면 친구가 아니지. 그냥 가둬. 그럼 아무도 못 건드려."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "가둬 봤자 노래한다. 문 너머로."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "나는 안 들려도 돼! 옆에만 있으면 된다고!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "버티기만 할 거야?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "그게 일이다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "밀려나란 말이야!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 밀린다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 숨이 차. 언제부터 숨도 안 쉬고 있었지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물 마셔라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고마워. ……너, 말은 짧은데 귀는 열려 있구나."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "시끄러운 친구가 있다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "좋겠네. 내 쪽은 말없이 나가는 사람이라서."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "물어봐라. 어디 가냐고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 쉬운 걸 왜 못 했을까. 가 봐."
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {

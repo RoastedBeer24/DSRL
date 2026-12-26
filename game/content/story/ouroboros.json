@@ -642,6 +642,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "용왕이 직접 나오셨네. 나 잡으러?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니. 하늘 막으러 가는 길이야. 너 괜찮아? 많이 말랐어."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "걱정하는 척하지 마. 너희 애들이 우리 마을을 태웠을 때는 자고 있었으면서."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……맞아. 자고 있었어. 서열 밖의 애들이라 몰랐다고 하면, 핑계지."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다시 재워 줄게. 이번에는 안 깨게."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그건 안 돼. 지금 자면 또 같은 일이 생겨."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "왜 이제 와서 그런 말을 해!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "맞서! 왜 받아 주기만 해!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "네가 던지고 싶은 만큼 던져. 다 받을게."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "용이 없으면 울 일도 없어."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "응. 그 말은 내가 들어야 하는 말이네."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하아. 이만큼 때렸는데 화도 안 내."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아프긴 아파. 너 세다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "미안하다는 말은 안 할 거야. 너한테는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 내가 할게. 늦었지만, 미안해. 마을 일."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……오래 기다렸는데, 듣고 나니까 할 말이 없네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "생각나면 와서 해. 낮에도 깨어 있을게. 이제는."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "용왕이 낮에 깨어 있대. 지크린데가 안 믿겠다."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

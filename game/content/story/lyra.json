@@ -3207,6 +3207,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "너는 뭐야. 바다 냄새가 나는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나 리라! 노래하는 사람이야. 바다 밑에서 왔어."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "노래로 사람 꾀는 부류구나."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "……응. 한 번 그랬어. 가지 말라고 다들 재워 버렸어."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "잘했네. 그럼 아무도 안 가잖아. 왜 그만뒀어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "박수가 없더라. 다 옆에 있는데, 혼자였어."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "나는 박수 필요 없어! 걔만 있으면 돼!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "목소리가 좋네. 잘라 버리고 싶게."
+    },
+    {
+     "who": "me",
+     "face": "pout",
+     "text": "칭찬만 하고 끝내지!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "자는 얼굴이라도 좋아. 나는."
+    },
+    {
+     "who": "me",
+     "face": "sad",
+     "text": "아니야. 진짜로 해 보면 안 좋아."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……안 좋더라. 상상만 했는데도 안 좋았어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그치. 나 그거 알아."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "넌 어떻게 했어? 그 재운 사람들."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 명씩 사과했어. 욕도 먹고, 다시 와 준 사람도 있고."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나는 한 명이면 되는데 그 한 명이 제일 무서워."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "노래 하나 가르쳐 줄까? 사과할 때 부르는 거!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "걔가 웃다 쓰러질걸. 그래도 들어는 볼게."
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {

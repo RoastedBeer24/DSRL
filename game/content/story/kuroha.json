@@ -3784,6 +3784,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "너도 누굴 찾는 얼굴이네. 아니, 도망 나온 얼굴인가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "둘 다 아니야. 비켜."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 목소리 들었지? 나랑 같은 냄새가 나."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "들었어. 그래서 친구를 다치게 할 뻔했고."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "왜 뻔에서 멈췄어? 끝까지 갔으면 너만 남았을 텐데."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "내 얼굴이랑 똑같네, 지금 너. 보기 싫으니까 깨워 줄게."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "네가 뭘 알아!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "알아. 잠도 안 오고, 귀만 울리지."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "지키는 거야. 이건."
+    },
+    {
+     "who": "me",
+     "face": "serious",
+     "text": "나도 그렇게 말했어."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "끝났네. 얼마나 잔 거지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안 잤어. 계속 싸웠지. 이제 자."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너는 그 친구한테 뭐라고 했어? 깨고 나서."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "말 못 했어. 메모만 남기고 나왔어."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "바보야? 걔가 그걸 읽고 가만히 있겠어?"
+   },
+   {
+    "who": "me",
+    "face": "smirk",
+    "text": "……지금쯤 뛰어오고 있겠지. 걔는."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 천천히 가. 따라잡게."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

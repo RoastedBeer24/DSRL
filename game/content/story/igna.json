@@ -3550,6 +3550,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "화룡. 네 앞마당을 내가 좀 쓰고 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "봤다. 내 둥지에 가시를 잔뜩 심어 놓았더군."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "왜, 불태우게? 용들은 그거 잘하잖아."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "……네 마을을 태운 놈들과 나를 같이 묶지 마라."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "알아. 넌 안 태웠지. 그래도 용이잖아. 남겨 두면 언젠가는 태워."
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "네 머릿속에서 떠드는 놈의 말이다! 나도 밤마다 들었다!"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "그럼 너는 왜 멀쩡한데!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "불 뿜어 봐! 안 무서워!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "손이 떨리는군. 불은 안 쓰마. 주먹이면 된다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "용은 하나도 안 남길 거야."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "내 뒤에 어린놈이 있다. 여기는 못 지나간다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "끝까지 불을 안 썼네. 이길 수 있는 놈이."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "떠는 상대에게 쓰는 불이 아니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……재수 없어. 그런 말을 하면 미워할 수가 없잖아."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "미워해도 된다. 떠돌이 놈들을 진작 치우지 못한 것은 우리 쪽이다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐어. 네가 한 게 아닌 건 처음부터 알았어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가시는 치우고 가라. 견습이 밟는다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "장미 한 포기는 남겨 둘게. 물 줘. 불 말고."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {
