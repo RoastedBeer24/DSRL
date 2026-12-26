@@ -1059,6 +1059,16 @@
     "who": "me",
     "face": "smile",
     "text": "절차 같은 거 안 해도 돼. 그냥 부르면 돼."
+   },
+   {
+    "who": "boss",
+    "face": "damaged",
+    "text": "……확인. 지금 부르러 가겠습니다."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "응. 저 위는 내가 닫을게."
    }
   ]
  },
@@ -1161,6 +1171,11 @@
     "who": "me",
     "face": "smile",
     "text": "아마도는 빼."
+   },
+   {
+    "who": "boss",
+    "face": "flustered",
+    "text": "……알았어, 말릴게! 됐지? 얼른 가, 허접."
    }
   ]
  },
