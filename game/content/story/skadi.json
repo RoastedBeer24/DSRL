@@ -3255,6 +3255,113 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "어둡네. 산이 온 줄 알았어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "스카디다. 위로 간다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "겨울을 혼자 막는다는 사냥꾼? 도와주는 사람도 없이?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가끔 있다. 갈 때는 다 간다."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "봐. 다 가잖아. 그러니까 못 가게 해야지."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "못 가게 하면 언다. 움직여야 산다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "그런 얘기 아니야!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안다. 말이 서툴다. 덤벼라."
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "왜 안 밀려!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "거인보다 가볍다. 너는."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "겨울이든 뭐든 다 막아 줄게. 여기만 남기고."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "막는 놈은 나다. 네 일은 따로 있다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "내 일이 뭔데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "기다리는 거 아니냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……그게 제일 힘든 일이야. 알아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "안다. 산에서 내려가면 불 켜 놓은 집이 있다. 그게 제일 고맙다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "불 켜 놓은 쪽은 화가 나 있어. 늦으면."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "그래도 켜 놔라. 멀리서 보인다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "알았어. 너도 가끔은 일찍 내려가."
+   }
+  ]
+ },
  "octopus": {
   "meet": [
    {

@@ -2330,6 +2330,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "철로 된 여자? 지크린데가 보면 신기하다고 만지겠네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "FA-00입니다. 통과를 요청합니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "얼굴은 예쁘장한데 웃지를 않네. 걔는 그런 데 약한데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "본 기체에 표정 기능은 없습니다. 위협 요소가 아닙니다."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다 위협이야. 살아 있어도, 쇠로 돼 있어도. 하나씩 없애면 돼."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "판단 근거가 부족합니다. 본 기체도 같은 오류를 겪었습니다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "오류? 이게 오류라고?!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "단단하네. 톱날이 나가겠어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "귀하의 심박이 정상 범위를 벗어났습니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "재지 마! 내 심장이야!"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "경고. 무리하면 정지합니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "심장은. 이제 괜찮아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "정상 범위로 돌아왔습니다. 호흡도 안정적입니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그 오류라는 거, 너는 어떻게 고쳤어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "FA-01이 옆에 있었습니다. 사격 중에도 말을 걸었습니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "시끄러웠겠네."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "예. 그래서 돌아올 수 있었습니다."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "좋은 애네. 가 봐. 예쁘다는 말은 취소 안 할게."
+   }
+  ]
+ },
  "silva": {
   "meet": [
    {

@@ -3543,6 +3543,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "고양이네. 꼬리 치는 게 아주 익숙해 보여."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "꼬리는 원래 치라고 있는 거야~ 언니 머리 예쁘다!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "누구한테나 그러지? 예쁘다, 좋다, 또 보자."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 진짜 예쁘면 예쁘다고 하는데?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "그게 제일 나빠. 기다리는 사람은 그 말 하나로 며칠을 사는데."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "뜨끔하네. 셀레스도 그런가."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "물어봐, 멍청아! 아니, 못 가! 여기서 끝낼 거야!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "가만히 좀 있어!"
+    },
+    {
+     "who": "me",
+     "face": "grin",
+     "text": "그거 매일 듣는 말이야~"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "가둬 두면 얌전해지겠지?"
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "안 해 봤겠어? 창문으로 나갔지."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "고양이. 너 기다리는 사람 있다고 했지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "응. 엄청 딱딱하고, 엄청 잘 삐져."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나갈 때 말은 하고 나가? 몇 시에 온다든가."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "……안 해. 했으면 맨날 늦었을 거야."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "늦어도 말은 해. 화낼 거리가 있는 게 나아. 아무것도 모르는 것보다."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "알았어. 오늘은 말하고 들어갈게."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

@@ -2642,6 +2642,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "숲 냄새. 정령이 산에는 웬일이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "뿌리가 아파해서 왔어요. 이 장미들, 물도 없이 피어 있네요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "물 대신 다른 걸 먹거든."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "당신을 먹고 있어요. 손목이 이렇게 가늘어졌는데 몰랐어요?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "괜찮아. 벽만 다 자라면. 그 안에 둘이 있으면 아무도 안 다쳐."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "나도 그랬어요. 숲을 다 묶었어요. 그랬더니 다들 창밖만 봤어요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "우리는 안 그래! 안 그럴 거야!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "뿌리로 내 사슬을 막아?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "미안해요. 이 아이들이 먼저 나가네요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "놔! 안지 마!"
+    },
+    {
+     "who": "me",
+     "face": "soft",
+     "text": "안은 거 아니에요. 넘어질까 봐 받친 거예요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "힘이 하나도 없어. 장미가 다 떨어졌네."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 송이는 살아 있어요. 이건 당신 걸 안 먹고 자랐어요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "머리에 꽂고 있던 거네. 진짜 장미야, 그건. 받은 거."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "그럼 그 아이는 화분에 심어요. 창가에 두고요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "창문은 열어 둬야겠지?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 바람이 들어야 꽃이 오래가요."
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {

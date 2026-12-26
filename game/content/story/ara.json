@@ -3350,6 +3350,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뿔이네. 장사하는 애는 아닌 것 같고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "문지기야. 손님들이 저 위로 끌려가서 데리러 가."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "남의 집 손님을 왜 네가 데리러 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우리 문으로 들어왔으면 내 책임이거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그렇게 여러 명을 어떻게 다 챙겨. 나는 한 명도 못 챙겼는데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 명이 제일 어렵지. 말 안 듣잖아."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "맞아! 말을 안 들어! 그러니까 나머지를 다 치워야 돼!"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "거기서 왜 그렇게 돼?"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "방망이 꽤 치네."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "칭찬은 끝나고 들을게."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "문은 닫혔어. 못 나가."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "문지기 앞에서 문을 닫아?"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아파라. 정신 차리라고 이마를 치는 사람이 어디 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "미안. 우리 동네에서는 그걸로 다들 깨."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "덕분에 조용해졌어. 끌려간 손님들, 위에 있을 거야. 나도 몇 명 봤어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "살아 있었어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "걸어가고 있었어. 빨리 가 봐. 이쪽 사슬은 다 치워 줄게."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "고마워. 나중에 장터 와. 한 명이랑 같이."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

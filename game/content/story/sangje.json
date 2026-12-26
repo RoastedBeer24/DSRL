@@ -3615,6 +3615,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하얗네. 어디 귀한 집 아가씨야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저승에서 왔습니다. 상제라고 합니다. 지나가도 될까요?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "웃는 얼굴로 말하면 다들 비켜 주나 봐?"
+   },
+   {
+    "who": "me",
+    "face": "worried",
+    "text": "보통은 그랬습니다. 오늘은 어렵겠네요."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "저승 사람이면 잘됐네. 곧 많이 갈 거야. 자리 비워 놔."
+   },
+   {
+    "who": "me",
+    "face": "stern",
+    "text": "그 자리는 제가 정하지 않습니다. 그리고 그런 식으로 오는 분은 한 분도 받고 싶지 않아요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "그럼 여기서 막아 보든가!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "구름 뒤에 숨지 말고 나와."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "숨은 것이 아니라 서 있는 데가 구름입니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "다 보내고 나면 조용하겠지."
+    },
+    {
+     "who": "me",
+     "face": "stern",
+     "text": "조용한 곳에서 오래 살아 봤습니다. 권하지 않습니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀한 집 아가씨한테 졌네. 나, 심한 말 했지."
+   },
+   {
+    "who": "me",
+    "face": "worried",
+    "text": "놀라기는 했습니다. 자리를 정말로 비워야 하나 하고요."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "농담으로 받지 마! 미안하단 말이야!"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "네. 받았습니다. 손을 주세요. 일어나실 수 있지요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "손이 차네. 따뜻한 것 좀 먹고 다녀."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "판관님도 같은 말씀을 하세요. 두 분이 잘 맞으시겠어요."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

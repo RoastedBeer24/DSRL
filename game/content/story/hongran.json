@@ -2450,6 +2450,108 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "뭐야, 이 냄새. 기름 냄새."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "전이야! 하나 먹을래? 싸우기 전이니까 공짜!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "처음 보는 사람한테 먹을 걸 왜 줘."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "얼굴에 '밥 굶었음'이라고 써 있는데?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다 끝나면 먹을 거야. 다 없애고, 둘이서."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "장사하는 사람도 없애고? 그럼 간장은 누가 만들어?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "내가 담글 거야! 간장도 내가!"
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "진심이네, 이 언니!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "방망이가 요란하네."
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "손님 끌려면 이래야 돼!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "자꾸 웃지 마! 화가 안 나잖아!"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "그럼 잘된 거지!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……배고파."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "거봐! 자, 다 식었지만 먹어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "맛있네. 간장은 네가 담갔어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "우리 장터 할머니가. 30년 묵은 거야."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "간장 담그는 거 안 해도 되겠다. 이걸 사 가야지."
+   },
+   {
+    "who": "me",
+    "face": "grin",
+    "text": "단골 생겼다! 둘이 오면 한 병 더 줄게!"
+   }
+  ]
+ },
  "silva": {
   "meet": [
    {

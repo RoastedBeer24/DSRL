@@ -3672,6 +3672,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "눈을 감고 걸어? 넘어지려고 작정했어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "자주 듣는 말이네. 바리라 하지. 장미 향이 여기까지 나는군."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "거기서 더 오지 마. 이 안에는 한 사람만 들일 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그이는 언제 오는가?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다 없어지면. 하나씩 치우고 있어. 이제 네 차례고."
+   },
+   {
+    "who": "me",
+    "face": "stern",
+    "text": "자네 말끝마다 다른 이가 따라 읽고 있군. 거기 있는 이는 누구인가?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "나밖에 없어! 나 혼자야! 늘 혼자였다고!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "방울 소리 시끄러워."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "자네가 이쪽을 듣고 있다는 뜻이군. 다행이네."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "이 울타리는 우리 집이야."
+    },
+    {
+     "who": "me",
+     "face": "open",
+     "text": "집이라기에는 문이 없네."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "문을 안 만들었네. 진짜로."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "급히 지은 집이 그렇지. 앉게. 숨이 가쁘군."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너, 무당이라고 했지. 걔가 언제 오는지도 알아?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "모르네. 나는 점을 잘 못 쳐. 떡은 있네만."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "뭐야, 그게. 하나 줘."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "두 개 두고 가지. 하나는 그이 오면 주게."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

@@ -2621,6 +2621,98 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "꼬마야, 여기 위험해. 집에 가."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "네지예요. 집에 모시고 갈 분을 찾으러 가는 중이에요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "네가 모시러 간다고? 반대로 된 거 아니야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "저희 박사님은 자주 길을 잃으시거든요. 연구하다가요."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "그럼 다리를 못 쓰게 하면 되지. 어디 못 가게."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "안 돼요! 그러면 연구실 청소를 못 비켜 주세요!"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "뭐? 그게 문제야?!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "base",
+     "text": "톱니가 도는 소리가 나네. 거슬려."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "죄송해요. 긴장하면 빨라져요."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "너도 여기 두고 싶어졌어."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 돼요. 저녁 준비를 해야 해요."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "졌네. 저녁이라. 나도 저녁 해 놓고 기다리던 사람이야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "식으면 어떻게 하세요?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "데웠지. 세 번쯤. 네 번째에는 화가 나더라."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "저는 뚜껑에 메모를 붙여요. 몇 시에 데웠는지요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "그거 무섭다. 좋은데? 나도 써먹을게."
+   }
+  ]
+ },
  "asmo": {
   "meet": [
    {

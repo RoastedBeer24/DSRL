@@ -2157,6 +2157,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "낫이네. 나 데리러 온 거야?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니다. 네 이름은 아직 명부에 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 지크린데는."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그쪽도 없다. 둘 다 한참 남았다."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다행이네. 그럼 나머지만 적어 줘. 내가 다 보낼 테니까."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그럴 수 없다. 하루에 하나를 적는 데도 손이 무겁다."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "네가 무거운 걸 내가 왜 알아야 돼!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "사신도 숨이 차나 봐."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "야근이 길었다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "겁 안 나. 너도 치울 거야."
+    },
+    {
+     "who": "me",
+     "face": "angry",
+     "text": "네 손으로 보낸 이들이 매일 밤 떠오를 거다. 그만둬라."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "나, 누구 죽였어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아무도 죽이지 않았다. 오늘 명부에 이 둥지의 이름은 없다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……다행이다. 정말로."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "숨을 고르고 물을 마셔라. 손이 떨린다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "하나 물을게. 옛날에 우리 마을 사람들 말이야. 아니다, 됐어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "물어보고 싶어지면 와라. 둘이 같이. 기록을 찾아 두겠다."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

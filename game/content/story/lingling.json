@@ -3761,6 +3761,98 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "너 얼굴이 하얗다. 어디 아파?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "아니! 나 원래 죽어 있어! 링링이야!"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "죽었는데 그렇게 신났어?"
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "응! 친구 많아! 만두도 맛있고!"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "다 죽어도 이렇게 있을 수 있구나. 그럼 나도 걔랑 둘이서."
+   },
+   {
+    "who": "me",
+    "face": "pout",
+    "text": "안 돼! 죽으면 매운 거 먹어도 안 매워! 얼마나 속상한데!"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "그런 얘기가 아니잖아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "왜 맞아도 안 넘어져?"
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "뻣뻣해서!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "조용히 안 해?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "안 해! 조용하면 더 무서워!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "귀가 멍하네. 이상한 소리는 안 들리고, 네 목소리만 들려."
+   },
+   {
+    "who": "me",
+    "face": "laugh",
+    "text": "내가 좀 커! 이거 먹어, 만두! 식었는데 맛있어!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……매워. 너무 매워. 물!"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "히히, 살아 있네! 맵지?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "눈물 나는 거 만두 때문이야. 알았어? 얼른 가."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

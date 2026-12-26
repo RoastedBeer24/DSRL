@@ -2582,6 +2582,98 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "뭐야, 이 고철은. 버려진 거야?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "버려진 건 맞는데 고철은 아니거든."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "버린 놈은 어디 있어."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "몰라. 이제 안 찾아. 나 언니 보러 가야 돼."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "안 찾는다고? 나라면 찾아가서 다시는 못 버리게 해 줄 텐데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "그렇게 붙잡으면 그쪽도 힘들지 않아?"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "힘들어! 힘드니까 이러는 거잖아!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "rage",
+     "text": "팔이 떨어졌는데 왜 웃어?"
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "원래 잘 떨어져. 다시 끼우면 돼!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "너도 가지 마. 다 두고 가잖아."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "나는 갔다가 또 와. 그게 되더라고."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "머리가 맑아졌어. 너한테 심한 말 했네, 내가."
+   },
+   {
+    "who": "me",
+    "face": "surprised",
+    "text": "괜찮아, 자주 들어. 사과는 처음 들었지만."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "그럼 많이 들어 둬. 미안해. 팔 줘 봐, 끼워 줄게."
+   },
+   {
+    "who": "me",
+    "face": "teary",
+    "text": "어, 어. 거기 돌리면 딸깍해."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "됐지? 언니 만나러 간다며. 얼른 가. 기다리는 쪽은 1분이 길어."
+   }
+  ]
+ },
  "silva": {
   "meet": [
    {

@@ -2887,6 +2887,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "안경이라도 쓰지그래. 눈 밑이 까만데."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "잠이 부족할 뿐입니다. 이 앞을 지나가도 될까요."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "안 돼. 여기부터는 둘만 쓸 거야."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "두 분이 쓰시기에는 넓은 산이네요. 다른 한 분은 어디 계시죠?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "곧 와. 나머지가 다 없어지면 올 데가 여기밖에 없잖아."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그분께 여쭤보셨나요. 정말 그걸 바라시는지."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "……물어볼 필요 없어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "별 떨어지네. 예쁘다."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "감상하실 거라면 거기 서 계세요. 맞으실 겁니다."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "책이나 읽던 애가 뭘 알아."
+    },
+    {
+     "who": "me",
+     "face": "cold",
+     "text": "읽어서 아는 것도 있습니다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "물어볼걸. 대답이 무서워서 안 물어봤어."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "저도 그렇습니다. 제가 묻기 싫어하는 상대는 매일 대답하러 오지만요."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "뭐야, 자랑이야?"
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "자, 자랑이 아닙니다. 고충입니다."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "얼굴 빨개졌어. 그 사람 놓치지 마."
+   },
+   {
+    "who": "me",
+    "face": "flustered",
+    "text": "사람도 아니고, 그런 사이도 아닙니다. 실례하겠습니다."
+   }
+  ]
+ },
  "patrolbot": {
   "meet": [
    {

@@ -2315,6 +2315,103 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "번쩍거리게도 입었네. 누구 보라고?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "태양신께 보이는 옷이다. 그대는 어찌 그리 가시를 두르고 있느냐."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "가까이 오지 말라고."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "한 사람은 와 주었으면 하는 얼굴이거늘."
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "그 한 사람만 빼고 다 치우면 되지. 네가 믿는 신도 치워 줄까?"
+   },
+   {
+    "who": "me",
+    "face": "angry",
+    "text": "신의 이름을 함부로 입에 올리지 마라! 이 몸이 그 목소리에 속아 무엇을 했는지 아느냐!"
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "알 게 뭐야! 나는 안 속았어!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "눈부셔. 꺼."
+    },
+    {
+     "who": "me",
+     "face": "smug",
+     "text": "끌 수 있는 빛이 아니니라."
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "그늘로 와. 여긴 조용해."
+    },
+    {
+     "who": "me",
+     "face": "resolute",
+     "text": "이 몸은 볕이 있는 데에 서겠다."
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "속았네. 나도. 창피하게."
+   },
+   {
+    "who": "me",
+    "face": "soft",
+    "text": "창피하면 된 것이다. 이 몸도 며칠은 얼굴을 못 들었느니라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "며칠 지나면 괜찮아져?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "괜찮아지지 않는다. 다만 사죄할 데를 찾아다니다 보면 바빠지느니라."
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "바쁜 건 좋네. 우선 너. 신 얘기 한 거 미안해."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "받아 주마. 첫 번째가 이 몸인 것은 마음에 드는구나."
+   }
+  ]
+ },
  "turtle": {
   "meet": [
    {

@@ -2819,6 +2819,98 @@
    }
   ]
  },
+ "kriemhild": {
+  "meet": [
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "여우 귀네. 그 귀로 누구를 홀리러 왔어?"
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "홀려? 아니, 나 친구 찾으러 가는데. 머리 엄청 예쁘다! 직접 땋았어?"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "예쁘지. 지크린데가 땋아 준 거야."
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "좋겠다! 지크린데가 친구야?"
+   },
+   {
+    "who": "boss",
+    "face": "yandere",
+    "text": "내 거야. 이제 곧 나만 남을 거니까, 다른 애들은 필요 없어."
+   },
+   {
+    "who": "me",
+    "face": "sad",
+    "text": "다 없어지면 그 사람도 심심할 텐데."
+   },
+   {
+    "who": "boss",
+    "face": "rage",
+    "text": "안 심심해! 내가 있는데 왜 심심해!"
+   }
+  ],
+  "shift": [
+   [
+    {
+     "who": "boss",
+     "face": "smirk",
+     "text": "도망치는 건 빠르네."
+    },
+    {
+     "who": "me",
+     "face": "laugh",
+     "text": "헤헤, 산에서 매일 뛰거든!"
+    }
+   ],
+   [
+    {
+     "who": "boss",
+     "face": "yandere",
+     "text": "못 나가. 아무도."
+    },
+    {
+     "who": "me",
+     "face": "base",
+     "text": "가시 따가워! 이거 네 손도 아프겠다!"
+    }
+   ]
+  ],
+  "defeat": [
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "아야. 왜 내 손에 가시가 박혀 있지."
+   },
+   {
+    "who": "me",
+    "face": "base",
+    "text": "가만있어. 빼 줄게. 하나, 둘, 됐다!"
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "……너 나한테 맞고도 이런 걸 해 줘?"
+   },
+   {
+    "who": "me",
+    "face": "smile",
+    "text": "아파 보여서. 이제 친구 얼굴 생각나?"
+   },
+   {
+    "who": "boss",
+    "face": "smirk",
+    "text": "나. 근데 너는 걔 앞에서 그렇게 웃지 마. 분명히 말 건다."
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {
