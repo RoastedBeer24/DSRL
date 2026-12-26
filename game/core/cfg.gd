@@ -50,12 +50,12 @@ const HIT_CLEAR_RADIUS := 90.0
 const GRAZE_RADIUS := 14.0
 # 하트: 일반 적 처치 때 chance 확률로 떨어진다 (구역당 1개 안팎, 임시값). pop 처음 튀어 오르는 속도, fall 최대 낙하 속도,
 # magnet 이 거리 안이면 플레이어에게 끌려가고 pick 안이면 줍는다. 체력이 가득이면 score 점
-const HEART := {"chance": 0.02, "pop": 70.0, "fall": 45.0, "magnet": 34.0, "pick": 10.0, "score": 5000}
+const HEART := {"chance": 0.015, "pop": 70.0, "fall": 45.0, "magnet": 34.0, "pick": 10.0, "score": 5000}
 # 대시로 피한 탄: 기체에서 탄 반지름 + r 안을 지나간 탄 하나가 스치기 n 번 몫의 게이지(per_graze × n). 강화하면 r_up 만큼 넓고 n_up.
 # 대시 한 번에 cap 개까지만 센다. 보스전에서 대시로 적극적으로 피하면 버스트를 2~3번 쓸 수 있게 잡은 임시값
 # (보스 밑에서 피해·스침만으로 약 1분에 1번. 탄 사이로 대시할 때마다 2~4개를 피하면 1분에 1~1.5번 더)
 const DODGE := {"r": 12.0, "r_up": 8.0, "n": 2, "n_up": 3, "cap": 6}
-const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.5, "per_graze": 0.8, "on_hit": 12.0}
+const GAUGE := {"start": 100.0, "per_damage": 0.022, "per_kill": 1.1, "per_graze": 0.8, "on_hit": 12.0}
 const SCORE := {"graze": 20, "clear": 10}
 # 해금 가격 (차원석). 해금이 필요한 캐릭터의 기본값이다 (캐릭터 스크립트의 price 로 따로 정할 수 있다)
 const UNLOCK_PRICE := 100
@@ -141,7 +141,27 @@ const DEPTH := {
 # ── 강화 고르기 편의: 한 판에 다시 뽑기·제외 횟수 (심도 7 이상에서는 없음). 임시값
 const REROLL := {"reroll": 2, "banish": 1}
 
-# ── 갈림길 (구역 중간 강화 뒤): 쉼터(목숨 +1) 또는 위험한 거래(강화 하나 더 + 무작위 저주). 저주는 그 판 끝까지. 임시값
+# ── 구역 환경 기믹 (content/envs.gd). 웨이브 중에만 나온다. first 첫 등장, every 다음까지(초). 모두 임시값
+const ENV := {
+	"wind_bullet": 0.75,   # 옆바람이 탄을 미는 정도 (기체를 미는 빠르기의 몇 배)
+	"youkai": {"first": 1.5, "every": 5.0, "sp": 20.0, "touch": 22.0, "lit": 1.6, "clear_sp": 170.0, "clear_t": 0.45},
+	"fantasy": {"first": 2.0, "every": 6.5, "touch": 20.0, "time": 5.0, "rate": 0.8, "life": 9.0},
+	"scifi": {"first": 1.0, "every": 9999.0, "r": 30.0, "see": 0.55, "aim": 0.8, "rest": 1.6, "n": 5, "spread": 0.5, "sp": 150.0},
+	"temple": {"first": 1.5, "every": 6.0, "sp": 30.0, "touch": 20.0},
+	"clockwork": {"first": 1.0, "every": 8.5, "warn": 1.2, "life": 6.0, "w": 54.0, "push": 48.0, "slow": 0.65},
+	"underworld": {"first": 0.0, "every": 9999.0, "chance": 0.55, "sp": 20.0, "life": 8.0, "magnet": 38.0, "pick": 13.0, "gauge": 5.0, "score": 200},
+	"desert": {"first": 2.5, "every": 7.5, "warn": 1.3, "blow": 3.4, "push": 40.0},
+	"dokkaebi": {"first": 1.5, "every": 6.5, "sp": 30.0, "gauge": 14.0, "score": 3000, "heart": 0.12},
+	"aurora": {"first": 1.5, "every": 9.0, "life": 6.5, "h": 74.0, "slow": 0.55},
+	"dragon": {"first": 2.0, "every": 4.6, "warn": 1.3, "life": 0.8, "w": 32.0, "dps": 60.0},
+	"library": {"first": 1.0, "every": 6.0, "sp": 24.0, "w": 60.0, "h": 20.0, "n": 16},
+	"forest": {"first": 1.5, "every": 6.0, "sp": 26.0, "r": 92.0, "slow": 0.45, "time": 3.5, "dmg": 10.0},
+}
+
+# 갈림길 '수수께끼의 틈': 목숨이 나올 확률, 강화와 함께 저주가 나올 확률 (나머지는 강화만. 임시값)
+const RIFT := {"life": 0.3, "curse": 0.25}
+
+# ── 저주: 갈림길의 위험한 거래·수수께끼의 틈에서 받는다. 그 판 끝까지(정화의 샘에서 하나 풀 수 있다). 임시값
 const CURSES := [
 	{"id": "dash_cd", "name": "무거운 발", "text": "대시 대기 시간 +30%", "v": 1.3},
 	{"id": "slow", "name": "족쇄", "text": "이동 속도 -10%", "v": 0.9},

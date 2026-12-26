@@ -118,7 +118,7 @@ func update(g, p, dt: float) -> void:
 	# 연속 돌진: 첫 돌진 뒤 잠깐 다시 돌진할 수 있다. 창이 지나면 평소 재사용 대기로 돌아간다
 	if k.chain > 0.0:
 		k.chain -= dt
-		if k.chain <= 0.0 and p.dash_t <= 0.0: p.dash_cd = C.DASH.cd * p.mods.dash_cd - DOUBLE.win
+		if k.chain <= 0.0 and p.dash_t <= 0.0: p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd - DOUBLE.win
 	# 저속을 막 시작한 시간 (완벽한 방어의 받아치기 창)
 	if p.focus > 0.5:
 		if k.focus_t == 0.0 and k.rest > 0.0: k.focus_t = 99.0   # 저속을 너무 빨리 다시 쓰면 창이 열리지 않는다
