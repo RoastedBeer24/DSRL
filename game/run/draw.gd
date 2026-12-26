@@ -107,6 +107,23 @@ static func trail(c: CanvasItem, g, pts: Array, w0: float, w1: float, k0: float,
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for e in gq: c2.draw_primitive(e[0], PackedColorArray([e[1], e[2], e[2], e[1]]), guv, hl.tex))
 
+## 길을 따라 휘는 띠 (비단·끈). ws·cols 는 pts 와 같은 수(폭 전체·색). 무늬는 가로로 이어지는 strip-* 그림이고 색을 곱한다
+static func ribbon(c: CanvasItem, s: Dictionary, pts: Array, ws: Array, cols: Array, scroll := 0.0) -> void:
+	var n: int = pts.size()
+	if n < 2: return
+	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var L: Array = []
+	var us: Array = []
+	var dist: float = scroll
+	for i in n:
+		L.append((pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized().orthogonal() * ws[i] * 0.5)
+		if i > 0: dist += pts[i].distance_to(pts[i - 1])
+		us.append(dist * s.d / s.tex.get_width())
+	for i in range(1, n):
+		if (pts[i] - pts[i - 1]).length_squared() < 0.04: continue
+		c.draw_primitive(PackedVector2Array([pts[i - 1] + L[i - 1], pts[i] + L[i], pts[i] - L[i], pts[i - 1] - L[i - 1]]), PackedColorArray([cols[i - 1], cols[i], cols[i], cols[i - 1]]),
+			PackedVector2Array([Vector2(us[i - 1], 0), Vector2(us[i], 0), Vector2(us[i], 1), Vector2(us[i - 1], 1)]), s.tex)
+
 static func _dim(col: Color, k: float) -> Color:
 	return Color(col.r * k, col.g * k, col.b * k)
 

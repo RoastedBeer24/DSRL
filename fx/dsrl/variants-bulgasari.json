@@ -1,0 +1,5 @@
+{
+ "_doc": "니힐의 메아리가 쓰는 보랏빛 한 입",
+ "bulgasari-jaw-nihil": {"from": "bulgasari-jaw", "opts": {"palette": ["#1c0a38", "#5a2ab0", "#b46aff", "#e6ccff", "#ffffff"]}},
+ "bulgasari-hole-nihil": {"from": "bulgasari-hole", "opts": {"palette": ["#08040f", "#3a1470", "#8a4af0", "#c896ff", "#f6ecff"]}}
+}
