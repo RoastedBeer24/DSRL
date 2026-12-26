@@ -5417,6 +5417,21 @@
     "who": "boss",
     "face": "base",
     "text": "그래? 약하네."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "약하다. 그러니 네가 봐줘라."
+   },
+   {
+    "who": "boss",
+    "face": "base",
+    "text": "음~ 배 안 고플 때만."
+   },
+   {
+    "who": "me",
+    "face": "serious",
+    "text": "그거면 됐다. 가겠다."
    }
   ]
  }
