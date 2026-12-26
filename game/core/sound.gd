@@ -71,6 +71,7 @@ func music(track: String) -> void:
 	if track == "": return
 	var s := _stream("res://assets/audio/music-%s.ogg" % track)
 	if s == null: return
+	save.d.heard[track] = true   # 회상록에서 다시 들을 수 있다
 	_cur = 1 - _cur
 	_start(_mus[_cur], s, 0.5)
 

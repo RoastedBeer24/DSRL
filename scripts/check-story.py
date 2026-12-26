@@ -135,6 +135,7 @@ def main():
             for bid, rx, why in BANNED:
                 if (bid is None or (bid == other and (bid != "turtle" or who == "boss"))) and rx.search(text):
                     print(f"[{cid}/{tag}] {why}: {text}"); warn += 1
+            if "met" in l: check_line(tag + "~met", {"who": who, **l["met"]}, other)
             if re.search(r"[가-힣]ㅁ", text):
                 print(f"[{cid}/{tag}] 검열 ㅁ 이 낱말에 섞임: {text}"); warn += 1
 
@@ -165,6 +166,18 @@ def main():
                         opens[w] = opens.get(w, 0) + 1
                 if new_fmt and starts > 1:
                     print(f"[{cid}/{bid}/{name}] 말줄임표로 여는 줄 {starts}개 (한 장면에 하나까지)"); warn += 1
+        # 어떤 보스를 먼저 쓰러뜨린 판의 장면 (_met). shift 는 전부 바꾸거나 아예 두지 않는다
+        for bid, sc in doc.get("_met", {}).items():
+            if bid == "_ending":
+                if not 5 <= len(sc) <= 16: print(f"[{cid}/_met/_ending] 줄 수 {len(sc)}"); warn += 1
+                for i, l in enumerate(sc): check_line(f"_met/_ending#{i+1}", l, None)
+                continue
+            if bid not in doc: print(f"[{cid}/_met] 없는 보스 {bid}"); bad += 1
+            for name, lines in [(k, sc[k]) for k in ("meet", "defeat") if k in sc] + [("shift", s) for s in sc.get("shift", [])]:
+                if not (1 if name == "shift" else 4) <= len(lines) <= 14: print(f"[{cid}/_met/{bid}/{name}] 줄 수 {len(lines)}"); warn += 1
+                for i, l in enumerate(lines): check_line(f"_met/{bid}/{name}#{i+1}", l, bid)
+        if ("_met" in doc) != ("_met_boss" in doc) or doc.get("_met_boss", next(iter(BOSSES))) not in BOSSES | MIDS:
+            print(f"[{cid}] _met 과 _met_boss 가 맞지 않음"); bad += 1
         for w, n in opens.items():
             if n > 3 and w:
                 print(f"[{cid}] 보스 첫마디가 '{w}'로 시작하는 장면 {n}개")

@@ -1,1 +1,1 @@
-{"density": 2, "frameWidth": 512, "frameHeight": 284, "fps": 12, "frames": 8, "eye": [262, 142]}
+{"density": 2, "frameWidth": 512, "frameHeight": 284, "fps": 12, "frames": 8, "eye": [262, 142], "seq": [[1, 0.2], [3, 0.08], [4, 0.12], [6, 0.1], [7, 0.1]], "hold": 2, "hit": 0.4, "close": "slash", "u": 24, "name": [-66, 0.52], "fade": 44}

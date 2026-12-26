@@ -109,7 +109,7 @@ const SFX_VOL := {"pop": 0.3, "danger": 0.6, "hurt": 0.7, "burst": 0.7, "boom": 
 
 # 버스트 컷인 (game/scenes/cutin.gd). 게임은 멈추지 않는다. time 전체 길이(초), open·close 띠가 열리고 닫히는 시간,
 # y 띠 가운데 높이(게임 좌표), h 띠 두께, tilt 기울기(라디안, 오른쪽이 올라간다), a 띠 바탕 불투명도, flash 시작 번쩍임 세기 (임시값)
-const CUTIN := {"time": 1.0, "open": 0.13, "close": 0.15, "y": 150.0, "h": 96.0, "tilt": -0.17, "a": 0.8, "flash": 0.22}
+const CUTIN := {"time": 1.0, "open": 0.13, "close": 0.15, "slash": 0.28, "y": 150.0, "h": 96.0, "tilt": -0.17, "a": 0.8, "flash": 0.22}
 
 const COL_BG := Color("0c0814")
 # 빛 번짐(블룸) 세기. 1 이 기본 (임시값)

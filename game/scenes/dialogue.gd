@@ -1,5 +1,5 @@
 # 대화 장면: 초상화 두 장과 대사 상자. 눌러서 넘기고, 건너뛸 수 있다.
-# 줄의 who 가 "me" 면 내 캐릭터, 아니면 그 줄의 sp(말하는 이 { id, name, color }. play.gd 의 _speakers 가 붙인다)가 오른쪽에 선다.
+# 줄의 who 가 "me" 면 내 캐릭터, 아니면 그 줄의 sp(말하는 이 { id, name, color }. 아래 speakers 가 붙인다)가 오른쪽에 선다.
 # 오른쪽에는 가장 최근에 말한 상대가 선다. 아직 아무도 말하지 않았으면 boss(있을 때)가 선다. 혼잣말이면 비어 있다.
 # opt: backdrop(화면을 덮을 배경, bg.gd), caption(위쪽 작은 글)
 # 줄마다 음성 파일(assets/voice/<줄 id>.mp3)이 있으면 함께 튼다. 넘기면 음성도 끊긴다.
@@ -36,6 +36,24 @@ func _init(a, me_def, boss_def: Dictionary, lines_: Array, done_: Callable, look
 	done = done_
 	app.snd.duck(true)
 	_start()
+
+## 줄마다 말하는 이(sp: { id, name, color })를 붙인다. who 가 "boss" 면 그 장면의 보스, 그 밖의 id 면 그 인물(보스·중간보스·캐릭터)
+static func speakers(app_, ls: Array, boss_def: Dictionary) -> Array:
+	var Index = load("res://game/content/index.gd")
+	var out: Array = []
+	for l in ls:
+		if l.who == "me": out.append(l); continue
+		var sp: Dictionary = boss_def
+		if l.who != "boss":
+			var b = Index.find_boss(l.who)
+			var ch = Index.character(l.who)
+			if b != null: sp = {"id": b.id, "name": b.name, "color": b.color}
+			elif ch != null: sp = {"id": ch.id, "name": ch.name, "color": ch.color}
+			else: continue   # 모르는 인물의 줄은 뺀다
+			if not (app_.assets.bosses.has(sp.id) or app_.assets.chars.has(sp.id)): continue
+		l.sp = {"id": sp.id, "name": sp.name, "color": sp.color}
+		out.append(l)
+	return out
 
 func _start() -> void:
 	t = 0.0; shown = 0.0; wait = 0.0

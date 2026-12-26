@@ -163,6 +163,8 @@ func load_skin(id: String, base: String, dir: String, prefix: String, alias: Dic
 	chars[id] = {"sheet": sheet, "portraits": por, "cutin": cut, "base": base}
 
 ## 버스트 컷인 그림: <path>-cutin.png (+ 선택 -cutin.json {density, frameWidth, frameHeight, fps, frames, eye, cols}).
+## 이야기가 있는 그림(시작과 끝 자세가 다르다)은 seq [[칸, 초], …] 로 한 번만 재생하고, 끝나면 마지막 hold 칸(기본 1)을 되풀이한다.
+## 그 밖의 연출 값(close·hit·u·name·fade)은 scenes/cutin.gd 위쪽 설명을 본다.
 ## frames 가 있으면 가로로 이어 붙인 칸들(반복 재생, cols 가 있으면 그 칸마다 줄을 바꾼다), 없으면 한 장.
 ## eye: 그림 안 눈 사이 위치(그림 픽셀). 없으면 가운데·위에서 1/3. 그림이 없으면 {}
 func load_cutin(path: String) -> Dictionary:
@@ -177,8 +179,21 @@ func load_cutin(path: String) -> Dictionary:
 	var fw: float = float(m.get("frameWidth", tex.get_width() / (cols if cols > 0 else n)))
 	var fh: float = float(m.get("frameHeight", tex.get_height()))
 	var eye: Array = m.get("eye", [fw / 2.0, fh / 3.0])
-	return {"tex": tex, "n": n, "cols": cols, "fw": fw, "fh": fh, "fps": float(m.get("fps", 12)), "density": float(m.get("density", 2)),
+	var nm: Array = m.get("name", [-62.0, 0.22])
+	return {"seq": m.get("seq", []), "hold": maxi(1, int(m.get("hold", 1))), "close": str(m.get("close", "")), "hit": float(m.get("hit", 0.0)),
+		"u": float(m.get("u", 52.0)), "name": Vector2(float(nm[0]), float(nm[1])), "fade": float(m.get("fade", 0.0)), "tex": tex, "n": n, "cols": cols, "fw": fw, "fh": fh, "fps": float(m.get("fps", 12)), "density": float(m.get("density", 2)),
 		"eye": Vector2(float(eye[0]), float(eye[1]))}
+
+## 컷인 시작부터 t 초일 때의 칸 번호
+static func cutin_frame(cut: Dictionary, t: float) -> int:
+	if int(cut.n) <= 1: return 0
+	var seq: Array = cut.seq
+	if seq.is_empty(): return int(t * float(cut.fps))
+	for s in seq:
+		if t < float(s[1]): return int(s[0])
+		t -= float(s[1])
+	var h: int = mini(int(cut.hold), seq.size())
+	return int(seq[seq.size() - h + int(t * float(cut.fps)) % h][0])
 
 ## 컷인 i 번째 칸 (그림 픽셀)
 static func cutin_src(cut: Dictionary, i: int) -> Rect2:
