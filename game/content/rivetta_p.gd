@@ -394,7 +394,7 @@ func _update_escort(g, p, dt: float) -> void:
 ## 도착점: 그 순간의 빠르기에 비례한 거리 (저속이면 짧게, 에이스 타임이나 가속 구역에서는 멀리)
 func dash_target(_g, p, to: Vector2) -> Vector2:
 	if to == p.dash_from: return to
-	var sp: float = (p.def.stats.focus_speed if p.kit.hold else p.def.stats.speed) * p.zone_sp * p.kit_sp * p.mods.spd
+	var sp: float = (p.def.stats.focus_speed if p.kit.hold else p.def.stats.speed) * p.zone_sp * p.kit_sp * p.mods.spd * p.cm.slow
 	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * clampf(sp / ROLL.base, ROLL.lo, ROLL.hi)
 
 func on_dash(g, p) -> void:

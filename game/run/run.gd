@@ -10,6 +10,9 @@ const Pat = preload("res://game/run/patterns.gd")
 const Shop = preload("res://game/content/shop.gd")
 const Loot = preload("res://game/content/loot.gd")
 const Relics = preload("res://game/content/relics.gd")
+const Waves = preload("res://game/content/waves.gd")
+const WaveMove = preload("res://game/run/wavemove.gd")
+const Envs = preload("res://game/content/envs.gd")
 
 class Bullet:
 	var id := 0
@@ -161,6 +164,9 @@ class Player:
 	var contact_t := 0.0           # 대시가 끝난 뒤 적 몸에 닿아도 맞지 않는 남은 시간
 	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
+	var env_fast := 0.0            # 마법 고리를 지난 뒤 공격이 빨라진 남은 시간 (envs.gd)
+	var bub := false               # 물거품에 싸였다: 탄 하나를 대신 맞는다 (envs.gd. 웨이브가 끝나면 터진다)
+	var cm := {"dash_cd": 1.0, "slow": 1.0, "charge": 1.0, "inv": 0.0}   # 저주가 거는 배율 (강화 배율 mods 와 따로 둔다: 섞으면 카드가 저주를 덮어쓴다)
 	var curses: Array = []         # 받은 저주 id (갈림길의 위험한 거래. 그 판 끝까지)
 	var rerolls := 0               # 남은 다시 뽑기·제외 (자기 화면에서만 쓴다)
 	var banish := 0
@@ -222,7 +228,10 @@ var run_worlds := {}         # 이번 런에 나온 세계 id 전부 (비우지 
 var phase := "intro"
 var pt := 0.0
 var queue: Array = []
-var spawner = null
+var spawner = null             # 나오는 중인 무리: { u 적 목록(waves.gd units), i 다음 차례, t 흐른 시간, ids 목록 번호 → 적 id }
+var env := {}                  # 구역 환경 기믹 (envs.gd): { id, t, on, items, n, next }. 웨이브 중에만 켜진다
+var env_wind := 0.0            # 옆바람: 기체와 적 탄을 옆으로 미는 빠르기(px/s). 양쪽에서 각자 구한다
+var env_slow: Array = []       # 적 탄이 느려지는 자리 [Rect2, 배율]. 양쪽에서 각자 구한다
 var wave_t := 0.5
 var ended := ""
 var god := false
@@ -401,6 +410,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	_update_tstop()
 	if auth: _update_director()
 	else: pt += dt
+	Envs.update(self)
 	if ended != "": return
 	if bslow_t > 0.0: bslow_t -= dt
 	for d in decoys:
@@ -474,7 +484,7 @@ func begin_zone() -> void:
 		seen_worlds[world.id] = true
 		run_worlds[world.id] = true
 	if not (rush and not is_final): pick_zone_boss()
-	queue = [] if is_final or rush else Content.pick_waves(rng, zone, C.WAVES_PER_ZONE)
+	queue = [] if is_final or rush else Content.pick_waves(rng, world.id, C.WAVES_PER_ZONE)
 	mid_done = is_final
 	_enter_zone()
 	out.append(["z", zone, world.id, zone_boss.id])
@@ -531,6 +541,7 @@ func _enter_zone() -> void:
 	phase = "intro"
 	pt = 0.0
 	for p in players: p.ward = int(p.up.get("ward", 0))
+	Envs.enter(self)
 	emit("zoneStart", world)
 
 func _update_director() -> void:
@@ -563,19 +574,18 @@ func _update_director() -> void:
 		"waves":
 			if spawner != null:
 				var s: Dictionary = spawner
-				s.t -= dt
-				if s.t <= 0.0:
-					_spawn_wave_enemy(s.w, s.i, s)
+				s.t += dt
+				while s.i < s.u.size() and s.u[s.i].t <= s.t:
+					_spawn_unit(s, s.u[s.i])
 					s.i += 1
-					s.t += s.w.gap
-				if s.i >= s.w.n:
+				if s.i >= s.u.size():
 					spawner = null
 					wave_t = 4.2
 			else:
 				wave_t -= dt
 				# 화면이 비면 다음 웨이브를 당겨 온다
 				# 구역 중간 강화: 정해진 수의 웨이브가 끝나고 화면이 비면 한 번 고른다
-				if not mid_done and queue.size() <= C.WAVES_PER_ZONE - C.PICK.mid_after and foes.is_empty() and wave_t < 3.4:
+				if not mid_done and queue.size() <= C.WAVES_PER_ZONE - C.PICK.mid_after and foes_clear() and wave_t < 3.4:
 					mid_done = true
 					clear_all()
 					# 중간보스가 있는 세계면 먼저 중간보스, 쓰러뜨린 뒤에 강화를 고른다
@@ -587,10 +597,10 @@ func _update_director() -> void:
 					else:
 						_end("midPick")
 					return
-				if wave_t <= 0.0 or (foes.is_empty() and wave_t < 3.4):
+				if wave_t <= 0.0 or (foes_clear() and wave_t < 3.4):
 					if queue.size() > 0:
-						spawner = {"w": queue.pop_front(), "i": 0, "t": 0.0, "base_x": 36.0 + rng.randf() * (W - 72.0)}
-					elif foes.is_empty() or wave_t < -5.0:
+						spawner = {"u": Waves.units(queue.pop_front(), rng, zone), "i": 0, "t": 0.0, "ids": {}}
+					elif foes_clear() or wave_t < -5.0:
 						phase = "warn"; pt = 0.0
 						emit("bossWarn")
 						out.append(["w"])
@@ -720,7 +730,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var ax: float = mv.x
 			var ay: float = mv.y
 			var foc: bool = ctrl.focus and not p.deny_focus
-			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.kit_sp * p.mods.spd
+			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.kit_sp * p.mods.spd * p.cm.slow
 			if ice > 0.0:
 				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
 				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag * p.zone_sp / dt
@@ -791,6 +801,7 @@ func _ctrl_zone(p: Player) -> void:
 		if b.nodash: p.deny_dash = true
 		# 1 보다 작으면 느려지는 구역(발레리의 서행 칙령)
 		p.zone_sp = minf(p.zone_sp, b.speed) if b.speed < 1.0 else maxf(p.zone_sp, b.speed)
+	p.zone_push.x += env_wind
 	_frost_step(p)
 
 ## 서리 누적 (보스의 frost 페이즈, 로키): 가만히 있으면 몸에 서리가 쌓여 느려지고, 움직이면 녹는다. 대시하면 한 번에 많이 털린다.
@@ -849,7 +860,7 @@ func _start_dash(p: Player, dir: Vector2, free := false) -> void:
 	dir = dir.normalized()
 	_dash_setup(p)
 	p.dodge_n = 0
-	if not free: p.dash_cd = C.DASH.cd * p.mods.dash_cd
+	if not free: p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd
 	p.dash_from = Vector2(p.x, p.y)
 	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - C.SPRITE_H * 0.45))
 	# 캐릭터가 도착점을 바꿀 수 있다 (강화). 바뀐 도착점은 상대에게도 그대로 간다
@@ -970,25 +981,42 @@ func target_for(x: float, y: float) -> Player:
 	return best
 
 # ══ 적
-func _spawn_wave_enemy(w: Dictionary, i: int, s: Dictionary) -> void:
-	var x := W / 2
-	match w.x:
-		"col": x = s.base_x
-		"rand": x = 20.0 + rng.randf() * (W - 40.0)
-		"spread": x = 40.0 + (i * (W - 80.0)) / (w.n - 1) if w.n > 1 else W / 2
-	var e := spawn_enemy(w.e, x, -16.0, w.move, "", false)
-	match w.move:
-		"drift":
-			e.v = {"bx": x, "sp": (34.0 if w.e == "c" else 46.0) + rng.randf() * 12.0, "ph": rng.randf() * TAU}
-		"dive":
-			e.v = {"ty": 56.0 + rng.randf() * 90.0, "stay": 5.5}
-		"sweep":
-			var dir := -1.0 if i % 2 else 1.0
-			e.x = -14.0 if dir > 0 else W + 14.0
-			e.v = {"dir": dir, "by": 50.0 + rng.randf() * 100.0 + i * 5.0}
-			e.y = e.v.by
-			e.tx = e.x; e.ty = e.y
+## 무리(spawner)의 적 하나 u 를 낸다 (content/waves.gd 의 units)
+func _spawn_unit(s: Dictionary, u: Dictionary) -> void:
+	if u.has("lane"):
+		beam(u.x, u.y, -PI / 2.0, {"warn": u.lane, "life": 0.0, "width": 16.0, "color": "ff9a5a", "noflash": true})
+		return
+	var v: Dictionary = u.v.duplicate()
+	v.m = u.m
+	var x: float = u.x
+	var y: float = u.y
+	if u.has("from"):   # 이 적의 자리에서 나온다. 이미 쓰러졌으면 나오지 않는다
+		var src = foe_by(s.ids.get(u.from, 0))
+		if src == null: return
+		x = src.x; y = src.y
+		efx("efx-gather-" + efx_col(Color(world.bg[3])), x, y, {"sc": 0.7})
+	if u.has("lead"): v.l = s.ids.get(u.lead, 0)
+	if u.m in ["post", "line", "zig", "swoop"]:
+		if not v.has("x0") or u.has("from"): v.x0 = x
+		if not v.has("y0") or u.has("from"): v.y0 = y
+	var e := spawn_enemy(u.e, x, y, "wv", "", false)
+	e.v = {"wv": v}
+	if u.has("hpk"):
+		e.hp *= u.hpk; e.mx = e.hp
+	if u.get("prize", false): e.v.prize = true
+	s.ids[u.i] = e.id
 	announce_enemy(e)
+
+## 살아 있는 적 (없으면 null)
+func foe_by(id: int) -> Foe:
+	var e: Foe = _foe_by_id.get(id)
+	return null if e == null or e.dead else e
+
+## 화면에 남은 적이 없나 (구역 환경 기믹의 물건은 세지 않는다)
+func foes_clear() -> bool:
+	for e in foes:
+		if not e.dead and not e.def.get("env", false): return false
+	return true
 
 ## 새 적을 게스트에게 알린다. 위치를 다 정한 뒤에 부른다.
 func announce_enemy(e: Foe) -> void:
@@ -1008,7 +1036,7 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	_fid += 1
 	e.id = _fid
 	e.key = key
-	e.def = w.enemies[key]
+	e.def = Envs.FOES[key] if Envs.FOES.has(key) else w.enemies[key]
 	e.x = x; e.y = y; e.tx = x; e.ty = y
 	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
@@ -1065,6 +1093,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 
 func _move_enemy(e: Foe) -> bool:
 	match e.move:
+		"wv": return WaveMove.step(self, e)   # 웨이브 배치의 움직임
 		"drift":      # 흔들리며 아래로 지나간다
 			e.y += e.v.sp * dt
 			e.x = e.v.bx + sin(e.t * 1.5 + e.v.ph) * 10.0
@@ -1358,6 +1387,12 @@ func add_decoy(x: float, y: float, t: float) -> Dictionary:
 func kill(e: Foe, owner := -1) -> void:
 	# 보스가 부른 졸개(move "hold")는 점수·하트·버스트 게이지를 주지 않는다 (보스를 오래 두고 불러내 쌓지 못하게)
 	var summon: bool = e.move == "hold"
+	if e.def.get("env", false):   # 구역 환경의 물건 (복주머니·포자 주머니): 처치로 치지 않고 제 효과만 낸다
+		e.dead = true
+		_foe_by_id.erase(e.id)
+		out.append(["g", e.id])
+		Envs.broke(self, e, owner)
+		return
 	if not summon: score += e.def.score
 	if e.boss:
 		# 보스는 바로 사라지지 않는다: 쓰러진 채 남았다가 대화 뒤에 물러난다
@@ -1384,7 +1419,9 @@ func kill(e: Foe, owner := -1) -> void:
 	if e.def.has("death") and e.y < H * 0.68: e.def.death.call(self, e)
 	emit("kill", e, owner)
 	out.append(["k", e.id])
-	if not summon and rng.randf() < C.HEART.chance * dep.heart: _drop_heart(e.x, e.y)
+	Envs.on_kill(self, e)
+	if e.v.get("prize", false): Envs.prize(self, e.x, e.y)   # 도망치는 돈주머니
+	elif not summon and rng.randf() < C.HEART.chance * dep.heart: _drop_heart(e.x, e.y)
 
 # ══ 하트: 일반 적이 가끔 떨어뜨린다. 주우면 체력 1 회복, 가득이면 점수
 func _drop_heart(x: float, y: float) -> void:
@@ -1581,6 +1618,10 @@ func _update_bullets() -> void:
 				b.halt = 0.0
 		if bslow_t > 0.0: mv *= 1.0 - bslow_k
 		var wx: float = b.wx
+		if not env_slow.is_empty():
+			for z in env_slow:
+				if z[0].has_point(Vector2(b.x, b.y)): mv *= z[1]
+		if env_wind != 0.0: wx += env_wind * C.ENV.wind_bullet
 		if b.cap_t > 0.0:   # 붙들린 탄: 정한 빠르기까지만 간다 (제 빠르기는 그대로라 풀리면 다시 달린다)
 			b.cap_t -= bd
 			mv = minf(mv, b.cap)
@@ -1775,7 +1816,7 @@ func _local_hit(bullet_id: int, what := "") -> void:
 	if what != "" and _evade(p, what): return
 	if auth: hit_player(p)
 	else:
-		p.inv = C.INV_TIME + p.mods.inv
+		p.inv = inv_time(p)
 		req.append(["hit", bullet_id])
 
 ## 캐릭터의 피격 훅: 캐릭터 스크립트에 on_hit(g, p, src) -> bool 이 있고 참을 돌려주면 이번 피격은 없던 일이 된다.
@@ -1786,6 +1827,13 @@ func _evade(p: Player, src) -> bool:
 func hit_player(p: Player) -> void:
 	if dead: return
 	if app != null and app.dbg.god: return   # 콘솔 /god
+	if p.bub:   # 물거품(구역 환경)이 대신 맞는다
+		p.st.ward += 1
+		out.append(["ve", 0, "bubpop", p.idx])
+		Envs.apply(self, 0, "bubpop", p.idx)
+		for b in bul:
+			if Vector2(b.x - p.x, b.y - p.y).length() < C.HIT_CLEAR_RADIUS * 0.6: clear_bullet(b, -2)
+		return
 	# 수호 결계는 코옵에서 공용이다: 자기 것이 없으면 동료의 결계가 대신 맞는다
 	var wp: Player = p
 	if wp.ward <= 0:
@@ -1795,7 +1843,7 @@ func hit_player(p: Player) -> void:
 		# 수호 결계가 대신 맞는다: 체력은 그대로, 무적과 탄 지우기는 똑같이
 		wp.ward -= 1
 		p.st.ward += 1
-		p.inv = C.INV_TIME + p.mods.inv
+		p.inv = inv_time(p)
 		_ward_fx(p)
 		var wr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
 		for b in bul:
@@ -1804,7 +1852,7 @@ func hit_player(p: Player) -> void:
 		return
 	lives -= 1
 	p.st.hit += 1
-	p.inv = C.INV_TIME + p.mods.inv
+	p.inv = inv_time(p)
 	_hit_fx(p)
 	var cr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
 	for b in bul:
@@ -1835,7 +1883,7 @@ func _all_down() -> void:
 func gain(p: Player, v: float, kit := false) -> void:
 	if not kit and p.def.get("gauge_kit_only") == true: return
 	var was := p.gauge
-	p.gauge = min(100.0, p.gauge + v * p.mods.charge * dep.charge)
+	p.gauge = min(100.0, p.gauge + v * p.mods.charge * p.cm.charge * dep.charge)
 	if was < 100.0 and p.gauge >= 100.0 and p.local: emit("gaugeFull")
 
 # ══ 플레이어 탄
@@ -2063,13 +2111,30 @@ func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 	return out_
 
 ## 강화 고르기 화면의 고른 것을 적용한다 (양쪽에서 같은 id 로 부른다).
-## 갈림길: "ev:rest" 쉼터(목숨 +1, 호스트가 정한다), "ev:deal:<저주 id>" 위험한 거래(저주를 받고 강화를 하나 더 고른다. 아직 고르는 중)
+## 갈림길: "ev:rest" 쉼터(목숨 +1, 호스트가 정한다), "ev:deal:<저주 id>" 위험한 거래(저주를 받고 강화를 하나 더 고른다. 아직 고르는 중),
+## "ev:cleanse:<저주 id>" 정화, "ev:supply" 보급, "ev:trade" 교환소의 값, "ev:done" 마침. 대장간은 그 카드의 id 를 그대로 보낸다
 func apply_upgrade(p: Player, id: String) -> void:
 	if id == "ev:rest":
 		if auth and lives < max_lives:
 			lives += 1
 			out.append(["hl", lives])
 			emit("heal", p)
+		p.set_meta("chose", pick_n)
+		return
+	if id == "ev:done":     # 갈림길을 마쳤다 (고른 것은 이미 적용했다)
+		p.set_meta("chose", pick_n)
+		return
+	if id == "ev:trade":    # 교환소의 값: 목숨 하나 (혼자서만. 고른 보스 카드가 바로 뒤에 온다)
+		lives = maxi(1, lives - 1)
+		return
+	if id == "ev:supply":
+		p.rerolls += 1
+		p.banish += 1
+		p.gauge = 100.0
+		p.set_meta("chose", pick_n)
+		return
+	if id.begins_with("ev:cleanse:"):
+		lift_curse(p, id.substr(11))
 		p.set_meta("chose", pick_n)
 		return
 	if id.begins_with("ev:deal:"):
@@ -2098,12 +2163,29 @@ func add_curse(p: Player, cid: String) -> void:
 	if cu.is_empty(): return
 	p.curses.append(cid)
 	p.picked.append("저주: " + cu.name)
-	match cid:
-		"dash_cd": p.mods.dash_cd *= cu.v
-		"slow": p.mods.spd *= cu.v
-		"charge": p.mods.charge *= cu.v
-		"inv": p.mods.inv -= C.INV_TIME * cu.v
+	_curse_mods(p)
 	emit("curse", cu, p)
+
+## 저주 하나를 푼다 (갈림길의 정화)
+func lift_curse(p: Player, cid: String) -> void:
+	if not p.curses.has(cid): return
+	p.curses.erase(cid)
+	for c in C.CURSES:
+		if c.id == cid: p.picked.append("정화: " + c.name)
+	_curse_mods(p)
+	emit("heal", p)
+
+## 가진 저주로 배율(cm)을 다시 셈한다
+func _curse_mods(p: Player) -> void:
+	p.cm = {"dash_cd": 1.0, "slow": 1.0, "charge": 1.0, "inv": 0.0}
+	for c in C.CURSES:
+		if not p.curses.has(c.id) or not p.cm.has(c.id): continue
+		if c.id == "inv": p.cm.inv = C.INV_TIME * c.v
+		else: p.cm[c.id] = c.v
+
+## 맞은 뒤 무적 시간
+func inv_time(p: Player) -> float:
+	return C.INV_TIME + p.mods.inv - p.cm.inv
 
 ## 위험한 거래에서 받을 저주: 아직 없는 것 중 하나 (판의 시드·구역·사람으로 정해져 양쪽이 같다). 다 받았으면 빈 문자열
 func deal_curse(p: Player) -> String:
@@ -2194,6 +2276,8 @@ func apply_event(e: Array) -> void:
 		"bh": _apply_hold(e[1], e[2], e[3])
 		"rl": if e[1] < players.size(): Relics.on_net(self, players[e[1]], e[2], e[3])   # 보스 카드의 장면
 		"F": _efx_local(e[1], e[2], e[3], e[4])
+		"vs": Envs.put(self, e[1])                 # 구역 환경: 물건이 생김
+		"ve": Envs.apply(self, e[1], e[2], e[3])   # 구역 환경: 물건에 일어난 일
 		"S": emit("sfx", e[1], [e[2], e[3]])   # 호스트 패턴의 효과음 (sfx net)
 		"Z": _tstop_local(e[1], e[2], e[3], e[4])
 		"an": announce(e[1], e[2], e[3])
@@ -2207,7 +2291,7 @@ func apply_event(e: Array) -> void:
 		"f":
 			var w = Content.world(e[2])
 			var f := Foe.new()
-			f.id = e[1]; f.key = e[3]; f.def = w.enemies[e[3]]
+			f.id = e[1]; f.key = e[3]; f.def = Envs.FOES[e[3]] if Envs.FOES.has(e[3]) else w.enemies[e[3]]
 			f.x = e[4]; f.y = e[5]; f.tx = f.x; f.ty = f.y
 			f.r = f.def.r
 			f.nohome = f.def.get("nohome", false)
@@ -2297,7 +2381,7 @@ func apply_event(e: Array) -> void:
 		"ph":
 			var p: Player = players[e[1]]
 			lives = e[2]
-			p.inv = C.INV_TIME + p.mods.inv
+			p.inv = inv_time(p)
 			_hit_fx(p)
 			emit("playerHit", p)
 			if lives <= 0: _all_down()
@@ -2317,7 +2401,7 @@ func apply_event(e: Array) -> void:
 		"pw":
 			var wp: Player = players[e[1]]
 			players[e[3] if e.size() > 3 else e[1]].ward = e[2]
-			wp.inv = C.INV_TIME + wp.mods.inv
+			wp.inv = inv_time(wp)
 			_ward_fx(wp)
 		"m":
 			ended = ""

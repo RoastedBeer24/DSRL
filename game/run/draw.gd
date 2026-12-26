@@ -3,6 +3,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Relics = preload("res://game/content/relics.gd")
+const Envs = preload("res://game/content/envs.gd")
 
 # 빛 번짐(블룸) 층. main 이 ui.glow 를 넣어 준다. 여기 쌓인 것은 더하기 합성 층에 그려져 본체 아래에서 빛난다.
 #   항목: [텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, Color] 또는 Callable(c) (선 같은 것을 직접 그린다)
@@ -238,11 +239,14 @@ static func field(c: CanvasItem, g) -> void:
 	Relics.BX.off = off
 	if Relics.BX.D == null: Relics.BX.D = load("res://game/run/draw.gd")   # 서로 부르는 사이라 여기서 넘겨준다
 	Relics.draw_under(c, g)
+	if Envs.D == null: Envs.D = load("res://game/run/draw.gd")
+	Envs.draw_under(c, g)
 	_foes(c, g)
 	for s in g.shots: s.draw.call(c, s)
 	Relics.draw(c, g)
 	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
+	Envs.draw_over(c, g)
 	for f in g.fx:
 		if not f.has("b"): fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
 	_efx(c, g, false)
@@ -396,6 +400,10 @@ static func _foes(c: CanvasItem, g) -> void:
 ## 적 하나 (시간 정지 중 시전자를 잿빛 위에 다시 그릴 때도 쓴다)
 static func _foe(c: CanvasItem, g, e) -> void:
 	_foe_status(c, g, e)
+	if not e.boss and e.def.has("fx"):   # 구역 환경의 물건: 이펙트 시트로 그린다 (envs.gd)
+		var fs: Dictionary = g.A.fx[e.def.fx]
+		fx_frame(c, fs, loop_frame(g, fs, e.id * 3), e.x, e.y, 1.0, Color(1.8, 1.8, 1.8) if e.flash > 0.0 else Color.WHITE)
+		return
 	if not e.boss:
 		var s: Dictionary = g.A.enemies[e.def.spr]
 		var t: Texture2D = s.white if e.flash > 0.0 else s.tex

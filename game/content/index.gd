@@ -1,6 +1,8 @@
 # 콘텐츠 등록. 세계나 캐릭터를 추가하면 아래 목록에 한 줄을 넣는다.
 extends RefCounted
 
+const Waves = preload("res://game/content/waves.gd")
+
 const WORLD_SCRIPTS := [
 	preload("res://game/content/worlds/youkai.gd"),
 	preload("res://game/content/worlds/fantasy.gd"),
@@ -232,21 +234,6 @@ static func lockables() -> Array:
 static func common_upgrades() -> Array:
 	return Common.list()
 
-# 웨이브 틀 (임시). e: 세계의 적 칸(a 약한 적, b 버티는 적, c 중간 적), n 수, move 움직임, gap 등장 간격(초), x 배치.
-const WAVES := [
-	{"e": "a", "n": 6, "move": "drift", "gap": 0.42, "x": "col"},
-	{"e": "a", "n": 8, "move": "drift", "gap": 0.3, "x": "rand"},
-	{"e": "c", "n": 5, "move": "sweep", "gap": 0.55, "x": "lr"},
-	{"e": "b", "n": 2, "move": "dive", "gap": 0.7, "x": "spread"},
-	{"e": "b", "n": 3, "move": "dive", "gap": 0.6, "x": "spread"},
-	{"e": "c", "n": 4, "move": "drift", "gap": 0.5, "x": "spread"},
-]
-
-## 구역 하나에 쓸 웨이브 목록. 뒤 구역일수록 수가 늘어난다.
-static func pick_waves(rng: RandomNumberGenerator, zone: int, count: int) -> Array:
-	var out: Array = []
-	for i in count:
-		var w: Dictionary = (WAVES[0] if i == 0 else WAVES[rng.randi() % WAVES.size()]).duplicate()   # 첫 웨이브는 가장 쉬운 것으로
-		w.n += int(zone * (0.5 if w.e == "b" else 1.5))
-		out.append(w)
-	return out
+## 구역 하나에 쓸 웨이브 이름 목록 (배치는 waves.gd). wid 는 그 구역의 세계 id
+static func pick_waves(rng: RandomNumberGenerator, wid: String, count: int) -> Array:
+	return Waves.pick(rng, count, wid)

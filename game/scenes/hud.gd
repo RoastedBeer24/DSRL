@@ -2,6 +2,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Envs = preload("res://game/content/envs.gd")
 const Story = preload("res://game/core/story.gd")
 
 static func draw(app, g, play) -> void:
@@ -31,7 +32,7 @@ static func draw(app, g, play) -> void:
 		var col: Color = (Color.WHITE if int(g.time * 6.0) % 2 == 1 else Color("ff8ab8")) if full else (C.P_COLORS[q.idx] if coop else Color("5fb4ff"))
 		ui.rect(x0, gy, roundf(w0 * q.gauge / 100.0), 4, col)
 	# 대시: 다시 쓸 수 있을 때까지 차오르는 작은 막대
-	var dk: float = 1.0 - clamp(p.dash_cd / (C.DASH.cd * p.mods.dash_cd), 0.0, 1.0)
+	var dk: float = 1.0 - clamp(p.dash_cd / (C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd), 0.0, 1.0)
 	# 대시 금지 구역 안에서는 붉게 잠긴다 (금지된 대시를 누르면 깜빡인다)
 	var lock: bool = p.deny_dash
 	var lk: bool = lock and (p.deny_t <= 0.0 or int(g.time * 20.0) % 2 == 0)
@@ -84,6 +85,9 @@ static func draw(app, g, play) -> void:
 	if p.gauge >= 100.0 and g.phase != "intro":
 		var hint: String = ("버스트 준비 · 화면 두 번 누르기" if app.save.d.touch.double_tap else "버스트 준비") if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
+
+	var eh: Array = Envs.hint(g)   # 구역 환경 기믹 한 줄
+	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else 20, {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
 
 	match g.phase:
 		"intro":

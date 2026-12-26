@@ -681,9 +681,10 @@ func test(cmd: String) -> void:
 			g.boss = null
 			g.clear_all()
 			g.world = wz
-			g.queue = preload("res://game/content/index.gd").pick_waves(g.rng, g.zone, C.WAVES_PER_ZONE)
+			g.queue = preload("res://game/content/index.gd").pick_waves(g.rng, wz.id, C.WAVES_PER_ZONE)
 			g.mid_done = false
 			g._enter_zone()
+			g.out.append(["z", g.zone, wz.id, g.zone_boss.id if not g.zone_boss.is_empty() else ""])
 		return
 	if cmd.begins_with("layers"):   # 보스 패턴 겹 수를 정한다 (예: layers2). layers- 는 구역대로
 		g.layer_force = int(cmd.substr(6)) if cmd.length() > 6 and cmd.substr(6) != "-" else -1
@@ -738,6 +739,27 @@ func test(cmd: String) -> void:
 			g.foes.clear()
 			g.boss = null
 			g.begin_zone()
+		var wv when wv.begins_with("wave-"):   # 이 배치만 바로 (예: wave-do_dance. 이름은 content/waves.gd)
+			for e in g.foes: e.dead = true
+			g.spawner = null
+			g.queue.clear()
+			for i in C.WAVES_PER_ZONE: g.queue.append(wv.trim_prefix("wave-"))
+			g.phase = "waves"
+			g.pt = 0.0
+			g.wave_t = 0.0
+		var wy when wy.begins_with("ways-"):   # 다음 갈림길에 이 길들만 (예: ways-forge+trade+rift)
+			g.set_meta("ways", Array(wy.trim_prefix("ways-").split("+")))
+		"envtouch":   # 구역 환경의 물건들을 기체 자리로 옮긴다 (쏘아 맞히는 주머니는 바로 터뜨린다)
+			for it in g.env.get("items", []):
+				if it.k == "spot": preload("res://game/content/envs.gd")._ev(g, it, "lock", [g.me.x, g.me.y])
+				it.x = g.me.x
+				it.y = g.me.y
+			for e in g.foes:
+				if e.def.get("env", false) and not e.dead: g.hurt(e, 99999.0, 0)
+		"midpick":   # 구역 중간 강화 화면을 바로 (갈림길까지)
+			for e in g.foes: e.dead = true
+			g._end("midPick")
+		var cz when cz.begins_with("curse-"): g.add_curse(g.me, cz.trim_prefix("curse-"))
 		"fork":   # 마지막 일반 구역을 마친 것처럼 갈림길을 연다 (히든 세계는 조건 없이 전부)
 			g.zone = C.ZONES - 1
 			for e in g.foes: e.dead = true
@@ -786,6 +808,7 @@ func test(cmd: String) -> void:
 			g._start_dash(g.me, Vector2.RIGHT)
 		"fill": g.me.gauge = 100.0
 		"empty": g.me.gauge = 0.0
+		"weak": g.me.mods.dmg = 0.01   # 공격이 거의 안 통한다 (적의 배치·움직임을 오래 볼 때)
 		"heart": g._drop_heart(g.me.x, g.me.y - 60.0)
 		"hurt":   # 체력 1 깎기 (무적은 그대로)
 			g.lives = max(1, g.lives - 1)
