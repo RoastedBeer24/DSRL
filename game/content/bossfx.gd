@@ -15,6 +15,7 @@ const C = preload("res://game/core/cfg.gd")
 const T_SHIP = preload("res://assets/bosses/valerie-ship.png")
 const T_SEAL = preload("res://assets/bosses/valerie-seal.png")
 const T_HAND = preload("res://assets/bosses/loki-hand.png")
+const T_SHARD = preload("res://assets/bosses/bulgasari-shard.png")
 const UP := -PI / 2.0
 static var off := Vector2.ZERO   # 화면 흔들림 (relics.gd draw 가 draw.gd 의 값을 넘긴다)
 static var D = null              # game/run/draw.gd (빛 고리·광선·띠 도구). draw.gd 가 그리기 전에 넣어 준다
@@ -1237,12 +1238,12 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 			var lv: int = r.get("lv", 0)
 			var q := Vector2(p.x, p.y - 2.0)
 			var hot: float = maxf(0.0, 1.0 - (t - r.get("pop", -9.0)) / 0.6)
-			var iron := Color("6a5a62").lerp(Color("ff7a4a"), hot)
-			c.draw_arc(q, 25.0, UP - 0.2 - 0.5 * lv, UP + 0.2 + 0.5 * lv, 40, Color(iron, 0.8), 2.0)
 			for i in range(-lv, lv + 1):
-				var v := Vector2.from_angle(UP + i * 0.5)
-				var s := v.orthogonal() * 2.0
-				c.draw_primitive(PackedVector2Array([q + v * 25.0 + s, q + v * (32.0 + 2.0 * hot), q + v * 25.0 - s]), PackedColorArray([Color(iron, 0.9), Color("ffd0c0", 0.9), Color(iron, 0.9)]), PackedVector2Array())
+				var a: float = UP + i * 0.42
+				var sz: Vector2 = T_SHARD.get_size() * (0.27 + 0.05 * hot)
+				c.draw_set_transform(q + Vector2.from_angle(a) * (27.0 + 2.0 * hot) + D.off, a + PI / 2.0, Vector2.ONE)
+				c.draw_texture_rect(T_SHARD, Rect2(-sz / 2.0, sz), false, Color(1.0 + 0.9 * hot, 1.0 + 0.2 * hot, 1.0, 0.95))
+			c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 		"tsuzura2":
 			var y: float = r.get("y", p.y - n.dy)
 			var sh: float = r.get("sh", 0.0)

@@ -4,7 +4,7 @@
 #         뼈살이 앞으로 꿰뚫음 → 살살이 둘레의 탄 지움 → 피살이 피해가 이어짐 → 숨살이 버스트 충전) /
 #       대시 초승달 작두(지나간 길을 벤다) /
 #       버스트 '서천꽃밭'(신당 문이 열리고 꽃밭이 아래에서 위로 물결친다. 닿은 탄은 꽃잎이 되고, 끝에 멸망꽃이 피었다 지며 큰 피해).
-# 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 그림은 assets/characters/bari-*.png, 이펙트는 bari-bloom·bari-doom·bari-cut.
+# 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 그림은 assets/characters/bari-*.png, 이펙트는 bari-bloom·bari-doom·bari-cut(베기)·bari-tide(꽃 물결)·bari-portal(신당 문 안)·bari-chime(방울 소리)·bari-seed(씨앗)·strip-silk(천의 결).
 # 양쪽 화면에서 똑같이 돈다: 모습은 각자 그리고 피해·상태는 g.hurt·g.stun·g.vuln 이 호스트에서만 준다.
 extends RefCounted
 
@@ -43,6 +43,9 @@ const BREATH := {"gauge": 9.0, "dmg": 22.0, "r": 48.0}                 # 숨살�
 const JAKDU := {"w": 15.0, "dmg": 30.0}
 # ── 버스트 서천꽃밭 (임시값). open 초에 문이 열리고 gap 초마다 꽃 물결 n 번이 rise 초 동안 아래에서 위로. 끝에 멸망꽃 doom
 const FIELD := {"open": 0.55, "n": 6, "gap": 0.42, "rise": 0.75, "dmg": 37.0, "h": 34.0, "doom": 215.0, "doom_r": 46.0, "doom_t": 0.62, "tail": 0.6}
+
+# 신당 문의 크기: 문지방 높이(그림 바닥에서), 문짝 하나의 폭
+const GATE := {"sill": -13.5, "half": 37.0}
 
 # ── 고유 강화 수치 (임시값)
 const TWIN := {"k": 0.6}                                     # 겹천
@@ -437,6 +440,11 @@ func update(g, p, dt: float) -> void:
 	k.petals = k.petals.filter(func(q): return q.t < 0.9)
 
 # ══ 그리기
+## 비단 무늬(strip-silk)에 곱할 색. 무늬가 어두워지는 만큼 밝힌다
+static func _silk(col: Color, a := 1.0) -> Color:
+	var h := col.lerp(Color.WHITE, 0.16)
+	return Color(h.r * 1.25, h.g * 1.25, h.b * 1.25, a)
+
 ## 날아가는 천: 길을 따라 물결치는 천. 앞이 넓고 뒤로 갈수록 가늘다
 func _draw_cloth(c: CanvasItem, g, s: Dictionary) -> void:
 	var head := Vector2(s.x, s.y)
@@ -446,26 +454,16 @@ func _draw_cloth(c: CanvasItem, g, s: Dictionary) -> void:
 	var long: bool = s.has("long")
 	var w0: float = 8.0 if long else 4.8
 	if n < 2: return
-	var pts := PackedVector2Array()
+	var pts: Array = []
+	var ws: Array = []
+	var cols: Array = []
 	for i in n:
+		var u: float = float(i) / (n - 1)
 		var d: Vector2 = (src[maxi(i - 1, 0)] - src[mini(i + 1, n - 1)]).normalized().orthogonal()
 		pts.append(src[i] + d * sin(i * 1.15 - g.time * 16.0) * minf(i * 1.3, 5.5))
-	for i in n - 1:
-		var u: float = float(i) / (n - 1)
-		var u1: float = float(i + 1) / (n - 1)
-		var col: Color = FIVE[(i / 3) % 5] if long else FIVE[s.col]
-		var d0: Vector2 = (pts[i] - pts[i + 1]).normalized().orthogonal()
-		if d0 == Vector2.ZERO: continue
-		var d1: Vector2 = d0 if i + 2 >= n else (pts[i + 1] - pts[i + 2]).normalized().orthogonal()
-		if d1 == Vector2.ZERO: d1 = d0
-		var tw: float = 0.72 + 0.28 * sin(i * 1.4 - g.time * 13.0)     # 뒤집히는 천의 폭
-		var a: float = w0 * (1.0 - u * 0.65) * tw
-		var b: float = w0 * (1.0 - u1 * 0.65) * (0.72 + 0.28 * sin((i + 1) * 1.4 - g.time * 13.0))
-		var al: float = 1.0 - u * u * 0.8
-		var lit := Color(col.lerp(Color.WHITE, 0.35), al)
-		var dk := Color(col.darkened(0.25), al)
-		c.draw_primitive(PackedVector2Array([pts[i] + d0 * a, pts[i + 1] + d1 * b, pts[i + 1], pts[i]]), PackedColorArray([lit, lit, lit, lit]), PackedVector2Array())
-		c.draw_primitive(PackedVector2Array([pts[i], pts[i + 1], pts[i + 1] - d1 * b, pts[i] - d0 * a]), PackedColorArray([dk, dk, dk, dk]), PackedVector2Array())
+		ws.append(w0 * 2.0 * (1.0 - u * 0.65) * (0.72 + 0.28 * sin(i * 1.4 - g.time * 13.0)))     # 뒤집히는 천의 폭
+		cols.append(_silk(FIVE[(i / 3) % 5] if long else FIVE[s.col], 1.0 - u * u * 0.8))
+	D.ribbon(c, g.A.fx["strip-silk"], pts, ws, cols, -g.time * 40.0)
 	D.light(g, head, 13.0 if long else 9.0, FIVE[s.col], 0.5)
 
 ## 적 아래: 꽃밭의 땅과 신당 문, 대시 길
@@ -494,21 +492,47 @@ func _draw_field(c: CanvasItem, g, p, f: Dictionary) -> void:
 	var op: float = clampf((f.t - FIELD.open + 0.15) / 0.3, 0.0, 1.0)
 	D.light(g, q - Vector2(0, 62.0), 90.0 + 50.0 * op, Color("7ab0ff"), 0.5 * a * op)
 	D.light(g, q - Vector2(0, 40.0), 150.0, Color("ff96b8"), 0.35 * a * op)
-	_img(c, "gate", q, 0.62, Color(1, 1, 1, a), 0.0, Vector2(0.5, 1.0))
-	# 물결: 앞자락은 밝은 꽃빛 띠, 뒤로 꽃잎이 깔린다
+	# 문 안쪽의 서천 가는 길 → 문짝 둘(안으로 열린다) → 문틀. 문짝 위쪽은 처마 뒤로 숨는다
+	var sill: Vector2 = q + Vector2(0.0, GATE.sill)
+	D.fx_frame(c, g.A.fx["bari-portal"], D.loop_frame(g, g.A.fx["bari-portal"]), sill.x, sill.y, 1.0, Color(1, 1, 1, a))
+	var sw: float = 1.0 - pow(1.0 - op, 2.0)
+	for sd in [-1.0, 1.0]: _door(c, sill, sd, sw, a)
+	# 문틀: 빛이 문 안에서 올라오니 지붕은 그늘진다 (앞에 선 기체가 묻히지 않는다)
+	var gt := _tex("gate")
+	var gs: Vector2 = gt.get_size() * 0.5
+	var dk := Color(0.46, 0.46, 0.6, a)
+	var lt := Color(1.0, 0.98, 1.0, a)
+	c.draw_set_transform(q + D.off, 0.0, Vector2.ONE)
+	c.draw_primitive(PackedVector2Array([Vector2(-gs.x / 2.0, -gs.y), Vector2(gs.x / 2.0, -gs.y), Vector2(gs.x / 2.0, 0.0), Vector2(-gs.x / 2.0, 0.0)]), PackedColorArray([dk, dk, lt, lt]),
+		PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), gt)
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	# 꽃 물결: 앞자락이 판정 자리
+	var td: Dictionary = g.A.fx["bari-tide"]
 	for w in f.waves:
 		var y: float = _wave_y(w)
 		var k: float = clampf((FIELD.rise + 0.25 - w.t) / 0.25, 0.0, 1.0) * a
-		var pts: Array = []
-		for i in 13: pts.append(Vector2(-14.0 + i * 24.8, y + sin(i * 0.9 + w.s * 1.7 + g.time * 5.0) * 7.0))
-		D.trail(c, g, pts, 5.0, 5.0, 0.4 * k, 0.4 * k, [Color("ff96b8"), Color("ffc8dc"), Color("fff0f6")], 0.9)
-		for i in 44:
-			var x: float = fposmod(i * 47.3 + w.s * 31.0, C.W)
-			var dy: float = fposmod(i * 23.9, 74.0)
-			var rot: float = i * 1.3 + g.time * 3.0
-			c.draw_set_transform(Vector2(x + sin(g.time * 3.0 + i) * 5.0, y + 6.0 + dy) + D.off, rot, Vector2.ONE * (0.9 - dy * 0.006))
-			c.draw_texture(T_PETAL, -T_PETAL.get_size() / 2.0, Color(FCOL[(i + w.s) % 4].lerp(Color.WHITE, 0.35), (1.0 - dy / 80.0) * k))
+		var flip: float = -1.0 if int(w.s) % 2 else 1.0
+		D.fx_mat(c, td, D.loop_frame(g, td, int(w.s) * 2), Transform2D(0.0, Vector2(flip, 1.0), 0.0, Vector2(C.W / 2.0, y)), Color(1, 1, 1, k))
+
+## 신당 문짝 하나. sd -1 왼쪽 / 1 오른쪽, u 는 열린 정도(0 닫힘 → 1 활짝). 경첩은 바깥쪽이고 안으로 열려 폭이 줄고 끝이 작아진다
+func _door(c: CanvasItem, sill: Vector2, sd: float, u: float, a: float) -> void:
+	var t := _tex("gate-door")
+	var w: float = GATE.half
+	var h: float = w * t.get_height() / t.get_width()
+	var fold: float = lerpf(1.0, 0.2, u)
+	var lit: float = lerpf(0.9, 0.62, u)
+	var hinge := Vector2(sill.x + sd * w, sill.y)
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+	for i in 6:
+		var p := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for e in [[i, 0.0], [i + 1, 0.0], [i + 1, 1.0], [i, 1.0]]:
+			var x: float = e[0] / 6.0                     # 0 경첩 → 1 문 끝
+			var sh: float = 0.16 * u * x                  # 멀어진 만큼 위아래가 준다
+			p.append(hinge + Vector2(-sd * w * fold * x, -h * lerpf(1.0 - sh, sh * 0.35, e[1])))
+			uv.append(Vector2(x, e[1]))
+		var cl := Color(lit, lit, lit, a)
+		c.draw_primitive(p, PackedColorArray([cl, cl, cl, cl]), uv, t)
 
 ## 기체 아래: 씨앗 여덟 칸. 찬 칸은 다음에 필 꽃의 빛을 띤다
 func draw_under(c: CanvasItem, g, p) -> void:
@@ -524,12 +548,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var a: float = -PI / 2.0 + i * TAU / SEED.n + g.time * 0.5
 		var q: Vector2 = o + Vector2.from_angle(a) * r
 		var u: float = clampf(k.seed - i, 0.0, 1.0)
-		c.draw_circle(q, 1.3, Color(1, 1, 1, 0.28))
-		if u <= 0.0: continue
-		c.draw_circle(q, 1.0 + 1.6 * u, Color(col.darkened(0.2), 0.9))
-		if u >= 1.0:
-			c.draw_circle(q, 1.4, Color(1, 1, 1, 0.95))
-			if full: D.light(g, q, 8.0, col, 0.7)
+		var sd: Dictionary = g.A.fx["bari-seed"]
+		if u < 1.0: D.fx_rot(c, sd, 0, a + PI / 2.0, q.x, q.y, Color(1, 1, 1, 0.55), 0.8)
+		if u > 0.0: D.fx_rot(c, sd, 1 + (int(g.time * sd.fps) + i * 2) % 6, a + PI / 2.0, q.x, q.y, Color(col.lerp(Color.WHITE, 0.15), 0.35 + 0.65 * u), 0.35 + 0.45 * u + (0.12 * pulse if full else 0.0))
 
 ## 기체 위: 방울, 감긴 천, 소리 고리, 꽃잎
 func draw_over(c: CanvasItem, g, p) -> void:
@@ -543,10 +564,10 @@ func draw_over(c: CanvasItem, g, p) -> void:
 		D.fx_frame(c, s, 5, b.x + 9.0, b.y - 12.0 + sin(g.time * 4.0), 0.36 + 0.04 * sin(g.time * 8.0), Color(1, 1, 1, 0.9 * out))
 	for r in k.rings:
 		var u: float = r.t / 0.45
-		var rr: float = r.r * (0.35 + 0.65 * (1.0 - (1.0 - u) * (1.0 - u)))
+		var ch: Dictionary = g.A.fx["bari-chime"]     # 끝 반지름 60
 		if r.has("w"):   # 울려 풀리는 천: 감긴 빛깔마다 고리 하나
-			for i in r.w.size(): D.ring(c, Vector2(r.x, r.y), rr + i * 2.6, FIVE[r.w[i]], 1.0 - u, i * 1.3, i * 1.3 + 4.2, 1.2)
-		else: D.ring(c, Vector2(r.x, r.y), rr, r.get("col", GOLD), 1.0 - u)
+			for i in r.w.size(): D.fx_rot(c, ch, int(u * ch.n), i * 0.7, r.x, r.y, FIVE[r.w[i]], (r.r + i * 4.0) / 60.0)
+		else: D.fx_frame(c, ch, int(u * ch.n), r.x, r.y, r.r / 60.0, r.get("col", GOLD))
 	for q in k.petals:
 		c.draw_set_transform(Vector2(q.x, q.y) + D.off, q.r, Vector2.ONE)
 		c.draw_texture(T_PETAL, -T_PETAL.get_size() / 2.0, Color(1, 1, 1, clampf((0.9 - q.t) / 0.4, 0.0, 1.0)))
@@ -559,17 +580,22 @@ func draw_over(c: CanvasItem, g, p) -> void:
 
 ## 적에게 감긴 천: 몸을 두르는 비스듬한 띠들
 func _draw_wrap(c: CanvasItem, g, e, w: Array) -> void:
+	var silk: Dictionary = g.A.fx["strip-silk"]
 	for i in w.size():
 		var col: Color = FIVE[w[i]]
 		var rx: float = e.r + 5.0
 		var y0: float = e.y + (i - (w.size() - 1) / 2.0) * 5.0
 		var tilt: float = 0.35 if i % 2 else -0.35
-		var pts := PackedVector2Array()
-		for j in 11:
-			var a: float = j / 10.0 * PI
-			pts.append(Vector2(e.x + cos(a) * rx, y0 + sin(a) * 4.5 + cos(a) * rx * tilt * 0.4 + sin(g.time * 6.0 + j + i) * 0.5))
-		c.draw_polyline(pts, Color(col.darkened(0.35), 0.8), 3.2, true)
-		c.draw_polyline(pts, Color(col.lerp(Color.WHITE, 0.25), 0.95), 1.9, true)
-		var tail: Vector2 = pts[0 if i % 2 else 10]
+		var pts: Array = []
+		var ws: Array = []
+		var cols: Array = []
+		var tint: Color = _silk(col, 0.95)
 		var sd: float = 1.0 if i % 2 else -1.0
-		c.draw_polyline(PackedVector2Array([tail, tail + Vector2(sd * 4.0, 4.0 + sin(g.time * 8.0 + i)), tail + Vector2(sd * 6.5, 10.0 + sin(g.time * 8.0 + i + 1.0) * 1.5)]), Color(col, 0.85), 1.7, true)
+		for j in 11:
+			var a: float = (j / 10.0 if i % 2 else 1.0 - j / 10.0) * PI
+			pts.append(Vector2(e.x + cos(a) * rx, y0 + sin(a) * 4.5 + cos(a) * rx * tilt * 0.4 + sin(g.time * 6.0 + j + i) * 0.5))
+			ws.append(4.6)
+			cols.append(tint.darkened(0.35 * absf(cos(a))))      # 돌아 들어가는 양 끝은 어둡다
+		D.ribbon(c, silk, pts, ws, cols, g.time * 10.0)
+		var tail: Vector2 = pts[0]
+		D.ribbon(c, silk, [tail, tail + Vector2(sd * 4.0, 4.0 + sin(g.time * 8.0 + i)), tail + Vector2(sd * 6.0, 9.0 + sin(g.time * 8.0 + i + 0.7) * 1.3), tail + Vector2(sd * 6.5, 14.0 + sin(g.time * 8.0 + i + 1.4) * 1.8)], [3.6, 4.4, 4.0, 2.6], [tint, tint, tint, Color(tint, 0.6)])

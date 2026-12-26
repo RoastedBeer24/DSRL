@@ -2,7 +2,7 @@
 # 쇠를 먹을수록 강해진다: 하늘에서 떨어지는 쇠붙이(엽전·방울·비녀)를 먼저 부수지 못하면 덥석 먹고, 등 뒤의 흑철 고리에 조각이 늘어 공격이 세진다(0~3단계, 페이즈가 바뀌어도 남는다).
 # 먹은 엽전을 뱉어 고리로 펼치고 한쪽을 베어 물며, 고리를 녹여 만든 대검으로 크게 베고 내리꽂는다. 바닥에서는 화면을 한 입씩 베어 먹는다.
 # 색은 흑철·진홍·쇳물. 소품 그림(2배 밀도): assets/bosses/bulgasari-coin·-bell·-pin(쇠붙이), -shard(흑철 고리 조각).
-# 이펙트: bulgasari-bite(한 입. 니힐 메아리 -nihil), bulgasari-forge(대검이 꽂힌 자리). 탄 iron:red(흑철 조각)·iron:orange(쇳물)·bcoin:gold(베어 먹힌 엽전).
+# 이펙트: bulgasari-bite(한 입. 니힐 메아리 -nihil), bulgasari-forge(대검이 꽂힌 자리), bulgasari-jaw·-hole(베어 물 자리의 예고와 구멍. 니힐 -nihil), bulgasari-arc·-blade·-slash(대검의 예고·날·궤적), bulgasari-chain(흑철 고리를 잇는 쇳물). 탄 iron:red(흑철 조각)·iron:orange(쇳물)·bcoin:gold(베어 먹힌 엽전).
 # 광선 모양(그리기가 직접 그린다): x-bg-arc 대검이 쓸고 갈 부채꼴(그림만), x-bg-cut 대검의 날(판정만), x-bg-bite 베어 먹힌 자리. 수치는 전부 임시값
 extends RefCounted
 
@@ -15,7 +15,6 @@ const T_SHARD = preload("res://assets/bosses/bulgasari-shard.png")
 
 const COL := "ff4636"      # 진홍 (보스 색)
 const MOLT := "ff9a3a"     # 쇳물
-const VOID := "12060c"     # 베어 먹힌 자리
 const FOOD := ["bgs_coin", "bgs_bell", "bgs_pin"]   # 쇠붙이 졸개 (dokkaebi.gd 의 enemies)
 
 const K := {
@@ -309,8 +308,9 @@ static func draw_back(c, g, e) -> void:
 			_tex(c, T_SHARD, q, 0.8 if j == 0 else 0.92, 1.0 - br, a + PI / 2.0 + br * (3.0 + i % 3), Color(1.0 + gl * 0.9, 1.0 + gl * 0.15, 1.0))
 	# 고리를 잇는 붉은 기운
 	if br <= 0.0:
-		D.ring(c, o, 29.0 + pulse, Color(COL), 0.25 + 0.1 * n)
-		if n > 0: D.ring(c, o, 41.0 + pulse, Color(MOLT), 0.12 * n)
+		var ch: Dictionary = g.A.fx["bulgasari-chain"]     # 반지름 29
+		D.fx_frame(c, ch, D.loop_frame(g, ch), o.x, o.y, (29.0 + pulse) / 29.0, Color(1, 1, 1, 0.4 + 0.15 * n))
+		if n > 0: D.fx_rot(c, ch, ch.n - 1 - D.loop_frame(g, ch, 4), 0.3, o.x, o.y, Color(1.0, 1.0, 0.8, 0.2 + 0.2 * n), (41.0 + pulse) / 29.0)
 
 ## 니힐 메아리의 한 입 (rift.gd 의 그리기가 부른다)
 static func draw_marks(c, g) -> void:
@@ -339,10 +339,9 @@ static func _draw_food(c, g, e) -> void:
 		D.ring(c, q, 15.0, col, 0.9, -PI / 2.0, -PI / 2.0 + TAU * clampf(left / K.fd_t, 0.0, 1.0), 2.0)
 		if hot > 0.0:
 			var a := Vector2(e.x, e.y - 14.0)
-			var n: int = int(a.distance_to(q) / 9.0)
-			for i in range(2, n - 1):
-				var u: float = (i + fmod(g.time * 4.0, 1.0)) / n
-				if u < 1.0: c.draw_circle(a.lerp(q, u), 1.3, Color(1.0, 0.75, 0.6, 0.7 * hot))
+			var d: Vector2 = q - a
+			# 곧 먹으러 갈 길: 쇠붙이 쪽으로 흐르는 빛
+			if d.length() > 44.0: D.strip(c, g.A.fx["strip-lane"], a + d.normalized() * 22.0, d.angle(), d.length() - 40.0, 9.0, g.time * 70.0, Color(1.0, 0.72, 0.55, 0.85 * hot))
 
 ## 대검: 쓸고 갈 부채꼴이 옅게 깔리고 테두리가 달아오른다 → 쇳물 날이 지나가며 뒤로 붉은 꼬리를 끈다
 static func _draw_arc(c, g, b) -> void:
@@ -350,78 +349,45 @@ static func _draw_arc(c, g, b) -> void:
 	var L: float = float(b.style.get_slice(":", 2))
 	var w: float = float(b.style.get_slice(":", 3))
 	var o := Vector2(b.x, b.y)
-	var a0: float = b.ang
+	var sd: float = signf(sw)
+	# 부채꼴 그림(bulgasari-arc 반지름 160, -slash 100)은 폭 ±sw_half 로 그려 두었다. 반대쪽에서 벨 때는 뒤집는다
+	var mid: float = b.ang + sw * 0.5
 	if b.t < w:
 		var k: float = b.t / w
-		var pts := PackedVector2Array([o])
-		for i in 25: pts.append(o + Vector2.from_angle(a0 + sw * i / 24.0) * L)
-		c.draw_colored_polygon(pts, Color(b.col, 0.05 + 0.12 * k))
-		var edge := Color(b.col.lerp(Color.WHITE, 0.3), 0.45 + 0.5 * k)
-		c.draw_polyline(pts.slice(1), edge, 1.4, true)
-		c.draw_line(o, pts[1], edge, 1.2, true)
-		c.draw_line(o, pts[25], edge, 1.2, true)
-		# 베는 쪽으로 흐르는 호 (어느 쪽부터 오는지)
-		for j in 3:
-			var u: float = fmod(k * 2.0 + j / 3.0, 1.0)
-			var aa: float = a0 + sw * u
-			var lo: float = minf(aa, aa - signf(sw) * 0.22)
-			c.draw_arc(o, L * (0.5 + 0.16 * j), lo, lo + 0.22, 8, Color(1.0, 0.85, 0.6, (0.3 + 0.5 * k) * sin(u * PI)), 2.0, true)
+		var s: Dictionary = g.A.fx["bulgasari-arc"]
+		D.fx_mat(c, s, D.loop_frame(g, s), Transform2D(mid, Vector2(L / 160.0, L / 160.0 * sd), 0.0, o), Color(1, 1, 1, 0.6 + 0.4 * k))
 		# 달아오르는 대검: 시작 자리에서 자라난다
 		var g1: float = clampf((k - 0.35) / 0.65, 0.0, 1.0)
-		if g1 > 0.0: _blade(c, g, o, a0, L * g1, 0.55 * g1)
+		if g1 > 0.0: _blade(c, g, o, b.ang, L * g1, 0.4 + 0.6 * g1, sd)
 		return
+	var sl: Dictionary = g.A.fx["bulgasari-slash"]
+	var fr: int = int((b.t - w) / K.sw_t * 0.36 * sl.fps)
+	if fr < sl.n: D.fx_mat(c, sl, fr, Transform2D(mid, Vector2(L / 100.0, L / 100.0 * sd), 0.0, o))
 	var f: float = clampf((b.t - w) / K.sw_t, 0.0, 1.0)
-	var out: float = clampf((b.warn - b.t) / 0.35, 0.0, 1.0)
-	var now: float = a0 + sw * f
-	var tail: float = a0 + sw * maxf(0.0, f - 0.65)
-	for r in [0.84, 0.56, 0.28]:
-		var tr: Array = []
-		for i in 13: tr.append(o + Vector2.from_angle(lerpf(tail, now, i / 12.0)) * L * r)
-		D.trail(c, g, tr, L * 0.1, L * 0.36, 0.0, 0.85 * out, [Color("7a0a14"), Color(COL), Color(MOLT)], 0.55)
-	if f < 1.0: _blade(c, g, o, now, L, 1.0)
+	if f < 1.0: _blade(c, g, o, b.ang + sw * f, L, 1.0, sd)
 
-static func _blade(c, g, o: Vector2, a: float, L: float, k: float) -> void:
-	var d := Vector2.from_angle(a)
-	var n := d.orthogonal()
-	var w: float = 11.0 * k + 3.0
-	var s: Vector2 = o + d * 14.0
-	if L < 30.0: return
-	c.draw_colored_polygon(PackedVector2Array([s + n * w * 0.5, o + d * L * 0.86 + n * w, o + d * L, o + d * L * 0.8 - n * w * 0.6, s - n * w * 0.4]), Color(1.0, 0.36, 0.16, 0.9 * k))
-	c.draw_colored_polygon(PackedVector2Array([s + n * w * 0.2, o + d * L * 0.84 + n * w * 0.45, o + d * L * 0.97, s - n * w * 0.15]), Color(1.0, 0.92, 0.7, 0.95 * k))
-	D.halo(g, s, a, L - 14.0, w * 3.6, Color(MOLT), 0.6 * k)
+## 달군 대검 (그림 길이 100). sd 는 날이 향하는 쪽
+static func _blade(c, g, o: Vector2, a: float, L: float, k: float, sd: float) -> void:
+	if L < 20.0: return
+	var s: Dictionary = g.A.fx["bulgasari-blade"]
+	D.fx_mat(c, s, D.loop_frame(g, s), Transform2D(a, Vector2(L / 100.0, L / 100.0 * 0.85 * sd), 0.0, o), Color(1, 1, 1, k))
+	D.halo(g, o + Vector2.from_angle(a) * 14.0, a, L - 14.0, 44.0 * k, Color(MOLT), 0.45 * k)
 
-## 한 입: 이빨 자국 두 줄이 위아래에서 다물려 오고, 베어 먹힌 자리는 톱니진 검은 구멍이 되었다가 메워진다
+# 베어 먹힌 자리: 예고 동안 붉은 원 안에서 위아래 이빨이 다물려 오고(bulgasari-jaw), 문 뒤에는 이빨 자국 난 검은 구멍이 된다(bulgasari-hole).
+# 두 그림의 반지름은 44. 판정(style 의 r)에 맞춰 키운다
 static func _draw_bite(c, g, b) -> void:
 	var r: float = float(b.style.get_slice(":", 1))
 	var o := Vector2(b.x + r * 0.78, b.y)
-	var col: Color = b.col
-	var hot := col.lerp(Color.WHITE, 0.45)
+	var sfx: String = "" if b.col.is_equal_approx(Color(COL)) else "-nihil"
 	if b.t < b.warn:
-		var k: float = b.t / b.warn
-		c.draw_circle(o, r, Color(col, 0.07 + 0.14 * k))
-		D.ring(c, o, r, col, 0.45 + 0.5 * k)
-		var gap: float = r * 0.62 * (1.0 - k * k)
-		for s in [-1.0, 1.0]:
-			for i in 7:
-				var x: float = lerpf(-0.82, 0.82, i / 6.0) * r
-				var y: float = s * (sqrt(maxf(0.0, r * r - x * x)) * 0.55 + gap * 0.45)
-				var h: float = r * (0.3 if i % 2 else 0.4)
-				c.draw_colored_polygon(PackedVector2Array([o + Vector2(x - r * 0.12, y), o + Vector2(x + r * 0.12, y), o + Vector2(x, y - s * h)]), Color(hot, 0.35 + 0.55 * k))
+		var s: Dictionary = g.A.fx["bulgasari-jaw" + sfx]
+		D.fx_frame(c, s, int(b.t / b.warn * s.n), o.x, o.y, r / 44.0)
 		return
 	var t: float = b.t - b.warn
 	var u: float = minf(clampf(t / 0.08, 0.0, 1.0), clampf((b.life - t) / 0.12, 0.0, 1.0))
-	var rim := PackedVector2Array()
-	for i in 54:
-		var a: float = i * TAU / 54.0
-		rim.append(o + Vector2.from_angle(a) * r * (0.94 + 0.09 * absf(sin(a * 4.5))))
-	c.draw_colored_polygon(rim, Color(Color(VOID), 0.94 * u))
-	rim.append(rim[0])
-	c.draw_polyline(rim, Color(hot, 0.95 * u), 2.0, true)
-	D.light(g, o, r * 1.5, col, 0.28 * u)
-	# 빈 자리로 빨려 들어가는 부스러기
-	for i in 9:
-		var q: float = fmod(g.time * 0.9 + i * 0.37, 1.0)
-		c.draw_circle(o + Vector2.from_angle(i * 2.4) * r * (1.0 - q) * 0.9, 1.4 * (1.0 - q) + 0.4, Color(hot, 0.7 * u * (1.0 - q)))
+	var h: Dictionary = g.A.fx["bulgasari-hole" + sfx]
+	D.fx_frame(c, h, D.loop_frame(g, h), o.x, o.y, r / 44.0 * (0.85 + 0.15 * u), Color(1, 1, 1, u))
+	D.light(g, o, r * 1.5, b.col, 0.28 * u)
 
 var boss := {
 	"id": "bulgasari", "name": "불가사리", "title": "탐욕의 마수", "color": COL, "music": "boss-bulgasari", "rim": "ffd0c0",
