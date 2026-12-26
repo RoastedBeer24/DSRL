@@ -190,7 +190,8 @@ static func _sword(g, e) -> void:
 					var q: Vector2 = h + Vector2.from_angle(th) * (L - 8.0)
 					g3.shoot(q.x, q.y, th, K.sw_drip, "iron:orange", {"ghost": 0.2}))
 		# 베는 순간이 모션의 다섯째 칸에 오도록
-		P.later(g2, e2, K.sw_warn - 0.25, func(g3, e3): g3.boss_attack(e3, "attack3"))
+		# 모션은 12칸/초: 들어 올리기 0.5초 → 베기(일곱째 칸) → 내리꽂기(열한째 칸)
+		P.later(g2, e2, K.sw_warn - 0.5, func(g3, e3): g3.boss_attack(e3, "attack3"))
 		P.later(g2, e2, K.sw_warn, func(g3, _e3): g3.sfx("dash", 0.05, 0.8, true))
 		P.later(g2, e2, K.sw_warn + K.pl_at, func(g3, _e3):
 			g3.efx("bulgasari-forge", h.x, h.y + 34.0, {"sc": 1.0, "a": 1.0})

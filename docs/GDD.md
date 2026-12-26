@@ -823,7 +823,7 @@
 - 소개: 구름 산맥의 무당. 무조신. 여성. 침착하고 중심이 잡혀 있고 철학적이다(질서 선). 과거는 불명으로 남긴다. 이야기는 `docs/STORY.md` 0.10.
 - 해금: 새 캐릭터 규칙대로 차원석 100.
 - 외형(확정: 사용자 제공 그림): 붉은 술이 달린 검은 갓, 긴 검은 머리, 오방색 무복. 평소에는 실눈이고, 버스트 컷인과 초상화 `open` 에서만 짝눈(왼쪽 벽안, 오른쪽 금안. 본인 기준)을 뜬다.
-- 에셋: 뒷모습 시트 `assets/characters/bari-sheet.png/.json`(2배 밀도 96×96 칸 28칸), `bari-idle.png`, 초상화 `bari-portrait{,-smile,-stern,-open}.png`, 컷인 `bari-cutin.png/.json`, 버스트 아이콘 `assets/ui/icon-burst-bari.png`, 소품 `bari-{bells,gate,gate-door}.png`(신당은 문틀과 문짝으로 나뉘어 문이 열린다), 이펙트 `fx/dsrl/bari-{bloom,doom,cut,tide,portal,chime,seed}.js`(꽃 색 변형 `variants-bari.json`), 천의 결 `strip-silk`.
+- 에셋: 뒷모습 시트 `assets/characters/bari-sheet.png/.json`(2배 밀도 96×96 칸 32칸), `bari-idle.png`, 초상화 `bari-portrait{,-smile,-stern,-open}.png`, 컷인 `bari-cutin.png/.json`, 버스트 아이콘 `assets/ui/icon-burst-bari.png`, 소품 `bari-{bells,gate,gate-door}.png`(신당은 문틀과 문짝으로 나뉘어 문이 열린다), 이펙트 `fx/dsrl/bari-{bloom,doom,cut,tide,portal,chime,seed}.js`(꽃 색 변형 `variants-bari.json`), 천의 결 `strip-silk`.
 - 기본: 오색 천. 0.2초마다 한 폭(9.2). 청·적·황·백·흑이 차례로 적을 쫓고, 맞은 적에게 감긴다(5폭까지).
 - 보조: 방울. 2.4초마다 울려 감긴 천을 한꺼번에 떤다(한 폭 8.4). 울리면 천은 풀린다.
 - 고유: 아뢰야식. 천이 맞을 때마다 씨앗이 남고, 여덟 칸이 차면 **저속일 때** 서천꽃이 한 송이 핀다. 차례는 정해져 있다: **뼈살이**(앞으로 꿰뚫음 58) → **살살이**(둘레 66 의 탄을 꽃잎으로 바꾸고 26) → **피살이**(가장 강한 적에게 4초 동안 초당 15) → **숨살이**(버스트 +9, 둘레 22). 다음에 필 꽃은 씨앗의 빛깔로 보인다.
@@ -847,7 +847,7 @@
 | 대시 | 맨발 (barefoot) | 2 | 1: 베인 적에게 천 2폭 감김. 2: 대시 대기 -20% |
 | 진화 | 만화방창 (evo_bari) | 1 | 재료 매듭 풀이 + 훈습. 꽃이 두 송이씩 함께 핌(뼈살이+살살이, 피살이+숨살이). 꽃의 피해 +15% |
 
-**불가사리 에셋:** 보스 시트 `assets/bosses/bulgasari-sheet.png/.json`(2배 밀도, 칸 152×148, 47칸. 공격3만 이전 그림), 초상화 base·smirk·rage·feast 는 사용자가 준 그림을 정리한 것. 소품 `bulgasari-{coin,bell,pin,shard}`, 이펙트 `bulgasari-{bite,forge,jaw,hole,arc,blade,slash,chain}`(니힐 메아리용 보라 변형 `variants-bulgasari.json`), 탄 `iron`·`bcoin`. 브금 `music-boss-bulgasari` 는 **임시 곡이다(교체 예정. 사용자가 만족하지 않아 나중에 새로 뽑는다).** 지금 곡은 사용자가 **Gemini 음악 기능**으로 만든 곡이다(다른 곡은 ElevenLabs). 150 BPM, 18.14~69.34초 반복, 음량은 홍란·메아리에 맞춰 2.6dB 낮췄다.
+**불가사리 에셋:** 보스 시트 `assets/bosses/bulgasari-sheet.png/.json`(2배 밀도, 칸 152×148, 51칸), 초상화 base·smirk·rage·feast 는 사용자가 준 그림을 정리한 것. 소품 `bulgasari-{coin,bell,pin,shard}`, 이펙트 `bulgasari-{bite,forge,jaw,hole,arc,blade,slash,chain}`(니힐 메아리용 보라 변형 `variants-bulgasari.json`), 탄 `iron`·`bcoin`. 브금 `music-boss-bulgasari` 는 **임시 곡이다(교체 예정. 사용자가 만족하지 않아 나중에 새로 뽑는다).** 지금 곡은 사용자가 **Gemini 음악 기능**으로 만든 곡이다(다른 곡은 ElevenLabs). 150 BPM, 18.14~69.34초 반복, 음량은 홍란·메아리에 맞춰 2.6dB 낮췄다.
 
 **새 구역 보스 에셋:** 보스 시트 `assets/bosses/{scarlet,rivetta,enju}-sheet.png/.json` (2배 밀도. 칸 스칼렛 136×136, 리베타 160×112(복엽기째), 엔쥬 120×128. 대기 8, 페이즈별 공격 `attack`·`attack2`·`attack3`, 페이즈 전환 `shift`, 쓰러짐 `down`), 초상화 `-portrait-<표정>.png` (스칼렛 base·smirk·angry, 리베타 base·grin·flustered, 엔쥬 base·smug·pout), 브금 `assets/audio/music-boss-{scarlet,rivetta,enju}.ogg` (원본 `src/`, 반복 지점 `loops.json`), 이펙트 `fx/dsrl/{scarlet,rivetta,enju}-*.js` → `assets/fx/`, 새 탄 모양(`scripts/make-sprites.py`), 졸개 그림(미믹 상자·낙하산 병사·윙맨 드론·저승사자). 설정화는 참조용이라 레포에 넣지 않았다.
 
