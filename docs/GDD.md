@@ -847,7 +847,7 @@
 | 대시 | 맨발 (barefoot) | 2 | 1: 베인 적에게 천 2폭 감김. 2: 대시 대기 -20% |
 | 진화 | 만화방창 (evo_bari) | 1 | 재료 매듭 풀이 + 훈습. 꽃이 두 송이씩 함께 핌(뼈살이+살살이, 피살이+숨살이). 꽃의 피해 +15% |
 
-**불가사리 에셋:** 보스 시트 `assets/bosses/bulgasari-sheet.png/.json`(2배 밀도, 칸 152×148, 34칸), 초상화 base·smirk·rage·feast 는 사용자가 준 그림을 정리한 것. 소품 `bulgasari-{coin,bell,pin,shard}`, 이펙트 `bulgasari-{bite,forge}`, 탄 `iron`·`bcoin`. **전용 브금은 아직 없다**(ElevenLabs 한도가 찼다). 그때까지 홍란의 곡을 튼다. 만들면 `music-boss-bulgasari` 로 넣고 `bulgasari.gd` 의 `"music"` 을 바꾼다.
+**불가사리 에셋:** 보스 시트 `assets/bosses/bulgasari-sheet.png/.json`(2배 밀도, 칸 152×148, 34칸), 초상화 base·smirk·rage·feast 는 사용자가 준 그림을 정리한 것. 소품 `bulgasari-{coin,bell,pin,shard}`, 이펙트 `bulgasari-{bite,forge}`, 탄 `iron`·`bcoin`. 브금 `music-boss-bulgasari` 는 **임시 곡이다(교체 예정. 사용자가 만족하지 않아 나중에 새로 뽑는다).** 지금 곡은 사용자가 **Gemini 음악 기능**으로 만든 곡이다(다른 곡은 ElevenLabs). 150 BPM, 18.14~69.34초 반복, 음량은 홍란·메아리에 맞춰 2.6dB 낮췄다.
 
 **새 구역 보스 에셋:** 보스 시트 `assets/bosses/{scarlet,rivetta,enju}-sheet.png/.json` (2배 밀도. 칸 스칼렛 136×136, 리베타 160×112(복엽기째), 엔쥬 120×128. 대기 8, 페이즈별 공격 `attack`·`attack2`·`attack3`, 페이즈 전환 `shift`, 쓰러짐 `down`), 초상화 `-portrait-<표정>.png` (스칼렛 base·smirk·angry, 리베타 base·grin·flustered, 엔쥬 base·smug·pout), 브금 `assets/audio/music-boss-{scarlet,rivetta,enju}.ogg` (원본 `src/`, 반복 지점 `loops.json`), 이펙트 `fx/dsrl/{scarlet,rivetta,enju}-*.js` → `assets/fx/`, 새 탄 모양(`scripts/make-sprites.py`), 졸개 그림(미믹 상자·낙하산 병사·윙맨 드론·저승사자). 설정화는 참조용이라 레포에 넣지 않았다.
 
