@@ -424,7 +424,7 @@ static func _draw_bite(c, g, b) -> void:
 		c.draw_circle(o + Vector2.from_angle(i * 2.4) * r * (1.0 - q) * 0.9, 1.4 * (1.0 - q) + 0.4, Color(hot, 0.7 * u * (1.0 - q)))
 
 var boss := {
-	"id": "bulgasari", "name": "불가사리", "title": "탐욕의 마수", "color": COL, "music": "boss-hongran", "rim": "ffd0c0",
+	"id": "bulgasari", "name": "불가사리", "title": "탐욕의 마수", "color": COL, "music": "boss-bulgasari", "rim": "ffd0c0",
 	"phase_t": [22, 26, 30], "r": 15.0, "score": 5000,   # 페이즈별 체력: 같은 구역의 홍란·메아리와 비슷하다 (임시값)
 	"phase_names": ["냠냠", "한 입 엽전", "달군 대검"],
 	"phases": [func(g, e): phase1(g, e), func(g, e): phase2(g, e), func(g, e): phase3(g, e)],
