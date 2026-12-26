@@ -985,3 +985,27 @@ def bcoin_paint(u, v):
     if r > 3.6: return rgba('#ffe9a0')
     return lerp(rgba('#ffd24a'), rgba('#d8902a'), min(1.0, max(0.0, (u + v) / 8 + 0.45)))
 uv_sprite('bullets/bcoin-gold.png', 12, 12, bcoin_paint)
+
+# ── 크림힐트 (용살자): 톱날 조각(은빛 날에 진홍 테), 도톰한 장미 꽃잎, 장미 송이
+kspike_sdf = poly([(9.2, 0), (2.4, -2.6), (1.4, -4.6), (-2.0, -2.4), (-3.4, -4.2), (-7.4, -1.6), (-5.6, 1.6), (2.4, 2.0)])
+def kspike_paint(dd, dmax):
+    if dd < 0: return None
+    if dd < 0.8: return rgba('#ff3a5c')
+    if dd < 1.4: return rgba('#8a1230')
+    return rgba('#f4e6ee')
+sdf_sprite('bullets/kspike-red.png', 20, 11, kspike_sdf, kspike_paint, cx=10, cy=5.5)
+def kpetal_sdf(u, v): return max(ellipse(5.0, 3.6)(u, v), -(math.hypot(u + 6.4, v) - 2.4))
+def kpetal_paint(u, v):   # 앞쪽 테가 밝고 가운데 골이 진 도톰한 장미 꽃잎
+    d = kpetal_sdf(u, v)
+    if d > 0: return None
+    if d > -0.9: return rgba('#ffd6dc') if u > 0.5 else rgba('#ff6a80')
+    if abs(v) < 0.5 and u < 2.6: return rgba('#6a0f26')
+    return lerp(rgba('#b41a38'), rgba('#ff5a74'), min(1.0, max(0.0, (u + 5) / 9)))
+uv_sprite('bullets/kpetal-red.png', 13, 10, kpetal_paint)
+def krose_paint(u, v):
+    r = math.hypot(u, v); a = math.atan2(v, u); ed = 6.6 * (0.9 + 0.1 * math.cos(a * 5))
+    if r > ed: return None
+    if r > ed - 0.9: return rgba('#ffc2cc')
+    if ((a / math.tau) * 2 + r / 3.6) % 1.0 < 0.3: return rgba('#5a0c20')
+    return lerp(rgba('#ff8a98'), rgba('#c8203e'), min(1.0, r / 6.0))
+uv_sprite('bullets/krose-red.png', 15, 15, krose_paint)

@@ -1,0 +1,7 @@
+{
+ "_doc": "크림힐트: 불가사리의 큰 베기 부채꼴을 장밋빛으로. -nihil 은 니힐의 메아리",
+ "kriemhild-arc": {"from": "bulgasari-arc", "opts": {"palette": ["#3a0818", "#b01838", "#ff4a6a", "#ffc8d0"]}},
+ "kriemhild-slash": {"from": "bulgasari-slash", "opts": {"palette": ["#2a0612", "#8a1030", "#ff3a5c", "#ffa0b0", "#ffffff"]}},
+ "kriemhild-bloom-nihil": {"from": "kriemhild-bloom", "opts": {"palette": ["#0a0614", "#3a1a70", "#7a40d8", "#b888ff", "#f2e8ff"]}},
+ "strip-thorn-nihil": {"from": "strip-thorn", "opts": {"palette": ["#08060f", "#2a1450", "#5a2ab0", "#a870ff", "#eedcff"]}}
+}

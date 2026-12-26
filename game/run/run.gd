@@ -67,6 +67,7 @@ class Beam:
 	var speed := 1.0           # 금지 구역 안에서의 이동 속도 배율
 	var nodash := false        # 이 구역 안에서는 대시도 못 한다 (deny 가 무엇이든)
 	var to := Vector2.ZERO     # 끌어당기는 구역(deny "pull")의 중심: 안에 있는 기체를 이쪽으로 초당 push 만큼 끈다
+	var near := 0.0            # 끌어당기는 구역: 중심에서 이만큼 안쪽이면 끌지 않는다 (크림힐트의 말뚝 사슬)
 	var push := 0.0            # 바람 구역(deny "wind", 판정 없음): 안에 있는 기체를 pa 쪽으로 초당 push 만큼 민다 (균열의 베드르폴니르)
 	var pa := 0.0              # 바람이 미는 방향
 	var noflash := false       # 켜지는 순간의 출발점 섬광(efx-flash)을 붙이지 않는다 (균열의 시안 삭제 칸처럼 보스가 직접 그리는 판정 칸)
@@ -797,7 +798,7 @@ func _ctrl_zone(p: Player) -> void:
 		elif b.deny == "wind": p.zone_push += Vector2.from_angle(b.pa) * b.push
 		elif b.deny == "pull":
 			var dv := Vector2(b.to.x - p.x, b.to.y - p.y)
-			if dv.length() > 4.0: p.zone_push += dv.normalized() * b.push
+			if dv.length() > maxf(4.0, b.near): p.zone_push += dv.normalized() * b.push * (clampf((dv.length() - b.near) / 12.0, 0.0, 1.0) if b.near > 0.0 else 1.0)
 		if b.nodash: p.deny_dash = true
 		# 1 보다 작으면 느려지는 구역(발레리의 서행 칙령)
 		p.zone_sp = minf(p.zone_sp, b.speed) if b.speed < 1.0 else maxf(p.zone_sp, b.speed)
@@ -1585,6 +1586,7 @@ func _mk_beam(x: float, y: float, ang: float, o: Dictionary) -> void:
 	b.push = o.get("push", 0.0)
 	b.nodash = o.get("nodash", false)
 	b.to = o.get("to", Vector2.ZERO)
+	b.near = o.get("near", 0.0)
 	b.pa = o.get("pa", 0.0)
 	beams.append(b)
 

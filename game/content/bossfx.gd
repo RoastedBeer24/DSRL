@@ -89,6 +89,9 @@ const N := {
 	"aurelia1": {"need": 3, "life": 3.0, "clear": 14.0, "r": 46.0, "dmg": 34.0},
 	"aurelia2": {"need": 260.0, "dmg": 46.0, "r": 36.0},
 	"aurelia3": {"every": 9.0, "life": 6.0, "r": 30.0, "k": 0.3},
+	"kriemhild1": {"dmg": 90.0, "r": 60.0, "dur": 8.0, "k": 0.25, "pct": 25},
+	"kriemhild2": {"every": 7.0, "life": 4.0, "dps": 22.0, "far": 200.0, "near": 70.0, "top": 2.0},
+	"kriemhild3": {"every": 9.0, "life": 4.0, "w": 24.0, "gap": 0.32, "dmg": 7.0},
 	"astrea1": {"need": 70.0, "stars": 5, "dmg": 55.0, "r": 50.0},
 	"astrea2": {"every": 8.0, "dps": 145.0, "sp": 160.0},
 	"astrea3": {"every": 9.0, "cap": 90.0, "boss": 80.0},
@@ -675,6 +678,47 @@ static func update(g, p, r: Dictionary, dt: float) -> void:
 					r.t = 0.0; r.k += 1
 					r.br = 0.0
 					r.ba = atan2(e.y - p.y, e.x - p.x)
+		"kriemhild1":   # 앙갚음: 맞거나 버스트를 쓰면 가시가 터지고 한동안 피해가 오른다
+			if r.get("go", false):
+				r.go = false
+				_hit(r, p.x, p.y, n.r, n.dmg, 0.05, "ff3a5c", {"on": 0, "fx": "kriemhild-bloom", "fsc": n.r / 46.0})
+				if r.get("rage", 0.0) <= 0.0: p.mods.dmg *= 1.0 + n.k
+				r.rage = n.dur
+			elif r.get("rage", 0.0) > 0.0:
+				r.rage -= dt
+				if r.rage <= 0.0: p.mods.dmg /= 1.0 + n.k
+		"kriemhild2":   # 놓지 않는 사슬: 체력이 가장 많은 적에게 사슬을 건다. 가까울수록 세게 조인다
+			if r.has("tie"):
+				var e = g._foe_by_id.get(r.tie.id)
+				r.tie.t += dt
+				if e == null or e.dead or r.tie.t >= n.life or (e.boss and (e.state != "fight" or g.foe_away(e))): r.erase("tie"); r.t = 0.0; return
+				r.tie.x = e.x; r.tie.y = e.y
+				var d: float = Vector2(e.x - p.x, e.y - p.y).length()
+				r.tie.k = lerpf(n.top, 1.0, clampf((d - n.near) / (n.far - n.near), 0.0, 1.0))
+				r.tie.acc += dt
+				if r.tie.acc >= 0.2:
+					r.tie.acc -= 0.2
+					_hurt(g, p, e, n.dps * r.tie.k * 0.2)
+			elif r.t >= n.every - n.life:
+				var best = null
+				for e in _foes(g):
+					if best == null or e.hp > best.hp: best = e
+				if best != null: r.tie = {"id": best.id, "t": 0.0, "x": best.x, "y": best.y, "k": 1.0, "acc": 0.0}
+		"kriemhild3":   # 가시 장미 울타리: 양옆에 서서 닿은 적 탄을 지우고, 장미가 꽃잎을 날린다
+			if r.has("wall"):
+				r.wall.t += dt
+				r.wall.s += dt
+				if g.auth:
+					for b in g.bul:
+						if not b.dead and b.t >= b.ghost and (b.x < n.w or b.x > g.W - n.w): g.clear_bullet(b, p.idx)
+				if r.wall.s >= n.gap and _near(g, p) != null:
+					r.wall.s = 0.0
+					r.wall.n += 1
+					var sd: float = 1.0 if r.wall.n % 2 else -1.0
+					var y: float = clampf(p.y - 40.0 - 46.0 * (r.wall.n % 5), 40.0, g.H)
+					_shard(g, p, n.w - 6.0 if sd > 0.0 else g.W - n.w + 6.0, y, UP + sd * 1.1, n.dmg, "kpetal:red", {"sp": 230.0, "turn": 6.0})
+				if r.wall.t >= n.life: r.erase("wall"); r.t = 0.0
+			elif r.t >= n.every - n.life and _near(g, p) != null: r.wall = {"t": 0.0, "s": 0.0, "n": 0}
 		"aurelia3":
 			if r.has("lt"):
 				r.lt.t += dt
@@ -1123,12 +1167,14 @@ static func on_kill(g, p, r: Dictionary, e) -> void:
 			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["statue", e.x, e.y + (e.r + 10.0 if e.boss else 0.0)])
 
 static func on_burst(r: Dictionary) -> void:
+	if r.id == "kriemhild1": r.go = true
 	if r.id == "lyra3":
 		r.wait = N.lyra3.wait
 		r.acc = 0.0
 
 ## 맞았다 (결계가 막은 것은 아니다): 내기를 처음부터 센다
 static func on_player_hit(r: Dictionary) -> void:
+	if r.id == "kriemhild1": r.go = true
 	if r.id == "hongran3" and not r.get("win", false): r.bt = 0.0
 
 ## 양쪽에서 같은 장면을 연다 (_tell)
@@ -1374,6 +1420,29 @@ static func draw_under(c: CanvasItem, g, p, r: Dictionary) -> void:
 		if a.a == "pool": _draw_act(c, g, p, r, a)
 	var n: Dictionary = N[r.id]
 	match r.id:
+		"kriemhild1":
+			if r.get("rage", 0.0) > 0.0:   # 발밑에 가시 고리가 남은 시간만큼 둘러진다
+				var k: float = clampf(r.rage / n.dur, 0.0, 1.0)
+				D.light(g, Vector2(p.x, p.y), 34.0, Color("ff3a5c"), 0.35)
+				for i in int(ceil(12.0 * k)):
+					var a: float = UP + i * TAU / 12.0
+					var d := Vector2.from_angle(a)
+					D.streak(c, Vector2(p.x, p.y) + d.rotated(0.18) * 19.0, Vector2(p.x, p.y) + d * 26.0, Color("ff6a80"), 0.8, 1.5)
+				D.ring(c, Vector2(p.x, p.y), 19.0, Color("8a1838"), 0.8, UP, UP + TAU * k, 1.5)
+		"kriemhild2":
+			if r.has("tie"):
+				var a := Vector2(p.x, p.y - 8.0)
+				var b := Vector2(r.tie.x, r.tie.y)
+				var u: float = clampf(r.tie.t / 0.15, 0.0, 1.0)
+				var al: float = 0.8 * clampf((n.life - r.tie.t) * 4.0, 0.0, 1.0)
+				var q := a.lerp(b, u)
+				D.strip(c, g.A.fx["strip-chain"], a, (q - a).angle(), a.distance_to(q), 7.0, 0.0, Color(1, 1, 1, al))
+				D.halo(g, a, (q - a).angle(), a.distance_to(q), 16.0, Color("ff3a5c"), 0.2 + 0.35 * (r.tie.k - 1.0))
+				_pic(c, g, "kriemhild-hook", q.x, q.y, (q - a).angle(), 0.6, al, g.time)
+		"kriemhild3":
+			if r.has("wall"):
+				var u: float = clampf(r.wall.t / 0.25, 0.0, 1.0) * clampf((n.life - r.wall.t) / 0.3, 0.0, 1.0)
+				for sd in 2: D.strip(c, g.A.fx["strip-thorn"], Vector2(-n.w * 0.6 + n.w * u if sd == 0 else g.W + n.w * 0.6 - n.w * u, -2.0), PI / 2.0, g.H + 4.0, n.w * 1.25, 0.0, Color(1, 1, 1, 0.75), false, 0.7)
 		"igna2":
 			if r.has("br"): _pic(c, g, "ignap-breath", p.x, p.y - 12.0, _breath_ang(r, n), n.len / 132.0, 0.3, g.time)
 		"asmo2":

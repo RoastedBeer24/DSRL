@@ -37,6 +37,7 @@ const BULLET_SHAPES := {
 	"wkpin": {"r": 1.6, "rot": true}, "ume": {"r": 3.2, "spin": 1.6}, "umep": {"r": 2.0, "rot": true}, "tsubaki": {"r": 5.2, "spin": 0.8},
 	"branch": {"r": 1.8, "rot": true}, "kitsune": {"r": 2.6, "rot": true}, "wkfuda": {"r": 2.4, "rot": true}, "suzu": {"r": 3.2},
 	"iron": {"r": 2.4, "rot": true}, "bcoin": {"r": 3.4, "spin": 5.0},
+	"kspike": {"r": 2.2, "rot": true}, "kpetal": {"r": 2.4, "rot": true}, "krose": {"r": 4.6, "spin": 1.6},
 	"medal": {"r": 3.4}, "rivet": {"r": 2.6}, "iceblade": {"r": 2.6, "rot": true}, "serp": {"r": 3.6, "rot": true}, "serphead": {"r": 4.5, "rot": true},
 	"nawa": {"r": 3.0, "spin": 2.0}, "fur": {"r": 1.9, "rot": true},
 	"pspetal": {"r": 2.1, "rot": true}, "psblade": {"r": 1.8, "rot": true}, "psthorn": {"r": 2.0, "rot": true}, "psgold": {"r": 3.0, "spin": 2.0}, "psdew": {"r": 2.2, "rot": true},
