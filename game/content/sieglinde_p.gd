@@ -1,6 +1,6 @@
 # 지크린데 — 용살자. 용에게 마을을 잃고 크림힐트와 둘이 살아남아, 용을 베며 이름을 얻은 영웅. 냉미녀의 얼굴을 한 호색한.
 # 키트: 보리수 잎 검기(잎 모양 검기가 적을 쫓는다) /
-#       발뭉 3연속 베기(가까운 적 쪽으로 세 번 벤다. 칼끝에서 나간 검풍은 멀수록 약하다. 세 번째는 앞의 탄을 지운다) /
+#       발뭉(평소에는 가까운 적 쪽으로 세 번 벤다. 세 번째는 앞의 탄을 지운다. 집중 중에는 베지 않고 적을 꿰뚫는 검풍을 세 번 날린다) /
 #       용혈(가까이서 벨수록 용의 비늘이 돋는다. 다 차면 탄 하나를 대신 맞는다) /
 #       대시 은신 망토(모습을 감추고 스쳐 지나가며 벤다. 베인 자리는 잠시 뒤 벌어져 터진다) /
 #       버스트 '용 가르기'(적장을 가로지르는 칼금을 잇달아 긋고, 하늘에서 내리그어 가른다).
@@ -30,16 +30,18 @@ var dash := {"kind": "charge", "time": 0.18}
 
 # ── 기본 공격: 보리수 잎 검기. gap 초마다 양옆에서 번갈아 하나 (임시값)
 const LF := {"gap": 0.2, "dmg": 11.9, "sp": 380.0, "turn": 6.5, "range": 380.0, "life": 1.8, "kick": 0.55}
-# ── 보조: 3연속 베기. gap 초마다 세 번(칼과 칼 사이 step). r 안의 적(부채꼴 반각 half)은 dmg 그대로,
-#    칼끝에서 나간 검풍(폭 ww)은 d0 까지 near, d1 에서 far 배. 세 번째는 앞쪽 clr 안의 탄을 지운다 (임시값)
-const SL := {"gap": 2.0, "step": 0.2, "dmg": [12.0, 12.0, 19.0], "r": 84.0, "half": 1.2, "clr": 60.0, "seek": 150.0, "t": 0.3}
-const WV := {"sp": 420.0, "life": 0.86, "r": 15.0, "d0": 110.0, "d1": 260.0, "near": 0.8, "far": 0.3}
-# ── 고유 용혈: 칼에 맞힌 베기 하나에 1, 가까운 검풍은 wave. need 면 비늘이 다 돋는다. 막은 뒤 inv 초 무적, r 안의 탄을 지운다 (임시값)
+# ── 보조 발뭉: gap 초마다 세 번(칼과 칼 사이 step). 한 번 한 번을 휘두르는 순간의 상태로 정한다
+#    평소 — 참격만: r 안의 적(부채꼴 반각 half)에 dmg. 세 번째는 앞쪽 clr 안의 탄을 지운다
+#    집중 — 검풍만: 가장 가까운 적(aim 안) 쪽으로 날아가 모든 적을 꿰뚫는다. 참격 피해의 k 배, 거리에 따라 약해지지 않는다 (임시값)
+const SL := {"gap": 2.0, "step": 0.2, "dmg": [13.0, 13.0, 21.0], "r": 94.0, "half": 1.25, "clr": 62.0, "seek": 150.0, "t": 0.3}
+const WV := {"sp": 470.0, "life": 1.1, "r": 17.0, "k": 0.42, "aim": 480.0, "near": 130.0}
+# ── 고유 용혈: 칼에 맞힌 베기 하나에 1, near 안에서 맞힌 검풍은 wave. need 면 비늘이 다 돋는다. 막은 뒤 inv 초 무적, r 안의 탄을 지운다 (임시값)
 const BL := {"need": 15.0, "wave": 0.5, "inv": 0.7, "r": 34.0}
 # ── 대시 은신 망토: 스친 적(폭 w)의 베인 자리가 wait 초 뒤 터진다 (임시값)
 const CL := {"w": 15.0, "wait": 0.45, "dmg": 34.0}
 # ── 버스트 용 가르기 (임시값). wind 초 뒤 gap 초마다 칼금 n 줄(폭 w), 마지막에 내리그어 가른다(가운데 폭 fw 는 final, 나머지 화면은 rest)
 const DR := {"wind": 0.42, "n": 5, "gap": 0.15, "w": 20.0, "dmg": 34.0, "pause": 0.32, "final": 235.0, "fw": 30.0, "rest": 90.0, "tail": 0.8}
+const FIN := 1.1               # 마지막 일격 뒤 용이 두 조각으로 갈라져 흩어지는 시간 (보기용)
 const ANG := [0.5, -0.62, 0.12, -0.28, 0.8, -0.9, 0.3, -0.1]    # 칼금의 기울기 차례
 
 # ── 고유 강화 수치 (임시값)
@@ -47,25 +49,25 @@ const STORM := {"n": 3, "k": 0.38, "spread": 0.32}             # 잎보라
 const BIG := {"gap": 0.62, "dmg": 42.0, "pen": 3}             # 보리수 큰 잎
 const WEAK := {"need": 9, "k": 0.5, "t": 3.0, "vuln": 0.08}   # 등의 잎자리
 const FOUR := {"n": 5, "k": 0.82}                             # 오연참
-const WIDE := {"r": 1.22, "k": 2.35, "clr": 76.0}             # 대검세
-const WIND := {"k": 1.5, "n": 3}                              # 검풍
+const WIDE := {"r": 1.2, "k": 2.6, "clr": 76.0}             # 대검세
+const WIND := {"r": 1.12, "k": 1.4, "n": 3}                    # 칼바람: 베기 거리, 검풍 피해, 검풍 하나가 지우는 탄
 const BATH := {"need": 0.75, "dmg": 55.0, "r": 62.0}          # 용혈 목욕
 const RING := {"k": 0.14, "gauge": 12.0}                      # 니벨룽의 금반지
 const FAF := {"n": 3, "k": 0.75}                              # 파프니르 사냥법
 const HEART := {"t": 3.0, "dps": 42.0, "w": 22.0}             # 심장까지
 const TARN := {"inv": 0.35, "cd": 0.82}                       # 타른카페
 const ROSE := {"wait": 0.5, "dmg": 34.0, "r": 40.0}           # 무쇠 장미
-const BALMUNG := {"L": 320.0, "w": 13.0, "dmg": 38.0}         # 진화 발뭉
+const BALMUNG := {"L": 320.0, "w": 13.0, "dmg": 38.0, "R": 122.0, "spin": 44.0}   # 진화 발뭉: 집중 중의 칼금, 평소의 회전 베기
 
 var stats := {"speed": 158.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
-var quotes := {"win": "\"용은 다 벴어. 이제 저녁 약속을 잡을 차례네.\"", "lose": "\"……괜찮아. 등만 안 보였으면 진 것도 아니야.\""}
+var quotes := {"win": "\"용은 다 벴어. 이제 저녁 약속을 잡을 차례네.\"", "lose": "\"크림힐트한테는 계단에서 굴렀다고 해 줘.\""}
 var info := {
 	"world": "용의 둥지 · 린덴하임",
-	"intro": "용살자라 불리는 모험가. 어릴 때 난폭한 떠돌이 용들에게 고향 마을을 잃고, 함께 살아남은 소꿉친구 크림힐트와 단련하며 용을 베어 왔다. 평소에는 말수 적고 진지하지만, 마음에 드는 여자 앞에서는 꼭 한마디를 건다. 모은 재보는 산더미인데 정해 둔 거처는 없다. 돌아갈 곳은 크림힐트 하나다.",
+	"intro": "용살자라 불리는 모험가. 어릴 때 난폭한 떠돌이 용들에게 고향 마을을 잃고, 함께 살아남은 소꿉친구 크림힐트와 단련하며 용을 베어 왔다. 서늘한 얼굴을 하고는 마음에 드는 여자마다 작업을 걸고 다니는 한량이다. 귀찮은 일은 질색이라면서도 누가 다칠 것 같으면 제일 먼저 뛰어든다. 예쁘다는 말을 입에 달고 살지만, 크림힐트에게만은 한 번도 하지 못했다.",
 	"trait": "가까이서 벨수록 용의 비늘이 돋는다. 비늘이 다 돋으면 탄 하나를 대신 맞아 주니, 한 번 더 파고들 수 있다.",
 	"skills": [
 		["기본 공격", "보리수 잎 검기. 은빛 잎 모양 검기가 양옆에서 번갈아 날아가 적을 쫓는다."],
-		["보조", "발뭉 3연속 베기. 2초마다 가까운 적 쪽으로 세 번 벤다. 칼끝에서 검풍이 날아가며, 가까울수록 세다. 세 번째 베기는 앞의 탄을 지운다."],
+		["보조", "발뭉. 2초마다 가까운 적 쪽으로 세 번 벤다. 세 번째 베기는 앞의 탄을 지운다. 집중(저속) 중에는 베는 대신 검풍을 세 번 날린다. 검풍은 적을 모두 꿰뚫지만 베기보다 약하다."],
 		["고유", "용혈. 가까이서 벨수록 붉은 비늘이 돋는다. 비늘이 다 돋으면 탄 하나를 대신 맞고 둘레의 탄을 지운다."],
 		["버스트", "용 가르기. 가장 강한 적을 가로지르는 칼금을 잇달아 긋고, 하늘에서 내리그어 화면을 가른다. 화면의 탄이 모두 지워진다."],
 		["대시", "은신 망토. 모습을 감추고 스쳐 지나가며 벤다. 베인 자리는 잠시 뒤 벌어져 터진다."],
@@ -82,11 +84,12 @@ func upgrades() -> Array:
 			"desc": func(lv): return "잎 검기가 %d번 맞으면 적의 약점이 드러난다. 다음 베기가 약점을 갈라 피해 +%d%%." % [WEAK.need, roundi(WEAK.k * 100.0)] if lv == 1 \
 				else "약점을 가르면 %d초 동안 그 적이 받는 피해 +%d%%." % [WEAK.t, roundi(WEAK.vuln * 100.0)]},
 		{"id": "fiveslash", "branch": "베기 · 변형", "name": "오연참", "max": 1, "cat": "atk", "excl": ["greatslash"],
-			"desc": func(_lv): return "다섯 번 잇달아 벤다(한 번 피해 %d%%). 탄은 마지막 베기가 지운다." % roundi(FOUR.k * 100.0)},
+			"desc": func(_lv): return "베기도 검풍도 다섯 번 잇달아 나간다(한 번 피해 %d%%). 탄은 마지막 베기가 지운다." % roundi(FOUR.k * 100.0)},
 		{"id": "greatslash", "branch": "베기 · 변형", "name": "대검세", "max": 1, "cat": "atk", "excl": ["fiveslash"],
-			"desc": func(_lv): return "세 번 대신 한 번 크게 벤다(피해 %d%%, 닿는 거리 +%d%%). 벨 때마다 앞의 탄을 지운다." % [roundi(WIDE.k * 100.0), roundi((WIDE.r - 1.0) * 100.0)]},
+			"desc": func(_lv): return "세 번 대신 한 번 크게 벤다(피해 %d%%, 닿는 거리 +%d%%). 집중 중에는 큰 검풍 하나가 나간다." % [roundi(WIDE.k * 100.0), roundi((WIDE.r - 1.0) * 100.0)]},
 		{"id": "bladewind", "branch": "베기", "name": "칼바람", "max": 2, "cat": "atk",
-			"desc": func(lv): return "검풍의 피해 +%d%%." % roundi((WIND.k - 1.0) * 100.0) if lv == 1 else "검풍이 끝까지 약해지지 않고, 닿은 탄을 하나에 %d발까지 지운다." % WIND.n},
+			"desc": func(lv): return "베기가 닿는 거리 +%d%%, 검풍 피해 +%d%%." % [roundi((WIND.r - 1.0) * 100.0), roundi((WIND.k - 1.0) * 100.0)] if lv == 1 \
+				else "모든 베기가 앞의 탄을 지운다. 검풍은 닿은 탄을 하나에 %d발까지 지운다." % WIND.n},
 		{"id": "bloodbath", "branch": "고유", "name": "용혈 목욕", "max": 2, "cat": "atk",
 			"desc": func(lv): return "비늘이 %d%% 빨리 돋는다." % roundi((1.0 / BATH.need - 1.0) * 100.0) if lv == 1 else "비늘이 탄을 막을 때 핏빛 파문이 터진다(반지름 %d, 피해 %d). 그 안의 탄도 지운다." % [BATH.r, BATH.dmg]},
 		{"id": "goldring", "branch": "고유", "name": "니벨룽의 금반지", "max": 2, "cat": "atk",
@@ -102,12 +105,12 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "대시를 시작한 자리에 무쇠 장미가 남아 %.1f초 뒤 핀다(반지름 %d, 피해 %d). 둘레의 탄도 지운다." % [ROSE.wait, ROSE.r, ROSE.dmg]},
 		# 진화: 등의 잎자리 + 칼바람을 모두 최대로 모으면 나온다
 		{"id": "evo_sieglinde", "branch": "진화", "name": "명검 발뭉", "max": 1, "cat": "atk", "evo": ["leafmark", "bladewind"],
-			"desc": func(_lv): return "마지막 베기 때 발뭉이 빛을 뿜어 앞으로 %d까지 한 줄로 가른다(피해 %d). 그 줄의 탄도 지운다." % [BALMUNG.L, BALMUNG.dmg]},
+			"desc": func(_lv): return "마지막 베기가 둘레를 크게 돌려 벤다(반지름 %d, 피해 %d). 집중 중에는 앞으로 한 줄을 가른다(피해 %d). 닿은 탄도 지운다." % [BALMUNG.R, BALMUNG.spin, BALMUNG.dmg]},
 	]
 
 func init(g, p) -> void:
 	p.kit = {"cd": 0.2, "n": 0, "sl_cd": 0.6, "combo": 0, "combo_t": 0.0, "arcs": [], "side": 1.0, "blood": 0.0, "full_t": 0.0, "mark": {}, "weak": {}, "marks": [], "dash_hit": {},
-		"hide": 0.0, "roses": [], "dr": {}, "lines": [], "gash": [], "aim": UP}
+		"hide": 0.0, "roses": [], "dr": {}, "lines": [], "spins": [], "gash": [], "cracks": [], "fin": {}, "aim": UP}
 	var k: Dictionary = p.kit
 	var A: Dictionary = g.A.fx
 	k.draw_leaf = func(c, s):
@@ -184,7 +187,7 @@ func _count(p) -> int:
 	return FOUR.n if p.up.fiveslash > 0 else (1 if p.up.greatslash > 0 else 3)
 
 func _reach(p) -> float:
-	return SL.r * (WIDE.r if p.up.greatslash > 0 else 1.0)
+	return SL.r * (WIDE.r if p.up.greatslash > 0 else 1.0) * (WIND.r if p.up.bladewind > 0 else 1.0)
 
 ## 약점(등의 잎자리)이 드러난 적이면 갈라서 배수를 돌려준다
 func _crack(g, p, e) -> float:
@@ -201,48 +204,58 @@ func _charge(p, v: float) -> void:
 	k.blood = minf(1.0, k.blood + v / (BL.need * (BATH.need if p.up.bloodbath > 0 else 1.0)))
 	if k.blood >= 1.0: k.full_t = 0.0
 
+## 발뭉의 i 번째 휘두르기. 집중하고 있으면 검풍, 아니면 참격
 func _slash(g, p, i: int) -> void:
 	var k: Dictionary = p.kit
 	var n: int = _count(p)
 	var last: bool = i == n - 1
 	var wide: bool = p.up.greatslash > 0
-	var tgt = g.nearest(p.x, p.y, SL.seek + 30.0)
+	var far: bool = p.focus_in
+	var tgt = g.nearest(p.x, p.y, WV.aim if far else SL.seek + 30.0)
 	k.aim = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
 	var o := Vector2(p.x, p.y - 4.0)
-	var R: float = _reach(p)
 	var dmg: float = SL.dmg[2] * WIDE.k if wide else (SL.dmg[2 if last else 0] * (FOUR.k if n == FOUR.n else 1.0))
-	k.arcs.append({"t": 0.0, "ang": k.aim, "flip": -1.0 if i % 2 else 1.0, "sc": R / 80.0 * (1.08 if last else 0.96)})
 	_sfx(g, "dash", 0.08, 0.35 if not last else 0.5)
-	var hit := {}
+	if far: _wave(g, p, i, dmg, wide, last)
+	else: _cut(g, p, i, o, dmg, wide, last)
+	if last and p.up.get("evo_sieglinde", 0) > 0:
+		if far: _balmung(g, p, o, k.aim)
+		else: _balmung_spin(g, p, o)
+
+func _cut(g, p, i: int, o: Vector2, dmg: float, wide: bool, last: bool) -> void:
+	var k: Dictionary = p.kit
+	var R: float = _reach(p)
+	k.arcs.append({"t": 0.0, "ang": k.aim, "flip": -1.0 if i % 2 else 1.0, "sc": R / 80.0 * (1.08 if last else 0.96)})
+	var hit := false
 	for e in g.foes:
 		if not _live(g, e): continue
 		var v := Vector2(e.x, e.y) - o
 		var d: float = v.length()
 		if d > R + e.r or (d > e.r + 14.0 and absf(angle_difference(k.aim, v.angle())) > SL.half): continue
-		hit[e.id] = true
+		hit = true
 		g.hurt(e, dmg * _crack(g, p, e), p.idx, "sub")
 		g.add_fx("hit", e.x, e.y)
-	if not hit.is_empty():
+	if hit:
 		_charge(p, 3.0 if wide else 1.0)
 		g.shake = maxf(g.shake, 0.05 if not last else 0.1)
-	# 칼끝에서 나가는 검풍: 칼에 맞은 적은 다시 베지 않는다
-	var u := Vector2.from_angle(k.aim)
-	g.add_shot({"x": p.x + u.x * 26.0, "y": p.y + u.y * 26.0, "x0": p.x, "y0": p.y, "ang": k.aim, "sp": WV.sp, "dmg": dmg, "base": dmg, "r": WV.r * (1.25 if wide else 1.0), "pen": 99, "skip": hit,
-		"life": WV.life, "sc": 0.75 * (1.35 if wide else 1.0), "seed": i, "wave": true, "eat": WIND.n if p.up.bladewind >= 2 else 0, "owner": p.idx, "src": "sub", "draw": k.draw_wave, "on_hit": k.wave_hit})
-	if last:
+	if last or p.up.bladewind >= 2:
 		var cr: float = WIDE.clr if wide else SL.clr
 		for b in g.bul:
 			if b.dead: continue
 			var v := Vector2(b.x, b.y) - o
 			if v.length() < cr + b.b.r and (v.length() < 16.0 or absf(angle_difference(k.aim, v.angle())) < SL.half): g.block_bullet(b)
-		if p.up.get("evo_sieglinde", 0) > 0: _balmung(g, p, o, k.aim)
+
+func _wave(g, p, i: int, dmg: float, wide: bool, last: bool) -> void:
+	var k: Dictionary = p.kit
+	var u := Vector2.from_angle(k.aim)
+	var w: float = WV.r * (1.5 if wide else 1.15 if last else 1.0)
+	dmg *= WV.k * (WIND.k if p.up.bladewind > 0 else 1.0)
+	g.add_shot({"x": p.x + u.x * 20.0, "y": p.y + u.y * 20.0, "x0": p.x, "y0": p.y, "ang": k.aim, "sp": WV.sp, "dmg": dmg, "base": dmg, "r": w, "pen": 99,
+		"life": WV.life, "sc": w / WV.r, "seed": i, "wave": true, "eat": WIND.n if p.up.bladewind >= 2 else 0, "owner": p.idx, "src": "sub", "draw": k.draw_wave, "on_hit": k.wave_hit})
 
 func _wave_hit(g, p, s: Dictionary, e) -> void:
-	var d: float = Vector2(s.x - s.x0, s.y - s.y0).length()
-	var f: float = lerpf(WV.near, WV.near if p.up.bladewind >= 2 else WV.far, clampf((d - WV.d0) / (WV.d1 - WV.d0), 0.0, 1.0))
-	if p.up.bladewind > 0: f *= WIND.k
-	s.dmg = s.base * f * _crack(g, p, e)
-	if d < WV.d0 + 20.0 and not s.has("ch"):
+	s.dmg = s.base * _crack(g, p, e)
+	if not s.has("ch") and Vector2(s.x - s.x0, s.y - s.y0).length() < WV.near:
 		s.ch = true
 		_charge(p, BL.wave * (3.0 if p.up.greatslash > 0 else 1.0))
 	g.add_fx("hit", s.x, s.y)
@@ -267,12 +280,24 @@ func _balmung(g, p, o: Vector2, a: float) -> void:
 	_sfx(g, "cutin", 0.1, 0.35)
 	g.shake = maxf(g.shake, 0.14)
 
+## 진화, 평소: 빛을 뿜는 발뭉으로 둘레를 한 바퀴 벤다
+func _balmung_spin(g, p, o: Vector2) -> void:
+	for e in g.foes:
+		if _live(g, e) and Vector2(e.x - o.x, e.y - o.y).length() < BALMUNG.R + e.r: g.hurt(e, BALMUNG.spin, p.idx, "sub")
+	for b in g.bul:
+		if not b.dead and Vector2(b.x - o.x, b.y - o.y).length() < BALMUNG.R + b.b.r: g.block_bullet(b)
+	p.kit.spins.append({"t": 0.0, "a": p.kit.aim})
+	_sfx(g, "cutin", 0.1, 0.35)
+	g.shake = maxf(g.shake, 0.14)
+
 func _update_slash(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	for a in k.arcs: a.t += dt
 	k.arcs = k.arcs.filter(func(a): return a.t < SL.t)
 	for l in k.lines: l.t += dt
 	k.lines = k.lines.filter(func(l): return l.t < 0.4)
+	for q in k.spins: q.t += dt
+	k.spins = k.spins.filter(func(q): return q.t < 0.42)
 	for eid in k.weak.keys():
 		if not g._foe_by_id.has(eid) or g._foe_by_id[eid].dead: k.weak.erase(eid)
 		else: k.weak[eid] += dt
@@ -374,6 +399,8 @@ func _update_dash(g, p, dt: float) -> void:
 func burst(g, p) -> void:
 	var base: int = maxi(2, roundi(DR.n * p.mods.bdur))
 	p.kit.dr = {"t": 0.0, "i": 0, "base": base, "n": base + (FAF.n if p.up.dragonhunt > 0 else 0), "x": p.x, "y": 130.0, "done": false}
+	p.kit.cracks = []
+	p.kit.fin = {}
 	_fx(g, "sieglinde-cloak", p.x, p.y, 1.2)
 
 func _update_burst(g, p, dt: float) -> void:
@@ -388,6 +415,9 @@ func _update_burst(g, p, dt: float) -> void:
 			for e in g.foes:
 				if _live(g, e) and absf(e.x - h.x) < HEART.w + e.r: g.hurt(e, HEART.dps * 0.2, p.idx, "burst")
 	k.gash = k.gash.filter(func(h): return h.t < HEART.t)
+	if not k.fin.is_empty():
+		k.fin.t += dt
+		if k.fin.t >= FIN: k.fin = {}
 	var d: Dictionary = k.dr
 	if d.is_empty(): return
 	d.t += dt
@@ -399,6 +429,7 @@ func _update_burst(g, p, dt: float) -> void:
 		var a: float = ANG[d.i % ANG.size()]
 		_line(g, p, Vector2(d.x, d.y), a, 300.0, DR.w, DR.dmg * (1.0 if d.i < d.base else FAF.k), "burst", 300.0)
 		k.lines.append({"x": d.x, "y": d.y, "a": a + (PI if d.i % 2 else 0.0), "t": 0.0, "sx": 1.2, "sy": 1.15})
+		k.cracks.append({"x": d.x, "y": d.y, "a": a + (PI if d.i % 2 else 0.0), "t": d.t})
 		_sfx(g, "dash", 0.04, 0.7)
 		g.shake = maxf(g.shake, 0.14)
 		d.i += 1
@@ -410,8 +441,11 @@ func _update_burst(g, p, dt: float) -> void:
 			g.hurt(f, DR.final if in_ else DR.rest, p.idx, "burst")
 		g.clear_all()
 		_fx(g, "sieglinde-cleave", d.x, d.y + 14.0, 1.35, {"over": true})
-		g.shake = maxf(g.shake, 0.45)
-		g.flash = maxf(g.flash, 0.12)
+		for q in k.cracks: _fx(g, "sieglinde-scar", q.x + cos(q.a) * 46.0, q.y + sin(q.a) * 46.0, 0.9, {"over": true, "sp": 1.6})   # 남아 있던 칼금이 한꺼번에 터진다
+		k.fin = {"t": 0.0, "x": d.x, "y": d.y, "cracks": k.cracks}
+		k.cracks = []
+		g.shake = maxf(g.shake, 0.7)
+		g.flash = maxf(g.flash, 0.2)
 		_sfx(g, "boom", 0.05, 0.9)
 		if p.up.dragonheart > 0: k.gash.append({"x": d.x, "t": 0.0, "tick": 0.0})
 	if d.done and d.t >= _final_t(d) + DR.tail: k.dr = {}
@@ -441,12 +475,100 @@ static func _tex(n: String) -> Texture2D:
 static func _sword(c: CanvasItem, q: Vector2, rot: float, sc: float, mod: Color) -> void:
 	var t := _tex("sword")
 	var sz: Vector2 = t.get_size() * sc
-	c.draw_set_transform(q + D.off, rot, Vector2.ONE)
-	c.draw_texture_rect(t, Rect2(Vector2(-sz.x * 0.5, -sz.y), sz), false, mod)
+	c.draw_set_transform(q + D.off, rot, Vector2(1.0, -1.0))   # 그림은 손잡이가 위라 뒤집어 칼끝이 rot 쪽을 보게 한다
+	c.draw_texture_rect(t, Rect2(Vector2(-sz.x * 0.5, 0.0), sz), false, mod)
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+
+## 버스트의 뒤편: 화면이 어두워지고, 적의 뒤에 용의 넋이 솟는다. 마지막 일격에 용이 반으로 갈라져 벌어지며 흩어진다
+func _draw_fafnir(c: CanvasItem, g, p) -> void:
+	var k: Dictionary = p.kit
+	var d: Dictionary = k.dr
+	var fin: Dictionary = k.fin
+	if d.is_empty() and fin.is_empty(): return
+	var s: Dictionary = g.A.fx["sieglinde-fafnir"]
+	var fr: int = D.loop_frame(g, s)
+	if fin.is_empty():
+		var u: float = clampf((d.t - 0.12) / 0.4, 0.0, 1.0)
+		if u <= 0.0 or d.done: return
+		var e: float = 1.0 - pow(1.0 - u, 3.0)
+		c.draw_rect(Rect2(-20, -20, C.W + 40, C.H + 40), Color(0.0, 0.05, 0.045, 0.62 * e))
+		# 칼금을 맞을 때마다 움찔한다
+		var hurt: float = maxf(0.0, 1.0 - (d.t - k.cracks[-1].t) / 0.12) if not k.cracks.is_empty() else 0.0
+		var pos := Vector2(clampf(d.x, 70.0, C.W - 70.0) + hurt * 5.0 * (1.0 if d.i % 2 else -1.0), clampf(d.y, 130.0, C.H - 120.0) - 12.0 * e + 14.0)
+		D.fx_mat(c, s, fr, Transform2D(0.03 * hurt * (1.0 if d.i % 2 else -1.0), Vector2.ONE * lerpf(0.75, 1.15, e), 0.0, pos), Color(1.0 + hurt, 1.0 + hurt, 1.0 + hurt, 0.9 * e))
+		return
+	var f: float = fin.t / FIN
+	c.draw_rect(Rect2(-20, -20, C.W + 40, C.H + 40), Color(0.0, 0.05, 0.045, 0.62 * pow(1.0 - f, 1.5)))
+	var go: float = 1.0 - pow(1.0 - f, 2.6)
+	var src: Rect2 = s.frames[fr]
+	var pv: Vector2 = s.pv[fr]
+	var at := Vector2(clampf(fin.x, 70.0, C.W - 70.0), clampf(fin.y, 130.0, C.H - 120.0) + 2.0)
+	var a: float = 0.95 * clampf((1.0 - f) / 0.7, 0.0, 1.0)
+	for sd in [-1.0, 1.0]:
+		var half := Rect2(src.position, Vector2(pv.x, src.size.y)) if sd < 0 else Rect2(src.position + Vector2(pv.x, 0), Vector2(src.size.x - pv.x, src.size.y))
+		var dst := Rect2(Vector2(-pv.x if sd < 0 else 0.0, -pv.y), half.size)
+		c.draw_set_transform(at + Vector2(sd * (4.0 + 52.0 * go), 46.0 * f * f) + D.off, sd * 0.34 * go, Vector2.ONE * 1.15 / float(s.d))
+		c.draw_texture_rect_region(s.tex, dst, half, Color(1.0 + 1.2 * (1.0 - go), 1.0 + 1.2 * (1.0 - go), 1.0 + 1.2 * (1.0 - go), a))
+		c.draw_rect(Rect2(-1.6 if sd > 0 else -1.6, -120.0 , 3.2, 260.0), Color(0.85, 1.0, 0.94, a * (1.0 - f)))   # 갈라진 단면의 빛
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+
+## 버스트 앞쪽: 남아 있는 칼금, 칼금을 따라 스치는 지크린데의 잔상, 갈라진 하늘과 쏟아지는 보리수 잎
+func _draw_cracks(c: CanvasItem, g, p) -> void:
+	var k: Dictionary = p.kit
+	var d: Dictionary = k.dr
+	for q in k.cracks:
+		var age: float = d.t - q.t if not d.is_empty() else 1.0
+		var u := Vector2.from_angle(q.a)
+		var o := Vector2(q.x, q.y)
+		var pul: float = 0.55 + 0.25 * sin(g.time * 26.0 + q.t * 40.0)
+		if age > 0.16: D.beam(c, g, o - u * 260.0, q.a, 520.0, 2.6 + pul, PALE, 0.8 * pul, false)
+		if age < 0.2:   # 잔상: 칼금을 따라 가로지르는 그림자 넷
+			var sh: Dictionary = g.A.chars[p.look].sheet
+			var src: Rect2 = g.A.char_src(sh, g.player_frame(p))
+			for j in 4:
+				var w: float = lerpf(-150.0, 170.0, clampf((age - j * 0.022) / 0.13, 0.0, 1.0))
+				var at: Vector2 = o + u * w
+				var dst: Rect2 = g.A.char_dst(sh, at.x, at.y)
+				var a: float = (0.95 - j * 0.22) * clampf((0.2 - age) / 0.08, 0.0, 1.0)
+				c.draw_texture_rect_region(sh.tex, dst, src, Color(0.7, 1.5, 1.2, a))
+				D.glow.append([sh.tex, src, dst, Transform2D(0.0, D.off), Color(0.3 * a, 0.9 * a, 0.65 * a)])
+	var fin: Dictionary = k.fin
+	if fin.is_empty(): return
+	var f: float = fin.t / FIN
+	if fin.t < 0.3:   # 칼금이 한꺼번에 벌어져 터진다
+		var b: float = 1.0 - fin.t / 0.3
+		for q in fin.cracks: D.beam(c, g, Vector2(q.x, q.y) - Vector2.from_angle(q.a) * 260.0, q.a, 520.0, 15.0 * b * b + 1.0, PALE, b, false)
+	# 갈라진 하늘: 세로 틈이 벌어졌다가 닫힌다. 가장자리는 들쭉날쭉한 빛
+	var gap: float = 15.0 * sin(PI * pow(clampf(f / 0.75, 0.0, 1.0), 0.45))
+	if gap > 0.5:
+		var lp := PackedVector2Array()
+		var rp := PackedVector2Array()
+		for i in 25:
+			var y: float = -10.0 + (C.H + 20.0) * i / 24.0
+			var z: float = 0.55 + 0.45 * absf(sin(i * 2.7 + 1.3)) 
+			lp.append(Vector2(fin.x - gap * z, y))
+			rp.append(Vector2(fin.x + gap * (1.0 - 0.45 * absf(sin(i * 1.9))), y))
+		var poly := lp.duplicate()
+		for i in range(24, -1, -1): poly.append(rp[i])
+		c.draw_colored_polygon(poly, Color(0.0, 0.07, 0.06, 0.9))
+		D.halo(g, Vector2(fin.x, -10.0), PI / 2.0, C.H + 20.0, gap * 4.0, PALE, 0.7 * (1.0 - f))
+		for e in [lp, rp]: D.trail(c, g, Array(e), 3.4, 3.4, 1.0, 1.0, [LEAF, PALE, Color.WHITE], 0.6)
+	# 잎: 갈라진 자리에서 양옆으로 뿜어져 나와 흩날린다
+	var lf := _tex("leaf")
+	for i in 44:
+		var h0: float = fmod(sin(i * 12.9898) * 43758.5453, 1.0) * 0.5 + 0.5
+		var h1: float = fmod(sin(i * 78.233) * 24634.6345, 1.0) * 0.5 + 0.5
+		var sd: float = -1.0 if i % 2 else 1.0
+		var go: float = 1.0 - pow(1.0 - f, 2.2)
+		var at := Vector2(fin.x + sd * (6.0 + (30.0 + 130.0 * h0) * go) + sin(fin.t * 6.0 + i) * 5.0, h1 * C.H - 30.0 * go * h0 + 70.0 * f * f)
+		var sz: Vector2 = lf.get_size() * (0.16 + 0.2 * h0)
+		c.draw_set_transform(at + D.off, i * 1.7 + fin.t * (4.0 + 6.0 * h1) * sd, Vector2.ONE)
+		c.draw_texture_rect(lf, Rect2(-sz / 2.0, sz), false, Color(1.15, 1.25, 1.2, clampf((1.0 - f) / 0.5, 0.0, 1.0)))
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
 ## 적 아래: 벌어진 자리, 무쇠 장미의 봉오리
 func draw_back(c: CanvasItem, g, p) -> void:
+	_draw_fafnir(c, g, p)
 	for h in p.kit.gash:
 		var a: float = clampf(h.t / 0.15, 0.0, 1.0) * clampf((HEART.t - h.t) / 0.5, 0.0, 1.0)
 		var w: float = HEART.w * (0.75 + 0.1 * sin(g.time * 13.0)) * a
@@ -482,6 +604,14 @@ func draw_over(c: CanvasItem, g, p) -> void:
 	for a in k.arcs:
 		var fr: int = int(a.t / SL.t * sl.n)
 		D.fx_mat(c, sl, fr, Transform2D(a.ang + PI / 2.0, Vector2(a.flip, 1.0) * a.sc, 0.0, Vector2(p.x, p.y - 4.0)))
+	for q in k.spins:   # 진화의 회전 베기: 칼이 한 바퀴 돌고 두 겹의 칼자국이 따라온다
+		var u: float = 1.0 - pow(1.0 - clampf(q.t / 0.26, 0.0, 1.0), 2.0)
+		var fa: float = clampf((0.42 - q.t) / 0.2, 0.0, 1.0)
+		var ha: float = q.a - PI + TAU * u
+		var fr: int = int(clampf(q.t / 0.42, 0.0, 0.999) * sl.n)
+		for h in 2: D.fx_mat(c, sl, fr, Transform2D(ha - 0.5 - PI * h * 0.8 + PI / 2.0, Vector2.ONE * BALMUNG.R / 80.0 * (1.0 - 0.12 * h), 0.0, Vector2(p.x, p.y - 4.0)), Color(1, 1, 1, fa))
+		D.ring(c, Vector2(p.x, p.y - 4.0), BALMUNG.R, PALE, 0.8 * fa, ha - TAU * minf(u, 0.6), ha, 2.0)
+		_sword(c, Vector2(p.x, p.y - 4.0) + Vector2.from_angle(ha) * 14.0, ha + PI / 2.0, 0.8, Color(1.3, 1.4, 1.35, fa))
 	var ln: Dictionary = A["sieglinde-line"]
 	for l in k.lines:
 		D.fx_mat(c, ln, int(l.t * ln.fps), Transform2D(l.a, Vector2(l.sx, l.sy), 0.0, Vector2(l.x, l.y)))
@@ -500,6 +630,7 @@ func draw_over(c: CanvasItem, g, p) -> void:
 		var cl: Dictionary = A["sieglinde-cloak"]
 		if p.dash_t > 0.0: D.streak(c, p.dash_from, Vector2(p.x, p.y), LEAF, 0.55, 7.0)
 		D.fx_frame(c, cl, 2, p.x, p.y, 1.0, Color(1, 1, 1, 0.95 if p.dash_t > 0.0 else 0.55))
+	_draw_cracks(c, g, p)
 	var d: Dictionary = k.dr
 	if not d.is_empty(): _draw_burst(c, g, p, d)
 
@@ -511,6 +642,11 @@ func _draw_burst(c: CanvasItem, g, p, d: Dictionary) -> void:
 		_sword(c, Vector2(p.x, p.y - 16.0), 0.0, 0.8 + 0.25 * u, Color(1.0 + u, 1.0 + u, 1.0 + u, minf(1.0, u * 3.0)))
 		D.light(g, Vector2(p.x, p.y - 44.0), 30.0 + 40.0 * u, PALE, 0.8 * u)
 		D.ring(c, Vector2(p.x, p.y - 20.0), 60.0 * (1.0 - u) + 6.0, PALE, u)
+		for i in 14:   # 잎바람이 칼로 빨려 든다
+			var w: float = fmod(u * 1.4 + i * 0.137, 1.0)
+			var ang: float = i * 2.4 + w * 3.0
+			var q := Vector2(p.x, p.y - 44.0) + Vector2.from_angle(ang) * 78.0 * (1.0 - w)
+			D.streak(c, q + Vector2.from_angle(ang - 0.35) * 14.0, q, LEAF, w * u, 1.4)
 	# 하늘에 선 칼: 마지막 일격을 겨누다가 내리긋는다
 	var t0: float = ft - DR.pause
 	if d.t >= t0 - 0.1 and d.t < ft + 0.35:

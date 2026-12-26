@@ -11,26 +11,26 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
     char = os.path.basename(path)[:-5]
     if char == 'voices': continue
     doc = json.load(open(path, encoding='utf-8'))
-    extra = [(f'zone-{w}', ls) for w, ls in doc.get('_zones', {}).items() if isinstance(ls, list)]
-    if isinstance(doc.get('_ending'), list): extra.append(('ending', doc['_ending']))
-    for scene, lines in extra:
+    def add(prefix, lines, boss=None):
         for i, l in enumerate(lines):
-            lid = f'{char}-{scene}-{i + 1:02d}'
-            who = char if l['who'] == 'me' else l['who']
+            who = char if l['who'] == 'me' else (boss or l['who'])
             v = voices.get(who, {})
-            rows.append([lid, v.get('name', who), v.get('voice_id', ''), l['face'], l['text'],
-                         'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', lid + '.mp3')) else ''])
+            lid = f'{char}-{prefix}-{i + 1:02d}'
+            for k, x in [(lid, l)] + ([(lid + '-met', l['met'])] if 'met' in l else []):   # met: 어떤 보스를 먼저 쓰러뜨린 판의 대사
+                rows.append([k, v.get('name', who), v.get('voice_id', ''), x['face'], x['text'],
+                             'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', k + '.mp3')) else ''])
+    def add_boss(boss, scenes, tail=''):
+        for k in ('meet', 'defeat'):
+            if k in scenes: add(f'{boss}-{k}{tail}', scenes[k], boss)
+        for i, ls in enumerate(scenes.get('shift', [])): add(f'{boss}-shift{i + 1}{tail}', ls, boss)
+    for w, ls in doc.get('_zones', {}).items():
+        if isinstance(ls, list): add(f'zone-{w}', ls)
+    if isinstance(doc.get('_ending'), list): add('ending', doc['_ending'])
     for boss, scenes in doc.items():
-        if boss.startswith('_'): continue
-        sets = [(k, scenes[k]) for k in ('meet', 'defeat') if k in scenes]
-        sets += [(f'shift{i + 1}', ls) for i, ls in enumerate(scenes.get('shift', []))]
-        for scene, lines in sets:
-            for i, l in enumerate(lines):
-                lid = f'{char}-{boss}-{scene}-{i + 1:02d}'
-                who = char if l['who'] == 'me' else boss
-                v = voices.get(who, {})
-                rows.append([lid, v.get('name', who), v.get('voice_id', ''), l['face'], l['text'],
-                             'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', lid + '.mp3')) else ''])
+        if not boss.startswith('_'): add_boss(boss, scenes)
+    for boss, scenes in doc.get('_met', {}).items():
+        if boss == '_ending': add('ending-met', scenes)
+        else: add_boss(boss, scenes, '-met')
 out = os.path.join(ROOT, 'docs/voice-lines.csv')
 with open(out, 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)

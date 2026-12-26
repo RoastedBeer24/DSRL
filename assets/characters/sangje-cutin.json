@@ -1,1 +1,1 @@
-{"density": 2, "frameWidth": 512, "frameHeight": 284, "fps": 12, "frames": 8, "eye": [256, 126]}
+{"density": 2, "frameWidth": 512, "frameHeight": 284, "fps": 12, "frames": 8, "eye": [256, 126], "seq": [[0, 0.09], [1, 0.06], [2, 0.06], [3, 0.12], [4, 0.09], [5, 0.09], [6, 0.1], [7, 0.1]], "hold": 2}

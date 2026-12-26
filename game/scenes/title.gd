@@ -28,6 +28,7 @@ const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
 const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
 const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
+const MEMO_BTN := Rect2(220, 70, 46, 18)      # 회상록 (memoir.gd): 이야기 다시 보기·음악
 const RAND_BTN := Rect2(220, 190, 46, 24)     # 무작위 고르기. 심도 단추의 맞은편
 const ROLL := {"t": 0.55, "gap": 0.06}          # 무작위: 도는 시간과 얼굴이 바뀌는 간격 (임시값)
 const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누르면 심도 창(depth.gd). 키 [ ] 는 바로 한 단계씩
@@ -177,6 +178,10 @@ func update(dt: float) -> void:
 	if inp.tapped(BADGE_BTN):
 		app.snd.play("select")
 		app.push(load("res://game/scenes/badges.gd").new(app))
+		return
+	if inp.tapped(MEMO_BTN):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/memoir.gd").new(app))
 		return
 	if inp.tapped(HIST_BTN):
 		app.snd.play("select")
@@ -337,6 +342,7 @@ func draw(c: CanvasItem) -> void:
 	ui.text("최고 %07d" % app.save.d.best, C.W - 6, 7, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	_draw_strip(c)
 	ui.button(BADGE_BTN, "배지", false, {"size": "s"})
+	ui.button(MEMO_BTN, "회상록", false, {"size": "s"})
 	ui.button(HIST_BTN, "기록", false, {"size": "s"})
 	ui.button(RAND_BTN, "무작위", not _roll.is_empty(), {"size": "s"})
 	if int(app.save.d.get("depth_max", 0)) > 0:

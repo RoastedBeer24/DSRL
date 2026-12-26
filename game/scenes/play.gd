@@ -6,6 +6,7 @@ const Bg = preload("res://game/run/bg.gd")
 const D = preload("res://game/run/draw.gd")
 const Story = preload("res://game/core/story.gd")
 const Hud = preload("res://game/scenes/hud.gd")
+const Dialogue = preload("res://game/scenes/dialogue.gd")
 const Cutin = preload("res://game/scenes/cutin.gd")
 const Owned = preload("res://game/scenes/owned.gd")
 const OWN_Y := 262.0        # 방장이 멈춘 동안 보유 카드가 시작하는 높이
@@ -81,7 +82,7 @@ func _init(a, run) -> void:
 		hstop = C.HITSTOP
 		g.add_fx("burst", e.x, e.y)
 		if coop: return
-		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx)
+		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx, _downs())
 		if ls.size() > 0:
 			banner = {"lines": ls, "i": -1, "t": 0.0, "boss": e.def}
 			_banner_next())
@@ -164,7 +165,7 @@ func _on_zone(w) -> void:
 	# 구역 입장 대화 (대본의 _zones 가 줄 배열일 때). 코옵에서는 나오지 않는다
 	zone_talk = false
 	if not coop and not no_story and not g.test_tb and not g.rush:
-		var zls: Array = _speakers(Story.zone_lines(g.me.def.id, w.id), {})
+		var zls: Array = Dialogue.speakers(app, Story.zone_lines(g.me.def.id, w.id), {})
 		if not zls.is_empty():
 			zone_talk = true
 			if not (app.save.d.dialogue.skip_seen and zls.all(func(l): return app.save.d.seen.has(l.id))):
@@ -212,32 +213,18 @@ func _badges(id: String) -> void:
 	notice = "배지: %s%s" % [", ".join(got), " (+%d 차원석)" % (fresh * C.BADGE_STONES) if fresh > 0 else ""]
 	notice_t = 4.0
 
+## 이번 판에 쓰러뜨린 보스 id 들 (대사가 달라지는 데 쓴다)
+func _downs() -> Array:
+	return fights.map(func(f): return f[0])
+
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:
 	if coop or no_story: return false
-	var ls: Array = Story.lines(g.me.def.id, e.def.id, kind)
+	var ls: Array = Story.lines(g.me.def.id, e.def.id, kind, _downs())
 	if ls.is_empty(): return false
 	if app.save.d.dialogue.skip_seen and ls.all(func(l): return app.save.d.seen.has(l.id)): return false
-	story_q = {"t": C.STORY_DELAY, "lines": _speakers(ls, e.def), "boss": e.def, "done": done}
+	story_q = {"t": C.STORY_DELAY, "lines": Dialogue.speakers(app, ls, e.def), "boss": e.def, "done": done}
 	return true
-
-## 줄마다 말하는 이(sp: { id, name, color })를 붙인다. who 가 "boss" 면 그 장면의 보스, 그 밖의 id 면 그 인물(보스·중간보스·캐릭터)
-func _speakers(ls: Array, boss_def: Dictionary) -> Array:
-	var Index = load("res://game/content/index.gd")
-	var out: Array = []
-	for l in ls:
-		if l.who == "me": out.append(l); continue
-		var sp: Dictionary = boss_def
-		if l.who != "boss":
-			var b = Index.find_boss(l.who)
-			var ch = Index.character(l.who)
-			if b != null: sp = {"id": b.id, "name": b.name, "color": b.color}
-			elif ch != null: sp = {"id": ch.id, "name": ch.name, "color": ch.color}
-			else: continue   # 모르는 인물의 줄은 뺀다
-			if not (app.assets.bosses.has(sp.id) or app.assets.chars.has(sp.id)): continue
-		l.sp = {"id": sp.id, "name": sp.name, "color": sp.color}
-		out.append(l)
-	return out
 
 ## 페이즈 전환 한마디를 다음 줄로. 다 했으면 지운다
 func _banner_next() -> void:
@@ -383,7 +370,7 @@ func tick(dt: float, c: Dictionary) -> void:
 			var q: Dictionary = story_q
 			story_q = null
 			mid_card = null   # 중간보스 이름표는 대화가 뜨면 거둔다
-			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, q.boss, q.lines, q.done, g.me.look))
+			app.push(Dialogue.new(app, g.me.def, q.boss, q.lines, q.done, g.me.look))
 	if g.ended != "" and not handled_end:
 		handled_end = true
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
@@ -443,7 +430,7 @@ func _finish() -> void:
 	# 후일담: 혼자서 니힐을 쓰러뜨렸을 때, 결과 화면 앞에 고향 하늘에서
 	if g.ended == "won" and not coop and not no_story and not g.rush and g.route == "" and not ending_done:
 		ending_done = true
-		var els: Array = _speakers(Story.ending(g.me.def.id), {})
+		var els: Array = Dialogue.speakers(app, Story.ending(g.me.def.id, _downs()), {})
 		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
 			var Index = load("res://game/content/index.gd")
 			var hw = Index.world(Story.home(g.me.def.id))
@@ -451,7 +438,7 @@ func _finish() -> void:
 			if hw != null:
 				opt.backdrop = Bg.new(hw, 3)
 				app.snd.music(hw.music)
-			app.push(load("res://game/scenes/dialogue.gd").new(app, g.me.def, {}, els, _finish, g.me.look, opt))
+			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look, opt))
 			return
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d

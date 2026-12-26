@@ -9,6 +9,11 @@
     Z 구역id 화자 표정 | 대사     구역 입장 대화. 화자는 me 또는 인물 id (보스·중간보스·캐릭터)
     E 화자 표정 | 대사            후일담. 화자는 me 또는 인물 id
     H 구역id                     고향 (후일담의 배경)
+한 판에서 어떤 보스를 먼저 쓰러뜨렸으면 바뀌는 대사 (없어도 된다. 지크린데와 크림힐트):
+    W 보스id                     그 보스
+    ~ 표정 | 대사                바로 앞줄이 그때는 이렇게 바뀐다
+    # 보스id@met                 그때는 장면을 통째로 바꾼다 (M·S1..·D. 안 적은 자리는 원래 장면)
+    EM 화자 표정 | 대사           그때의 후일담
 필요한 보스·구역 목록은 scripts/story-ids.json 에서 온다 (Godot 으로 뽑은 것). 검사는 scripts/check-story.py."""
 import json, sys, os, collections
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -24,6 +29,7 @@ out["_doc"] = ("%s 편 대사. 보스 id 별로 meet(조우), shift(페이즈가
                "_zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. "
                "줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.") % ids["chars"][cid][0]
 zones = collections.OrderedDict(); scenes = collections.OrderedDict(); ending = []; home = ""
+met_boss = ""; met = collections.OrderedDict(); last = None
 cur = None
 for n, raw in enumerate(open(src, encoding="utf-8"), 1):
     line = raw.rstrip("\n")
@@ -31,21 +37,31 @@ for n, raw in enumerate(open(src, encoding="utf-8"), 1):
     try:
         if line.startswith("# "):
             cur = line[2:].strip()
+            if cur.endswith("@met"):
+                cur = cur[:-4]; met[cur] = {"meet": [], "shift": [], "defeat": []}; into = met; continue
             if cur in scenes: sys.exit(f"{n}: 장면이 두 번 나옴: {cur}")
+            into = scenes
             scenes[cur] = {"meet": [], "defeat": []} if cur in mids else {"meet": [], "shift": [], "defeat": []}
             continue
         if line.startswith("H "):
             home = line.split()[1]; continue
+        if line.startswith("W "):
+            met_boss = line.split()[1]; continue
         head, text = line.split("|", 1)
         text = text.strip(); parts = head.split()
+        if parts[0] == "~":
+            last["met"] = {"face": parts[1], "text": text}; continue
         if parts[0] == "Z":
             _, wid, who, face = parts
             zones.setdefault(wid, []).append({"who": who, "face": face, "text": text}); continue
         if parts[0] == "E":
             _, who, face = parts
             ending.append({"who": who, "face": face, "text": text}); continue
+        if parts[0] == "EM":
+            _, who, face = parts
+            met.setdefault("_ending", []).append({"who": who, "face": face, "text": text}); continue
         tag, who, face = parts
-        l = {"who": who, "face": face, "text": text}; s = scenes[cur]
+        l = {"who": who, "face": face, "text": text}; s = into[cur]; last = l
         if tag == "M": s["meet"].append(l)
         elif tag == "D": s["defeat"].append(l)
         elif tag[0] == "S" and "shift" in s:
@@ -62,6 +78,11 @@ zone_ids = {k for k, z in ids["zones"].items() if not z.get("rush")}   # 보스 
 if set(zones) != zone_ids: sys.exit(f"구역 다름: {sorted(set(zones) ^ zone_ids)}")
 if home not in ids["zones"]: sys.exit("H 고향 구역이 없음")
 if not ending: sys.exit("E 후일담이 없음")
+if met_boss:
+    if met_boss not in bosses | mids: sys.exit(f"W 의 보스가 없음: {met_boss}")
+    out["_met_boss"] = met_boss
+    out["_met"] = {k: (v if k == "_ending" else {a: b for a, b in v.items() if b}) for k, v in met.items()}
+elif met or any("met" in l for s in scenes.values() for l in s["meet"] + s["defeat"]): sys.exit("W 줄 없이 바뀌는 대사가 있음")
 out["_home"] = home; out["_zones"] = zones; out["_ending"] = ending
 out.update(scenes)
 json.dump(out, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

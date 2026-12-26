@@ -125,7 +125,7 @@ main.gd (Control, 창 전체)
 - **런:** 플레이어마다 `p.look`(`Run.new` 의 `looks`, 없으면 이 기기의 장착 스킨). 캐릭터 그림을 쓰는 곳은 모두 `A.chars[p.look]` 을 쓴다 — 기체(`draw.gd _player`), 모션(`run.gd`), 분신·잔상(코하쿠·사하·FA-00·시오리·엘리제·네페르 신기루·시그리 돌진), 미라벨 거울 분신, HUD·강화·대화·결과의 초상화. 런 밖(제목·정보창)은 `Shop.look(save.d, 캐릭터 id)`. **캐릭터 그림을 새로 쓰는 코드는 `A.chars[p.def.id]` 가 아니라 `A.chars[p.look]` 을 쓴다.**
 - **코옵:** 게스트는 참여 요청(`net._ask` 의 `pchar` 에 `캐릭터 id|모습 id`, 옛 빌드와 인자 수가 어긋나지 않게 한 칸에)에 자기 모습 id 를 싣고, 호스트는 시작 신호 `start` 에 두 사람의 `looks` 를 넣는다. 받은 값은 `Shop.valid_look` 으로 그 캐릭터의 스킨인지 보고 아니면 캐릭터 id 로 되돌린다. 상대 기기에 그 스킨 그림이 없으면 위의 대체 규칙대로 기본 그림.
 - **상점 화면:** `game/scenes/shop.gd`. 세트는 맨 위 큰 배너(`assets/ui/shop/<art>.png` + `.json {density}`, 없으면 묶은 스킨들의 대기 모습), 그 아래 상품 카드(초상화 + 뒷모습 대기 모션 + 이름·소개·가격·단추). 카드가 늘면 스크롤(도감처럼 카드가 통째로 보이게 맞춘다). 구매는 두 번 눌러 확정, 산 스킨은 '장착'/'장착 중'(누르면 해제).
-- **버스트 컷인:** `game/scenes/cutin.gd`. `play.gd` 가 `burst` 사건에서 **`p.local` 일 때만** `Cutin.make` 로 만들고(코옵: 자기 화면에서 자기 버스트만), 시간은 `tick` 이 세고 그릴 때 `app.acc`(고정 간격의 남은 조각)를 더해 화면 주사율로 부드럽게 움직인다. 게임은 멈추지 않는다. HUD 위에 그린다(시간 정지 중에는 `ui.post`). 그림은 `assets.chars[look].cutin`: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`, 선택 `.json` `{density, frameWidth, frameHeight, fps, frames, eye:[x,y], cols}` (`assets.load_cutin`·`cutin_src`). 그림이 없으면 컷인 없이 버스트만. 띠 색은 스킨 데이터의 `cutin`(없으면 캐릭터 색), 버스트 이름은 캐릭터 스크립트의 `burst_name`(없으면 정보창 '버스트' 설명의 첫 마디). 그림은 띠(평행사변형)와 겹치는 부분만 UV 를 맞춰 잘라 세운 채 그린다(`_art`). 수치 `C.CUTIN`, 설정 `save.d.display.cutin`, 소리 `assets/audio/cutin.mp3`.
+- **버스트 컷인:** `game/scenes/cutin.gd`. `play.gd` 가 `burst` 사건에서 **`p.local` 일 때만** `Cutin.make` 로 만들고(코옵: 자기 화면에서 자기 버스트만), 시간은 `tick` 이 세고 그릴 때 `app.acc`(고정 간격의 남은 조각)를 더해 화면 주사율로 부드럽게 움직인다. 게임은 멈추지 않는다. HUD 위에 그린다(시간 정지 중에는 `ui.post`). 그림은 `assets.chars[look].cutin`: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`, 선택 `.json` `{density, frameWidth, frameHeight, fps, frames, eye:[x,y], cols}` (`assets.load_cutin`·`cutin_src`). 그림은 한 번만 재생하고 마지막 칸에서 멈춘다(`cutin_frame`). 더 다듬으려면 `.json` 에 `seq`([[칸, 초]…] 재생 차례)·`hold`(되풀이할 끝 칸 수)·`hit`(번쩍이는 순간)·`close: "slash"`(띠가 베여 갈라지며 닫힘)·`u`·`name`(그림과 글자 자리)·`fade`(왼쪽 끝 흐림 폭)를 쓴다. 그림이 없으면 컷인 없이 버스트만. 띠 색은 스킨 데이터의 `cutin`(없으면 캐릭터 색), 버스트 이름은 캐릭터 스크립트의 `burst_name`(없으면 정보창 '버스트' 설명의 첫 마디). 그림은 띠(평행사변형)와 겹치는 부분만 UV 를 맞춰 잘라 세운 채 그린다(`_art`). 수치 `C.CUTIN`, 설정 `save.d.display.cutin`, 소리 `assets/audio/cutin.mp3`.
 
 ## 코옵 (LAN)
 
@@ -149,13 +149,14 @@ main.gd (Control, 창 전체)
 
 - 대본: `game/content/story/<캐릭터>.json`. 보스 id 아래 `meet`, `shift`(페이즈 전환 순서대로), `defeat`. 중간보스도 같은 자리에 id 로 두고 `meet`·`defeat` 만 쓴다.
   - `_zones`: 구역 id → 줄 배열(구역 입장 대화. `who` 는 `me` 또는 인물 id). `_ending`: 후일담 줄 배열. `_home`: 후일담 배경이 될 구역 id.
+  - **만난 판 나누기:** `_met_boss` 에 보스 id 를 적으면, 이번 판에 그 보스를 쓰러뜨렸을 때 다른 말을 할 수 있다. 줄 하나는 그 줄에 `met: {face, text}`(id 뒤에 `-met`), 장면을 통째로 바꾸려면 `_met: {<보스>: {meet, shift, defeat}, _ending: […]}`(id 의 장면 뒤에 `-met`). `Story.lines`·`Story.ending` 이 쓰러뜨린 보스 목록(`play.gd` 의 `_downs()`)을 받아 고른다. 지금은 지크린데만 쓴다(크림힐트).
   - 초안은 줄 형식으로 쓰고 `scripts/story-build.py <초안> <캐릭터 id>` 로 만든다. 검사는 `scripts/check-story.py`. 보스·구역 id 목록은 `scripts/story-ids.json`(보스나 구역을 추가하면 다시 뽑는다).
 - 나오는 곳 (`scenes/play.gd`, 코옵에서는 전부 나오지 않는다):
   - 구역 입장: `_on_zone` 이 `Story.zone_lines` 를 예약한다(`C.ZONE_TALK_DELAY` 뒤). 줄 배열이 아니라 옛 형식(`{face, text}`)이면 HUD 가 한마디 상자로 그린다.
   - 조우·격파: `bossSpawn`·`bossDown` 에서 `_queue_story`. 중간보스도 같다(이름표는 대화가 뜨면 거둔다).
   - 페이즈 전환: 싸움을 멈추지 않고 HUD 위쪽에 한 줄씩 지나간다(`banner`, `_banner_next`, 한 줄 시간은 `C.BANNER`). 내 캐릭터의 줄이면 내 초상화가 나온다.
   - 후일담: `_finish` 에서, 이긴 판이고 갈림길에서 니힐 쪽(`g.route == ""`)이었을 때 `Story.ending` 을 `_home` 구역의 배경·곡과 함께 띄운 뒤 결과 화면으로 간다.
-- 말하는 이: `play.gd` 의 `_speakers` 가 줄마다 `sp`({id, name, color})를 붙인다. `who` 가 `boss` 면 그 장면의 보스, 그 밖의 id 면 `Index.find_boss`·`Index.character` 로 찾는다. `dialogue.gd` 는 오른쪽에 가장 최근에 말한 상대를 세운다.
+- 말하는 이: `dialogue.gd` 의 `speakers()` 가(플레이와 회상록이 함께 쓴다) 줄마다 `sp`({id, name, color})를 붙인다. `who` 가 `boss` 면 그 장면의 보스, 그 밖의 id 면 `Index.find_boss`·`Index.character` 로 찾는다. `dialogue.gd` 는 오른쪽에 가장 최근에 말한 상대를 세운다.
 - `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`, 구역 입장은 `<캐릭터>-zone-<구역>-<번호>`, 후일담은 `<캐릭터>-ending-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
 - `scenes/dialogue.gd` 는 음성 파일이 있으면 튼다. 넘기면 끊고, 자동 진행은 음성이 끝나기를 기다린다. 음량은 Voice 버스.
 - `scripts/voice-lines.py` 가 녹음 목록(`docs/voice-lines.csv`)을 만든다: id, 화자, 표정, 대사, 파일 유무.
@@ -229,6 +230,7 @@ main.gd (Control, 창 전체)
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
+| 회상록 | `game/scenes/memoir.gd`. 본 이야기는 `save.d.seen`(줄 id), 들은 곡은 `save.d.heard`(`sound.gd` 의 `music()` 이 적는다). 구역·보스·곡 목록은 콘텐츠에서 뽑으므로 새로 넣어도 고칠 것이 없다 |
 | 스킨 추가 | `game/content/shop.gd` 의 `ITEMS` 에 `{"id", "kind": "skin", "char", "name"(풀네임), "asset", "color", "cutin": [어두운, 중간, 밝은]}` 한 줄. 그림은 `assets/characters/skins/<asset>-sheet.png/.json`(기본 시트와 같은 칸 구성), `-portrait-<표정>.png`(기본과 같은 표정 이름), `-cutin.png`(+ `.json`). 그림이 없어도 기본 그림으로 돈다. 상점·콘솔·장착·코옵은 목록을 그대로 쓴다 |
 | 세트·다른 상품 추가 | 세트는 `ITEMS` 에 `{"id", "kind": "bundle", "name", "items": [상품 id…], "off", "art", "color"}` (배너 `assets/ui/shop/<art>.png` + `.json {"density": 2}`). 새 종류(수집품 등)는 `shop.gd` 의 `owned`·`reason`·`grant` 에 그 종류의 규칙을, `scenes/shop.gd` 의 카드에 미리보기를 더한다 |
 | 버스트 컷인 | 그림만 넣으면 된다: 기본 캐릭터 `assets/characters/<asset>-cutin.png`, 스킨 `assets/characters/skins/<asset>-cutin.png`. 연출은 `game/scenes/cutin.gd`, 수치 `cfg.gd` 의 `CUTIN`. 버스트 이름을 정보창 글과 다르게 하려면 캐릭터 스크립트에 `var burst_name := "…"` |

@@ -141,9 +141,10 @@ func _screens() -> void:
 		# 강화 화면 머리 상자 이름
 		chk("강화 화면 이름", c.name, "s", C.W - 132.0)
 		# 대화 (dialogue.gd): 보통 글씨 폭 C.W-32 로 4줄, 넘치면 작은 글씨 5줄까지
+		var md: Array = [Story._doc(c.id).get("_met_boss", "-")]   # 어떤 보스를 먼저 쓰러뜨린 판의 대사까지
 		for bid in _story_bosses(c.id):
 			for sc in _story_scenes(c.id, bid):
-				for l in Story.lines(c.id, bid, sc):
+				for l in Story.lines(c.id, bid, sc) + Story.lines(c.id, bid, sc, md):
 					var n: int = ui.wrap(l.text, C.W - 32.0, "m").count("\n") + 1
 					if n > 4:
 						var ns: int = ui.wrap(l.text, C.W - 32.0, "s").count("\n") + 1
@@ -157,7 +158,7 @@ func _screens() -> void:
 				continue
 			# 구역 입장 대화는 대화 상자와 같은 기준
 			for l in Story.zone_lines(c.id, wid): _fit_talk(l)
-		for l in Story.ending(c.id): _fit_talk(l)
+		for l in Story.ending(c.id) + Story.ending(c.id, md): _fit_talk(l)
 	# 결과: 고른 강화 (4구역 × 2번을 가장 긴 이름으로) 가 단추 위까지
 	var picks: Array = []
 	for i in 8: picks.append(longest_up)

@@ -35,6 +35,8 @@ static func defaults() -> Dictionary:
 		"rush_rec": {},
 		# 통계 (1구역 이상 돌파한 판만): 캐릭터 id → { runs, clears, zones, kills, time, boss: {보스 id: {n, sum, max}}, picks: {카드 id: 횟수} }
 		"stats": {},
+		# 들어 본 브금 이름 (회상록)
+		"heard": {},
 		# 첫 플레이 안내를 마쳤는가
 		"tut_done": false,
 	}
@@ -69,7 +71,7 @@ func flush() -> void:
 	if f: f.store_string(JSON.stringify(d))
 
 func reset_progress() -> void:
-	d.stones = 0; d.best = 0; d.seen = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
+	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
 	d.owned = []; d.skin = {}
 	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
 	d.cards = {}; d.rush_rec = {}; d.stats = {}
