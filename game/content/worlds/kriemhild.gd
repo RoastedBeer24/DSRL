@@ -484,7 +484,7 @@ static func _draw_hook(c, g, b) -> void:
 
 var boss := {
 	"id": "kriemhild", "name": "크림힐트", "title": "용살자", "color": COL, "rim": "ffb8c4",
-	"music": "boss-aurelia",   # 전용 곡이 올 때까지 임시로 아우렐리아의 곡을 쓴다
+	"music": "boss-kriemhild",   # 임시 곡 (교체 예정)
 	"phase_t": [20, 26, 30], "r": 15.0, "score": 5000,   # 페이즈별 체력: 같은 구역의 이그나·아우렐리아와 비슷하다 (임시값)
 	"phase_names": ["용 사냥", "놓지 않아", "둘만의 세계"],
 	"phases": [func(g, e): phase1(g, e), func(g, e): phase2(g, e), func(g, e): phase3(g, e)],

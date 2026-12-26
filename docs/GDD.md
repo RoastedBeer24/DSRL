@@ -879,7 +879,7 @@
 | 대시 · 변형 | 무쇠 장미 (ironrose) | 1 | 대시한 자리에 남아 0.5초 뒤 핌(반지름 40, 피해 34, 탄 지움) |
 | 진화 | 명검 발뭉 (evo_sieglinde) | 1 | 재료 등의 잎자리 + 칼바람. 마지막 베기가 앞으로 320까지 한 줄로 가름(38, 탄 지움) |
 
-**크림힐트 에셋:** 보스 시트 `assets/bosses/kriemhild-sheet.png/.json`(2배 밀도, 칸 160×186, 56칸. `attack4` 는 3페이즈의 대검 내리꽂기), 초상화 base·smirk·rage·yandere 는 사용자가 준 그림을 정리한 것(평소 smirk, base 의 온화한 미소는 지크린데 이야기를 할 때). 소품 `kriemhild-{ring,rose,hook}`, 이펙트 `kriemhild-{hook,arc,slash,whirl,bloom,mark,cut,rose}`·`strip-chain`·`strip-thorn`(니힐 메아리용 보라 변형 `-nihil`), 탄 `kspike`·`kpetal`·`krose`. **브금은 아직 없다**: 사용자가 Gemini 로 만들어 줄 곡을 기다리는 동안 아우렐리아의 곡을 쓴다(`kriemhild.gd` 의 `music`).
+**크림힐트 에셋:** 보스 시트 `assets/bosses/kriemhild-sheet.png/.json`(2배 밀도, 칸 160×186, 56칸. `attack4` 는 3페이즈의 대검 내리꽂기), 초상화 base·smirk·rage·yandere 는 사용자가 준 그림을 정리한 것(평소 smirk, base 의 온화한 미소는 지크린데 이야기를 할 때). 소품 `kriemhild-{ring,rose,hook}`, 이펙트 `kriemhild-{hook,arc,slash,whirl,bloom,mark,cut,rose}`·`strip-chain`·`strip-thorn`(니힐 메아리용 보라 변형 `-nihil`), 탄 `kspike`·`kpetal`·`krose`. 브금 `music-boss-kriemhild` 는 **임시 곡이다(교체 예정).** 사용자가 Gemini 음악 기능으로 만든 곡이다. 120 BPM 왈츠, 48.60~96.60초 반복, 음량은 다른 보스 곡에 맞춰 3.5dB 낮췄다.
 
 **불가사리 에셋:** 보스 시트 `assets/bosses/bulgasari-sheet.png/.json`(2배 밀도, 칸 152×148, 51칸), 초상화 base·smirk·rage·feast 는 사용자가 준 그림을 정리한 것. 소품 `bulgasari-{coin,bell,pin,shard}`, 이펙트 `bulgasari-{bite,forge,jaw,hole,arc,blade,slash,chain}`(니힐 메아리용 보라 변형 `variants-bulgasari.json`), 탄 `iron`·`bcoin`. 브금 `music-boss-bulgasari` 는 **임시 곡이다(교체 예정. 사용자가 만족하지 않아 나중에 새로 뽑는다).** 지금 곡은 사용자가 **Gemini 음악 기능**으로 만든 곡이다(다른 곡은 ElevenLabs). 150 BPM, 18.14~69.34초 반복, 음량은 홍란·메아리에 맞춰 2.6dB 낮췄다.
 
