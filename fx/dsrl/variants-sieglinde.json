@@ -1,0 +1,4 @@
+{
+ "_doc": "지크린데: 무쇠 장미(강화 카드)는 크림힐트의 장미를 무쇠 빛으로",
+ "sieglinde-rose": {"from": "kriemhild-bloom", "opts": {"palette": ["#12181c", "#3a4a54", "#7a909c", "#bcd4dc", "#f4ffff"]}}
+}
