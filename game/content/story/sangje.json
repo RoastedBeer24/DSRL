@@ -1,6 +1,288 @@
 {
- "_doc": "상제 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "underworld",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "enju": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 상제. 판관을, 이기고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "마지막에 져 주셨습니다. 미끄러진 거라고 우기셨지만요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애, 너 때문에, 자주 울어. 다들, 너부터 찾으니까."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "……압니다. 제가 일을 잘하면 그분이 속상하시지요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "섞이면, 누가 더 나은지, 없어. 고르게, 되니까. 아무도, 안 부러워해."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "그분이 울지 않으신다니, 솔깃하네요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 됐네. 이리 와."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그런데 아까 판관님이 물으셨습니다. 정말로 본관이 더 센 것이냐고요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "늘 빈말이라며 듣지도 않으시던 분이에요. 처음으로 믿어 보려고 하신 겁니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "곧 스스로 아시게 될 거예요. 저와 똑같아져서가 아니라, 해 보고 나서요."
+     },
+     {
+      "who": "me",
+      "face": "stern",
+      "text": "그걸 못 보게 되는 건 싫습니다. 섞이지 않겠습니다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "너, 그 애를, 많이 좋아하는구나."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 존경합니다. 본인은 안 믿으시지만요."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 너는, 안 지쳤어?"
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "지쳤습니다. 잠깐 같이 앉을까요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "돌아가면, 또 일하잖아. 잔뜩, 쌓여 있어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "판관님이 하고 계실 겁니다. 서류라는 말에 얼굴이 하얘지셨지만요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "맡기고 와도, 걱정, 안 돼?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "걱정은 됩니다. 그래도 저보다 강한 분이니 맡길 수 있어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는, 맡길 사람, 없어. 눈을 떼면, 새니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 밤에는 저한테 맡기세요. 제가 하늘을 보고 있을 테니, 당신은 주무시고요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "네가, 나보다, 약한데?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "지켜보는 건 약해도 할 수 있습니다. 급하면 깨우면 되지요. 판관님도 도와주실 거예요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애가? 왜?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "제가 한다고 하면 본인이 더 잘 본다고 나서실 겁니다. 저한테 지는 건 못 참으시거든요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "재밌겠다. 하늘, 닫을게. 오늘 밤은, 네 차례야."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 눈 감으세요. 제가 보고 있겠습니다."
+     }
+    ]
+   }
+  },
+  "shiori": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 상제. 시오리 대신."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "대신이 아닙니다. 처음부터 제가 먼저 와 봤어야 할 곳이에요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애, 울 것 같았어. 모자라서, 안 보내는 거냐고."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "……제일 아픈 말이었습니다. 그런 뜻이 아니었는데, 그렇게 들리게 했어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "너는, 또 누군가를, 보내야 해. 그런 자리니까. 그 애는, 또 괜찮다고, 할 거고."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 안 보내도 돼. 다치는 애도, 참는 애도, 없어."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "명을 내린 날은 밤을 꼬박 새웁니다. 그걸 안 해도 된다니, 솔깃하네요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 이제, 쉬어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그런데 시오리가 오늘 처음으로 아프다고 말해 주었습니다. 팔을 보자고 했더니요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저는 보내고 걱정할 줄만 알았지, 물어볼 줄을 몰랐던 겁니다."
+     },
+     {
+      "who": "me",
+      "face": "stern",
+      "text": "다음에는 정하기 전에 먼저 묻겠습니다. 섞이면 물을 사람도, 답할 사람도 없어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그래서, 싫다는 거구나."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 그리고 늦으면 그 아이가 데리러 온다고 했어요. 서둘러야 합니다."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. ……여기, 아파."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "어디요? 보여 주세요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "괜찮아. 늘, 이래."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "제 사신도 늘 그렇게 말했습니다. 그래서 이제 그 말은 안 믿기로 했어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "많이, 아파. 오래, 그랬어."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "말해 줘서 고맙습니다. 그 몸으로 계속 혼자 하늘을 보고 계셨군요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 아무도, 안 물어봤어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 제가 묻겠습니다. 밤에는 제가 대신 볼까요? 그동안 주무실 수 있게요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그래도, 돼?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "싫으시면 안 합니다. 제 마음대로 정했다가 오늘 혼이 났거든요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "……좋아. 자 보고, 싶어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 오늘 밤부터 교대합시다. 저녁만 먹고 오겠습니다."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 하늘, 닫을게. 그 애가, 데리러 오기 전에, 가."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -426,78 +708,664 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "enju",
-   "face": "pout",
-   "text": "상제! 늦었느니라! 그대가 없는 동안 서류가 본관 키만큼 쌓였단 말이야!"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "다녀왔습니다, 판관님. 이걸 전부 처리하셨습니까?"
-  },
-  {
-   "who": "enju",
-   "face": "smug",
-   "text": "당연하지! 시오리가 아주 조금 도와주었느니라."
-  },
-  {
-   "who": "shiori",
-   "face": "base",
-   "text": "절반입니다. 돌아오셔서 다행입니다, 상제님."
-  },
-  {
-   "who": "me",
-   "face": "worried",
-   "text": "시오리. 말없이 먼저 가서 미안했어요."
-  },
-  {
-   "who": "shiori",
-   "face": "soft",
-   "text": "다음에는 저도 데려가 주십시오. 기다리는 일이 더 어려웠습니다."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "그럴게요. 약속합니다."
-  },
-  {
-   "who": "yaksha",
-   "face": "base",
-   "text": "상제님! 저 진짜로 내일부터 휴가입니까? 짐은 벌써 쌌습니다!"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "네. 동생이 기다리겠어요. 푹 쉬고 오세요."
-  },
-  {
-   "who": "lingling",
-   "face": "laugh",
-   "text": "상제님, 만두 식어요! 상제님 자리도 맡아 놨어요!"
-  },
-  {
-   "who": "enju",
-   "face": "pout",
-   "text": "오늘은 시를 읊지 말거라. 지난번에는 본관이 듣다가 잠들었느니라."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "알겠습니다. 아직 한 줄밖에 못 썼어요. 오늘은 만두만 먹겠습니다."
-  },
-  {
-   "who": "shiori",
-   "face": "soft",
-   "text": "드시고 나면 일찍 주무십시오. 남은 서류는 저희가 나눠서 하겠습니다."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "……그럴까요. 그럼 부탁할게요. 저는 밤하늘을 조금 보다가 자겠습니다."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "gate",
+    "at": "underworld",
+    "late": true,
+    "unless": [
+     "shiori"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 저승 문 앞",
+    "lines": [
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "상제님. 지금 모시러 나가려던 참이었습니다."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "시오리. 그 짐을 다 메고요. 제가 많이 늦었군요."
+     },
+     {
+      "who": "shiori",
+      "face": "angry",
+      "text": "떠나는 날 아침에 인사를 드리러 갔더니 상제님이 안 계셨습니다. 제 이름이 적힌 명령서만 있었습니다."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "네. 제가 하루 먼저 나갔어요."
+     },
+     {
+      "who": "shiori",
+      "face": "angry",
+      "text": "제가 못 미더우셨습니까."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "아니에요. 도장을 찍고 나니 잠이 오지 않았습니다. 제 마음 편하자고 나간 거예요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "저는 그동안 제가 무엇을 잘못했는지 생각했습니다. 아무리 찾아도 없어서 더 괴로웠습니다."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "……그 생각은 못 했습니다. 지키려다가 당신을 괴롭혔군요. 미안해요, 시오리."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "사과는 받겠습니다. 대신 부탁이 있습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "무엇이든 말해 보세요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "다음에는 저를 앞에 앉혀 놓고 말씀해 주십시오. 걱정이 되면 걱정이 된다고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그러겠습니다. 지금도 걱정이 돼요. 그 무거운 짐을 메고 계속 서 있는 게."
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "내려놓겠습니다. ……어서 오십시오, 상제님."
+     }
+    ]
+   },
+   {
+    "id": "gate-shiori",
+    "at": "underworld",
+    "late": true,
+    "when": [
+     "shiori"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 저승 문 앞",
+    "lines": [
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "늦으셨습니다. 등불이 꺼지면 모시러 가려 했습니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럴 것 같아서 뛰어왔습니다. 팔은 어떤가요?"
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "다 나았습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "시오리."
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "……무거운 것을 들면 아직 아픕니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "고마워요. 그럼 저도 솔직히 말할게요. 어깨가 안 올라갑니다. 아까부터요."
+     },
+     {
+      "who": "shiori",
+      "face": "angry",
+      "text": "왜 그걸 이제 말씀하십니까! 당장 들어가시지요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그 얼굴, 제가 늘 하던 얼굴이네요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "알겠습니다. 이런 기분이셨군요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하나 묻고 싶은 것이 있어요. 다음에 또 어려운 일이 생기면, 가겠습니까?"
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "명이시라면 갑니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "명이 아니라 물어보는 겁니다. 싫다고 해도 괜찮아요."
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "그럼 듣고 나서 정하겠습니다. 이렇게 대답해도 됩니까."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼요. 앞으로는 그렇게 해요. 자, 저 좀 부축해 줄래요?"
+     }
+    ]
+   },
+   {
+    "id": "desk",
+    "at": "underworld",
+    "map": "enju",
+    "late": true,
+    "unless": [
+     "enju"
+    ],
+    "cap": "그날 밤, 판관청",
+    "lines": [
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "쪽지 한 장 달랑 남기고 가는 사람이 어디 있느냐! 본관이 그걸 읽고 얼마나……!"
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "죄송합니다, 판관님. 말씀드리면 따라오실 것 같아서요."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "당연히 따라가지! 짐도 벌써 싸 놓았단 말이야!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저까지 둘 다 비우면 거리가 걱정이었습니다. 그래서 판관님이 남아 주셨으면 했어요."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "……힘들었느니라. 그대가 없으니까 다들 본관한테 왔다. 길 잃은 혼도, 싸우는 혼도, 전부."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어떻게 하셨습니까?"
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "무서웠는데, 하나씩 했느니라. 시오리도 도왔지만 판결은 본관이 다 했다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "들어오면서 보았습니다. 거리가 조용하더군요. 다들 편히 자고 있었어요."
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "그렇지? 본관도 하면 하느니라!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이만하면 제가 자주 자리를 비워도 되겠습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "안 돼! 그건 아니야! 그대가 없으면 본관은 누구를 이기려고 애쓰란 말이냐!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그런 말씀은 처음 듣습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "이, 잊어라! 방금 한 말은 무효니라!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 저만 알고 있겠습니다. 남은 서류는 같이 하시지요."
+     }
+    ]
+   },
+   {
+    "id": "desk-enju",
+    "at": "underworld",
+    "map": "enju",
+    "late": true,
+    "when": [
+     "enju"
+    ],
+    "cap": "그날 밤, 판관청",
+    "lines": [
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "상제! 서류를 다 하였다! 한 장도 안 남겼느니라!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "대단하십니다. 반은 남아 있을 줄 알았어요."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "시오리가 조금 도왔다. ……그보다, 할 말이 있느니라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "무슨 일이 있었습니까?"
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "그대가 없는 사이에 성난 요괴가 하나 문을 부수고 들어왔다. 하필 야차도 나찰도 자리에 없을 때."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "그래서 본관이 나섰다. 눈을 꼭 감고 힘껏 밀었더니, 거리 저 끝까지 날아갔느니라."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "다친 이는 없었습니까?"
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "없다. 근데 본관이 무서웠단 말이야. 그렇게 세게 나갈 줄은 몰랐어."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그대 말이 빈말이 아니었느니라. 왜 더 똑똑히 말해 주지 않았느냐!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "만날 때마다 말씀드렸습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그, 그건 그렇지만!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "무서우시면 저와 연습하시지요. 저는 튼튼하니 마음껏 미셔도 됩니다."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "그대가 다치면 어떡하느냐."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그때는 판관님이 간호해 주세요. 하루쯤 누워 있고 싶었습니다."
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "좋다! 본관이 이기고, 간호까지 해 주겠노라!"
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "underworld",
+    "cap": "며칠 뒤, 저승 등불 거리",
+    "lines": [
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "상제님! 만두 나왔어요! 식기 전에 드세요!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "잠시만요. 이 줄만 마저 쓰고요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "오늘은 쉬시는 날입니다. 붓을 놓으십시오."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "일이 아니라 시예요. 석 달 만에 겨우 다 썼습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "시라고? 본관은 갑자기 졸리느니라."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "짧습니다. 주무시기 전에 끝나요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "\"돌아오니 등불 아래 다들 떠드는 소리. 문을 열기도 전에 배가 고프다.\""
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "……끝이에요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "끝입니다. 아홉 줄을 쓰고 일곱 줄을 지웠어요."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "떠드는 소리는 본관이지?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "판관님과 링링입니다. 저 끝에서도 들렸어요."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "이상하다. 하나도 안 졸린데 왜 눈이 매우냐. 링링, 만두에 무엇을 넣었느냐!"
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "고추요! 근데 판관님은 아직 안 드셨는데요?"
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "상제님. 한 번 더 읊어 주시겠습니까."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "한 번 더요? 그런 부탁은 처음 받아 봅니다. 조금 떨리네요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 먹고 나서 할게요. 배가 고픈 건 정말이거든요."
+     }
+    ]
+   }
+  ],
+  "pasun": [
+   {
+    "id": "back",
+    "at": "underworld",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁, 저승 문 앞",
+    "lines": [
+     {
+      "who": "yaksha",
+      "face": "base",
+      "text": "상제님! 이 사람들 다 뭡니까! 산 사람인데 전부 웃으면서 자고 있습니다!"
+     },
+     {
+      "who": "me",
+      "face": "stern",
+      "text": "야차, 따뜻한 방부터 비워 주세요. 며칠을 굶은 사람들입니다. 미음도 있어야 해요."
+     },
+     {
+      "who": "yaksha",
+      "face": "base",
+      "text": "예! 나찰! 제일 큰 솥 걸어!"
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "상제! 쪽지 한 장 남기고 어디를 갔다가……. 이 이들은 누구냐. 왜 이렇게 말랐느냐."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "파순에게 갔다 왔습니다. 하늘이 열린 틈에 사람들을 불러 모았더군요."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "파순? 그 천마한테 혼자 갔단 말이냐!"
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "네. 말씀드리지 않은 건 나중에 혼나겠습니다. 지금은 이분들부터요."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "……알았다. 방이 모자라면 본관 방도 쓰거라! 시오리, 이불을 있는 대로 가져와라!"
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "예. 그리고 상제님, 먼저 깬 이가 있습니다. 다시 보내 달라고 웁니다."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "제가 가겠습니다. 울면 옆에 있어 주기로 했어요."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그대는 앉아라! 손이 그렇게 떨리는데 누구를 달랜다는 것이냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "판관님, 저는 괜찮……."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "본관이 먼저 가 있겠노라. 우는 것은 본관이 제일 잘 아느니라. 그대는 물 한 잔 마시고 오너라."
+     }
+    ]
+   },
+   {
+    "id": "night",
+    "at": "underworld",
+    "map": "enju",
+    "late": true,
+    "cap": "그날 밤, 판관청",
+    "lines": [
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "판관님이 환자 곁에서 잠드셨습니다. 손을 잡아 주신 채로요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "깨우지 마세요. 저보다 잘하시네요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "상제님도 눈을 붙이십시오. 남은 이들은 제가 보겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "시오리. 저 사람들을 제가 왜 못 나무라는지 아세요?"
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "앓고 있는 이들이기 때문 아닙니까."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "저도 그 잔이 마시고 싶었습니다. 이제 쉬어도 된다는 말을 들으니 다리에 힘이 풀리더군요."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "상제님이, 말입니까."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "네. 그래서 더 크게 화를 냈어요. 절반은 흔들린 저한테 낸 화였습니다."
+     },
+     {
+      "who": "shiori",
+      "face": "base",
+      "text": "그런데 어떻게 버티셨습니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "당신들 얼굴이 생각났습니다. 제가 안 돌아가면 다들 저를 찾으러 거기까지 올 테니까요."
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "갔을 겁니다. 싫다고 하셔도 업고 나왔을 겁니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그 말은 듣기 좋네요. 파순이 해 준 말보다 훨씬요."
+     },
+     {
+      "who": "shiori",
+      "face": "angry",
+      "text": "쉬라는 말은 저도 매일 드렸습니다. 상제님이 안 들으신 겁니다."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "……그랬지요. 미안해요. 오늘은 듣겠습니다."
+     },
+     {
+      "who": "shiori",
+      "face": "soft",
+      "text": "그럼 누우십시오. 불은 제가 끄겠습니다."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "underworld",
+    "cap": "보름 뒤, 저승 등불 거리",
+    "lines": [
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "상제님! 마지막 사람도 집에 갔어요! 밥 두 그릇 먹고 갔어요!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "다행이에요. 처음에는 숟가락도 안 들더니."
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "제가 옆에서 계속 먹었거든요! 맛있게 먹으니까 따라 먹던데요!"
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "본관은 밤마다 놀아 주었느니라! 공기놀이로는 이제 본관을 이길 자가 없다!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "파순이 그러더군요. 울다가 괜찮아지는 걸 지켜보는 일은 지루하다고."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "하나도 안 지루했다! 뭐, 조금 힘들기는 했지만."
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "근데 상제님은 뭐 하고 놀아요? 노는 걸 한 번도 못 봤어요."
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "저요? 시를 씁니다. 석 달에 한 편쯤요."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그건 서류 볼 때랑 얼굴이 똑같으니라!"
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "그럼 오늘 셋이 공기놀이해요! 지는 사람이 만두 사기!"
+     },
+     {
+      "who": "me",
+      "face": "worried",
+      "text": "해 본 적이 없는데요. 게다가 오늘은 서류가 두 묶음이나……."
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "그건 시오리와 본관이 벌써 다 해 놓았다! 핑계는 없느니라!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 앉아 볼까요. 이건 어떻게 잡는 겁니까?"
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "하나도 모르는구나! 드디어 본관이 가르칠 것이 생겼느니라!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 천천히 가르쳐 주세요, 판관님. 오늘은 아무 데도 안 갑니다."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

@@ -1,6 +1,381 @@
 {
- "_doc": "리베타 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "clockwork",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "elise": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 아까, 불 속으로 들어가던 애."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "봤어? 박사 장치가 터지기 직전이라 어쩔 수 없었어!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 사람도, 여기를 좋아해. 너도, 좋아하잖아."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "좋아하지! 여기까지 오면서 하늘이 몇 번을 바뀌었는데!"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 둘 다 있어. 그 사람한테는, 모르는 걸. 너한테는, 새 하늘을. 매일, 줄게."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "와. 박사가 들으면 바로 짐 쌀 얘기네. 나도 방금 좀 위험했어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "근데 박사는 좋아하는 거 앞에 두면 밥도 안 먹거든. 내가 안 끌어냈으면 오늘 같이 터졌을 거야."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "나도 똑같아. 여기 있으면 연료가 떨어지는 줄도 모르고 날걸."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "떨어지면, 내가, 받아 줄게."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "고마운데, 박사도 나도 누가 끌고 나와 줘야 사는 사람이야. 그래서 둘 다 여기 있으면 큰일 나."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "미안! 이 하늘은 닫을게!"
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 떨어진……, 어."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "잡았다! 휴, 오늘만 두 명째 끌어내네."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는, 네 친구도, 아닌데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "떨어지는데 그런 걸 왜 따져. 다친 데 없지?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "없어. ……네가 떨어지면, 그 사람이, 잡아 줘?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "응. 걱정된다는 말은 절대 안 하는데, 엔진 소리만 이상해도 뛰어나와."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는, 오래 이상했는데, 아무도 몰랐어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그럼 소리를 내. 엔진도 시끄럽게 굴어야 고장 난 줄 알거든."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "냈어. 엄청, 크게. 하늘이, 다 찢어졌잖아."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "하하, 그러네! 그래서 내가 왔구나!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "이제, 조용히 할게. 하늘, 닫아."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "응. 참다가 터지지 말고, 그 전에 불러. 들리면 날아올게."
+     }
+    ]
+   }
+  },
+  "valerie": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 안 보내려던 사람이, 보내 준 애."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "대장님도 보여? 지금 뭐 하고 계셔?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "활주로에, 서 있어. 아까부터, 안 움직여."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "으, 큰일 났다. 나 갈 때까지 저녁도 안 드실 텐데."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "안 가도 돼. 섞이면, 기다리는 사람도 없어져. 새 하늘은, 매일 줄게."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "새 하늘은 진짜 탐나. 오면서 본 것만 해도 평생 자랑할 거야."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "근데 기다리는 사람이 없으면 어디 가서 자랑해."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나한테, 하면 되잖아."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "어……. 야, 그런 말을 그런 얼굴로 하면 치사하잖아."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그래도 안 돼. 대장님이 일부러 져 줬단 말이야. 안 봐줬다고 우기는데 다 티 났어."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "하늘 닫고, 내 발로 걸어 들어가서, 보고서 낼 거야. 그러기로 했거든."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 떨어지는 거, 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "잡았다! 가만있어, 똑바로 세워 줄게."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나도, 보고서에, 써?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "써야지. 하나라도 빠지면 다시 써 오라고 하시거든."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "뭐라고, 쓸 거야."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "음. '하늘 주인을 만남. 혼자 오래 있었음. 나쁜 애 아님.'"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "짧네."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "나 원래 글은 길게 못 써. 대신 말로는 세 시간 할게! 대장님이 졸 때까지!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 나를 아는 사람이, 하나 더 생기네."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "하나만이겠어? 박사한테도 하고, 기관사한테도 하고, 비행대 애들한테도 다 할 건데!"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 좋다. 하늘, 닫을게. 가서, 써 줘."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "응. 잘 있어. 글씨도 오늘은 예쁘게 쓸게."
+     }
+    ]
+   }
+  },
+  "maite": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 남의 하늘로, 자꾸 넘어오는 애."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "여기도 고지서 나와? 미안, 문이 없길래 그냥 들어왔는데."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "없어. 여기는, 아무나 와도 돼. 매일, 새 하늘 줄게."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "진짜? 허가 없이? 매일?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 다 섞이면, 네 하늘도, 남의 하늘도 없어. 혼날 일도, 없고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……솔깃하네. 오늘 딱 그걸로 한참 혼나고 왔거든."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "근데 그 판관이 나중에 사과하더라. 왜 넘어왔는지 진작 물었어야 했다고. 듣고 나니까 나도 찔려."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "나도 네 하늘에서 신나게 날기만 했지, 너한테 하나도 안 물어봤어. 하늘은 왜 이은 거야?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……이으면, 누가, 올 줄 알았어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "왔어?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "다들, 떨어졌어."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "응. 나도 오면서 봤어. 그러니까 닫자. 혼자 하기 힘들면 내가 도와줄게."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 떨어지는 거, 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "잡았다! 됐어, 꽉 잡고 있어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왜, 잡아. 내가, 다 떨어뜨렸는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "떨어지는 사람은 일단 잡고 봐야지. 따지는 건 나중이야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 이제, 따질 거야?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "아니. 왜 그랬는지 들었잖아."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "물어봐 준 애는, 네가 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "물어볼 때까지 기다리면 너무 오래 걸려. 나도 말 안 하고 있다가 고지서만 쌓였거든. 네가 먼저 말해도 돼."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "심심했어. 외로웠고. ……이렇게?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그렇지! 잘한다!"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "하늘, 닫을게. 네가 넘어온 건, 벌금, 안 받을게."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "하하, 고마워! 너 그 판관보다 통 크다!"
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "clockwork": [
    {
@@ -366,73 +741,553 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "착륙! 다녀왔어!"
-  },
-  {
-   "who": "gearwright",
-   "face": "base",
-   "text": "다녀왔어가 아니지! 며칠 만에 온 줄 알아?"
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "미안! 근데 진짜 대단했어. 하늘 색이 매일 달랐다니까!"
-  },
-  {
-   "who": "valerie",
-   "face": "base",
-   "text": "둘리틀 대장."
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "대장님! 그, 그게요. 할 말이 있는데요."
-  },
-  {
-   "who": "valerie",
-   "face": "base",
-   "text": "저도 있습니다. 무단 출격, 명령 불복종, 복귀 신고 지연입니다."
-  },
-  {
-   "who": "me",
-   "face": "sad",
-   "text": "……네. 벌 받을게요."
-  },
-  {
-   "who": "valerie",
-   "face": "smile",
-   "text": "그리고 균열 폐쇄, 구조 다수. 이것도 적어야겠군요. 무사해서 다행입니다."
-  },
-  {
-   "who": "me",
-   "face": "teary",
-   "text": "대장님~!"
-  },
-  {
-   "who": "valerie",
-   "face": "flustered",
-   "text": "안기지 마십시오. 기름이 묻습니다."
-  },
-  {
-   "who": "gearwright",
-   "face": "base",
-   "text": "박사가 너 오면 엔진부터 보자고 하던데. 자기도 걱정했으면서 아닌 척하더라."
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "하하, 지금 갈게! 근데 배고파. 먼저 밥부터 먹으면 안 돼?"
-  },
-  {
-   "who": "valerie",
-   "face": "base",
-   "text": "식사 후에 보고서입니다. 제가 옆에 앉아 있겠습니다."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "clockwork",
+    "map": "rivetta",
+    "late": true,
+    "unless": [
+     "valerie"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 활주로",
+    "lines": [
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "온다! 빨간 거! 야, 활주로에 불 켜!"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "착륙! 다녀왔어!"
+     },
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "다녀왔어가 아니지! 연기 나잖아! 빨리 내려!"
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "둘리틀 대장."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "대, 대장님. 저기, 그게요."
+     },
+     {
+      "who": "valerie",
+      "face": "resolute",
+      "text": "무단 출격입니다. 허가소에도, 저에게도 아무 말이 없었습니다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……네. 말하면 못 가게 하실 것 같아서요."
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "못 가게 했을 겁니다. 그래서 저는 빈 격납고를 보고 알았습니다."
+     },
+     {
+      "who": "valerie",
+      "face": "flustered",
+      "text": "어디로 갔는지, 살아 있는지, 적힌 곳이 하나도 없었습니다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "죄송해요. 거기까지는 생각 못 했어요. ……벌 받을게요. 다 받을게요."
+     },
+     {
+      "who": "valerie",
+      "face": "resolute",
+      "text": "받으십시오. 앞으로는 출격 전에 저를 찾아와서 어디로 가는지 말하십시오. 매번입니다."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그게 벌이에요? 비행 금지가 아니고요?"
+     },
+     {
+      "who": "valerie",
+      "face": "smile",
+      "text": "금지하면 또 말없이 갈 것 아닙니까. ……잘 돌아왔습니다, 둘리틀 대장."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "대장님~!"
+     },
+     {
+      "who": "valerie",
+      "face": "flustered",
+      "text": "안기지 마십시오. 기름이 묻습니다."
+     }
+    ]
+   },
+   {
+    "id": "back-valerie",
+    "at": "clockwork",
+    "map": "rivetta",
+    "late": true,
+    "when": [
+     "valerie"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 활주로",
+    "lines": [
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "대장님! 저 왔어요! 봐요, 제 발로 걸어왔어요!"
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "……확인했습니다."
+     },
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "확인만 하실 거예요? 아까부터 저녁도 안 드시고 하늘만 보셨으면서."
+     },
+     {
+      "who": "valerie",
+      "face": "flustered",
+      "text": "초소 점검 중이었습니다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "활주로에 초소 없는데요."
+     },
+     {
+      "who": "valerie",
+      "face": "resolute",
+      "text": "보고하십시오, 둘리틀 대장."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "네. 하늘 닫았습니다. 떨어지던 사람들은 보이는 대로 건졌고요. 저는 안 다쳤어요. 거의요."
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "'거의'를 구체적으로 보고하십시오."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "……왼팔이요. 조금 부었어요."
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "보여 주십시오. 붕대가 있습니다."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그걸 왜 들고 계세요?"
+     },
+     {
+      "who": "valerie",
+      "face": "base",
+      "text": "대장을 보낸 뒤로 계속 들고 있었습니다. 쓸 일이 없기를 바랐습니다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……대장님. 저 기다리면서 무서우셨어요?"
+     },
+     {
+      "who": "valerie",
+      "face": "resolute",
+      "text": "제가 보냈으니까요. 돌아오지 않으면, 그것은 제가 한 일이 됩니다."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "저 왔잖아요. 보고서도 쓸게요. 10장 쓸게요."
+     },
+     {
+      "who": "valerie",
+      "face": "smile",
+      "text": "한 장이면 됩니다. 밥부터 먹읍시다. 이제 저도 넘어갈 것 같습니다."
+     }
+    ]
+   },
+   {
+    "id": "notes",
+    "at": "clockwork",
+    "map": "elise",
+    "unless": [
+     "elise"
+    ],
+    "cap": "다음 날, 엘리제의 공방",
+    "lines": [
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "박사! 창문 열어! 선물 가져왔어!"
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "지금 그럴 기분 아니야! 균열이 사라졌다고! 연구가 전부 멈췄어! 도대체 누가 닫은 거야!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "어, 그거 난데."
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "……뭐?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "내가 닫았어. 미안. 박사가 좋아하는 거 알면서도."
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "왜. 조금만 더 있으면 다 알 수 있었는데."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "도시 시계가 다 엉켜서 사람들이 무서워했어. 박사는 쓰러지기 직전이었고."
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "나는 멀쩡해!"
+     },
+     {
+      "who": "neji",
+      "face": "base",
+      "text": "3일 동안 물만 드셨어요."
+     },
+     {
+      "who": "me",
+      "face": "angry",
+      "text": "멀쩡하긴! 지금 일어나지도 못하면서!"
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "……그래. 사실은 좀 어지러워."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "자, 선물. 올라가면서 다 적어 왔어. 하늘 색이랑, 바람이랑, 엔진 소리까지. 박사 보여 주려고."
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "네가? 보고서도 한 줄로 쓰는 녀석이? ……이건 3이야, 8이야?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "8! 아니, 3인가? 밥 먹으면서 하나씩 설명해 줄게!"
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "……네지, 밥 좀 줘. 많이. 읽을 게 많아."
+     },
+     {
+      "who": "neji",
+      "face": "smile",
+      "text": "네! 지금 바로요!"
+     }
+    ]
+   },
+   {
+    "id": "part",
+    "at": "clockwork",
+    "map": "rivetta",
+    "when": [
+     "elise"
+    ],
+    "cap": "다음 날, 격납고",
+    "lines": [
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "야, 리베타. 엔진 안에서 이상한 게 나왔다. 내가 깎은 부품이 아닌데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "뭐야 그게? 처음 보는데."
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "그, 그건 이리 줘. 별거 아니야."
+     },
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "반으로 부러졌어. 억지로 밀어붙인 것처럼."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "아! 박사 장치 터질 때! 엔진이 자꾸 힘을 빼길래 끝까지 밀었거든. 그때 뚝 소리 났어."
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "……그걸 부러뜨리고 들어온 거였어?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "박사, 이거 뭔지 알아?"
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "내가 단 거야. 위험한 데로 가면 힘이 빠지게. 네가 하도 무모하게 나니까, 몰래."
+     },
+     {
+      "who": "me",
+      "face": "angry",
+      "text": "몰래? 내 비행기에?"
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "그런데 네가 그걸 부수고 제일 위험한 데로 왔잖아. 나 때문에. ……아무 쓸모가 없었어."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "박사. 그런 건 말로 해. 조심하라고 하면 되잖아."
+     },
+     {
+      "who": "elise",
+      "face": "flustered",
+      "text": "말하면 들을 거야?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "안 들을 때도 있겠지! 그래도 날다가 생각은 날 거 아니야."
+     },
+     {
+      "who": "elise",
+      "face": "base",
+      "text": "……조심해, 리베타. 내가 있는 데로 올 때도."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "응. 박사도 조심해. 밥 먹고, 잠도 자고."
+     },
+     {
+      "who": "gearwright",
+      "face": "base",
+      "text": "그럼 이건 버린다? 나도 이제 밥 먹으러 갈 거야. 박사가 사."
+     }
+    ]
+   },
+   {
+    "id": "court",
+    "at": "desert",
+    "map": "maite",
+    "unless": [
+     "maite"
+    ],
+    "cap": "보름 뒤, 모래 법정",
+    "lines": [
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "리베타 둘리틀. 제 발로 온 것은 처음이군."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "대장님이 고지서 안 내면 비행기 압수래. 자, 18장 맞지?"
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "하나씩 읽겠다. 새벽에 법정 상공을 무단 통과."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그건 남쪽에 사람이 떨어져서."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "……모래폭풍 중에 무단 통과."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그것도. 그 사람은 다리가 부러져 있었어."
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "해 질 녘에 무단 통과. 세 바퀴를 돌았다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "아, 그건 그냥 노을이 예뻐서……."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "거기서 솔직하면 어떡해~"
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "구조였다는 말을 왜 한 번도 하지 않았나."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "떨어진 사람은 안 기다려 주잖아. 끝나고 나면 또 까먹었고."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "묻지 않고 고지서만 보낸 것은 내 잘못이다. 구조로 난 11장은 취소한다."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "어? 지금 사과한 거야?"
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "그렇다. 다음부터는 날개를 두 번 흔들어라. 구조로 알고 길을 비우겠다."
+     },
+     {
+      "who": "maite",
+      "face": "smug",
+      "text": "노을은 일곱 장이다. 지금 내라."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "……사하. 나 돈 좀 빌려줘."
+     }
+    ]
+   },
+   {
+    "id": "court-maite",
+    "at": "desert",
+    "map": "maite",
+    "when": [
+     "maite"
+    ],
+    "cap": "보름 뒤, 모래 법정",
+    "lines": [
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "마이트! 벌금 내러 왔어! 살아서 왔다!"
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "확인했다. 일곱 장이다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "수당 탈탈 털었어. 자, 세어 봐."
+     },
+     {
+      "who": "maite",
+      "face": "smug",
+      "text": "세 닢 모자란다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "거짓말! ……진짜네. 사하, 세 닢만."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "나 도둑인데~ 도둑한테 돈 빌리는 사람이 어디 있어."
+     },
+     {
+      "who": "sandspirit",
+      "face": "base",
+      "text": "마이트 님! 서쪽 언덕이 무너져서 대상이 묻혔어요! 안에 사람이 있어요!"
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "서쪽? 여기서 곧장 가면 5분이야. 근데 그러려면……."
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "법정 위를 지나야 하는군."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "마이트. 나 또 고지서 받아도 돼. 갈게."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "가라. 구조에는 고지서를 보내지 않는다. 그렇게 정했다."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "고마워! 사하, 타! 땅 파려면 손이 필요해!"
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "나 멀미하는 거 알지? ……에이, 됐어. 가자!"
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "돌아올 때도 이 위로 와라. 다친 자가 누울 자리를 만들어 두겠다."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "응! 물도 좀 준비해 줘! 금방 올게!"
+     },
+     {
+      "who": "maite",
+      "face": "smug",
+      "text": "세 닢은 그때 받겠다. 잊지 않는다."
+     }
+    ]
+   }
+  ]
+ },
  "karakasa": {
   "meet": [
    {
@@ -1624,7 +2479,13 @@
    {
     "who": "me",
     "face": "flustered",
-    "text": "그건 그렇지만! ……좋아. 내가 이기면 실험 끄고 집에 가는 거다!"
+    "text": "그건 그렇지만! ……좋아. 내가 이기면 실험 끄고 집에 가는 거다!",
+    "met": {
+     "maite": {
+      "face": "grin",
+      "text": "이번엔 사막 판관이 통과시켜 줬거든! ……좋아. 내가 이기면 실험 끄고 집에 가는 거다!"
+     }
+    }
    },
    {
     "who": "boss",
@@ -1814,12 +2675,24 @@
    {
     "who": "me",
     "face": "base",
-    "text": "우편으로 보내면 안 돼요?"
+    "text": "우편으로 보내면 안 돼요?",
+    "met": {
+     "maite": {
+      "face": "base",
+      "text": "사막 판관도 살아 돌아와서 벌금 내라던데요. 우편으로는 안 되겠죠?"
+     }
+    }
    },
    {
     "who": "boss",
     "face": "resolute",
-    "text": "안 됩니다. 얼굴을 보고 받겠습니다."
+    "text": "안 됩니다. 얼굴을 보고 받겠습니다.",
+    "met": {
+     "maite": {
+      "face": "resolute",
+      "text": "안 됩니다. 그쪽에도 저에게도, 직접 가서 내십시오. 얼굴을 보고 받겠습니다."
+     }
+    }
    },
    {
     "who": "me",
@@ -2288,12 +3161,24 @@
    {
     "who": "me",
     "face": "flustered",
-    "text": "마이트! 오늘은 진짜 급한 거야! 저 균열 보러 가는 거라고!"
+    "text": "마이트! 오늘은 진짜 급한 거야! 저 균열 보러 가는 거라고!",
+    "met": {
+     "valerie": {
+      "face": "flustered",
+      "text": "마이트! 오늘은 진짜 허락받고 온 거야! 우리 대장님이 보내 줬어!"
+     }
+    }
    },
    {
     "who": "boss",
     "face": "stern",
-    "text": "급한 일은 매번 있었다. 그리고 매번 내 하늘을 가로질렀다."
+    "text": "급한 일은 매번 있었다. 그리고 매번 내 하늘을 가로질렀다.",
+    "met": {
+     "valerie": {
+      "face": "stern",
+      "text": "네 대장이 내 하늘까지 허락해 줄 수는 없다. 그리고 너는 매번 내 하늘을 가로질렀다."
+     }
+    }
    },
    {
     "who": "me",

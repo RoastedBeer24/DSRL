@@ -1,6 +1,125 @@
 {
- "_doc": "실바 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "forest",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "melissa": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "실바. 숲을, 그 여왕한테, 주고 왔네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "맡긴 거예요. 멜리사라면 잘 돌볼 테니까요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그러면, 너는, 필요 없잖아. 네가 없어도, 숲은, 괜찮아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……그 말은 조금 아프네요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 안 아파. 다들, 계속 네 품에 있어. 작을 때처럼."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그 아이, 옛날에는 비만 와도 내 잎 밑에서 울었어요. 나는 아직도 그 모습이 먼저 떠올라요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그런데 오늘은 나를 혼냈어요. 혼자 가려는 게 바로 문제라고요. 할 말이 없더라고요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "서운했지."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "네, 서운했어요. 그런데 기쁜 게 더 컸어요. 언제 저렇게 컸나 싶어서요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "다 크면, 안 와. 네 잎 밑에."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그럼 이번에는 내가 놀러 갈게요. 그러려면 하늘부터 닫아야 하고요."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 놀러 간다는, 사람한테."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "약속이 있으면 힘이 나는 모양이에요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 여왕은, 네가 없으면 심심하다고, 했지. 나는, 그런 말, 들어 본 적 없어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "다들, 내가 없어지기를, 바라니까."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "하늘은 닫혔으면 좋겠어요. 그래도 당신이 없어지길 바라지는 않아요. 그건 달라요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "달라?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "네. 내가 숲을 묶었을 때도, 다들 풀어 달라고 했지 없어지라고는 안 했어요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼 나도, 풀면, 되는구나. 하늘."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 천천히요. 급한 건 하나도 없어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "급해. 그 여왕, 하품하고 있어. 숲 보느라, 못 잤대."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "어머나. 그럼 얼른 가야겠네요."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -416,73 +535,593 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "다녀왔어요, 엘리."
-  },
-  {
-   "who": "elly",
-   "face": "smile",
-   "text": "어서 오세요, 선생님! 다친 데는 없으세요?"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "조금 지쳤을 뿐이에요. 숲은 별일 없었나요?"
-  },
-  {
-   "who": "elly",
-   "face": "base",
-   "text": "네. 다들 나갔다가 저녁이면 돌아왔어요. 아무도 안 다쳤고요."
-  },
-  {
-   "who": "me",
-   "face": "teary",
-   "text": "그랬군요. 나는 그걸 왜 그렇게 무서워했을까요."
-  },
-  {
-   "who": "melissa",
-   "face": "laugh",
-   "text": "오~호호호! 이제 오셨어요? 여왕이 숲을 돌보느라 얼마나 바빴는지 아세요?"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "고마워요, 멜리사. 정말 든든했어요."
-  },
-  {
-   "who": "melissa",
-   "face": "angry",
-   "text": "그, 그렇게 바로 고맙다고 하면 할 말이 없잖아요!"
-  },
-  {
-   "who": "mumyeong",
-   "face": "smile",
-   "text": "실바. 밖은 어땠어?"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "무서운 일도 있었지만, 좋은 사람이 많았어요. 다음에는 놀러 가고 싶어요."
-  },
-  {
-   "who": "mumyeong",
-   "face": "base",
-   "text": "그럼 같이 가자. 좋은 데 많이 알아."
-  },
-  {
-   "who": "elly",
-   "face": "base",
-   "text": "선생님, 저도 내일 토비 만나러 성채에 다녀올게요."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "그래요. 재미있게 놀다 와요."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "gate",
+    "at": "forest",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁, 숲 어귀",
+    "lines": [
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "다녀왔어요, 엘리."
+     },
+     {
+      "who": "elly",
+      "face": "base",
+      "text": "선생님! 다친 데는 없으세요? 어지럽지는 않으세요? 물 드릴까요?"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "괜찮아요. 엘리야말로 눈이 빨개요. 못 잤나요?"
+     },
+     {
+      "who": "elly",
+      "face": "serious",
+      "text": "조금 잤어요. 아니, 거의 못 잤어요. 나뭇잎 소리만 나면 뛰어나왔어요."
+     },
+     {
+      "who": "elly",
+      "face": "serious",
+      "text": "기다리는 게 이렇게 힘든 줄 몰랐어요. 선생님은 매번 이러고 계셨던 거예요?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……네. 매번 이랬어요."
+     },
+     {
+      "who": "elly",
+      "face": "base",
+      "text": "저는 맨날 '다녀올게요' 하고 신나게 뛰어나갔는데. 죄송해요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "사과하지 마요. 나도 이번에 알았거든요. 나가 있는 쪽은 또 정신없이 바쁘더라고요."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "부끄럽지만, 엘리 생각을 깜빡 잊은 날도 있었답니다."
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "하루밖에 안 잊으셨어요? 저는 이틀도 잊는데요."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "어머, 그랬어요? 나는 그것도 모르고 매일 걱정했네요."
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "그래도 돌아올 때는 선생님이 제일 먼저 생각나요."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "나도 그랬어요. 정말 그랬어요."
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "그럼 됐어요. 들어가세요. 오늘 저녁은 제가 했어요."
+     }
+    ]
+   },
+   {
+    "id": "hive",
+    "at": "forest",
+    "map": "melissa",
+    "unless": [
+     "melissa"
+    ],
+    "cap": "다음 날, 벌집 궁전",
+    "lines": [
+     {
+      "who": "melissa",
+      "face": "angry",
+      "text": "이제야 오셨네요, 시골 나무 아줌마. 여왕은 바쁜 것이와요!"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "벌들이 다쳤다고 들었어요. 약초를 가져왔어요."
+     },
+     {
+      "who": "melissa",
+      "face": "angry",
+      "text": "필요할 때는 안 주시더니요? 덩굴 앞에서 두 번이나 불렀단 말이에요!"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "들었어요. 들었는데, 열면 다 잃는다는 생각만 했어요. 정말 미안해요."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "저는 여왕인데 할 수 있는 게 없었어요. 밤새 날개만 붙들고 있었다고요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "제일 많이 다친 아이부터 볼게요. 누구예요?"
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "마리안느요. 날개가 찢어졌어요. 울지도 않아요. 제가 걱정할까 봐요."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "여왕님을 닮았네요. 괜찮아요, 붙일 수 있어요. 여기를 잡아 줄래요?"
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "이, 이렇게요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 잘하고 있어요."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "정말 다시 날 수 있는 거죠? 거짓말하시면 안 돼요."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "보름이면 날아요. 그동안 매일 와서 볼게요."
+     },
+     {
+      "who": "melissa",
+      "face": "angry",
+      "text": "하루라도 빠지면 여왕이 직접 데리러 갈 거예요!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네, 여왕님. 안 빠질게요."
+     }
+    ]
+   },
+   {
+    "id": "hive-melissa",
+    "at": "forest",
+    "map": "melissa",
+    "when": [
+     "melissa"
+    ],
+    "cap": "다음 날, 벌집 궁전",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "멜리사, 안에 있어요? 숲 봐 줘서 고맙다고 하러 왔어요."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "……으음. 누구세요. 아, 아줌마! 저 안 잤어요!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "눈이 반쯤 감겼는데요."
+     },
+     {
+      "who": "melissa",
+      "face": "angry",
+      "text": "밤새 순찰을 돌았으니까요! 걱정이 돼서 잠이 와야지요."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "해 보니까 알겠어요. 아줌마가 왜 덩굴을 쳤는지요."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "멜리사."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "애들이 숲 밖으로 나갈 때마다 문을 닫고 싶었어요. 하루에도 몇 번씩이요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "닫았나요?"
+     },
+     {
+      "who": "melissa",
+      "face": "angry",
+      "text": "안 닫았어요! 돌아올 때마다 한 마리씩 세고, 세고 또 셌다고요!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "그럼 멜리사가 나보다 나은 여왕이네요. 나는 못 했거든요."
+     },
+     {
+      "who": "melissa",
+      "face": "laugh",
+      "text": "오~호호호! 이제 아셨어요? 당연한……."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "당연한, 것이와요. 왜 그렇게 진지하게 말씀하세요. 눈에 뭐가 들어갔잖아요."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "나머지는 내가 셀게요. 이제 자요."
+     },
+     {
+      "who": "melissa",
+      "face": "base",
+      "text": "마리안느만 들어오면 돼요. 날개를 다쳐서 늘 제일 늦어요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "알겠어요. 마리안느가 올 때까지 깨어 있을게요."
+     }
+    ]
+   },
+   {
+    "id": "trip",
+    "at": "aurora",
+    "late": true,
+    "cap": "보름 뒤 밤, 오로라 아래",
+    "lines": [
+     {
+      "who": "tobi",
+      "face": "laugh",
+      "text": "실바! 진짜 왔구나! 숲 밖에서 보니까 이상하다! 좋은 쪽으로!"
+     },
+     {
+      "who": "mumyeong",
+      "face": "wry",
+      "text": "실바, 이틀 놀러 오는데 이불을 왜 들고 와."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "혹시 누가 추울 수도 있잖아요. 다칠 수도 있고요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "결국 내가 다 들었어. 얘는 그 위에서 자고."
+     },
+     {
+      "who": "tobi",
+      "face": "base",
+      "text": "어, 시작한다! 실바, 위에 봐!"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "하늘이 움직여요. 초록색으로요."
+     },
+     {
+      "who": "tobi",
+      "face": "laugh",
+      "text": "오로라야! 여긴 맨날 떠!"
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "예쁘네요. 하늘을 이렇게 마음 놓고 본 게 언제였는지 모르겠어요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "지금 숲 걱정했지."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "티가 나요?"
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "얘 말로는 아까부터 세 번째래."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "맞아요. 그런데 걱정만 한 건 아니에요. 엘리한테 이걸 어떻게 말해 줄까 생각했어요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "나는 늘 듣는 쪽이었잖아요. 돌아가면 이번에는 내가 실컷 떠들 거예요."
+     },
+     {
+      "who": "tobi",
+      "face": "laugh",
+      "text": "그럼 더 보고 가야지! 저 언덕이 제일 잘 보여! 뛰자!"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "뛰어요? 나도요?"
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "실바가 뛰는 건 처음 보겠네."
+     }
+    ]
+   }
+  ],
+  "vedrfolnir_rift": [
+   {
+    "id": "branch",
+    "at": "forest",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁, 세계수 꼭대기",
+    "lines": [
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "손님. 여기 있었군요. 잠깐만, 잠깐만 이러고 있을게요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "실바? 소매 찢어지겠다. 나 어디 안 가."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "새도 있지요? 둘 다 있는 거지요?"
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "응. (삐.) 왜 우냐고 묻네."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "저 위에서 손님을 잃은 새를 만났어요. 돌아오지 않을까 봐, 스스로 삼켰대요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "serious",
+      "text": "……그래."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "화를 냈는데, 속으로는 알 것 같았어요. 나도 숲을 다 묶었으니까요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그래서 이 말은 꼭 해야겠어요. 손님, 나는 말없이 떠나는 게 싫었어요. 봄마다요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "serious",
+      "text": "한 번도 그런 말 안 했잖아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "새는 나는 거라고, 그렇게 생각하려고 했어요. 그러다 보니까 속에 쌓이더라고요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "serious",
+      "text": "네가 가지를 비워 두는 건 알고 있었어. 알면서 모르는 척했어. 미안해, 실바."
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "다음부터는 말하고 갈게. 언제 오는지도."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "언제 오는지는 몰라도 돼요. 간다는 말만 해 줘요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "(삐.) 얘가 꼭 시키겠대. 까먹으면 쪼겠다고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 마음이 놓이네요. 부탁할게요, 작은 새."
+     }
+    ]
+   },
+   {
+    "id": "knee",
+    "at": "forest",
+    "map": "silva",
+    "cap": "다음 날, 실바의 꽃밭",
+    "lines": [
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "선생님, 다녀왔어요! 오늘 갑충 씨랑 세 판 했어요!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어서 와요. 무릎이 까졌네요."
+     },
+     {
+      "who": "elly",
+      "face": "base",
+      "text": "아. 죄송해요. 또 걱정하시겠다."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "아니에요. 이겼어요, 졌어요?"
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "두 번 이기고 한 번 졌어요! 마지막에 발이 미끄러졌는데, 넘어지면서 한 발 쐈거든요!"
+     },
+     {
+      "who": "elly",
+      "face": "base",
+      "text": "선생님? 왜 우세요?"
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "엘리가 웃으면서 들어오니까요."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "내가 덩굴을 안 푼 숲이 있었어요. 거기 엘리는 집에만 있대요. 안 다쳤는데, 웃지도 않는대요."
+     },
+     {
+      "who": "elly",
+      "face": "serious",
+      "text": "저라면 창문으로라도 나갔을 거예요."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그랬을까요?"
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "네. 사실 저번에 덩굴 몇 개는 벌써 끊어 놨었어요. 선생님 몰래요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "알고 있었어요."
+     },
+     {
+      "who": "elly",
+      "face": "base",
+      "text": "네? 아셨어요?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "네. 자, 무릎 이리 줘요. 넘어지면서 쏜 건 어떻게 됐어요?"
+     },
+     {
+      "who": "elly",
+      "face": "smile",
+      "text": "맞았어요! 한가운데요!"
+     }
+    ]
+   },
+   {
+    "id": "seeds",
+    "at": "forest",
+    "cap": "보름 뒤, 세계수 아래",
+    "lines": [
+     {
+      "who": "mushroom",
+      "face": "base",
+      "text": "실바 님이 흥얼거리셨다! 다들 조용! 받아 적어!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "어머, 내가 그랬나요?"
+     },
+     {
+      "who": "mushroom",
+      "face": "base",
+      "text": "응! 진짜 오랜만이야! 이거 합창으로 만들 거야!"
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "덩굴 걷어 낸 자리에 뭐 심어?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "심는 게 아니라 날려 보내려고요. 묶여 있는 동안 씨앗이 이만큼 모였거든요. 바람 좀 불어 줄래요?"
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "어디까지?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "손님이 갈 수 있는 데까지요. 멀리요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "wry",
+      "text": "그럼 어디에 떨어질지 나도 몰라. 괜찮겠어?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "솔직히 조금 아쉬워요. 하나하나 다 기억하고 있거든요."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그래도 불어 줘요. 여기 쌓아 두면 싹이 안 터요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "알았어. 다들 꽉 잡아."
+     },
+     {
+      "who": "mushroom",
+      "face": "base",
+      "text": "와! 하늘이 하얘! 지금이야, 합창단! 하나, 둘, 셋!"
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "멀리 가네요. 벌써 안 보여요."
+     },
+     {
+      "who": "mumyeong",
+      "face": "base",
+      "text": "하나는 성채 쪽으로 갔어. 지나가다 싹 텄는지 보고 올게."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 보고 와서 말해 줘요."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

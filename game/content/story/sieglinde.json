@@ -1,207 +1,135 @@
 {
- "_doc": "지크린데 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_met_boss": "kriemhild",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
  "_met": {
-  "nihil": {
-   "meet": [
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "왔네, 지크린데. 오늘은, 등에 상처가 없어."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "나를 알아? 이렇게 작은 애가 있을 줄은 몰랐는데. 안 추워?"
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "니힐. 많이, 봤어. 여러 번, 왔으니까. 늘, 늦잠 자고, 왔어."
-    },
-    {
-     "who": "me",
-     "face": "resolute",
-     "text": "그 목소리, 너야? 크림힐트한테 말을 건 게."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "나한테서, 새어 나간 거. 미안. 못, 막았어."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "그래도 그 애, 대답, 들었어. 네가 간 다음에, 조금 울었어."
-    },
-    {
-     "who": "me",
-     "face": "shy",
-     "text": "……그건 못 본 걸로 해 줘. 걔가 알면 둘 다 죽어."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "말해 놓고, 또 나왔네. 섞이면, 안 나가도 돼. 아무도, 안 기다려."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "솔깃하네. 싸울 일도 없고, 혼날 일도 없고."
-    },
-    {
-     "who": "me",
-     "face": "smile",
-     "text": "근데 그러면 걔가 나한테 화를 못 내잖아. 나는 그게 제일 좋거든."
-    },
-    {
-     "who": "me",
-     "face": "resolute",
-     "text": "그리고 금방 간다고 말하고 왔어. 처음으로. 그러니까 닫을게."
-    }
-   ],
-   "defeat": [
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "졌어. 하늘, 닫을게."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "잠깐. 무릎 까졌잖아. 이리 와 봐."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "이런 건, 금방 없어져."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "없어져도 아픈 건 아픈 거야. ……됐다. 추우니까 이것도 하고."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "스카프. 이거, 그 애가 짜 준 거잖아."
-    },
-    {
-     "who": "me",
-     "face": "smile",
-     "text": "하나 더 짜 달라고 하면 돼. 엄청 화내면서 짜 줄걸."
-    },
-    {
-     "who": "boss",
-     "face": "base",
-     "text": "왜, 나한테 줘. 나는, 너희를, 힘들게 했는데."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "불난 마을에서 나올 때, 모르는 사람이 담요를 덮어 줬어. 이름도 안 말하고 갔지."
-    },
-    {
-     "who": "me",
-     "face": "smile",
-     "text": "멋있었어. 그래서 나도 한번 해 보고 싶었거든."
-    },
-    {
-     "who": "boss",
-     "face": "smile",
-     "text": "따뜻해. ……그 애, 벌써 일어났어. 여기로, 올라오려고 해."
-    },
-    {
-     "who": "me",
-     "face": "shy",
-     "text": "쉬고 있으랬더니. 다리도 풀렸으면서."
-    },
-    {
-     "who": "boss",
-     "face": "smile",
-     "text": "뛰어가. 이번에는, 네가 먼저."
-    },
-    {
-     "who": "me",
-     "face": "base",
-     "text": "뛰는 건 질색인데. ……갈게. 추우면 불러."
-    }
-   ]
-  },
-  "_ending": [
-   {
-    "who": "kriemhild",
-    "face": "smirk",
-    "text": "웬일이야. 창문 말고 문으로 들어와서."
-   },
-   {
-    "who": "me",
-    "face": "base",
-    "text": "나간다고 말하려고. 북쪽에 큰 놈이 나왔대. 마을 가까이 왔다더라."
-   },
-   {
-    "who": "kriemhild",
-    "face": "base",
-    "text": "……며칠이나?"
-   },
-   {
-    "who": "me",
-    "face": "base",
-    "text": "보름쯤. 길면 조금 더. 늦으면 토비한테 말 전할게."
-   },
-   {
-    "who": "kriemhild",
-    "face": "smirk",
-    "text": "당신이 그런 말을 다 하고. 같이 가는 사람은? 여자야?"
-   },
-   {
-    "who": "me",
-    "face": "smile",
-    "text": "길잡이가 하나 있어. 눈이 크고, 웃으면 보조개가,"
-   },
-   {
-    "who": "kriemhild",
-    "face": "rage",
-    "text": "벌써 본 거야?!"
-   },
-   {
-    "who": "me",
-    "face": "smile",
-    "text": "봤지. 눈은 달려 있잖아."
-   },
-   {
-    "who": "kriemhild",
-    "face": "rage",
-    "text": "하나도 안 변했어! 내 짐도 싸! 나도 갈 거야!"
-   },
-   {
-    "who": "me",
-    "face": "base",
-    "text": "사람 치면 안 돼."
-   },
-   {
-    "who": "kriemhild",
-    "face": "base",
-    "text": "안 쳐. 그 말이 농담인 건 이제 아니까. ……나한테 하는 말이 농담이 아닌 것도."
-   },
-   {
-    "who": "me",
-    "face": "shy",
-    "text": "예뻐."
-   },
-   {
-    "who": "kriemhild",
-    "face": "rage",
-    "text": "바, 방금 그건 왜 해! 아침부터!"
-   },
-   {
-    "who": "me",
-    "face": "smile",
-    "text": "안 하면 까먹을까 봐. 하루에 한 번은 하려고."
+  "kriemhild": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 지크린데. 오늘은, 등에 상처가 없어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "나를 알아? 이렇게 작은 애가 있을 줄은 몰랐는데. 안 추워?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "니힐. 많이, 봤어. 여러 번, 왔으니까. 늘, 늦잠 자고, 왔어."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그 목소리, 너야? 크림힐트한테 말을 건 게."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나한테서, 새어 나간 거. 미안. 못, 막았어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그래도 그 애, 대답, 들었어. 네가 간 다음에, 조금 울었어."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "……그건 못 본 걸로 해 줘. 걔가 알면 둘 다 죽어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "말해 놓고, 또 나왔네. 섞이면, 안 나가도 돼. 아무도, 안 기다려."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "솔깃하네. 싸울 일도 없고, 혼날 일도 없고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "근데 그러면 걔가 나한테 화를 못 내잖아. 나는 그게 제일 좋거든."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그리고 금방 간다고 말하고 왔어. 처음으로. 그러니까 닫을게."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 하늘, 닫을게."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "잠깐. 무릎 까졌잖아. 이리 와 봐."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "이런 건, 금방 없어져."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "없어져도 아픈 건 아픈 거야. ……됐다. 추우니까 이것도 하고."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "스카프. 이거, 그 애가 짜 준 거잖아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "하나 더 짜 달라고 하면 돼. 엄청 화내면서 짜 줄걸."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왜, 나한테 줘. 나는, 너희를, 힘들게 했는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "불난 마을에서 나올 때, 모르는 사람이 담요를 덮어 줬어. 이름도 안 말하고 갔지."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "멋있었어. 그래서 나도 한번 해 보고 싶었거든."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "따뜻해. ……그 애, 벌써 일어났어. 여기로, 올라오려고 해."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "쉬고 있으랬더니. 다리도 풀렸으면서."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "뛰어가. 이번에는, 네가 먼저."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "뛰는 건 질색인데. ……갈게. 추우면 불러."
+     }
+    ]
    }
-  ]
+  }
  },
- "_home": "aurora",
  "_zones": {
   "youkai": [
    {
@@ -672,83 +600,386 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "kriemhild",
-   "face": "rage",
-   "text": "거기 서. 담 넘지 마. 대문으로 들어와."
-  },
-  {
-   "who": "me",
-   "face": "shy",
-   "text": "……화 많이 났어?"
-  },
-  {
-   "who": "kriemhild",
-   "face": "base",
-   "text": "눈을 떠 보니 산꼭대기였어. 하마터면 사람을 벨 뻔했어. 당신은 없고."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "찾으러 갔는데 길이 엇갈렸어. 위에 있는 애부터 달래고 왔어."
-  },
-  {
-   "who": "kriemhild",
-   "face": "rage",
-   "text": "애? 이번엔 또 누구야!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "꼬마야, 꼬마. 추워 보여서 스카프 주고 왔어."
-  },
-  {
-   "who": "kriemhild",
-   "face": "smirk",
-   "text": "그럴 줄 알았어. 당신이 그런 사람인 건 알아. 나를 어떻게 생각하는지를 모를 뿐이지."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "몰라? 그걸 왜 몰라."
-  },
-  {
-   "who": "kriemhild",
-   "face": "rage",
-   "text": "한 번도 말 안 했잖아! 딴 여자들한테는 다리가 예쁘다, 눈이 예쁘다 잘만 하면서!"
-  },
-  {
-   "who": "me",
-   "face": "shy",
-   "text": "그건 농담이라 나오는 거야. 너한테는 농담이 안 돼. 그래서 목에 걸려."
-  },
-  {
-   "who": "kriemhild",
-   "face": "base",
-   "text": "……기다릴게. 천천히 해."
-  },
-  {
-   "who": "me",
-   "face": "shy",
-   "text": "예뻐. 처음 같이 용 잡은 날부터. 온 얼굴에 재를 묻히고 웃었잖아."
-  },
-  {
-   "who": "kriemhild",
-   "face": "rage",
-   "text": "그게 언제 적 일인데! 그걸 여태 입 다물고 있었어?!"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "화내는 것도 예쁘고."
-  },
-  {
-   "who": "kriemhild",
-   "face": "base",
-   "text": "그, 그만해. 한 번에 다 하지 마. ……들어와. 문 닫게."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "gate",
+    "at": "aurora",
+    "late": true,
+    "unless": [
+     "kriemhild"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 별장 앞",
+    "lines": [
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "거기 서. 담 넘지 마. 대문으로 들어와."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "……화 많이 났어?"
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "눈을 떠 보니 산꼭대기였어. 손에는 칼이 있고, 당신은 없고. 하마터면 사람을 벨 뻔했어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "찾아다녔는데 길이 엇갈렸어. 그 목소리는 이제 안 들릴 거야. 막고 왔으니까."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "알아. 조용해졌어. 그런데 하나는 안 없어지더라. 내가 묻고 싶던 거."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "뭔데."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "딴 여자들한테는 다리가 예쁘다, 눈이 예쁘다 잘만 하면서! 왜 나한테는 한 번도 안 해?!"
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "그건 농담이라 나오는 거야. 너한테는 농담이 안 돼. 그래서 목에 걸려."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "……그럼 기다릴게. 걸린 게 내려갈 때까지."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "예뻐. 처음 같이 용 잡은 날부터. 온 얼굴에 재를 묻히고 웃었잖아."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "그게 언제 적 일인데! 그걸 여태 입 다물고 있었어?!"
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "말하고 나면 잃는 게 더 무서워질 것 같았어. 나는 안 죽는데, 너는 아니잖아."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "바보. 그러면 더 자주 말했어야지. ……들어와. 문 닫게."
+     }
+    ]
+   },
+   {
+    "id": "gate-met",
+    "at": "aurora",
+    "late": true,
+    "when": [
+     "kriemhild"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 별장 앞",
+    "lines": [
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "해 지기 전에 왔네. 바로 온다는 말을 지킨 건 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "먼저 가서 쉬고 있으랬잖아. 다리도 풀린 애가 왜 밖에 서 있어."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "안에 있으면 자꾸 창문만 보게 돼서. 그럴 바에는 나와서 기다리는 게 나아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "업어 줄까? 대문에서 현관까지 꽤 멀어."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "됐어! 내 발로 걸을 거야! ……손만 줘."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "자. 근데 손이 왜 이렇게 차."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "아까 산에서 당신이 한 말, 정신이 덜 들어서 잘못 들은 건 아니지?"
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "두 번 하라고? 그거 하루에 한 번이 한계야."
+     },
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "해는 아직 안 졌는데, 날은 바뀐 걸로 해 줄게."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "……예뻐. 됐지? 들어가자. 나 귀까지 뜨거워."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "응. 됐어. 오늘은 그걸로 됐어."
+     }
+    ]
+   },
+   {
+    "id": "night",
+    "at": "aurora",
+    "late": true,
+    "unless": [
+     "sigri"
+    ],
+    "cap": "그날 밤, 별장",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "안 자? 벌써 새벽이야."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "눈을 감으면 내가 한 말이 들려. 모두 죽이겠다고 했잖아. 우리 마을을 태운 것들이 할 법한 말이야."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "너는 안 죽였어. 하고 싶어서 한 말도 아니고."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "조금은 하고 싶었어. 당신이 웃어 주는 여자들, 다 없어졌으면 했어. 목소리는 그걸 키웠을 뿐이야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 그건 내 잘못이네."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "그렇게 쉽게 가져가지 마! 화도 못 내게."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "쉽게 하는 말 아니야. 네가 웃는 척하는 거 알고 있었어. 알면서도 딴소리하고 나갔고."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "……알고 있었구나."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "알지. 몇 년을 봤는데. 물어보면 대답해야 할까 봐 못 물었어."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "앞으로는 물어봐. 나도 웃는 척 안 할 테니까."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 지금 물어볼게. 배 안 고파? 아까 저녁도 안 먹었잖아."
+     },
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "고파. 당신이 해 와. 나는 여기서 이불 덮고 기다릴 거야."
+     }
+    ]
+   },
+   {
+    "id": "guest",
+    "at": "aurora",
+    "late": true,
+    "when": [
+     "sigri"
+    ],
+    "cap": "이튿날, 별장",
+    "lines": [
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "저 여자가 왜 우리 집 응접실에 앉아 있어?!"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "할 말이 있어서 왔다. 지크린데가 아니라 너에게. 오래 걸리지 않는다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "칼은 내려놓자, 크림힐트. 차도 내왔는데."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "그때 나는 연인이 있는 줄 몰랐다. 알았다면 거절했을 거다. 그래도 너를 상하게 했지. 미안하다."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "……왜 당신이 사과해. 말 안 한 건 저 바보인데."
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "저 바보에게는 이미 사과를 받았다. 제대로 하더군."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "당신, 이 여자한테는 제대로 했어?!"
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "너한테도 했잖아. 밤새 했잖아."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "그건 그렇지만. ……발키리. 나는 당신이 싫어. 하루아침에 좋아지지는 않아."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "그럴 필요 없다. 나도 친해지자고 온 게 아니다."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "그래도 미워할 이유 하나는 없어졌네. 차 식어. 마시고 가."
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "그러지. 추방은 그대로 둔다, 지크린데. 성채의 규칙은 규칙이다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "알았어. 어차피 이제 여기가 더 좋아."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "aurora",
+    "cap": "보름 뒤, 별장의 아침",
+    "lines": [
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "웬일이야. 창문 말고 문으로 들어와서."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "나간다고 말하려고. 북쪽에 떠돌이 용이 하나 나왔대. 마을 가까이까지 왔다더라."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "며칠이나 걸려?"
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "빨리 가야 해. 거기 애들도 있대. 보름쯤. 늦어지면 토비 편에 말 전할게."
+     },
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "당신이 그런 말을 다 하고. 같이 가는 사람은? 여자야?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "길잡이가 하나 있어. 눈이 크고, 웃으면 보조개가,"
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "벌써 본 거야?!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "봤지. 눈은 달려 있잖아."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "하나도 안 변했어! 내 짐도 싸! 나도 갈 거야!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "사람 치면 안 돼."
+     },
+     {
+      "who": "kriemhild",
+      "face": "base",
+      "text": "안 쳐. 그게 농담인 건 이제 아니까. ……그 용은 내가 먼저 벨 거야."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "내기할까? 지는 쪽이 저녁 차리기."
+     },
+     {
+      "who": "kriemhild",
+      "face": "smirk",
+      "text": "좋아. 이긴 적도 없으면서."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "예뻐."
+     },
+     {
+      "who": "kriemhild",
+      "face": "rage",
+      "text": "바, 방금 그건 왜 해! 아침부터!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "오늘 치. 싸우다가 까먹을까 봐 미리 했어. 가자, 용 잡으러."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {
@@ -966,8 +1197,10 @@
     "face": "base",
     "text": "나를 보면서도 자꾸 저 위를 보더구나.",
     "met": {
-     "face": "base",
-     "text": "나를 보면서도 자꾸 저 아래를 보더구나."
+     "kriemhild": {
+      "face": "base",
+      "text": "나를 보면서도 자꾸 저 아래를 보더구나."
+     }
     }
    },
    {
@@ -975,8 +1208,10 @@
     "face": "shy",
     "text": "……저 소리에 홀린 애가 있어. 내 탓도 좀 있고.",
     "met": {
-     "face": "shy",
-     "text": "……아래에서 쉬고 있는 애가 있어. 내 탓에 고생했거든."
+     "kriemhild": {
+      "face": "shy",
+      "text": "……아래에서 쉬고 있는 애가 있어. 내 탓에 고생했거든."
+     }
     }
    },
    {
@@ -984,8 +1219,10 @@
     "face": "base",
     "text": "나도 그렇게 잃은 이가 있단다. 말은 늦기 전에 해 두렴.",
     "met": {
-     "face": "base",
-     "text": "나는 그렇게 잃은 이가 있단다. 하고 싶은 말은 하고 왔니?"
+     "kriemhild": {
+      "face": "base",
+      "text": "나는 그렇게 잃은 이가 있단다. 하고 싶은 말은 하고 왔니?"
+     }
     }
    },
    {
@@ -993,8 +1230,10 @@
     "face": "base",
     "text": "그게 제일 어려운데.",
     "met": {
-     "face": "smile",
-     "text": "응. 엄청 혼나면서."
+     "kriemhild": {
+      "face": "smile",
+      "text": "응. 엄청 혼나면서."
+     }
     }
    }
   ]
@@ -2910,8 +3149,10 @@
     "face": "shy",
     "text": "……됐어. 그건 본인한테 들을 거야.",
     "met": {
-     "face": "shy",
-     "text": "……됐어. 그 대답은 벌써 하고 왔어."
+     "kriemhild": {
+      "face": "shy",
+      "text": "……됐어. 그 대답은 벌써 하고 왔어."
+     }
     }
    },
    {
@@ -2919,8 +3160,10 @@
     "face": "laugh",
     "text": "히·히! 겁나는구나!",
     "met": {
-     "face": "laugh",
-     "text": "히·히! 그럼 이제 안 무서워?"
+     "kriemhild": {
+      "face": "laugh",
+      "text": "히·히! 그럼 이제 안 무서워?"
+     }
     }
    },
    {
@@ -2928,8 +3171,10 @@
     "face": "base",
     "text": "응. 용보다 무서워.",
     "met": {
-     "face": "smile",
-     "text": "무서워. 용보다."
+     "kriemhild": {
+      "face": "smile",
+      "text": "무서워. 용보다."
+     }
     }
    }
   ]
@@ -3335,8 +3580,10 @@
     "face": "soft",
     "text": "그런 얼굴도 할 줄 아는군. 나에게는 됐다. 그 사람에게 해라.",
     "met": {
-     "face": "soft",
-     "text": "그런 얼굴도 할 줄 아는군. 나에게는 됐다. 그 사람에게는 했나."
+     "kriemhild": {
+      "face": "soft",
+      "text": "그런 얼굴도 할 줄 아는군. 나에게는 됐다. 그 사람에게는 했나."
+     }
     }
    },
    {
@@ -3344,8 +3591,10 @@
     "face": "shy",
     "text": "걔한테는 그게 제일 어려워.",
     "met": {
-     "face": "shy",
-     "text": "했어. 하고 싶던 말까지 다."
+     "kriemhild": {
+      "face": "shy",
+      "text": "했어. 하고 싶던 말까지 다."
+     }
     }
    },
    {
@@ -3353,8 +3602,10 @@
     "face": "base",
     "text": "용도 베는 자가 그것이 어렵나. 가라.",
     "met": {
-     "face": "soft",
-     "text": "그럼 됐다. 돌아가면 성문의 그림은 떼어 두지. ……한 장만."
+     "kriemhild": {
+      "face": "soft",
+      "text": "그럼 됐다. 돌아가면 성문의 그림은 떼어 두지. ……한 장만."
+     }
     }
    }
   ]
@@ -3682,8 +3933,10 @@
     "face": "angry",
     "text": "태워 버린다! ……네 짝은 아까 올라갔다. 눈에 보이는 것마다 사슬을 던지면서.",
     "met": {
-     "face": "angry",
-     "text": "태워 버린다! ……네 짝이 내 둥지를 사슬로 헤집어 놓았다."
+     "kriemhild": {
+      "face": "angry",
+      "text": "태워 버린다! ……네 짝이 내 둥지를 사슬로 헤집어 놓았다."
+     }
     }
    },
    {
@@ -3769,8 +4022,10 @@
     "face": "base",
     "text": "기억해 두겠다. ……가라. 가서 네 짝이나 데려와라.",
     "met": {
-     "face": "base",
-     "text": "기억해 두겠다. ……가라. 끝나면 네 짝이나 잘 돌봐라."
+     "kriemhild": {
+      "face": "base",
+      "text": "기억해 두겠다. ……가라. 끝나면 네 짝이나 잘 돌봐라."
+     }
     }
    },
    {
@@ -3900,8 +4155,10 @@
     "face": "shy",
     "text": "걔만 몰라. 내가 말을 안 해서.",
     "met": {
-     "face": "shy",
-     "text": "이제는 알아. 화내면서 들었어."
+     "kriemhild": {
+      "face": "shy",
+      "text": "이제는 알아. 화내면서 들었어."
+     }
     }
    }
   ]
@@ -3911,22 +4168,46 @@
    {
     "who": "boss",
     "face": "smirk",
-    "text": "왔네. 이번에는 몇 명이었어?"
+    "text": "왔네. 이번에는 몇 명이었어?",
+    "met": {
+     "sigri": {
+      "face": "yandere",
+      "text": "왔네. 그 발키리를 만나고 왔다며. 목소리가 다 말해 줬어."
+     }
+    }
    },
    {
     "who": "me",
     "face": "smile",
-    "text": "몇 명이라니. 눈으로만 봤어. 손은 안 댔고."
+    "text": "몇 명이라니. 눈으로만 봤어. 손은 안 댔고.",
+    "met": {
+     "sigri": {
+      "face": "base",
+      "text": "사과하고 온 거야. 옛날 일."
+     }
+    }
    },
    {
     "who": "boss",
     "face": "smirk",
-    "text": "다리가 예쁘다고 했어? 허리? 아니면 목소리?"
+    "text": "다리가 예쁘다고 했어? 허리? 아니면 목소리?",
+    "met": {
+     "sigri": {
+      "face": "smirk",
+      "text": "사과? 당신이? 그 여자한테는 그런 말도 하네."
+     }
+    }
    },
    {
     "who": "me",
     "face": "base",
-    "text": "순서대로 다 했지. 너, 나 따라다녔어?"
+    "text": "순서대로 다 했지. 너, 나 따라다녔어?",
+    "met": {
+     "sigri": {
+      "face": "base",
+      "text": "너한테도 할 거야. 일단 칼부터 내려놔."
+     }
+    }
    },
    {
     "who": "boss",
@@ -4397,8 +4678,10 @@
     "face": "shy",
     "text": "……여기.",
     "met": {
-     "face": "shy",
-     "text": "……하나는 꺼냈어. 오늘."
+     "kriemhild": {
+      "face": "shy",
+      "text": "……하나는 꺼냈어. 오늘."
+     }
     }
    },
    {
@@ -4406,8 +4689,10 @@
     "face": "lewd",
     "text": "하나만 꺼내 봐. ㅁㅁ보다 그걸 더 좋아할걸.",
     "met": {
-     "face": "lewd",
-     "text": "그럼 499번 남았네! ㅁㅁ보다 그걸 더 좋아할걸."
+     "kriemhild": {
+      "face": "lewd",
+      "text": "그럼 499번 남았네! ㅁㅁ보다 그걸 더 좋아할걸."
+     }
     }
    }
   ]
@@ -4840,7 +5125,13 @@
    {
     "who": "me",
     "face": "resolute",
-    "text": "그리고 아직 대답을 못 했어. 섞이면 영영 못 하잖아. 그러니까 닫을게."
+    "text": "그리고 아직 대답을 못 했어. 섞이면 영영 못 하잖아. 그러니까 닫을게.",
+    "met": {
+     "sigri": {
+      "face": "resolute",
+      "text": "그리고 시그리가 그랬어. 그런 얼굴은 걔한테 하라고. 섞이면 영영 못 하잖아. 그러니까 닫을게."
+     }
+    }
    }
   ],
   "shift": [
@@ -5428,8 +5719,10 @@
     "face": "smile",
     "text": "그럼 여기부터는 너도 처음이네.",
     "met": {
-     "face": "smile",
-     "text": "나는 벌써 했거든. 그럼 여기부터는 너도 처음이네."
+     "kriemhild": {
+      "face": "smile",
+      "text": "나는 벌써 했거든. 그럼 여기부터는 너도 처음이네."
+     }
     }
    }
   ],

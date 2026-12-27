@@ -108,7 +108,7 @@ def main():
         opens = {}
         own = IDS["chars"].get(cid, ["", "", ""])[2]
         need_all = (BOSSES | MIDS) - {own}
-        new_fmt = "_ending" in doc          # 3차 개편 형식 (중간보스·입장 대화·후일담)
+        new_fmt = "_endings" in doc          # 3차 개편 형식 (중간보스·입장 대화·후일담)
         if new_fmt:
             have = {k for k in doc if not k.startswith("_")}
             if have - {own} != need_all:
@@ -135,7 +135,9 @@ def main():
             for bid, rx, why in BANNED:
                 if (bid is None or (bid == other and (bid != "turtle" or who == "boss"))) and rx.search(text):
                     print(f"[{cid}/{tag}] {why}: {text}"); warn += 1
-            if "met" in l: check_line(tag + "~met", {"who": who, **l["met"]}, other)
+            for k, m2 in l.get("met", {}).items():
+                if k not in BOSSES | MIDS: print(f"[{cid}/{tag}] met 의 보스가 없음: {k}"); bad += 1
+                check_line(tag + "~" + k, {"who": who, **m2}, other)
             if re.search(r"[가-힣]ㅁ", text):
                 print(f"[{cid}/{tag}] 검열 ㅁ 이 낱말에 섞임: {text}"); warn += 1
 
@@ -167,17 +169,14 @@ def main():
                 if new_fmt and starts > 1:
                     print(f"[{cid}/{bid}/{name}] 말줄임표로 여는 줄 {starts}개 (한 장면에 하나까지)"); warn += 1
         # 어떤 보스를 먼저 쓰러뜨린 판의 장면 (_met). shift 는 전부 바꾸거나 아예 두지 않는다
-        for bid, sc in doc.get("_met", {}).items():
-            if bid == "_ending":
-                if not 5 <= len(sc) <= 16: print(f"[{cid}/_met/_ending] 줄 수 {len(sc)}"); warn += 1
-                for i, l in enumerate(sc): check_line(f"_met/_ending#{i+1}", l, None)
-                continue
-            if bid not in doc: print(f"[{cid}/_met] 없는 보스 {bid}"); bad += 1
-            for name, lines in [(k, sc[k]) for k in ("meet", "defeat") if k in sc] + [("shift", s) for s in sc.get("shift", [])]:
-                if not (1 if name == "shift" else 4) <= len(lines) <= 14: print(f"[{cid}/_met/{bid}/{name}] 줄 수 {len(lines)}"); warn += 1
-                for i, l in enumerate(lines): check_line(f"_met/{bid}/{name}#{i+1}", l, bid)
-        if ("_met" in doc) != ("_met_boss" in doc) or doc.get("_met_boss", next(iter(BOSSES))) not in BOSSES | MIDS:
-            print(f"[{cid}] _met 과 _met_boss 가 맞지 않음"); bad += 1
+        for first, bs in doc.get("_met", {}).items():
+            if first not in BOSSES | MIDS: print(f"[{cid}/_met] 없는 보스 {first}"); bad += 1
+            for bid, sc in bs.items():
+                if bid not in doc: print(f"[{cid}/_met/{first}] 없는 보스 {bid}"); bad += 1; continue
+                if "shift" in sc and len(sc["shift"]) != len(doc[bid]["shift"]): print(f"[{cid}/_met/{first}/{bid}] shift 수가 다름"); bad += 1
+                for name, lines in [(k, sc[k]) for k in ("meet", "defeat") if k in sc] + [("shift", s) for s in sc.get("shift", [])]:
+                    if not (1 if name == "shift" or bid in MIDS else 4) <= len(lines) <= 14: print(f"[{cid}/_met/{first}/{bid}/{name}] 줄 수 {len(lines)}"); warn += 1
+                    for i, l in enumerate(lines): check_line(f"_met/{first}/{bid}/{name}#{i+1}", l, bid)
         for w, n in opens.items():
             if n > 3 and w:
                 print(f"[{cid}] 보스 첫마디가 '{w}'로 시작하는 장면 {n}개")
@@ -197,12 +196,26 @@ def main():
                 print(f"[{cid}/_zones/{wid}] 줄 수 {len(z)} (권장 1~7)"); warn += 1
             for i, l in enumerate(z): check_line(f"_zones/{wid}#{i+1}", l, None)
         if new_fmt:
-            e = doc["_ending"]
-            if not 5 <= len(e) <= 16:
-                print(f"[{cid}/_ending] 줄 수 {len(e)} (권장 5~16)"); warn += 1
-            for i, l in enumerate(e): check_line(f"_ending#{i+1}", l, None)
-            if doc.get("_home") not in IDS["zones"]:
-                print(f"[{cid}] _home 이 없음"); bad += 1
+            for last, scenes in doc["_endings"].items():
+                if last not in BOSSES: print(f"[{cid}/_endings] 없는 보스 {last}"); bad += 1
+                names = [s["id"] for s in scenes]
+                if len(set(names)) != len(names): print(f"[{cid}/_endings/{last}] 장면 id 가 겹침"); bad += 1
+                conds = sorted({b for s in scenes for b in s.get("when", []) + s.get("unless", [])})
+                for s in scenes:
+                    tag = f"_endings/{last}/{s['id']}"
+                    if s.get("at") not in IDS["zones"]: print(f"[{cid}/{tag}] 없는 구역 {s.get('at')}"); bad += 1
+                    if s.get("map") and s["map"] not in BOSSES: print(f"[{cid}/{tag}] 없는 보스 맵 {s['map']}"); bad += 1
+                    if not s.get("cap"): print(f"[{cid}/{tag}] cap 이 없음"); bad += 1
+                    for b in s.get("when", []) + s.get("unless", []):
+                        if b not in BOSSES | MIDS: print(f"[{cid}/{tag}] 조건의 보스가 없음 {b}"); bad += 1
+                    for i, l in enumerate(s["lines"]): check_line(f"{tag}#{i+1}", l, None)
+                    if last == "nihil" and any("니힐" in l["text"] for l in s["lines"]):
+                        print(f"[{cid}/{tag}] 니힐을 직접 말함 (히든 보스를 쓰러뜨린 판에도 나온다)"); warn += 1
+                # 누구를 만났든 25~50줄
+                for k in range(1 << len(conds)):
+                    downs = {c for i, c in enumerate(conds) if k >> i & 1}
+                    n = sum(len(s["lines"]) for s in scenes if set(s.get("when", [])) <= downs and not set(s.get("unless", [])) & downs)
+                    if not 25 <= n <= 50: print(f"[{cid}/_endings/{last}] {'·'.join(sorted(downs)) or '아무도 안 만난'} 판: {n}줄 (권장 25~50)"); warn += 1
     print(f"오류 {bad}, 경고 {warn}")
     sys.exit(1 if bad else 0)
 

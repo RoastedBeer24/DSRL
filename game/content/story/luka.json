@@ -1,6 +1,248 @@
 {
- "_doc": "루카 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "dragon",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "igna": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "너구나. 계단에서, 넘어지던 소리."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그걸 네가 어떻게 알아?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 용한테, 말을 걸면, 늘 들렸어. 쿵. 그러면, 대답하려다가, 말았어."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "이그나 님도 그러셨는데! 나 넘어지는 거 처음으로 자랑스럽다!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애를, 이겼지. 그럼, 다 이룬 거야. 여기서 섞이면, 이긴 채로, 있을 수 있어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어, 그건 안 쳐. 이그나 님 잠도 제대로 못 주무셨잖아."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "다 나으면, 너는, 또 져. 몇 년이고. 지금이, 제일 높은 데야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "알아. 생각하면 좀 아깝긴 해."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그래도 다 나은 이그나 님을 이겨야 진짜 이긴 거야. 이글이도 그렇대."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "질 걸 알면서, 가?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "가야지. 돌아오라고 하셨거든. 명령이래. 가자, 이글아!"
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 다쳤네, 너."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 다치지 말고 오라고 하셨는데, 그건 벌써 어겼다. 혼나겠다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "혼나는데, 웃어?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "걱정하시니까 혼내시는 거거든. 이제 알아."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 용, 외로웠어. 내가 섞어 주면, 나을 줄, 알았어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "외로우신 건 맞아. 나도 오늘 처음 들었어. 혼자 계시게 두면 안 되겠더라."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "이제, 말 안 걸게. 밤에, 푹 자라고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "고마워. 너는? 너는 잘 자?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "잘 못 자. 하늘이 열려 있으면, 시끄러워서."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 닫고 너도 좀 자. 싸우느라 힘들었잖아."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 닫을게. 너도, 조심해서 내려가. 계단."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그건 장담 못 해!"
+     }
+    ]
+   }
+  },
+  "phoenix": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 네 용 옆에는, 그 새가, 있어."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "응! 내가 부탁했거든. 귀찮아하셔도 붙어 있겠대."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 너는 없어도 되네. 그 애, 안 외로워."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "어. ……그 생각은 안 해 봤는데."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "여기 있어. 섞이면, 누가 필요한지 아닌지, 안 따져도 돼."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "잠깐만. 불사조가 있어서 이그나 님이 안 외로우시면, 그건 잘된 거잖아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그리고 나는 내가 가고 싶어서 올라간 거야. 나 없으면 안 되셔서가 아니라."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "안 반겨 줘도?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "맨날 내려가라고 하셔도 갔는걸. 불사조도 맨날 쫓겨나는데 또 오고!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "이상한 애들이네."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그러니까 이번에도 갈 거야. 이글아, 불!"
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 쫓아내도, 안 가겠네, 너는."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하아, 응. 하늘 닫아 줄 때까지 안 갈 거야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나한테는, 아무도, 안 왔어. 쫓아낸 적도, 없는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "멀어서 그래. 나도 이렇게 높은 데는 처음이야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 새는, 날 수 있잖아."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "불사조? 걔는 오면 자기 깃털 자랑만 할걸. 그래도 괜찮아?"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "괜찮아. 듣는 거, 잘해."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 말해 볼게. 올 수 있을지는 모르겠지만, 걔는 될 때까지 할 거야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "안 와도, 돼. 말해 준다니까, 좋아."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "하늘, 닫을게. 가. 네 용이, 그 새 때문에, 귀 아프대."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "하하, 진짜 붙어 있나 보네! 빨리 가야겠다!"
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "dragon": [
    {
@@ -356,69 +598,409 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "base",
-   "text": "이그나 님! 다녀왔습니다!"
-  },
-  {
-   "who": "igna",
-   "face": "base",
-   "text": "늦었구나. 다친 데는 없느냐."
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "조금요. 이글이는 멀쩡해요."
-  },
-  {
-   "who": "igna",
-   "face": "angry",
-   "text": "네 다친 데를 물었다. 앉아라. 약부터 바르거라."
-  },
-  {
-   "who": "me",
-   "face": "surprised",
-   "text": "저, 여기 앉아도 돼요?"
-  },
-  {
-   "who": "igna",
-   "face": "base",
-   "text": "서서 바를 셈이냐."
-  },
-  {
-   "who": "phoenix",
-   "face": "base",
-   "text": "야, 견습! 균열을 막고 왔다며? 이그나가 아침부터 하늘만 보고 있더라!"
-  },
-  {
-   "who": "igna",
-   "face": "angry",
-   "text": "쓸데없는 소리 마라."
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "이그나 님, 저 내일부터 다시 단련할 거예요. 언젠가 꼭 이길 거니까요."
-  },
-  {
-   "who": "igna",
-   "face": "base",
-   "text": "견습이 입만 살았구나. ……내일은 쉬고 모레 오거라."
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "네!"
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "top",
+    "at": "dragon",
+    "map": "igna",
+    "late": true,
+    "unless": [
+     "igna"
+    ],
+    "cap": "하늘이 닫힌 날 밤, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이그나 님! 저 왔어요! 하늘 닫힌 거 보셨어요?"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "견습. 내려가라고 했더니 저 위로 올라갔더구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "말씀드리면 못 가게 하실 것 같았어요. 죄송해요."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "당연히 못 가게 했다! 돌아오지 못하면 어쩌려고 했느냐!"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "걱정하셨어요?"
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "네가 안 오니 계단이 조용했다. 밤마다 오던 목소리가 그러더구나. 봐라, 그 애도 갔다고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그 목소리, 저 하늘에서 오는 거였어요. 그래서 막으러 간 거예요."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "대답할 뻔했다. 아무도 안 떠나게 해 준다기에. 입까지 벌렸는데, 하늘이 닫히더구나."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그럼 저, 딱 맞춰서 닫은 거네요?"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그래. 조금만 늦었으면 큰일 날 뻔했다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이그나 님. 저는 안 떠나요. 내려가라고 하셔도 또 올 거예요."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "안다. 이제 내려가라고 하지 않으마."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "진짜요? 그럼 내일도 와도 돼요?"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그 전에 다친 데부터 보자. 앉거라."
+     }
+    ]
+   },
+   {
+    "id": "top-igna",
+    "at": "dragon",
+    "map": "igna",
+    "late": true,
+    "when": [
+     "igna"
+    ],
+    "cap": "하늘이 닫힌 날 밤, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "이그나 님! 다녀왔습니다! 명령대로 돌아왔어요!"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "반만 지켰구나. 팔은 왜 그 모양이냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이건 그냥 긁힌 거예요. 이글이는 멀쩡해요!"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "네 팔을 물었다. 앉거라. 약부터 바르자."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "저, 여기 앉아도 돼요? 이그나 님 옆자리인데요."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그럼 서서 바를 셈이냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이제 밤에 조용할 거예요. 푹 주무셔도 돼요."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "벌써 조용하다. 너무 조용해서 이상할 정도구나."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그럼 제가 떠들까요? 올라가면서 있었던 일 다 말씀드릴게요!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그래. 처음부터 해 보거라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "가자마자 한 번 넘어졌고요. 그다음에 이글이가 제 머리를 태울 뻔했는데, 그래서……."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "이그나 님? 주무세요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이글아, 쉿. 깨시면 안 돼."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "다리 저린데. 괜찮아. 조금만 더 이러고 있자."
+     }
+    ]
+   },
+   {
+    "id": "stairs",
+    "at": "dragon",
+    "unless": [
+     "phoenix"
+    ],
+    "cap": "다음 날 아침, 둥지 계단",
+    "lines": [
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "야, 견습! 너 혼자 하늘에 갔다 왔다며! 왜 나는 안 불렀어!"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "어, 미안. 급해서 생각을 못 했어."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "급할수록 불러야지! 날개가 여기 두 장이나 있는데!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "진짜 미안해. 다음엔 꼭 부를게. 근데 그동안 이그나 님은 어떠셨어?"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "말도 마! 계속 계단만 보더라. 내가 깃털을 새로 태워서 보여 줘도 안 봐!"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "그러더니 새벽에 내려가서, 네가 맨날 넘어지는 데 앉아 있는 거야."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "이그나 님이? 계단에?"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "아, 비밀이랬는데! 말하면 나 태운댔어. 뭐, 타도 되지만!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "나 아까 거기서 또 넘어졌거든. 돌이 따뜻하더라."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "그럼 오늘도 앉아 있었나 보네. 너 오는 거 보고 올라갔나 봐!"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "나 올라가 볼게! 모르는 척할게!"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "너 얼굴에 다 쓰여 있거든!"
+     }
+    ]
+   },
+   {
+    "id": "stairs-phoenix",
+    "at": "dragon",
+    "when": [
+     "phoenix"
+    ],
+    "cap": "다음 날 아침, 둥지 계단",
+    "lines": [
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "견습! 약속 지켰다! 너 없는 동안 딱 붙어 있었어!"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "고마워! 이그나 님이 뭐라고 안 하셨어?"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "세 번 쫓겨나고 세 번 다시 갔어. 그 뒤로는 포기하던데?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다행이다. 나 그거 제일 걱정했거든."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "근데 너, 방금 셋째 굽이에서 또 넘어졌지. 하늘까지 갔다 온 애가!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "거기만 돌이 높단 말이야! 언제 깎아 놔야지."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "안 돼! 깎지 마. 이그나가 싫어해."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "왜?"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "그 소리가 나야 네가 온 줄 안대. 자다가도 그 소리에는 깨더라."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "진짜? 나는 창피해서 맨날 소리 안 나게 넘어지려고 했는데."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "넘어지는데 그게 돼?"
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "안 되더라. 그럼 그냥 둘래. 나 이제 마음 놓고 넘어질 거야!"
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "아니, 안 넘어지는 게 제일 좋거든!"
+     }
+    ]
+   },
+   {
+    "id": "bout",
+    "at": "dragon",
+    "map": "igna",
+    "cap": "보름 뒤, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그만하겠느냐. 다리가 떨리는구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아직이요! 이글아, 한 번만 더! 왼쪽으로 불!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "뻔히 보인다."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "보이라고 한 거예요! 저는 오른쪽이거든요!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "……허."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "물러섰다! 이그나가 물러섰어! 내가 봤어!"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "발을 고쳐 디뎠을 뿐이다."
+     },
+     {
+      "who": "phoenix",
+      "face": "base",
+      "text": "한 발 물러섰잖아! 위에서 다 보였거든!"
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "진짜요? 이그나 님, 진짜로 한 발이요?"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그래. 한 발이다. 잠도 잘 자고 힘도 다 돌아왔는데, 밀렸다."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "이글아, 들었어? 한 발이래! 우리가 밀었어!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "들뜨지 마라. 그다음에 네가 세 번 굴렀다."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "네! 근데 내일은 두 발 밀 거예요!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "내일은 쉬고 모레 오너라. 나도 준비를 해야겠다."
+     }
+    ]
+   }
+  ]
+ },
  "igna": {
   "meet": [
    {
     "who": "boss",
     "face": "base",
-    "text": "내려가라고 했을 텐데."
+    "text": "내려가라고 했을 텐데.",
+    "met": {
+     "phoenix": {
+      "face": "angry",
+      "text": "불사조까지 꺾고 왔느냐. 내려가라고 했을 텐데."
+     }
+    }
    },
    {
     "who": "me",
@@ -438,7 +1020,13 @@
    {
     "who": "boss",
     "face": "sad",
-    "text": "알고 있었느냐. 나도 겨우 버텼다. 다들 떠났고, 둥지에 남은 건 너 하나다."
+    "text": "알고 있었느냐. 나도 겨우 버텼다. 다들 떠났고, 둥지에 남은 건 너 하나다.",
+    "met": {
+     "phoenix": {
+      "face": "sad",
+      "text": "알고 있었느냐. 나도 겨우 버텼다. 남은 건 저 시끄러운 새와 너뿐이다."
+     }
+    }
    },
    {
     "who": "boss",
@@ -531,7 +1119,13 @@
    {
     "who": "me",
     "face": "grin",
-    "text": "네! 꼭 지킬게요."
+    "text": "네! 꼭 지킬게요.",
+    "met": {
+     "phoenix": {
+      "face": "grin",
+      "text": "네! 그동안 불사조가 붙어 있어도 쫓아내지 마세요. 제가 부탁했거든요."
+     }
+    }
    }
   ]
  },

@@ -80,11 +80,6 @@ func _add(nm: String, scenes: Array, def: Dictionary, w, known: bool) -> void:
 
 func _build_story() -> void:
 	var cid: String = Content.characters()[ci].id
-	var alt: Array = Story.met_list(cid)          # 어떤 보스를 먼저 쓰러뜨린 판의 대사가 있으면 그 보스
-	var tag := ""
-	if not alt.is_empty():
-		var b = Content.find_boss(alt[0])
-		tag = " (%s 뒤)" % (b.name if b != null and _met(alt[0]) else "???")
 	for w in _worlds():
 		var bs: Array = _bosses(w)
 		rows.append({"head": w.name if not w.get("hidden") or bs.any(func(b): return _met(b.id)) else "???"})
@@ -94,20 +89,27 @@ func _build_story() -> void:
 			var ids: Array = ["meet"]
 			for i in n: ids.append("shift%d" % (i + 1))
 			ids.append("defeat")
-			_add(b.name, ids.map(func(s): return _pick(cid, b.id, s, alt)), b, w, _met(b.id))
-			if Story.has_met_scene(cid, b.id):    # 장면이 통째로 다른 판은 한 줄 더 (전환 대사는 같으므로 뺀다)
-				_add(b.name + tag, ["meet", "defeat"].map(func(s): return Story.lines(cid, b.id, s, alt)), b, w, _met(b.id))
-	var hw = Content.world(Story.home(cid))
-	rows.append({"head": "그 뒤"})
-	_add("후일담", [Story.ending(cid)], {}, hw, true)
-	if not alt.is_empty(): _add("후일담" + tag, [Story.ending(cid, alt)], {}, hw, true)
+			_add(b.name, ids.map(func(s): return _pick(cid, b.id, s)), b, w, _met(b.id))
+			for k in Story.met_for(cid, b.id):    # 장면이 통째로 다른 판은 한 줄 더 (전환 대사는 같으므로 뺀다)
+				_add(b.name + _tag([k]), ["meet", "defeat"].map(func(s): return Story.lines(cid, b.id, s, [k])).filter(func(ls): return "-met-" in ls[0].id), b, w, _met(b.id))
+	for last in Story.ending_bosses(cid):        # 후일담은 장면마다 한 줄
+		var lb = Content.find_boss(last)
+		rows.append({"head": "그 뒤" if last == "nihil" else "그 뒤 · " + (lb.name if _met(last) else "???")})
+		for s in Story.ending_all(cid, last):
+			_add(s.cap + _tag(s.get("when", [])), [s.lines], {}, Content.world(s.at), true)
+			rows[-1].scene = s
+
+## 먼저 쓰러뜨려야 나오는 보스들의 꼬리표
+func _tag(ids: Array) -> String:
+	return "" if ids.is_empty() else " (%s 뒤)" % "·".join(ids.map(func(k): return Content.find_boss(k).name if _met(k) else "???"))
 
 ## 줄 몇 개만 다른 장면은 본 쪽으로 (둘 다 봤으면 바뀐 쪽)
-func _pick(cid: String, bid: String, scene: String, alt: Array) -> Array:
-	var ls: Array = Story.lines(cid, bid, scene)
-	if alt.is_empty() or Story.has_met_scene(cid, bid): return ls
-	var l2: Array = Story.lines(cid, bid, scene, alt)
-	return l2 if l2.any(func(l): return str(l.id).ends_with("-met") and app.save.d.seen.has(l.id)) else ls
+func _pick(cid: String, bid: String, scene: String) -> Array:
+	for k in Story.met_any(cid, bid):
+		if Story.met_for(cid, bid).has(k): continue
+		var l2: Array = Story.lines(cid, bid, scene, [k])
+		if l2.any(func(l): return "-met-" in str(l.id) and app.save.d.seen.has(l.id)): return l2
+	return Story.lines(cid, bid, scene)
 
 func _play_story(r: Dictionary) -> void:
 	var opt := {"caption": r.name}
@@ -115,6 +117,9 @@ func _play_story(r: Dictionary) -> void:
 		opt.backdrop = Bg.new(r.world, 3)
 		app.snd.music(r.def.get("music", r.world.music) if not r.def.is_empty() else r.world.music)
 	var ch = Content.characters()[ci]
+	if r.has("scene"):
+		app.push(Dialogue.new(app, ch, {}, Dialogue.staged(app, [r.scene]), func(): app.snd.music("title"), Shop.look(app.save.d, ch.id)))
+		return
 	app.push(Dialogue.new(app, ch, r.def, Dialogue.speakers(app, r.lines, r.def), func(): app.snd.music("title"), Shop.look(app.save.d, ch.id), opt))
 
 # ── 음악

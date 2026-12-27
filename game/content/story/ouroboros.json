@@ -1,6 +1,233 @@
 {
- "_doc": "우로보로스 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "dragon",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "igna": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 그 빨간 용, 이기고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 네가 밤마다 말 걸던 애야. 많이 지쳐 있더라."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "화냈지. 너한테. 도와 달라고 한 적, 있냐고."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그것도 들었어? 그 말이 계속 생각나네."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애 싸움을, 네가 또 가져갔어. 그 애는, 또 2위야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "맞아. 걔가 직접 태우고 싶어 했는데. 내려가면 한 대 맞아 줘야지."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 1위도, 2위도 없어. 너도, 위에 혼자, 안 있어도 돼."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그건 좀 솔깃하다. 위에는 진짜 춥거든."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "근데 이그나는 나를 넘고 싶어 해. 내가 없어지면 걔는 누구한테 덤벼."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 계속, 위에 있을 거야?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "아니. 이제 내려가서 살려고. 지고 오면 용서 안 한대. 그러니까 이길게."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 용서, 받겠다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "글쎄. 이겨도 화낼 것 같은데."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "화내는데, 왜 웃어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "화낼 만큼 나았다는 거잖아. 아까는 서 있는 것도 힘들어 보였거든."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애한테, 못된 말을, 했어. 내 목소리가."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그건 나도 화나. 근데 나도 위에서 다 봤으면서 안 내려갔어. 너만 탓할 수는 없겠다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "보고만 있으면, 안 되는 거구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 힘들어 보이면 가 봐야 하고, 힘들면 말해야 한대. 나도 오늘 혼나고 알았어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 말할게. 힘들어. 하늘이, 안 닫혀."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "잘 말했네. 이쪽은 내가 잡을게. 같이 닫자."
+     }
+    ]
+   }
+  },
+  "aurelia": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "위에서, 다 보던 용이네. 그런데, 하나도, 못 봤지."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "무슨 말이야?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 금색 용. 내 목소리가 들리던 밤에도, 네가 있는 데만, 올려다봤어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그건 몰랐어. 이그나만 힘든 줄 알았거든. 그 말을 걔 앞에서 했고."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "섞이면, 안 놓쳐. 다 보이고, 다 알아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "편하긴 하겠다. 나처럼 둔한 애한테는."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 이리 와."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "근데 아우렐리아가 아까 자기를 똑바로 봐 달라면서 싸웠거든. 그게 진짜 멋있었어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "저절로 다 알게 되면, 걔가 나한테 보여 줄 게 없어지잖아. 그건 싫을 것 같아."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "또, 놓치면."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 걔가 뭐라고 하겠지. 이번에는 그 말이 들리는 데 있을 거야."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 한눈, 안 파네."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "오늘은 안 팔기로 했거든."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는, 다 봐. 어디든. 그런데, 본다고, 말해 준 적은, 없어."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "나도 그랬어. 말을 안 하니까 걔는 내가 자기를 안 보는 줄 알았대."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "지금, 말해도 돼? 너희 둥지, 보고 있었어. 밤에도, 밝았어. 불빛이, 많아서."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "밝지. 아우렐리아네는 더 밝아. 눈부셔서 낮잠은 못 자."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "예뻤어. 어두워지면, 안 될 것 같아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "걔한테 전해 줄게. 좋아할 거야."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 하늘, 닫을게. 불빛, 안 꺼지게."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "고마워. 나도 가 볼게. 차 마시러 가기로 했거든. 늦으면 서운해할 거야."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "dragon": [
    {
@@ -346,68 +573,675 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "luka",
-   "face": "grin",
-   "text": "용왕님! 오셨다! 이그나 님, 용왕님 오셨어요!"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "다녀왔어. 하늘은 이제 안 번질 거야. 다친 애는 없어?"
-  },
-  {
-   "who": "luka",
-   "face": "base",
-   "text": "없어요! 다들 돌아오고 있어요!"
-  },
-  {
-   "who": "igna",
-   "face": "angry",
-   "text": "혼자 가다니, 무슨 생각이냐. 나한테 한마디도 없이."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "네가 간다고 할까 봐. 많이 힘들어 보여서."
-  },
-  {
-   "who": "igna",
-   "face": "angry",
-   "text": "그건 내가 정할 일이다!"
-  },
-  {
-   "who": "me",
-   "face": "serious",
-   "text": "맞아. 네가 힘든 걸 알면서도 위에서 보고만 있었어. 미안해, 이그나."
-  },
-  {
-   "who": "igna",
-   "face": "sad",
-   "text": "……사과는 됐다. 다음부터는 내려와서 말해라."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "응. 앞으로는 자주 내려올게."
-  },
-  {
-   "who": "luka",
-   "face": "grin",
-   "text": "그럼 오늘은 여기서 다 같이 저녁 먹어요! 고기 구울게요!"
-  },
-  {
-   "who": "igna",
-   "face": "base",
-   "text": "용왕은 얼마든지 먹는다. 둥지가 거덜 나도 나는 모른다."
-  },
-  {
-   "who": "me",
-   "face": "yawn",
-   "text": "적당히 먹을게. 조금 자고 일어나서."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "top",
+    "at": "dragon",
+    "map": "igna",
+    "late": true,
+    "unless": [
+     "igna"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "용왕! 어디를 갔다 이제 오느냐. 저 하늘은 네가 닫은 것이냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 너한테 먼저 말하고 갔어야 했는데."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "한 달 반이다! 그동안은 위에서 구경만 하더니, 마음이 내키니 혼자 끝내고 와?"
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "맞아. 네가 밤마다 못 자는 것도 보였어. 보였는데 안 내려왔어."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "……보고 있었느냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "네가 싫어할 줄 알았거든. 내가 끼어들면 네 싸움을 뺏는 거니까."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "싫었을 것이다! 그래도 왔어야지. 옆에 앉아만 있었어도 됐다."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그러게. 그걸 몰랐어. 미안해, 이그나."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "나만 남았다고 하더구나. 아니라고 하고 싶은데, 둘러보면 정말 나뿐이었다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이제 조용해졌어?"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "조용하다. 너무 조용해서 잠이 안 온다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 오늘은 여기서 잘게. 나 코 고는 소리 시끄럽거든."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "누가 재워 준다더냐! 그리고 이쪽은 내 자리다. 저쪽에서 자거라."
+     },
+     {
+      "who": "me",
+      "face": "yawn",
+      "text": "응. 잘 자, 이그나."
+     }
+    ]
+   },
+   {
+    "id": "top-igna",
+    "at": "dragon",
+    "map": "igna",
+    "late": true,
+    "when": [
+     "igna"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "왔느냐. 이겼느냐, 졌느냐."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "이겼어. 하늘 봐. 멀쩡하지?"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그럼 됐다. 졌으면 내가 다시 올라가려고 했다."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "이그나. 아까 네가 물었지. 한 번이라도 도와 달라고 한 적 있냐고."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그랬다. 그게 왜."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "지금 할게. 나 배고파. 매일, 계속. 한 번도 배부른 적이 없어."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "뜬금없이 무슨 소리냐. 배가 고프면 먹으면 되지 않느냐."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "마음 놓고 먹으면 안 멈출 것 같아. 둥지도, 너희도 다 삼킬 때까지. 그래서 참고 있었어."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "……그래서 그 추운 데 혼자 있었던 것이냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 멀리 있으면 안전하니까."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "멍청한 용왕! 그런 것을 왜 이제 말하느냐!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네가 말하라며."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "내일부터 아침마다 올라가마. 네가 입을 벌리면 때려서라도 닫아 주겠다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아플 것 같은데."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "아프라고 때리는 것이다. 앉아라. 루카가 고기를 굽고 있다. 오늘은 내가 지켜보마."
+     }
+    ]
+   },
+   {
+    "id": "vault",
+    "at": "dragon",
+    "map": "aurelia",
+    "unless": [
+     "aurelia"
+    ],
+    "cap": "다음 날, 아우렐리아의 보물고",
+    "lines": [
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "요, 용왕님? 여기를 어떻게. 잠깐만요, 머리도 안 빗었는데요!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "괜찮아. 그냥 너 보러 온 거야."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "저를요? 진홍이가 아니고요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응, 너. 입구가 다 그을렸네. 여기도 뭐가 왔었어?"
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "하늘에서 떨어진 것들이 좀요. 제가 다 돌려보냈답니다. 별일 아니었어요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "혼자서? 밤에 이상한 목소리는 안 들렸고?"
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "……들렸어요. 제가 아무리 빛나도 용왕님은 안 보실 거라고요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그거, 틀린 말이 아니었네. 나 정말 몰랐거든. 미안해."
+     },
+     {
+      "who": "aurelia",
+      "face": "smug",
+      "text": "어머, 사과까지 하시면 제가 곤란해요. 이겨 냈으니까 됐답니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어떻게 이겼는지 들려줘. 처음부터."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "길어요. 용왕님은 낮잠 주무실 시간이잖아요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "오늘은 안 졸려. 여기 앉으면 돼?"
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "거긴 딱딱해요. 이쪽으로 앉으세요. 정말로 끝까지 들으셔야 해요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "응. 안 잘게."
+     }
+    ]
+   },
+   {
+    "id": "vault-aurelia",
+    "at": "dragon",
+    "map": "aurelia",
+    "when": [
+     "aurelia"
+    ],
+    "cap": "다음 날, 아우렐리아의 보물고",
+    "lines": [
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "용왕님, 차 드세요. 제일 아끼던 잎으로 우렸답니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "고마워. 따뜻하네."
+     },
+     {
+      "who": "aurelia",
+      "face": "smug",
+      "text": "맛은 어떠세요?"
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "거짓말하기 싫으니까 말할게. 나 맛을 몰라. 한 번도 느껴 본 적이 없어."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "네? 그럼 지금까지 드신 건 전부요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그냥 배고파서 먹은 거야. 네가 아끼는 거라며. 아깝지 않아?"
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "하나도 안 아까워요. 용왕님이 저한테 그런 얘기를 해 주신 건 처음인걸요."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "그럼 제가 말로 해 드릴게요. 첫맛은 조금 써요. 그늘진 돌계단처럼요."
+     },
+     {
+      "who": "aurelia",
+      "face": "smug",
+      "text": "그러다가 끝에 단맛이 올라와요. 오후에 볕 드는 바위 있지요? 딱 그래요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "아, 그건 알겠다. 나 그 바위 좋아하는데."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "알아요. 늘 거기서 주무시잖아요. 저는 보고 있었으니까요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 다음에는 거기로 와. 둘이 앉아도 넓어."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "어, 어머. 차, 차를 더 가져올게요!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아직 많이 남았는데. 천천히 마시고 있을게."
+     }
+    ]
+   },
+   {
+    "id": "stairs",
+    "at": "dragon",
+    "cap": "보름 뒤, 둥지 계단",
+    "lines": [
+     {
+      "who": "luka",
+      "face": "surprised",
+      "text": "으악! 요, 용왕님? 계단 한가운데서 주무시면 어떡해요!"
+     },
+     {
+      "who": "me",
+      "face": "yawn",
+      "text": "여기 볕이 좋더라. 루카, 안 다쳤어?"
+     },
+     {
+      "who": "luka",
+      "face": "base",
+      "text": "괜찮아요. 돌에 걸려 넘어진 적은 많은데 용왕님한테 걸린 건 처음이에요."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "용왕! 네가 계단에서 자면 저 위 자리에는 누가 앉느냐!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "비어 있어. 앉고 싶으면 앉아."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "그런 식으로는 안 받는다! 이겨서 앉을 것이다!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럴 줄 알았어. 그래서 그냥 비워 놨지."
+     },
+     {
+      "who": "mumyeong",
+      "face": "wry",
+      "text": "어쩐지 위에 없더라. 술 들고 꼭대기까지 갔다가 그냥 내려왔잖아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "왔네. 미안, 이사했어."
+     },
+     {
+      "who": "mumyeong",
+      "face": "smile",
+      "text": "여기가 낫다. 얘도 위는 춥대."
+     },
+     {
+      "who": "luka",
+      "face": "base",
+      "text": "용왕님, 그럼 이제 계속 여기 계실 거예요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 위에서는 너희가 뭐 하는지 보이기만 하고 들리지는 않거든."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그럼 옆으로 비키기라도 해라. 다들 넘어 다니지 않느냐."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그냥 밟고 가도 돼. 안 아파."
+     },
+     {
+      "who": "luka",
+      "face": "grin",
+      "text": "그건 제가 못 하겠어요!"
+     }
+    ]
+   }
+  ],
+  "ouroboros_rift": [
+   {
+    "id": "yell",
+    "at": "dragon",
+    "map": "igna",
+    "late": true,
+    "cap": "하늘이 닫힌 날 밤, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "용왕. 얼굴이 왜 그 모양이냐. 졌느냐."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "이겼어. 이그나, 부탁이 있는데. 나한테 화 좀 내 줘."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "머리를 맞았느냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저 위에 내가 있었어. 하늘 찢어진 날, 못 참고 다 먹어 버린 나. 둥지도, 너도."
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "……나도 말이냐."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "응. 그쪽의 너는 울면서 말리러 왔대. 벌써 다 먹은 뒤였는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "걔가 그러더라. 네가 화내는 거, 한 번만 더 듣고 싶다고. 전해 준다고 했거든."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "이 멍청한 놈아!"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "배가 고프면 고프다고 했어야지! 다 먹고 나서 찾으면 누가 대답을 하느냐!"
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "내가 네 앞에 몇 번을 서 있었는데! 한 번이라도 말했으면, 내가!"
+     },
+     {
+      "who": "igna",
+      "face": "sad",
+      "text": "이만하면 되겠느냐. 들렸겠느냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "모르겠어. 들렸으면 좋겠다. 고마워, 이그나."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "너는. 너는 배고프지 않으냐."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "고파. 매일. 말 안 해서 미안해."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "앉아라. 오늘은 네 얘기를 들어야겠다. 전부."
+     }
+    ]
+   },
+   {
+    "id": "names",
+    "at": "dragon",
+    "late": true,
+    "cap": "그날 새벽, 둥지 계단",
+    "lines": [
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "용왕님? 이 시간에 깨어 계시다니 별일이네요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "잠이 안 와서. 이름 세고 있었어. 저 밑에서 자는 애들."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "이름을요?"
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "저 위에서 만난 나는 하나도 기억을 못 하더라고. 너도, 루카도."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "제 이름도 세셨나요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "맨 처음에 셌어. 이그나한테는 비밀이야. 화낼 거거든."
+     },
+     {
+      "who": "aurelia",
+      "face": "pout",
+      "text": "어, 어머. 그런 말씀을 갑자기 하시면 어떡해요."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "아우렐리아. 나 오늘 좀 무서웠어. 하루만 늦었으면 나도 그랬을 거야."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "용왕님은 안 그러셨잖아요. 저는 알고 있었어요. 늘 참고 계신 거요."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "그래서 존경한 거랍니다. 제일 강하셔서가 아니고요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "알고 있었구나. 아무도 모르는 줄 알았네."
+     },
+     {
+      "who": "aurelia",
+      "face": "smug",
+      "text": "그러니까 이제 혼자 세지 마세요. 저도 같이 셀게요. 다음은 누구예요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "루카. 그다음이 이글이."
+     },
+     {
+      "who": "aurelia",
+      "face": "base",
+      "text": "그럼 그다음은 거북 씨랑 불사조 씨요. 두 분은 붙어서 주무시니까 같이 셀게요."
+     }
+    ]
+   },
+   {
+    "id": "check",
+    "at": "dragon",
+    "map": "igna",
+    "cap": "보름 뒤 아침, 둥지 꼭대기",
+    "lines": [
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "용왕. 오늘은 어떠냐."
+     },
+     {
+      "who": "me",
+      "face": "yawn",
+      "text": "배고파."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "어제보다 더하냐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어제만큼."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그럼 됐다. 루카, 적어라."
+     },
+     {
+      "who": "luka",
+      "face": "grin",
+      "text": "네! 어제만큼!"
+     },
+     {
+      "who": "luka",
+      "face": "base",
+      "text": "저기, 용왕님. 어느 날 정말 못 참으시게 되면 어떡해요?"
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그럼 도망가. 뒤돌아보지 말고."
+     },
+     {
+      "who": "igna",
+      "face": "angry",
+      "text": "누가 도망간다더냐. 내가 막는다."
+     },
+     {
+      "who": "luka",
+      "face": "grin",
+      "text": "저도요! 이글이도 할 수 있대요!"
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "너는 계단에서 넘어지지나 마라."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그쪽의 이그나도 막으러 갔는데, 늦었댔어."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "그래서 매일 아침 묻는 것이다. 늦지 않으려고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "……응. 내일도 물어봐 줘."
+     },
+     {
+      "who": "igna",
+      "face": "base",
+      "text": "묻는 것은 끝났으니 일어나라. 한판 하자."
+     },
+     {
+      "who": "me",
+      "face": "yawn",
+      "text": "아침부터? 알았어, 알았어."
+     }
+    ]
+   }
+  ]
+ },
  "igna": {
   "meet": [
    {

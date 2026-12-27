@@ -1,6 +1,211 @@
 {
- "_doc": "코하쿠 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "youkai",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "kuroha": {
+   "tsuzura": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "쿠로하 목소리가 들리던데. 둘이 같이 있었구나."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네, 찾았어요! 다친 데도 없어요. 저 위에서 먼저 길을 보고 있어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그래. 다행이구나. 정말 다행이야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼 둘이 같이 내려가렴. 찾았으니 갈 일은 끝난 거란다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아직 하늘이 안 닫혔어요. 저대로 두면 쿠로하는 또 혼자 올라갈 거예요."
+     },
+     {
+      "who": "boss",
+      "face": "angry",
+      "text": "그래서 이번에는 둘을 한꺼번에 보내라는 말이니? 겨우 찾은 애를?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "혼자 보내는 것보다는 나아요. 제가 옆에 있을게요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "네가 그 애를 지키겠다고. 그럼 보여 주렴. 나를 못 넘으면 둘 다 못 보낸다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 보고 놀라지 마세요, 스승님."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌구나. 이만하면 그 애 옆에 세워도 되겠다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "괜찮아요? 제가 너무 세게 했죠."
+     },
+     {
+      "who": "boss",
+      "face": "laugh",
+      "text": "멀쩡하단다. 지고 나서 기분이 좋기는 처음이구나."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "쿠로하는 힘들면 말을 안 한단다. 네가 먼저 물어봐 주렴."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "알아요. 이제는 대답할 때까지 물어볼 거예요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애한테 전하렴. 화는 다 풀렸으니 고개 들고 들어오라고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 둘이 같이 올게요. 저녁 차려 놓으세요!"
+     },
+     {
+      "who": "boss",
+      "face": "laugh",
+      "text": "그래. 조심해서 다녀오렴."
+     }
+    ]
+   },
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔구나. 그 애를, 찾았네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 지금 저 아래에서 하늘이 더 벌어지는 걸 막고 있어. 여기는 내가 맡았고."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "찾았는데, 왜 더 올라와?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "네 하늘에서 나온 목소리가 쿠로하를 한 달 반이나 붙잡고 있었어. 그대로 두면 또 그럴 거잖아."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 또, 그럴 거야. 나도, 못 멈춰."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애도, 또 혼자 갈 거야. 네가 자는 사이에. 그런 애잖아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그럴지도 몰라. 찾고 나니까 더 무서워. 눈만 떼도 없어질 것 같아."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 안 없어져. 나갈 문이, 없으니까. 이리 와."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아까 쿠로하가 나한테 미안하다고 했어. 걔 입에서 그 말 나온 거 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "문을 막아 놨으면 평생 못 들었을걸. 그러니까 저 하늘은 닫을게."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 또."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "아프지. 일어날 수 있어?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애가, 아래에서 너를 불러. 계속."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "들려. 걱정되면 목소리가 커지거든."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "시끄러운데, 안 싫어?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "응. 한 달 반 동안 그게 없어서 잠이 안 왔어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너한테도 화는 났어. 쿠로하를 힘들게 했으니까. 근데 네가 하고 싶어서 한 게 아니라며."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 하고 싶지, 않았어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 다음에 힘들 때는 나를 불러. 쿠로하랑 둘이 올게."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "둘이. 좋다. 하늘은, 내가 거둘게."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "고마워. 잘 있어, 니힐."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -386,68 +591,619 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "tsuzura",
-   "face": "base",
-   "text": "왔구나. 둘 다 다친 데는 없고?"
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "네! 스승님, 저 해냈어요. 쿠로하도 왔고, 하늘도 닫혔어요!"
-  },
-  {
-   "who": "tsuzura",
-   "face": "laugh",
-   "text": "그래, 장하다. 몰래 나간 건 내일 혼내 주마."
-  },
-  {
-   "who": "kuroha",
-   "face": "base",
-   "text": "스승. 늦어서 미안. 걱정 끼쳤어."
-  },
-  {
-   "who": "tsuzura",
-   "face": "base",
-   "text": "그 말 들었으면 됐단다. 들어와서 밥부터 먹으렴."
-  },
-  {
-   "who": "me",
-   "face": "laugh",
-   "text": "쿠로하가 미안하대! 나 처음 들었어!"
-  },
-  {
-   "who": "kuroha",
-   "face": "angry",
-   "text": "시끄러워. 너한테 한 말 아니야."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "나한테는?"
-  },
-  {
-   "who": "kuroha",
-   "face": "base",
-   "text": "……너한테도 마찬가지야. 두 번은 안 해."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "응. 한 번이면 돼. 앞으로는 무슨 일 있으면 같이 가자."
-  },
-  {
-   "who": "kuroha",
-   "face": "smirk",
-   "text": "안 된다고 해도 따라올 거잖아."
-  },
-  {
-   "who": "me",
-   "face": "laugh",
-   "text": "당연하지!"
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "youkai",
+    "late": true,
+    "unless": [
+     "kuroha"
+    ],
+    "cap": "하늘이 닫힌 날 저녁",
+    "lines": [
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "쿠로하! 어디 있어! 대답 좀 해!"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "그만 불러. 산 아래까지 다 들리겠다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "언제부터 거기 있었어?"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "조금 전에. 하늘이 닫히니까 머릿속이 조용해지더라. 정신 차려 보니 여기까지 내려와 있었어."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "계속 찾았어. 가는 데마다 물어봤는데 아무도 너를 못 봤대."
+     },
+     {
+      "who": "kuroha",
+      "face": "angry",
+      "text": "그래서 저 꼭대기까지 혼자 올라갔어? 제정신이야? 죽을 수도 있었어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너도 혼자 갔잖아. 나한테 말도 안 하고."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "……그건 내가 잘못했어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 네가 잘못했어. 나 아직 화났어. 며칠은 화낼 거야."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "알았어. 그렇게 해."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그래도 살아 있어서 다행이야. 못 찾을까 봐 진짜 무서웠어."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "울지 마. 나 여기 있잖아. 내려가자. 스승한테 같이 혼나야지."
+     }
+    ]
+   },
+   {
+    "id": "back-kuroha",
+    "at": "youkai",
+    "late": true,
+    "when": [
+     "kuroha"
+    ],
+    "cap": "하늘이 닫힌 날 저녁",
+    "lines": [
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "다 왔다. 마당이 이렇게 좁았나."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네가 오래 비워서 그래. 왼쪽은 낙엽이 산더미야. 네 자리라서 안 쓸었어."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "하루 정도는 봐줘. 하늘도 막고 왔는데."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "안 돼. 한 달 반 치야. 내일부터 해."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "코하쿠. 아까 꼭대기에는 왜 혼자 올라갔어. 옆에서 떨어지지 말라고 했잖아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너는 서 있는 것도 힘들었잖아. 거기서 버텨 준 것만으로도 충분했어."
+     },
+     {
+      "who": "kuroha",
+      "face": "angry",
+      "text": "밑에서 보는 사람 생각은 안 해? 네가 안 내려오는 줄 알았다고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그 기분이야. 너 없어진 날 아침에 내가 딱 그랬어."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "그렇게 말하면 내가 할 말이 없네."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "다음에는 깨울게. 네가 자고 있어도 깨워서 말할게."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "말만 하고 가는 거 말고. 같이 가는 거야."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "알았어. 깨워서 데려갈게. 이제 됐지?"
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "응. 들어가자. 스승님 기다리셔."
+     }
+    ]
+   },
+   {
+    "id": "tea",
+    "at": "youkai",
+    "map": "tsuzura",
+    "late": true,
+    "unless": [
+     "tsuzura"
+    ],
+    "cap": "그날 밤, 무라쿠모 찻집",
+    "lines": [
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "둘 다 거기 앉으렴. 방석 말고 맨바닥에."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "네……."
+     },
+     {
+      "who": "tsuzura",
+      "face": "angry",
+      "text": "한 애는 쪽지 한 장 없이 나가고, 한 애는 그 애를 찾는다고 또 말없이 나가고."
+     },
+     {
+      "who": "tsuzura",
+      "face": "angry",
+      "text": "내가 무슨 생각을 하면서 밤새 문을 열어 뒀는지 아니?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "죄송해요. 말하면 못 가게 할 것 같았어요."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "당연히 못 가게 했지. 그래도 말은 했어야 한단다."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "스승. 코하쿠는 나 때문에 간 거야. 혼내려면 나를 혼내."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "둘 다 혼낼 거란다. 내일부터 한 달, 가게 문은 너희가 열어라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "한 달이요? 새벽인데요?"
+     },
+     {
+      "who": "tsuzura",
+      "face": "laugh",
+      "text": "하늘도 막은 애들이 새벽에는 못 일어나겠니."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "깨우는 건 내가 할게. 얘는 한 번에 안 일어나."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "그래. ……이리 와 보렴, 둘 다. 어디 얼굴 좀 보자. 많이 야위었구나."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "스승님, 울어요?"
+     },
+     {
+      "who": "tsuzura",
+      "face": "laugh",
+      "text": "국에서 김이 올라와서 그런단다. 식기 전에 밥 먹자."
+     }
+    ]
+   },
+   {
+    "id": "tea-tsuzura",
+    "at": "youkai",
+    "map": "tsuzura",
+    "late": true,
+    "when": [
+     "tsuzura"
+    ],
+    "cap": "그날 밤, 무라쿠모 찻집",
+    "lines": [
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "왔구나. 둘 다 제 발로 걸어 들어왔으니 그거면 됐다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "스승님은 괜찮으세요? 아까 제가 세게 했잖아요."
+     },
+     {
+      "who": "tsuzura",
+      "face": "laugh",
+      "text": "멀쩡하단다. 손님들한테 실컷 자랑했지. 우리 애가 나를 이겼다고."
+     },
+     {
+      "who": "kuroha",
+      "face": "angry",
+      "text": "이겨 본 적 없는 건 나뿐이네. 언제 그렇게 늘었어?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "너 찾으러 간다고 생각하니까 되던데."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "그 말을 하면서 눈도 안 깜빡이는데, 그걸 내가 어떻게 말리니."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "스승. 걱정 끼쳐서 미안해."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "미안하면 밥부터 먹으렴. 야단은 내일 칠 거란다. 오늘은 그냥 좋구나."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "저 세 그릇 먹을 수 있어요!"
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "내 것만 건드리지 마."
+     },
+     {
+      "who": "tsuzura",
+      "face": "laugh",
+      "text": "넉넉히 했단다. 두 사람 몫만 차리려니까 영 손에 안 붙더구나."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 쿠로하 유부는 제가 하나만……."
+     },
+     {
+      "who": "kuroha",
+      "face": "angry",
+      "text": "야!"
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "youkai",
+    "cap": "보름 뒤, 신사 마당",
+    "lines": [
+     {
+      "who": "karakasa",
+      "face": "base",
+      "text": "흰 아가씨, 검은 아가씨! 츠즈라 님이 떡 보내셨어요. 그릇은 저녁까지 돌려 달래요."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "고마워! 쿠로하, 떡 왔어. 빗자루 내려놔."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "이쪽만 마저 쓸고. 너는 벌써 다 했어?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "아니. 먹고 하려고."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "그러니까 네 쪽이 늘 저 모양이지."
+     },
+     {
+      "who": "karakasa",
+      "face": "base",
+      "text": "저는 갈게요! 가게에 또 번개가 떨어져서 난리거든요."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "코하쿠. 어젯밤에 하늘 보고 왔어. 아무 일 없더라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "혼자 갔어?"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "깨웠어. 두 번이나. 안 일어난 건 너야. 문 앞에 쪽지도 붙여 놨잖아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "봤어. \"하늘 보러 감. 금방 옴.\" 그거 내 서랍에 잘 넣어 뒀어."
+     },
+     {
+      "who": "kuroha",
+      "face": "angry",
+      "text": "그걸 왜 넣어 둬? 버려."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "싫어. 네가 처음 써 준 쪽지란 말이야."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "……사실은 좀 무서웠어. 올라가면 그 목소리가 또 들릴까 봐."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "들렸어?"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "아니. 조용했어. 네 코 고는 소리 말고는."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "나 코 안 골아! 그리고 다음에는 일어날 때까지 깨워. 진짜로."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "알았으니까 앉아. 떡 다 굳겠다."
+     }
+    ]
+   }
+  ],
+  "kohaku_rift": [
+   {
+    "id": "back",
+    "at": "youkai",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁",
+    "lines": [
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "쿠로하! 쿠로하, 눈 떠 봐. 제발."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "……시끄러워. 자는 사람 귀에 대고."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "손, 손 줘 봐. 따뜻해. 다행이다. 진짜 따뜻하다."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "왜 이래. 너 떨고 있잖아. 위에서 무슨 일 있었어?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "나를 만났어. 너를 못 구한 나를. 하루만 늦었으면 나도 그렇게 됐을 거야."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "무슨 소리인지 모르겠어. 천천히 말해."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "거기서는 네가 혼자 하늘을 막다가 죽었어. 걔는 그 말을 웃으면서 했어. 울어도 소용없으니까 웃는대."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "그 애는 이제 어떻게 되는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "모르겠어. 스승님한테 한번 가 보라고는 했는데, 갔을지 안 갔을지."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "갔을 거야. 너잖아. 겁나도 결국은 가잖아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "쿠로하. 또 혼자 가면 나 진짜 너 안 볼 거야."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "안 가. 약속할게. 일어나게 손 좀 잡아 줘. 다리에 힘이 안 들어가."
+     }
+    ]
+   },
+   {
+    "id": "tea",
+    "at": "youkai",
+    "map": "tsuzura",
+    "late": true,
+    "cap": "그날 밤, 무라쿠모 찻집",
+    "lines": [
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "쿠로하는 잠들었단다. 너도 그만 자야지. 눈이 퉁퉁 부었구나."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "조금만 더 보고 갈게요. 숨 쉬는지."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "열도 내렸고 밥도 반 그릇은 먹었어. 이제 괜찮단다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "스승님. 만약에 제가 산을 다 태우고, 얼굴도 못 들 만큼 나쁜 짓을 하면요. 그래도 저 보실 거예요?"
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "별걸 다 묻는구나. 위에서 무슨 일이 있었니."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그런 애를 만났어요. 스승님한테는 볼 낯이 없어서 못 가겠대요."
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "화야 내겠지. 아주 많이. 그러고 나서 밥을 차릴 거란다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "진짜로요?"
+     },
+     {
+      "who": "tsuzura",
+      "face": "base",
+      "text": "너희가 무슨 짓을 하고 와도 너희 방은 안 치운단다. 그 애를 또 만나거든 그렇게 전하렴."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네. 꼭 전할게요."
+     },
+     {
+      "who": "tsuzura",
+      "face": "laugh",
+      "text": "자, 너도 이리 와 누워라. 셋이 한 방에서 자는 것도 오랜만이구나."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "youkai",
+    "cap": "보름 뒤, 신사 마당",
+    "lines": [
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "또 하늘 보고 있네. 목 안 아파?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그쪽은 지금쯤 어떨까 싶어서. 유부도 올려놨어. 걔도 나니까 좋아할 거잖아."
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "거기까지 가겠어? 네가 먹고 싶은 거잖아."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "반은 맞아."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "나 생각해 봤는데. 거꾸로였으면 나도 그 애처럼 됐을 거야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "거꾸로?"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "네가 가고 내가 남았으면. 나는 웃지도 못했을걸. 닥치는 대로 베고 다녔겠지."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그런 말 하지 마."
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "그러니까 너도 조심하라고. 나만 조심해서 될 일이 아니야."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "응. 그럼 앞으로 하늘 보러 갈 때는 꼭 둘이 가는 거다?"
+     },
+     {
+      "who": "kuroha",
+      "face": "base",
+      "text": "그래. 내일 새벽이야. 안 일어나면 두고 갈 거야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "방금 둘이 간다며!"
+     },
+     {
+      "who": "kuroha",
+      "face": "smirk",
+      "text": "그러니까 일어나라고. 그 유부 하나 줘 봐. 식으면 그 애도 안 먹어."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "하나만이야. 나머지는 걔 거야."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {
@@ -488,27 +1244,57 @@
    {
     "who": "boss",
     "face": "base",
-    "text": "돌아가, 코하쿠. 여긴 네가 버틸 데가 아니야. 내가 해도 이 꼴인데."
+    "text": "돌아가, 코하쿠. 여긴 네가 버틸 데가 아니야. 내가 해도 이 꼴인데.",
+    "met": {
+     "tsuzura": {
+      "face": "base",
+      "text": "돌아가, 코하쿠. 스승은 네가 여기 온 거 알아?"
+     }
+    }
    },
    {
     "who": "me",
     "face": "base",
-    "text": "알아. 그래서 온 건데."
+    "text": "알아. 그래서 온 건데.",
+    "met": {
+     "tsuzura": {
+      "face": "smile",
+      "text": "알아. 이기고 왔거든."
+     }
+    }
    },
    {
     "who": "boss",
     "face": "angry",
-    "text": "알긴 뭘 알아. 넌 부적 석 장 넘기면 손부터 떨잖아."
+    "text": "알긴 뭘 알아. 넌 부적 석 장 넘기면 손부터 떨잖아.",
+    "met": {
+     "tsuzura": {
+      "face": "angry",
+      "text": "이겨? 네가? 스승을?"
+     }
+    }
    },
    {
     "who": "me",
     "face": "smile",
-    "text": "넉 장까지 늘었어."
+    "text": "넉 장까지 늘었어.",
+    "met": {
+     "tsuzura": {
+      "face": "base",
+      "text": "응. 봐주지도 않으셨어."
+     }
+    }
    },
    {
     "who": "boss",
     "face": "angry",
-    "text": "웃기지 마. 안 가면 내가 보낸다."
+    "text": "웃기지 마. 안 가면 내가 보낸다.",
+    "met": {
+     "tsuzura": {
+      "face": "angry",
+      "text": "그래도 안 돼. 안 가면 내가 보낸다."
+     }
+    }
    }
   ],
   "shift": [
@@ -596,12 +1382,24 @@
    {
     "who": "boss",
     "face": "smirk",
-    "text": "돌아가자는 말은 안 하네."
+    "text": "돌아가자는 말은 안 하네.",
+    "met": {
+     "tsuzura": {
+      "face": "smirk",
+      "text": "스승이 잘도 보내 줬네."
+     }
+    }
    },
    {
     "who": "me",
     "face": "laugh",
-    "text": "네가 그 말 듣고 내려갈 애야? 나도 안 가."
+    "text": "네가 그 말 듣고 내려갈 애야? 나도 안 가.",
+    "met": {
+     "tsuzura": {
+      "face": "laugh",
+      "text": "너랑 같이 온다고 약속했어. 그러니까 너 이제 혼자 못 가."
+     }
+    }
    },
    {
     "who": "boss",
@@ -3389,7 +4187,13 @@
    {
     "who": "me",
     "face": "smile",
-    "text": "그럼 또 찾으러 갈 거야. 그러니까 저 하늘은 닫을게."
+    "text": "그럼 또 찾으러 갈 거야. 그러니까 저 하늘은 닫을게.",
+    "met": {
+     "tsuzura": {
+      "face": "smile",
+      "text": "그럼 또 찾으러 갈 거야. 스승님이 우리 둘 다 기다리셔. 저 하늘은 닫을게."
+     }
+    }
    }
   ],
   "shift": [

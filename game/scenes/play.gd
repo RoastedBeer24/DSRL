@@ -220,6 +220,10 @@ func _badges(id: String) -> void:
 func _downs() -> Array:
 	return fights.map(func(f): return f[0])
 
+## 마지막에 쓰러뜨린 보스 (니힐 또는 갈림길에서 고른 히든 보스)
+func _last_boss() -> String:
+	return "nihil" if g.route == "" else str(load("res://game/content/index.gd").world(g.route).boss.id)
+
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:
 	if coop or no_story: return false
@@ -431,18 +435,12 @@ func _finish() -> void:
 		tt._say("테스트 전투 %s" % ("승리" if g.ended == "test" else "패배"))
 		app.replace(tt)
 		return
-	# 후일담: 혼자서 니힐을 쓰러뜨렸을 때, 결과 화면 앞에 고향 하늘에서
-	if g.ended == "won" and not coop and not no_story and not g.rush and g.route == "" and not ending_done:
+	# 후일담: 혼자서 끝까지 갔을 때, 결과 화면 앞에. 히든 보스를 쓰러뜨린 판은 전용 후일담이 있으면 그것, 없으면 니힐과 같은 것
+	if g.ended == "won" and not coop and not no_story and not g.rush and not ending_done:
 		ending_done = true
-		var els: Array = Dialogue.speakers(app, Story.ending(g.me.def.id, _downs()), {})
+		var els: Array = Dialogue.staged(app, Story.ending(g.me.def.id, _last_boss(), _downs()))
 		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
-			var Index = load("res://game/content/index.gd")
-			var hw = Index.world(Story.home(g.me.def.id))
-			var opt := {"caption": "그 뒤"}
-			if hw != null:
-				opt.backdrop = Bg.new(hw, 3)
-				app.snd.music(hw.music)
-			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look, opt))
+			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look))
 			return
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
@@ -627,7 +625,7 @@ func _draw_cutin(c: CanvasItem) -> void:
 
 func test(cmd: String) -> void:
 	if cmd == "nostory":
-		no_story = true
+		no_story = not no_story
 		return
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))

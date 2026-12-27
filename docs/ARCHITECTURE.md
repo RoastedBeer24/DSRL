@@ -73,6 +73,8 @@ main.gd (Control, 창 전체)
 - **강화 고르기의 특수 id** (`apply_upgrade`, 코옵 "up" 으로 그대로 오간다): `pre:<id>` 강화는 적용하되 아직 고르는 중(갈림길이 남음), `ev:rest` 쉼터(호스트가 목숨 +1), `ev:deal:<저주>` 저주(`add_curse`, 받을 저주는 `deal_curse` 가 시드로 정해 양쪽이 같다), `ev:cleanse:<저주>` 정화(`lift_curse`), `ev:supply` 보급, `ev:trade` 교환소의 값(목숨 -1, 바로 뒤에 보스 카드 id), `ev:done` 마침. 대장간은 그 카드의 id 를 그대로 보낸다. 갈림길의 후보와 조건은 `upgrade.gd` 의 `WAYS`·`_way_ok`. 저주 배율은 `p.mods` 가 아니라 `p.cm` 에 있다(카드의 `apply` 가 `mods` 를 `=` 로 덮어쓰기 때문. `_curse_mods` 가 가진 저주로 다시 셈한다). 다시 뽑기·제외는 자기 화면에서만 (`roll_upgrades` 의 salt, `p.banned`).
 - **배지:** play.gd 가 보스가 나올 때 `bf` 를 비우고 내 기체의 피격·결계·버스트·대시 사건을 적어 두었다가 `bossDown` 에서 `save.d.badges[보스][캐릭터][배지] = 심도` 로 남긴다.
 - **보스 연습:** `opt.practice` = { boss, phase, zone, ups }. `_setup_practice` 가 `setup_test_battle` 을 쓰고(호스트), 시작 페이즈는 `spawn_boss` 가 체력을 그 페이즈 경계로 깎아 시작한다. 게스트는 `test_tb` 만 켠다. 끝나면 practice.gd(코옵은 방)로 돌아간다.
+- **시험장:** `opt.practice` = { lab: true, cards: {카드 id: 단계}, move, shots, mobs, burst }. `_setup_practice` 가 `content/lab.gd` 의 `Lab.setup` 을 부르고, `g.lab` 이 비어 있지 않으면 시험장이다. `hurt` 가 허수아비(`def.dummy`)의 피해를 `Lab.hit` 으로 재고 체력을 1 아래로 내리지 않는다. 고르는 화면은 `scenes/lab.gd`(고른 것은 `static var memo`), 피해 판은 `hud.gd` `_lab`. 허수아비 그림은 `scripts/make-dummy.py`.
+- **적마다 붙이는 표식을 돌며 `g.hurt` 를 부를 때:** 그 피해로 적이 쓰러지면 'kill' 이 표식 목록을 바꿀 수 있다. `for eid in k.burn.keys():` 안에서 `if not k.burn.has(eid): continue` 를 먼저 둔다.
 - **판 기록:** play.gd `_history`. `save.d.history` 앞에 넣고 20개까지.
 
 ## 진화·전리품·유물
@@ -152,14 +154,15 @@ main.gd (Control, 창 전체)
 ## 대사와 더빙
 
 - 대본: `game/content/story/<캐릭터>.json`. 보스 id 아래 `meet`, `shift`(페이즈 전환 순서대로), `defeat`. 중간보스도 같은 자리에 id 로 두고 `meet`·`defeat` 만 쓴다.
-  - `_zones`: 구역 id → 줄 배열(구역 입장 대화. `who` 는 `me` 또는 인물 id). `_ending`: 후일담 줄 배열. `_home`: 후일담 배경이 될 구역 id.
-  - **만난 판 나누기:** `_met_boss` 에 보스 id 를 적으면, 이번 판에 그 보스를 쓰러뜨렸을 때 다른 말을 할 수 있다. 줄 하나는 그 줄에 `met: {face, text}`(id 뒤에 `-met`), 장면을 통째로 바꾸려면 `_met: {<보스>: {meet, shift, defeat}, _ending: […]}`(id 의 장면 뒤에 `-met`). `Story.lines`·`Story.ending` 이 쓰러뜨린 보스 목록(`play.gd` 의 `_downs()`)을 받아 고른다. 지금은 지크린데만 쓴다(크림힐트).
-  - 초안은 줄 형식으로 쓰고 `scripts/story-build.py <초안> <캐릭터 id>` 로 만든다. 검사는 `scripts/check-story.py`. 보스·구역 id 목록은 `scripts/story-ids.json`(보스나 구역을 추가하면 다시 뽑는다).
+  - `_zones`: 구역 id → 줄 배열(구역 입장 대화. `who` 는 `me` 또는 인물 id).
+  - **만난 판 나누기:** 이번 판에 어떤 보스를 먼저 쓰러뜨렸으면 다른 말을 할 수 있다. 줄 하나는 그 줄에 `met: {<먼저 쓰러뜨린 보스>: {face, text}}`(id 뒤에 `-met-<보스>`), 장면을 통째로 바꾸려면 `_met: {<먼저 쓰러뜨린 보스>: {<보스>: {meet, shift, defeat}}}`. 여러 명을 쓰러뜨렸으면 앞에 적은 쪽. `Story.lines`·`Story.ending` 이 쓰러뜨린 보스 목록(`play.gd` 의 `_downs()`)을 받아 고른다.
+  - **후일담:** `_endings: {<마지막 보스>: [장면…]}`. 장면은 `{id, at 구역, map 보스 맵, late 늦은 시간대, cap 작은 글, when, unless, lines}`. `when`·`unless` 의 보스를 쓰러뜨렸는지로 장면을 고르고, 남은 장면이 차례로 나온다(`Dialogue.staged` 가 장면마다 배경·곡을 바꾼다). 히든 보스 전용이 없으면 `nihil` 것을 쓴다. 회상록에는 장면마다 한 줄.
+  - 초안은 줄 형식으로 쓰고 `scripts/story-build.py <초안> <캐릭터 id>`(일부만 바꿀 때는 `--add`)로 만든다. 검사는 `scripts/check-story.py`. 보스·구역 id 목록은 `scripts/story-ids.json`(보스나 구역을 추가하면 다시 뽑는다).
 - 나오는 곳 (`scenes/play.gd`, 코옵에서는 전부 나오지 않는다):
   - 구역 입장: `_on_zone` 이 `Story.zone_lines` 를 예약한다(`C.ZONE_TALK_DELAY` 뒤). 줄 배열이 아니라 옛 형식(`{face, text}`)이면 HUD 가 한마디 상자로 그린다.
   - 조우·격파: `bossSpawn`·`bossDown` 에서 `_queue_story`. 중간보스도 같다(이름표는 대화가 뜨면 거둔다).
   - 페이즈 전환: 싸움을 멈추지 않고 HUD 위쪽에 한 줄씩 지나간다(`banner`, `_banner_next`, 한 줄 시간은 `C.BANNER`). 내 캐릭터의 줄이면 내 초상화가 나온다.
-  - 후일담: `_finish` 에서, 이긴 판이고 갈림길에서 니힐 쪽(`g.route == ""`)이었을 때 `Story.ending` 을 `_home` 구역의 배경·곡과 함께 띄운 뒤 결과 화면으로 간다.
+  - 후일담: `_finish` 에서, 혼자 끝까지 간 판이면(러시 제외) `Story.ending(캐릭터, 마지막 보스, 쓰러뜨린 보스들)` 의 장면을 결과 화면 앞에 튼다.
 - 말하는 이: `dialogue.gd` 의 `speakers()` 가(플레이와 회상록이 함께 쓴다) 줄마다 `sp`({id, name, color})를 붙인다. `who` 가 `boss` 면 그 장면의 보스, 그 밖의 id 면 `Index.find_boss`·`Index.character` 로 찾는다. `dialogue.gd` 는 오른쪽에 가장 최근에 말한 상대를 세운다.
 - `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`, 구역 입장은 `<캐릭터>-zone-<구역>-<번호>`, 후일담은 `<캐릭터>-ending-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
 - `scenes/dialogue.gd` 는 음성 파일이 있으면 튼다. 넘기면 끊고, 자동 진행은 음성이 끝나기를 기다린다. 음량은 Voice 버스.

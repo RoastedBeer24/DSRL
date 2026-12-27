@@ -1,6 +1,120 @@
 {
- "_doc": "네페르 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "desert",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "maite": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 네페르. 또, 왔네."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "이번에는 제정신으로 왔다. 그대를 해라고 부르지도 않을 것이다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 판관은, 아직 걱정해. 네가 또, 여기 앉을까 봐."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "안다. 제 입으로 그리 말하더구나. 그런 말을 할 줄 아는 줄은 몰랐다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "네가 또 넘어오면, 그 사람이 너를, 잡으러 와야 해. 그 사람, 그게 제일 싫대."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 잡을 일도, 버틸 일도 없어. 이제, 애쓰지 마."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……그래. 솔직히 이 몸도 이 몸을 다 믿지는 못한다. 지금도 그대의 빛이 눈에 밟힌다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 앉아."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "그런데 판관은 그것을 알고도 길을 열었다. 도망칠 거였으면 진작 쳤을 거라면서."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "이 몸은 못 믿어도 판관의 눈은 믿는다. 그러니 오늘은 앉지 않겠다."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 정말, 안 앉았네."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "두 번쯤 앉을 뻔하였다. 판관에게는 말하지 말거라."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "말할 사람도, 없어. 나는."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "……그 앞에 그리 오래 앉아 있었으면서, 이 몸은 그대에게 아무것도 묻지 않았구나. 제 이야기만 하였지."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 네 기도, 다 들었어. 길었어."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "그, 그것은 잊거라. ……그대는 거기서 무엇을 기다리고 있었느냐."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그거. 누가, 물어봐 주는 거."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그런 것이었느냐. 진작 물을 것을 그랬다."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "늦어도, 좋아. 이제, 빛 거둘게. 조금, 어두울 거야."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "괜찮다. 내일이면 진짜 해가 뜬다. 이 몸이 맞으러 나갈 것이다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "가. 그 판관, 문 앞에서, 이쪽을 보고 있어."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "desert": [
    {
@@ -351,68 +465,370 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "base",
-   "text": "돌아왔다. 해는 다시 하나다."
-  },
-  {
-   "who": "maite",
-   "face": "base",
-   "text": "확인했다. 수고했군, 무녀."
-  },
-  {
-   "who": "me",
-   "face": "serious",
-   "text": "이제 재판을 열거라. 이 몸이 다치게 한 이들을 하나씩 만나 사죄하겠다."
-  },
-  {
-   "who": "maite",
-   "face": "base",
-   "text": "내일부터다. 나도 같이 가지. 오늘은 쉬어라."
-  },
-  {
-   "who": "saha",
-   "face": "grin",
-   "text": "어이~ 다 끝났지? 그럼 이것 좀 받아."
-  },
-  {
-   "who": "me",
-   "face": "surprised",
-   "text": "머리꽂이가 아니냐. 해 모양이구나."
-  },
-  {
-   "who": "saha",
-   "face": "base",
-   "text": "유적에서 건졌는데, 예전부터 주려고 했거든. 계속 때를 놓쳐서."
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "그, 그런 것을 판관 앞에서 내미느냐!"
-  },
-  {
-   "who": "maite",
-   "face": "smug",
-   "text": "나는 못 봤다."
-  },
-  {
-   "who": "saha",
-   "face": "base",
-   "text": "마음에 안 들면 돌려주고~"
-  },
-  {
-   "who": "me",
-   "face": "soft",
-   "text": "싫다. 이미 받았느니라."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "저녁은 이 몸이 하겠다. 둘 다 먹고 가거라."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "desert",
+    "map": "nefer",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁, 신전",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아무도 없느냐. 이 몸이 돌아왔느니라."
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "네페르? 너 맞아? 이거 몇 개로 보여."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "손가락 치우거라! 두 개다! 이 몸은 멀쩡하다!"
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "해는. 해는 몇 개야."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "……하나다. 저기 지는 저것 하나다."
+     },
+     {
+      "who": "saha",
+      "face": "base",
+      "text": "하아. 됐다. 진짜 돌아왔네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "신전에는 별일 없었느냐."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "아침 기도도 내가 했어~ 향도 피우고."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "그대가? 기도문을 아느냐?"
+     },
+     {
+      "who": "saha",
+      "face": "base",
+      "text": "반은 알고 반은 지어냈지. 담 밑에서 맨날 들었잖아."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "지어내? 신께 무어라고 하였느냐!"
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "걔 좀 무사히 돌려보내 달라고. 잔소리는 내가 다 들을 테니까."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "……엉터리로구나. 그런 기도가 어디 있느냐."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "그래도 됐잖아~ 나 소질 있나 봐."
+     },
+     {
+      "who": "me",
+      "face": "smirk",
+      "text": "내일은 제대로 가르쳐 주마. 해 뜨기 전에 오너라. 늦으면 문을 잠글 것이다."
+     }
+    ]
+   },
+   {
+    "id": "trial",
+    "at": "desert",
+    "map": "maite",
+    "unless": [
+     "maite"
+    ],
+    "cap": "다음 날, 모래 법정",
+    "lines": [
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "재판을 앞두고 사라졌더군. 도망친 줄 알았다."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "저 균열을 막고 왔다. 말하지 않고 간 것은 잘못이다."
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "말했으면 막았을 것이다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그래서 말하지 않았다."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "……또 홀려서 못 돌아왔으면 어쩔 셈이었나. 문 앞에서 기다리는 사람 생각은 안 했나."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "하지 못했다. 미안하다, 판관."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "앉아라. 다친 이들의 말을 받아 왔다. 듣겠나."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "듣겠다. 하나도 빼지 말거라."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "한 사람은 밤에 등불을 못 켠다고 했다. 한 사람은 신전 쪽을 보기도 싫다고 했다."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "한 사람은 네가 준 물을 마신 적이 있다고 했다. 그래서 더 화가 난다고."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……그 말이 제일 아프구나."
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "판결한다. 무녀는 그들을 하나씩 찾아가라. 용서해 달라고 하지 말고, 무엇이 필요한지 물어라."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "받아들인다. 내일 해가 뜨면 가겠다."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "나도 같이 간다. 신전 밖 길을 모르지 않나."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "조, 조금 모를 뿐이다!"
+     }
+    ]
+   },
+   {
+    "id": "ask",
+    "at": "desert",
+    "map": "maite",
+    "when": [
+     "maite"
+    ],
+    "cap": "다음 날, 모래 법정",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "약속대로 재판을 받으러 왔다. 시작하거라."
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "시작할 수 없다. 나는 이 재판을 맡을 자격이 없다."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "무슨 소리냐?"
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "너를 보내기 전에 걱정된다고 말했다. 피고의 편을 든 자는 판결할 수 없다. 법이 그렇다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "고, 고작 그 한마디 때문에 말이냐?"
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "한마디든 두 마디든 같다."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "와, 진짜 답답하다~ 그럼 누가 해? 내가 해?"
+     },
+     {
+      "who": "maite",
+      "face": "stern",
+      "text": "너는 더 안 된다."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "판관. 다친 이들에게는 물어보았느냐. 그대가 맡아도 되겠느냐고."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "……묻지 않았다."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그럼 물으러 가자. 이 몸도 어차피 그들을 만나러 갈 참이었다."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "안 된다고 하면."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다른 판관을 부르면 된다. 된다고 하면 그대가 하거라. 봐주지 말고."
+     },
+     {
+      "who": "maite",
+      "face": "smug",
+      "text": "봐줄 생각은 처음부터 없었다."
+     },
+     {
+      "who": "me",
+      "face": "smirk",
+      "text": "그것 보거라. 그만한 자격이 또 어디 있느냐."
+     },
+     {
+      "who": "saha",
+      "face": "grin",
+      "text": "나도 갈래~ 둘이 가면 가는 내내 싸울 거 아니야."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "desert",
+    "map": "nefer",
+    "late": true,
+    "cap": "보름 뒤 저녁, 신전 부엌",
+    "lines": [
+     {
+      "who": "sandspirit",
+      "face": "base",
+      "text": "대신관님! 배고파요! 아직 멀었어요?"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "기, 기다리거라. 지금 막 시작하려던 참이니라."
+     },
+     {
+      "who": "saha",
+      "face": "base",
+      "text": "네페르. 아까부터 화덕 앞에 서서 뭐 해?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……불이 붙지 않는구나."
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "안 붙는 거야, 못 붙이는 거야."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "불을 보면 그날이 떠오른다. 태양의 무녀가 화덕 하나를 못 켜다니, 우습지 않으냐."
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "안 웃겨. 비켜 봐. 내가 켤게."
+     },
+     {
+      "who": "maite",
+      "face": "base",
+      "text": "서두를 것 없다. 오늘 못 켜면 내일 켜라. 식은 빵도 먹을 만하다."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "아니다. 켜 보고 싶다. 사하, 손을 좀 빌려다오."
+     },
+     {
+      "who": "saha",
+      "face": "base",
+      "text": "응. 천천히. ……붙었다."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "작구나. 이리 작고 얌전한 것이었는데."
+     },
+     {
+      "who": "sandspirit",
+      "face": "base",
+      "text": "와! 이제 밥 먹는 거예요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그래. 넉넉히 할 것이니 다 먹고 가거라."
+     },
+     {
+      "who": "saha",
+      "face": "base",
+      "text": "아, 그리고 이거. 유적에서 건졌는데, 예전부터 너 주려고 했거든."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "머리꽂이가 아니냐. ……해 모양이구나. 이 몸이 달아도 되겠느냐."
+     },
+     {
+      "who": "saha",
+      "face": "serious",
+      "text": "너 말고 누가 달아."
+     },
+     {
+      "who": "maite",
+      "face": "smug",
+      "text": "나도 이의 없다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "다, 다들 보고 있지 않으냐! ……얼른 꽂거라. 국이 끓는다."
+     }
+    ]
+   }
+  ]
+ },
  "maite": {
   "meet": [
    {
