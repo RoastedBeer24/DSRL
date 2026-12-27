@@ -97,6 +97,7 @@ func _group(f: String) -> String:
 	if f.begins_with("res://assets/characters/skins/"): return "skin-" + _who(name)
 	if f.begins_with("res://assets/characters/"): return "char-" + _who(name)
 	if f.begins_with("res://assets/bosses/"): return "boss-" + _who(name)
+	if f.begins_with("res://assets/bg/boss-"): return "bg-boss-" + stem.get_slice("-", 1)   # 구역 보스 맵 (보스별)
 	if f.begins_with("res://assets/bg/"): return "bg-" + stem.get_slice("-", 0)   # 구역 배경 지도 (구역별)
 	if f.begins_with("res://assets/fx/"):
 		# 공용 이펙트(efx-<세계 또는 종류>-…)는 둘째 마디까지, 나머지는 첫 마디(보스·캐릭터 id)별로

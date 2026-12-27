@@ -20,7 +20,6 @@ const lvl = (y) => { const q = ((y % H) + H) % H; for (const [a, b, z] of [[0, 3
 m.field(196, 0, 344, H, (x, y) => { const z = lvl(y + edge(x, y, 5) * 0.8), e = Math.abs(x - 270) + edge(x, y, 6) * 0.45; return z === null || z < -50 || e > 72 ? null : z; }, G.floor, { z0: -60 });
 for (let y = 0; y < H; y++) for (const s of [-1, 1]) for (let x = 0; x < 1; x++); // (옆면은 field 의 단차가 그린다)
 function plaza(cy, z) { m.field(160, cy - 112, 380, cy + 112, (x, y) => { const r = Math.hypot(x - 270, y - cy) + edge(x, y, 8) * 0.4; return r < 108 ? z : r < 122 ? z - 9 : null; }, (x, y) => (Math.hypot(x - 270, y - cy) < 98 ? G.mosaic : G.marble), { z0: -60 }); for (let y = 0; y < H; y++) for (let x = 160; x < 380; x++) { const i = y * W + x; if (m.mat[i] === G.mosaic) { m.u[i] = x - 270; m.v[i] = y + m.z[i] - cy; } } }
-plaza(854, 14);
 const flute = (dx) => 0;
 function column(x, y, h, o = {}) { const z = o.z ?? 0; m.box(x - 15, y - 13, 30, 26, z - 60, z + 7, G.marble); m.cyl(x, y, 12, z + 7, z + 12, G.marble); const cut = o.cap ? null : (dx) => 3 * Math.round(3 * rand((dx + 22) >> 3, x, y));
   m.cyl(x, y, 9.5, z + 12, z + h, G.marble, { cut }); for (let q = z + 12; q < z + h; q++) for (const d of [-7, -3, 2, 6]) { const hh = Math.sqrt(90 - d * d); m.plot(x + d, y + hh + 0.02, q + 0.1, G.marble, d / 9.5, 0.8, 0, d, 5, -0.13); }
@@ -32,6 +31,18 @@ function fallen(x, y, an, l, z = 6) { const c = Math.cos(an), n = Math.sin(an), 
 function arch(y) { for (const s of [-1, 1]) column(270 + s * 88, y, 118, { cap: 1, weed: s > 0 }); m.box(164, y - 12, 212, 24, 130, 146, G.marble, G.marble, { float: true }); m.box(158, y - 15, 224, 30, 146, 151, G.marble, G.marble, { float: true, add: 0.08 });
   for (let a = -100; a <= 100; a++) { const t = 34 * (1 - Math.abs(a) / 100); if (a > 42 && a < 100 && rand(a >> 3, 3) < 0.8) continue; m.box(270 + a, y - 11, 1, 22, 151, 152 + t, G.marble, G.marble, { float: true }); } m.cyl(270, y + 12, 10, 156, 170, G.gold, { float: true }); for (let a = 172; a < 370; a += 14) m.box(a, y + 12, 7, 2, 133, 142, G.gold, G.gold, { float: true, add: -0.1 }); }
 function brazier(x, y, z = 12) { m.cyl(x, y, 6, z, z + 5, G.marble); m.cyl(x, y, 3, z + 5, z + 26, G.gold); m.cyl(x, y, 9, z + 26, z + 32, G.gold, { top: G.fire }); for (let i = 0; i < 3; i++) m.blob(x + i * 2 - 2, y, z + 35 + i * 4, 5 - i * 1.3, G.fire); m.light(x, y + 6, z + 30, 80, "e08850", 0.6, 22); }
+const caus = (x, y) => { const a = tileNoise(x / 22, y / 18, 0, Math.round(H / 18), 41), b = tileNoise(x / 15 + 7, y / 13, 0, Math.round(H / 13), 42), v = Math.abs(a - 0.5) + Math.abs(b - 0.5) * 0.7; return v; };
+const water = (deep, lit, foam) => (c, x, sy, gy, z, M, me, i) => {
+  if (z < 0) { let t = clamp(0.4 - z / 78, 0, 0.93); t = Math.floor(t * 10 + 0.5) / 10; let q = mix(c, deep, t); const k = caus(x, sy); if (k < 0.06) q = mix(q, lit, z < -40 ? 0.3 : 0.5); else if (k < 0.1) q = mix(q, lit, 0.14);
+    // 물 밖으로 나온 것 둘레의 거품
+    for (const [a, b] of [[0, -3], [-3, 0], [3, 0], [0, 2], [-5, -2], [5, -2], [0, -6]]) { const X = x + a; if (X < 0 || X >= W) continue; const zz = me.z[(((sy + b) % H + H) % H) * W + X]; if (zz >= 0 && zz < 9) return mix(q, foam, Math.abs(a) + Math.abs(b) > 4 ? 0.3 : 0.75); }
+    const w = Math.sin(sy / 4.5 + tileNoise(x / 26, sy / 26, 0, 0, 15) * 5); if (w > 0.97 && tileNoise(x / 9, sy / 20, 0, 96, 16) > 0.6) q = mix(q, foam, 0.45); return q; }
+};
+const mist = (col, amt) => (c, x, sy) => { const t = clamp((tileFbm(x / 120, sy / 60, 0, 32, 77) - 0.42) * 2.4) * amt; return t > 0.04 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
+const seq = (a, b) => (c, ...r) => { const q = a(c, ...r) ?? c; return b(q, ...r) ?? q; };
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
+plaza(854, 14);
 arch(250); arch(1240);
 for (const [x, y, h, c] of [[178, 90, 96, 1], [362, 90, 52, 0], [178, 400, 40, 0], [362, 380, 100, 1], [178, 620, 100, 1], [362, 640, 70, 0], [178, 1090, 60, 0], [362, 1080, 104, 1], [178, 1400, 100, 1], [362, 1400, 100, 1], [178, 1660, 34, 0], [362, 1640, 84, 0], [178, 1840, 60, 0], [362, 1850, 100, 1]]) column(x, y, h, { cap: c, weed: rand(x, y) > 0.5, z: y > 330 && y < 520 || y > 1560 && y < 1760 ? -14 : 0 });
 for (const [x, y] of [[224, 700], [316, 700], [224, 1010], [316, 1010], [222, 1180], [318, 1460], [222, 30]]) brazier(x, y, 12);
@@ -43,15 +54,8 @@ for (const [x, y, h] of [[60, 120, 44], [470, 200, 70], [100, 520, 26], [480, 70
   m.field(cx + 4, cy - 2, cx + 60, cy + 6, (x, y) => null, G.cloth); for (let a = -30; a < 26; a++) { const l = 40 + 14 * rand((a + 40) >> 2, 5) - (a > 8 ? 20 : 0); for (let q = 0; q < l; q++) if (rand((a + 40) >> 3, q >> 3, 9) > 0.12) m.plot(cx + 30 + a, cy + 9 + Math.sin(a / 7 + q / 13) * 2, 88 - a * 0.42 - q, G.cloth, 0, 1, 0, a, q, Math.sin(a / 5 + q / 16) * 0.15); } }
 for (let i = 0; i < 60; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H; if (Math.abs(x - 270) < 90) continue; const n = 3 + 4 * rand(i, 3), g = i % 3 ? G.weed : G.coral; for (let q = 0; q < n; q++) m.blob(x + (rand(i, q, 1) - 0.5) * 26, y + (rand(i, q, 2) - 0.5) * 16, -44 + 14 * rand(i, q, 4), 5 + 6 * rand(i, q, 3), g, { sz: 0.8 }); }
 for (let i = 0; i < 22; i++) { const x = 200 + 140 * rand(i, 7), y = rand(i, 8) * H; m.prism([0, 1, 2, 3].map((k) => [x + Math.cos(k * 1.57 + i) * (6 + 6 * rand(i, 1)), y + Math.sin(k * 1.57 + i) * (5 + 5 * rand(i, 2))]), -60, (lvl(y) ?? 14) + 4 + 6 * rand(i, 9), G.marble); }
-const caus = (x, y) => { const a = tileNoise(x / 22, y / 18, 0, Math.round(H / 18), 41), b = tileNoise(x / 15 + 7, y / 13, 0, Math.round(H / 13), 42), v = Math.abs(a - 0.5) + Math.abs(b - 0.5) * 0.7; return v; };
-const water = (deep, lit, foam) => (c, x, sy, gy, z, M, me, i) => {
-  if (z < 0) { let t = clamp(0.4 - z / 78, 0, 0.93); t = Math.floor(t * 10 + 0.5) / 10; let q = mix(c, deep, t); const k = caus(x, sy); if (k < 0.06) q = mix(q, lit, z < -40 ? 0.3 : 0.5); else if (k < 0.1) q = mix(q, lit, 0.14);
-    // 물 밖으로 나온 것 둘레의 거품
-    for (const [a, b] of [[0, -3], [-3, 0], [3, 0], [0, 2], [-5, -2], [5, -2], [0, -6]]) { const X = x + a; if (X < 0 || X >= W) continue; const zz = me.z[(((sy + b) % H + H) % H) * W + X]; if (zz >= 0 && zz < 9) return mix(q, foam, Math.abs(a) + Math.abs(b) > 4 ? 0.3 : 0.75); }
-    const w = Math.sin(sy / 4.5 + tileNoise(x / 26, sy / 26, 0, 0, 15) * 5); if (w > 0.97 && tileNoise(x / 9, sy / 20, 0, 96, 16) > 0.6) q = mix(q, foam, 0.45); return q; }
-};
-const mist = (col, amt) => (c, x, sy) => { const t = clamp((tileFbm(x / 120, sy / 60, 0, 32, 77) - 0.42) * 2.4) * amt; return t > 0.04 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
-const seq = (a, b) => (c, ...r) => { const q = a(c, ...r) ?? c; return b(q, ...r) ?? q; };
+}
+export const kit = { G, lvl, plaza, column, fallen, arch, brazier };
 export { m, H };
 export const stages = {
   a: { amb: 0.4, sun: 0.44, lamp: 0.7, post: seq(water(hex("#0f3a58"), hex("#4aa0b4"), hex("#9cd0d8")), mist(hex("#3a7088"), 0.4)), grade: (c) => gray(c, 0.7, [0.95, 1, 1]) },

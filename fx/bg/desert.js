@@ -18,7 +18,7 @@ const G = {
   cloth: m.material({ ramp: ramp(["341820", "54262a", "783a34", "985648"]), tex: (u, v, x) => (x % 16 < 8 ? 0.12 : -0.06) }),
 };
 // 언덕: 능선을 경계로 해가 드는 쪽은 완만하고 그늘 쪽은 가파르다
-const dune = (x, y) => { const c = Math.abs(x - cx(y)), edge = clamp((c - 78) / 90), k = 1 / H * TAU, q = (x * 0.55 + 46 * Math.sin(y * k * 5 + x / 90) + 24 * Math.sin(y * k * 11 + 2)) / 118 + 40, f = q - Math.floor(q), r = f < 0.72 ? f / 0.72 : (1 - f) / 0.28; return r * r * (3 - 2 * r) * 40 * edge * (0.6 + 0.8 * tileNoise(x / 130, y / 130, 0, Math.round(H / 130), 7)); };
+const dune = (x, y) => { const c = Math.abs(x - cx(y)), edge = clamp((c - 78) / 90) * (globalThis.BOSS ? clamp((Math.min(...[480, 1440].map((q) => Math.hypot(x - cx(q), y - q))) - 170) / 80) : 1), k = 1 / H * TAU, q = (x * 0.55 + 46 * Math.sin(y * k * 5 + x / 90) + 24 * Math.sin(y * k * 11 + 2)) / 118 + 40, f = q - Math.floor(q), r = f < 0.72 ? f / 0.72 : (1 - f) / 0.28; return r * r * (3 - 2 * r) * 40 * edge * (0.6 + 0.8 * tileNoise(x / 130, y / 130, 0, Math.round(H / 130), 7)); };
 m.field(0, 0, W, H, (x, y) => dune(x, y), G.sand);
 for (let y = 0; y < H; y++) for (let x = 180; x < 360; x++) { const d = Math.abs(x - cx(y)); if (d < 44 + (tileNoise(x / 8, y / 8, 0, 240, 6) - 0.5) * 9 && tileFbm(x / 40, y / 40, 0, 48, 8) < 0.63) { m.plot(x, y, 1, G.pave, 0, 0, 1, x, y, d > 40 ? 0.05 : 0); } }
 const base = (x, y) => dune(x, y);
@@ -28,6 +28,8 @@ function column(x, y, h, cap) { m.cyl(x, y, 15, 0, 6, G.stone); m.cyl(x, y, 11, 
 function pylon(y) { const c = cx(y); for (const s of [-1, 1]) { const x = c + s * 94; for (let z = 0; z < 112; z++) { const w = 46 - z * 0.12, d = 22 - z * 0.06; for (let a = -w; a < w; a++) { m.plot(x + a, y + d, z, z > 98 ? G.gold : G.glyph, 0, 1, 0, a + 60, 112 - z); m.solid(x + a, y, 0, z); } } m.box(x - 34, y - 16, 68, 32, 110, 112, G.stone); m.box(x - 40, y - 20, 80, 40, 112, 118, G.stone); m.box(x - 5, y + 22, 10, 3, 24, 96, G.cloth, G.cloth, { float: true }); } m.box(c - 52, y - 14, 104, 28, 78, 98, G.stone, G.glyph, { float: true }); m.box(c - 56, y - 17, 112, 34, 98, 104, G.stone, G.stone, { float: true }); m.blob(c, y + 15, 88, 9, G.gold, { sz: 0.9 }); for (let a = 10; a < 40; a++) for (const s of [-1, 1]) m.box(c + s * a, y + 14, 1, 3, 88 - 1 + a * 0.05, 95 - a * 0.1, G.gold, G.gold, { float: true, add: a % 5 < 1 ? -0.2 : 0 }); }
 function palm(x, y, s) { const z = base(x, y); let lx = x; for (let q = 0; q < 46 * s; q++) { lx = x + 7 * Math.sin(q / 40); m.cyl(lx, y, 3, z + q, z + q + 1, G.trunk); } for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + x; for (let q = 0; q < 26 * s; q++) { const k = q / (26 * s); m.blob(lx + Math.cos(a) * q, y + Math.sin(a) * q * 0.8, z + 48 * s + 6 * Math.sin(k * 2.4) - k * k * 20, 4.4 * (1 - k * 0.7), G.palm, { sz: 0.4 }); } } }
 function pyramid(x, y, r, h) { m.field(x - r, y - r * 0.8, x + r + 1, y + r * 0.8, (a, b) => { const q = Math.max(Math.abs(a - x) / r, Math.abs(b - y) / (r * 0.8)); return q > 1 ? null : Math.max(dune(a, b) * 0.6, h * (1 - q) + (Math.floor(h * (1 - q)) % 9 < 4 ? 1.2 : 0)); }, (a, b, z) => (z > h * 0.86 ? G.gold : G.stone)); }
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 pyramid(66, 330, 104, 124); pyramid(474, 1190, 96, 112); pyramid(480, 330, 58, 64);
 pylon(620); pylon(1560);
 for (const y of [90, 200, 760, 870, 980, 1700]) for (const s of [-1, 1]) sphinx(cx(y) + s * 78, y);
@@ -43,6 +45,8 @@ for (const [x, y, s] of [[14, 800, 1.1], [120, 780, 1], [136, 880, 1.15], [30, 9
 for (const [x, y] of [[460, 900], [104, 1560], [452, 1800]]) { const z = base(x, y); m.roof(x, y, 40, 28, z + 20, 26, G.cloth, { hip: 30, up: -4, pow: 0.9 }); for (const [a, b] of [[-34, 22], [34, 22], [-34, -22], [34, -22]]) m.cyl(x + a, y + b, 2, z, z + 22, G.trunk); m.light(x, y + 26, z + 8, 46, "d89048", 0.5, 12); }
 for (let i = 0; i < 7; i++) { const y = 540 + i * 15, x = 452; for (let a = 0; a < 3.1; a += 0.05) m.blob(x + Math.cos(a) * (22 - i), y, base(x, y) - 6 + Math.sin(a) * (30 - i * 2), 2.4, G.bone); }
 for (let i = 0; i < 40; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H; if (Math.abs(x - cx(y)) < 60) continue; const z = base(x, y); m.blob(x, y, z, 4 + 6 * rand(i, 3), G.stone, { sz: 0.7 }); }
+}
+export const kit = { G, cx, base, obelisk, sphinx, column, pylon, palm, pyramid };
 export { m, H };
 export const stages = {
   a: { amb: 0.36, sun: 0.52, lamp: 0.5, post: fog(H, "#8a6238", 0.36, 60), grade: (c) => gray(c, 0.72, [1, 0.96, 0.96]) },

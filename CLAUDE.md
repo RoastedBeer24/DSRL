@@ -77,14 +77,14 @@ assets/
   enemies/      일반 적
   bosses/       보스 시트(<id>-sheet.png/.json)와 초상화(<id>-portrait-<표정>.png). 이름만 맞추면 자동으로 묶인다
   bullets/      적 탄 (<모양>-<색>.png). scripts/make-sprites.py 가 만든다
-  bg/           구역 배경 지도 (<구역 id>-a.png 들어설 때, -b.png 중간보스 뒤). scripts/bake-bg.sh 가 만든다
+  bg/           구역 배경 지도 (<구역 id>-a.png 들어설 때, -b.png 중간보스 뒤)와 구역 보스 맵(boss-<보스 id>-a.png). scripts/bake-bg.sh 가 만든다
   fx/           pixelfx로 구운 이펙트 시트 (scripts/bake-fx.sh 가 만든다)
   audio/        효과음 mp3, 브금 ogg. 브금은 music-title, music-world-<구역 id>, music-boss-<보스 id>.
                 반복 지점은 loops.json, 원본은 src/ (scripts/bake-music-loop.py 가 굽는다)
   voice/        대사 음성 (<줄 id>.mp3). 넣기만 하면 대화 장면이 튼다
   ui/           아이콘, 글꼴. shop/ 은 상점 세트 배너
 fx/dsrl/        pixelfx 이펙트 원본
-fx/bg/          구역 배경 지도 원본 (구역마다 하나, 공용 도구 lib.js)
+fx/bg/          구역 배경 지도 원본 (구역마다 하나, 공용 도구 lib.js). boss/ 는 구역 보스 맵
 tools/          빌드 도구 (업데이트 묶음 만들기)
 scripts/        개발 보조 스크립트
 docs/           기획서, 세계관·이야기·말투(STORY.md), 코드 구조(ARCHITECTURE.md), 배포(RELEASE.md)

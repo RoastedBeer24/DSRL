@@ -20,9 +20,6 @@ const G = {
 const SEA = -46;
 const pools = [[70, 260, 74, 110], [470, 460, 84, 120], [60, 900, 96, 130], [490, 1080, 70, 120], [66, 1480, 80, 120], [478, 1600, 90, 110], [270, 1290, 54, 44], [500, 40, 60, 90], [500, 1960, 60, 90]];
 const hot = (x, y) => { let q = 9; for (const [a, b, c, d] of pools) q = Math.min(q, Math.hypot((x - a) / c, (y - b) / d)); return q + (tileNoise(x / 24, y / 24, 0, 80, 3) - 0.5) * 0.42 + (tileNoise(x / 8, y / 8, 0, 240, 4) - 0.5) * 0.08; };
-m.ground((x, y) => [G.lava, SEA]);
-for (let x = 0; x < W; x++) { let last = null; for (let y = -8; y < H + 60; y++) { const q = hot(x, y), yy = ((y % H) + H) % H; if (q >= 1) { const d = Math.abs(x - cx(y)); m.plot(x, y, 0, d < 44 && tileFbm(x / 30, yy / 30, 0, 64, 8) < 0.64 ? G.pave : G.rock, 0, 0, 1, x, yy, q < 1.05 ? 0.08 : 0); m.solid(x, yy, SEA, 0); last = y; } else if (last !== null) { for (let z = SEA; z < 0; z++) m.plot(x, last + 0.9, z, z < SEA + 7 ? G.edge : G.rock, 0, 0.9, 0, x, -z, z < SEA + 16 ? 0.1 : 0); last = null; } } }
-for (const [a, b, c, d] of pools) m.light(a, b, SEA, Math.max(c, d) * 1.35, "d85820", 0.55, 0);
 function rocks(x, y, r, h) { m.field(x - r, y - r * 0.8, x + r, y + r * 0.8, (a, b) => { const q = Math.hypot((a - x) / r, (b - y) / (r * 0.8)) + (tileNoise(a / 9, b / 9, 0, 0, x) - 0.5) * 0.5; return q > 0.85 ? null : h * (1 - q) ** 0.8; }, G.rock); }
 function pillar(x, y, h, on) { m.cyl(x, y, 15, 0, 8, G.stone); m.cyl(x, y, 10, 8, h, G.stone, on ? {} : { cut: (d) => 5 * Math.round(2 * rand((d + 20) >> 3, x, y)) }); if (on) { m.cyl(x, y, 14, h, h + 7, G.stone); m.blob(x, y, h + 14, 7, G.fire, { sz: 1.5 }); m.light(x, y + 12, h - 10, 74, "e88038", 0.7, 26); } }
 function temple(y) { const c = cx(y); m.box(c - 116, y - 56, 232, 112, 0, 14, G.stone); for (let i = 0; i < 4; i++) m.box(c - 40, y + 56 + i * 5, 80, 5, 0, 11 - i * 3, G.pave, G.stone); for (const s of [-1, 1]) { m.box(c + s * 80 - 32, y - 44, 64, 78, 14, 74, G.stone); m.roof(c + s * 80, y - 5, 42, 52, 74, 46, G.roof, { ridge: G.gold, up: 10 }); for (const b of [-1, 1]) m.box(c + s * 80 + b * 16 - 5, y + 34, 10, 1, 26, 60, G.fire, G.fire, { float: true }); m.light(c + s * 80, y + 46, 30, 60, "e88038", 0.6, 0); } m.box(c - 50, y - 20, 100, 18, 76, 92, G.stone, G.stone, { float: true }); m.roof(c, y - 11, 62, 22, 92, 26, G.roof, { ridge: G.gold, up: 10 }); }
@@ -30,12 +27,19 @@ function statue(x, y, d) { m.box(x - 22, y - 18, 44, 38, 0, 16, G.stone); for (l
 function hoard(x, y, r) { m.field(x - r, y - r * 0.7, x + r, y + r * 0.7, (a, b) => { const q = Math.hypot((a - x) / r, (b - y) / (r * 0.7)); return q > 1 ? null : r * 0.62 * (1 - q * q) + rand(a >> 1, b >> 1, 3) * 1.6; }, G.gold); m.light(x, y + 10, 14, r * 2, "d8a040", 0.4, 10); }
 function ribs(x, y, n, r) { for (let i = 0; i < n; i++) { const yy = y + i * 19, k = r * Math.sin((i + 1.4) / (n + 1.6) * Math.PI); for (let a = 0; a <= Math.PI; a += 0.03) m.blob(x + Math.cos(a) * k, yy, Math.sin(a) * k * 0.95, 3.4, G.bone); m.blob(x, yy, k * 0.95, 6, G.bone); } const h = y + n * 19 + 20; m.blob(x, h, 12, 21, G.bone, { sz: 0.8 }); m.blob(x, h + 22, 8, 13, G.bone, { sz: 0.8 }); for (const s of [-1, 1]) { m.blob(x + s * 9, h + 11, 24, 5, G.rock); for (let q = 0; q < 26; q++) m.blob(x + s * (15 + q * 0.6), h - 8 - q * 0.7, 18 + q * 0.5, 4 - q * 0.13, G.bone); } }
 function bridge(y0, y1) { for (let y = y0; y < y1; y++) { const c = cx(y); m.box(c - 26, y, 52, 1, -9, 1, G.pave, G.stone, { float: true }); for (const s of [-1, 1]) m.box(c + s * 26 - 3, y, 6, 1, -9, y % 28 < 8 ? 17 : 9, G.stone, G.stone, { float: true }); } }
+const ember = (p) => { for (let i = 0; i < 150; i++) p.px(rand(i, 1) * W, rand(i, 2) * H, hex(i % 3 ? "#a84c20" : "#d08838")); };
+m.ground((x, y) => [G.lava, SEA]);
+for (let x = 0; x < W; x++) { let last = null; for (let y = -8; y < H + 60; y++) { const q = hot(x, y), yy = ((y % H) + H) % H; if (q >= 1) { const d = Math.abs(x - cx(y)); m.plot(x, y, 0, d < 44 && tileFbm(x / 30, yy / 30, 0, 64, 8) < 0.64 ? G.pave : G.rock, 0, 0, 1, x, yy, q < 1.05 ? 0.08 : 0); m.solid(x, yy, SEA, 0); last = y; } else if (last !== null) { for (let z = SEA; z < 0; z++) m.plot(x, last + 0.9, z, z < SEA + 7 ? G.edge : G.rock, 0, 0.9, 0, x, -z, z < SEA + 16 ? 0.1 : 0); last = null; } } }
+for (const [a, b, c, d] of pools) m.light(a, b, SEA, Math.max(c, d) * 1.35, "d85820", 0.55, 0);
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 bridge(1240, 1342); temple(690); temple(1770);
 for (const [y, d] of [[130, 1], [380, 1], [560, 0], [900, 1], [1010, 1], [1150, 0], [1420, 1], [1540, 1]]) for (const s of [-1, 1]) { const x = cx(y) + s * 72; if (hot(x, y) > 1.1) pillar(x, y, d || s > 0 ? 66 : 34, d || s > 0); }
 for (const [x, y, d] of [[178, 836, 1], [372, 850, -1], [196, 1640, 1], [340, 1650, -1]]) statue(x, y, d);
 ribs(420, 180, 7, 46); ribs(140, 1120, 6, 42); hoard(420, 760, 44); hoard(462, 800, 28); hoard(120, 690, 34); hoard(410, 1450, 40); hoard(130, 1700, 30); hoard(170, 470, 26);
 let k = 0; for (let i = 0; i < 90; i++) { k++; const x = rand(k, 1) * W, y = rand(k, 2) * H; if (Math.abs(x - cx(y)) < 80 || hot(x, y) < 1.16 || m.top[(y | 0) * W + (x | 0)] > 6) continue; if (rand(k, 3) < 0.25) { for (let j = 0; j < 4; j++) { const r = 3 + 2 * rand(k, j), px = x + (j - 1.5) * 6, h = 14 + 22 * rand(j, k); m.field(px - r, y - r, px + r + 1, y + r + 1, (a, b) => { const q = Math.max(Math.abs(a - px), Math.abs(b - y)) / r; return q > 1 ? null : h * (1 - q * q * 0.4); }, G.crys); } m.light(x, y + 8, 12, 50, "e86830", 0.5, 12); } else rocks(x, y, 12 + 22 * rand(k, 4), 16 + 44 * rand(k, 5)); }
-const ember = (p) => { for (let i = 0; i < 150; i++) p.px(rand(i, 1) * W, rand(i, 2) * H, hex(i % 3 ? "#a84c20" : "#d08838")); };
+}
+export const kit = { G, SEA, cx, hot, rocks, pillar, temple, statue, hoard, ribs, bridge };
 export { m, H };
 export const stages = {
   a: { amb: 0.4, sun: 0.44, lamp: 0.85, post: fog(H, "#5a2820", 0.4, 120, { z0: SEA }), over: ember, grade: (c) => gray(c, 0.78, [1, 0.94, 0.98]) },

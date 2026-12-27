@@ -1,10 +1,15 @@
 // 구역 배경 굽기: node bake.mjs <구역 id> <a|b> <나올 png>. scripts/bake-bg.sh 가 부른다.
-// 히든 구역은 원래 구역 그림을 바꿔 그린다 (OF). 구역 파일은 globalThis.VAR 로 어느 쪽인지 안다.
+// 히든 구역은 원래 구역 그림을 바꿔 그린다 (OF). 보스 맵일 때는 globalThis.BOSS 가 있어 구역 파일이 바닥만 그린다.
 import { png, W, hex, mix, clamp, rand, tileNoise, tileFbm, gray } from "./lib.js";
 const OF = { rift_youkai: "youkai", rift_scifi: "scifi", rift_dragon: "dragon", rift_forest: "forest", high_shelf: "library" };
 const [id, st, out] = process.argv.slice(2);
-const { m, H, stages } = await import(`./${OF[id] || id}.js`);
+// 구역 보스 맵: node bake.mjs boss-<보스 id> a <png>. 구역의 바닥 위에 boss/<구역>.js 가 그 보스의 장소를 놓는다
+const BZ = { kuroha: "youkai", tsuzura: "youkai", noel: "fantasy", mirabel: "fantasy", fa00: "scifi", cyan: "scifi", lyra: "temple", scarlet: "temple", elise: "clockwork", rivetta: "clockwork", valerie: "clockwork", shiori: "underworld", enju: "underworld", nefer: "desert", maite: "desert", hongran: "dokkaebi", meari: "dokkaebi", bulgasari: "dokkaebi", sigri: "aurora", skadi: "aurora", loki: "aurora", igna: "dragon", aurelia: "dragon", kriemhild: "dragon", astrea: "library", asmo: "library", silva: "forest", melissa: "forest" };
+const boss = id.startsWith("boss-") ? id.slice(5) : "";
+if (boss) globalThis.BOSS = boss;
+const zone = await import(`./${boss ? BZ[boss] : OF[id] || id}.js`), { m, H, stages } = zone;
 let S = stages[st];
+if (boss) { const put = (await import(`./boss/${BZ[boss]}.js`)).default[boss]; S = st === "a" ? { ...stages.b, ...put(zone.kit) } : null; }
 if (OF[id]) S = st === "a" ? variant(id, stages) : null;
 if (S) png(out, m.render(S), W, H);
 

@@ -34,11 +34,15 @@ function jang(x, y, k) { m.cyl(x, y, 7, 0, 62, k ? G.red : G.wood); m.box(x - 11
 function sotdae(x, y) { m.cyl(x, y, 1.8, 0, 92, G.wood); m.blob(x, y, 95, 4.6, G.wood, { sz: 0.7 }); m.blob(x + 6, y, 99, 2.6, G.wood); }
 function pine(x, y, s) { let a = x; for (let q = 0; q < 46 * s; q++) { a = x + 7 * Math.sin(q / 12 + x); m.cyl(a, y, 3.6 * s, q, q + 1, G.wood); } for (let i = 0; i < 5; i++) m.blob(a + (rand(x, i) - 0.5) * 44 * s, y + (rand(i, y) - 0.5) * 24 * s, (42 + 16 * rand(i, x)) * s, (15 + 6 * rand(x, y, i)) * s, G.pine, { sz: 0.42 }); }
 function fire(x, y) { m.blob(x, y, 26, 4.4, G.blue, { sz: 1.5 }); m.light(x, y + 6, 22, 60, "4ea8d8", 0.7, 20); }
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 let s = 0; for (let i = 0; i < 16; i++) { const y = 60 + i * 118; for (const d of [-1, 1]) { s++; if (y > 900 && y < 1100 && d < 0 || rand(s) < 0.16) continue; stall(cx(y) + d * (99 + 5 * rand(s, 2)), y + 26 * rand(s, 3), s * 7 + (rand(s, 4) * 4 | 0)); } }
 s = 0; for (const [x, y, t] of [[42, 120, 0], [52, 340, 1], [40, 560, 0], [58, 760, 1], [52, 1220, 0], [40, 1430, 1], [52, 1640, 0], [44, 1840, 0], [500, 70, 1], [494, 300, 0], [500, 500, 1], [500, 720, 0], [490, 930, 1], [506, 1130, 0], [492, 1330, 1], [494, 1560, 0], [500, 1780, 1]]) { if (Math.abs(x - cx(y)) < 170) { hut(x < 270 ? x - 16 : x + 16, y, 62, 44, ++s, t); } else hut(x, y, 72, 46, ++s, t); }
 for (let i = 0; i < 6; i++) { const y = 150 + i * 320, c = cx(y); for (const d of [-1, 1]) m.cyl(c + d * 74, y, 2.4, 0, 88, G.wood); m.rope(c - 74, y, 86, c + 74, y, 86, 8, G.ridge, 30, (a, b, z) => lantern(a, b + 1, z - 8, 6, 0.6)); }
 for (const y of [470, 1500]) { jang(cx(y) - 58, y, 0); jang(cx(y) + 58, y, 1); } sotdae(196, 1090); sotdae(214, 1104); sotdae(178, 1112);
 for (const [x, y] of [[20, 930], [170, 940], [10, 1090], [470, 180], [84, 440], [458, 610], [454, 1240], [92, 1540], [450, 1680]]) pine(x, y, 1); for (const [x, y] of [[60, 960], [160, 1060], [30, 1040], [440, 420], [96, 660], [446, 1450]]) fire(x, y);
+}
+export const kit = { G, cx, lantern, stall, hut, jang, sotdae, pine, fire };
 export { m, H };
 export const stages = {
   a: { amb: 0.38, sun: 0.44, lamp: 0.8, post: fog(H, "#4a3058", 0.5, 70), grade: (c) => gray(c, 0.86, [1, 0.96, 1]) },

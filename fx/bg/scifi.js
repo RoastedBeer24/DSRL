@@ -43,6 +43,11 @@ function car(x, y, an, col, s) { const c = Math.cos(an), n = Math.sin(an), P = (
 function lamp(x, y, dir, on) { m.cyl(x, y, 1.8, 0, 74, G.metal); m.box(dir > 0 ? x : x - 22, y - 1, 22, 3, 73, 76, G.metal, G.metal, { float: true }); if (on) { m.box(x + dir * 18 - 4, y - 2, 8, 5, 70, 73, G.cyan, G.cyan, { float: true }); m.light(x + dir * 18, y + 6, 40, 78, "50e8c0", 0.7, 20); } }
 const L = [[-30, 40, 110, 70, 190, "f1", { ant: 1, vine: 3 }], [96, 96, 74, 64, 96, "f4", { tank: 1 }], [-20, 330, 150, 80, 150, "f2", { broken: 1.3, side: 1, vine: 4 }], [10, 560, 90, 90, 230, "f3", { ant: 1, sign: 1 }], [112, 600, 60, 70, 110, "f1", { vine: 3 }], [-30, 850, 170, 84, 120, "f4", { broken: 1, side: -1, vine: 5 }], [-20, 1130, 100, 80, 210, "f2", { tank: 1 }], [92, 1180, 80, 60, 130, "f1", { broken: 1.2, side: 1, vine: 2 }], [-10, 1440, 130, 90, 170, "f3", { sign: 1, vine: 4 }], [30, 1700, 142, 86, 100, "f4", { tank: 1, ant: 1, vine: 4 }]];
 const Rr = [[372, 120, 90, 80, 210, "f2", { sign: 1, tank: 1 }], [470, 60, 100, 70, 130, "f1", { broken: 1.1, side: 1, vine: 3 }], [368, 400, 150, 80, 110, "f4", { vine: 5, ant: 1 }], [380, 660, 80, 80, 180, "f1", { broken: 1.4, side: -1 }], [468, 640, 100, 90, 230, "f3", { ant: 1 }], [370, 930, 120, 76, 140, "f2", { vine: 4, tank: 1 }], [440, 1180, 130, 90, 220, "f1", { ant: 1, sign: 1 }], [368, 1250, 64, 60, 90, "f4", { vine: 3 }], [372, 1500, 100, 80, 190, "f3", { broken: 1.2, side: 1, vine: 3 }], [480, 1560, 90, 80, 140, "f2", {}], [368, 1760, 160, 76, 120, "f4", { broken: 0.9, side: -1, vine: 4 }]];
+const wl = (col) => (c, x, sy, gy, z, M, me, i) => { if (M.fac && me.nz[i] < 0.5 && M.fac(me.u[i], me.v[i]) === 2) return mix(c, col[(rand(M.cw(me.u[i]), M.ch(me.v[i]), 4) * col.length) | 0], 0.72); };
+const fog = (col, amt, z1) => (c, x, sy, gy, z) => { const n = tileFbm(x / 110, sy / 70, 5, Math.round(H / 70), 77), t = clamp((n - 0.3) * 2) * clamp(1 - z / z1) * amt; return t > 0.03 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
+const both = (a, b) => (...q) => a(...q) ?? b(...q);
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 [...L, ...Rr].forEach((a, i) => tower(a[0], a[1], a[2], a[3], a[4], G[a[5]], i + 40, a[6]));
 // 무너진 고가도로: 큰길을 가로지르다 끊겼다
 for (const [x0, x1] of [[120, 236], [312, 430]]) for (let x = x0; x < x1; x++) { const cut = x0 < 200 ? x1 - x : x - x0, j = (cut < 14 ? tileNoise(x / 3, 1, 0, 0, 3) * 14 : 0), y = 1010 + (x - 270) * 0.12; if (cut < j) continue; m.box(x, y, 1, 58, 62, 74, G.road, G.roof2, { float: true, add: 0.06 }); m.box(x, y, 1, 3, 74, 81, G.walk, G.roof2, { float: true }); m.box(x, y + 55, 1, 3, 74, 81, G.walk, G.roof2, { float: true }); }
@@ -51,9 +56,8 @@ rubble(270, 1098, 40, 5); rubble(214, 420, 26, 6); rubble(338, 760, 30, 7); rubb
 for (const [x, y, a, c] of [[234, 210, 1.35, "metal"], [312, 330, 1.75, "rust"], [250, 560, 0.5, "rust"], [316, 880, 1.5, "metal"], [228, 1200, 1.62, "rust"], [300, 1420, 2.5, "metal"], [236, 1760, 1.4, "rust"], [310, 1830, 1.66, "metal"]]) car(x, y, a, G[c], x + y);
 for (let i = 0; i < 9; i++) lamp(i % 2 ? R0 - 10 : R1 + 10, 90 + i * 212, i % 2 ? 1 : -1, i % 3 !== 1);
 for (let i = 0; i < 70; i++) { const s = i % 2 ? R0 - 24 - 20 * rand(i, 1) : R1 + 22 + 20 * rand(i, 1); m.blob(s, rand(i, 2) * H, 0, 5 + 7 * rand(i, 3), G.vine, { sz: 0.7 }); }
-const wl = (col) => (c, x, sy, gy, z, M, me, i) => { if (M.fac && me.nz[i] < 0.5 && M.fac(me.u[i], me.v[i]) === 2) return mix(c, col[(rand(M.cw(me.u[i]), M.ch(me.v[i]), 4) * col.length) | 0], 0.72); };
-const fog = (col, amt, z1) => (c, x, sy, gy, z) => { const n = tileFbm(x / 110, sy / 70, 5, Math.round(H / 70), 77), t = clamp((n - 0.3) * 2) * clamp(1 - z / z1) * amt; return t > 0.03 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
-const both = (a, b) => (...q) => a(...q) ?? b(...q);
+}
+export const kit = { G, R0, R1, vines, tower, rubble, car, lamp };
 export { m, H };
 export const stages = {
   a: { amb: 0.38, sun: 0.44, lamp: 0.8, post: both(wl([hex("#4cb89c"), hex("#2f8a78"), hex("#3aa08c")]), fog(hex("#2a5652"), 0.6, 110)), grade: (c) => gray(c, 0.8, [1, 0.98, 1]) },

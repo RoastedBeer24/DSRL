@@ -158,6 +158,7 @@ func _on_zone(w) -> void:
 	app.snd.music(w.music)
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
 	var zb: Dictionary = g.zone_boss if not g.zone_boss.is_empty() else w.boss
+	if not g.rush and not g.is_final: bg.set_boss(zb.id)
 	load("res://assets/audio/music-%s.ogg" % zb.get("music", "boss-" + zb.id))
 	banner = null
 	mid_card = null
@@ -683,6 +684,7 @@ func test(cmd: String) -> void:
 				if d.id != cmd.substr(3): continue
 				g.world = w
 				g.zone_boss = d
+				bg.set_boss(d.id)
 				g.queue.clear()
 				g.wave_t = -9.0
 				g.mid_done = true

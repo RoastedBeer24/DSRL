@@ -52,8 +52,12 @@ function shrine(x, y) {
   for (const d of [-1, 1]) for (let q = 0; q < 14; q++) { m.box(x + d * 70 + q * 0.6 * d, y + 2, 3, 3, 106 + q, 107 + q, G.black); m.box(x + d * 70 - q * 0.6 * d, y + 2, 3, 3, 106 + q, 107 + q, G.black); }
   for (const a of [-34, 34]) { m.cyl(x + a, y + 45, 5, 34, 50, G.paper, { float: true }); m.light(x + a, y + 52, 42, 46, "ff6a40", 0.8, 18); }
 }
-for (const y of [230, 1330]) torii(y); for (let i = 0; i < 7; i++) torii(690 + i * 34, 0.74, false);
+const fog = (col, amt, z1) => (c, x, sy, gy, z) => { const n = tileFbm(x / 90, sy / 60, 6, 32, 77), t = clamp((n - 0.34) * 2) * clamp(1 - z / z1) * amt; return t > 0.03 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
+const petals = (p, m, out) => { for (let i = 0; i < 260; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H, c = cxAt(y); if (Math.abs(x - c) < 110) { const col = ["8b4566", "ad5f7c", "673052"][i % 3]; p.px(x, y, hex("#" + col)); p.px(x + 1, y, hex("#" + col)); } } };
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 const sh = [[438, 640], [96, 1530]]; for (const [x, y] of sh) shrine(x, y);
+for (const y of [230, 1330]) torii(y); for (let i = 0; i < 7; i++) torii(690 + i * 34, 0.74, false);
 for (let i = 0; i < 9; i++) { const y = 70 + i * 212; if (y > 660 && y < 930) continue; for (const d of [-1, 1]) { const x = cxAt(y + d * 14) + d * 60; if (sh.some(([a, b]) => Math.abs(a - x) < 80 && Math.abs(b - y) < 70)) continue; lantern(x, y + d * 14); } }
 // 숲
 let k = 0; for (let gy = 0; gy < H; gy += 40) for (let gx = -10; gx < W + 20; gx += 46) {
@@ -61,8 +65,8 @@ let k = 0; for (let gy = 0; gy < H; gy += 40) for (let gx = -10; gx < W + 20; gx
   if (d < 84 || sh.some(([a, b]) => Math.abs(a - x) < 96 && y - b > -58 && y - b < 104)) { if (d > 56 && d < 84 && q < 0.35) rock(x, y, 5 + 6 * rand(k, 4)); continue; }
   const near = d < 128; if (near && q < 0.42) tree(x, y, 0.85 + 0.35 * rand(k, 5), G.sakura); else if (q < 0.62) cedar(x, y, 0.85 + 0.4 * rand(k, 5)); else tree(x, y, 0.8 + 0.4 * rand(k, 5), G.leaf);
 }
-const fog = (col, amt, z1) => (c, x, sy, gy, z) => { const n = tileFbm(x / 90, sy / 60, 6, 32, 77), t = clamp((n - 0.34) * 2) * clamp(1 - z / z1) * amt; return t > 0.03 ? mix(c, col, Math.floor(t * 8 + 0.5) / 8) : c; };
-const petals = (p, m, out) => { for (let i = 0; i < 260; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H, c = cxAt(y); if (Math.abs(x - c) < 110) { const col = ["8b4566", "ad5f7c", "673052"][i % 3]; p.px(x, y, hex("#" + col)); p.px(x + 1, y, hex("#" + col)); } } };
+}
+export const kit = { G, cx: cxAt, torii, lantern, cedar, tree, rock, shrine };
 export { m, H };
 export const stages = {
   a: { amb: 0.36, sun: 0.5, lamp: 0.75, post: fog(hex("#4a3560"), 0.62, 70), over: petals, grade: (c) => gray(c, 0.76, [1.06, 0.95, 1]) },

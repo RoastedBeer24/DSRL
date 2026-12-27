@@ -35,6 +35,9 @@ function bridge(x, y0, y1, z = 0, w = 27) { for (let y = y0; y < y1; y++) { cons
 function tree(x, y, s) { m.cyl(x, y, 3.4 * s, 0, 24 * s, G.bark); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, r = (11 + 4 * rand(x, i)) * s; m.blob(x + Math.cos(a) * 11 * s, y + Math.sin(a) * 8 * s, (31 + 8 * rand(i, y)) * s, r, G.leaf, { sz: 0.85 }); } m.blob(x, y, 42 * s, 13 * s, G.leaf); }
 function crystal(x, y, s) { for (let i = 0; i < 5; i++) { const a = i * 1.3, r = (3 + 2 * rand(i, x)) * s, px = x + Math.cos(a) * 7 * s * (i ? 1 : 0), py = y + Math.sin(a) * 5 * s * (i ? 1 : 0), h = (i ? 14 + 8 * rand(i, y) : 30) * s; m.field(px - r, py - r, px + r + 1, py + r + 1, (c, d) => { const q = Math.max(Math.abs(c - px), Math.abs(d - py)) / r; return q > 1 ? null : h * (1 - q * q * 0.35); }, G.crystal); } m.light(x, y + 8, 10, 52, "7c80e0", 0.55, 14); }
 const road = (cx, cy, r) => (x, y) => Math.abs(x - 270) < 27 || (r && Math.hypot(x - cx, (y - cy) * 1.15) < r);
+const over = (p) => { for (let i = 0; i < 120; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H; p.px(x, y, hex(i % 3 ? "#5c78b0" : "#8a80b0")); } };
+// 놓기 (구역 보스 맵은 바닥만 쓰고 boss/<구역>.js 가 따로 놓는다)
+if (!globalThis.BOSS) {
 bridge(270, 345, 600); bridge(270, 955, 1175); bridge(270, 1515, 1730); bridge(270, 1912, 1990);
 island(270, 210, 216, 158, 0, road(270, 230, 74)); island(270, 780, 226, 200, 0, road(270, 800, 88)); island(270, 1345, 210, 190, 0, road(270, 1330, 70)); island(270, 1822, 200, 112, 0, road());
 island(60, 520, 70, 48, -34); island(488, 510, 58, 44, -20); island(44, 1090, 66, 50, -26); island(500, 1580, 70, 56, -30); island(50, 1620, 62, 46, -12); island(498, 1080, 60, 40, -44);
@@ -45,7 +48,8 @@ m.cyl(270, 800, 38, 0, 5, G.wall, { top: G.pave }); m.cyl(270, 800, 26, 5, 12, G
 mirror(130, 1310, 34); mirror(414, 1390, 30); tower(420, 1260, 17, 118, 0, { flag: 1 }); hall(120, 1440, 104, 54, 46); crystal(200, 1240, 1.1); crystal(352, 1470, 1.2); tower(150, 1830, 16, 110, 0, { flag: 1 }); tower(396, 1850, 13, 84, 0, {}); crystal(206, 1888, 0.9);
 crystal(60, 512, 1); tower(488, 500, 11, 70, -20, { win: 1 }); crystal(46, 1085, 1.1); crystal(500, 1570, 1.4); mirror(50, 1612, 18);
 let k = 0; for (const [cx, cy, rx, ry] of [[270, 210, 190, 150], [270, 780, 210, 200], [270, 1345, 190, 190], [270, 1830, 170, 110]]) for (let i = 0; i < 26; i++) { k++; const a = rand(k, 1) * TAU, q = 0.55 + 0.42 * rand(k, 2), x = cx + Math.cos(a) * rx * q, y = cy + Math.sin(a) * ry * q; if (Math.abs(x - 270) < 46 || Math.hypot(x - cx, y - cy) < 100 || m.top[(((y | 0) % H + H) % H) * W + clamp(x | 0, 0, W - 1)] > 10) continue; tree(x, y, 0.7 + 0.4 * rand(k, 3)); }
-const over = (p) => { for (let i = 0; i < 120; i++) { const x = rand(i, 1) * W, y = rand(i, 2) * H; p.px(x, y, hex(i % 3 ? "#5c78b0" : "#8a80b0")); } };
+}
+export const kit = { G, SEA, island, tower, hall, mirror, bridge, tree, crystal, road };
 export { m, H };
 export const stages = {
   a: { amb: 0.38, sun: 0.48, lamp: 0.8, post: fog(H, "#33497c", 0.5, 160, { z0: SEA }), over, grade: (c) => gray(c, 0.78, [1, 0.98, 1]) },
