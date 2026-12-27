@@ -253,7 +253,7 @@ func _bot(g, p) -> Dictionary:
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.
 func _dps(id: String, maxed := false) -> void:
 	var line := "%-9s" % id
-	for mode in ["far", "near", "sway", "focus", "dash", "ndash", "fdash"]:
+	for mode in ["far", "near", "nfocus", "focus", "dash", "ndash", "fdash"]:
 		var picks: Array = []
 		if maxed:
 			var g0 = Run.new(app, [_char(id)], 1000)
@@ -353,7 +353,7 @@ func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
 				if d.length() > 2.0: c.ax = d.normalized().x; c.ay = d.normalized().y
 			# focus: 멀리서 저속 1.6초 → 0.2초 풀기를 되풀이. dash: 멀리서 2초마다 좌우로 대시.
 			# ndash·fdash: 보스 바로 밑(+62)에서 2초마다 보스 쪽으로 대시하고 물러난다 (fdash 는 대시할 때 저속)
-			if mode == "focus": c.focus = fmod(t, 1.8) < 1.6
+			if mode in ["focus", "nfocus"]: c.focus = fmod(t, 1.8) < 1.6   # nfocus: 가까이서 같은 리듬
 			elif mode in ["dash", "ndash", "fdash"] and g.boss:
 				c.dash_dir = Vector2.UP if mode != "dash" else (Vector2.LEFT if int(t / 2.0) % 2 == 0 else Vector2.RIGHT)
 				c.focus = mode == "fdash" and fmod(t, 2.0) > 1.8
