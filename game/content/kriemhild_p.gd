@@ -1,13 +1,15 @@
 # 크림힐트 — 용살자 (보스였던 캐릭터). 제정신을 찾은 뒤, 자신을 홀린 하늘에 앙갚음하고 말없이 나간 지크린데를 뒤쫓는다.
-# 키트: 사슬 갈고리 셋(저마다 다른 적을 쫓아가 문다) /
-#       보조(평소에는 톱날 대검 참격, 집중하는 동안에는 사슬 투척만 나간다. 투척은 일렬로 꿰뚫고, 거두면서 한 번 더 꿰뚫는다) /
-#       원한(탄이 스치거나 대시로 피할 때마다 쌓이고, 맞으면 단숨에 찬다. 가득하면 다음 보조 공격이 거세지고 맞은 자리마다 가시가 터진다) /
-#       대시 사슬(앞으로 갈고리를 걸고 끌려간다. 길 위의 적을 낚아챈다) /
+# 키트: 톱날 검기 셋(저마다 다른 적을 쫓아 휘어 난다. 집중하는 동안에는 멈춘다) /
+#       보조(평소에는 톱날 대검 참격. 집중하는 동안 힘을 모아, 떼는 순간 모은 만큼 넓고 세게 쓴다. 가득 모으면 보스의 '용 사냥'처럼 사슬 끝의 대검이 크게 쓸고 되돌아온다.
+#            닿는 적이 없으면 hold 초 동안 쥐고 있다가 적이 닿는 순간 벤다) /
+#       원한(탄이 스치거나 대시로 피하거나 방패로 막을 때마다 쌓이고, 맞으면 단숨에 찬다. 가득하면 차징 참격에만 실린다) /
+#       대시 사슬(거리는 그 순간의 빠르기에 비례. 갈고리가 길 위의 적을 낚아채고 닿은 탄을 깬다. 도착한 자리 가까이에 적이 있으면 갈고리를 돌려 둘레를 휩쓴다.
+#            휩쓸고 나면 다음에 힘을 모으기 시작할 때 앞쪽에 짧은 방패가 선다) /
 #       버스트 '둘만의 세계'(가시 장미 울타리가 화면을 둘러싸 탄을 막고, 모든 적을 사슬로 묶은 뒤 한 번에 벤다).
 # 전투 수치는 전부 임시값이다 (scripts/balance-sim.gd 의 dps 로 맞춘다). 이펙트는 보스 것(kriemhild-*·strip-chain·strip-thorn)을 같이 쓴다.
 # 그림(뒷모습 시트·컷인·아이콘·소품, 초상화 resolute·teary)은 Gemini 로 만든 임시본이다. 나중에 PixelLab 으로 다시 가공해 화풍을 통일한다.
 # 양쪽 화면에서 똑같이 돈다: 모습은 각자 그리고 피해·묶기·취약은 g.hurt·g.stun·g.slow·g.vuln 이 호스트에서만 준다.
-# 원한은 p.graze_n(양쪽이 아는 값)의 늘어난 만큼 각자 센다.
+# 원한은 p.graze_n(양쪽이 아는 값)의 늘어난 만큼 각자 센다. 차징 참격이 나가는 순간은 자기 기체에서 정하고 상대에게 알린다(kit_tell).
 extends RefCounted
 
 const D = preload("res://game/run/draw.gd")
@@ -31,33 +33,38 @@ var face_alias := {"smile": "base", "soft": "base", "laugh": "smirk", "grin": "s
 	"angry": "rage", "damaged": "rage", "shock": "rage", "pout": "rage", "flustered": "rage", "surprised": "rage"}
 var dash := {"kind": "charge", "time": 0.2}
 
-# ── 기본 공격: 사슬 갈고리. gap 초마다 n 개, 저마다 다른 적을 쫓는다 (임시값)
-const HK := {"gap": 0.5, "n": 3, "dmg": 9.9, "sp": 360.0, "turn": 6.0, "range": 380.0, "life": 1.9, "spread": 0.5}
+# ── 기본 공격: 톱날 검기. gap 초마다 n 개, 저마다 다른 적을 쫓는다. 집중 중에는 쏘지 않는다 (임시값)
+const SAW := {"gap": 0.5, "n": 3, "dmg": 9.9, "sp": 330.0, "turn": 4.6, "range": 380.0, "life": 1.9, "spread": 0.62, "r": 9.0, "sc": 0.62}
 # ── 보조(평소) 톱날 참격: gap 초마다 r 안(부채꼴 반각 half)을 벤다. seek 안에 적이 없으면 기다린다 (임시값)
 const SW := {"gap": 1.1, "dmg": 23.0, "r": 98.0, "half": 1.25, "seek": 128.0, "t": 0.42}
-# ── 보조(집중) 사슬 투척: gap 초마다 가장 가까운 적 쪽으로 L 까지 던진다. 던질 때(out 초)와 거둘 때(back 초) 폭 w 의 적을 한 번씩 꿰뚫는다 (임시값)
-const TH := {"gap": 1.6, "dmg": 9.0, "L": 430.0, "w": 9.0, "out": 0.24, "stay": 0.06, "back": 0.28}
-# ── 고유 원한: 스침 하나에 1(대시로 피한 탄은 cfg DODGE.n). need 면 가득. 가득하면 다음 보조 공격이 피해 k 배(참격은 거리 r 배, 투척은 폭 w 배),
+# ── 보조(집중) 차징 참격: t 초면 가득. min 보다 덜 모은 것은 버린다. 피해 dmg×모은 정도, 반지름 r0→r1, 반각 h0→h1(보스 '용 사냥'과 같은 크기).
+#    가득 모으면 go 초에 쓸고 stay 뒤 back 초에 되돌아오며 한 번 더(한 번에 full 배). hold 는 닿는 적이 없을 때 쥐고 있는 시간 (임시값)
+const CG := {"t": 1.5, "min": 0.1, "dmg": 92.0, "full": 0.6, "r0": 98.0, "r1": 186.0, "h0": 0.7, "h1": 1.11, "go": 0.3, "stay": 0.1, "back": 0.3, "hold": 1.0, "rest": 0.7}
+# ── 고유 원한: 스침 하나에 1(대시로 피한 탄은 cfg DODGE.n, 방패로 막은 탄은 block). need 면 가득. 가득하면 다음 차징 참격이 피해 k 배가 되고,
 #    맞은 적마다 가시가 터져 둘레 tr 에 thorn, 지나간 자리의 탄을 지운다. hit 는 맞았을 때 차는 몫 (임시값)
-const GR := {"need": 14.0, "k": 2.3, "r": 1.18, "w": 1.8, "thorn": 18.0, "tr": 34.0, "hit": 1.0}
-# ── 대시 사슬: 끌려가는 길(폭 w)의 적을 낚아챈다. 졸개는 stun 초 묶인다 (임시값)
-const CH := {"w": 17.0, "dmg": 22.0, "stun": 0.8}
+const GR := {"need": 14.0, "k": 1.6, "thorn": 18.0, "tr": 34.0, "hit": 1.0, "block": 1.0}
+# ── 대시 사슬: 끌려가는 길(폭 w)의 적을 낚아챈다. 졸개는 stun 초 묶인다. 사슬과 갈고리(tip 만큼 앞)에 bw 안으로 닿은 탄은 깨진다. 거리는 빠르기(기준 base)에 비례 (임시값)
+const CH := {"w": 17.0, "dmg": 16.0, "stun": 0.8, "tip": 12.0, "bw": 7.0, "base": 154.0, "lo": 0.5, "hi": 1.8}
+# ── 회전: 도착한 자리의 r 안에 적이 있으면 t 초 동안 갈고리를 turns 바퀴 돌린다. 닿은 적은 dmg, 닿은 탄은 깨진다 (임시값)
+const WH := {"r": 62.0, "t": 0.45, "turns": 1.5, "dmg": 22.0}
+# ── 방패: 회전한 뒤 다음 차징에 t 초. 앞쪽(반각 half) r 까지 닿은 탄을 막는다 (임시값)
+const GD := {"t": 1.2, "r": 31.0, "in": 10.0, "half": 1.15}
 # ── 버스트 둘만의 세계 (임시값). go 초 동안 울타리와 사슬이 뻗고, hold 초 동안 묶어 tick 초마다 dot. 마지막에 벤다(가장 강한 적 final, 나머지 rest).
 #    wall 은 화면 양옆 울타리가 탄을 지우는 폭, ring 은 기체 둘레의 탄을 지우는 거리
 const WD := {"go": 0.3, "hold": 1.5, "tick": 0.2, "dot": 13.0, "final": 235.0, "rest": 110.0, "tail": 0.7, "wall": 30.0, "ring": 58.0, "max": 12}
 
 # ── 고유 강화 수치 (임시값)
-const ONE := {"dmg": 33.0, "pen": 2, "sc": 1.6}                        # 외갈고리
-const FIVE := {"n": 5, "k": 0.69}                                     # 다섯 갈고리
-const BARB := {"need": 14, "dmg": 20.0, "stun": 1.0, "r": 42.0, "splash": 8.0, "vuln": 0.08, "t": 3.0}   # 미늘
-const SPIN := {"tick": 0.25, "r": 68.0, "dmg": 8.0, "n": 3, "k": 0.6, "fan": 0.2}   # 휘도는 톱날 (집중: n 갈래, 한 갈래 k 배)
-const DROP := {"gap": 1.5, "L": 165.0, "w": 17.0, "dmg": 38.0, "tk": 1.7, "tw": 2.2}   # 내리찍는 대검 (집중: 투척 간격은 gap 비율만큼 길고 피해 tk 배, 폭 tw 배)
-const EDGE := {"k": 1.3, "t": 3.0, "dps": 9.0}                        # 벼린 톱날
+const ONE := {"dmg": 31.0, "pen": 2, "sc": 1.55}                       # 외톱날
+const FIVE := {"n": 5, "k": 0.67, "sc": 0.78, "spread": 0.36}                       # 다섯 톱날
+const BARB := {"need": 14, "dmg": 20.0, "stun": 1.0, "r": 42.0, "splash": 8.0, "vuln": 0.08, "t": 3.0}   # 박힌 톱니
+const SPIN := {"tick": 0.25, "r": 68.0, "dmg": 8.0, "rk": 0.85}       # 휘도는 톱날 (차징: 한 바퀴, 반지름 rk 배)
+const DROP := {"gap": 1.5, "L": 165.0, "w": 17.0, "dmg": 38.0, "L1": 330.0, "w1": 28.0, "k": 1.15}   # 내리찍는 대검 (차징: 길이 L→L1, 폭 w→w1, 피해 k 배)
+const EDGE := {"k": 1.25, "t": 3.0, "dps": 9.0}                        # 벼린 톱날
 const FESTER := {"need": 0.7, "k": 1.3, "tr": 1.35}                   # 곪은 원한
-const JEAL := {"k": 0.18, "hook": 0.6}                                # 질투의 불씨
+const JEAL := {"k": 0.18, "t": 1.35}                                  # 질투의 불씨
 const CAGE := {"hold": 1.0, "stay": 3.0}                              # 가시 새장
 const WALTZ := {"n": 3, "k": 0.46, "gap": 0.22}                       # 붉은 왈츠
-const REEL := {"cd": 0.55, "r": 62.0, "dmg": 34.0}                    # 사슬 되감기
+const REEL := {"cd": 0.55, "r": 84.0, "t": 0.6}                       # 사슬 되감기
 const VINE := {"n": 3, "wait": 0.4, "r": 28.0, "dmg": 20.0}           # 장미 덩굴길
 const FEAST := {"r": 1.2, "dmg": 34.0, "max": 8, "back": 0.3}         # 진화 피의 연회
 
@@ -66,55 +73,57 @@ var quotes := {"win": "\"다 갚아 줬어. 이제 그 바보만 찾으면 돼.\
 var info := {
 	"world": "빙하 성채 외곽의 별장",
 	"intro": "지크린데와 함께 용살자라 불리는 사냥꾼. 어릴 때 난폭한 떠돌이 용들에게 고향 마을을 잃고, 단둘이 살아남아 용을 베어 왔다. 균열의 목소리에 홀려 용의 둥지에서 모두를 없애려 했다가, 쓰러지고서야 제정신을 찾았다. 자신을 홀린 하늘에 앙갚음하고, 또 말없이 나가 버린 지크린데를 붙잡으러 나선다. 질투가 많은 것은 원래 성격이라 하나도 안 나았다.",
-	"trait": "탄이 스칠수록 원한이 쌓인다. 가득 찬 원한은 다음 대검이나 사슬에 실려 한 번에 터진다. 아슬아슬하게 피하고, 파고들어 갚아 준다.",
+	"trait": "사슬로 파고들어 휩쓸고, 방패 뒤에서 힘을 모아 크게 벤다. 스치고 막아 낸 탄은 원한이 되어 그 한 번에 실린다.",
 	"skills": [
-		["기본 공격", "사슬 갈고리. 갈고리 셋이 저마다 다른 적을 쫓아가 문다."],
-		["보조", "톱날 참격과 사슬 투척. 평소에는 가까운 적을 대검으로 크게 벤다. 집중(저속) 중에는 갈고리를 길게 내던져 한 줄로 꿰뚫고, 거두면서 한 번 더 꿰뚫는다."],
-		["고유", "원한. 탄이 스치거나 대시로 피하면 쌓이고, 맞으면 단숨에 가득 찬다. 가득하면 다음 참격이나 투척이 훨씬 거세지고, 맞은 적마다 가시가 터진다. 지나간 자리의 탄도 지운다."],
+		["기본 공격", "톱날 검기. 세 줄기가 저마다 다른 적을 쫓아 휘어 난다. 집중(저속) 중에는 쏘지 않는다."],
+		["보조", "톱날 참격. 평소에는 가까운 적을 대검으로 벤다. 집중하는 동안 힘을 모으고, 떼는 순간 모은 만큼 넓고 세게 벤다. 가득 모으면 크게 쓸고 되돌아오며 한 번 더 벤다. 닿는 적이 없으면 잠깐 쥐고 기다린다."],
+		["고유", "원한. 탄이 스치거나 대시로 피하거나 방패로 막으면 쌓이고, 맞으면 단숨에 가득 찬다. 가득하면 다음 차징 참격이 거세지고, 맞은 적마다 가시가 터진다. 지나간 자리의 탄도 지운다."],
 		["버스트", "둘만의 세계. 가시 장미 울타리가 솟아 탄을 막고, 모든 적을 사슬로 묶은 뒤 한 번에 벤다. 화면의 탄이 모두 지워진다."],
-		["대시", "사슬. 앞으로 갈고리를 걸고 끌려간다. 길 위의 적을 낚아채고, 약한 적은 잠시 묶인다."],
+		["대시", "사슬. 갈고리를 걸고 끌려간다. 빠를수록 멀리 간다. 갈고리는 길 위의 적을 낚아채고 닿은 탄을 깬다. 도착한 곳에 적이 있으면 갈고리를 돌려 휩쓸고, 다음에 힘을 모을 때 앞에 짧은 방패가 선다."],
 	],
 }
 
 func upgrades() -> Array:
 	return [
-		{"id": "onehook", "branch": "기본 · 변형", "name": "외갈고리", "max": 1, "cat": "atk", "excl": ["fivehooks"],
-			"desc": func(_lv): return "갈고리 셋 대신 큰 갈고리 하나를 던진다(피해 %d, 적 %d명 꿰뚫음)." % [ONE.dmg, ONE.pen + 1]},
-		{"id": "fivehooks", "branch": "기본 · 변형", "name": "다섯 갈고리", "max": 1, "cat": "atk", "excl": ["onehook"],
-			"desc": func(_lv): return "갈고리를 %d개씩 던진다(하나 피해 %d%%)." % [FIVE.n, roundi(FIVE.k * 100.0)]},
-		{"id": "barbs", "branch": "기본", "name": "미늘", "max": 2, "cat": "atk",
-			"desc": func(lv): return "갈고리가 %d번 문 적은 사슬을 홱 당겨 뜯는다(피해 %d). 약한 적은 %d초 묶인다." % [BARB.need, BARB.dmg, BARB.stun] if lv == 1 \
-				else "뜯을 때 둘레에 가시가 터지고(피해 %d), 뜯긴 적은 %d초 동안 받는 피해 +%d%%." % [BARB.splash, BARB.t, roundi(BARB.vuln * 100.0)]},
+		# id 는 처음 만들 때 이름 그대로 둔다 (이미 적힌 카드 도감과 이어지게)
+		{"id": "onehook", "branch": "기본 · 변형", "name": "외톱날", "max": 1, "cat": "atk", "excl": ["fivehooks"],
+			"desc": func(_lv): return "검기 셋 대신 큰 검기 하나를 날린다(피해 %d, 적 %d명 꿰뚫음)." % [ONE.dmg, ONE.pen + 1]},
+		{"id": "fivehooks", "branch": "기본 · 변형", "name": "다섯 톱날", "max": 1, "cat": "atk", "excl": ["onehook"],
+			"desc": func(_lv): return "작은 검기를 %d개씩 날린다(하나 피해 %d%%)." % [FIVE.n, roundi(FIVE.k * 100.0)]},
+		{"id": "barbs", "branch": "기본", "name": "박힌 톱니", "max": 2, "cat": "atk",
+			"desc": func(lv): return "검기에 %d번 베인 적은 박힌 톱니가 터진다(피해 %d). 약한 적은 %d초 묶인다." % [BARB.need, BARB.dmg, BARB.stun] if lv == 1 \
+				else "터질 때 둘레에 가시가 돋고(피해 %d), 그 적은 %d초 동안 받는 피해 +%d%%." % [BARB.splash, BARB.t, roundi(BARB.vuln * 100.0)]},
 		{"id": "sawspin", "branch": "보조 · 변형", "name": "휘도는 톱날", "max": 1, "cat": "atk", "excl": ["sawdrop"],
-			"desc": func(_lv): return "참격 대신 대검이 둘레를 쉬지 않고 돈다(반지름 %d, 초당 피해 %d). 집중 중에는 사슬을 %d갈래로 던진다(한 갈래 %d%%)." % [SPIN.r, roundi(SPIN.dmg / SPIN.tick), SPIN.n, roundi(SPIN.k * 100.0)]},
+			"desc": func(_lv): return "평소 참격 대신 대검이 둘레를 쉬지 않고 돈다(반지름 %d, 초당 피해 %d). 차징 참격은 둘레를 한 바퀴 벤다(거리 -%d%%)." % [SPIN.r, roundi(SPIN.dmg / SPIN.tick), roundi((1.0 - SPIN.rk) * 100.0)]},
 		{"id": "sawdrop", "branch": "보조 · 변형", "name": "내리찍는 대검", "max": 1, "cat": "atk", "excl": ["sawspin"],
-			"desc": func(_lv): return "참격 대신 앞으로 길게 내리찍는다(길이 %d, 피해 %d). 집중 중에는 큰 갈고리를 던진다(피해 +%d%%, 폭 %.1f배). 둘 다 조금 느리다." % [DROP.L, DROP.dmg, roundi((DROP.tk - 1.0) * 100.0), DROP.tw]},
+			"desc": func(_lv): return "참격이 앞으로 길게 내리찍기가 된다(길이 %d, 피해 %d. 조금 느리다). 차징 참격은 길이 %d까지 닿고 피해 +%d%%." % [DROP.L, DROP.dmg, DROP.L1, roundi((DROP.k - 1.0) * 100.0)]},
 		{"id": "sawedge", "branch": "보조", "name": "벼린 톱날", "max": 2, "cat": "atk",
-			"desc": func(lv): return "참격과 투척의 피해 +%d%%." % roundi((EDGE.k - 1.0) * 100.0) if lv == 1 else "참격이나 투척에 맞은 적은 %d초 동안 피를 흘린다(초당 피해 %d)." % [EDGE.t, EDGE.dps]},
+			"desc": func(lv): return "참격과 차징 참격의 피해 +%d%%." % roundi((EDGE.k - 1.0) * 100.0) if lv == 1 else "참격에 맞은 적은 %d초 동안 피를 흘린다(초당 피해 %d)." % [EDGE.t, EDGE.dps]},
 		{"id": "fester", "branch": "고유", "name": "곪은 원한", "max": 2, "cat": "atk",
 			"desc": func(lv): return "원한이 %d%% 빨리 쌓인다." % roundi((1.0 / FESTER.need - 1.0) * 100.0) if lv == 1 \
-				else "원한을 실은 공격의 피해 +%d%%, 가시가 더 넓게 터진다." % roundi((FESTER.k - 1.0) * 100.0)},
+				else "원한을 실은 참격의 피해 +%d%%, 가시가 더 넓게 터진다." % roundi((FESTER.k - 1.0) * 100.0)},
 		{"id": "ember", "branch": "고유", "name": "질투의 불씨", "max": 2, "cat": "atk",
-			"desc": func(lv): return "쌓인 원한만큼 갈고리 피해가 오른다(가득하면 +%d%%)." % roundi(JEAL.k * 100.0) if lv == 1 else "원한이 가득한 동안 갈고리를 하나 더 던진다(피해 %d%%)." % roundi(JEAL.hook * 100.0)},
+			"desc": func(lv): return "쌓인 원한만큼 검기 피해가 오른다(가득하면 +%d%%)." % roundi(JEAL.k * 100.0) if lv == 1 else "원한이 가득한 동안 힘이 %d%% 빨리 모인다." % roundi((JEAL.t - 1.0) * 100.0)},
 		{"id": "cage", "branch": "버스트 · 변형", "name": "가시 새장", "max": 1, "cat": "atk", "excl": ["waltz"],
 			"desc": func(_lv): return "적을 %d초 더 묶는다. 다 벤 뒤에도 양옆 울타리가 %d초 남아 닿은 탄을 지운다." % [CAGE.hold, CAGE.stay]},
 		{"id": "waltz", "branch": "버스트 · 변형", "name": "붉은 왈츠", "max": 1, "cat": "atk", "excl": ["cage"],
 			"desc": func(_lv): return "마지막 베기가 %d번으로 이어진다(한 번 피해 %d%%)." % [WALTZ.n, roundi(WALTZ.k * 100.0)]},
 		{"id": "reel", "branch": "대시", "name": "사슬 되감기", "max": 2, "cat": "atk",
-			"desc": func(lv): return "대시로 적을 낚아채면 다음 대시가 %d%% 빨리 돌아온다." % roundi((1.0 - REEL.cd) * 100.0) if lv == 1 else "대시가 끝난 자리에서 대검을 한 바퀴 돌린다(반지름 %d, 피해 %d). 둘레의 탄도 지운다." % [REEL.r, REEL.dmg]},
+			"desc": func(lv): return "대시로 적을 낚아채면 다음 대시가 %d%% 빨리 돌아온다." % roundi((1.0 - REEL.cd) * 100.0) if lv == 1 else "도착한 자리의 회전이 넓어지고(반지름 %d), 방패가 %.1f초 더 버틴다." % [REEL.r, REEL.t]},
 		{"id": "rosevine", "branch": "대시 · 변형", "name": "장미 덩굴길", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "끌려간 길에 장미가 %d송이 남아 %.1f초 뒤 터진다(하나 피해 %d). 둘레의 탄도 지운다." % [VINE.n, VINE.wait, VINE.dmg]},
-		# 진화: 미늘 + 벼린 톱날을 모두 최대로 모으면 나온다
+		# 진화: 박힌 톱니 + 벼린 톱날을 모두 최대로 모으면 나온다
 		{"id": "evo_kriemhild", "branch": "진화", "name": "피의 연회", "max": 1, "cat": "atk", "evo": ["barbs", "sawedge"],
-			"desc": func(_lv): return "원한을 실은 참격이 둘레를 통째로 벤다. 원한을 실은 공격마다 화면의 적 %d명까지 사슬이 걸려 피해 %d을 입고, 원한이 %d%% 돌아온다." % [FEAST.max, FEAST.dmg, roundi(FEAST.back * 100.0)]},
+			"desc": func(_lv): return "원한을 실은 차징 참격이 둘레를 통째로 벤다. 그때 화면의 적 %d명까지 사슬이 걸려 피해 %d을 입고, 원한이 %d%% 돌아온다." % [FEAST.max, FEAST.dmg, roundi(FEAST.back * 100.0)]},
 	]
 
 func init(g, p) -> void:
-	p.kit = {"cd": 0.2, "n": 0, "sw_cd": 0.4, "tick": 0.0, "grudge": 0.0, "full_t": 0.0, "gz": p.graze_n, "barb": {}, "bleed": {}, "arcs": [], "whirls": [], "drops": [], "throws": [], "links": [],
+	p.kit = {"cd": 0.2, "n": 0, "sw_cd": 0.4, "tick": 0.0, "grudge": 0.0, "full_t": 0.0, "gz": p.graze_n, "barb": {}, "bleed": {}, "arcs": [], "whirls": [], "drops": [], "links": [],
+		"chg": 0.0, "foc": false, "hold": 0.0, "full_fx": 9.0, "sweeps": [], "spin": {}, "armed": false, "guard": 0.0, "guard_fx": 0.0,
 		"dash_hit": {}, "roses": [], "wd": {}, "walls": 0.0, "side": 1.0, "spin_a": 0.0, "spin_on": 0.0, "aim": UP}
 	var k: Dictionary = p.kit
-	k.draw_hook = func(c, s): _draw_hook(c, g, s)
-	k.hook_hit = func(s, e): _hook_hit(g, p, s, e)
+	k.draw_saw = func(c, s): _draw_saw(c, g, s)
+	k.saw_hit = func(s, e): _saw_hit(g, p, s, e)
 	g.on("playerHit", func(q, _b): if q == p: _add(p, _need(p) * GR.hit))
 
 # ══ 도구
@@ -158,50 +167,47 @@ func _add(p, v: float) -> void:
 	k.grudge = minf(_need(p), k.grudge + v)
 	if _full(p): k.full_t = 0.0
 
-# ══ 기본 공격: 사슬 갈고리
-func _hook(g, p, ang: float, dmg: float, o := {}) -> void:
+# ══ 기본 공격: 톱날 검기
+func _saw(g, p, ang: float, dmg: float, o := {}) -> void:
 	var k: Dictionary = p.kit
 	if p.up.ember > 0: dmg *= 1.0 + JEAL.k * k.grudge / _need(p)
 	k.n += 1
-	var s := {"x": p.x - 9.0, "y": p.y - 10.0, "ang": ang, "sp": HK.sp, "dmg": dmg, "r": 6.0, "turn": HK.turn, "range": HK.range, "life": HK.life, "sc": 0.62,
-		"trail_len": 4, "seed": k.n % 4, "owner": p.idx, "src": "main", "draw": k.draw_hook, "on_hit": k.hook_hit}
+	var s := {"x": p.x, "y": p.y - 14.0, "ang": ang, "sp": SAW.sp, "dmg": dmg, "r": SAW.r, "turn": SAW.turn, "range": SAW.range, "life": SAW.life, "sc": SAW.sc,
+		"seed": k.n % 6, "owner": p.idx, "src": "main", "draw": k.draw_saw, "on_hit": k.saw_hit}
 	s.merge(o, true)
 	g.add_shot(s)
 
-## 가까운 적부터 차례로. 갈고리마다 다른 적을 노리고, 모자라면 되돌아온다
+## 가까운 적부터 차례로. 검기마다 다른 적을 노리고, 모자라면 되돌아온다
 func _targets(g, p) -> Array:
 	var a := []
 	for e in g.foes:
 		if e.dead or e.nohome or e.y < -4.0 or (e.boss and g.foe_away(e)): continue
 		var d: float = Vector2(e.x - p.x, e.y - p.y).length()
-		if d < HK.range: a.append([d, e.id])
+		if d < SAW.range: a.append([d, e.id])
 	a.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
 	return a
 
 func _fire(g, p) -> void:
 	var tg := _targets(g, p)
 	var one: bool = p.up.onehook > 0
-	var n: int = 1 if one else (FIVE.n if p.up.fivehooks > 0 else HK.n)
-	var more: int = 1 if p.up.ember >= 2 and _full(p) else 0
-	for i in n + more:
-		var extra: bool = i >= n
+	var five: bool = p.up.fivehooks > 0
+	var n: int = 1 if one else (FIVE.n if five else SAW.n)
+	for i in n:
 		var o := {"lock": tg[i % tg.size()][1]} if not tg.is_empty() else {}
-		var a: float = UP + (i - (n + more - 1) / 2.0) * HK.spread * (1.0 - 0.5 * p.focus)
-		var dmg: float = ONE.dmg if one else HK.dmg * (FIVE.k if n == FIVE.n else 1.0)
-		if extra: dmg = HK.dmg * JEAL.hook
-		if one and not extra: o.merge({"r": 9.0, "sc": ONE.sc * 0.62, "pen": ONE.pen, "bite": 3})
-		_hook(g, p, a, dmg, o)
+		if one: o.merge({"r": SAW.r * ONE.sc, "sc": SAW.sc * ONE.sc, "pen": ONE.pen, "bite": 3})
+		elif five: o.merge({"r": SAW.r * FIVE.sc, "sc": SAW.sc * FIVE.sc})
+		_saw(g, p, UP + (i - (n - 1) / 2.0) * (FIVE.spread if five else SAW.spread), ONE.dmg if one else SAW.dmg * (FIVE.k if five else 1.0), o)
 	_sfx(g, "tick", 0.12, 0.4)
 
-func _hook_hit(g, p, s: Dictionary, e) -> void:
+func _saw_hit(g, p, s: Dictionary, e) -> void:
 	g.add_fx("hit", s.x, s.y)
 	if p.up.barbs <= 0 or (e.boss and g.boss_invuln(e)): return
 	var k: Dictionary = p.kit
 	k.barb[e.id] = k.barb.get(e.id, 0) + s.get("bite", 1)
 	if k.barb[e.id] < BARB.need: return
 	k.barb.erase(e.id)
-	k.links.append({"id": e.id, "x": e.x, "y": e.y, "t": 0.0, "life": 0.3})
 	_sfx(g, "pop", 0.06, 0.5)
+	_fx(g, "kriemhild-cut", e.x, e.y, 0.45, {"rot": s.ang + 0.8, "over": true})
 	g.stun(e, BARB.stun)
 	if p.up.barbs >= 2:
 		g.vuln(e, BARB.t, BARB.vuln)
@@ -209,21 +215,13 @@ func _hook_hit(g, p, s: Dictionary, e) -> void:
 	else: _fx(g, "kriemhild-bloom", e.x, e.y, 0.5, {"under": true})
 	g.hurt(e, BARB.dmg, p.idx, "main")
 
-func _draw_hook(c, g, s: Dictionary) -> void:
-	var tr: Array = s.trail
+func _draw_saw(c, g, s: Dictionary) -> void:
+	var f: Dictionary = g.A.fx["kriemhild-saw"]
 	var at := Vector2(s.x, s.y)
-	var h: Dictionary = g.A.fx["kriemhild-hook"]
-	if tr.size() > 1:
-		var pts := [at]
-		pts.append_array(tr)
-		for i in pts.size() - 1:
-			var a: Vector2 = pts[i + 1]
-			var v: Vector2 = pts[i] - a
-			if v.length() > 1.0: D.strip(c, g.A.fx["strip-chain"], a, v.angle(), v.length() + 1.0, 6.5 * s.sc / 0.62, 0.0, Color(1, 1, 1, 1.0 - 0.24 * i))
-	D.fx_rot(c, h, D.loop_frame(g, h, s.seed), s.ang, s.x, s.y, Color.WHITE, s.sc)
-	D.light(g, at, 10.0 * s.sc / 0.62, ROSE, 0.45)
+	D.fx_rot(c, f, D.loop_frame(g, f, s.seed), s.ang, s.x, s.y, Color(1, 1, 1, minf(1.0, s.t / 0.06)), s.sc * minf(1.0, 0.6 + s.t * 4.0))
+	D.light(g, at, 15.0 * s.sc / 0.62, ROSE, 0.4)
 
-# ══ 보조: 톱날 참격(평소) · 사슬 투척(집중)
+# ══ 보조: 톱날 참격(평소) · 차징 참격(집중을 뗄 때)
 func _cut_dmg(p) -> float:
 	return EDGE.k if p.up.sawedge > 0 else 1.0
 
@@ -233,132 +231,186 @@ func _bleed(p, e) -> void:
 func _near(g, p, r: float):
 	return g.nearest(p.x, p.y, r)
 
-## 원한을 실어 벨 때인가: 가득하고, 닿을 곳에 적이 있다
-func _wrath(g, p, tgt, r: float) -> bool:
-	return _full(p) and tgt != null and _live(g, tgt) and Vector2(tgt.x - p.x, tgt.y - p.y + 4.0).length() < r * GR.r + tgt.r
-
 func _spend(p) -> float:
 	var k: Dictionary = p.kit
 	k.grudge = _need(p) * FEAST.back if p.up.get("evo_kriemhild", 0) > 0 else 0.0
 	return GR.k * (FESTER.k if p.up.fester >= 2 else 1.0)
 
+## 모은 정도 u 의 차징 참격이 닿는 거리
+func _reach(p, u: float) -> float:
+	if p.up.sawdrop > 0: return lerpf(DROP.L, DROP.L1, u)
+	return lerpf(CG.r0, CG.r1, u) * (SPIN.rk if p.up.sawspin > 0 else 1.0)
+
+## 닿을 곳에 적이 있나 (있으면 가장 가까운 적)
+func _in_reach(g, p, r: float):
+	var e = _near(g, p, r + 40.0)
+	return e if e != null and _live(g, e) and Vector2(e.x - p.x, e.y - p.y + 4.0).length() < r + e.r else null
+
 func _thorns_on(g, p, list: Array) -> void:
 	var tr: float = GR.tr * (FESTER.tr if p.up.fester >= 2 else 1.0)
 	for q in list: _thorn(g, p, q, tr, GR.thorn, "kit")
 
-## 부채꼴로 크게 벤다. 원한이 가득하면 거세진다. 진화하면 원한을 실은 베기는 둘레 전부
+## 평소 참격: 부채꼴로 한 번 벤다 (원한은 쓰지 않는다)
 func _swing(g, p) -> void:
 	var k: Dictionary = p.kit
 	var tgt = _near(g, p, SW.seek + 30.0)
 	k.aim = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
-	var wr: bool = _wrath(g, p, tgt, SW.r)
-	var evo: bool = wr and p.up.get("evo_kriemhild", 0) > 0
 	var o := Vector2(p.x, p.y - 4.0)
-	var R: float = SW.r * (GR.r if wr else 1.0) * (FEAST.r if evo else 1.0)
-	var dmg: float = SW.dmg * _cut_dmg(p) * (_spend(p) if wr else 1.0)
 	k.side = -k.side
-	if evo: k.whirls.append({"t": 0.0, "r": R, "a": k.aim})
-	else: k.arcs.append({"t": 0.0, "a": k.aim, "s": k.side, "r": R, "hot": wr})
-	var got := []
+	k.arcs.append({"t": 0.0, "a": k.aim, "s": k.side, "r": SW.r})
+	var hit := false
 	for e in g.foes:
 		if not _live(g, e): continue
 		var v := Vector2(e.x, e.y) - o
 		var d: float = v.length()
-		if d > R + e.r or (not evo and d > e.r + 14.0 and absf(angle_difference(k.aim, v.angle())) > SW.half): continue
-		got.append(Vector2(e.x, e.y))
-		_bleed(p, e)
-		g.hurt(e, dmg, p.idx, "sub")
-		g.add_fx("hit", e.x, e.y)
-	_after(g, p, wr, got, o, R, k.aim, TAU if evo else SW.half)
+		if d > SW.r + e.r or (d > e.r + 14.0 and absf(angle_difference(k.aim, v.angle())) > SW.half): continue
+		hit = true
+		_cut(g, p, e, SW.dmg * _cut_dmg(p))
+	_sfx(g, "dash", 0.08, 0.45)
+	if hit: g.shake = maxf(g.shake, 0.07)
 
-## 사슬 투척: 가장 가까운 적 쪽으로 갈고리를 길게 던진다. 맞히는 일은 _update_throws 가 한다
-func _throw(g, p, tgt) -> void:
+func _cut(g, p, e, dmg: float) -> void:
+	_bleed(p, e)
+	g.hurt(e, dmg, p.idx, "sub")
+	g.add_fx("hit", e.x, e.y)
+
+## 차징 참격. u 는 모은 정도, wr 은 원한을 실었나. 부르는 쪽(자기 기체)이 정한 값을 양쪽이 똑같이 쓴다
+func _release(g, p, u: float, aim: float, wr: bool) -> void:
 	var k: Dictionary = p.kit
-	k.aim = atan2(tgt.y - p.y, tgt.x - p.x)
-	var wr: bool = _wrath(g, p, tgt, TH.L)
-	var big: bool = p.up.sawdrop > 0
-	var n: int = SPIN.n if p.up.sawspin > 0 else 1
-	var dmg: float = TH.dmg * _cut_dmg(p) * (_spend(p) if wr else 1.0) * (DROP.tk if big else 1.0) * (SPIN.k if n > 1 else 1.0)
-	for i in n:
-		k.throws.append({"t": 0.0, "o": Vector2(p.x, p.y - 6.0), "a": k.aim + (i - (n - 1) / 2.0) * SPIN.fan, "dmg": dmg, "w": TH.w * (GR.w if wr else 1.0) * (DROP.tw if big else 1.0),
-			"wr": wr, "out": {}, "in": {}, "sc": (1.35 if wr else 1.0) * (1.45 if big else 1.0) * (0.8 if n > 1 else 1.0)})
-	_sfx(g, "dash", 0.08, 0.5)
-	if wr:
-		_sfx(g, "boom", 0.08, 0.35)
-		g.shake = maxf(g.shake, 0.12)
-		_feast(g, p)
+	k.chg = 0.0
+	k.hold = 0.0
+	k.aim = aim
+	k.side = -k.side
+	k.sw_cd = maxf(k.sw_cd, CG.rest)
+	var dmg: float = CG.dmg * u * _cut_dmg(p) * (_spend(p) if wr else 1.0)
+	_sfx(g, "dash", 0.05, 0.5 + 0.4 * u)
+	if u >= 1.0 or wr: _sfx(g, "boom", 0.08, 0.35 + 0.15 * float(wr))
+	g.shake = maxf(g.shake, 0.06 + 0.12 * u)
+	if wr: _feast(g, p)
+	if p.up.sawdrop > 0:
+		_drop(g, p, aim, _reach(p, u), lerpf(DROP.w, DROP.w1, u) * (1.3 if wr else 1.0), dmg * DROP.k * (2.0 * CG.full if u >= 1.0 else 1.0), wr)
+		return
+	var round_: bool = p.up.sawspin > 0 or (wr and p.up.get("evo_kriemhild", 0) > 0)
+	k.sweeps.append({"t": 0.0, "a": aim, "s": k.side, "r": _reach(p, u), "half": PI if round_ else lerpf(CG.h0, CG.h1, u), "dmg": dmg * (CG.full if u >= 1.0 else 1.0),
+		"two": u >= 1.0, "wr": wr, "u": u, "h0": {}, "h1": {}})
 
-## 갈고리 끝이 지금 얼마나 나가 있나
-static func _reach(t: float) -> float:
-	if t < TH.out: return TH.L * (1.0 - pow(1.0 - t / TH.out, 2.0))
-	return TH.L * (1.0 - pow(clampf((t - TH.out - TH.stay) / TH.back, 0.0, 1.0), 2.0))
+## 쓸기의 진행: 칼이 있는 각(한가운데 기준 -half~half)
+static func _blade(w: Dictionary) -> float:
+	var f: float = clampf(w.t / CG.go, 0.0, 1.0)
+	if w.two and w.t > CG.go + CG.stay: f = 1.0 - clampf((w.t - CG.go - CG.stay) / CG.back, 0.0, 1.0)
+	return w.half * (1.0 - 2.0 * (0.5 + 0.5 * cos(PI * f)))      # 처음과 끝이 느린 흔들림(보스의 그네와 같다)
 
-func _update_throws(g, p, dt: float) -> void:
+static func _sweep_len(w: Dictionary) -> float:
+	return CG.go + (CG.stay + CG.back if w.two else 0.0)
+
+func _update_sweeps(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
-	for h in k.throws:
-		h.t += dt
-		var d := Vector2.from_angle(h.a)
-		var L: float = _reach(h.t)
-		var going: bool = h.t < TH.out + TH.stay
-		var seen: Dictionary = h.out if going else h["in"]
+	var o := Vector2(p.x, p.y - 4.0)
+	for w in k.sweeps:
+		var b0: float = _blade(w)
+		w.t += dt
+		var b1: float = _blade(w)
+		var second: bool = w.two and w.t > CG.go + CG.stay * 0.5
+		var seen: Dictionary = w.h1 if second else w.h0
+		var end: bool = w.t >= (_sweep_len(w) if second else CG.go)      # 다 쓸었으면 빠뜨린 적까지
 		for e in g.foes:
 			if seen.has(e.id) or not _live(g, e): continue
-			var v: Vector2 = Vector2(e.x, e.y) - h.o
-			var al: float = v.dot(d)
-			if al < -e.r or absf(v.cross(d)) > h.w + e.r or (al > L + e.r if going else al < L - e.r): continue
+			var v := Vector2(e.x, e.y) - o
+			var d: float = v.length()
+			if d > w.r + e.r: continue
+			var pad: float = asin(clampf(e.r / maxf(d, 1.0), 0.0, 1.0))
+			var a: float = angle_difference(w.a, v.angle()) * w.s
+			if d > e.r + 14.0:
+				if absf(a) > w.half + pad: continue
+				if not end and (a - pad > b1 if not second else a + pad < b1): continue
 			seen[e.id] = true
-			_bleed(p, e)
-			g.hurt(e, h.dmg, p.idx, "sub")
-			g.add_fx("hit", e.x, e.y)
-			if h.wr and going: _thorns_on(g, p, [Vector2(e.x, e.y)])
-		if h.wr and going:
+			_cut(g, p, e, w.dmg)
+			g.shake = maxf(g.shake, 0.08 + 0.08 * w.u)
+			if w.wr and not second: _thorns_on(g, p, [Vector2(e.x, e.y)])
+		if w.wr and absf(b1 - b0) > 0.0001:      # 원한을 실은 칼이 지나간 자리의 탄을 지운다
+			var lo: float = minf(b0, b1) - 0.12
+			var hi: float = maxf(b0, b1) + 0.12
 			for b in g.bul:
 				if b.dead: continue
-				var v: Vector2 = Vector2(b.x, b.y) - h.o
-				if v.dot(d) > 0.0 and v.dot(d) < L and absf(v.cross(d)) < h.w + b.b.r: g.block_bullet(b)
-	k.throws = k.throws.filter(func(h): return h.t < TH.out + TH.stay + TH.back)
+				var v := Vector2(b.x, b.y) - o
+				if v.length() > w.r + b.b.r: continue
+				var a: float = angle_difference(w.a, v.angle()) * w.s
+				if a > lo and a < hi: g.block_bullet(b)
+	k.sweeps = k.sweeps.filter(func(w): return w.t < _sweep_len(w) + 0.22)
+
+## 힘 모으기. 떼는 순간은 자기 기체에서 정하고 상대에게 알린다. 대시하는 동안에는 모은 힘을 그대로 쥐고 있다
+func _update_charge(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	k.full_fx += dt
+	k.guard_fx = maxf(0.0, k.guard_fx - dt)
+	if p.dash_t > 0.0 or not k.wd.is_empty(): return
+	if p.focus_in:
+		if k.armed and k.spin.is_empty():      # 회전한 뒤 첫 차징: 앞쪽에 방패
+			k.armed = false
+			k.guard = GD.t + (REEL.t if p.up.reel >= 2 else 0.0)
+			_sfx(g, "pop", 0.05, 0.6)
+		var c0: float = k.chg
+		k.chg = minf(1.0, k.chg + dt / CG.t / maxf(p.mods.rate, 0.2) * (JEAL.t if p.up.ember >= 2 and _full(p) else 1.0))
+		if c0 < 1.0 and k.chg >= 1.0:
+			k.full_fx = 0.0
+			_sfx(g, "tick", 0.1, 0.9)
+		k.foc = true
+		k.hold = CG.hold
+		return
+	if k.foc:
+		k.foc = false
+		if k.chg < CG.min: k.chg = 0.0
+	if k.chg <= 0.0 or not k.spin.is_empty(): return      # 도는 갈고리가 멎은 뒤에 벤다
+	k.hold -= dt
+	if not p.local:
+		if k.hold < -0.6: k.chg = 0.0      # 알림이 오지 않았다
+		return
+	var tgt = _in_reach(g, p, _reach(p, k.chg))
+	if tgt == null and k.hold > 0.0: return
+	var d := ["cut", k.chg, atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP, tgt != null and _full(p)]
+	g.kit_tell(p, d)
+	_release(g, p, d[1], d[2], d[3])
+
+func on_kit(g, p, d: Array) -> void:
+	if d[0] == "cut": _release(g, p, d[1], d[2], d[3])
+
+## 앞쪽 방패: 호에 닿은 탄을 막고, 막은 만큼 원한이 쌓인다
+func _update_guard(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if k.guard <= 0.0: return
+	k.guard = maxf(0.0, k.guard - dt)
+	for b in g.bul:
+		if b.dead: continue
+		var v := Vector2(b.x - p.x, b.y - p.y)
+		var d: float = v.length()
+		if d > GD.r + b.b.r or d < GD["in"] or absf(angle_difference(UP, v.angle())) > GD.half: continue
+		g.block_bullet(b)
+		_add(p, GR.block)
+		k.guard_fx = 0.14
+		_sfx(g, "tick", 0.06, 0.5)
 
 ## 앞으로 길게 내리찍는다 (내리찍는 대검)
-func _drop(g, p) -> void:
+func _drop(g, p, aim: float, L: float, w: float, dmg: float, wr := false) -> void:
 	var k: Dictionary = p.kit
-	var tgt = _near(g, p, DROP.L + 20.0)
-	k.aim = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
-	var wr: bool = _wrath(g, p, tgt, DROP.L)
-	var L: float = DROP.L * (GR.r if wr else 1.0)
-	var w: float = DROP.w * (1.5 if wr else 1.0)
-	var dmg: float = DROP.dmg * _cut_dmg(p) * (_spend(p) if wr else 1.0)
+	k.aim = aim
 	var o := Vector2(p.x, p.y - 4.0)
-	var end: Vector2 = o + Vector2.from_angle(k.aim) * L
-	k.drops.append({"t": 0.0, "o": o, "a": k.aim, "L": L, "w": w})
+	var end: Vector2 = o + Vector2.from_angle(aim) * L
+	k.drops.append({"t": 0.0, "o": o, "a": aim, "L": L, "w": w})
 	var got := []
 	for e in g.foes:
 		if not _live(g, e): continue
 		var q := Vector2(e.x, e.y)
 		if Geometry2D.get_closest_point_to_segment(q, o, end).distance_to(q) > w + e.r: continue
 		got.append(q)
-		_bleed(p, e)
-		g.hurt(e, dmg, p.idx, "sub")
-		g.add_fx("hit", e.x, e.y)
-	if wr:
-		for b in g.bul:
-			if b.dead: continue
-			var q := Vector2(b.x, b.y)
-			if Geometry2D.get_closest_point_to_segment(q, o, end).distance_to(q) < w + b.b.r: g.block_bullet(b)
-	_after(g, p, wr, got, o, 0.0, k.aim, 0.0)
-
-## 벤 뒤: 소리·흔들림. 원한을 실었으면 가시와 탄 지우기, 진화의 사슬
-func _after(g, p, wr: bool, got: Array, o: Vector2, R: float, a: float, half: float) -> void:
-	_sfx(g, "dash", 0.08, 0.6 if wr else 0.45)
-	if not got.is_empty(): g.shake = maxf(g.shake, 0.16 if wr else 0.07)
+		_cut(g, p, e, dmg)
+	_sfx(g, "dash", 0.08, 0.45)
+	if not got.is_empty(): g.shake = maxf(g.shake, 0.07)
 	if not wr: return
-	_sfx(g, "boom", 0.08, 0.45)
-	if R > 0.0:
-		for b in g.bul:
-			if b.dead: continue
-			var v := Vector2(b.x, b.y) - o
-			if v.length() < R + b.b.r and (v.length() < 18.0 or absf(angle_difference(a, v.angle())) < half): g.block_bullet(b)
+	for b in g.bul:
+		if b.dead: continue
+		var q := Vector2(b.x, b.y)
+		if Geometry2D.get_closest_point_to_segment(q, o, end).distance_to(q) < w + b.b.r: g.block_bullet(b)
 	_thorns_on(g, p, got)
-	_feast(g, p)
 
 ## 진화 피의 연회: 화면의 적들에게 사슬을 건다
 func _feast(g, p) -> void:
@@ -392,42 +444,46 @@ func _update_sword(g, p, dt: float) -> void:
 		k.bleed[eid] -= dt
 		if e == null or e.dead or k.bleed[eid] <= 0.0: k.bleed.erase(eid)
 		elif _live(g, e): g.hurt(e, EDGE.dps * dt, p.idx, "sub")
-	_update_throws(g, p, dt)
-	var on: bool = p.dash_t <= 0.0 and p.firing and k.wd.is_empty()
-	var spin: bool = p.up.sawspin > 0 and not p.focus_in
-	k.spin_on = clampf(k.spin_on + dt * (6.0 if on and spin else -6.0), 0.0, 1.0)
+	_update_sweeps(g, p, dt)
+	_update_charge(g, p, dt)
+	_update_guard(g, p, dt)
+	_update_spin(g, p, dt)
+	# 평소 참격: 힘을 모으거나 쥐고 있거나 크게 쓰는 동안에는 쉰다
+	var on: bool = p.dash_t <= 0.0 and p.firing and k.wd.is_empty() and not p.focus_in and k.chg <= 0.0 and k.spin.is_empty() and k.sweeps.is_empty()
+	k.spin_on = clampf(k.spin_on + dt * (6.0 if on and p.up.sawspin > 0 else -6.0), 0.0, 1.0)
 	k.spin_a += dt * 13.0
 	k.sw_cd = maxf(0.0, k.sw_cd - dt / maxf(p.mods.rate, 0.2))
 	if not on: return
-	var big: bool = p.up.sawdrop > 0
-	if p.focus_in:
-		var far = _near(g, p, TH.L) if k.sw_cd <= 0.0 else null
-		if far:
-			k.sw_cd = TH.gap * (DROP.gap / SW.gap if big else 1.0)
-			_throw(g, p, far)
-		return
-	if spin:
+	if p.up.sawspin > 0:
 		k.tick -= dt / maxf(p.mods.rate, 0.2)
-		if k.tick <= 0.0:
-			k.tick = SPIN.tick
-			var o := Vector2(p.x, p.y - 4.0)
-			var hit := false
-			for e in g.foes:
-				if not _live(g, e) or Vector2(e.x - o.x, e.y - o.y).length() > SPIN.r + e.r: continue
-				hit = true
-				_bleed(p, e)
-				g.hurt(e, SPIN.dmg * _cut_dmg(p), p.idx, "sub")
-			if hit: _sfx(g, "tick", 0.1, 0.35)
-		# 원한이 가득하면 도는 사이로 큰 베기가 한 번 나간다
-		if k.sw_cd <= 0.0 and _wrath(g, p, _near(g, p, SW.seek), SW.r):
-			k.sw_cd = SW.gap
-			_swing(g, p)
-	elif k.sw_cd <= 0.0 and _near(g, p, DROP.L if big else SW.seek):
-		k.sw_cd = DROP.gap if big else SW.gap
-		if big: _drop(g, p)
-		else: _swing(g, p)
+		if k.tick > 0.0: return
+		k.tick = SPIN.tick
+		var o := Vector2(p.x, p.y - 4.0)
+		var hit := false
+		for e in g.foes:
+			if not _live(g, e) or Vector2(e.x - o.x, e.y - o.y).length() > SPIN.r + e.r: continue
+			hit = true
+			_bleed(p, e)
+			g.hurt(e, SPIN.dmg * _cut_dmg(p), p.idx, "sub")
+		if hit: _sfx(g, "tick", 0.1, 0.35)
+		return
+	if k.sw_cd > 0.0: return
+	if p.up.sawdrop > 0:
+		var tgt = _near(g, p, DROP.L)
+		if tgt == null: return
+		k.sw_cd = DROP.gap
+		_drop(g, p, atan2(tgt.y - p.y, tgt.x - p.x), DROP.L, DROP.w, DROP.dmg * _cut_dmg(p))
+	elif _near(g, p, SW.seek):
+		k.sw_cd = SW.gap
+		_swing(g, p)
 
 # ══ 대시: 사슬에 끌려간다
+## 도착점: 그 순간의 이동 빠르기에 비례한 거리 (저속이면 짧게, 가속 구역이나 빨라진 상태에서는 멀리)
+func dash_target(_g, p, to: Vector2) -> Vector2:
+	if to == p.dash_from: return to
+	var sp: float = (p.def.stats.focus_speed if p.focus_in else p.def.stats.speed) * p.zone_sp * p.kit_sp * p.mods.spd * p.cm.slow
+	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * clampf(sp / CH.base, CH.lo, CH.hi)
+
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.dash_hit = {}
@@ -438,20 +494,56 @@ func on_dash(g, p) -> void:
 			k.roses.append({"x": q.x, "y": q.y, "t": -0.08 * i})
 			_fx(g, "kriemhild-rose", q.x, q.y, 0.8, {"under": true, "sp": 1.2 / (VINE.wait + 0.08 * i)})
 
+## 도착한 자리 가까이에 적이 있으면 갈고리를 그대로 돌린다
 func on_dash_end(g, p) -> void:
-	if p.up.reel < 2: return
+	var k: Dictionary = p.kit
+	var r: float = REEL.r if p.up.reel >= 2 else WH.r
+	if _in_reach(g, p, r) == null: return
+	k.armed = true
+	k.spin = {"t": 0.0, "r": r, "a": (p.dash_to - p.dash_from).angle(), "hit": {}}
+	_sfx(g, "dash", 0.05, 0.6)
+
+func _update_spin(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	var w: Dictionary = k.spin
+	if w.is_empty(): return
 	var o := Vector2(p.x, p.y - 4.0)
-	p.kit.whirls.append({"t": 0.0, "r": REEL.r, "a": UP})
+	var da: float = TAU * WH.turns * dt / WH.t
+	var a0: float = w.a
+	w.t += dt
+	w.a += da
 	for e in g.foes:
-		if _live(g, e) and Vector2(e.x - o.x, e.y - o.y).length() < REEL.r + e.r:
-			_bleed(p, e)
-			g.hurt(e, REEL.dmg, p.idx, "dash")
-	_clear(g, o, REEL.r)
+		if w.hit.has(e.id) or not _live(g, e): continue
+		var v := Vector2(e.x, e.y) - o
+		var d: float = v.length()
+		if d > w.r + e.r: continue
+		var pad: float = asin(clampf(e.r / maxf(d, 1.0), 0.0, 1.0))
+		if d > e.r + 8.0 and fposmod(v.angle() - a0 + pad, TAU) > da + pad * 2.0: continue
+		w.hit[e.id] = true
+		_bleed(p, e)
+		g.hurt(e, WH.dmg, p.idx, "dash")
+		g.add_fx("hit", e.x, e.y)
+		g.shake = maxf(g.shake, 0.1)
+	for b in g.bul:      # 사슬과 갈고리에 닿은 탄이 깨진다
+		if b.dead: continue
+		var v := Vector2(b.x, b.y) - o
+		var d: float = v.length()
+		if d > w.r + 6.0 + b.b.r: continue
+		var pad: float = asin(clampf((b.b.r + 5.0) / maxf(d, 1.0), 0.0, 1.0))
+		if fposmod(v.angle() - a0 + pad, TAU) <= da + pad * 2.0: g.block_bullet(b)
+	if w.t >= WH.t: k.spin = {}
 
 func _update_dash(g, p, _dt: float) -> void:
 	var k: Dictionary = p.kit
 	if p.dash_t > 0.0:
 		var b := Vector2(p.x, p.y)
+		var tip: Vector2 = p.dash_to + (p.dash_to - p.dash_from).normalized() * CH.tip
+		for q in g.bul:      # 앞에 건 사슬과 갈고리에 닿은 탄은 깨진다. 대시로 피한 탄으로 친다(버스트 게이지·원한)
+			if q.dead: continue
+			var at := Vector2(q.x, q.y)
+			if Geometry2D.get_closest_point_to_segment(at, b, tip).distance_to(at) > CH.bw + q.b.r: continue
+			g.dash_dodge(p, q)
+			g.block_bullet(q)
 		for e in g.foes:
 			if k.dash_hit.has(e.id) or not _live(g, e): continue
 			var q := Vector2(e.x, e.y)
@@ -541,9 +633,9 @@ func update(g, p, dt: float) -> void:
 		k.gz = p.graze_n
 	k.full_t += dt
 	k.cd -= dt
-	if not p.firing: k.cd = maxf(k.cd, 0.0)
+	if not p.firing or p.focus_in: k.cd = maxf(k.cd, 0.0)      # 힘을 모으는 동안에는 쏘지 않는다
 	elif k.cd <= 0.0:
-		k.cd += HK.gap * p.mods.rate
+		k.cd += SAW.gap * p.mods.rate
 		_fire(g, p)
 	_update_sword(g, p, dt)
 	_update_dash(g, p, dt)
@@ -607,6 +699,56 @@ static func _sword(c: CanvasItem, q: Vector2, rot: float, sc: float, mod: Color)
 	c.draw_texture_rect(_tx, Rect2(-s.x / 2.0, -s.y, s.x, s.y), false, mod)
 	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
 
+## 차징 참격: 작으면 손에 쥔 대검으로, 클수록 사슬 끝에 매단 대검이 돈다. 궤적 그림은 반지름 100, 반각 1.25
+static func _draw_sweep(c: CanvasItem, g, w: Dictionary, o: Vector2) -> void:
+	var sl: Dictionary = g.A.fx["kriemhild-slash"]
+	var sc: float = w.r / 100.0
+	var hot := Color(1.3, 1.15, 1.15) if w.wr else Color.WHITE
+	for j in 2 if w.two else 1:
+		var t: float = w.t - (CG.go + CG.stay if j == 1 else 0.0)
+		if t < 0.0: continue
+		var fr: int = int(t / CG.go * 0.36 * sl.fps)      # 궤적 그림은 0.36초에 다 쓴다
+		if fr >= sl.n: continue
+		var s: float = w.s if j == 0 else -w.s
+		if w.half > 2.0:      # 한 바퀴: 부채꼴 셋을 이어 붙인다
+			for m in 3: D.fx_mat(c, sl, fr, Transform2D(w.a + TAU / 3.0 * m, Vector2(sc, sc * s), 0.0, o), hot)
+		else: D.fx_mat(c, sl, fr, Transform2D(w.a, Vector2(sc, sc * s * w.half / 1.25), 0.0, o), hot)
+	var out: float = 1.0 - clampf((w.t - _sweep_len(w)) / 0.14, 0.0, 1.0)
+	if out <= 0.0: return
+	var a: float = w.a + w.s * _blade(w)
+	var d := Vector2.from_angle(a)
+	var len: float = maxf(0.0, w.r - 104.0)
+	if len > 6.0: _chain(c, g, o, o + d * (len + 6.0), out, false, 9.0)
+	_sword(c, o + d * maxf(len, 6.0), a, 1.35, Color(1.35, 1.2, 1.2, out))
+	D.halo(g, o, a, w.r, 34.0, ROSE, (0.55 if w.wr else 0.35) * out)
+
+## 힘 모으기: 뒤로 젖힌 대검이 달아오르고, 지금 떼면 닿을 거리가 가는 호로 보인다. 앞쪽 방패
+func _draw_charge(c: CanvasItem, g, p, o: Vector2) -> void:
+	var k: Dictionary = p.kit
+	if p.gone: return
+	var al: float = 1.0 if p.local else 0.45
+	if k.guard > 0.0:
+		var gf: Dictionary = g.A.fx["kriemhild-guard"]
+		var a: float = minf(1.0, k.guard / 0.25) * (1.0 if k.guard > 0.4 or fmod(k.guard, 0.12) > 0.05 else 0.55)
+		D.fx_rot(c, gf, D.loop_frame(g, gf), 0.0, p.x, p.y, Color(1, 1, 1, a) if k.guard_fx <= 0.0 else Color(1.7, 1.6, 1.6, a), 1.0)
+		D.light(g, Vector2(p.x, p.y - 18.0), 34.0, ROSE, 0.5 * a)
+	if k.chg <= 0.02 or p.dash_t > 0.0: return
+	var u: float = k.chg
+	var full: bool = u >= 1.0
+	var pop: float = maxf(0.0, 1.0 - k.full_fx / 0.3) if full else 0.0
+	var ang: float = UP + 2.35 + (sin(g.time * 60.0) * 0.03 if full else 0.0)      # 오른쪽 뒤로 젖혀 든다
+	var q := o + Vector2(7.0, 5.0)
+	_sword(c, q, ang, 0.62 + 0.2 * u, Color(1.0 + 0.5 * u, 1.0 + 0.2 * u, 1.0 + 0.2 * u, minf(1.0, u * 5.0) * al))
+	D.halo(g, q, ang, 48.0, 14.0 + 12.0 * u + 14.0 * pop, ROSE, (0.25 + 0.45 * u + 0.4 * pop) * al)
+	# 닿을 거리
+	var r: float = _reach(p, u)
+	var half: float = 0.12 if p.up.sawdrop > 0 else (PI if p.up.sawspin > 0 else lerpf(CG.h0, CG.h1, u))
+	var tgt = _in_reach(g, p, r)
+	var ca: float = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
+	D.ring(c, o, r, PALE if full else ROSE, (0.3 + 0.3 * float(full) + 0.4 * pop) * al, ca - half, ca + half, 1.0 + 1.5 * pop)
+	# 기체 둘레의 모은 정도
+	D.ring(c, o, 15.0, PALE if full else ROSE, 0.9 * al, UP, UP + TAU * u, 1.5 + 2.0 * pop)
+
 ## 기체 위: 대검, 사슬, 버스트
 func draw_over(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -616,8 +758,7 @@ func draw_over(c: CanvasItem, g, p) -> void:
 	for a in k.arcs:   # 톱날 대검: 그림은 반지름 100, 반각 1.25
 		var sc: float = a.r / 100.0
 		var fr: int = int(a.t / SW.t * sl.n)
-		D.fx_mat(c, sl, fr, Transform2D(a.a, Vector2(sc, sc * a.s), 0.0, o), Color(1.25, 1.1, 1.1) if a.hot else Color.WHITE)
-		if a.hot: D.fx_mat(c, sl, maxi(fr - 2, 0), Transform2D(a.a, Vector2(sc, sc * a.s) * 0.8, 0.0, o), Color(1, 1, 1, 0.7))
+		D.fx_mat(c, sl, fr, Transform2D(a.a, Vector2(sc, sc * a.s), 0.0, o))
 		var f: float = clampf(a.t / 0.16, 0.0, 1.0)      # 휘두르는 칼
 		var sa: float = 1.0 - clampf((a.t - 0.16) / 0.12, 0.0, 1.0)
 		if sa > 0.0:
@@ -625,24 +766,30 @@ func draw_over(c: CanvasItem, g, p) -> void:
 			_sword(c, o + Vector2.from_angle(ha) * 6.0, ha, 1.3 * sc, Color(1.3, 1.2, 1.2, sa))
 	var wh: Dictionary = A["kriemhild-whirl"]
 	for a in k.whirls: D.fx_rot(c, wh, int(a.t / 0.46 * wh.n), a.a, o.x, o.y, Color.WHITE, a.r / 56.0)
+	for w in k.sweeps: _draw_sweep(c, g, w, o)
+	if not k.spin.is_empty():      # 도착한 자리에서 도는 갈고리
+		var w: Dictionary = k.spin
+		D.fx_rot(c, wh, mini(int(w.t / WH.t * wh.n), wh.n - 1), w.a, o.x, o.y, Color(1, 1, 1, 0.8), w.r / 56.0)
+		_chain(c, g, o, o + Vector2.from_angle(w.a) * (w.r - 8.0), 1.0, true, 8.0, 0.95)
+	_draw_charge(c, g, p, o)
 	if k.spin_on > 0.0:   # 휘도는 톱날
 		_sword(c, o + Vector2.from_angle(k.spin_a) * 4.0, k.spin_a, 0.95, Color(1.2, 1.1, 1.1, 0.9 * k.spin_on))
 		D.fx_rot(c, wh, 5, k.spin_a, o.x, o.y, Color(1, 1, 1, 0.75 * k.spin_on), SPIN.r / 56.0 * (0.7 + 0.3 * k.spin_on))
 	var ct: Dictionary = A["kriemhild-cut"]
 	for a in k.drops:
 		var da: float = 1.0 - clampf((a.t - 0.12) / 0.16, 0.0, 1.0)
-		if da > 0.0: _sword(c, a.o, a.a, a.L / 66.0, Color(1.3, 1.2, 1.2, da))
+		if da > 0.0:      # 길게 뻗으면 사슬 끝에 매단 대검으로 (소품을 너무 키우면 도트가 뭉갠다)
+			var sw: float = minf(a.L / 66.0, 2.5)
+			var dv := Vector2.from_angle(a.a)
+			var ln: float = a.L - sw * 66.0
+			if ln > 6.0: _chain(c, g, a.o, a.o + dv * (ln + 6.0), da, false, 9.0)
+			_sword(c, a.o + dv * ln, a.a, sw, Color(1.3, 1.2, 1.2, da))
 		var m: Vector2 = a.o + Vector2.from_angle(a.a) * a.L * 0.5
 		D.fx_mat(c, ct, int(a.t / 0.42 * ct.n), Transform2D(a.a, Vector2(a.L / 160.0, a.w / 11.0), 0.0, m))
-	for h in k.throws:   # 던진 갈고리: 거두는 동안에는 지금 기체 쪽으로 이어진다
-		var tip: Vector2 = h.o + Vector2.from_angle(h.a) * _reach(h.t)
-		if h.t >= TH.out + TH.stay: tip = tip.lerp(o, clampf((h.t - TH.out - TH.stay) / TH.back, 0.0, 1.0))
-		_chain(c, g, o, tip, 1.0, true, 9.0 * h.sc, 1.05 * h.sc)
-		D.halo(g, o, (tip - o).angle(), o.distance_to(tip), 20.0 * h.sc, ROSE, 0.6 if h.wr else 0.28)
 	for l in k.links:   # 홱 당기는 사슬
 		_chain(c, g, o, Vector2(l.x, l.y), clampf((l.life - l.t) / 0.15, 0.0, 1.0), true, 7.0)
 	if not p.gone and p.dash_t > 0.0:   # 앞에 건 갈고리에 끌려간다
-		_chain(c, g, o, p.dash_to + (p.dash_to - p.dash_from).normalized() * 12.0, 1.0, true, 8.0)
+		_chain(c, g, o, p.dash_to + (p.dash_to - p.dash_from).normalized() * CH.tip, 1.0, true, 8.0)
 	var d: Dictionary = k.wd
 	if d.is_empty() or d.i >= d.n: return
 	# 버스트: 양옆 울타리에서 사슬이 뻗어 적을 묶는다. 벨 때가 가까우면 팽팽하게 떨린다
