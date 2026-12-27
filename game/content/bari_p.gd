@@ -235,6 +235,7 @@ func _update_bell(g, p, dt: float) -> void:
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < BARA.r + b.b.r: g.block_bullet(b)
 	for eid in k.wrap.keys():
+		if not k.wrap.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var e = g._foe_by_id.get(eid)
 		if e == null or e.dead or (e.boss and g.boss_invuln(e)): continue
 		var w: Array = k.wrap[eid]

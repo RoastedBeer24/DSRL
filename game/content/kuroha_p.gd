@@ -249,6 +249,7 @@ func update(g, p, dt: float) -> void:
 		if m.e.dead or m.t <= 0.0: k.marks.erase(eid)
 	# 번지는 먹 2단계
 	for eid in k.dots.keys():
+		if not k.dots.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var d: Dictionary = k.dots[eid]
 		d.t -= dt
 		if d.t <= 0.0 or d.e.dead: k.dots.erase(eid)

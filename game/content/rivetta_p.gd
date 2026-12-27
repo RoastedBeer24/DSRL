@@ -289,6 +289,7 @@ func update(g, p, dt: float) -> void:
 		if p.up.crossfire > 0: _fire(g, p, p.x, p.y - 16.0, tgt, {"base": GUN.dmg * CROSS.k})
 	# ── 소이탄
 	for eid in k.burn.keys():
+		if not k.burn.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var b: Dictionary = k.burn[eid]
 		b.t -= dt
 		if b.e.dead or b.t <= 0.0:

@@ -242,6 +242,7 @@ func update(g, p, dt: float) -> void:
 	_update_grains(g, p, dt)
 	# 작열
 	for eid in k.burn.keys():
+		if not k.burn.has(eid): continue   # 앞의 작열이 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var b: Dictionary = k.burn[eid]
 		b.t -= dt
 		if b.t <= 0.0 or b.e.dead: k.burn.erase(eid)
