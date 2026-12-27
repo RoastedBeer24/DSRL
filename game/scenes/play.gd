@@ -143,7 +143,7 @@ func _dim_bg() -> void:
 	if g.dim_id != dim_bg_id:
 		dim_old = dim_bg; dim_old_a = dim_a
 		dim_bg_id = g.dim_id
-		dim_bg = Bg.new(preload("res://game/content/index.gd").world(dim_bg_id), 7) if dim_bg_id != "" else null
+		dim_bg = Bg.new(preload("res://game/content/index.gd").world(dim_bg_id), 7, true) if dim_bg_id != "" else null
 		dim_a = 0.0
 	dim_a = move_toward(dim_a, 0.85, dt * 0.9)
 	dim_old_a = move_toward(dim_old_a, 0.0, dt * 1.2)
@@ -568,6 +568,7 @@ func draw(c: CanvasItem) -> void:
 		sh = Vector2(randi_range(-sa, sa), randi_range(-sa, sa))
 	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
 	var bgt: float = bg_t
+	bg.follow(g.phase, 1.0 / 60.0)
 	_dim_bg()
 	var db = dim_bg; var da := dim_a; var dob = dim_old; var doa := dim_old_a
 	var bdim: float = clampf(float(app.save.d.display.get("dim", 0.0)), 0.0, 0.5)

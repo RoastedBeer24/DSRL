@@ -41,7 +41,7 @@ func _init(a, entry: Dictionary, phase := 0) -> void:
 	col = Color(def.color)
 	has_low = Content.codex_text().get(def.id, {}).has("low")
 	ph = clampi(phase, 0, _count() - 1)
-	bg = Bg.new(it.world, 3)
+	bg = Bg.new(it.world, 3, true)
 	if def.has("dims"): dim = Content.worlds()[0].id
 	var chars: Array = Content.characters().filter(func(c): return not Content.locked(app.save.d, c))
 	ch = chars[randi() % chars.size()]
@@ -88,7 +88,7 @@ func _build() -> void:
 	hits = 0
 	t = 0.0
 	low_dim = ""
-	dim_bg = Bg.new(Content.world(dim), 7) if dim != "" and target > 0 else null
+	dim_bg = Bg.new(Content.world(dim), 7, true) if dim != "" and target > 0 else null
 	app.snd.music(_music())
 
 ## 실제 전투와 같은 곡: 보스 전용 곡(페이즈에 따라 바뀌면 그 곡), 중간보스는 그 세계 곡
@@ -138,7 +138,7 @@ func update(dt: float) -> void:
 	# 마지막 페이즈에서 차원이 계속 바뀌는 보스(니힐): 배경도 지금 열린 하늘로
 	if ph >= def.phases.size() - 1 and g.dim_id != "" and g.dim_id != low_dim:
 		low_dim = g.dim_id
-		dim_bg = Bg.new(Content.world(low_dim), 7)
+		dim_bg = Bg.new(Content.world(low_dim), 7, true)
 
 func _phase_label() -> String:
 	if _low():
