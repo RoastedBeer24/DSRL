@@ -4,6 +4,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Envs = preload("res://game/content/envs.gd")
 const Story = preload("res://game/core/story.gd")
+const Lab = preload("res://game/content/lab.gd")
 
 static func draw(app, g, play) -> void:
 	var ui = app.ui
@@ -15,7 +16,7 @@ static func draw(app, g, play) -> void:
 	var pk: float = 0.0 if not play.cutin.is_empty() else 1.0
 	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 15, 3)
 	ui.text("%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
-	ui.text("최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
+	ui.text("시험장" if not g.lab.is_empty() else "최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 
 	# 버스트 게이지 (코옵은 두 사람 것을 나란히)
 	var gx := 62.0
@@ -40,7 +41,8 @@ static func draw(app, g, play) -> void:
 	ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
 	ui.rect(gx, gy - 8, roundf(40 * dk), 3, (Color("ff4a6a") if lk else Color("5a1a2a")) if lock else (Color("9affc8") if dk >= 1.0 else Color("4a7a6a")))
 
-	if g.boss:
+	if not g.lab.is_empty(): _lab(ui, g)
+	elif g.boss:
 		var e = g.boss
 		var bw := C.W - 20.0
 		var pn: int = e.def.phases.size()
@@ -87,7 +89,7 @@ static func draw(app, g, play) -> void:
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
 
 	var eh: Array = Envs.hint(g)   # 구역 환경 기믹 한 줄
-	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else 20, {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
+	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else (40 if g.boss else 20), {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
 
 	match g.phase:
 		"intro":
@@ -149,3 +151,24 @@ static func draw(app, g, play) -> void:
 		ui.panel(68, 130, C.W - 76, 16 + bn * 13 + 6, Color(bc, a2), Color(0.06, 0.04, 0.1, 0.88 * a2))
 		ui.text(p.def.name if mine2 else b.boss.name, 73, 133, {"size": "s", "color": bc, "alpha": a2})
 		ui.text(bt, 73, 146, {"size": "s", "alpha": a2})
+
+## 시험장: 초당 피해(최근 몇 초)와 최고·평균, 어디서 나온 피해인지
+static func _lab(ui, g) -> void:
+	var l: Dictionary = g.lab
+	var now: float = Lab.recent(g)
+	ui.panel(8, 20, C.W - 16, 58, Color("e0b060"), Color(0.06, 0.04, 0.1, 0.8))
+	ui.text("초당 피해 (최근 %d초)" % int(C.LAB.win), 15, 24, {"size": "s", "color": Color("ffe2b8")})
+	ui.text("%.1f" % now, 15, 36, {"size": "l", "color": Color("ffe46a")})
+	ui.text("최고 %.1f" % l.best, C.W - 15, 24, {"size": "s", "align": "right", "color": Color("ffb07a")})
+	ui.text("평균 %.1f" % Lab.average(g), C.W - 15, 36, {"size": "s", "align": "right", "color": Color("d8c8e8")})
+	ui.text("%d초" % int(l.t), C.W - 15, 48, {"size": "s", "align": "right", "color": Color("8a7a9a")})
+	if l.sum <= 0.0:
+		ui.text("허수아비를 때리면 재기 시작합니다", 15, 63, {"size": "s", "color": Color("8a7a9a")})
+		return
+	var x := 15.0
+	for k in [["main", "기본", "8ad4ff"], ["sub", "보조", "9affc8"], ["burst", "버스트", "ff8ab8"], ["dash", "대시", "ffe46a"], ["etc", "그 밖", "c8b8d8"]]:
+		var r: float = float(l.src.get(k[0], 0.0)) / l.sum
+		if r <= 0.0: continue
+		var s: String = "%s %d%%" % [k[1], int(roundf(r * 100.0))]
+		ui.text(s, x, 63, {"size": "s", "color": Color(k[2])})
+		x += ui.width(s, "s") + 8.0

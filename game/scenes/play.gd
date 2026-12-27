@@ -106,6 +106,7 @@ func _init(a, run) -> void:
 	g.on("ward", func(p, _b):
 		if p.local: bf.hit = true
 		snd.play("powerup"))
+	g.on("bub", func(p, _b): if p.local: bf.hit = true)   # 물거품이 대신 맞아도 배지에서는 맞은 것 (결계와 같다)
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
@@ -132,6 +133,7 @@ func _init(a, run) -> void:
 	g.on("timeResume", func(_a, _b):
 		snd.play("timeresume")
 		g.shake = maxf(g.shake, 0.2))
+	if g.zone == 0 and g.ended == "" and g.practice.is_empty() and not g.test_tb: g.ended = "start"   # 첫 구역 앞에서 출발 카드를 고른다
 	if g.world: _on_zone(g.world)
 	if coop:
 		app.net.lost.connect(_on_lost)
@@ -143,7 +145,7 @@ func _dim_bg() -> void:
 	if g.dim_id != dim_bg_id:
 		dim_old = dim_bg; dim_old_a = dim_a
 		dim_bg_id = g.dim_id
-		dim_bg = Bg.new(preload("res://game/content/index.gd").world(dim_bg_id), 7) if dim_bg_id != "" else null
+		dim_bg = Bg.new(preload("res://game/content/index.gd").world(dim_bg_id), 7, true) if dim_bg_id != "" else null
 		dim_a = 0.0
 	dim_a = move_toward(dim_a, 0.85, dt * 0.9)
 	dim_old_a = move_toward(dim_old_a, 0.0, dt * 1.2)
@@ -158,6 +160,7 @@ func _on_zone(w) -> void:
 	app.snd.music(w.music)
 	# 구역 보스 곡은 미리 불러 둔다 (바뀌는 순간 끊기지 않게)
 	var zb: Dictionary = g.zone_boss if not g.zone_boss.is_empty() else w.boss
+	if not g.rush and not g.is_final: bg.set_boss(zb.id)
 	load("res://assets/audio/music-%s.ogg" % zb.get("music", "boss-" + zb.id))
 	banner = null
 	mid_card = null
@@ -216,6 +219,10 @@ func _badges(id: String) -> void:
 ## 이번 판에 쓰러뜨린 보스 id 들 (대사가 달라지는 데 쓴다)
 func _downs() -> Array:
 	return fights.map(func(f): return f[0])
+
+## 마지막에 쓰러뜨린 보스 (니힐 또는 갈림길에서 고른 히든 보스)
+func _last_boss() -> String:
+	return "nihil" if g.route == "" else str(load("res://game/content/index.gd").world(g.route).boss.id)
 
 ## 이야기 대화를 예약한다. 코옵에서는 나오지 않는다. 예약했으면 true.
 func _queue_story(e, kind: String, done: Callable) -> bool:
@@ -375,6 +382,7 @@ func tick(dt: float, c: Dictionary) -> void:
 		handled_end = true
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
 		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
+		elif g.ended == "start": app.push(load("res://game/scenes/upgrade.gd").new(app, self, false, true))
 		else: _finish()
 
 ## 피해 숫자: 일정 간격마다 적 체력이 줄어든 만큼을 띄운다 (설정에서 켠다. 게스트도 받은 체력으로 똑같이)
@@ -427,18 +435,12 @@ func _finish() -> void:
 		tt._say("테스트 전투 %s" % ("승리" if g.ended == "test" else "패배"))
 		app.replace(tt)
 		return
-	# 후일담: 혼자서 니힐을 쓰러뜨렸을 때, 결과 화면 앞에 고향 하늘에서
-	if g.ended == "won" and not coop and not no_story and not g.rush and g.route == "" and not ending_done:
+	# 후일담: 혼자서 끝까지 갔을 때, 결과 화면 앞에. 히든 보스를 쓰러뜨린 판은 전용 후일담이 있으면 그것, 없으면 니힐과 같은 것
+	if g.ended == "won" and not coop and not no_story and not g.rush and not ending_done:
 		ending_done = true
-		var els: Array = Dialogue.speakers(app, Story.ending(g.me.def.id, _downs()), {})
+		var els: Array = Dialogue.staged(app, Story.ending(g.me.def.id, _last_boss(), _downs()))
 		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
-			var Index = load("res://game/content/index.gd")
-			var hw = Index.world(Story.home(g.me.def.id))
-			var opt := {"caption": "그 뒤"}
-			if hw != null:
-				opt.backdrop = Bg.new(hw, 3)
-				app.snd.music(hw.music)
-			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look, opt))
+			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look))
 			return
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
@@ -568,6 +570,7 @@ func draw(c: CanvasItem) -> void:
 		sh = Vector2(randi_range(-sa, sa), randi_range(-sa, sa))
 	# 배경은 맨 아래 층에 그린다 (빛 번짐 층이 배경과 본체 사이에 끼도록)
 	var bgt: float = bg_t
+	bg.follow(g.phase, 1.0 / 60.0)
 	_dim_bg()
 	var db = dim_bg; var da := dim_a; var dob = dim_old; var doa := dim_old_a
 	var bdim: float = clampf(float(app.save.d.display.get("dim", 0.0)), 0.0, 0.5)
@@ -622,7 +625,7 @@ func _draw_cutin(c: CanvasItem) -> void:
 
 func test(cmd: String) -> void:
 	if cmd == "nostory":
-		no_story = true
+		no_story = not no_story
 		return
 	if cmd.begins_with("dims-"):   # 최종보스가 열 차원 순서를 정한다 (예: dims-desert-scifi-youkai)
 		if g.boss: g.boss.dims = Array(cmd.substr(5).split("-"))
@@ -682,6 +685,7 @@ func test(cmd: String) -> void:
 				if d.id != cmd.substr(3): continue
 				g.world = w
 				g.zone_boss = d
+				bg.set_boss(d.id)
 				g.queue.clear()
 				g.wave_t = -9.0
 				g.mid_done = true
@@ -747,6 +751,11 @@ func test(cmd: String) -> void:
 			for e in g.foes: e.dead = true
 			g._end("midPick")
 		var cz when cz.begins_with("curse-"): g.add_curse(g.me, cz.trim_prefix("curse-"))
+		"zonepick":   # 구역을 마친 것처럼 강화를 고르고 다음 구역 고르기로
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g._end("zoneClear")
 		"fork":   # 마지막 일반 구역을 마친 것처럼 갈림길을 연다 (히든 세계는 조건 없이 전부)
 			g.zone = C.ZONES - 1
 			for e in g.foes: e.dead = true

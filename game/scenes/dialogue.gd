@@ -2,6 +2,7 @@
 # 줄의 who 가 "me" 면 내 캐릭터, 아니면 그 줄의 sp(말하는 이 { id, name, color }. 아래 speakers 가 붙인다)가 오른쪽에 선다.
 # 오른쪽에는 가장 최근에 말한 상대가 선다. 아직 아무도 말하지 않았으면 boss(있을 때)가 선다. 혼잣말이면 비어 있다.
 # opt: backdrop(화면을 덮을 배경, bg.gd), caption(위쪽 작은 글)
+# 후일담처럼 장면이 여럿이면 staged 로 줄마다 무대(stage: { bd 배경, cap 작은 글, music })를 붙인다. 무대가 바뀌면 어두워졌다가 새 배경으로 열린다
 # 줄마다 음성 파일(assets/voice/<줄 id>.mp3)이 있으면 함께 튼다. 넘기면 음성도 끊긴다.
 # 자동 진행을 켜면 음성이 끝난 뒤(음성이 없으면 글자 수에 맞춘 시간 뒤) 스스로 넘어간다.
 extends RefCounted
@@ -22,6 +23,10 @@ var wait := 0.0
 var has_voice := false
 var backdrop = null       # 후일담: 전투 화면 대신 이 배경을 깐다
 var caption := ""
+var stage = null           # 지금 무대 (줄의 stage)
+var from := 0              # 지금 무대의 첫 줄
+var cap_t := 0.0           # 무대가 열린 뒤 지난 시간
+const OPEN_T := 0.7        # 무대가 열리는 시간 초
 var skip_rect := Rect2(C.W - 62, 44, 56, 18)
 var auto_rect := Rect2(C.W - 122, 44, 56, 18)
 
@@ -55,9 +60,30 @@ static func speakers(app_, ls: Array, boss_def: Dictionary) -> Array:
 		out.append(l)
 	return out
 
+## 후일담 장면들(Story.ending)을 무대가 붙은 줄로 잇는다
+static func staged(app_, scenes: Array) -> Array:
+	var Index = load("res://game/content/index.gd")
+	var Bg = load("res://game/run/bg.gd")
+	var out: Array = []
+	for s in scenes:
+		var ls: Array = speakers(app_, s.lines, {})
+		var w = Index.world(s.at)
+		var st := {"bd": Bg.new(w, 3, s.get("late", false), s.get("map", "")) if w != null else null, "cap": s.get("cap", ""), "music": w.music if w != null else ""}
+		for l in ls: l.stage = st
+		out.append_array(ls)
+	return out
+
 func _start() -> void:
 	t = 0.0; shown = 0.0; wait = 0.0
 	var l: Dictionary = lines[i]
+	var st = l.get("stage")
+	if st != null and not is_same(st, stage):
+		stage = st
+		from = i
+		cap_t = 0.0
+		backdrop = st.bd
+		caption = st.cap
+		if st.music != "": app.snd.music(st.music)
 	has_voice = app.snd.voice(l.voice)
 	app.save.d.seen[l.id] = true
 
@@ -72,6 +98,7 @@ func update(dt: float) -> void:
 	var inp = app.inp
 	var d: Dictionary = app.save.d.dialogue
 	t += dt
+	cap_t += dt
 	var l: Dictionary = lines[i]
 	var n: int = l.text.length()
 	shown = min(float(n), shown + CPS[clampi(int(d.speed), 0, 3)] * dt)
@@ -99,9 +126,9 @@ func update(dt: float) -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	if backdrop:
-		backdrop.draw(c, t)
+		backdrop.draw(c, cap_t)
 		ui.dim(0.3)
-		if caption != "": ui.text(caption, C.W / 2, 84, {"size": "s", "align": "center", "color": Color("ffe2b8"), "alpha": clampf(t / 0.6, 0.0, 1.0) if i == 0 else 1.0})
+		if caption != "": ui.text(caption, C.W / 2, 84, {"size": "s", "align": "center", "color": Color("ffe2b8"), "alpha": clampf(cap_t / 0.6, 0.0, 1.0)})
 	else: ui.dim(0.45)
 	var l: Dictionary = lines[i]
 	var mine: bool = l.who == "me"
@@ -110,7 +137,7 @@ func draw(c: CanvasItem) -> void:
 	var mf := "base"
 	var bf := "base"
 	var sp: Dictionary = boss      # 오른쪽에 설 상대
-	for k in i + 1:
+	for k in range(from, i + 1):
 		if lines[k].who == "me": mf = lines[k].face
 		else:
 			var s2: Dictionary = lines[k].get("sp", boss)
@@ -144,6 +171,7 @@ func draw(c: CanvasItem) -> void:
 		else: break
 	ui.text(vis, 16, 352, {"lh": 17} if big else {"size": "s", "lh": 13})
 	if shown >= l.text.length() and int(t * 2.5) % 2 == 0: ui.text("▼", C.W - 20, 406, {"size": "s", "color": col})
+	if stage != null and cap_t < OPEN_T: ui.dim(1.0 - cap_t / OPEN_T)
 	ui.button(skip_rect, "건너뛰기", false, {"size": "s"})
 	ui.button(auto_rect, "자동 켬" if app.save.d.dialogue.auto else "자동 끔", app.save.d.dialogue.auto, {"size": "s"})
 

@@ -1,4 +1,4 @@
-# 강화 고르기 (구역마다 두 번: 중간 mid, 보스 뒤). 코옵에서는 각자 고르고, 모두 고르면 이어 가거나 다음 구역으로 간다.
+# 강화 고르기 (구역마다 두 번: 중간 mid, 보스 뒤. 첫 구역 앞에서는 start: 그 캐릭터의 고유 카드 중 하나로 출발). 코옵에서는 각자 고르고, 모두 고르면 이어 가거나 다음 구역으로 간다.
 # 구역 보스 뒤에는 그 보스의 카드가 한 자리 더 나온다(일반 + 1). 진화 재료 카드에는 진화 이름과 모은 단계가 적히고, 그 줄을 누르면 효과를 보여 준다.
 # 다시 뽑기·제외 (한 판에 C.REROLL 번, 심도 7 이상은 없음). 구역 중간 강화 뒤에는 갈림길: 일곱 가지 중 지금 고를 수 있는 셋이 무작위로 나온다 (WAYS)
 extends RefCounted
@@ -30,6 +30,7 @@ var sel := 0
 var t := 0.0
 var picked := false
 var mid := false
+var start := false       # 출발 카드 (다시 뽑기·제외 없음)
 var stage := "pick"      # pick 강화 고르기 → (구역 중간이면) fork 갈림길 → (거래·대장간·교환소면) extra 한 장 더 / (틈이면) result 나온 것 보기
 var fork := false        # 고른 뒤 갈림길이 남았다
 var salt := 0            # 다시 뽑을 때마다 늘린다
@@ -41,15 +42,16 @@ var way := ""            # 고른 길
 var wash := ""           # 정화의 샘이 풀어 줄 저주 id
 var found: Array = []    # 틈에서 나온 것: [제목, 설명, 색] 목록
 
-func _init(a, play_, mid_ := false) -> void:
+func _init(a, play_, mid_ := false, start_ := false) -> void:
 	app = a
 	play = play_
 	mid = mid_
+	start = start_
 	g = play.g
 	p = g.me
 	n_cards = int(g.dep.cards)
 	fork = mid and not g.rush and not g.test_tb
-	choices = g.roll_upgrades(p, n_cards, 0, _loot())
+	choices = g.roll_start(p, n_cards) if start else g.roll_upgrades(p, n_cards, 0, _loot())
 	app.snd.duck(true)
 
 ## 방금 쓰러뜨린 구역 보스 (그 보스의 카드가 한 장 더 나온다). 구역 중간·최종 구역은 없다
@@ -109,7 +111,7 @@ func update(dt: float) -> void:
 		app.snd.play("pop")
 		return
 	# 다시 뽑기·제외 (첫 고르기에서만. Q 다시 뽑기, E 제외)
-	if stage == "pick" and p.rerolls > 0 and (inp.tapped(REROLL_BTN) or inp.key_hit(KEY_Q)):
+	if stage == "pick" and not start and p.rerolls > 0 and (inp.tapped(REROLL_BTN) or inp.key_hit(KEY_Q)):
 		p.rerolls -= 1
 		salt += 1
 		banning = false
@@ -117,7 +119,7 @@ func update(dt: float) -> void:
 		sel = 0
 		app.snd.play("select")
 		return
-	if stage == "pick" and p.banish > 0 and (inp.tapped(BANISH_BTN) or inp.key_hit(KEY_E)):
+	if stage == "pick" and not start and p.banish > 0 and (inp.tapped(BANISH_BTN) or inp.key_hit(KEY_E)):
 		banning = not banning
 		app.snd.play("pop")
 		return
@@ -293,6 +295,16 @@ func _wait() -> void:
 		return
 	for q in g.players:
 		if not q.gone and int(q.get_meta("chose", -1)) != g.pick_n: return
+	if start:
+		g.resume_start()
+		play.pump_out()
+		_close()
+		return
+	# 다음 일반 구역은 둘 중에서 고른다 (코옵은 호스트가 고른다. 보스 러시는 무작위)
+	if not mid and not g.rush and g.zone < C.ZONES - 1:
+		app.pop()
+		app.push(load("res://game/scenes/zonepick.gd").new(app, play))
+		return
 	# 마지막 일반 구역 뒤: 히든 세계가 열려 있으면 갈림길에서 고른다 (코옵은 호스트가 고른다)
 	if not mid and g.zone == C.ZONES - 1:
 		var opts: Array = preload("res://game/content/index.gd").hidden_open(app.save.d, g.run_worlds, play.coop, g.rush)
@@ -313,9 +325,10 @@ func _close() -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.9)
-	ui.text("숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
+	ui.text("출발 준비" if start else "숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
 	var por: Dictionary = app.assets.chars[p.look].portraits
 	var say := "힘이 하나 더 깨어나려 해. 어느 걸로 할까?"
+	if start: say = "떠나기 전에 하나만 챙겨 가자."
 	if stage == "fork": say = "길이 갈라져 있어. 어느 쪽으로 갈까?"
 	elif stage == "result": say = "틈에서 무언가 나왔어."
 	elif stage == "extra": say = {"forge": "어느 걸 더 벼려 볼까?", "trade": "목숨 하나와 바꾸는 거야. 신중하게 고르자."}.get(way, "대가는 치렀어. 하나 더 고르자.")
@@ -331,7 +344,7 @@ func draw(c: CanvasItem) -> void:
 		ui.text(ui.wrap("기다리는 중…" if picked else say, C.W - 132), 116, 82)
 	if picked:
 		var wt := "상대가 고르는 중…" if play.coop else ""
-		if play.coop and g.mode == "guest" and not mid and g.zone == C.ZONES - 1: wt = "호스트가 고른 뒤 갈림길을 정합니다…"
+		if play.coop and g.mode == "guest" and not mid and not start and not g.is_final and (not g.rush or g.zone == C.ZONES - 1): wt = "호스트가 고른 뒤 다음 구역을 정합니다…"
 		ui.text(wt, C.W / 2, 260, {"align": "center", "color": Color("b8a8c8")})
 		return
 	if stage == "fork":
@@ -340,11 +353,11 @@ func draw(c: CanvasItem) -> void:
 	if stage == "result":
 		_draw_result()
 		return
-	var head := "강화를 하나 고르세요"
+	var head := "출발할 때 지닐 고유 강화를 하나 고르세요" if start else "강화를 하나 고르세요"
 	if banning: head = "이 판에서 뺄 카드를 누르세요"
 	elif stage == "extra": head = {"forge": "대장간: 단계를 올릴 카드를 고르세요", "trade": "교환소: 고르면 목숨이 하나 줄어듭니다"}.get(way, "위험한 거래: 강화를 하나 더 고르세요")
 	ui.text(head, C.W / 2, 97 if _tall() else 152, {"size": "s", "align": "center", "color": Color("ff8a7a") if banning else Color("b8a8c8")})
-	if stage == "pick" and not g.dep.noreroll:
+	if stage == "pick" and not start and not g.dep.noreroll:
 		ui.button(REROLL_BTN, "다시 뽑기 (%d)" % p.rerolls, false, {"size": "s", "color": Color("8a7a9a")} if p.rerolls <= 0 else {"size": "s"})
 		ui.button(BANISH_BTN, ("취소" if banning else "제외 (%d)" % p.banish), banning, {"size": "s", "color": Color("8a7a9a")} if p.banish <= 0 else {"size": "s"})
 	if stage == "extra" and way in ["forge", "trade"]: ui.button(BACK_BTN, "돌아가기", false, {"size": "s"})

@@ -1,6 +1,140 @@
 {
- "_doc": "시오리 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "underworld",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "enju": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "시오리. 판관이, 무서우면 돌아와도 된다고, 했는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "들었나. 무섭지 않은 것은 아니다. 할 일이 남았을 뿐이다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "잃어버린 혼들은, 여기 있어. 다 섞여서, 조용해."
+     },
+     {
+      "who": "me",
+      "face": "serious",
+      "text": "돌려다오. 기다리는 이들이 있다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "너를 기다리는 판관도, 언젠가 죽어. 다시 태어나면, 너를 몰라."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……알고 있다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그렇게 울면서, 붙잡았는데. 그것도, 다 잊어버려."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 안 잊어. 판관도, 너도, 안 죽어. 두고 가는 일도, 없어."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "그 말에는 흔들리는군. 판관님은 누가 죽는 것을 제일 싫어하시니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하지만 돌아가면 하루 종일 놀아 드리기로 했다. 판관님은 그 하루를 기다리고 계신다."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "나중에 잊으셔도 된다. 그날 즐거우시면 나는 그것으로 됐다."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "섞이면 그 하루도 없다. 비켜라. 약속에 늦는다."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 다들, 깨어나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다들 천천히 일어나라. 서두르면 넘어진다. ……모두 무사하군."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "저 애들, 돌아가도, 또 헤어지는데. 왜 웃어?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "집에 가니까 웃는다. 그게 전부다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는, 갈 데가 없어서, 몰랐어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "판관님은 심심하면 심심하다고 우신다. 체면이 안 서서 곤란한데, 그러면 다들 하던 일을 놓고 달려간다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "울면, 와 줘?"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "온다. 나도 번번이 그렇게 붙잡혔다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나도, 심심했어. 아주, 많이."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "그럼 판관님께 말씀드리마. 놀 사람이 늘었다고 좋아하실 거다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "벌은, 안 줘? 다들, 가둬 놨는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저 혼들에게 사과하라고는 하실 거다. 그건 해야 한다."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "할게. 하늘도, 닫을게. 너는, 놀러 가."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -446,63 +580,348 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "lingling",
-   "face": "laugh",
-   "text": "시오리! 진짜 왔다! 안 다쳤어? 어디 봐!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "멀쩡하다. 그만 돌려라. 어지럽다."
-  },
-  {
-   "who": "enju",
-   "face": "pout",
-   "text": "늦었느니라! 본관이 얼마나 걱정, 아니, 일이 얼마나 밀렸는지 아느냐!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "다녀왔습니다, 판관님. 균열은 막았습니다. 끌려간 혼들도 돌아오고 있습니다."
-  },
-  {
-   "who": "enju",
-   "face": "pout",
-   "text": "혼은 천천히 와도 된다. 그대가 돌아왔으면 됐느니라. 으아앙!"
-  },
-  {
-   "who": "me",
-   "face": "soft",
-   "text": "울지 마십시오. 약속대로 돌아왔습니다."
-  },
-  {
-   "who": "lingling",
-   "face": "pout",
-   "text": "판관님, 저도 울려고 했는데 먼저 울면 어떡해요!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "둘 다 그만 울어라. ……아니, 울지 마십시오."
-  },
-  {
-   "who": "enju",
-   "face": "smug",
-   "text": "흠. 내일은 휴일로 하겠다. 시오리가 하루 종일 놀아 주어야 하느니라!"
-  },
-  {
-   "who": "lingling",
-   "face": "laugh",
-   "text": "좋아요! 셋이서 놀아요!"
-  },
-  {
-   "who": "me",
-   "face": "soft",
-   "text": "알겠습니다. 저도, 쉬고 싶었습니다."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "report",
+    "at": "underworld",
+    "map": "enju",
+    "late": true,
+    "unless": [
+     "enju"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 판관청",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다녀왔습니다, 판관님. 보고드리겠습니다."
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "오, 왔느냐. 본관은 하나도 걱정하지 않았느니라. 어서 말하여라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "끌려간 혼은 모두 돌아오고 있습니다. 빠진 이름은 없습니다."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "음. 잘하였다. ……다친 데는."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "없습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그럼 왜 왼팔을 뒤로 숨기느냐."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "조금 베였습니다. 보고드릴 만한 일은 아닙니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "바보야! 그게 제일 먼저 할 보고잖아! 으아앙!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "판관님. 밖에서 야차와 나찰이 듣습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "들으라고 해! 본관이 가라고 해서 그대가 다쳤잖아. 명령서를 도로 뺏고 싶은 걸 몇 번이나 참았는지 아느냐!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "명이 없었어도 갔을 겁니다. 판관님 탓이 아닙니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그럼 이제 본관이 가지 말라고 하면 안 갈 것이냐?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그건 약속드리기 어렵습니다. 대신 다치면 숨기지 않겠습니다."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "……그거면 되었다. 이리 와서 앉아라. 약은 본관이 발라 줄 것이니라."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "예. 그럼 살살 부탁드립니다. 사실은 꽤 아픕니다."
+     }
+    ]
+   },
+   {
+    "id": "gate",
+    "at": "underworld",
+    "late": true,
+    "when": [
+     "enju"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 저승 문 앞",
+    "lines": [
+     {
+      "who": "yaksha",
+      "face": "base",
+      "text": "시오리다! 판관님, 시오리 왔습니다!"
+     },
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "소란 떨지 마라, 야차. 본관은 씩씩하게 기다린다고 하지 않았느냐."
+     },
+     {
+      "who": "yaksha",
+      "face": "base",
+      "text": "여기서 꼼짝도 안 하셨어. 밥도 문 앞에서 드셨다."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "다녀왔습니다, 판관님. 늦어서 죄송합니다."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "늦지 않았다. ……시오리. 본관이 줄곧 생각한 것이 있느니라."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "말씀하십시오."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "그때 본관이 이겼으면 그대는 못 갔을 것이다. 그럼 저 혼들은 아직도 집에 못 왔겠지."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "본관이 고집을 부려서 저 이들이 다 못 올 뻔했단 말이야. 그게 무서웠느니라."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "저는 붙잡아 주셔서 고마웠습니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "거짓말. 귀찮았으면서."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "아닙니다. 위에서 힘들 때마다 그 생각을 했습니다. 저렇게까지 붙잡으셨으니 꼭 돌아가야 한다고."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "으, 으아앙! 끝까지 씩씩하게 있으려고 했는데!"
+     },
+     {
+      "who": "yaksha",
+      "face": "base",
+      "text": "아이고, 나도 눈물 나네!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "다 우셨으면 들어가시지요. 저녁도 문 앞에서 드실 겁니까."
+     },
+     {
+      "who": "enju",
+      "face": "base",
+      "text": "오늘은 안에서 먹겠다. 그대가 옆에 앉으면."
+     }
+    ]
+   },
+   {
+    "id": "stall",
+    "at": "underworld",
+    "cap": "다음 날, 묘지 앞 만두 가게",
+    "lines": [
+     {
+      "who": "lingling",
+      "face": "pout",
+      "text": "나 짐 다 싸 놨었어. 오늘까지 안 오면 진짜 데리러 가려고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하루만 늦었어도 길이 엇갈렸겠군."
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "근데 안색이 왜 그래? 돌아오자마자 또 밤새 일했지."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "돌아온 혼들을 집 앞까지 데려다주었다. 식구들이 많이 울더군."
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "그건 좋아서 우는 거잖아. 근데 너는 왜 그런 얼굴이야."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "링링. 나는 이 일이 힘들다."
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "……어?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "매일 누가 우는 것을 본다. 오래 했는데도 익숙해지지 않는다. 너한테 말한 적은 없었지."
+     },
+     {
+      "who": "lingling",
+      "face": "pout",
+      "text": "왜 이제 말해! 나는 네가 하나도 안 힘든 줄 알았잖아!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "말해도 달라지는 게 없다고 생각했다."
+     },
+     {
+      "who": "lingling",
+      "face": "base",
+      "text": "달라지지. 이제 내가 알잖아. 네가 그 얼굴로 오면 아무것도 안 묻고 만두부터 시킬 거야."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "그건, 좋군."
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "그럼 지금 시킨다! 여기 매운 걸로 두 판이요!"
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "한 판은 안 매운 것으로 해라. ……부탁이다."
+     }
+    ]
+   },
+   {
+    "id": "holiday",
+    "at": "underworld",
+    "map": "enju",
+    "cap": "며칠 뒤, 시오리의 휴일",
+    "lines": [
+     {
+      "who": "enju",
+      "face": "smug",
+      "text": "오늘은 본관이 사신이고 시오리가 판관이니라! 링링은 망자를 하여라!"
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "저 망자 잘해요! 진짜니까!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "판관님, 제가 그 자리에 앉는 것은 법도에 어긋납니다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "놀이란 말이야! 오늘은 하루 종일 놀기로 했잖아!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……앉겠습니다. 망자는 죄를 말해라."
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "어제 판관님 경단을 몰래 먹었습니다!"
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그거 그대였느냐! 본관은 야차인 줄 알고 혼냈잖아!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "판결한다. 링링은 경단을 두 배로 갚고, 사신은 야차에게 사과해라."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "본관도 벌을 받느냐?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "사신은 들을 말이 하나 더 있다. 요즘 밤마다 일어나 내 방에 불이 켜져 있는지 보고 가더군."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그, 그건, 또 어디 갔을까 봐……."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "이제 푹 자도 된다. 떠날 일이 생기면 자는 것을 깨워서라도 먼저 말하겠다."
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "그거 판결이냐, 약속이냐."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "약속입니다, 판관님."
+     },
+     {
+      "who": "lingling",
+      "face": "laugh",
+      "text": "판관님 또 운다! 시오리가 울렸다!"
+     },
+     {
+      "who": "enju",
+      "face": "pout",
+      "text": "안 운다! 다음은 본관이 망자를 할 것이니라! 시오리는 계속 거기 앉아 있거라!"
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

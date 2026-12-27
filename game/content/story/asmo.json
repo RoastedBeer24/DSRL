@@ -1,6 +1,140 @@
 {
- "_doc": "아스모 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "library",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "astrea": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 그 사람을, 이기고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "봤어? 조심해서 다녀오라고 했어! 장서 관리라고 우기면서!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 사람, 안 자. 서가 앞에 서서, 하늘만 봐."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "또? 자고 있으라고 했는데. 그러다 진짜 쓰러져."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 안 지쳐. 너를 가둘 일도, 없어. 둘이, 계속 같이 있어."
+     },
+     {
+      "who": "me",
+      "face": "lewd",
+      "text": "너 말 되게 잘한다. 꼬시는 건 원래 내가 하는 건데."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 넘어와?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아니. 나 오늘 처음으로 걔가 나 걱정하는 거 봤단 말이야. 다칠까 봐, 나를."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하나가 되면 다칠 일도 없잖아. 그럼 걱정도 안 해 줄 거 아니야. 이제 겨우 시작인데."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "걱정하는 사람은, 아파. 지금도."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "……그렇지. 그러니까 빨리 가야 돼. 내가 멀쩡하게 돌아가야 걔가 자."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "비켜 줘. 하늘 닫고 가서, 그 애 재울 거야."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 너, 하나도 안 다쳤어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "일부러 조심했어. 다쳐서 가면 걔 또 밤새 책 뒤질 거거든."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "싸우면서도, 그 사람 생각만 해?"
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "응. 너한테는 좀 미안하네. 집중 안 해서."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "괜찮아. 나도, 갖고 싶어졌어. 기다려 주는 사람."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "너는 아무도 없어?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "가까이 오면, 다 섞여 버려. 그래서, 못 와."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "멀리서 기다려 주면 되지. 내가 해 줄게. 안 넘치고 잘 있나, 가끔 올려다볼게."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼 나도, 내려다봐도 돼?"
+     },
+     {
+      "who": "me",
+      "face": "lewd",
+      "text": "그럼. 대신 내 사서는 오래 보지 마. 그건 내 거야."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……그 사람은, 아직 아니라고 하던데."
+     },
+     {
+      "who": "me",
+      "face": "pout",
+      "text": "그런 건 안 알려 줘도 돼! 하늘이나 닫아!"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 닫을게. 가서, 재워."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "library": [
    {
@@ -436,68 +570,582 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "base",
-   "text": "나 왔어, 내 사서! 풀려난 애들도 줄줄이 데려왔고."
-  },
-  {
-   "who": "page",
-   "face": "smile",
-   "text": "와, 금서 서고가 다시 찼어요! 근데 다들 엄청 투덜거리시는데요."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "살살 데려왔는데. 두어 명은 좀 끌고 왔지만."
-  },
-  {
-   "who": "astrea",
-   "face": "base",
-   "text": "봤습니다. 다친 곳은 없습니까?"
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "방금 내 걱정부터 했어? 페이지, 너도 들었지?"
-  },
-  {
-   "who": "page",
-   "face": "flustered",
-   "text": "저, 저는 책 정리하러 갈게요!"
-  },
-  {
-   "who": "astrea",
-   "face": "base",
-   "text": "도와주셔서 감사합니다. 덕분에 일찍 끝났어요."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "그럼 상은? 약속한 거 있잖아. ㅁㅁ."
-  },
-  {
-   "who": "astrea",
-   "face": "base",
-   "text": "약속한 기억이 없습니다."
-  },
-  {
-   "who": "me",
-   "face": "pout",
-   "text": "치사해. 그럼 옆에 앉는 건?"
-  },
-  {
-   "who": "astrea",
-   "face": "smile",
-   "text": "……차 한 잔 마실 동안만입니다."
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "응. 아주 천천히 마실게."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "library",
+    "late": true,
+    "unless": [
+     "astrea"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 도서관 문 앞",
+    "lines": [
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "아스모! 거기 서세요! 이번에는 놓치지 않겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "잠깐, 잠깐. 책 내려놔. 나 안 도망가. 지금 내 발로 들어가는 길이잖아."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "뒤에 있는 분들은 누굽니까."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네가 찾던 애들. 다 데려왔어. 하늘도 막고 왔고."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……전부요? 혼자서요?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응. 그러니까 너 이제 할 일 없어. 가서 자."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "도망칠 기회였을 텐데요. 왜 이런 일을 하신 겁니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너 요즘 잠도 못 자고 날아다녔잖아. 보기 싫었어. 그래서 갔어."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "저는 당신이 제일 멀리 달아난 줄 알았습니다. 그래서 당신부터 찾아다녔고요."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "나부터 찾았어? 제일 먼저?"
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "위험한 순서대로입니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "그래도 제일 먼저네."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "……아스모. 의심해서 미안합니다. 그리고 고맙습니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "이름도 불러 주고, 고맙다고도 하고. 한 번만 더 해 줘."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "오늘은 한 번만입니다. 들어오세요."
+     }
+    ]
+   },
+   {
+    "id": "back-astrea",
+    "at": "library",
+    "late": true,
+    "when": [
+     "astrea"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 도서관 문 앞",
+    "lines": [
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "나 왔어, 내 사…… 어. 자네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "문 앞에 앉아서 자면 어떡해. 목 아프게. 내 사서, 일어나. 들어가서 자."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……아스모? 언제 오셨습니까. 저는 자지 않았습니다."
+     },
+     {
+      "who": "me",
+      "face": "lewd",
+      "text": "잤어. 고개가 이만큼 내려가 있었는데. 나 기다리다가 잠든 거지?"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "장서가 하나 안 돌아와서 문을 못 닫았을 뿐입니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "그걸 기다렸다고 하는 거야."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "……다친 데는 없으십니까."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "없어. 하늘도 닫았고, 도망간 애들도 다 데려왔어. 그러니까 상 줘. 약속했잖아."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "그, 그 부분은 약속한 기억이 없습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그거 말고. 내일 점심까지 푹 자. 그게 내가 받을 상이야."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "그건 제가 받는 상 아닙니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "내가 받는 거야. 너 재우려고 하늘까지 닫고 왔거든."
+     },
+     {
+      "who": "me",
+      "face": "pout",
+      "text": "걱정 마. 안 들어가. 문밖에만 있을게. 진짜로."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "……그럼 부탁드리겠습니다. 누가 깨우러 오면 돌려보내 주세요."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "부탁이래. 나한테 부탁했어. 맡겨 줘. 아무도 못 들어가."
+     }
+    ]
+   },
+   {
+    "id": "book",
+    "at": "library",
+    "map": "asmo",
+    "late": true,
+    "cap": "이튿날 밤, 금서 서고",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "내 사서. 내 책 좀 펴 줘. 들어가려고. 나만 밖에 있으면 네가 곤란하잖아."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……스스로 들어가시겠다고요?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "여왕님도 바다의 신도 나 싫어하잖아. 내가 돌아다니면 욕은 네가 먹어. 그건 싫어."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "그런 생각을 하고 계셨습니까."
+     },
+     {
+      "who": "me",
+      "face": "pout",
+      "text": "나 생각 많이 해. 거의 다 네 생각이라 그렇지."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "대신 가끔 펴 봐 줘. 안에 혼자 있으면 심심해."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "……책은 펴 두겠습니다. 들어가고 나오는 건 당신이 정하세요. 멀리 가실 때는 말씀해 주시고요."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "안 덮어? 누가 보면 어쩌려고."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "제가 허락했다고 하겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "그러다 너 진짜 욕먹어."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "그 정도 말은 제가 듣겠습니다. 하늘을 막아 주신 분을 가둘 수는 없으니까요."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "……나 너 안아도 돼? 싫으면 안 할게."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "소매까지만입니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "소매. 응, 소매도 좋아."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "library",
+    "cap": "한 달 뒤, 도서관 열람실",
+    "lines": [
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "아스모 님! 저번에 골라 주신 책 읽고 엄청 울었어요! 또 골라 주세요!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "둘이 끝까지 못 만나는 거, 슬펐지. 이번엔 만나는 걸로 줄게."
+     },
+     {
+      "who": "page",
+      "face": "smile",
+      "text": "아스모 님, 반납된 책도 다 꽂으셨네요. 요즘 정말 열심히 하세요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그치? 내 사서한테 꼭 말해 줘. 두 번 말해 줘."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "아스모. 잠깐 시간 괜찮으십니까."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "왜, 왜? 책 거꾸로 꽂은 거라면 그거 문어야."
+     },
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "비밀이라고 했잖아요!"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "그 이야기는 나중에 듣겠습니다. 내일 하루 도서관을 쉬려고 합니다."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "전에 주신 꽃이 어디에 피는지 궁금해서요. 괜찮으시면 안내해 주시겠습니까."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "……둘이서? 밖에?"
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "싫으시면 지도만 그려 주셔도 됩니다."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "안 싫어! 갈래! 지금 갈래!"
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "내일입니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "내일. 응. 페이지, 나 내일 뭐 입고 가? 나 옷 이거밖에 없는데!"
+     },
+     {
+      "who": "page",
+      "face": "smile",
+      "text": "그대로 가셔도 될 것 같아요. 일찍 주무시기만 하세요."
+     }
+    ]
+   }
+  ],
+  "siferbia": [
+   {
+    "id": "back",
+    "at": "library",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁, 도서관 문 앞",
+    "lines": [
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "나 왔어, 내 사서! 도망간 애들 다 데려왔어. 하늘도 닫았고!"
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "아스모. 당신이 이분들을 전부……."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "……감사합니다. 그런데 시페르비아 씨도 나와 계신다고 들었습니다. 혹시 보셨습니까?"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "아, 언니? 언니는, 음. 못 봤는데."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "아스모."
+     },
+     {
+      "who": "me",
+      "face": "pout",
+      "text": "……봤어. 만났어. 너한테는 거짓말 못 하겠다."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "어디에 계십니까."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "말하면 책 들고 갈 거야? 언니 아무 짓도 안 했어. 맨 꼭대기에 앉아서 내려다보기만 했어."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "원초의 악마입니다. 그냥 둘 수는 없습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "내가 졌다는 얘기 듣고 걱정돼서 나온 거야. 아니라고 우기기는 했는데, 나는 알아."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "언니가 사고 치면 내가 책임질게. 내가 데려올게. 그러니까 잡지 마."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "……그 말씀까지 하시니, 제가 한번 만나 뵙겠습니다. 책은 두고 가지요. 그러고 나서 정하겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "고마워. 진짜 고마워. 언니 말투가 좀 그래도 화내지 마?"
+     }
+    ]
+   },
+   {
+    "id": "shelf",
+    "at": "high_shelf",
+    "cap": "다음 날, 높은 서가",
+    "lines": [
+     {
+      "who": "siferbia",
+      "face": "angry",
+      "text": "변태. 네 뒤에 그거 누구야. 왜 데려왔어. 오지 마. 거기 서."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "내 사서! 언니랑 얘기하고 싶대."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "여기 서 있겠습니다. 책도 두고 왔습니다."
+     },
+     {
+      "who": "siferbia",
+      "face": "pout",
+      "text": "……진짜 빈손이네. 무슨 속셈이야."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "한 가지만 여쭙겠습니다. 여기서 무엇을 하고 계십니까."
+     },
+     {
+      "who": "siferbia",
+      "face": "scorn",
+      "text": "앉아 있어. 앞으로도 앉아 있을 거야. 일어나기 귀찮으니까."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "그렇다면 됐습니다. 여기는 저희 서가의 맨 위 칸이니까요. 제자리에 계신 셈입니다."
+     },
+     {
+      "who": "siferbia",
+      "face": "base",
+      "text": "……뭐?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "안 잡아간다는 거야! 언니, 여기 있어도 된대!"
+     },
+     {
+      "who": "siferbia",
+      "face": "scorn",
+      "text": "누가 허락해 달랬어? 원래 내 자리야."
+     },
+     {
+      "who": "siferbia",
+      "face": "pout",
+      "text": "거기, 무서…… 사서. 너 저 변태한테 잘해 줘?"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "잘해 주었다고는 못 하겠습니다. 이제부터 그러려고 합니다."
+     },
+     {
+      "who": "siferbia",
+      "face": "angry",
+      "text": "울리면 가만 안 둬. 귀찮아도 내려갈 거야. 진짜로 내려갈 거야."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "기억해 두겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "언니이!"
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "library",
+    "cap": "보름 뒤, 도서관 창가",
+    "lines": [
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "언니? 내려왔네? 도서관에는 절대 안 온다며."
+     },
+     {
+      "who": "siferbia",
+      "face": "pout",
+      "text": "위에 볕이 너무 세. 잠깐 피하러 온 거야."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "어서 오세요, 시페르비아 씨. 차를 드릴까요."
+     },
+     {
+      "who": "siferbia",
+      "face": "scorn",
+      "text": "거기 놔. 가까이 오지 말고."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "네, 여기 두겠습니다. 아스모는 요즘 책을 제자리에 잘 꽂습니다."
+     },
+     {
+      "who": "siferbia",
+      "face": "base",
+      "text": "쟤가? 하나 시키면 10번은 칭찬해 달라고 하지."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "어떻게 아셨습니까. 한 권 꽂을 때마다 저를 부르십니다."
+     },
+     {
+      "who": "siferbia",
+      "face": "scorn",
+      "text": "옛날부터 그래. 못 들은 척해. 그래도 부르면 한 번 봐 줘. 그럼 조용해져."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "도움이 됩니다. 적어 두겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "pout",
+      "text": "나 여기 있거든? 둘이 왜 내 흉을 봐?"
+     },
+     {
+      "who": "siferbia",
+      "face": "base",
+      "text": "흉 아니야. 사실이야."
+     },
+     {
+      "who": "me",
+      "face": "surprised",
+      "text": "잠깐만. 지금 언니랑 내 사서가 친해진 거야? 나 때문에?"
+     },
+     {
+      "who": "siferbia",
+      "face": "angry",
+      "text": "안 친해! ……차 식었잖아. 다시 따라 줘."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "네. 아스모도 앉으세요. 세 잔 우렸습니다."
+     },
+     {
+      "who": "me",
+      "face": "shy",
+      "text": "응. 나 가운데 앉을래."
+     }
+    ]
+   }
+  ]
+ },
  "karakasa": {
   "meet": [
    {
@@ -929,7 +1577,13 @@
    {
     "who": "me",
     "face": "pout",
-    "text": "책으로 돌아가래."
+    "text": "책으로 돌아가래.",
+    "met": {
+     "astrea": {
+      "face": "shy",
+      "text": "책으로 돌아가래. 근데 조심해서 다녀오라고도 했어."
+     }
+    }
    },
    {
     "who": "boss",

@@ -91,11 +91,25 @@ func _init() -> void:
 	for c in Content.characters():
 		var bn: String = Shop.burst_name(c)
 		chk("컷인 버스트 이름", bn, ui.fit(bn, 128.0, ["l", "m"]), 128.0)
+	_lab()
 	_screens()
 	for b in bad: print(b)
 	print("넘침 %d" % bad.size())
 	Content.release()
 	quit()
+
+## 시험장 (scenes/lab.gd): 카드 이름은 단계 칸 앞까지, 머리 줄 한 줄, 효과는 재료 줄까지 네 줄
+func _lab() -> void:
+	for ch in Content.characters() :
+		var all: Array = ch.upgrades() + Content.common_upgrades() + Loot.list()
+		for u in all:
+			if u.get("instant", false): continue
+			chk("시험장 카드 이름", u.name, "s", 200.0)
+			chk("시험장 카드 머리", "%s  ·  %s" % [u.get("branch", ""), u.name], "s", C.W - 32.0)
+			for lv in range(1, int(u.max) + 1):
+				var ds: String = str(u.desc.call(lv))
+				if u.has("evo"): ds += "\n재료: " + " + ".join(u.evo.map(func(m): return all.filter(func(v): return v.id == m)[0].name)) + " (함께 채워짐)"
+				if ui.wrap(ds, C.W - 32, "s").count("\n") > 3: bad.append("시험장 카드 설명 다섯 줄 이상: %s %s %d" % [ch.name, u.name, lv])
 
 ## 진화 안내 줄 "★ 처형: 날 선 기운 2/3 + 마무리 0/1  >" 이 카드 폭 안인지
 func _evo_lines(l: Array) -> void:
@@ -141,10 +155,11 @@ func _screens() -> void:
 		# 강화 화면 머리 상자 이름
 		chk("강화 화면 이름", c.name, "s", C.W - 132.0)
 		# 대화 (dialogue.gd): 보통 글씨 폭 C.W-32 로 4줄, 넘치면 작은 글씨 5줄까지
-		var md: Array = [Story._doc(c.id).get("_met_boss", "-")]   # 어떤 보스를 먼저 쓰러뜨린 판의 대사까지
 		for bid in _story_bosses(c.id):
 			for sc in _story_scenes(c.id, bid):
-				for l in Story.lines(c.id, bid, sc) + Story.lines(c.id, bid, sc, md):
+				var all: Array = Story.lines(c.id, bid, sc)
+				for k in Story.met_any(c.id, bid): all += Story.lines(c.id, bid, sc, [k])   # 어떤 보스를 먼저 쓰러뜨린 판의 대사까지
+				for l in all:
 					var n: int = ui.wrap(l.text, C.W - 32.0, "m").count("\n") + 1
 					if n > 4:
 						var ns: int = ui.wrap(l.text, C.W - 32.0, "s").count("\n") + 1
@@ -158,7 +173,10 @@ func _screens() -> void:
 				continue
 			# 구역 입장 대화는 대화 상자와 같은 기준
 			for l in Story.zone_lines(c.id, wid): _fit_talk(l)
-		for l in Story.ending(c.id) + Story.ending(c.id, md): _fit_talk(l)
+		for last in Story.ending_bosses(c.id):
+			for s in Story.ending_all(c.id, last):
+				chk("후일담 작은 글 %s" % s.id, s.cap, "s", C.W - 20.0)
+				for l in s.lines: _fit_talk(l)
 	# 결과: 고른 강화 (4구역 × 2번을 가장 긴 이름으로) 가 단추 위까지
 	var picks: Array = []
 	for i in 8: picks.append(longest_up)

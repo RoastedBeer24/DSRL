@@ -1,6 +1,243 @@
 {
- "_doc": "토비 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "aurora",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "sigri": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "토비. 그 문, 열렸구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "시그리네 문? 응. 근데 너지? 밤마다 시그리한테 거짓말한 거."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "새어 나간, 목소리야. 그 애가, 제일 듣고 싶어 하던 말이, 됐어."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "시그리는 그 말 믿고 한 달 반이나 문 앞에만 서 있었어. 웃지도 않고!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "또, 닫힐지도 몰라. 겨울은, 계속 오니까. 무서우면, 다들, 닫아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그건 나도 좀 무서워. 다음에 갔는데 또 안 열리면 어떡하지, 싶고."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "하나가 되면, 닫을 문이, 없어. 너는, 늘 안에 있는 거야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "근데 시그리가 나 보내면서 그랬어. 문은 열어 두겠다고."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "그렇게 속아 놓고, 또 열어 둔다고 한 거야. 그게 걔한테 얼마나 어려운 건데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그러니까 나 빨리 가야 해. 문 열어 두면 성 안이 엄청 춥단 말이야!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 서둘러야겠네. 봐주지는, 않을게."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 너, 정말, 서둘렀네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하아, 하아. 말했잖아. 지금도 성 안에 눈 들어가고 있을걸."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 문지기, 나를, 미워하지."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아니. 걔는 속은 것도 자기 탓이라고 할 거야. 그래서 내가 대신 화내는 거고."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "미안해. 무섭게 하려던 게, 아니었어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 그 목소리부터 거둬 줘. 시그리한테도, 다른 애들한테도 다시는 안 들리게."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 하늘이랑, 같이 거둘게. 성 안, 추우면, 안 되니까."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "진짜지? 고마워! 그럼 나 간다!"
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "어, 다리에 힘이 안 들어가. 잠깐만. 조금만 앉았다 갈게."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "앉아. 그동안은, 내가, 바람 막아 줄게."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "응. 숨만 돌리고 바로 뛸 거야!"
+     }
+    ]
+   }
+  },
+  "skadi": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "눈밭을, 건너왔네. 그 사냥꾼이, 보내 줬구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너 스카디 알아? 스카디는 지금도 거기서 겨울 막고 있어. 그러니까 빨리 끝내야 해!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "알아. 매일, 보였어. 하루도, 안 쉬더라."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "하나가 되면, 겨울도 없어. 그 사람, 내일부터, 안 나가도 돼."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "진짜? 그건 좋겠다. 스카디 엄청 지쳤거든. 말은 안 해도 다 보여."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 그렇게 하자."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "잠깐만. 근데 다 하나가 되면 성채도 없어지는 거잖아. 시그리도, 나도, 설원도."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 스카디는 여태 뭘 지킨 게 돼? 하나도 안 남는데?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "안 지켜도, 되는 거야."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "싫어! 나는 스카디가 성채에 와서 따뜻한 거 먹고 푹 잤으면 좋겠단 말이야!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "금방 끝낸다고 했어. 스카디 기다리니까, 간다!"
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 금방, 끝났네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하아, 이게 금방이야? 나 중간에 몇 번이나 못 일어나는 줄 알았는데!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "겨울은, 하늘을 닫아도, 안 없어져. 너무 오래, 박혀 있었어."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "그럼 스카디는 계속 막아야 해?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 그래도, 부풀리던 건, 거둘게. 조금은, 가벼울 거야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "조금이면 돼! 나머지는 우리가 교대로 하면 되니까!"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "교대. 그 사람이, 자리를, 비켜 줄까?"
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "안 비켜 주면 옆에 앉아 있지 뭐! 나 그런 거 잘해!"
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "좋겠다. 옆에, 앉아 주는 사람."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "너도 심심했구나. 오늘은 안 되고, 다음에 오면 오래 앉아 있을게. 진짜로."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 가. 눈밭까지, 바람은, 재워 둘게."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -401,68 +638,435 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "laugh",
-   "text": "다녀왔어! 시그리, 문 열려 있네!"
-  },
-  {
-   "who": "sigri",
-   "face": "base",
-   "text": "이제 닫아 둘 이유가 없다. 다친 데는 없나."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "하나도 없어! 균열도 다 막았어!"
-  },
-  {
-   "who": "sigri",
-   "face": "base",
-   "text": "잘했다. 네가 해낼 줄은, 솔직히 몰랐다."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "뭐야, 못 믿었어?"
-  },
-  {
-   "who": "sigri",
-   "face": "base",
-   "text": "걱정했다는 뜻이다."
-  },
-  {
-   "who": "me",
-   "face": "laugh",
-   "text": "헤헤. 겨울은? 이제 안 심해지는 거지?"
-  },
-  {
-   "who": "sigri",
-   "face": "base",
-   "text": "스카디가 남은 것을 막고 있다. 바람이 눈에 띄게 약해졌다."
-  },
-  {
-   "who": "yeti",
-   "face": "base",
-   "text": "토비! 하늘 맞춰지는 거 봤어! 놀자!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "미안, 밀린 편지부터 돌리고! 길이 다시 열려서 갖다줄 게 산더미야."
-  },
-  {
-   "who": "sigri",
-   "face": "base",
-   "text": "오늘은 쉬어라. 연회를 연다."
-  },
-  {
-   "who": "me",
-   "face": "laugh",
-   "text": "연회? 그럼 편지는 내일!"
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "gate",
+    "at": "aurora",
+    "map": "sigri",
+    "late": true,
+    "unless": [
+     "sigri"
+    ],
+    "cap": "하늘이 닫힌 날 밤, 성문 앞",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "시그리! 나야, 토비! 하늘 닫고 왔어! 문 열어 줘!"
+     },
+     {
+      "who": "sigri",
+      "face": "angry",
+      "text": "그대였나. 저 하늘을 닫은 것이."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "응! 여기서도 보였구나!"
+     },
+     {
+      "who": "sigri",
+      "face": "angry",
+      "text": "무슨 짓을 했는지 아는가. 저것이 겨울을 막고 있었다. 이제 이 성은 얼어붙는다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아니야. 겨울 막은 건 스카디야. 설원에 매일 나가 있어. 배달하면서 계속 봤어."
+     },
+     {
+      "who": "sigri",
+      "face": "angry",
+      "text": "그럴 리 없다. 밤마다 분명히 들었다. 저 균열이 우리를 지켜 준다고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "지금도 들려?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "……안 들린다. 하늘이 닫힌 뒤로, 아무 소리도."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "시그리, 나 다리가 후들거려. 누가 맞는지는 들어가서 따지면 안 돼?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "기다려라. 지금 연다."
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "떨고 있군. 이리 와라, 불 앞으로."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "나 저번에도 왔어. 그 저번에도 두드렸고. 대답도 안 해 줬잖아."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "들었다. 그대인 줄 알면서 열지 않았다. 미안하다, 토비."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "진짜 서운했어. 수프 두 그릇 줘. 그럼 좀 풀릴 것 같아."
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "냄비째 가져오마."
+     }
+    ]
+   },
+   {
+    "id": "gate-sigri",
+    "at": "aurora",
+    "map": "sigri",
+    "late": true,
+    "when": [
+     "sigri"
+    ],
+    "cap": "하늘이 닫힌 날 밤, 성문 앞",
+    "lines": [
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "다녀왔어! 와, 진짜 활짝 열어 놨네! 안에까지 눈이 쌓였어!"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "왔는가. 열어 둔다고 했으니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "시그리, 설마 그때부터 계속 여기 서 있었어? 눈썹까지 얼었는데?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "열린 문에는 지키는 자가 있어야 한다."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "문만 열어 두면 되지, 왜 네가 같이 얼고 있어!"
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "서 있으니 보이는 것이 있더군. 저 앞 설원에 스카디가 있었다."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "닫아 두었을 때는 몰랐다. 이렇게 가까운 줄."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그래서? 가서 말은 해 봤어?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "했다. 내일부터 성채에서도 사람을 내겠다고. '늦었다' 하더군."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "그거 엄청 좋아하는 거야! 싫으면 대답도 안 하거든!"
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "그런가. 그대한테 물어볼 것이 많군. 다친 데는 없나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "없어. 근데 다리가 좀 이상해. 다 와서 안 움직이네."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "업혀라. 눈보라에서 데려올 때도 이랬다."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "그때는 무서워서 울었는데. 지금은 그냥 졸려."
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "자도 된다. 안에 들어가면 깨우마."
+     }
+    ]
+   },
+   {
+    "id": "snow",
+    "at": "aurora",
+    "map": "skadi",
+    "late": true,
+    "unless": [
+     "skadi"
+    ],
+    "cap": "다음 날 저녁, 설원",
+    "lines": [
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "스카디! 배달이야! 성채 수프! 식기 전에 얼른 먹어!"
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "식기는 네가 들고 있지 않나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "응? 식기? 그릇? 어…… 아! 식기!"
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "푸하하! 스카디, 지금 농담한 거야? 진짜로?"
+     },
+     {
+      "who": "skadi",
+      "face": "soft",
+      "text": "알아들었군. 두 번은 안 한다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하늘 닫혔는데 좀 어때? 바람은 약해졌어?"
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "약해졌다. 없어지지는 않았다. 저주는 그대로다."
+     },
+     {
+      "who": "me",
+      "face": "teary",
+      "text": "그럼 오늘도 밤새 서 있을 거야? 시그리가 사람 보냈다며."
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "돌려보냈다. 한나절 만에 발이 얼더군."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 내가 볼게! 나는 눈밭에서 뛰는 게 일이잖아. 바람 세지면 바로 깨울게."
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "토끼한테 맡길 일이 아니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하늘도 닫고 왔는데? 딱 한숨만 자. 스카디 아까 서서 졸고 있었어. 다 봤어."
+     },
+     {
+      "who": "skadi",
+      "face": "soft",
+      "text": "……한 시간이다. 늑대를 옆에 두마."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "응! 잘 자, 스카디!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "얘들아, 조용조용. 우리 아침에 깨우자."
+     }
+    ]
+   },
+   {
+    "id": "hall",
+    "at": "aurora",
+    "map": "sigri",
+    "late": true,
+    "when": [
+     "skadi"
+    ],
+    "cap": "다음 날 저녁, 성채",
+    "lines": [
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "왔다! 시그리, 스카디 왔어! 진짜로 밥 먹으러 왔어!"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "앉아라. 설원은 누가 보고 있지."
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "고래."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "교대는."
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "자정."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저기, 둘 다. 밥 먹을 때만이라도 일 얘기 안 하면 안 돼?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "그럼 무슨 이야기를 하지?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아무거나! 맛있다든가, 춥다든가!"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "간이 세군."
+     },
+     {
+      "who": "skadi",
+      "face": "base",
+      "text": "그렇군."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "그거야! 둘 다 지금 엄청 잘하고 있어!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어, 스카디? 숟가락 들고 자는 거야?"
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "깨우지 마라. 자정 교대는 내가 나간다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "깨면 뭐라고 해?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "근무표가 바뀌었다고 해라. 그러면 알아듣는다."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "aurora",
+    "cap": "보름 뒤, 성문 앞",
+    "lines": [
+     {
+      "who": "yeti",
+      "face": "base",
+      "text": "토비, 이거! 엘리한테 갖다줘! 내가 만든 눈사람이야!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "와, 귀엽다! 근데 이거 숲까지 가면 녹을 텐데?"
+     },
+     {
+      "who": "yeti",
+      "face": "base",
+      "text": "녹아? ……그럼 못 보내는 거야?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아니! 배달부가 못 갖다주는 게 어디 있어. 잠깐만, 생각 좀 하고."
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "상자에 얼음을 채워라. 바닥에 톱밥도 깔고."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "시그리가 그런 걸 어떻게 알아?"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "술을 그렇게 들여온다."
+     },
+     {
+      "who": "yeti",
+      "face": "base",
+      "text": "시그리 님 천재다!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "좋아! 상자에 넣고 하루 만에 뛰면 돼! 루카 편지도 있고, 무명객은 만나면 주고!"
+     },
+     {
+      "who": "sigri",
+      "face": "base",
+      "text": "숲까지는 이틀이다. 밤에는 쉬어라."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "알았어, 알았어! 이틀!"
+     },
+     {
+      "who": "yeti",
+      "face": "base",
+      "text": "엘리가 뭐라고 하는지 꼭 들려줘야 해! 표정까지 다!"
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "응! 똑같이 흉내 내 줄게! 그럼 다녀올게!"
+     },
+     {
+      "who": "sigri",
+      "face": "soft",
+      "text": "다녀와라. 저 표정을 보니 하루 만에 뛸 모양이군."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

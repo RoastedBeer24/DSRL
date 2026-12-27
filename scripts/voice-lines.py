@@ -16,7 +16,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
             who = char if l['who'] == 'me' else (boss or l['who'])
             v = voices.get(who, {})
             lid = f'{char}-{prefix}-{i + 1:02d}'
-            for k, x in [(lid, l)] + ([(lid + '-met', l['met'])] if 'met' in l else []):   # met: 어떤 보스를 먼저 쓰러뜨린 판의 대사
+            for k, x in [(lid, l)] + [(f'{lid}-met-{b}', m) for b, m in l.get('met', {}).items()]:   # met: 어떤 보스를 먼저 쓰러뜨린 판의 대사
                 rows.append([k, v.get('name', who), v.get('voice_id', ''), x['face'], x['text'],
                              'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', k + '.mp3')) else ''])
     def add_boss(boss, scenes, tail=''):
@@ -25,12 +25,12 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
         for i, ls in enumerate(scenes.get('shift', [])): add(f'{boss}-shift{i + 1}{tail}', ls, boss)
     for w, ls in doc.get('_zones', {}).items():
         if isinstance(ls, list): add(f'zone-{w}', ls)
-    if isinstance(doc.get('_ending'), list): add('ending', doc['_ending'])
+    for last, scenes in doc.get('_endings', {}).items():
+        for s in scenes: add('ending-' + ('' if last == 'nihil' else last + '-') + s['id'], s['lines'])
     for boss, scenes in doc.items():
         if not boss.startswith('_'): add_boss(boss, scenes)
-    for boss, scenes in doc.get('_met', {}).items():
-        if boss == '_ending': add('ending-met', scenes)
-        else: add_boss(boss, scenes, '-met')
+    for first, bosses in doc.get('_met', {}).items():
+        for boss, scenes in bosses.items(): add_boss(boss, scenes, '-met-' + first)
 out = os.path.join(ROOT, 'docs/voice-lines.csv')
 with open(out, 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)

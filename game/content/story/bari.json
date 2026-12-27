@@ -1,6 +1,268 @@
 {
- "_doc": "바리 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "dokkaebi",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "hongran": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 바리. 이번에도, 걸어서."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "나를 아는구나. 먼저 하나 묻자. 네 옆에 앉아도 되겠니?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……왜, 물어? 다들, 그냥 싸우는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "이웃이 밤마다 혼자 서 있는 것을 보고도 그냥 지나쳤거든. 와 주길 기다렸다더구나."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "봤어. 홍란. 문 앞에, 오래 서 있었어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저기 자는 이들이 그 애가 기다리는 손님들이지?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 떨어져서, 받았어. 저 애들도, 없어진 하늘에 살던 애들도, 나만 기억해."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 아무도 안 잊어. 너, 잊는 거, 싫어하잖아. 홍란도, 이제 안 기다려도 돼."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그 말에는 마음이 움직이는구나. 그 애가 서 있는 것을 오래 보았으니까."
+     },
+     {
+      "who": "me",
+      "face": "open",
+      "text": "그런데 다 섞이면 누가 누구를 기다렸는지도 모르게 된다. 그건 나에게는 잊는 것과 같다."
+     },
+     {
+      "who": "me",
+      "face": "stern",
+      "text": "저이들에게 전할 말도 있다. 장은 안 닫았다고. 그러니 이 하늘은 닫자."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 이제, 가야지. 다들, 이기면 가."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "조금 더 앉아 있자. 싫으면 말하고."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……안 싫어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 이거 먹자. 약과란다. 홍란이 넉넉히 싸 주었다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "달다. 이 맛, 기억에는 있는데, 먹은 건, 처음이야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "누구의 기억이니?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "우산을, 두 개 들고 기다리던 애. 주머니에, 이거 있었어. 안 먹고, 남겨 뒀어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "기다리는 사람 몫이었구나."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "응. 비가 그쳐도, 기다렸어. 그거, 나만 알아."
+     },
+     {
+      "who": "me",
+      "face": "open",
+      "text": "이제 나도 안다. 그 아이도, 너도 잊지 않으마."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 가. 홍란은, 그만 기다리게 해 줘. 하늘은, 닫을게."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그러마. 밤에 또 오겠다. 다음은 누구 이야기인지 들어야 하니."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 약과도, 갖고 와."
+     }
+    ]
+   }
+  },
+  "bulgasari": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네, 바리. 배고픈 애를, 만나고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "만났지. 솥을 다 먹고도 배가 고프다고 울더구나."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "먹어도, 먹어도, 배고프대. 나는, 괜찮아. 많이, 담아 뒀으니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "무엇을 그리 담아 두었니?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "잊힌 것들. 없어진 하늘, 거기 살던 애들. 나만, 기억해."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "너도, 담아 줄게. 섞이면, 안 잊어. 너, 잊는 거, 제일 싫어하잖아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……맞다. 그 말에는 마음이 움직이는구나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "하나만 묻자. 그렇게 많이 담았으면, 이제 배가 부르니?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "아니. 담을수록, 더, 허전해."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그 애도 그러더라. 먹을수록 더 고프다고. 맛도 모르고 한꺼번에 삼켜서 그런 것 같았다."
+     },
+     {
+      "who": "me",
+      "face": "open",
+      "text": "너도 다 섞어 놓아서 누가 누구인지 모르게 된 것 아니니. 그러면 기억해도 외롭지."
+     },
+     {
+      "who": "me",
+      "face": "stern",
+      "text": "그만 담자. 이 하늘은 닫고, 한 사람씩 이야기를 들려다오."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 다, 쏟아질 것 같아."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "서두르지 말거라. 하나만 꺼내 보렴. 제일 먼저 생각나는 이로."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……우산을, 두 개 들고 나온 애가 있었어. 비가 그쳐도, 계속 기다렸어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "누구를 기다렸니?"
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "몰라. 이름을, 안 불렀어. 길만, 보고 있었어."
+     },
+     {
+      "who": "me",
+      "face": "open",
+      "text": "그래. 그런 아이가 있었구나. 이제 나도 안다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "이상해. 하나 꺼냈는데, 덜 허전해."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "한 사람씩 떠올려서 그런 거란다. 그 애한테도 천천히 먹는 법을 가르쳐야겠다."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그 애, 호미 기다려. 약속, 했잖아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "했지. 늦으면 장터에 솥뚜껑이 하나도 안 남을 거다."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 가. 하늘, 닫을게. 다음 이야기는, 언제 들어?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "밤마다 하늘에 대고 물으마. 하룻밤에 하나씩."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 다음은, 노래를 잘하던 애야. 길어."
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -461,78 +723,446 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "ara",
-   "face": "smile",
-   "text": "왔다! 홍란, 나와 봐! 바리 왔어!"
-  },
-  {
-   "who": "hongran",
-   "face": "laugh",
-   "text": "살아 있었네! 며칠을 소식도 없이! 밥은 먹었어?"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "먹은 것 같은데. 언제였는지 모르겠구나."
-  },
-  {
-   "who": "ara",
-   "face": "base",
-   "text": "그건 안 먹은 거야. 앉아. 국밥 가져올게."
-  },
-  {
-   "who": "hongran",
-   "face": "base",
-   "text": "위에는 어땠어? 무서웠어?"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "무서웠지. 그래도 들을 이야기가 많더구나. 너희한테도 해 주마. 아주 길단다."
-  },
-  {
-   "who": "hongran",
-   "face": "pout",
-   "text": "또 전식득지인지 뭔지 하는 얘기지? 난 그거 아직도 떡 이름 같아."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "이번에는 사람 이야기다. 어디 살던 누가 무엇을 좋아했는지, 그런 것."
-  },
-  {
-   "who": "ara",
-   "face": "smile",
-   "text": "그런 거면 나도 들을래. 저녁마다 대문 앞에서 해. 손님들도 좋아할걸."
-  },
-  {
-   "who": "hongran",
-   "face": "laugh",
-   "text": "좋다! 자리는 내가 깔게! 이야기값은 떡 한 접시씩 받고!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "값은 받지 말거라. 와서 앉아 주면 된다."
-  },
-  {
-   "who": "hongran",
-   "face": "pout",
-   "text": "너 혼자 신당에서 며칠씩 앉아 있을 때보다는 낫네. 그래, 공짜로 해."
-  },
-  {
-   "who": "ara",
-   "face": "base",
-   "text": "국밥 나왔어. 이야기는 먹고 나서 해."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "그러마. 뜨거우니 조금 식혀서 먹자꾸나."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "dokkaebi",
+    "late": true,
+    "unless": [
+     "hongran"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 장터 대문",
+    "lines": [
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "바리! 너 나한테는 말도 안 하고 갔지! 굿하기로 한 날 신당이 텅 비어 있더라!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "미안하구나. 급해서 아라한테만 말했다. 굿값은 떼어먹지 않으마."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "누가 굿값 때문에 그래? 아라가 말 안 해 줬으면 나는 너도 잡혀간 줄 알았을 거야."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그랬겠구나. 손님들이 자꾸 없어지던 때였으니. 네가 밤마다 여기 나와 있던 것도 보았다."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "……봤으면 말을 걸지 그랬어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "혼자 있고 싶은 줄 알았지."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "아니거든! 누가 옆에 와 주길 기다린 거거든!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그랬니? 오래 보고도 몰랐구나. 그건 정말 미안하다."
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "홍란, 그만하고 뒤를 봐. 바리 혼자 온 거 아니야."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "뒤에 뭐가……. 아저씨? 할머니?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "여기저기 흩어져 있더구나. 이름을 물어 가며 모았다. 한 사람도 안 빠졌을 거다."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "그걸 제일 먼저 말해야지! 아이고, 다들 살아 있었네!"
+     },
+     {
+      "who": "ara",
+      "face": "smile",
+      "text": "홍란 운다. 바리, 너도 좀 앉아. 다리 떨린다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그래야겠구나. 홍란, 옆에 앉아도 되겠니?"
+     },
+     {
+      "who": "hongran",
+      "face": "laugh",
+      "text": "묻지 말고 앉아! 저리 좀 가, 아라! 자리 내줘!"
+     }
+    ]
+   },
+   {
+    "id": "home",
+    "at": "dokkaebi",
+    "late": true,
+    "when": [
+     "hongran"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 장터 대문",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다녀왔다. 장은 안 닫았다고 전했더니, 다들 나보다 앞장서서 걷더구나."
+     },
+     {
+      "who": "hongran",
+      "face": "laugh",
+      "text": "진짜 다 왔어? ……왔네. 떡집 아저씨도 있어! 할머니도!"
+     },
+     {
+      "who": "ara",
+      "face": "smile",
+      "text": "문 활짝 열게요. 다들 천천히 들어오세요."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "야, 바리. 너는 왜 안 들어오고 서 있어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다 들어가는 것을 보려고. 한 사람이라도 빠지면 안 되니까."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "너도 빠지면 안 되거든. 빨리 들어와."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그러마. 약과는 잘 먹었다."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "그거 사실 며칠 전부터 싸 놨던 거야. 네가 언제 갈지 몰라서."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "내가 갈 줄 알고 있었니?"
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "하늘이 저 꼴인데 네가 가만히 앉아 있을 애야? 알면서도 막은 거야. 그냥 보내기 싫어서."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "고맙구나. 나도 하나 부탁하자."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "뭔데?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "밤에 또 대문에 나와 있고 싶으면, 그 전에 신당 문을 두드리거라. 나도 같이 나오마."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "……너 앉아서 수행하고 있으면 못 듣잖아."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 크게 두드리거라. 너 그건 잘하잖니."
+     }
+    ]
+   },
+   {
+    "id": "handle",
+    "at": "dokkaebi",
+    "late": true,
+    "unless": [
+     "bulgasari"
+    ],
+    "cap": "그날 밤, 신당 앞",
+    "lines": [
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "냠냠. 어, 누구야? 이거 네 거야?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그래. 내 신당 문고리를 먹고 있구나."
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "맛은 그냥 그래! 이제 문 열렸으니까 안에 있는 거 먹을래!"
+     },
+     {
+      "who": "ara",
+      "face": "angry",
+      "text": "불가사리! 너 또! 거기 서!"
+     },
+     {
+      "who": "bulgasari",
+      "face": "rage",
+      "text": "아라다! 또 잔소리하러 왔다!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아라, 잠깐만 두어라. 얘야, 너는 얼마나 먹어야 배가 부르니?"
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "몰라. 배부른 적 없어. 다들 그만 먹으라고만 해."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그렇구나. 그럼 배가 제일 덜 고팠던 때는 언제였니?"
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "음~ 아라가 나 잡아 놓고 옆에 앉아서 얘기할 때. 잔소리였는데 배는 안 고팠어."
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "……뭐?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "혼자 먹어서 그랬나 보다. 들어오거라. 녹슨 호미가 두 자루 있단다."
+     },
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "호미! 먹어도 돼? 진짜 먹어도 돼?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "먹어도 된다. 대신 천천히 먹거라. 나와 아라가 옆에 앉아 있으마."
+     },
+     {
+      "who": "ara",
+      "face": "angry",
+      "text": "나도? 나 문 봐야 하는데!"
+     },
+     {
+      "who": "bulgasari",
+      "face": "smirk",
+      "text": "아라도 앉아! 한 입 줄게!"
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "난 쇠 못 먹어. ……알았어. 조금만 앉아 있을게."
+     }
+    ]
+   },
+   {
+    "id": "hoe",
+    "at": "dokkaebi",
+    "late": true,
+    "when": [
+     "bulgasari"
+    ],
+    "cap": "그날 밤, 신당 앞",
+    "lines": [
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "왔다! 바리 왔다! 호미는? 호미!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "막 돌아왔단다. 솥은 안 건드리고 있었니?"
+     },
+     {
+      "who": "bulgasari",
+      "face": "smirk",
+      "text": "솥은 안 먹었어! 뚜껑만 먹었어! 하나만!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "하나면 많이 참았구나."
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "진짜야. 여기 앉아서 너만 기다리더라. 내가 지나가도 도망을 안 가."
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "하도 호미, 호미 하길래 내가 집집마다 돌면서 못 쓰는 거 얻어 왔어. 자."
+     },
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "많다! 이거 다 내 거야?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다 네 것이지. 그런데 한꺼번에 삼키지 말고 하나씩 먹어 보렴. 그건 국밥집 할머니가 평생 쓴 것이란다."
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "……흙 맛 나. 콩 맛도 조금 나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 이쪽 것은 어떠니? 대장간에서 만들다 망친 것이라는데."
+     },
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "이건 시다! 근데 재밌어! 다 맛이 달라!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "알고 먹으니 좀 덜 고프니?"
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "몰라. 근데 두 개는 내일 먹을래. 내일도 여기 와도 돼?"
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "쟤가 먹을 걸 남긴다고?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "오거라. 내일은 그 두 개가 누구 것이었는지 알려 주마."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "dokkaebi",
+    "cap": "보름 뒤, 비 오는 신당",
+    "lines": [
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "야, 바리. 방에 그릇이 왜 이렇게 많아. 설거지 안 했어?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "비 새는 데 받쳐 둔 것이다. 떨어지는 소리가 다 달라서 듣기 좋단다."
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "이불까지 다 젖었잖아. 여기서 어떻게 잤어?"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "앉아서 잤다. 젖은 줄은 몰랐구나."
+     },
+     {
+      "who": "hongran",
+      "face": "pout",
+      "text": "너 그러다 병나! 아라, 사다리 가져와. 오늘 이 지붕 고친다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "굿도 아직 못 해 주었는데 받기만 할 수는 없다."
+     },
+     {
+      "who": "hongran",
+      "face": "base",
+      "text": "지붕 고치고 하면 되지. 비 맞으면서 굿할래?"
+     },
+     {
+      "who": "ara",
+      "face": "base",
+      "text": "못이 모자라. 방금까지 한 봉지 있었는데."
+     },
+     {
+      "who": "bulgasari",
+      "face": "smirk",
+      "text": "나 안 먹었어."
+     },
+     {
+      "who": "ara",
+      "face": "angry",
+      "text": "입에서 쇳소리 나거든!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "불가사리, 사다리를 잡아 주겠니? 미끄러워서 누가 잡아야 한다."
+     },
+     {
+      "who": "bulgasari",
+      "face": "base",
+      "text": "잡으면 뭐 줘?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "다 고치면 같이 밥을 먹을 거란다. 네 몫으로는 남은 못을 주마."
+     },
+     {
+      "who": "bulgasari",
+      "face": "feast",
+      "text": "잡을래! 꽉 잡을래!"
+     },
+     {
+      "who": "hongran",
+      "face": "laugh",
+      "text": "바리가 먼저 밥 먹자고 하네! 해가 서쪽에서 뜨겠다!"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "배가 고프구나. 얼른 하고 먹자."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {

@@ -1,6 +1,140 @@
 {
- "_doc": "페이지 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "library",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "astrea": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔네. 사서를, 이기고."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "보, 보셨어요? 저도 아직 안 믿겨요. 봐주신 것 같기도 하고요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "안 봐줬어. 그 사람은, 그런 거 못 해."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그럼 진짜 이긴 거네요. 헤헤."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그런데 그 사람, 지금도 안 자. 악마를 찾아서, 혼자 날아다녀."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……알아요. 그래서 제가 빨리 책이라도 다 찾아서 가야 해요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "섞이면, 다 쉬어. 책도, 악마도, 안 지켜도 돼. 그 사람도, 푹 잘 수 있어."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "그건 좀 치사해요. 제가 제일 바라는 거잖아요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그럼, 왜 망설여."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "사서님은 지킬 게 없어진다고 주무실 분이 아니에요. 없어진 책을 찾으러 나가실 거예요. 분명히요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저, 사서님이랑 약속했어요. 다 끝나면 같이 문 열자고요. 그러고 나면 제가 재워 드릴 거예요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "네가, 재운다고. 이렇게 작은데."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "이, 이기기도 했잖아요! 할 수 있어요!"
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌네. 너, 책 하나도 안 놓쳤어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "사서님이 위험하면 책은 두고 도망치라고 하셨는데요. 그 말씀은 못 지켰어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "혼나겠다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "조금은 혼날 것 같아요. 저 사서님 말씀 안 들은 거 오늘이 처음이거든요. 두 번이나요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왜, 안 도망갔어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "책보다 제가 먼저라고 하셨어요. 그 말을 들으니까 겁이 조금 덜 나더라고요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "도망가라고, 한 말인데."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "그러게요. 도망가도 된다고 생각하니까 더 버틸 수 있었어요."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "……그런 말, 나도 들어 보고 싶다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그럼 제가 해 드릴게요. 힘들면 그만하셔도 돼요. 도와줄 사람을 부르셔도 되고요."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "응. 그럼 조금 더, 버텨 볼게. 여기서, 틈 막고."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네! 저는 사서님 재우러 갈게요!"
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "youkai": [
    {
@@ -391,58 +525,347 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "me",
-   "face": "base",
-   "text": "사서님! 나간 책들, 다 데려왔어요. 젖은 애들은 말려 뒀고요."
-  },
-  {
-   "who": "astrea",
-   "face": "base",
-   "text": "봤습니다. 한 권도 빠짐없이 돌아왔군요."
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "중간에 몇 번 놓쳤는데, 그래도 다 찾았어요."
-  },
-  {
-   "who": "astrea",
-   "face": "smile",
-   "text": "혼자서 그 먼 데까지. 정말 잘했어요, 페이지."
-  },
-  {
-   "who": "me",
-   "face": "smile",
-   "text": "헤헤. 저 이제 견습 아니어도 되는 거예요?"
-  },
-  {
-   "who": "astrea",
-   "face": "base",
-   "text": "그건 조금 더 생각해 보겠습니다."
-  },
-  {
-   "who": "octopus",
-   "face": "base",
-   "text": "페이지 씨! 도서관 다시 연다면서요! 저 빌리고 싶은 책이 있는데요, 많은데요!"
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "문어 씨, 밀린 책부터 반납하셔야죠."
-  },
-  {
-   "who": "serpent",
-   "face": "base",
-   "text": "시끄러워. 자는 중이야."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "아, 죄송해요! 그럼 다들, 조용히 들어오세요!"
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "back",
+    "at": "library",
+    "late": true,
+    "unless": [
+     "astrea"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 도서관 문 앞",
+    "lines": [
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "페이지! 어디에 있었습니까!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "사, 사서님! 저, 책 찾으러요. 다 찾았어요. 여기 보세요, 한 권도……."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "책은 됐습니다. 다친 데부터 보여 주세요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "안 다쳤어요. 날개 끝이 조금 구겨졌는데, 펴면 돼요."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "뱀 씨에게 듣고 알았습니다. 당신이 저 하늘로 갔다고요. 저는 악마를 쫓느라 당신이 없는 줄도 몰랐습니다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "말씀드리려고 했는데요, 안 된다고 하실 것 같아서……."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "안 된다고 했을 겁니다. 제 일이니 제가 하겠다고요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그러니까 말을 못 한 거예요! 맨날 혼자 하신다고 하니까요!"
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……페이지. 지금 저에게 화를 내는 겁니까?"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "네! 화난 거예요! 처음이라 잘 못하는데요, 화난 거 맞아요!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "저도 도서관 식구잖아요. 저한테도 좀 나눠 주세요."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "……잘 알아들었습니다. 제가 잘못했어요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "저, 정말요? 저 이제 화 그만 내도 돼요?"
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "네. 들어갑시다. 책은 같이 들지요."
+     }
+    ]
+   },
+   {
+    "id": "back-astrea",
+    "at": "library",
+    "late": true,
+    "when": [
+     "astrea"
+    ],
+    "cap": "하늘이 닫힌 날 저녁, 도서관 문 앞",
+    "lines": [
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "사서님! 다녀왔습니다! 책 다 찾았어요!"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "어서 오세요, 페이지. 위험하면 책은 두고 도망치라고 했을 텐데요."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "그, 그게요. 도망칠까 했는데 책이 너무 가까이 있어서요."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "몇 권쯤 두고 왔으면 오히려 칭찬하려고 했습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "네? 왜요?"
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "제 말을 들었다는 뜻이니까요. ……농담입니다. 무사히 와서 다행이에요."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "사서님이 농담을 하셨어요."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "저도 하나는 지켰습니다. 혼자 다 하지 말라고 했지요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "악마분들 말이에요? 누가 도와주셨어요?"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "뱀 씨와 문어 씨에게 부탁했습니다. 문어 씨가 한 번에 셋을 붙잡았고요."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "문어 씨가요! 팔이 많으시니까요!"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "도와 달라는 말이 생각보다 어렵더군요. 문 앞에서 몇 번이나 연습했습니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "저한테도 해 보세요. 뭐든지요."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "그럼 부탁드리겠습니다. 제가 지금 너무 졸린데, 책 정리는 내일 같이 해 주시겠어요?"
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네! 얼른 주무세요!"
+     }
+    ]
+   },
+   {
+    "id": "desk",
+    "at": "library",
+    "map": "astrea",
+    "cap": "다음 날 점심, 서가 안쪽",
+    "lines": [
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "페이지 씨! 왔다면서요! 제 책 뒷권은요!"
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "쉿! 문어 씨, 쉿이요. 사서님 주무세요."
+     },
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "낮인데요? 사서님도 낮에 주무세요?"
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "책상에 엎드려서 그대로 잠들었어. 그러니까 조용히 해."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "책장 옮기는 소리에도 안 깨셨어요. 저 사서님 주무시는 거 처음 봐요."
+     },
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "그럼 이불 덮어 드려야죠! 저 여덟 장까지 한 번에 덮을 수 있어요!"
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "더워 죽어. 한 장이면 돼. ……내 거 가져가."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "뱀 씨 이불이요? 아무도 못 만지게 하셨잖아요."
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "오늘만이야."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……지금 몇 시입니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "점심 지났어요. 더 주무셔도 돼요."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "책을 꽂아야 합니다. 돌아온 책이 전부 바닥에 있을 텐데요."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "반은 벌써 꽂았어요. 셋이서 아침부터 했어요. 순서도 다 맞춰서요."
+     },
+     {
+      "who": "astrea",
+      "face": "shock",
+      "text": "……제가 자는 동안에요?"
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "그래. 사서님 없어도 돌아가. 누워."
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "그렇군요. ……그럼 한 시간만 더 자겠습니다."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "library",
+    "cap": "보름 뒤, 다시 문을 연 날",
+    "lines": [
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "사서님, 밖에 사람이 너무 많아요. 저 혼자 대출대에 앉으라고요?"
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "네. 오늘은 당신에게 맡기겠습니다. 저는 안쪽에 있을게요."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "저 아직 견습인데요. 실수하면요?"
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "고치면 됩니다. 저는 첫날 책을 전부 거꾸로 꽂았습니다."
+     },
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "페이지 씨! 이거랑 이거랑 이거 빌릴게요! 아, 저것도요!"
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "문어 씨, 여덟 권 밀리셨어요. 그거 먼저 돌려주셔야 해요."
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "시끄러워. 저기 저 사람들도 시끄러워."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "저, 저기요. 조금만 조용히 해 주세요. 저기……."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "조용히 해 주세요! 여기 도서관이에요!"
+     },
+     {
+      "who": "octopus",
+      "face": "base",
+      "text": "……다 조용해졌어요. 페이지 씨 무서워요."
+     },
+     {
+      "who": "serpent",
+      "face": "base",
+      "text": "사서님인 줄 알았어."
+     },
+     {
+      "who": "astrea",
+      "face": "base",
+      "text": "페이지. 목소리가 큽니다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "죄, 죄송해요! 안쪽까지 들리셨어요?"
+     },
+     {
+      "who": "astrea",
+      "face": "smile",
+      "text": "아주 잘 들렸습니다. 계속 그렇게 하세요. 오늘 대출대는 당신 자리입니다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "네! 다음 분, 이쪽으로 오세요!"
+     }
+    ]
+   }
+  ]
+ },
  "astrea": {
   "meet": [
    {
@@ -1739,7 +2162,13 @@
    {
     "who": "me",
     "face": "base",
-    "text": "많이 지치셨어요. 풀려난 악마들을 혼자 찾고 계세요."
+    "text": "많이 지치셨어요. 풀려난 악마들을 혼자 찾고 계세요.",
+    "met": {
+     "astrea": {
+      "face": "base",
+      "text": "많이 지치셨어요. 책은 제가 찾기로 했는데, 악마분들은 아직 혼자 찾고 계세요."
+     }
+    }
    },
    {
     "who": "boss",

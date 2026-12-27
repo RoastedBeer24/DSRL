@@ -99,6 +99,9 @@ const STORY_DELAY := 1.1
 const ZONE_TALK_DELAY := 0.9   # 구역 이름이 뜬 뒤 입장 대화까지 (임시값)
 const BANNER := {"base": 1.6, "per_char": 0.055}   # 페이즈 전환 한마디 한 줄이 떠 있는 시간: 기본 + 글자당 (임시값)
 # 코옵 (LAN, 2인)
+# 시험장 (임시값): 허수아비 체력(비율로 듣는 카드의 기준, 1구역 보스 정도)·자리·흔들림[빠르기, 폭], 재는 구간(초), 목숨,
+# 버스트를 쓴 뒤 자동으로 가득 차기까지(refill), 탄 간격·빠르기, 졸개 간격·다시 나오기까지
+const LAB := {"hp": 5000.0, "y": 130.0, "sway": [0.8, 70.0], "win": 5.0, "lives": 3, "refill": 6.0, "fan_iv": 1.6, "ring_iv": 3.4, "sp": 75.0, "mob_dx": 78.0, "mob_gap": 1.5, "loot": 8}
 ## 결과 화면 기록. step: 딜량 그래프 한 칸(초)
 const STATS := {"step": 5.0}
 const COOP := {"players": 2, "lives": 3, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
@@ -141,7 +144,7 @@ const DEPTH := {
 # ── 강화 고르기 편의: 한 판에 다시 뽑기·제외 횟수 (심도 7 이상에서는 없음). 임시값
 const REROLL := {"reroll": 2, "banish": 1}
 
-# ── 구역 환경 기믹 (content/envs.gd). 웨이브 중에만 나온다. first 첫 등장, every 다음까지(초). 모두 임시값
+# ── 구역 환경 기믹 (content/envs.gd). 웨이브와 보스전에 나온다. first 첫 등장, every 다음까지(초). 모두 임시값
 const ENV := {
 	"wind_bullet": 0.75,   # 옆바람이 탄을 미는 정도 (기체를 미는 빠르기의 몇 배)
 	"youkai": {"first": 1.5, "every": 5.0, "sp": 20.0, "touch": 22.0, "lit": 1.6, "clear_sp": 170.0, "clear_t": 0.45},
@@ -156,6 +159,30 @@ const ENV := {
 	"dragon": {"first": 2.0, "every": 4.6, "warn": 1.3, "life": 0.8, "w": 32.0, "dps": 60.0},
 	"library": {"first": 1.0, "every": 6.0, "sp": 24.0, "w": 60.0, "h": 20.0, "n": 16},
 	"forest": {"first": 1.5, "every": 6.0, "sp": 26.0, "r": 92.0, "slow": 0.45, "time": 3.5, "dmg": 10.0},
+	# 최종·히든 구역 (보스전뿐)
+	"rift": {"first": 3.0, "every": 15.0, "life": 9.0, "touch": 13.0, "inv": 0.5},
+	"rift_youkai": {"first": 3.0, "every": 9.0, "sp": 18.0, "touch": 22.0, "r": 110.0, "lit": 1.2},
+	"rift_scifi": {"first": 3.0, "every": 10.0, "w": 116.0, "h": 92.0, "warn": 1.0, "hold": 2.4},
+	"rift_dragon": {"first": 3.0, "every": 11.0, "life": 6.0, "r": 18.0, "pr": 72.0, "pull": 36.0},
+	"rift_forest": {"first": 3.0, "every": 11.0, "sp": 34.0, "touch": 20.0, "time": 4.0, "ahead": 0.9},
+	"high_shelf": {"first": 3.0, "every": 13.0, "life": 8.0, "r": 28.0, "gauge": 5.0, "shot": 1.3, "n": 3, "spread": 0.2, "sp": 130.0},
+	"desire_sky": {"first": 3.0, "every": 10.0, "sp": 32.0, "touch": 19.0, "gauge": 12.0, "wait": 1.6, "n": 12, "tsp": 78.0},
+	"wakamo_garden": {"first": 3.0, "every": 10.0, "life": 9.0, "touch": 19.0, "r": 22.0, "time": 4.0},
+}
+# 보스전(중간보스·구역 보스·니힐이 연 차원)에서 달라지는 수치. 나머지는 ENV 그대로
+const ENV_BOSS := {
+	"youkai": {"first": 3.0, "every": 9.0},
+	"fantasy": {"first": 3.0, "every": 11.0},
+	"scifi": {"first": 3.0, "see": 0.75, "n": 3, "spread": 0.36, "rest": 3.0},
+	"temple": {"first": 3.0, "every": 11.0},
+	"clockwork": {"first": 3.5, "every": 14.0, "top": 190.0},     # top: 이 높이 위로는 밀어 올리지 않는다 (보스 몸에 닿지 않게)
+	"underworld": {"chance": 0.2, "part": 0.05, "gauge": 4.0, "life": 7.0},   # part: 최대 체력의 이만큼 깎일 때마다 혼 하나
+	"desert": {"first": 4.0, "every": 12.0, "push": 32.0, "blow": 3.0},
+	"dokkaebi": {"first": 3.0, "every": 11.0, "gauge": 10.0, "heart": 0.04},
+	"aurora": {"first": 3.0, "every": 14.0, "slow": 0.75},
+	"dragon": {"first": 4.0, "every": 9.0},
+	"library": {"first": 3.0, "every": 11.0, "n": 14},
+	"forest": {"first": 3.0, "every": 10.0, "mist_r": 44.0, "mist_t": 4.5, "mist_slow": 0.5},
 }
 
 # 갈림길 '수수께끼의 틈': 목숨이 나올 확률, 강화와 함께 저주가 나올 확률 (나머지는 강화만. 임시값)

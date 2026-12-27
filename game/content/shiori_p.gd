@@ -285,6 +285,7 @@ func update(g, p, dt: float) -> void:
 			s.dmg = lerp(SCY.near, SCY.far, u) * s.get("mul", 1.0)
 	# 넋 표식: 오래 안 맞으면 사라진다
 	for eid in k.marks.keys():
+		if not k.marks.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var m: Dictionary = k.marks[eid]
 		m.t -= dt
 		if m.e.dead or m.t <= 0.0:

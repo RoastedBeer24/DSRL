@@ -1,6 +1,130 @@
 {
- "_doc": "노엘 편 대사. 보스 id 별로 meet(조우), shift(페이즈가 바뀔 때, 바뀌는 순서대로), defeat(격파). 중간보스는 meet·defeat 만. who: me(플레이어 캐릭터)/boss, _zones·_ending 에서는 me 또는 인물 id. face: 그쪽 초상화 표정. _zones 는 구역 입장 대화, _ending 은 후일담(니힐을 쓰러뜨린 뒤), _home 은 후일담 배경 구역. 줄 id 는 story.gd 가 붙인다. scripts/story-build.py 로 만든다.",
- "_home": "fantasy",
+ "_doc": "대사. 형식은 game/core/story.gd 머리글, 만드는 법은 scripts/story-build.py",
+ "_met": {
+  "mirabel": {
+   "nihil": {
+    "meet": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "왔구나. 제일 무서워하는 사람을, 이기고."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "미라벨 님? 응, 이겼어. 나도 아직 안 믿겨."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그런데, 얼굴이 왜 그래."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "이기면 신날 줄 알았는데. 지고 나서도 셀레스가 밥은 먹고 다니는지 물어보잖아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "셀레스를 기다리는 엄마가 있다는 거, 나 한 번도 생각 안 해 봤어."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "미안한 거, 아프지. 섞이면 없어져. 용서, 안 받아도 돼. 혼날 일도, 없어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "……그건 좀 세다. 나 혼나는 거 진짜 싫어하거든."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "그럼, 이리 와."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "근데 미안한 게 없어지면 나 또 똑같은 짓 할걸. 내가 나를 아는데."
+     },
+     {
+      "who": "me",
+      "face": "resolute",
+      "text": "그리고 돌아가서 제대로 혼나겠다고 했어. 나 약속 지킨 적 별로 없으니까, 이번 건 꼭 지킬래."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "혼나려고, 돌아간다고."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "이상하지? 그러니까 비켜 줘. 하늘은 닫고 가야 돼."
+     }
+    ],
+    "defeat": [
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "졌어. 이제, 혼나러 가?"
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "응. 무서워 죽겠어. 너랑 싸우는 것보다 그게 더 무서워."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "그래도, 가네."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "셀레스가 옆에 있어 줄 거야. 걔도 엄마한테는 꼼짝 못 하지만."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "나는 하늘을, 다 깨뜨렸는데. 나는 누구한테, 혼나."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어, 나랑 똑같네. 나는 거울이고 너는 하늘이고."
+     },
+     {
+      "who": "me",
+      "face": "soft",
+      "text": "그럼 내가 하는 대로 해 봐. 미안하다고 하고, 치우고, 도망 안 가면 돼. 아마."
+     },
+     {
+      "who": "boss",
+      "face": "base",
+      "text": "치우는 건, 할 수 있어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "응. 조각 하나도 남기지 말고. 나도 가서 대강당 치울 거니까."
+     },
+     {
+      "who": "boss",
+      "face": "smile",
+      "text": "멀리서, 같이 청소하는 거네."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "그치! 누가 먼저 끝내나 내기하자. 나 갈게!"
+     }
+    ]
+   }
+  }
+ },
  "_zones": {
   "fantasy": [
    {
@@ -466,78 +590,339 @@
    }
   ]
  },
- "_ending": [
-  {
-   "who": "celes",
-   "face": "base",
-   "text": "노엘! 다친 곳은 없습니까!"
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "없어~ 셀레스 늦었네. 내가 먼저 막았어!"
-  },
-  {
-   "who": "celes",
-   "face": "base",
-   "text": "같이 하기로 하지 않았습니까. 왜 기다리지 않았습니까."
-  },
-  {
-   "who": "me",
-   "face": "base",
-   "text": "기다리면 셀레스가 다칠 것 같아서. ……미안."
-  },
-  {
-   "who": "celes",
-   "face": "base",
-   "text": "그건 제가 할 말입니다. 정말 걱정했습니다."
-  },
-  {
-   "who": "me",
-   "face": "teary",
-   "text": "어, 울어? 울지 마. 나 진짜 멀쩡해!"
-  },
-  {
-   "who": "celes",
-   "face": "base",
-   "text": "울지 않습니다. 돌아갑시다, 노엘."
-  },
-  {
-   "who": "mirabel",
-   "face": "base",
-   "text": "그 전에 나랑 얘기 좀 하지, 문제아. 거울 깬 값은 아직 남았어."
-  },
-  {
-   "who": "me",
-   "face": "flustered",
-   "text": "미라벨 님! 하늘 막고 왔는데 좀 봐주면 안 돼요?"
-  },
-  {
-   "who": "mirabel",
-   "face": "smirk",
-   "text": "내 딸을 무사히 데려왔으니 조금은 깎아 주지."
-  },
-  {
-   "who": "celes",
-   "face": "base",
-   "text": "어머니. 저도 같이 갚겠습니다."
-  },
-  {
-   "who": "me",
-   "face": "grin",
-   "text": "역시 셀레스! 도서관 청소부터 할까?"
-  },
-  {
-   "who": "celes",
-   "face": "smile",
-   "text": "저 하늘이 닫히는 것부터 보고 갑시다. 그날 같이 못 봤으니까요."
-  },
-  {
-   "who": "me",
-   "face": "soft",
-   "text": "……응. 같이 보자."
-  }
- ],
+ "_endings": {
+  "nihil": [
+   {
+    "id": "top",
+    "at": "fantasy",
+    "late": true,
+    "cap": "하늘이 닫힌 날 저녁",
+    "lines": [
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "셀레스! 여기야, 여기! 늦었네~ 벌써 다 끝났어!"
+     },
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "……다친 곳은 없습니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "없어. 하나도. 근데 왜 그렇게 봐?"
+     },
+     {
+      "who": "celes",
+      "face": "resolute",
+      "text": "위험하면 기다리라고 했습니다. 제가 간다고 했습니다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "안 위험했어! 조금밖에."
+     },
+     {
+      "who": "celes",
+      "face": "flustered",
+      "text": "올라오는 내내 싸우는 소리가 들렸습니다. 저는 아직 한참 아래인데, 갑자기 조용해졌습니다."
+     },
+     {
+      "who": "celes",
+      "face": "flustered",
+      "text": "또 늦은 줄 알았습니다. ……잠시만 기다려 주십시오. 말이 잘 안 나옵니다."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "셀레스. 나 봐 봐. 멀쩡하잖아."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "기다리려고 했어. 근데 가만히 있으니까 자꾸 무서워지는 거야. 더 있으면 도망칠 것 같았어."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그래서 먼저 들어갔어. 이번에도 도망치면 진짜 네 얼굴 못 볼 것 같아서."
+     },
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "……그랬으면 그렇다고 말해 주십시오. 저를 못 믿어서 혼자 간 줄 알았습니다."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "반대야. 셀레스가 오고 있으니까 버틴 거야."
+     },
+     {
+      "who": "celes",
+      "face": "smile",
+      "text": "그럼 됐습니다. 잘 버텼습니다, 노엘. 내려갑시다."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "응. 이번엔 나눠서 가지 말고 옆에서 가자."
+     }
+    ]
+   },
+   {
+    "id": "home",
+    "at": "fantasy",
+    "map": "mirabel",
+    "late": true,
+    "unless": [
+     "mirabel"
+    ],
+    "cap": "그날 밤, 미라벨의 거처",
+    "lines": [
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "저도 같이 들어가겠습니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "아니야. 이건 나 혼자 할래. 문밖에 있어 줘."
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "문제아. 네가 창문이 아니라 문으로 들어올 줄도 아는구나."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "도망 안 가려고요. ……거울 깬 거 죄송해요. 셀레스 고생시킨 것도요."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "그 애가 얼마나 찾아다녔는지는 알고?"
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "네. 혼내셔도 돼요. 오늘은 끝까지 들을게요."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "할 말은 잔뜩 준비해 뒀어. 네가 문으로 들어오는 바람에 다 잊었지만."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "하나만 묻자. 거울은 왜 깼니."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "다른 하늘이 보였어요. 너무 예뻐서 가 보고 싶었어요. 깨지면 누가 고생할지는 생각도 안 했고요."
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "그럴 줄 알았어. ……29장은 내가 다시 맞췄어. 한 장은 비워 뒀고."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "왜요? 한 장만 더 하면 끝이잖아요."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "깬 사람이 하나는 맞춰야지. 그거 끝낼 때까지는 학원 밖으로 못 나갈 줄 알아."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "저, 다시 여기 있어도 돼요?"
+     },
+     {
+      "who": "mirabel",
+      "face": "smirk",
+      "text": "값을 다 받기 전에는 내보낼 생각 없어. 셀레, 밖에서 듣지 말고 들어와."
+     },
+     {
+      "who": "celes",
+      "face": "flustered",
+      "text": "……실례했습니다, 어머니."
+     }
+    ]
+   },
+   {
+    "id": "home-mirabel",
+    "at": "fantasy",
+    "map": "mirabel",
+    "late": true,
+    "when": [
+     "mirabel"
+    ],
+    "cap": "그날 밤, 미라벨의 거처",
+    "lines": [
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "둘 다 멀쩡하구나. 셀레, 너는 가서 자."
+     },
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "노엘을 혼자 두고는 못 갑니다."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "괜찮아. 혼나겠다고 한 건 나잖아."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "진짜 왔네. 반쯤은 안 올 줄 알았어."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "저도요. 오다가 두 번 돌아설 뻔했어요."
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "그럼 들어. 내 딸이 한 달을 넘게 밤마다 나갔어. 비가 와도 나갔고, 내가 가지 말라고 해도 나갔어."
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "어미가 붙잡는데 네 이름을 대면서 가더구나. 나는 그게 제일 분했어."
+     },
+     {
+      "who": "me",
+      "face": "cry",
+      "text": "……죄송해요. 저는 아무도 안 찾을 줄 알았어요. 없어지면 조용해서 좋아할 줄 알았어요."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "누가 안 찾아. 거울값 받을 사람이 여기 있는데."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "그거, 저 걱정해 주시는 거예요?"
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "웃지 마. 아직 안 끝났어. 29장은 내가 맞췄으니까 남은 한 장은 네가 맞춰. 내일부터."
+     },
+     {
+      "who": "celes",
+      "face": "smile",
+      "text": "어머니. 목소리가 많이 누그러지셨습니다."
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "셀레. 가서 자라고 했어."
+     },
+     {
+      "who": "me",
+      "face": "smile",
+      "text": "가서 자, 셀레스. 나 내일도 여기 있을 거야."
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "at": "fantasy",
+    "cap": "보름 뒤, 학원 대강당",
+    "lines": [
+     {
+      "who": "me",
+      "face": "base",
+      "text": "셀레스, 거기 좀 잡아 줘. 이 조각만 끼우면 끝이야."
+     },
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "거꾸로입니다. 어제도 거꾸로 끼웠습니다."
+     },
+     {
+      "who": "me",
+      "face": "flustered",
+      "text": "앗. ……됐다! 미라벨 님, 다 했어요!"
+     },
+     {
+      "who": "mirabel",
+      "face": "base",
+      "text": "삐뚤어."
+     },
+     {
+      "who": "me",
+      "face": "sad",
+      "text": "어디가요?"
+     },
+     {
+      "who": "mirabel",
+      "face": "smirk",
+      "text": "전부. 그래도 비치기는 하네. 이만하면 됐어."
+     },
+     {
+      "who": "me",
+      "face": "grin",
+      "text": "와! 그럼 나 할 말 있어. 나 내일 다른 섬에 놀러 가고 싶어."
+     },
+     {
+      "who": "celes",
+      "face": "flustered",
+      "text": "……끝나자마자 말입니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "큰 폭포가 있는 섬. 새벽에 나가서 저녁 전에 올 거야. 먼저 말하고 가려고 기다렸어."
+     },
+     {
+      "who": "celes",
+      "face": "base",
+      "text": "빗자루로 세 시간은 걸립니다. 점심은 어떻게 할 겁니까."
+     },
+     {
+      "who": "me",
+      "face": "base",
+      "text": "어. 안 말려?"
+     },
+     {
+      "who": "celes",
+      "face": "smile",
+      "text": "어디 가는지 알면 걱정할 일이 없습니다. 그리고 저도 갑니다. 내일은 비번입니다."
+     },
+     {
+      "who": "mirabel",
+      "face": "angry",
+      "text": "저녁 전이야. 늦으면 저 거울, 처음부터 다시 맞추게 할 거야."
+     },
+     {
+      "who": "me",
+      "face": "laugh",
+      "text": "네! 셀레스, 도시락은 내가 쌀게!"
+     },
+     {
+      "who": "celes",
+      "face": "flustered",
+      "text": "……그건 제가 하겠습니다."
+     }
+    ]
+   }
+  ]
+ },
  "kuroha": {
   "meet": [
    {
@@ -3737,7 +4122,13 @@
    {
     "who": "me",
     "face": "base",
-    "text": "별의 마녀님이죠? 저 노엘이에요. 미라벨 님이 말 안 했어요?"
+    "text": "별의 마녀님이죠? 저 노엘이에요. 미라벨 님이 말 안 했어요?",
+    "met": {
+     "mirabel": {
+      "face": "base",
+      "text": "별의 마녀님이죠? 저 노엘이에요. 방금 미라벨 님한테 혼나고 오는 길이에요."
+     }
+    }
    },
    {
     "who": "boss",

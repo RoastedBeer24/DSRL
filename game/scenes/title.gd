@@ -27,6 +27,7 @@ const STRIP := Rect2(8, 236, 254, 22)   # 아이콘 줄 칸
 const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
 const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
+const LAB_BTN := Rect2(4, 70, 46, 18)         # 시험장 (lab.gd): 허수아비 상대로 캐릭터·카드 써 보기
 const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
 const MEMO_BTN := Rect2(220, 70, 46, 18)      # 회상록 (memoir.gd): 이야기 다시 보기·음악
 const RAND_BTN := Rect2(220, 190, 46, 24)     # 무작위 고르기. 심도 단추의 맞은편
@@ -178,6 +179,10 @@ func update(dt: float) -> void:
 	if inp.tapped(BADGE_BTN):
 		app.snd.play("select")
 		app.push(load("res://game/scenes/badges.gd").new(app))
+		return
+	if inp.tapped(LAB_BTN):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/lab.gd").new(app))
 		return
 	if inp.tapped(MEMO_BTN):
 		app.snd.play("select")
@@ -341,6 +346,7 @@ func draw(c: CanvasItem) -> void:
 	ui.text("%d" % app.save.d.stones, 20, 7, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("최고 %07d" % app.save.d.best, C.W - 6, 7, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	_draw_strip(c)
+	ui.button(LAB_BTN, "시험장", false, {"size": "s"})
 	ui.button(BADGE_BTN, "배지", false, {"size": "s"})
 	ui.button(MEMO_BTN, "회상록", false, {"size": "s"})
 	ui.button(HIST_BTN, "기록", false, {"size": "s"})

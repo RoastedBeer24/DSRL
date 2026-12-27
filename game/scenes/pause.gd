@@ -3,6 +3,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Owned = preload("res://game/scenes/owned.gd")
+const Lab = preload("res://game/content/lab.gd")
 
 var app
 var play
@@ -17,6 +18,9 @@ func _init(a, p) -> void:
 	if not play.coop or host(): app.snd.duck(true)
 	if host(): play.send_pause(true)
 	if play.can_restart(): items.insert(1, ["다시 시작", "again"])
+	if not play.g.lab.is_empty():   # 시험장
+		items.insert(1, ["처음부터 다시 재기", "remeasure"])
+		items.insert(2, ["카드·캐릭터 바꾸기", "lab"])
 
 ## 코옵의 방장: 게임을 멈출 수 있다
 func host() -> bool:
@@ -61,6 +65,15 @@ func update(dt: float) -> void:
 			# 코옵에서는 설정을 보는 동안에도 게임이 돌아야 한다
 			if live(): st.under = func(dt2): play.tick(dt2, play.IDLE)
 			app.push(st)
+		"remeasure":
+			app.snd.duck(false)
+			Lab.reset(play.g)
+			app.pop()
+		"lab":
+			app.snd.duck(false)
+			play.leave()
+			app.replace(load("res://game/scenes/title.gd").new(app))
+			app.push(load("res://game/scenes/lab.gd").new(app))
 		"again":
 			if not confirm_again:
 				confirm_again = true

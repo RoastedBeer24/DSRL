@@ -3,13 +3,15 @@ import { clamp, mix, hex, WHITE, TAU } from "../../core/index.js";
 import { hd } from "./lib/hd.js";
 export const meta = {
   name: "DSRL env lantern", desc: "A mossy stone shrine lantern: frame 0 unlit, frames 1-8 lit with a flickering paper-orange glow.",
-  tags: ["dsrl", "env"], size: [64, 84], density: 2, origin: [32, 42], duration: 0.9, loop: true, fps: 10, bg: "dark", options: {},
+  tags: ["dsrl", "env"], size: [64, 84], density: 2, origin: [32, 42], duration: 0.9, loop: true, fps: 10, bg: "dark",
+  options: { palette: ["#8a2a12", "#e8641e", "#ffb04a", "#ffe9b0"], stone: ["#2a2f3c", "#4a5266", "#78839a", "#b4bfcf"] },
 };
-const S = ["#2a2f3c", "#4a5266", "#78839a", "#b4bfcf"].map(hex), M = ["#2f5a3c", "#5a9a58"].map(hex);
-const F = ["#8a2a12", "#e8641e", "#ffb04a", "#ffe9b0"].map(hex);
+let S, F;
+const M = ["#2f5a3c", "#5a9a58"].map(hex);
 const shade = (u) => u < 0.25 ? S[3] : u < 0.55 ? S[2] : u < 0.82 ? S[1] : S[0];
-export function draw(p, t) {
+export function draw(p, t, o) {
   p = hd(p);
+  S = o.stone.map(hex); F = o.palette.map(hex);
   const f = Math.round(t * 10), lit = f > 0, ph = (f - 1) / 8;
   const box = (x0, y0, x1, y1, k = 0) => p.each(x0, y0, x1, y1, (x, y, sx, sy) => {
     const u = (x - x0) / (x1 - x0), v = (y - y0) / (y1 - y0);

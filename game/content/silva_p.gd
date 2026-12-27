@@ -240,6 +240,7 @@ func _spore(g, p, e, n: int) -> void:
 func _update_spores(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	for eid in k.spores.keys():
+		if not k.spores.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var m: Dictionary = k.spores[eid]
 		var e = m.e
 		if e.dead:
@@ -458,6 +459,7 @@ func _bind(g, p, e, t: float, fid: int) -> void:
 func _update_binds(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	for eid in k.binds.keys():
+		if not k.binds.has(eid): continue   # 앞에서 쓰러뜨린 적 때문에 목록이 바뀔 수 있다
 		var b: Dictionary = k.binds[eid]
 		b.t -= dt
 		if b.e.dead or b.t <= 0.0:
