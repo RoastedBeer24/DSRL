@@ -1,5 +1,7 @@
-# 구역 환경 기믹: 웨이브가 나오는 동안 구역마다 하나씩, 움직임에 변화를 주는 것이 나온다 (중간보스·보스가 나오면 사라진다. 보스 러시·연습·/tb 에는 없다).
-# 수치는 cfg.gd 의 ENV (모두 임시값). 상태는 g.env = { id 세계, t, next, on, items, n }.
+# 구역 환경 기믹: 웨이브와 보스전(중간보스 포함)에 구역마다 하나씩, 움직임에 변화를 주는 것이 나온다.
+# 보스전에서는 간격이 길고 보스에 맞게 조금 다르다(cfg.gd ENV_BOSS). 등장·페이즈 전환·쓰러짐 동안은 멈추고, 보스 패턴과 겹치는 페이즈는 쉰다(REST).
+# 보스 러시·연습·/tb 에서는 보스전 기믹만 나온다. 도감 미리보기(g.no_env)에는 없다. 최종·히든 구역은 보스전뿐이라 저마다 제 기믹이 있다.
+# 수치는 cfg.gd 의 ENV (모두 임시값). 상태는 g.env = { id 기믹, k 수치, t, next, on, boss, items, n, ht 안내가 뜬 뒤 흐른 시간 }.
 # 코옵: 호스트가 물건을 내고(put → "vs") 닿음·깨짐을 정한다(apply → "ve"). 물건의 움직임, 바람, 탄이 느려지는 자리는 양쪽이 각자 똑같이 계산한다.
 #   youkai 등롱       지나가면 켜지며 둘레의 탄을 한 번 지운다
 #   fantasy 마법 고리  통과하면 잠깐 공격이 빨라진다
@@ -12,7 +14,15 @@
 #   aurora 오로라 장막 안의 적 탄이 느려진다
 #   dragon 용암 분출   알린 뒤 솟구친다. 적도 다친다 (위험)
 #   library 책장      적 탄만 막아 준다 (많이 막으면 부서진다)
-#   forest 포자 주머니 쏘면 터져 둘레의 적이 느려진다
+#   forest 포자 주머니 쏘면 터져 둘레의 적이 느려진다. 보스전에서는 탄이 느려지는 안개가 남는다
+#   rift 틈새 문 (니힐)  한쪽으로 들어가면 맞은편으로 나온다. 니힐이 차원을 열면 그 차원의 기믹으로 바뀐다
+#   rift_youkai 흑백 등롱 지나가면 둘레에서 등롱과 같은 색의 탄이 사라진다
+#   rift_scifi 정지 구역  켜지면 안에 든 탄이 잠깐 멈춘다
+#   rift_dragon 삼킨 자리 적 탄을 삼키지만 기체도 끌린다
+#   rift_forest 예지 깃털 주우면 잠깐 탄이 갈 길이 보인다
+#   high_shelf 우러르는 자리 서 있으면 버스트가 차지만 겨눈 탄이 온다
+#   desire_sky 감로 방울  받으면 버스트가 차지만 그 자리에 곧 가시가 터진다
+#   wakamo_garden 지지 않는 꽃 지나가면 피어나 탄을 막는다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -38,27 +48,61 @@ const TEXT := {
 	"dragon": ["용암 분출", "솟는 자리를 피하자. 적도 다친다"],
 	"library": ["떠다니는 책장", "적 탄을 대신 막아 준다"],
 	"forest": ["포자 주머니", "쏘아 터뜨리면 적이 느려진다"],
+	"rift": ["틈새 문", "들어가면 맞은편으로 나온다"],
+	"rift_youkai": ["흑백 등롱", "지나가면 같은 색 탄을 지운다"],
+	"rift_scifi": ["정지 구역", "안에 든 탄이 잠깐 멈춘다"],
+	"rift_dragon": ["삼킨 자리", "탄을 삼키지만 기체도 끌린다"],
+	"rift_forest": ["예지 깃털", "주우면 탄이 갈 길이 보인다"],
+	"high_shelf": ["우러르는 자리", "버스트가 차지만 탄이 겨눈다"],
+	"desire_sky": ["감로 방울", "버스트가 차지만 가시가 터진다"],
+	"wakamo_garden": ["지지 않는 꽃", "지나가면 피어나 탄을 막는다"],
+}
+# 보스전에서 글이 다른 것
+const TEXT_BOSS := {
+	"underworld": ["떠도는 혼", "보스를 때리면 나온다. 주우면 버스트가 찬다"],
+	"forest": ["포자 주머니", "쏘아 터뜨리면 안개가 탄을 늦춘다"],
+	"dragon": ["용암 분출", "솟는 자리를 피하자"],
 }
 const HAZARD := ["scifi", "desert", "dragon"]
+# 보스 패턴이 같은 일을 하거나 피할 자리가 없어 기믹이 쉬는 페이즈 {보스 id: [페이즈]}. 모래 폭풍·일식·차오르는 용암은 정의(sand·dark·lava)를 보고 쉰다
+const REST := {"sandspirit": [1], "kriemhild": [2]}
 
-## 지금 구역의 기믹 안내 [글, 색, 진하기]. 구역 입장과 웨이브 첫머리에만 (hud.gd)
+## 지금 기믹 안내 [글, 색, 진하기]. 구역 입장, 웨이브 첫머리, 보스전에서 기믹이 처음 켜질 때 (hud.gd)
 static func hint(g) -> Array:
 	var id: String = g.env.get("id", "")
-	if not TEXT.has(id) or g.is_final or g.rush or g.test_tb: return []
+	if not TEXT.has(id): return []
 	var a := 0.0
-	if g.phase == "intro": a = clampf(g.pt / 0.3, 0.0, 1.0)
-	elif g.phase == "waves": a = clampf((4.5 - g.env.t) / 0.6, 0.0, 1.0)
+	if g.phase == "intro":
+		if g.is_final or g.rush or g.test_tb or not C.ENV.has(g.world.id): return []
+		a = clampf(g.pt / 0.3, 0.0, 1.0)
+	elif g.env.on: a = clampf((4.5 - g.env.ht) / 0.6, 0.0, 1.0)
 	if a <= 0.0: return []
-	return ["%s · %s" % TEXT[id], Color("ffb07a") if HAZARD.has(id) else Color("a8f0d8"), a]
+	var tx: Array = TEXT_BOSS.get(id, TEXT[id]) if g.env.boss else TEXT[id]
+	return ["%s · %s" % tx, Color("ffb07a") if HAZARD.has(id) else Color("a8f0d8"), a]
 
 static func enter(g) -> void:
-	g.env = {"id": g.world.id if g.world else "", "t": 0.0, "next": 0.0, "on": false, "items": [], "n": 0}
+	var id: String = g.world.id if g.world else ""
+	g.env = {"id": id, "k": C.ENV.get(id, {}), "t": 0.0, "next": 0.0, "on": false, "boss": false, "items": [], "n": 0, "ht": 0.0, "seen": ""}
 	g.env_wind = 0.0
 	g.env_slow = []
+	g.env_pull = []
 	for p in g.players: _drop_buffs(p)
 
-static func _active(g) -> bool:
-	return g.phase == "waves" and g.ended == "" and not g.dead and not g.is_final and not g.rush and not g.test_tb and C.ENV.has(g.env.get("id", ""))
+## 지금 나와야 할 기믹의 id (없으면 빈 문자열). 보스 상태·페이즈·열린 차원으로만 정하므로 게스트도 같은 답을 낸다
+static func _want(g) -> String:
+	if g.no_env or g.ended != "" or g.dead or g.world == null: return ""
+	var b = g.boss
+	if b == null:
+		if g.phase != "waves" or g.is_final or g.rush or g.test_tb: return ""
+		return g.world.id if C.ENV.has(g.world.id) else ""
+	if b.state != "fight": return ""
+	var id: String = g.world.id
+	if id == "rift": id = g.dim_id if TEXT.has(g.dim_id) and C.ENV_BOSS.has(g.dim_id) and not g.dim_id.contains("_") else "rift"   # 니힐: 연 차원의 기믹, 없으면 틈새 문
+	if not C.ENV.has(id): return ""
+	if REST.get(b.def.id, []).has(b.phase): return ""
+	if id == "desert" and (b.def.get("sand", []).has(b.phase) or b.def.get("dark", []).has(b.phase)): return ""
+	if id == "dragon" and b.def.get("lava", []).has(b.phase): return ""
+	return id
 
 static func _drop_buffs(p) -> void:
 	p.bub = false
@@ -68,21 +112,41 @@ static func _drop_buffs(p) -> void:
 
 static func update(g) -> void:
 	var en: Dictionary = g.env
+	if not en.has("k"):   # 구역 입장 없이 시작한 판 (연습·/tb·시험)
+		enter(g)
+		en = g.env
 	g.env_wind = 0.0
-	if not _active(g):
-		if en.get("on", false): _off(g)
-		return
-	var k: Dictionary = C.ENV[en.id]
+	g.env_pull = []
+	var w := _want(g)
+	var bs: bool = g.boss != null
+	if en.on and (w != en.id or bs != en.boss): _off(g)
+	if w == "": return
 	if not en.on:
 		en.on = true
-		en.next = k.first
+		en.id = w
+		en.boss = bs
+		en.k = C.ENV[w].duplicate()
+		if bs: en.k.merge(C.ENV_BOSS.get(w, {}), true)
+		en.next = en.k.first
+		en.bhp = g.boss.hp if bs else 0.0
+		var sn: String = w + (g.boss.def.id if bs else "")   # 같은 보스의 같은 기믹은 한 번만 알린다
+		if en.seen != sn: en.ht = 0.0
+		en.seen = sn
 	if g.frozen: return
+	var k: Dictionary = en.k
 	en.t += g.dt
+	en.ht += g.dt
+	en.sight = maxf(0.0, en.get("sight", 0.0) - g.dt)
 	if g.auth:
 		en.next -= g.dt
 		if en.next <= 0.0:
 			en.next = k.every
 			_make(g, en.id, k)
+		if bs and w == "underworld":   # 보스에게 피해를 줄 때마다 혼이 떠오른다
+			for i in 3:
+				if en.bhp - g.boss.hp < g.boss.mx * k.part: break
+				en.bhp -= g.boss.mx * k.part
+				_new(g, {"k": "soul", "x": clampf(g.boss.x + (g.rng.randf() - 0.5) * 90.0, 20.0, g.W - 20.0), "y": g.boss.y + 26.0, "vy": k.sp, "life": k.life})
 	g.env_slow = []
 	for it in en.items:
 		it.t += g.dt
@@ -95,11 +159,13 @@ static func update(g) -> void:
 				p.env_fast = 0.001
 				_drop_buffs(p)
 
-## 웨이브가 끝났다: 남은 물건을 거둔다 (양쪽에서 각자)
+## 웨이브가 끝났거나 보스가 싸움을 멈췄다: 남은 물건을 거둔다 (양쪽에서 각자)
 static func _off(g) -> void:
 	g.env.on = false
 	g.env.items = []
+	g.env.sight = 0.0
 	g.env_slow = []
+	g.env_pull = []
 	for b in g.beams:
 		if b.style == "x-env-draft": b.dead = true
 	for p in g.players: _drop_buffs(p)
@@ -144,7 +210,7 @@ static func _make(g, id: String, k: Dictionary) -> void:
 		"temple": _new(g, {"k": "bubble", "x": _free_x(g, 34.0, W - 34.0), "y": g.H + 16.0, "vy": -k.sp})
 		"clockwork":
 			var x: float = k.w / 2.0 + 14.0 + g.rng.randf() * (W - k.w - 28.0)
-			g.beam(x, g.H, -PI / 2.0, {"deny": "wind", "pa": -PI / 2.0, "push": k.push, "warn": k.warn, "life": k.life, "width": k.w, "style": "x-env-draft", "noflash": true})
+			g.beam(x, g.H, -PI / 2.0, {"deny": "wind", "pa": -PI / 2.0, "push": k.push, "warn": k.warn, "life": k.life, "width": k.w, "near": k.get("top", 0.0), "style": "x-env-draft", "noflash": true})
 			_new(g, {"k": "draft", "x": x, "life": k.warn + k.life})
 		"desert":
 			_new(g, {"k": "wind", "s": 1.0 if g.rng.randf() < 0.5 else -1.0, "life": k.warn + k.blow})
@@ -167,6 +233,18 @@ static func _make(g, id: String, k: Dictionary) -> void:
 		"library":
 			var s3: float = 1.0 if int(g.env.n) % 2 else -1.0
 			_new(g, {"k": "shelf", "x": W / 2.0 - s3 * (W / 2.0 + 34.0), "y": 250.0 + g.rng.randf() * 80.0, "vx": s3 * k.sp, "n": int(k.n)})
+		"rift":
+			var y1: float = 250.0 + g.rng.randf() * 150.0
+			_new(g, {"k": "gate", "x": 26.0, "y": y1, "x2": W - 26.0, "y2": 650.0 - y1, "life": k.life})
+		"rift_youkai":   # 지금 맞는 쪽(반대 빛깔)의 등롱이 더 자주 나온다
+			var pol: int = -g.polar if g.polar != 0 and g.rng.randf() < 0.7 else (1 if g.rng.randf() < 0.5 else -1)
+			_new(g, {"k": "ylantern", "pol": pol, "x": _free_x(g, 34.0, W - 34.0), "y": 170.0 + g.rng.randf() * 60.0, "vy": k.sp})
+		"rift_scifi": _new(g, {"k": "stasis", "x": k.w / 2.0 + 6.0 + g.rng.randf() * (W - k.w - 12.0), "y": 250.0 + g.rng.randf() * 110.0, "life": k.warn + k.hold + 0.3})
+		"rift_dragon": _new(g, {"k": "maw", "x": 50.0 + g.rng.randf() * (W - 100.0), "y": 230.0 + g.rng.randf() * 110.0, "life": k.life})
+		"rift_forest": _new(g, {"k": "plume", "x": _free_x(g, 34.0, W - 34.0), "y": 120.0, "vy": k.sp})
+		"high_shelf": _new(g, {"k": "dais", "x": 44.0 + g.rng.randf() * (W - 88.0), "y": 320.0 + g.rng.randf() * 80.0, "life": k.life, "st": 0.0})
+		"desire_sky": _new(g, {"k": "dew", "x": _free_x(g, 34.0, W - 34.0), "y": 130.0, "vy": k.sp})
+		"wakamo_garden": _new(g, {"k": "bud", "x": _free_x(g, 40.0, W - 40.0), "y": 250.0 + g.rng.randf() * 110.0, "life": k.life})
 
 static func _near(g, it: Dictionary, r: float):
 	for p in g.players:
@@ -210,7 +288,8 @@ static func _step(g, it: Dictionary, k: Dictionary) -> void:
 			it.x = g.W / 2.0 + sin(it.q * 0.62) * 98.0
 			it.y = 330.0 + sin(it.q * 0.97 + 1.0) * 76.0
 			if g.auth and it.t > 1.0:
-				it.see = maxf(0.0, it.see + (g.dt if _near(g, it, k.r - 3.0) != null else -g.dt * 1.5))
+				var busy: bool = g.env.boss and g.beams.any(func(b): return not b.dead and b.deny == "")   # 보스가 광선을 겨누거나 쏘는 동안은 쉰다
+				it.see = maxf(0.0, it.see + (g.dt if not busy and _near(g, it, k.r - 3.0) != null else -g.dt * 1.5))
 				if it.see >= k.see: _ev(g, it, "lock", [it.x, it.y])
 		"bubble":
 			it.x += cos(it.t * 1.6 + it.id) * 14.0 * g.dt
@@ -248,6 +327,82 @@ static func _step(g, it: Dictionary, k: Dictionary) -> void:
 					_ev(g, it, "shelf")
 					if it.n <= 0: break
 
+		"gate":
+			var p4 = g.me
+			var q := Vector2(p4.x, p4.y)
+			var g1 := Vector2(it.x, it.y)
+			var g2 := Vector2(it.x2, it.y2)
+			var dn: float = minf(q.distance_to(g1), q.distance_to(g2))
+			if dn > k.touch + 8.0: it.used = false   # 나온 문에서 한 번 벗어나야 다시 들어갈 수 있다
+			elif dn < k.touch and it.t > 0.6 and it.life - it.t > 0.4 and not it.get("used", false) and p4.dash_t <= 0.0 and not p4.gone:
+				it.used = true
+				var to: Vector2 = g2 if q.distance_to(g1) < q.distance_to(g2) else g1
+				g.add_fx("efx-rift-bloom", q.x, q.y)
+				p4.x = to.x; p4.y = to.y
+				p4.trail.clear()
+				p4.inv = maxf(p4.inv, k.inv)
+				g.add_fx("efx-rift-bloom", to.x, to.y)
+				g.sfx("dash", 0.05, 0.6)
+		"ylantern":
+			if it.has("lit"):
+				it.lit += g.dt
+				if it.lit > k.lit: it.dead = true
+			else:
+				if it.y > g.H + 20.0: it.dead = true
+				if g.auth and it.t > 0.4 and _near(g, it, k.touch) != null:
+					_ev(g, it, "ylit")
+					for b in g.bul:
+						if not b.dead and b.pol == it.pol and Vector2(b.x - it.x, b.y - it.y).length() < k.r: g.clear_bullet(b, -2)
+		"stasis": if it.t > k.warn and it.t < k.warn + k.hold: g.env_slow.append([Rect2(it.x - k.w / 2.0, it.y - k.h / 2.0, k.w, k.h), 0.0])
+		"maw":
+			if it.t > 0.5 and it.life - it.t > 0.4:
+				g.env_pull.append([Vector2(it.x, it.y), k.pr, k.pull])
+				if g.auth:
+					for b in g.bul:
+						if not b.dead and b.t >= b.ghost and Vector2(b.x - it.x, b.y - it.y).length() < k.r + b.b.r: g.clear_bullet(b, -2)
+		"plume":
+			it.x += sin(it.t * 1.7 + it.id) * 26.0 * g.dt
+			if it.y > g.H + 16.0: it.dead = true
+			if g.auth and it.t > 0.4 and _near(g, it, k.touch) != null: _ev(g, it, "sight")
+		"dais":
+			if it.t < 0.5 or it.life - it.t < 0.3: return
+			var on := false
+			for p5 in g.players:
+				if p5.gone or Vector2(p5.x - it.x, (p5.y - it.y) / 0.7).length() > k.r: continue
+				on = true
+				if g.auth: g.gain(p5, k.gauge * g.dt)
+			it.on = on
+			if not g.auth: return
+			it.st = it.st + g.dt if on else maxf(0.0, it.st - g.dt * 0.5)
+			if it.st >= k.shot and g.boss:
+				it.st = 0.0
+				var a2 := atan2(it.y - g.boss.y, it.x - g.boss.x)
+				for i in int(k.n): g.shoot(g.boss.x, g.boss.y, a2 + (i - (k.n - 1) / 2.0) * k.spread, k.sp, "star:gold")
+				g.sfx("shot", 0.1, 0.4, true)
+		"dew":
+			it.x += sin(it.t * 1.4 + it.id) * 18.0 * g.dt
+			if it.y > g.H + 16.0: it.dead = true
+			if g.auth and it.t > 0.4:
+				var p6 = _near(g, it, k.touch)
+				if p6:
+					_ev(g, it, "dew", p6.idx)
+					_new(g, {"k": "thorn", "x": it.x, "y": it.y, "life": k.wait + 0.1})
+		"thorn":
+			if it.t >= k.wait and not it.get("shot", false):
+				it.shot = true
+				g._efx_local("ps-black-bloom", it.x, it.y, {"sc": 1.2})
+				if g.auth:
+					for i in int(k.n): g.shoot(it.x, it.y, (i + 0.5) * TAU / k.n, k.tsp, "psthorn:dark")
+		"bud":
+			if not it.has("lit"):
+				if g.auth and it.t > 0.5 and _near(g, it, k.touch) != null: _ev(g, it, "bloom")
+				return
+			it.lit += g.dt
+			if g.auth and it.lit > 0.15:
+				for b in g.bul:
+					if not b.dead and b.t >= b.ghost and Vector2(b.x - it.x, b.y - it.y).length() < k.r + b.b.r: g.clear_bullet(b, -2)
+		"mist": if it.t > 0.3: g.env_slow.append([Rect2(it.x - k.mist_r * 0.85, it.y - k.mist_r * 0.85, k.mist_r * 1.7, k.mist_r * 1.7), k.mist_slow])
+
 static func _spot_src(g, it: Dictionary) -> float:
 	return g.W - 30.0 if it.x < g.W / 2.0 else 30.0
 
@@ -260,6 +415,7 @@ static func apply(g, id: int, op: String, d = null) -> void:
 		g.shake = 0.1
 		g.add_fx("lyrap-splash", q.x, q.y)
 		g.sfx("pop", 0.05, 0.9)
+		g.emit("bub", q)
 		return
 	if op == "prize":
 		g._efx_local("efx-pop-gold", d[0], d[1], {"sc": 2.0, "a": 1.0})
@@ -272,8 +428,29 @@ static func apply(g, id: int, op: String, d = null) -> void:
 	for i in g.env.get("items", []):
 		if i.id == id: it = i
 	if it == null: return
-	var k: Dictionary = C.ENV[g.env.id]
+	var k: Dictionary = g.env.k
 	match op:
+		"ylit":
+			it.lit = 0.0
+			it.vy = 0.0
+			g._efx_local("efx-youkai-foxfire-ring", it.x, it.y, {"sc": k.r / 48.0, "col": "ffffff" if it.pol > 0 else "8a5ae0"})
+			g.sfx("ready", 0.1, 0.5)
+		"sight":
+			it.dead = true
+			g.env.sight = k.time
+			g._efx_local("vedr-eye-gold", it.x, it.y, {"sc": 0.7})
+			g.sfx("powerup", 0.1, 0.5)
+		"dew":
+			it.dead = true
+			var p7 = g.players[int(d)]
+			g.add_fx("ps-nectar", p7.x, p7.y - 6.0)
+			g.sfx("select", 0.06, 0.6)
+			if g.auth: g.gain(p7, k.gauge)
+		"bloom":
+			it.lit = 0.0
+			it.life = it.t + k.time
+			g._efx_local("wk-bloom", it.x, it.y, {"sc": 1.6})
+			g.sfx("ready", 0.1, 0.5)
 		"lit":
 			it.lit = 0.0
 			it.vy = 0.0
@@ -316,22 +493,23 @@ static func apply(g, id: int, op: String, d = null) -> void:
 ## 일반 적이 쓰러졌다 (호스트): 저승에서는 가끔 혼이 떠오른다
 static func on_kill(g, e) -> void:
 	if g.env.get("id", "") != "underworld" or not g.env.on: return
-	var k: Dictionary = C.ENV.underworld
+	var k: Dictionary = g.env.k
 	if g.rng.randf() < k.chance and e.y > 0.0: _new(g, {"k": "soul", "x": clampf(e.x, 12.0, g.W - 12.0), "y": e.y, "vy": k.sp, "life": k.life})
 
 ## 쏘아 맞히는 물건이 깨졌다 (호스트)
 static func broke(g, e, owner: int) -> void:
 	if e.key == "envpod":
-		var k: Dictionary = C.ENV.forest
+		var k: Dictionary = C.ENV.forest.merged(C.ENV_BOSS.forest, true)
 		g.efx("efx-pop-green", e.x, e.y, {"sc": 1.8, "a": 1.0})
 		for i in 5: g.efx("efx-forest-spore", e.x + cos(i * TAU / 5.0) * 34.0, e.y + sin(i * TAU / 5.0) * 34.0, {"sc": 1.4, "a": 1.0})
 		g.sfx("pop", 0.05, 0.9, true)
+		if g.env.boss and g.env.on: _new(g, {"k": "mist", "x": e.x, "y": e.y, "life": k.mist_t})
 		for f in g.foes:
 			if f.dead or f.boss or f.def.get("env", false) or Vector2(f.x - e.x, f.y - e.y).length() > k.r: continue
 			g.slow(f, k.time, k.slow)
 			g.hurt(f, k.dmg * (1.0 + g.zone * C.ZONE_HP_SCALE), owner)
 		return
-	var kd: Dictionary = C.ENV.dokkaebi
+	var kd: Dictionary = g.env.k if g.env.on and g.env.id == "dokkaebi" else C.ENV.dokkaebi
 	_reward(g, e.x, e.y, owner, kd.gauge, int(kd.score), kd.heart)
 
 ## 도망치는 돈주머니(장터 전용 배치)의 보상 (호스트): 주머니보다 후하다
@@ -352,7 +530,7 @@ static func _reward(g, x: float, y: float, owner: int, gauge: float, score: int,
 ## 적과 탄 아래
 static func draw_under(c: CanvasItem, g) -> void:
 	if not g.env.get("on", false): return
-	var k: Dictionary = C.ENV[g.env.id]
+	var k: Dictionary = g.env.k
 	for it in g.env.items:
 		var a: float = clampf(it.t / 0.4, 0.0, 1.0)
 		if it.has("life"): a *= clampf((it.life - it.t) / 0.5, 0.0, 1.0)
@@ -391,9 +569,65 @@ static func draw_under(c: CanvasItem, g) -> void:
 			"vent": if it.t < k.warn: D.light(g, Vector2(it.x, g.H - 2.0), 26.0 + 20.0 * it.t / k.warn, Color("ff6a1e"), 0.7)
 			"shelf":
 				it.hit = maxf(0.0, it.get("hit", 0.0) - g.dt)
+				if g.env.boss: D.halo(g, Vector2(it.x - k.w / 2.0, it.y), 0.0, k.w, k.h * 1.9, Color("4ad8ff"), 0.45 * a)   # 보스의 책(붉은 기운)과 헷갈리지 않게 푸른 빛
 				var dmg: float = 1.0 - it.n / float(k.n)
 				var s7: Dictionary = g.A.fx["env-shelf"]
 				D.fx_frame(c, s7, clampi(int(dmg * s7.n), 0, s7.n - 1), it.x + (sin(g.time * 90.0) if it.hit > 0.0 else 0.0), it.y + sin(g.time * 1.4 + it.id) * 1.5, 1.0, Color(1.4, 1.4, 1.4, a) if it.hit > 0.0 else Color(1, 1, 1, a))
+
+			"gate":
+				var s8: Dictionary = g.A.fx["env-gate"]
+				var op: float = clampf(it.t / 0.6, 0.0, 1.0) * clampf((it.life - it.t) / 0.5, 0.0, 1.0)
+				for q in [Vector2(it.x, it.y), Vector2(it.x2, it.y2)]:
+					D.light(g, q, 34.0, Color("9a5aff"), 0.6 * op)
+					D.fx_frame(c, s8, D.loop_frame(g, s8), q.x, q.y, 1.0, Color(1, 1, 1, op * (0.5 if it.get("used", false) else 1.0)))
+			"ylantern":
+				var s9: Dictionary = g.A.fx["env-lantern-white" if it.pol > 0 else "env-lantern-dark"]
+				var lt: bool = it.has("lit")
+				var yc := Color("f4f8ff") if it.pol > 0 else Color("a06aff")
+				if lt: a *= clampf((k.lit - it.lit) / 0.5, 0.0, 1.0)
+				var yy: float = it.y + sin(g.time * 1.8 + it.id) * 1.5
+				D.light(g, Vector2(it.x, yy), 34.0, yc, (0.7 if lt else 0.32) * a)
+				D.fx_frame(c, s9, 1 + int(g.time * 10.0) % (s9.n - 1), it.x, yy, 1.0, Color(1, 1, 1, a))
+				if lt: D.ring(c, Vector2(it.x, yy), k.r * clampf(it.lit / 0.3, 0.0, 1.0), yc, 0.8 * a, 0.0, TAU, 1.5)
+				else: D.ring(c, Vector2(it.x, yy), k.touch, yc, 0.45 * a, 0.0, TAU, 1.0)
+			"stasis":
+				var s10: Dictionary = g.A.fx["env-stasis"]
+				var hot: bool = it.t > k.warn and it.t < k.warn + k.hold
+				D.fx_frame(c, s10, D.loop_frame(g, s10), it.x, it.y, 1.0, Color(1, 1, 1, a * (1.0 if hot else 0.35 + 0.25 * sin(it.t * 16.0))))
+				if hot: c.draw_rect(Rect2(it.x - k.w / 2.0, it.y + k.h / 2.0 + 2.0, k.w * (1.0 - (it.t - k.warn) / k.hold), 2.0), Color(0.54, 0.94, 1.0, 0.9 * a))
+			"maw":
+				var s11: Dictionary = g.A.fx["env-maw"]
+				D.light(g, Vector2(it.x, it.y), 46.0, Color("7a3ae0"), 0.5 * a)
+				D.ring(c, Vector2(it.x, it.y), k.pr, Color("9a5af0"), 0.35 * a, 0.0, TAU, 1.0)
+				D.fx_frame(c, s11, D.loop_frame(g, s11), it.x, it.y, 0.6 + 0.4 * a, Color(1, 1, 1, a))
+			"plume":
+				var s12: Dictionary = g.A.fx["env-plume"]
+				D.light(g, Vector2(it.x, it.y), 24.0, Color("ffd870"), 0.45 * a)
+				D.fx_frame(c, s12, D.loop_frame(g, s12, it.id * 4), it.x, it.y, 1.0, Color(1, 1, 1, a))
+			"dais":
+				var s13: Dictionary = g.A.fx["env-dais"]
+				var used: bool = it.get("on", false)
+				if used: D.light(g, Vector2(it.x, it.y), 44.0, Color("ffd870"), 0.55 * a)
+				D.fx_frame(c, s13, D.loop_frame(g, s13), it.x, it.y, 1.0, Color(1, 1, 1, a * (1.0 if used else 0.8)))
+			"dew":
+				var s14: Dictionary = g.A.fx["env-dew"]
+				D.light(g, Vector2(it.x, it.y), 24.0, Color("ffc040"), 0.5 * a)
+				D.fx_frame(c, s14, D.loop_frame(g, s14), it.x, it.y, 1.0, Color(1, 1, 1, a))
+			"thorn":
+				var u: float = clampf(it.t / k.wait, 0.0, 1.0)
+				if u < 1.0:
+					c.draw_circle(Vector2(it.x, it.y), 15.0, Color(0.55, 0.05, 0.2, 0.16 + 0.2 * u))
+					D.ring(c, Vector2(it.x, it.y), 15.0, Color("ff4a7a"), 0.7, 0.0, TAU, 1.2)
+					D.ring(c, Vector2(it.x, it.y), lerpf(34.0, 15.0, u), Color("ffb0c8"), 0.4 + 0.6 * u, 0.0, TAU, 1.5)
+			"bud":
+				var s15: Dictionary = g.A.fx["env-bud"]
+				var op2: bool = it.has("lit")
+				if op2: D.light(g, Vector2(it.x, it.y), 40.0, Color("ff9ac8"), 0.45 * a)
+				else: D.ring(c, Vector2(it.x, it.y), k.touch, Color("ffb8d4"), 0.4 * a, 0.0, TAU, 1.0)
+				D.fx_frame(c, s15, 1 + int(it.lit * 10.0) % (s15.n - 1) if op2 else 0, it.x, it.y, (0.4 + 0.6 * clampf(it.lit / 0.2, 0.0, 1.0)) if op2 else 1.0, Color(1, 1, 1, a * (0.92 if op2 else 1.0)))
+			"mist":
+				var s16: Dictionary = g.A.fx["env-mist"]
+				D.fx_frame(c, s16, D.loop_frame(g, s16, it.id * 3), it.x, it.y, k.mist_r / 41.0, Color(1, 1, 1, a))
 
 ## 탐조등: 위에서 내려오는 빛기둥과 바닥의 원. 붙잡히면 붉게 바뀌고 테가 조여든다
 static func _spot(c: CanvasItem, g, it: Dictionary, k: Dictionary, a: float) -> void:
@@ -419,8 +653,9 @@ static func draw_over(c: CanvasItem, g) -> void:
 		if p.env_fast > 0.0:
 			var u: float = p.env_fast / C.ENV.fantasy.time
 			D.ring(c, Vector2(p.x, p.y), 21.0, Color("c8a0ff"), 0.9, -PI / 2.0, -PI / 2.0 + TAU * u, 1.5)
+	if g.env.get("sight", 0.0) > 0.0: _sight(c, g)
 	if g.env.get("id", "") != "desert" or not g.env.on: return
-	var k: Dictionary = C.ENV.desert
+	var k: Dictionary = g.env.k
 	for it in g.env.items:
 		if it.k != "wind": continue
 		var sd: float = it.s
@@ -441,3 +676,15 @@ static func draw_over(c: CanvasItem, g) -> void:
 				var y2: float = fposmod(i * 97.0 + sin(g.time * 1.3 + i) * 10.0, g.H)
 				var ln: float = 14.0 + (i % 4) * 8.0
 				D.streak(c, Vector2(x2 - sd * ln, y2), Vector2(x2, y2 + 1.0), Color(1.0, 0.85, 0.55), (0.22 + (i % 3) * 0.14) * w, 1.2)
+
+## 예지: 적 탄이 곧 지나갈 길. 지금 방향·빠르기로 이은 선이라 도중에 꺾이는 탄은 꺾이기 전까지만 맞다
+static func _sight(c: CanvasItem, g) -> void:
+	var a: float = clampf(g.env.sight / 0.5, 0.0, 1.0) * clampf((g.env.k.time - g.env.sight) / 0.3, 0.0, 1.0)
+	var ln := PackedVector2Array()
+	for b in g.bul:
+		if b.dead or b.sp < 4.0: continue
+		var q := Vector2(b.x, b.y)
+		ln.append(q)
+		ln.append(q + (Vector2.from_angle(b.ang) * b.sp + Vector2(b.wx, 0.0)) * g.env.k.ahead)
+	if ln.size() > 1: c.draw_multiline(ln, Color(1.0, 0.88, 0.5, 0.42 * a), 1.0)
+	c.draw_rect(Rect2(0, 0, g.W, g.H), Color(1.0, 0.85, 0.5, 0.05 * a))

@@ -1,0 +1,4 @@
+{
+  "env-lantern-white": {"from": "env-lantern", "opts": {"palette": ["#7c88a8", "#c8d4f0", "#f0f6ff", "#ffffff"], "stone": ["#8a8fa4", "#b8bed0", "#dfe4f0", "#ffffff"]}},
+  "env-lantern-dark": {"from": "env-lantern", "opts": {"palette": ["#2a0f4a", "#5a2a9a", "#9a5ae0", "#dcb8ff"], "stone": ["#0c0a16", "#1a1628", "#2e2842", "#5a4e7a"]}}
+}

@@ -56,6 +56,7 @@ func _low() -> bool:
 ## 처음부터 다시 세운다: 보스를 부르고, 고른 페이즈까지 전환 연출을 빨리 넘긴다
 func _build() -> void:
 	g = Run.new(app, [ch], randi())
+	g.no_env = true   # 패턴만 보인다: 환경 기믹 없이
 	g.world = it.world
 	g.queue = []
 	g.mid_done = true

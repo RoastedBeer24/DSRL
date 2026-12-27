@@ -87,7 +87,7 @@ static func draw(app, g, play) -> void:
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
 
 	var eh: Array = Envs.hint(g)   # 구역 환경 기믹 한 줄
-	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else 20, {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
+	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else (40 if g.boss else 20), {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
 
 	match g.phase:
 		"intro":

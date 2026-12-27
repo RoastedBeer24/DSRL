@@ -4,7 +4,7 @@
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
 #         뒤에 [잴 방식들] [카드 id,...] 를 붙일 수 있다 (예: dps1 focus,fdash javelin,triple. 방식은 _measure 의 설명)
-#   audit [보스 id 일부] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고)
+#   audit [보스 id,...] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고). 환경 변수 DSRL_NOENV=1 이면 환경 기믹 없이
 #   mid: 중간보스 24명을 하나씩 첫 구역에서 상대한다 (걸린 시간·맞은 수)
 #   relic [카드 id 일부,...]: 보스 카드·진화 카드를 하나씩(진화는 재료 최대 포함) 고른 화력과, 제시에 꼭 들어가는지 본다 (전부 재면 오래 걸리니 나눠 돌린다)
 #   dps6: 강화 6번(한 판 몫)을 실제 제시 규칙으로 뽑아, 보인 카드 중 공격 카드를 무작위로 고른 화력. 시드 수만큼 평균
@@ -73,6 +73,8 @@ func _run(id: String, seed_: int) -> void:
 		if c.id == id: ch = c
 	var g = Run.new(app, [ch], seed_)
 	var p = g.me
+	var sc: Array = g.roll_start(p, int(g.dep.cards))   # 출발 카드
+	if not sc.is_empty(): g.apply_upgrade(p, sc[g.rng.randi() % sc.size()].id)
 	var t := 0.0
 	# 람다는 지역 변수를 복사해 가므로 기록은 사전 하나에 모은다
 	var S := {"t": 0.0, "hits": 0, "wave_hits": 0, "cur": {}, "log": []}
@@ -143,13 +145,14 @@ func _audit(id: String, only: String) -> void:
 		var w = sp[0]
 		var def: Dictionary = w.midbosses[sp[1]] if sp[1] >= 0 else sp[5]
 		var tag: String = "%s-%d%s%s" % [def.id, sp[2] + 1, "L" if sp[3] else "", ("·" + sp[4]) if sp[4] != "" else ""]
-		if only != "" and tag.find(only) < 0: continue
+		if only != "" and not Array(only.split(",")).any(func(o): return tag.begins_with(o + "-")): continue
 		var r1 := _audit_one(ch, w, sp, true)
 		var r2 := _audit_one(ch, w, sp, false)
 		print("%-22s %4d %4d %5.0f %4d %5.0f %4d %5.0f %5s" % [tag, r1.hits, r2.hits, r1.cramp * 100.0, r1.surprise, r1.avg, r1.max, r1.vmax, ("%.2f" % r1.warn) if r1.warn < 99.0 else "-"])
 
 func _audit_one(ch, w, sp: Array, use_dash: bool) -> Dictionary:
 	var g = Run.new(app, [ch], 4242)
+	g.no_env = OS.get_environment("DSRL_NOENV") != ""
 	var p = g.me
 	g.world = w
 	g.queue = []

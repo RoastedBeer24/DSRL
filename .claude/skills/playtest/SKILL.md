@@ -37,7 +37,7 @@ scripts/run-test.sh "<단계;단계;…>" [창크기=540x960]
 
 예: 제목 → 시작 → 보스까지 가서 한 장 찍기
 ```
-scripts/run-test.sh "wait:1;key:Enter;wait:1;call:god;call:boss;wait:6;key:Backspace;wait:3;shot:/tmp/boss.png;state;quit"
+scripts/run-test.sh "wait:1;key:Enter;wait:1.2;key:Enter;wait:0.7;call:god;call:boss;wait:6;key:Backspace;wait:3;shot:/tmp/boss.png;state;quit"
 ```
 (대화 장면은 Backspace 로 건너뛴다. Escape 는 플레이 중 일시정지다.)
 
@@ -55,6 +55,8 @@ scripts/run-test.sh "wait:1;key:Enter;wait:1;call:god;call:boss;wait:6;key:Backs
 XDG_DATA_HOME=/tmp/h scripts/run-test.sh "wait:1;key:Down;key:Down;key:Enter;wait:0.5;call:host;wait:5;call:accept;wait:1;call:start;wait:9;shot:/tmp/h.png;state;quit" &
 XDG_DATA_HOME=/tmp/g scripts/run-test.sh "wait:2;key:Down;key:Down;key:Enter;wait:0.5;call:browse;wait:2.5;state;call:joinlocal;wait:12;shot:/tmp/g.png;state;quit"
 ```
+
+판을 시작하면 먼저 출발 카드 화면이 뜬다. `key:Enter` 로 하나 골라야 판이 움직인다(코옵은 두 창 모두).
 
 실제 기기 두 대 사이의 연결(공유기, 방화벽, 안드로이드)은 여기서 확인할 수 없다. 사람이 직접 해 봐야 한다.
 

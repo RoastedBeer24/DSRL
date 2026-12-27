@@ -106,6 +106,7 @@ func _init(a, run) -> void:
 	g.on("ward", func(p, _b):
 		if p.local: bf.hit = true
 		snd.play("powerup"))
+	g.on("bub", func(p, _b): if p.local: bf.hit = true)   # 물거품이 대신 맞아도 배지에서는 맞은 것 (결계와 같다)
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
@@ -132,6 +133,7 @@ func _init(a, run) -> void:
 	g.on("timeResume", func(_a, _b):
 		snd.play("timeresume")
 		g.shake = maxf(g.shake, 0.2))
+	if g.zone == 0 and g.ended == "" and g.practice.is_empty() and not g.test_tb: g.ended = "start"   # 첫 구역 앞에서 출발 카드를 고른다
 	if g.world: _on_zone(g.world)
 	if coop:
 		app.net.lost.connect(_on_lost)
@@ -376,6 +378,7 @@ func tick(dt: float, c: Dictionary) -> void:
 		handled_end = true
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
 		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
+		elif g.ended == "start": app.push(load("res://game/scenes/upgrade.gd").new(app, self, false, true))
 		else: _finish()
 
 ## 피해 숫자: 일정 간격마다 적 체력이 줄어든 만큼을 띄운다 (설정에서 켠다. 게스트도 받은 체력으로 똑같이)
@@ -750,6 +753,11 @@ func test(cmd: String) -> void:
 			for e in g.foes: e.dead = true
 			g._end("midPick")
 		var cz when cz.begins_with("curse-"): g.add_curse(g.me, cz.trim_prefix("curse-"))
+		"zonepick":   # 구역을 마친 것처럼 강화를 고르고 다음 구역 고르기로
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g._end("zoneClear")
 		"fork":   # 마지막 일반 구역을 마친 것처럼 갈림길을 연다 (히든 세계는 조건 없이 전부)
 			g.zone = C.ZONES - 1
 			for e in g.foes: e.dead = true

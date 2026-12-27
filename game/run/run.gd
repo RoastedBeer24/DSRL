@@ -230,11 +230,14 @@ var phase := "intro"
 var pt := 0.0
 var queue: Array = []
 var spawner = null             # 나오는 중인 무리: { u 적 목록(waves.gd units), i 다음 차례, t 흐른 시간, ids 목록 번호 → 적 id }
-var env := {}                  # 구역 환경 기믹 (envs.gd): { id, t, on, items, n, next }. 웨이브 중에만 켜진다
+var env := {}                  # 구역 환경 기믹 (envs.gd). 웨이브와 보스전에 켜진다
+var no_env := false            # 환경 기믹 없이 (도감 미리보기)
 var env_wind := 0.0            # 옆바람: 기체와 적 탄을 옆으로 미는 빠르기(px/s). 양쪽에서 각자 구한다
+var env_pull: Array = []       # 기체를 끌어당기는 자리 [가운데, 반지름, 빠르기]. 양쪽에서 각자 구한다
 var env_slow: Array = []       # 적 탄이 느려지는 자리 [Rect2, 배율]. 양쪽에서 각자 구한다
 var wave_t := 0.5
-var ended := ""
+var ended := ""                # start 출발 카드 고르는 중 / midPick / zoneClear / won / lost / test
+var zone_to := ""              # 다음 구역으로 고른 세계 id (빈 문자열이면 무작위)
 var god := false
 var dead := false              # 모두 쓰러짐
 var story_hold := false        # 격파 대화가 끝날 때까지 보스가 화면에 남는다
@@ -471,17 +474,15 @@ static func _compact(a: Array) -> void:
 func begin_zone() -> void:
 	is_final = zone >= C.ZONES
 	diff = 1.0 + zone * C.DIFF_SCALE
-	# 구역마다 아직 안 나온 세계 중에서 무작위로 뽑는다 (확정 사양). 다 나왔으면 처음부터 다시 고른다.
+	# 첫 구역은 무작위, 다음부터는 아직 안 나온 세계 중 무작위로 뽑힌 둘에서 고른 곳(zone_to, scenes/zonepick.gd) (확정 사양)
 	if is_final:
 		world = Content.world(route) if route != "" else Content.final_world()
 	elif rush:
 		_rush_pick()
 	else:
-		var ws: Array = Content.worlds().filter(func(w): return not seen_worlds.has(w.id))
-		if ws.is_empty():
-			seen_worlds.clear()
-			ws = Content.worlds()
-		world = ws[rng.randi() % ws.size()]
+		var pick: Array = roll_zones(1) if zone_to == "" else [Content.world(zone_to)]
+		zone_to = ""
+		world = pick[0]
 		seen_worlds[world.id] = true
 		run_worlds[world.id] = true
 	if not (rush and not is_final): pick_zone_boss()
@@ -489,6 +490,16 @@ func begin_zone() -> void:
 	mid_done = is_final
 	_enter_zone()
 	out.append(["z", zone, world.id, zone_boss.id])
+
+## 아직 안 나온 세계 중에서 무작위로 n 곳 (다 나왔으면 처음부터 다시)
+func roll_zones(n: int) -> Array:
+	var ws: Array = Content.worlds().filter(func(w): return not seen_worlds.has(w.id))
+	if ws.is_empty():
+		seen_worlds.clear()
+		ws = Content.worlds()
+	var o: Array = []
+	while o.size() < n and not ws.is_empty(): o.append(ws.pop_at(rng.randi() % ws.size()))
+	return o
 
 ## 보스 러시: 맵은 니힐 맵으로 고정하고, 세계와 상관없이 중간보스 하나·구역 보스 하나를 무작위로 (한 판에 같은 보스는 한 번).
 ## 중간보스와 싸우는 동안 world 는 그 중간보스의 세계, 구역 보스 차례가 되면 구역 보스의 세계로 바꾼다 (패턴이 쓰는 세계 정보)
@@ -690,14 +701,21 @@ func _end(result: String) -> void:
 	ended = result
 	out.append(["e", result, score, stats()])
 
-## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만)
-func next_zone(to := "") -> void:
+## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만). way: 다음 일반 구역으로 고른 세계 id
+func next_zone(to := "", way := "") -> void:
 	if to != "": route = to
+	zone_to = way
 	pick_n += 1
 	zone += 1
 	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 	ended = ""
 	begin_zone()
+
+## 출발 카드를 모두 골랐다: 첫 구역을 시작한다 (호스트)
+func resume_start() -> void:
+	pick_n += 1
+	ended = ""
+	out.append(["sc"])
 
 ## 구역 중간 강화를 고른 뒤 이어 간다 (호스트).
 func resume_mid() -> void:
@@ -795,7 +813,7 @@ func _ctrl_zone(p: Player) -> void:
 		if along < 0.0 or along > b.len or side > b.width / 2.0: continue
 		if b.deny == "dash": p.deny_dash = true
 		elif b.deny == "focus": p.deny_focus = true
-		elif b.deny == "wind": p.zone_push += Vector2.from_angle(b.pa) * b.push
+		elif b.deny == "wind": if p.y > b.near: p.zone_push += Vector2.from_angle(b.pa) * b.push
 		elif b.deny == "pull":
 			var dv := Vector2(b.to.x - p.x, b.to.y - p.y)
 			if dv.length() > maxf(4.0, b.near): p.zone_push += dv.normalized() * b.push * (clampf((dv.length() - b.near) / 12.0, 0.0, 1.0) if b.near > 0.0 else 1.0)
@@ -803,6 +821,9 @@ func _ctrl_zone(p: Player) -> void:
 		# 1 보다 작으면 느려지는 구역(발레리의 서행 칙령)
 		p.zone_sp = minf(p.zone_sp, b.speed) if b.speed < 1.0 else maxf(p.zone_sp, b.speed)
 	p.zone_push.x += env_wind
+	for z in env_pull:
+		var pv: Vector2 = z[0] - Vector2(p.x, p.y)
+		if pv.length() < z[1] and pv.length() > 5.0: p.zone_push += pv.normalized() * z[2]
 	_frost_step(p)
 
 ## 서리 누적 (보스의 frost 페이즈, 로키): 가만히 있으면 몸에 서리가 쌓여 느려지고, 움직이면 녹는다. 대시하면 한 번에 많이 털린다.
@@ -1042,7 +1063,7 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = e.def.r
-	e.nohome = e.def.get("nohome", false)   # 정의에 nohome: 돌진형 졸개·덫 (유도 공격이 노리지 않고, 소환 제한도 받지 않는다)
+	e.nohome = e.def.get("nohome", false) or (e.def.get("env", false) and boss != null)   # 정의에 nohome: 돌진형 졸개·덫 (유도 공격이 노리지 않고, 소환 제한도 받지 않는다)
 	e.move = move
 	foes.append(e)
 	_foe_by_id[e.id] = e
@@ -2112,6 +2133,15 @@ func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 	if not lt.is_empty(): out_.append(lt[posmod(hash([rng.seed, zone, p.idx, "loot"]) + salt, lt.size())])
 	return out_
 
+## 출발 카드: 그 캐릭터의 고유 카드 n 장 (공용·진화·보스 카드 없이). 판의 시드와 사람으로 정해져 양쪽이 같다
+func roll_start(p: Player, n: int) -> Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([rng.seed, p.idx, "start"])
+	var mine: Array = p.upgrades.filter(func(u): return can_pick(p, u) and not (u.get("common", false) or u.has("loot") or u.has("evo") or u.get("instant", false)))
+	var o: Array = []
+	while o.size() < n and not mine.is_empty(): o.append(mine.pop_at(r.randi() % mine.size()))
+	return o
+
 ## 강화 고르기 화면의 고른 것을 적용한다 (양쪽에서 같은 id 로 부른다).
 ## 갈림길: "ev:rest" 쉼터(목숨 +1, 호스트가 정한다), "ev:deal:<저주 id>" 위험한 거래(저주를 받고 강화를 하나 더 고른다. 아직 고르는 중),
 ## "ev:cleanse:<저주 id>" 정화, "ev:supply" 보급, "ev:trade" 교환소의 값, "ev:done" 마침. 대장간은 그 카드의 id 를 그대로 보낸다
@@ -2296,7 +2326,7 @@ func apply_event(e: Array) -> void:
 			f.id = e[1]; f.key = e[3]; f.def = Envs.FOES[e[3]] if Envs.FOES.has(e[3]) else w.enemies[e[3]]
 			f.x = e[4]; f.y = e[5]; f.tx = f.x; f.ty = f.y
 			f.r = f.def.r
-			f.nohome = f.def.get("nohome", false)
+			f.nohome = f.def.get("nohome", false) or (f.def.get("env", false) and boss != null)
 			f.hp = 1e9; f.mx = 1.0
 			foes.append(f)
 			_foe_by_id[f.id] = f
@@ -2364,7 +2394,7 @@ func apply_event(e: Array) -> void:
 			zone_boss = Content.boss_def(world, e[3]) if e.size() > 3 else world.boss
 			if rush and e.size() > 3 and zone_boss.id != e[3]: zone_boss = find_fight(e[3]).get("def", zone_boss)
 			bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
-			ended = ""
+			if ended != "start": ended = ""   # 출발 카드를 고르는 중이면 그대로 (첫 구역)
 			if zone > 0: pick_n += 1
 			_enter_zone()
 		"w": emit("bossWarn")
@@ -2405,6 +2435,9 @@ func apply_event(e: Array) -> void:
 			players[e[3] if e.size() > 3 else e[1]].ward = e[2]
 			wp.inv = inv_time(wp)
 			_ward_fx(wp)
+		"sc":   # 출발 카드를 모두 골랐다
+			ended = ""
+			pick_n += 1
 		"m":
 			ended = ""
 			pick_n += 1
