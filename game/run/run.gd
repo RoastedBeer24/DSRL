@@ -13,6 +13,7 @@ const Relics = preload("res://game/content/relics.gd")
 const Waves = preload("res://game/content/waves.gd")
 const WaveMove = preload("res://game/run/wavemove.gd")
 const Envs = preload("res://game/content/envs.gd")
+const Lab = preload("res://game/content/lab.gd")
 
 class Bullet:
 	var id := 0
@@ -256,6 +257,7 @@ var _shooter: Foe = null      # 지금 패턴을 돌리는 적 (shoot 가 쏜 �
 var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으로 간다 (호스트만 쓴다)
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
+var lab := {}                  # 시험장에서 재고 있는 피해 (content/lab.gd). 시험장이 아니면 비어 있다
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
 var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
 var rush_used := {}            # 보스 러시: 이번 판에 나온 보스 id
@@ -340,6 +342,9 @@ static func find_fight(id: String) -> Dictionary:
 ## 보스 연습: 그 보스와 바로 싸운다. 호스트가 판을 세우고, 게스트는 끝난 뒤 보상이 없도록 표시만 한다
 func _setup_practice() -> void:
 	test_tb = true
+	if practice.get("lab", false):
+		Lab.setup(self)
+		return
 	practice_phase = int(practice.get("phase", 0))
 	if not auth: return
 	var f := find_fight(str(practice.get("boss", "")))
@@ -415,6 +420,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	if auth: _update_director()
 	else: pt += dt
 	Envs.update(self)
+	if not lab.is_empty(): Lab.update(self)
 	if ended != "": return
 	if bslow_t > 0.0: bslow_t -= dt
 	for d in decoys:
@@ -1336,6 +1342,9 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 	if owner >= 0 and owner < players.size():
 		players[owner].st["dmg_b" if e.boss else "dmg_f"] += min(dmg, max(e.hp, 0.0))
 	e.hp -= dmg
+	if e.def.get("dummy", false):   # 시험장 허수아비: 피해를 재기만 하고 쓰러지지 않는다
+		Lab.hit(self, dmg, src)
+		e.hp = maxf(e.hp, 1.0)
 	e.last_src = src
 	if owner >= 0 and owner < players.size() and not players[owner].relics.is_empty(): Relics.after_hurt(self, e, players[owner], src, dmg, base)
 	# 버스트 피해로는 게이지가 차지 않는다 (버스트 탄도 owner 를 달아 강화 배율을 받게 한다)

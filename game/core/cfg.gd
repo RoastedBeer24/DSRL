@@ -99,6 +99,9 @@ const STORY_DELAY := 1.1
 const ZONE_TALK_DELAY := 0.9   # 구역 이름이 뜬 뒤 입장 대화까지 (임시값)
 const BANNER := {"base": 1.6, "per_char": 0.055}   # 페이즈 전환 한마디 한 줄이 떠 있는 시간: 기본 + 글자당 (임시값)
 # 코옵 (LAN, 2인)
+# 시험장 (임시값): 허수아비 체력(비율로 듣는 카드의 기준, 1구역 보스 정도)·자리·흔들림[빠르기, 폭], 재는 구간(초), 목숨,
+# 버스트를 쓴 뒤 자동으로 가득 차기까지(refill), 탄 간격·빠르기, 졸개 간격·다시 나오기까지
+const LAB := {"hp": 5000.0, "y": 130.0, "sway": [0.8, 70.0], "win": 5.0, "lives": 3, "refill": 6.0, "fan_iv": 1.6, "ring_iv": 3.4, "sp": 75.0, "mob_dx": 78.0, "mob_gap": 1.5, "loot": 8}
 ## 결과 화면 기록. step: 딜량 그래프 한 칸(초)
 const STATS := {"step": 5.0}
 const COOP := {"players": 2, "lives": 3, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
