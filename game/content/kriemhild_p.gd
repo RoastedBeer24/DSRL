@@ -33,8 +33,8 @@ var face_alias := {"smile": "base", "soft": "base", "laugh": "smirk", "grin": "s
 	"angry": "rage", "damaged": "rage", "shock": "rage", "pout": "rage", "flustered": "rage", "surprised": "rage"}
 var dash := {"kind": "charge", "time": 0.2}
 
-# ── 기본 공격: 톱날 검기. gap 초마다 n 개, 저마다 다른 적을 쫓는다. 집중 중에는 쏘지 않는다 (임시값)
-const SAW := {"gap": 0.5, "n": 3, "dmg": 9.9, "sp": 330.0, "turn": 4.6, "range": 380.0, "life": 1.9, "spread": 0.62, "r": 9.0, "sc": 0.62}
+# ── 기본 공격: 톱날 검기. gap 초마다 n 개를 옆으로 dx 씩 벌려 날리고, 저마다 다른 적을 쫓는다. sc 는 그림 크기(판정 r 과 별개). 집중 중에는 쏘지 않는다 (임시값)
+const SAW := {"gap": 0.5, "n": 3, "dmg": 9.9, "sp": 330.0, "turn": 4.6, "range": 380.0, "life": 1.9, "spread": 0.7, "dx": 12.0, "r": 9.0, "sc": 0.5}
 # ── 보조(평소) 톱날 참격: gap 초마다 r 안(부채꼴 반각 half)을 벤다. seek 안에 적이 없으면 기다린다 (임시값)
 const SW := {"gap": 1.1, "dmg": 23.0, "r": 98.0, "half": 1.25, "seek": 128.0, "t": 0.42}
 # ── 보조(집중) 차징 참격: t 초면 가득. min 보다 덜 모은 것은 버린다. 피해 dmg×모은 정도, 반지름 r0→r1, 반각 h0→h1(보스 '용 사냥'과 같은 크기).
@@ -55,7 +55,7 @@ const WD := {"go": 0.3, "hold": 1.5, "tick": 0.2, "dot": 13.0, "final": 235.0, "
 
 # ── 고유 강화 수치 (임시값)
 const ONE := {"dmg": 31.0, "pen": 2, "sc": 1.55}                       # 외톱날
-const FIVE := {"n": 5, "k": 0.67, "sc": 0.78, "spread": 0.36}                       # 다섯 톱날
+const FIVE := {"n": 5, "k": 0.67, "sc": 0.78, "spread": 0.36, "dx": 9.0}                       # 다섯 톱날
 const BARB := {"need": 14, "dmg": 20.0, "stun": 1.0, "r": 42.0, "splash": 8.0, "vuln": 0.08, "t": 3.0}   # 박힌 톱니
 const SPIN := {"tick": 0.25, "r": 68.0, "dmg": 8.0, "rk": 0.85}       # 휘도는 톱날 (차징: 한 바퀴, 반지름 rk 배)
 const DROP := {"gap": 1.5, "L": 165.0, "w": 17.0, "dmg": 38.0, "L1": 330.0, "w1": 28.0, "k": 1.15}   # 내리찍는 대검 (차징: 길이 L→L1, 폭 w→w1, 피해 k 배)
@@ -192,11 +192,16 @@ func _fire(g, p) -> void:
 	var one: bool = p.up.onehook > 0
 	var five: bool = p.up.fivehooks > 0
 	var n: int = 1 if one else (FIVE.n if five else SAW.n)
+	var sq := 1.0      # 가까운 적에게는 덜 벌린다 (돌아 나가 빗나가지 않게)
+	if not tg.is_empty(): sq = clampf((tg[0][0] - 40.0) / 100.0, 0.0, 1.0)
 	for i in n:
 		var o := {"lock": tg[i % tg.size()][1]} if not tg.is_empty() else {}
 		if one: o.merge({"r": SAW.r * ONE.sc, "sc": SAW.sc * ONE.sc, "pen": ONE.pen, "bite": 3})
 		elif five: o.merge({"r": SAW.r * FIVE.sc, "sc": SAW.sc * FIVE.sc})
-		_saw(g, p, UP + (i - (n - 1) / 2.0) * (FIVE.spread if five else SAW.spread), ONE.dmg if one else SAW.dmg * (FIVE.k if five else 1.0), o)
+		var u: float = i - (n - 1) / 2.0      # 옆으로 벌리고 바깥일수록 조금 뒤에서: 겹쳐 한 덩어리로 보이지 않게
+		o.x = p.x + u * (FIVE.dx if five else SAW.dx) * lerpf(0.5, 1.0, sq)
+		o.y = p.y - 14.0 + absf(u) * 5.0
+		_saw(g, p, UP + u * (FIVE.spread if five else SAW.spread) * lerpf(0.45, 1.0, sq), ONE.dmg if one else SAW.dmg * (FIVE.k if five else 1.0), o)
 	_sfx(g, "tick", 0.12, 0.4)
 
 func _saw_hit(g, p, s: Dictionary, e) -> void:
@@ -219,7 +224,7 @@ func _draw_saw(c, g, s: Dictionary) -> void:
 	var f: Dictionary = g.A.fx["kriemhild-saw"]
 	var at := Vector2(s.x, s.y)
 	D.fx_rot(c, f, D.loop_frame(g, f, s.seed), s.ang, s.x, s.y, Color(1, 1, 1, minf(1.0, s.t / 0.06)), s.sc * minf(1.0, 0.6 + s.t * 4.0))
-	D.light(g, at, 15.0 * s.sc / 0.62, ROSE, 0.4)
+	D.light(g, at, 15.0 * s.sc / SAW.sc, ROSE, 0.3)
 
 # ══ 보조: 톱날 참격(평소) · 차징 참격(집중을 뗄 때)
 func _cut_dmg(p) -> float:
