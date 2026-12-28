@@ -1,6 +1,6 @@
 # 페이지 — 책벌레 요정. 별의 도서관 서가 사이에 사는 수줍은 요정 (GDD 3.6). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 깃펜이 적을 따라간다. 쓰는 동안 앞에 '글자 덫'을 하나씩 써 두는데, 덫은 천천히 떠올라 닿는 적에게 터진다.
-# 저속 중에는 덫이 그 자리에 머물러, 길목에 깔아 둘 수 있다.
+# 저속 중에 쓴 덫은 그 자리에 머물며 두 배로 오래 남는다. 순간이동하면 써 둔 덫이 책갈피처럼 도착한 자리 앞으로 따라와 떠오른다.
 # 이펙트: fx/dsrl/page-quill.js, page-glyph.js, page-blink.js (pixelfx → assets/fx/). 책 폭풍의 종이는 코드로 그린다.
 extends RefCounted
 
@@ -21,6 +21,8 @@ const QUILL_GAP := 0.135
 const GLYPH_GAP := 0.7
 const GLYPH_DMG := 11.0
 const GLYPH_LIFE := 3.2
+# 책갈피: 따라오는 덫 수, 날아오는 시간, 도착한 자리 앞의 거리와 덫 사이 간격, 따라온 뒤 떠오르는 빠르기. still 은 저속 중에 쓴 덫이 남는 시간 배율 (임시값)
+const MARK := {"n": 5, "t": 0.22, "ahead": 30.0, "gap": 13.0, "vy": -70.0, "still": 2.0}
 # 강화 수치 (임시값)
 const PLANE := {"gap": 0.2, "dmg": 13.0, "sp": 260.0, "turn": 2.2, "life": 2.4, "pen": 2, "reskip": 0.5}
 const INKL := {"k": 0.9, "t": 0.6, "every": 0.04, "dps": 20.0, "w": 4.0}
@@ -42,12 +44,12 @@ var quotes := {"win": "\"끝, 끝났어요…? 이 이야기, 꼭 적어 둘게�
 var info := {
 	"world": "별의 도서관 하늘",
 	"intro": "별의 도서관 서가 사이에서 사는 책벌레 요정. 수줍음이 많아 말끝을 흐리지만 책 이야기만 나오면 또렷해진다. 균열의 틈으로 빠져나간 책들을 되찾으러, 커다란 가방을 메고 나섰다.",
-	"trait": "깃펜으로 멀리서 맞히고, 앞에 글자 덫을 써 둔다. 적에게 다가가 덫을 깔수록 세다.",
+	"trait": "멀리서 글자 덫을 써 두었다가, 순간이동으로 뛰어들며 한꺼번에 터뜨린다. 저속으로 쓴 덫이 오래 남는다.",
 	"skills": [
 		["기본 공격", "깃펜. 쉬지 않고 날아가 가까운 적을 따라간다."],
-		["보조", "글자 덫. 앞에 글자를 써 두면 천천히 떠오르다 닿은 적에게 터진다. 저속 중에 쓴 글자는 그 자리에 머문다."],
+		["보조", "글자 덫. 앞에 글자를 써 두면 천천히 떠오르다 닿은 적에게 터진다. 저속 중에 쓴 글자는 그 자리에 머물며 두 배로 오래 남는다."],
 		["버스트", "책 폭풍. 책장이 페이지를 감싸고 휘몰아쳐 둘레의 탄을 지우고 적을 벤다. 끝나면 깃펜이 사방으로 흩어진다."],
-		["대시", "별빛 순간이동. 반짝이는 빛과 함께 그 자리에서 사라져 조금 떨어진 곳에 나타난다. 사라진 동안 무적이다."],
+		["대시", "별빛 순간이동. 반짝이는 빛과 함께 그 자리에서 사라져 조금 떨어진 곳에 나타난다. 써 둔 덫이 %d개까지 도착한 자리 앞으로 따라와 떠오른다. 사라진 동안 무적이다." % MARK.n],
 	],
 }
 
@@ -72,7 +74,7 @@ func upgrades() -> Array:
 		{"id": "epilogue", "branch": "버스트", "cat": "atk", "name": "끝맺음", "max": 2,
 			"desc": func(lv): return "버스트 동안 지운 탄 6발마다 끝에 흩어지는 깃펜 +1(24까지)." + (" 그 깃펜이 맞은 자리에 덫을 남긴다." if lv >= 2 else "")},
 		{"id": "glyphhop", "branch": "대시 · 변형", "cat": "atk", "name": "글자 사이 이동", "max": 1,
-			"desc": func(_lv): return "대시 방향 가까이 머무는 덫이 있으면 그 덫으로 순간이동해 1.5배로 터뜨리고, 대시가 빨리 찬다."},
+			"desc": func(_lv): return "덫이 따라오는 대신, 대시 방향 가까이 머무는 덫으로 순간이동해 1.5배로 터뜨린다. 대시도 빨리 찬다."},
 		{"id": "sparkle", "branch": "대시", "cat": "util", "name": "별빛 반짝", "max": 2,
 			"desc": func(lv): return "떠나는 자리의 반짝임이 터지며 둘레 탄을 지운다." + (" 나타나는 자리도 터져 적에게 %d, 덫 하나를 남긴다." % SPARK.dmg if lv >= 2 else "")},
 		{"id": "winged", "branch": "특성", "cat": "atk", "name": "날개 단 글자", "max": 1,
@@ -139,7 +141,7 @@ func _glyph(_g, p, x: float, y: float, still: bool, o := {}) -> void:
 	# 덧쓰기: 가까운 덫에 겹친다
 	if p.up.overwrite > 0 and o.is_empty():
 		for gl in k.glyphs:
-			if gl.pop < 0.0 and not gl.has("on") and gl.get("layer", 1) < OVER.max and Vector2(gl.x - x, gl.y - y).length() < OVER.r:
+			if gl.pop < 0.0 and not gl.has("on") and not gl.has("mv") and gl.get("layer", 1) < OVER.max and Vector2(gl.x - x, gl.y - y).length() < OVER.r:
 				gl.layer = gl.get("layer", 1) + 1
 				gl.t = 0.0
 				return
@@ -147,6 +149,7 @@ func _glyph(_g, p, x: float, y: float, still: bool, o := {}) -> void:
 	var gl := {"x": x, "y": y, "t": 0.0, "life": GLYPH_LIFE, "vy": 0.0 if still else -40.0, "seed": k.n % 16, "pop": -1.0, "layer": 1}
 	if p.up.headword > 0 and o.is_empty():
 		gl.sc = 2.0; gl.r = HEAD.r; gl.dmg = HEAD.dmg; gl.head = true
+	if still and o.is_empty(): gl.life *= MARK.still
 	gl.merge(o, true)
 	k.glyphs.append(gl)
 	if k.glyphs.size() > 18: k.glyphs.pop_front()
@@ -210,6 +213,16 @@ func update(g, p, dt: float) -> void:
 		if gl.pop >= 0.0:
 			gl.pop += dt
 			continue
+		if gl.has("mv"):
+			# 책갈피: 리본처럼 이어져 도착한 자리 앞으로 날아온다
+			var mv: Dictionary = gl.mv
+			mv.t += dt
+			var u: float = clamp(mv.t / mv.dur, 0.0, 1.0)
+			var q: Vector2 = mv.a.lerp(mv.b, 1.0 - pow(1.0 - u, 2.0)) + mv.side * sin(u * PI) * 22.0
+			gl.x = q.x; gl.y = q.y
+			if u < 1.0: continue
+			gl.erase("mv")
+			gl.vy = MARK.vy
 		if gl.has("on"):
 			var sh: Dictionary = gl.on
 			if sh.dead:
@@ -393,7 +406,7 @@ func dash_target(_g, p, to: Vector2) -> Vector2:
 	var best = null
 	var bd: float = HOP.dist
 	for gl in k.glyphs:
-		if gl.pop >= 0.0 or gl.vy != 0.0 or gl.has("on"): continue
+		if gl.pop >= 0.0 or gl.vy != 0.0 or gl.has("on") or gl.has("mv"): continue
 		var v := Vector2(gl.x - p.x, gl.y - p.y)
 		var d: float = v.length()
 		if d < 4.0 or d > bd or abs(angle_difference(dir.angle(), v.angle())) > HOP.cone: continue
@@ -408,6 +421,24 @@ func on_dash(g, p) -> void:
 	p.kit.arrived = false
 	g.add_fx("page-blink", p.dash_from.x, p.dash_from.y)
 	if p.up.sparkle > 0: _spark(g, p, p.dash_from, false)
+	if p.up.glyphhop <= 0: _bookmark(p)
+
+## 책갈피: 써 둔 덫을 도착할 자리 앞에 나란히 불러온다. 머무는 덫을 먼저, 그다음은 오래 남을 덫부터
+func _bookmark(p) -> void:
+	var k: Dictionary = p.kit
+	var list: Array = k.glyphs.filter(func(gl): return gl.pop < 0.0 and not gl.has("on") and not gl.has("mv"))
+	list.sort_custom(func(a, b):
+		if (a.vy == 0.0) != (b.vy == 0.0): return a.vy == 0.0
+		return a.life - a.t > b.life - b.t)
+	list = list.slice(0, MARK.n)
+	list.sort_custom(func(a, b): return a.x < b.x)     # 왼쪽 덫은 왼쪽 자리로
+	for i in list.size():
+		var gl: Dictionary = list[i]
+		var o: float = i - (list.size() - 1) / 2.0
+		var a := Vector2(gl.x, gl.y)
+		var b: Vector2 = p.dash_to + Vector2(o * MARK.gap, -MARK.ahead + absf(o) * 3.0)
+		gl.mv = {"a": a, "b": b, "t": 0.0, "dur": MARK.t + 0.02 * i, "side": (b - a).normalized().orthogonal() * (1.0 if i % 2 == 0 else -1.0)}
+		gl.t = clamp(gl.life - GLYPH_LIFE, 0.2, max(0.2, gl.t))          # 따라온 뒤에도 제 몫의 시간은 남는다
 
 func _spark(g, p, at: Vector2, hit: bool) -> void:
 	var n := 0
@@ -444,6 +475,14 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var tail: Vector2 = p.dash_from.lerp(p.dash_to, clamp(dk - 0.5, 0.0, 1.0))
 		D.streak(c, tail, head, INK, 0.8, 1.5)
 		D.dot(c, Rect2(head.x - 1.0, head.y - 1.0, 2.0, 2.0), Color("ffe9a0"), 0.6)
+	# 책갈피: 날아오는 글자를 잇는 리본
+	var rb = null
+	for gl in k.glyphs:
+		if not gl.has("mv"): continue
+		var at := Vector2(gl.x, gl.y)
+		D.streak(c, gl.mv.a.lerp(at, 0.55), at, INK, 0.8, 2.0)
+		if rb != null: D.streak(c, rb, at, Color("ffe9a0"), 0.7, 1.0)
+		rb = at
 	var gf: Dictionary = g.A.fx["page-glyph"]
 	for gl in k.glyphs:
 		var sc: float = gl.get("sc", 1.0) * pow(1.2, gl.get("layer", 1) - 1)

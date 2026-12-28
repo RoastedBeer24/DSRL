@@ -1,6 +1,8 @@
 # 엘리 — 엘프 궁수. 세계수의 숲을 지키는 침착한 사냥꾼 (GDD 3.6). 해금 캐릭터. 전투 수치는 초안·임시다.
 # 화살이 쉬지 않고 적을 따라간다. 그 사이 시위를 당겨 두었다가 굵은 관통 화살을 곧게 쏜다.
-# 저속 중에는 시위가 훨씬 빨리 당겨지고, 저속을 풀면 모은 만큼 바로 쏜다. 저속이 아니어도 시위가 다 차면 저절로 나간다.
+# 저속 중에는 시위가 훨씬 빨리 당겨지고, 다 차도 풀 때까지 잡아 둔다. 저속을 풀면 모은 만큼 바로 쏜다.
+# 다 찬 직후에 풀면 '숨을 맞춘 한 발'이 되어 조금 더 세다. 저속이 아닐 때는 시위가 다 차면 저절로 나간다.
+# 코옵: 쏘는 순간은 자기 기체에서 정하고 상대에게 알린다 (on_kit). 저속을 푼 때가 상대 화면에는 한 박자 늦게 오기 때문이다.
 # 이펙트: fx/dsrl/elly-arrow.js, elly-bolt.js (pixelfx → assets/fx/).
 extends RefCounted
 
@@ -22,6 +24,8 @@ const BOLT_DMG := 46.0
 const DRAW_FOCUS := 1.7
 const DRAW_FREE := 5.0
 const MIN_RELEASE := 0.35     # 저속을 풀 때 이만큼은 모여 있어야 쏜다
+# 숨을 맞춘 한 발: 시위가 다 찬 뒤 win 초 안에 풀면 피해 k 배 (만월 시위면 끝까지 더 당긴 뒤부터 잰다, 임시값)
+const BREATH := {"win": 0.4, "k": 1.15}
 # 대시: 돌진하며 가까운 적에게 유도 화살을 쏜다. 화살 수와 한 발 피해 (대시 한 번에 기본 공격 약 1초치, 임시값)
 const DASH_ARROWS := 3
 const DASH_ARROW_DMG := 14.0
@@ -32,7 +36,7 @@ const LOB := {"t": 0.45, "r": 14.0}
 const RHYTHM := {"every": 4, "k": 2.0, "pen": 2, "pull": 0.1}
 const WINDP := {"t": 2.0, "w": 8.0, "sp": 1.6, "k": 1.4}
 const STAKE := {"t": 1.5, "r": 30.0}
-const MOON := {"rate": 0.25, "max": 0.5, "splash_r": 20.0, "splash": 0.3}
+const MOON := {"rate": 0.5, "max": 0.5, "splash_r": 20.0, "splash": 0.3}
 const FOCUSR := {"r": 50.0, "every": 0.015, "follow": 80.0}
 const SAPLING := {"t": 5.0, "r": 64.0, "pull": 3.0, "gap": 0.7}
 const ECHO := {"n": 16, "dmg": 12.0, "stun": 0.8}
@@ -46,10 +50,10 @@ var quotes := {"win": "\"……명중이에요. 숲으로 돌아가요.\"", "los
 var info := {
 	"world": "세계수의 숲 하늘",
 	"intro": "세계수 열매에서 태어나 실바의 손에 자란 엘프. 지금은 활을 쓰는 발키리 견습이다. 호기심이 많고 부지런하며, 의미 없는 시간을 가장 싫어한다. 숲 안에서만 활을 쏘는 대신, 균열에 맞서며 더 자라기로 했다. 말버릇은 \"다녀올게요.\"",
-	"trait": "화살이 알아서 적을 쫓는다. 저속 중에 시위를 당겨 굵은 화살을 꿰뚫어 쏘면 가장 세다.",
+	"trait": "화살이 알아서 적을 쫓는다. 저속으로 시위를 당겨 잡아 두었다가, 적이 줄지어 설 때 풀어 꿰뚫는다.",
 	"skills": [
 		["기본 공격", "화살. 쉬지 않고 쏘며, 멀리 있는 적까지 따라간다."],
-		["보조", "모아 쏘기. 시위를 당겨 굵은 화살을 곧게 쏜다. 줄지은 적을 모두 꿰뚫는다. 저속 중에는 빨리 당겨지고, 저속을 풀면 모은 만큼 쏜다."],
+		["보조", "모아 쏘기. 시위를 당겨 굵은 화살을 곧게 쏜다. 줄지은 적을 모두 꿰뚫는다. 저속 중에는 빨리 당겨지고, 다 차도 풀 때까지 잡아 둔다. 저속을 풀면 모은 만큼 쏜다. 다 찬 직후 %.1f초 안에 풀면 숨을 맞춘 한 발이 되어 피해 +%d%%." % [BREATH.win, roundi((BREATH.k - 1.0) * 100.0)]],
 		["버스트", "화살비. 하늘에서 화살이 쏟아져 적을 꿰뚫고 탄을 지운다."],
 		["대시", "돌진 사격. 짧게 돌진하며 가까운 적에게 따라가는 화살 세 발을 쏜다. 돌진 중에는 무적이다."],
 	],
@@ -68,7 +72,7 @@ func upgrades() -> Array:
 		{"id": "stake", "branch": "보조 · 변형", "cat": "atk", "name": "말뚝 화살", "max": 1, "excl": ["windpath"],
 			"desc": func(_lv): return "모아 쏜 화살이 첫 적에 박혔다가 1.5초 뒤 한 번 더 터진다(둘레 절반). 박힌 적을 화살이 먼저 노린다."},
 		{"id": "fullmoon", "branch": "보조", "cat": "atk", "name": "만월 시위", "max": 2,
-			"desc": func(lv): return "저속 중에는 다 찬 시위를 더 당겨 최대 +50%. 만월 화살은 굵고 지나는 길의 탄을 지운다." + (" 맞은 자리마다 바람이 터진다." if lv >= 2 else "")},
+			"desc": func(lv): return "잡아 둔 시위가 더 당겨져 최대 +50%. 만월 화살은 굵고 지나는 길의 탄을 지운다." + (" 맞은 자리마다 바람이 터진다." if lv >= 2 else "")},
 		{"id": "focusrain", "branch": "버스트 · 변형", "cat": "atk", "name": "집중 사격", "max": 1, "excl": ["sapling"],
 			"desc": func(_lv): return "화살비가 작은 원 안에 세 배로 몰려 가장 센 적을 따라간다."},
 		{"id": "sapling", "branch": "버스트 · 변형", "cat": "def", "name": "세계수 새싹", "max": 1, "excl": ["focusrain"],
@@ -88,11 +92,11 @@ func upgrades() -> Array:
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "n": 0, "pull": 0.0, "was_focus": false, "rain": 0.0, "rain_cd": 0.0, "rn": 0, "flash": 0.0, "volley": 0, "shots": 0,
 		"vines": {}, "vine_no": {}, "boss_vine": {}, "lobs": [], "arrows": [], "path": {}, "stakes": [], "moon": 0.0, "circle": Vector2.ZERO,
-		"sap": {}, "falls": [], "echo": false, "trails": []}
+		"held": 0.0, "wave": 0.0, "sap": {}, "falls": [], "echo": false, "trails": []}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_arrow = func(c, s): D.fx_rot(c, fxs["elly-arrow"], D.loop_frame(g, fxs["elly-arrow"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
-	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["elly-bolt"], D.loop_frame(g, fxs["elly-bolt"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
+	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["elly-bolt"], D.loop_frame(g, fxs["elly-bolt"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
 	k.arrow_hit = func(s, e):
 		if s.get("feather", false) and p.up.rhythm >= 2: k.pull = min(1.0, k.pull + RHYTHM.pull)
 		if s.get("dash", false) and p.up.windfeather >= 2: k.pull = min(1.0, k.pull + WFEATHER.pull)
@@ -158,13 +162,26 @@ func _arrow(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	s.merge(o, true)
 	return s
 
-## 모은 화살을 쏜다. pw 는 모인 정도(0~1, 만월이면 1.5까지).
-func _release(g, p, pw: float) -> void:
+## 모은 화살을 쏘기로 했다 (자기 기체). 상대 화면에도 알린다
+func _loose(g, p, pw: float, breath := false) -> void:
+	g.kit_tell(p, ["r", pw, breath])
+	_release(g, p, pw, breath)
+
+func on_kit(g, p, d: Array) -> void:
+	if d[0] == "r": _release(g, p, float(d[1]), bool(d[2]))
+
+## 모은 화살을 쏜다. pw 는 모인 정도(0~1, 만월이면 1.5까지). breath: 숨을 맞춘 한 발
+func _release(g, p, pw: float, breath := false) -> void:
 	var k: Dictionary = p.kit
+	k.held = 0.0
 	k.pull = 0.0
 	k.moon = 0.0
 	k.flash = 0.15
-	_bolt(g, p, Vector2(p.x, p.y - 18.0), UP, BOLT_DMG * pw, pw)
+	var o := {}
+	if breath:
+		k.wave = 0.3
+		o = {"mod": Color(1.5, 1.4, 0.8), "breath": true}
+	_bolt(g, p, Vector2(p.x, p.y - 18.0), UP, BOLT_DMG * pw * (BREATH.k if breath else 1.0), pw, o)
 	g.add_fx("hit", p.x, p.y - 20.0)
 	if p.up.windpath > 0: k.path = {"a": Vector2(p.x, p.y - 18.0), "b": Vector2(p.x, -20.0), "t": WINDP.t}
 
@@ -181,6 +198,7 @@ func _bolt(g, p, at: Vector2, ang: float, dmg: float, pw: float, o := {}) -> voi
 		s.sc *= 1.0 + (pw - 1.0) * 2.0
 		s.r = 9.0
 		if pw >= 1.0 + MOON.max - 0.001: s.clear = 8.0
+	if o.has("breath"): s.sc *= 1.2
 	s.merge(o, true)
 	g.add_shot(s)
 
@@ -196,6 +214,7 @@ func _in_sap(p) -> bool:
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.flash = max(0.0, k.flash - dt)
+	k.wave = max(0.0, k.wave - dt)
 	# 기본 공격: 화살 (변형: 곡사). 네 번째마다 깃 화살
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
@@ -210,14 +229,18 @@ func update(g, p, dt: float) -> void:
 			var s := _arrow(g, p, p.x, p.y - 14.0, UP, o)
 			g.add_shot(s)
 			if p.up.windpath > 0: k.arrows.append(s)
-	# 보조: 모아 쏘기. 대시 중에는 당기지 않는다. 만월 시위: 저속 중이면 다 찬 뒤에도 더 당긴다
+	# 보조: 모아 쏘기. 대시 중에는 당기지 않는다. 저속 중에는 다 찬 시위를 풀 때까지 잡아 둔다.
+	# 만월 시위: 잡아 두는 동안 더 당긴다
 	if p.firing:
 		k.pull = min(1.0, k.pull + dt / _draw_time(p))
-		if k.pull >= 1.0:
-			if p.up.fullmoon > 0 and p.focus_in: k.moon = min(MOON.max, k.moon + MOON.rate * dt)
-			else: _release(g, p, 1.0 + k.moon)
-		elif k.was_focus and not p.focus_in and k.pull >= MIN_RELEASE: _release(g, p, k.pull)
-	if k.was_focus and not p.focus_in and k.moon > 0.0: _release(g, p, 1.0 + k.moon)
+		if k.pull >= 1.0 and p.focus_in:
+			if p.up.fullmoon > 0 and k.moon < MOON.max: k.moon = min(MOON.max, k.moon + MOON.rate * dt)
+			else:
+				if k.held == 0.0 and p.local: g.sfx("tick", 0.1, 0.9)
+				k.held += dt
+		elif p.local:
+			if k.pull >= 1.0: _loose(g, p, 1.0 + k.moon, k.held > 0.0 and k.held <= BREATH.win)
+			elif k.was_focus and not p.focus_in and k.pull >= MIN_RELEASE: _loose(g, p, k.pull)
 	k.was_focus = p.focus_in
 	_update_extras(g, p, dt)
 	_update_rain(g, p, dt)
@@ -453,7 +476,15 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		if k.pull >= MIN_RELEASE and p.focus_in: kk += 0.25 * sin(g.time * 18.0)
 		D.streak(c, base, base + Vector2(0, -ln), LEAF, kk, 1.5)
 		D.ring(c, Vector2(p.x, p.y + 2.0), 15.0, LEAF, 0.3 + 0.4 * k.pull, PI * 0.25 + PI * 0.5 * (1.0 - k.pull), PI * 0.75, 1.0)
+		# 다 찬 시위: 숨을 맞출 수 있는 동안 고리가 화살 끝으로 좁혀 든다. 지나면 옅은 고리만 남는다
+		if k.held > 0.0:
+			var hk: float = clamp(1.0 - k.held / BREATH.win, 0.0, 1.0)
+			D.ring(c, base + Vector2(0, -ln), 4.0 + 10.0 * hk, Color("fff4c0") if hk > 0.0 else LEAF, 1.0 if hk > 0.0 else 0.35, 0.0, TAU, 1.5)
 		if k.moon > 0.0: D.ring(c, base + Vector2(0, -ln), 3.0 + k.moon * 10.0, Color("fff4c0"), 0.8, 0.0, TAU, 1.5)
 	# 돌진 사격: 활을 겨눈 채 달린다 (발밑 잎빛 호)
 	if p.dash_t > 0.0: D.ring(c, Vector2(p.x, p.y + 2.0), 13.0, LEAF, 0.6, PI * 0.15, PI * 0.85, 1.0)
 	if k.flash > 0.0: D.ring(c, Vector2(p.x, p.y - 18.0), 10.0 - k.flash * 30.0, LEAF, k.flash / 0.15, 0.0, TAU, 1.5)
+	# 숨을 맞춘 한 발: 화살이 떠난 자리에서 달빛 고리 두 겹이 퍼진다
+	if k.wave > 0.0:
+		var wk: float = 1.0 - k.wave / 0.3
+		for i in 2: D.ring(c, Vector2(p.x, p.y - 24.0), 6.0 + (22.0 - i * 8.0) * wk, Color("fff4c0"), 1.0 - wk, 0.0, TAU, 2.0 - i)

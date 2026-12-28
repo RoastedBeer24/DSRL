@@ -1,5 +1,8 @@
 # 셀레스 — 백묘 성기사. 노엘의 학원 동기이자 짝. 전투 수치는 초안·임시다.
 # 좁고 강한 직선 검기를 쏘는 정면 화력형. 저속 이동 중에는 앞에 방패를 들어 탄을 막는다.
+# 방패로 막을 때마다 빛이 한 칸 담기고(3칸), 다음 방패 돌진이 적에게 닿으면 담긴 만큼 넓고 세게 부딪힌다.
+# 빛은 적에게 주는 피해에만 실린다. 돌진이 지우는 탄은 그대로다. 아무도 치지 못한 돌진은 빛을 쓰지 않는다.
+# 코옵: 막은 탄의 번호를 서로 알려 두 화면이 같은 수를 세고, 다 썼는지는 호스트가 정해 알린다 (on_kit).
 # 이펙트는 pixelfx 로 구운 시트다 (fx/dsrl/celes-*.js → assets/fx/).
 extends RefCounted
 
@@ -18,7 +21,9 @@ var color := Color("ffd76a")
 # 대시: 방패를 앞세워 돌진 (거리·시간은 cfg.gd 의 DASH·DASH_KIND)
 var dash := {"kind": "charge"}
 # 돌진: dmg 닿은 적 하나에 한 번 주는 피해, hit_r 판정 반지름(기체 중심), shield 방패가 앞에 나온 거리, clear_r 방패가 탄을 지우는 반지름 (임시값)
-const RUSH := {"dmg": 55.0, "hit_r": 12.0, "shield": 9.0, "clear_r": 13.0}
+const RUSH := {"dmg": 45.0, "hit_r": 12.0, "shield": 9.0, "clear_r": 13.0}
+# 담긴 빛: 최대 칸 수, 한 칸마다 돌진 피해 +dmg, 적에게 닿는 거리 +r (임시값)
+const LIGHT := {"max": 3, "dmg": 20.0, "r": 5.0}
 # 방패가 막는 탄: 기체를 향해 오는 방향과 탄 진행 방향 사이 각이 이 값 안이어야 한다 (라디안, 임시값)
 const SHIELD_FRONT := 1.05
 # 강화 수치 (임시값)
@@ -43,12 +48,12 @@ var quotes := {"win": "\"임무 완수. 경과는 보고서에 정확히 적어 
 var info := {
 	"world": "마법 왕국의 하늘",
 	"intro": "마법 학원 기사단의 견습 성기사이자 수석. 규칙과 절차를 중시하는 모범생이다. 거울을 깨고 학원을 떠난 동기 노엘을 데려오라는 임무를 받았다. 노엘을 데려오고 균열도 막을 생각이다. 실은 임무보다 노엘이 더 걱정된다.",
-	"trait": "방패로 정면에서 날아오는 투사체를 막는다. 옆이나 뒤에서 오는 탄과 광선은 막지 못한다.",
+	"trait": "저속 중에 방패로 정면의 탄을 막고, 막은 빛을 모아 돌진으로 되갚는다. 옆이나 뒤에서 오는 탄과 광선은 막지 못한다.",
 	"skills": [
 		["기본 공격", "검기. 두 줄로 나가 가까운 적을 따라가며, 적을 꿰뚫는다."],
-		["보조", "방패. 저속 중에 앞을 막아, 정면에서 방패 쪽으로 날아온 투사체만 지운다. 막는 수는 시간이 지나면 회복된다. 광선은 못 막는다."],
+		["보조", "방패. 저속 중에 앞을 막아, 정면에서 방패 쪽으로 날아온 투사체만 지운다. 막을 때마다 방패에 빛이 한 칸 담긴다(%d칸). 막는 수는 시간이 지나면 회복된다. 광선은 못 막는다." % LIGHT.max],
 		["버스트", "빛의 일섬. 거대한 초승달 검기를 위로 날려 탄을 지우고 벤다."],
-		["대시", "방패를 앞세워 돌진한다. 지나는 길의 탄을 지우고, 부딪힌 적에게 피해를 준다. 대시 중에는 무적이다."],
+		["대시", "방패를 앞세워 돌진한다. 지나는 길의 탄을 지우고, 부딪힌 적에게 피해를 준다. 담긴 빛이 있으면 그만큼 넓고 세게 부딪히고, 빛은 적에게 닿았을 때만 쓰인다. 대시 중에는 무적이다."],
 	],
 }
 
@@ -85,7 +90,7 @@ func upgrades() -> Array:
 
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0, "rush_hit": {},
-		"focus_t": 0.0, "rest": 0.0, "boost": 0, "extra": 0, "sanct": [], "paths": [], "chain": 0.0, "second": false, "trip": []}
+		"focus_t": 0.0, "rest": 0.0, "boost": 0, "extra": 0, "sanct": [], "paths": [], "chain": 0.0, "second": false, "trip": [], "light": 0, "cycle": 0, "seen": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	# 탄 그리기: pixelfx 로 구운 시트를 진행 방향으로 돌려 그린다
@@ -193,6 +198,7 @@ func _block(g, p) -> void:
 		g.block_bullet(b)
 		g.add_fx("celes-shield-hit", b.x, b.y)
 		k.sh_flash = 0.12
+		_charge(g, p, b)
 		if parry:
 			k.boost = PARRY.boost * 2
 			g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 460.0, "dmg": PARRY.dmg, "r": 4.0, "turn": 6.0, "range": 360.0, "owner": p.idx, "src": "sub", "draw": k.draw_bolt})
@@ -213,6 +219,27 @@ func _block(g, p) -> void:
 			k.sh -= 1.0
 			if k.sh < 1.0 and p.up.shieldbash >= 2: _pop(g, p)
 		if k.sh < 1.0: break
+
+## 막은 빛을 한 칸 담는다. cycle 은 몇 번째로 모으는 중인지: 다 쓴 뒤에 늦게 온 소식은 버린다
+func _charge(g, p, b) -> void:
+	var k: Dictionary = p.kit
+	if k.light >= LIGHT.max or k.seen.has(b.id): return
+	k.seen[b.id] = true
+	k.light += 1
+	if p.local or g.auth: g.kit_tell(p, ["l", k.cycle, b.id])
+	if p.local and k.light >= LIGHT.max: g.sfx("tick", 0.1, 0.9)
+
+func on_kit(_g, p, d: Array) -> void:
+	var k: Dictionary = p.kit
+	match d[0]:
+		"l":
+			if int(d[1]) != k.cycle or k.seen.has(int(d[2])): return
+			k.seen[int(d[2])] = true
+			k.light = mini(LIGHT.max, k.light + 1)
+		"u":
+			k.cycle = int(d[1])
+			k.light = 0
+			k.seen.clear()
 
 ## 방패 강타 2단계: 방패가 다 닳는 순간 터진다
 func _pop(g, p) -> void:
@@ -291,8 +318,14 @@ func on_dash(g, p) -> void:
 	k.chain = 0.0
 	g.add_fx("celes-shield-hit", p.dash_from.x, p.dash_from.y)
 
-func on_dash_end(_g, p) -> void:
+func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
+	# 적에게 닿은 돌진은 담긴 빛을 다 쓴다
+	if g.auth and k.light > 0 and not k.rush_hit.is_empty():
+		k.light = 0
+		k.seen.clear()
+		k.cycle += 1
+		g.kit_tell(p, ["u", k.cycle])
 	if p.up.lightpath > 0: k.paths.append({"a": p.dash_from, "b": p.dash_to, "t": PATH.t})
 	if p.up.doublecharge > 0 and not k.second:
 		k.chain = DOUBLE.win
@@ -308,13 +341,18 @@ func dash_tick(g, p, k: float) -> void:
 			# 방패로 지운 탄도 대시로 피한 탄처럼 게이지가 된다 (지우면 run.gd 의 대시 회피 판정에 잡히지 않으므로)
 			g.dash_dodge(p, b)
 			g.block_bullet(b)
+	var lt: int = p.kit.light
+	var wide: float = LIGHT.r * lt
 	for e in g.foes:
 		if e.dead or p.kit.rush_hit.has(e.id): continue
-		if pos.distance_to(Vector2(e.x, e.y)) < RUSH.hit_r + e.r or front.distance_to(Vector2(e.x, e.y)) < RUSH.clear_r + e.r:
+		if pos.distance_to(Vector2(e.x, e.y)) < RUSH.hit_r + wide + e.r or front.distance_to(Vector2(e.x, e.y)) < RUSH.clear_r + wide + e.r:
 			p.kit.rush_hit[e.id] = true
-			g.hurt(e, RUSH.dmg * (DOUBLE.k if p.kit.second else 1.0), p.idx, "dash")
+			g.hurt(e, (RUSH.dmg + LIGHT.dmg * lt) * (DOUBLE.k if p.kit.second else 1.0), p.idx, "dash")
 			g.add_fx("celes-shield-hit", front.x, front.y)
-			g.shake = max(g.shake, 0.08)
+			for i in lt:   # 담긴 빛만큼 빛이 옆으로 터진다
+				var bp: Vector2 = front + dir.orthogonal() * (i - (lt - 1) / 2.0) * 18.0 + dir * 8.0
+				g.add_fx("celes-shield-hit", bp.x, bp.y)
+			g.shake = max(g.shake, 0.08 + 0.05 * lt)
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -334,9 +372,18 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.fx_rot(c, th, mini(th.n - 1, int(g.dash_k(p) * 0.6 * th.n)), dir.angle(), mid.x, mid.y, Color.WHITE, 1.4)
 		var sh0: Dictionary = g.A.fx["celes-shield"]
 		var sp: Vector2 = Vector2(p.x, p.y) + dir * 20.0
-		D.fx_rot(c, sh0, D.loop_frame(g, sh0), dir.angle() + PI / 2.0, sp.x, sp.y, Color(1.4, 1.4, 1.4))
+		D.fx_rot(c, sh0, D.loop_frame(g, sh0), dir.angle() + PI / 2.0, sp.x, sp.y, Color(1.4, 1.4, 1.4), 1.0 + 0.22 * k.light)
+		# 담긴 빛: 방패 앞에 겹겹이 두른 빛의 호
+		for i in k.light:
+			D.ring(c, Vector2(p.x, p.y), 24.0 + i * 5.0, GOLD, 0.9 - 0.2 * i, dir.angle() - 0.9, dir.angle() + 0.9, 2.0)
 		return
 	var n: int = int(k.sh)
+	# 담긴 빛: 머리 위에 떠 있는 빛 조각. 가득 차면 반짝인다
+	for i in k.light:
+		var lp := Vector2(p.x + (i - (k.light - 1) / 2.0) * 7.0, p.y - 27.0 + sin(g.time * 4.0 + i) * 1.0)
+		var lk: float = 0.75 + 0.25 * sin(g.time * 10.0) if k.light >= LIGHT.max else 0.7
+		c.draw_colored_polygon(PackedVector2Array([lp + Vector2(0, -3.5), lp + Vector2(2.2, 0), lp + Vector2(0, 3.5), lp + Vector2(-2.2, 0)]), Color(GOLD, lk))
+		D.dot(c, Rect2(lp.x - 0.75, lp.y - 0.75, 1.5, 1.5), WHITE, 0.5 * lk)
 	if p.focus > 0.5 and n > 0:
 		if p.up.aegis > 0:
 			# 빛의 방벽: 둘레를 감싸는 둥근 막

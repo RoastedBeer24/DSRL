@@ -2,7 +2,7 @@
 # 게이지가 차면 버스트를 쓰고, 구역이 끝나면 강화를 무작위로 고른다. 죽어도 체력을 채우고 계속해서
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
-#   dps 의 play: 멀리서 좌우로 달리며 고유 손놀림을 쓴다 (네지 포탑 쳐 보내기, 토비 달리다 멈춰 쏟기. 다른 캐릭터는 그냥 달린다)
+#   dps 의 play: 멀리서 좌우로 달리며 고유 손놀림을 쓴다 (네지 포탑 쳐 보내기, 토비 달리다 멈춰 쏟기, 엘리·셀레스·페이지. 다른 캐릭터는 그냥 달린다)
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
 #         뒤에 [잴 방식들] [카드 id,...] 를 붙일 수 있다 (예: dps1 focus,fdash javelin,triple. 방식은 _measure 의 설명)
 #   audit [보스 id,...] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고). 환경 변수 DSRL_NOENV=1 이면 환경 기믹 없이
@@ -334,8 +334,25 @@ func _dps6(id: String, seeds: int) -> void:
 	print("%-9s 평균  far %5.1f  near %5.1f  sway %5.1f   (최고 far %.0f near %.0f)" % [id, sum.far / seeds, sum.near / seeds, sum.sway / seeds, mx.far, mx.near])
 
 ## 그 캐릭터의 고유 손놀림(멀리서). 네지: 좌우로 달리며 포탑을 놓고, 곁에 포탑이 있으면 위로 대시해 쳐 보낸다.
-## 토비: 좌우로 달리다 기세가 가득하면 저속으로 멈춰 쏟는다
-func _play(p, c: Dictionary, t: float) -> void:
+## 토비: 좌우로 달리다 기세가 가득하면 저속으로 멈춰 쏟는다. 엘리: 멀리서 저속으로 당겨 다 차면 바로 푼다.
+## 셀레스: 보스 가까이서 저속으로 막다가 빛이 차면 돌진. 페이지: 멀리서 저속으로 덫을 써 두고 다가가 순간이동, 다시 물러난다
+func _play(p, c: Dictionary, t: float, boss) -> void:
+	if p.def.id in ["elly", "celes", "page"]:
+		var wy := 400.0
+		if p.def.id == "elly": c.focus = p.kit.pull < 1.0 or p.kit.moon > 0.0 and p.kit.held <= 0.0
+		elif p.def.id == "celes":
+			wy = boss.y + 95.0
+			c.focus = p.kit.light < 3
+			c.dash = not c.focus and p.dash_cd <= 0.0 and absf(p.y - wy) < 12.0
+		else:
+			var u: float = fmod(t, 6.0)
+			c.focus = u < 3.6 and p.y > 380.0
+			if u >= 3.6 and u < 5.2:
+				wy = boss.y + 90.0
+				c.dash = p.y < boss.y + 170.0 and p.dash_cd <= 0.0
+		var d := Vector2(boss.x - p.x, wy - p.y)
+		if d.length() > 2.0: c.ax = d.normalized().x; c.ay = d.normalized().y
+		return
 	c.ax = 1.0 if fmod(t, 2.0) < 1.0 else -1.0
 	c.ay = clamp((400.0 - p.y) / 8.0, -1.0, 1.0)
 	if p.kit.has("turrets") and p.dash_cd <= 0.0:
@@ -369,7 +386,7 @@ func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
 				c.dash_dir = Vector2.UP if mode != "dash" else (Vector2.LEFT if int(t / 2.0) % 2 == 0 else Vector2.RIGHT)
 				c.focus = mode == "fdash" and fmod(t, 2.0) > 1.8
 				c.dash = fmod(t, 2.0) > 2.0 - C.STEP * 1.5
-			elif mode == "play" and g.boss: _play(p, c, t)
+			elif mode == "play" and g.boss: _play(p, c, t, g.boss)
 			var before: float = g.boss.hp if g.boss else 0.0
 			g.update(C.STEP, c)
 			g.out.clear()
