@@ -77,6 +77,34 @@ static func vine_half(g, left: bool) -> void:
 	# 예고 1.5초(어두운 숲에서 벽 깊숙이 있어도 빠져나갈 시간), 막는 시간 1.5초
 	g.beam(x, -10.0, P.DOWN, {"warn": 1.5, "life": 1.5, "width": w, "len": 520.0, "color": COL, "style": "vine"})
 
+# ── 심도 강화 (g.deep. 임시값)
+# 강화 1 겹치는 계절: 계절이 바뀐 뒤 ov 초 동안 앞 계절의 끝과 다음 계절의 처음이 반씩 섞인다(둘 다 half 배 성기게). 바뀌기 tell 초 전에 다음 계절의 회오리가 작게 먼저 분다
+#    봄 고리 ring 장, 겨울 고리 fr_n 개씩, 겨울의 끝(봄 첫머리)에 남는 서리 고리 fr_tail 개
+# 강화 2 옮겨 가는 덩굴: 세 칸 가운데 두 칸을 막고(한 칸 w 폭, 빈 곳은 늘 118), on 초 뒤 빈 칸이 옆 칸으로 옮겨 간다. 새 빈 칸이 열리고 both 초 뒤에 앞 빈 칸이 막힌다. 주기 iv, 포자 주기 s_iv
+const FD := {"ov": 1.3, "tell": 0.9, "half": 2.0, "ring": 8, "fr_n": 17, "fr_tail": 12,
+	"w": 76.0, "warn": 1.5, "on": 1.2, "both": 0.8, "on2": 1.1, "iv": 7.4, "s_iv": 3.0}
+
+## 덩굴 벽 한 칸 (예고 1.5초 뒤 life 초)
+static func vine_cell(g, x0: float, life: float) -> void:
+	var x: float = x0 + FD.w / 2.0
+	for k in 2: g.efx("efx-forest-roots", x + (k - 0.5) * 36.0, 26.0, {"rot": PI, "sc": 1.1})   # 이펙트: 막힐 칸 위에서 뿌리가 뚫고 내려온다 (예고)
+	g.beam(x, -10.0, P.DOWN, {"warn": FD.warn, "life": life, "width": FD.w, "len": 520.0, "color": COL, "style": "vine"})
+
+## 옮겨 가는 덩굴 (강화 2): 빈 칸 f(0 왼쪽, 1 가운데, 2 오른쪽) → 옆 칸. 두 때에 모두 막히는 칸은 벽 하나가 이어서 선다
+static func vine_shift(g, e) -> void:
+	P.run_later(g, e)
+	if not P.tick(g, e, "v", FD.iv): return
+	var f: int = e.v.get("vf", g.rng.randi() % 3)
+	var n: int = 1 if f != 1 else (0 if g.rng.randf() < 0.5 else 2)
+	e.v.vf = n
+	var rt: float = g.W - FD.w
+	var both_left: bool = f == 2 or n == 2          # 왼쪽 끝 칸이 내내 막히나 (아니면 오른쪽 끝 칸)
+	var inner: float = FD.w if both_left else rt - FD.w   # 가운데가 막힐 때의 칸 (막힌 끝 칸에 붙는다)
+	var outer: float = rt if both_left else 0.0
+	vine_cell(g, 0.0 if both_left else rt, FD.on + FD.both + FD.on2)
+	vine_cell(g, outer if f == 1 else inner, FD.on)
+	P.later(g, e, FD.on + FD.both, func(g2, _e2): vine_cell(g2, inner if f == 1 else outer, FD.on2))
+
 ## 뿌리: 아래에서 솟는 덩굴 광선
 static func root(g, x: float) -> void:
 	g.beam(x, g.H + 6.0, -P.DOWN, {"warn": 0.9, "life": 0.5, "width": 12.0, "len": 300.0, "color": COL, "style": "vine"})
@@ -84,6 +112,15 @@ static func root(g, x: float) -> void:
 # ── 사계: 계절마다 4초씩 (화면 글자로 알리지 않는다)
 static func seasons(g, e) -> void:
 	var s: int = int(e.pt / 4.0) % 4
+	# 심도 강화 1: 바뀐 직후에는 앞 계절이 남아 섞이고(m 배 성기게), 바뀌기 전에 다음 계절의 바람이 먼저 분다
+	var dp: int = g.deep(e)
+	var u: float = fmod(e.pt, 4.0)
+	var mix: bool = dp >= 1 and e.pt >= 4.0 and u < FD.ov
+	var m: float = FD.half if mix else 1.0
+	if dp >= 1 and u >= 4.0 - FD.tell and e.v.get("pre", -1) != s:
+		e.v.pre = s
+		var nx: int = (s + 1) % 4
+		for sx in [-1.0, 1.0]: g.efx(["efx-forest-petals", "efx-forest-leaves", "efx-forest-maple", "efx-forest-frost"][nx], e.x + sx * 34.0, e.y - 6.0, {"sc": 0.9})
 	if s != e.v.get("sea", -1):
 		e.v.sea = s
 		# 이펙트: 계절이 바뀌면 그 계절 빛깔의 회오리 (봄 꽃잎·여름 잎·가을 단풍·겨울 서리)
@@ -91,16 +128,25 @@ static func seasons(g, e) -> void:
 		if s == 3:
 			# 겨울: 얼어붙은 고리가 멈췄다가 곧게 떨어진다
 			g.boss_attack(e)
-			P.ring(g, e, 20, 70.0, g.rng.randf() * TAU, "crystal:cyan", {"acc": -1.6, "max": 0.0, "tag": "frost"})
-			P.ring(g, e, 20, 46.0, g.rng.randf() * TAU, "crystal:cyan", {"acc": -1.6, "max": 0.0, "tag": "frost"})
+			var fn: int = 20 if dp < 1 else FD.fr_n
+			P.ring(g, e, fn, 70.0, g.rng.randf() * TAU, "crystal:cyan", {"acc": -1.6, "max": 0.0, "tag": "frost"})
+			P.ring(g, e, fn, 46.0, g.rng.randf() * TAU, "crystal:cyan", {"acc": -1.6, "max": 0.0, "tag": "frost"})
 			e.v.fr = e.pt + 1.7
+		elif s == 0 and mix:   # 강화 1: 겨울의 끝에 남은 서리
+			P.ring(g, e, FD.fr_tail, 58.0, g.rng.randf() * TAU, "crystal:cyan", {"acc": -1.6, "max": 0.0, "tag": "frost"})
+			e.v.fr = e.pt + 1.7
+	if mix:
+		match s:
+			1: if P.tick(g, e, "sp", 1.1): petal_ring(g, e, FD.ring, "petal:pink")
+			2: if P.tick(g, e, "su", 0.09 * m): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 96.0 + g.rng.randf() * 20.0, "leaf:green")
+			3: if P.tick(g, e, "au", 0.16 * m): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 58.0, "leaf:orange", {"wa": 0.6, "wf": 2.2 + g.rng.randf()})
 	match s:
 		0:   # 봄: 꽃잎 고리
-			if P.tick(g, e, "sp", 1.1): petal_ring(g, e, 14, "petal:pink")
+			if P.tick(g, e, "sp", 1.1): petal_ring(g, e, 14 if not mix else FD.ring, "petal:pink")
 		1:   # 여름: 곧게 쏟아지는 잎 비
-			if P.tick(g, e, "su", 0.09): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 96.0 + g.rng.randf() * 20.0, "leaf:green")
+			if P.tick(g, e, "su", 0.09 * m): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 96.0 + g.rng.randf() * 20.0, "leaf:green")
 		2:   # 가을: 흔들리며 내려앉는 단풍
-			if P.tick(g, e, "au", 0.16): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 58.0, "leaf:orange", {"wa": 0.6, "wf": 2.2 + g.rng.randf()})
+			if P.tick(g, e, "au", 0.16 * m): g.shoot(8.0 + g.rng.randf() * (g.W - 16.0), -4.0, P.DOWN, 58.0, "leaf:orange", {"wa": 0.6, "wf": 2.2 + g.rng.randf()})
 	if e.v.has("fr") and e.pt >= e.v.fr:
 		e.v.erase("fr")
 		g.morph("frost", {"ang": P.DOWN, "sp": 12.0, "acc": 1.6, "max": 96.0, "ntag": ""})
@@ -124,11 +170,13 @@ var boss := {
 				P.fan(g, e, P.aim(g, e), 3, 0.3, 120.0, "petal:gold"),
 		# 2) 포자와 덩굴: 멈춰 부풀다 터지는 포자 + 왼쪽·오른쪽 절반을 번갈아 막는 덩굴 벽
 		func(g, e):
-			if P.tick(g, e, "s", 2.4): spores(g, e)
+			var dp: int = g.deep(e)
+			if P.tick(g, e, "s", 2.4 if dp < 2 else FD.s_iv): spores(g, e)
 			if e.v.has("sw") and e.pt >= e.v.sw:
 				e.v.erase("sw")
 				g.morph("spore", {"blink": 0.7})
-			if P.tick(g, e, "v", 4.6):
+			if dp >= 2: vine_shift(g, e)   # 심도 강화 2: 세 칸 가운데 두 칸을 막으며 옮겨 간다
+			elif P.tick(g, e, "v", 4.6):
 				e.v.side = not e.v.get("side", g.rng.randf() < 0.5)
 				vine_half(g, e.v.side),
 		# 3) 사계: 봄·여름·가을·겨울이 4초씩 돈다. 체력이 바닥나면 기체 아래에서 뿌리가 솟는다

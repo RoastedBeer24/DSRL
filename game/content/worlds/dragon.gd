@@ -41,6 +41,34 @@ static func breath(g, e, dur: float, rest: float, arc: float, iv: float, sp: flo
 		var a: float = P.DOWN + s * arc * (1.0 - 2.0 * t / dur)
 		g.shoot(e.x, e.y + 6.0, a, sp, kind)
 
+# ── 심도 강화 (g.deep. 임시값)
+# 강화 1 잔불: 숨결이 한 번 쓸 때마다 em_u 의 때에(숨결 진행 0~1) 그 줄기가 기체 높이 근처의 바닥에 불씨를 떨구고, 불씨는 em_t 초 뒤 em_h 높이로 솟는다. br_iv: 그만큼 성기게 한 숨결 간격
+# 강화 2 되도는 불꽃: 외로운 불꽃이 포효(turn0 초부터 turn 초마다) 때마다 도는 방향을 바꾼다. tell 초 전부터 번쩍인다
+const GD := {"br_iv": 0.084, "em_u": [0.28, 0.41, 0.5, 0.59, 0.72], "em_t": 1.0, "em_h": 66.0, "em_w": 14.0, "em_life": 0.4, "em_y": [26.0, -14.0, 34.0, -20.0, 20.0],
+	"turn0": 3.0, "turn": 5.0, "tell": 0.8}
+
+## 잔불 (강화 1): 숨결 줄기가 지나간 바닥에 불씨가 남아 타다가(예고 띠), 짧은 불기둥으로 솟는다
+static func breath_embers(g, e, dur: float, rest: float, arc: float, sp: float) -> void:
+	P.run_later(g, e)
+	var cyc: float = dur + rest
+	var t: float = fmod(e.pt, cyc)
+	if t < g.dt * 1.5: e.v.em = 0
+	var i: int = e.v.get("em", 0)
+	if t > dur or i >= GD.em_u.size() or t < GD.em_u[i] * dur: return
+	e.v.em = i + 1
+	var s: float = -1.0 if int(e.pt / cyc) % 2 == 0 else 1.0
+	var a: float = P.DOWN + s * arc * (1.0 - 2.0 * GD.em_u[i])
+	var tp = g.target_for(e.x, e.y)
+	var y: float = clampf(tp.y + GD.em_y[i], 210.0, g.H - 14.0)
+	var d: float = (y - 24.0 - e.y - 6.0) / sin(a)
+	var x: float = e.x + cos(a) * d
+	if x < 10.0 or x > g.W - 10.0: return
+	P.later(g, e, minf(d / sp, 2.2), func(g2, _e2):   # 불길이 그 자리를 지날 때 불씨가 떨어진다
+		g2.efx("efx-dragon-ash", x, y - 2.0, {"a": 0.9})
+		g2.shoot(x, y - 4.0, -P.DOWN, 0.0, "flame:orange", {"ghost": 99.0, "fuse": GD.em_t, "nopop": true})
+		g2.beam(x, y, -P.DOWN, {"warn": GD.em_t, "life": GD.em_life, "width": GD.em_w, "len": GD.em_h, "color": COL, "style": "fire"}))
+	P.later(g, e, minf(d / sp, 2.2) + GD.em_t, func(g2, _e2): g2.efx("efx-dragon-erupt", x, y, {"sc": 0.8}))
+
 # 용암 분화(2페이즈) 수치: 운석이 기체 x 에서 비끼는 최소·추가 폭, 용암 수면에서 띄울 높이
 const IG2 := {"mx_min": 30.0, "mx_add": 45.0, "my_floor": 80.0, "ring": 8, "m_iv": 1.8}   # m_iv: 운석 간격(용암이 차 공간이 좁다). ring: 운석 불꽃 수 (바닥에 붙은 기체가 빠질 틈)
 
@@ -76,7 +104,9 @@ var boss := {
 	"phases": [
 		# 1) 좌우를 번갈아 쓸어 가는 화염 숨결 + 벽에 한 번 튕기는 비늘
 		func(g, e):
-			breath(g, e, 1.8, 1.0, 1.05, 0.075, 118.0, "flame:orange")
+			var dp: int = g.deep(e)
+			breath(g, e, 1.8, 1.0, 1.05, 0.075 if dp < 1 else GD.br_iv, 118.0, "flame:orange")
+			if dp >= 1: breath_embers(g, e, 1.8, 1.0, 1.05, 118.0)   # 심도 강화 1: 쓸고 간 자리의 잔불이 솟는다
 			if P.tick(g, e, "b", 2.2): P.fan(g, e, P.aim(g, e), 4, 1.3, 92.0, "rice:red", {"bounce": 1}),
 		# 2) 용암 분화 (용암이 차오른다): 기체 근처로 떨어지는 운석 + 용암에서 솟는 불기둥
 		func(g, e):
@@ -117,6 +147,7 @@ var boss := {
 				P.charged_ring(g, e.x, e.y, LONE.roar_n, LONE.roar_sp, e.pt * 0.7, "flame:red", LONE.roar_t, {"no_fx": true})
 				e.v.ww = e.pt
 			lone_sparks(g, e)
+			var dp: int = g.deep(e)   # 심도 강화 2: 포효할 때마다 불꽃이 반대로 돈다
 			if low and not e.v.has("split"):
 				e.v.split = true
 				g.boss_attack(e)
@@ -124,7 +155,7 @@ var boss := {
 			# 두 겹 나선: 한 불꽃에서 빠르기가 다른 두 발이 같은 각도로 나가 두 줄로 벌어진다
 			if P.tick(g, e, "s", LONE.iv if not low else LONE.iv_low):
 				for k in (2 if low else 1):
-					var q: Vector2 = lone_flame(e, e.pt, low, k)
+					var q: Vector2 = lone_flame(e, e.pt, low, k, dp)
 					var a: float = atan2(q.y - e.y, q.x - e.x)
 					g.shoot(q.x, q.y, a, LONE.sp1, "flame:gold" if k == 0 else "flame:orange")
 					g.shoot(q.x, q.y, a, LONE.sp2, "flame:gold" if k == 0 else "flame:orange")
@@ -149,11 +180,14 @@ static func lone_embers(g, e, low: bool) -> void:
 	var tp = g.target_for(e.x, e.y)
 	var ap: float = atan2(tp.y - e.y, tp.x - e.x)
 	for k in (2 if low else 1):
-		var q: Vector2 = lone_flame(e, e.pt, low, k)
+		var q: Vector2 = lone_flame(e, e.pt, low, k, g.deep(e))
 		var d: float = angle_difference(atan2(q.y - e.y, q.x - e.x), ap)
 		var key: String = "ed%d" % k
 		var prev: float = e.v.get(key, d)
 		e.v[key] = d
+		if lone_dir(e.pt, low, g.deep(e)) < 0.0:   # 반대로 도는 동안은 거꾸로 센다
+			d = -d
+			prev = -prev
 		# 불꽃이 기체 쪽 각도를 넘어서는 순간 (각속도가 양수라 d 가 음에서 양으로 바뀐다)
 		if not (prev < 0.0 and d >= 0.0 and absf(prev) < 1.0): continue
 		var n: int = LONE.emb_n if not low else LONE.emb_n_low
@@ -177,8 +211,17 @@ static func lone_sparks(g, e) -> void:
 		var a: float = (0.0 if sx < 0 else PI) + (g.rng.randf() - 0.5) * 0.8
 		g.shoot(x, y, a, 30.0 + g.rng.randf() * 10.0, "flame:orange", {"ghost": 0.2})
 
-static func lone_flame(e, tm: float, low: bool, k: int) -> Vector2:
-	var a: float = tm * (LONE.w_low if low else LONE.w) + k * PI
+## 도는 방향 (심도 강화 2: 포효할 때마다 뒤집힌다. 불꽃이 갈라진 뒤에는 포효가 없어 그대로)
+static func lone_dir(tm: float, low: bool, dp: int) -> float:
+	if dp < 2 or low: return 1.0
+	return 1.0 if int((tm + GD.turn - GD.turn0) / GD.turn) % 2 == 0 else -1.0
+
+static func lone_ang(tm: float, low: bool, dp: int) -> float:
+	if dp < 2 or low: return tm * (LONE.w_low if low else LONE.w)
+	return pingpong(tm + GD.turn - GD.turn0, GD.turn) * LONE.w
+
+static func lone_flame(e, tm: float, low: bool, k: int, dp := 0) -> Vector2:
+	var a: float = lone_ang(tm, low, dp) + k * PI
 	return Vector2(e.x, e.y) + Vector2(cos(a), sin(a)) * LONE.r
 
 ## 그리기 (보기용): 도는 불꽃 + 지나온 호의 불길
@@ -186,14 +229,22 @@ static func igna_draw(c: CanvasItem, g, e) -> void:
 	if e.state != "fight" or e.phase != 2 or e.dead: return
 	var tm: float = e.pt if g.auth else e.st
 	var low: bool = e.hp / e.mx < 0.12
-	var w: float = LONE.w_low if low else LONE.w
+	var dp: int = g.deep(e)
+	var dir: float = lone_dir(tm, low, dp)
+	# 강화 2: 포효하며 방향을 바꾸기 직전, 불꽃이 부풀고 흰 고리가 불꽃의 길로 조여든다
+	var tell: float = clampf((fmod(tm + GD.turn - GD.turn0, GD.turn) - GD.turn + GD.tell) / GD.tell, 0.0, 1.0) if dp >= 2 and not low else 0.0
+	if tell > 0.0: D.ring(c, Vector2(e.x, e.y), lerpf(LONE.r + 26.0, LONE.r, tell), Color("fff0c8"), 0.9 * tell, 0.0, TAU, 1.5)
 	for k in (2 if low else 1):
-		var a: float = tm * w + k * PI
+		var a: float = lone_ang(tm, low, dp) + k * PI
 		var ctr := Vector2(e.x, e.y)
-		D.ring(c, ctr, LONE.r, Color("ff7a2e"), 0.55, a - 1.4, a - 0.05, 2.5)
-		D.ring(c, ctr, LONE.r, Color("ffd070"), 0.8, a - 0.5, a, 1.5)
-		var q: Vector2 = lone_flame(e, tm, low, k)
-		var fl: float = 0.5 + 0.5 * sin(g.time * 23.0 + k)
+		if dir > 0.0:
+			D.ring(c, ctr, LONE.r, Color("ff7a2e"), 0.55, a - 1.4, a - 0.05, 2.5)
+			D.ring(c, ctr, LONE.r, Color("ffd070"), 0.8, a - 0.5, a, 1.5)
+		else:
+			D.ring(c, ctr, LONE.r, Color("ff7a2e"), 0.55, a + 0.05, a + 1.4, 2.5)
+			D.ring(c, ctr, LONE.r, Color("ffd070"), 0.8, a, a + 0.5, 1.5)
+		var q: Vector2 = lone_flame(e, tm, low, k, dp)
+		var fl: float = 0.5 + 0.5 * sin(g.time * 23.0 + k) + 3.0 * tell
 		c.draw_circle(q, 5.5 + fl, Color(1.0, 0.48, 0.18, 0.85))
 		c.draw_circle(q, 3.5, Color(1.0, 0.85, 0.45))
 		D.ring(c, q, 6.0 + fl, Color("ff9a3a"), 0.7, 0.0, TAU, 1.5)

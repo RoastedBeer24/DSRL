@@ -47,6 +47,11 @@ const K := {
 	"L2_iv": 7.4, "L2_first": 4.4, "L2_fly": 1.5, "L2_side": 4, "L2_sp": 44.0,
 }
 
+# 심도 강화 (g.deep. 임시값)
+# 강화 1 뒤바뀌는 벌집: 벌집판이 터지자마자 빈 칸과 찬 칸이 뒤바뀌어 한 번 더 차오른다(웃음과 함께 T 초 흐리게 차고, 굳어 hold 초 뒤 터진다). 처음 빈 칸은 emp 비율로 넉넉히, 주기는 cb_iv 로 늦춘다
+# 강화 2 쉬지 않는 근위대: 첫 대형이 돌격하는 동안 gap 초 뒤의 다음 대형이 날아와 이어 돌격한다. 그만큼 주기는 bw_iv 로 늦춘다
+const MD := {"T": 1.35, "hold": 0.55, "emp": 0.42, "cb_iv": 7.0, "gap": 1.9, "bw_iv": 10.6}
+
 ## 홀 끝 (보스 그림의 금 홀: 몸 왼쪽 위)
 static func _scep(e) -> Vector2:
 	return Vector2(e.x - 15.0, e.y - 8.0)
@@ -70,7 +75,7 @@ static func _laugh(g, e, t0: float, n := 3) -> void:
 ## 맞기 시작한다. hold 초 뒤 터지며 drip 칸마다 하나씩 꿀 방울이 흘러내린다(0 이면 없음). 기체가 선 칸은 늘 차고, 그 둘레에 빈 칸을 둘 이상 남긴다.
 ## mark 면 벌집판 테두리 표시 광선(보스 그리기가 그린다)
 static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String, beats: Array, T: float, hold: float, drip: int,
-		splash: String, mark := true, bees := false) -> void:
+		splash: String, mark := true, bees := false, again := 0.0, emp := K.cb_empty) -> void:
 	var h: float = sqrt(3.0) * R
 	var ox: float = c.x - (cols - 1) * 1.5 * R / 2.0
 	var oy: float = c.y - (rows - 1) * h / 2.0 - h / 4.0
@@ -87,7 +92,7 @@ static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String,
 			if d < near_d:
 				near_d = d
 				near_i = cells.size()
-			cells.append({"q": q, "row": row, "full": g.rng.randf() >= K.cb_empty, "d": d})
+			cells.append({"q": q, "row": row, "full": g.rng.randf() >= emp, "d": d})
 	if cells.is_empty(): return
 	# 기체 둘레(한두 칸 거리)에 빈 칸이 둘 이상 있게
 	var ring: Array = []
@@ -132,6 +137,22 @@ static func comb(g, e, c: Vector2, cols: int, rows: int, R: float, kind: String,
 				if drip > 0 and k % drip == 0:
 					g3.shoot(b.x, b.y + 4.0, P.DOWN, 18.0, "honey:gold" if kind != "cell:violet" else "sting:violet", {"acc": 2.2, "max": 150.0, "ghost": 0.12})
 			g2.shoot(q.x, q.y, P.DOWN, 0.0, kind, co))
+	if again <= 0.0: return
+	# 심도 강화 1: 터지는 순간 비어 있던 칸이 (위 띠부터) 차오르고, 찼던 칸이 안전한 칸이 된다
+	if mark:
+		P.later(g, e, T + hold, func(g2, _e2): g2.beam(ox, oy, 0.0, {"warn": again + MD.hold, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL,
+			"style": "x-ml-comb:%d:%d:%.2f:%.2f" % [cols, rows, R, again]}))
+	for cl in cells:
+		if cl.full: continue
+		n += 1
+		var q: Vector2 = cl.q
+		var k: int = n
+		var dt0: float = 0.12 * mini(2, int(cl.row * 3 / rows))
+		P.later(g, e, T + hold + dt0, func(g2, _e2):
+			var co := {"ghost": again - dt0, "fuse": again - dt0 + MD.hold, "nopop": true, "on_fuse": func(g3, b):
+				if k % 3 == 0: g3.efx(splash, b.x, b.y, {"sc": 0.8, "a": 0.95})}
+			if bees: co["on_clear"] = on_clear
+			g2.shoot(q.x, q.y, P.DOWN, 0.0, kind, co))
 
 ## 깨진 벌집 칸에서 날아오는 꿀벌: 그 자리에서 날개를 털며 맺혔다가, 좌우로 날갯짓하듯 흔들리며 기체 쪽으로
 static func _comb_bee(g, e, q: Vector2) -> void:
@@ -146,8 +167,13 @@ static func _court(g, e) -> void:
 	var c := Vector2(clampf(tp.x, 40.0, g.W - 40.0), clampf(tp.y, 170.0, g.H - 50.0))
 	_laugh(g, e, 0.0)
 	g.efx("melissa-crown", e.x, e.y, {"sc": 0.6, "a": 0.9})
-	comb(g, e, c, K.cb_cols, K.cb_rows, K.cb_R, "cell:gold", [HO[1], HO[2], HO[3]], K.cb_T, K.cb_hold, K.cb_drip, "melissa-splash", true, true)
+	var dp: int = g.deep(e)
 	var after: float = K.cb_T + K.cb_hold + 0.3
+	if dp < 1: comb(g, e, c, K.cb_cols, K.cb_rows, K.cb_R, "cell:gold", [HO[1], HO[2], HO[3]], K.cb_T, K.cb_hold, K.cb_drip, "melissa-splash", true, true)
+	else:
+		comb(g, e, c, K.cb_cols, K.cb_rows, K.cb_R, "cell:gold", [HO[1], HO[2], HO[3]], K.cb_T, K.cb_hold, K.cb_drip, "melissa-splash", true, true, MD.T, MD.emp)
+		_laugh(g, e, K.cb_T + K.cb_hold)
+		after += MD.T + MD.hold
 	P.later(g, e, after, func(g2, e2): _sting_fan(g2, e2, K.st_n))
 	P.later(g, e, after + 0.9, func(g2, e2):
 		e2.v.ro = e2.v.get("ro", 0.0) + PI / K.h1_n
@@ -167,7 +193,7 @@ static func phase1(g, e) -> void:
 	_bee_step(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 56.0, 74.0 + sin(e.pt * 1.1) * 4.0)
 	if not e.cd.has("c"): e.cd["c"] = K.cb_first
-	if P.tick(g, e, "c", K.cb_iv): _court(g, e)
+	if P.tick(g, e, "c", K.cb_iv if g.deep(e) < 1 else MD.cb_iv): _court(g, e)
 
 # ══ 2) 일벌 근위대
 ## 일벌 하나를 부른다: s0 에서 s1 으로 날아와 선다. go(일벌이 생긴 뒤 초)에 돌격. o 는 돌격 방향 정보
@@ -267,7 +293,10 @@ static func phase2(g, e) -> void:
 	_bee_step(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.6) * 44.0, 70.0)
 	if not e.cd.has("b"): e.cd["b"] = K.bw_first
-	if P.tick(g, e, "b", K.bw_iv): _guard(g, e)
+	var dp: int = g.deep(e)
+	if P.tick(g, e, "b", K.bw_iv if dp < 2 else MD.bw_iv):
+		_guard(g, e)
+		if dp >= 2: P.later(g, e, MD.gap, func(g2, e2): _guard(g2, e2))   # 심도 강화 2: 다음 대형이 쉬지 않고 잇는다
 	if P.tick(g, e, "h", K.h2_iv):
 		e.v.ro = e.v.get("ro", 0.0) + PI / K.h2_n
 		P.charged_ring(g, e.x, e.y, K.h2_n, K.h2_sp, e.v.ro, "honey:amber", 0.5)
