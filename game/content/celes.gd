@@ -30,7 +30,8 @@ const SHIELD_FRONT := 1.05
 const BLADE := {"dmg": 4.0, "every": 0.12}
 const CRESC := {"dmg": 22.0, "every": [7, 5], "clear": 14.0}
 const ONEPT := {"dmg": 9.6, "sp": 1040.0, "pen": 3, "turn": 3.5}
-const FAN := {"n": 5, "dmg": 3.8, "spread": 0.5, "focus": 0.12}
+# 검기 부채: 한 번 쏜 부채가 같은 적에게 full 갈래까지는 그대로, 그다음 갈래부터는 피해 weak 배 (붙어서 다 맞힐 때 과하지 않게)
+const FAN := {"n": 5, "dmg": 3.8, "spread": 0.5, "focus": 0.12, "full": 2, "weak": 0.4}
 const REFLECT := {"dmg": 12.0}
 const PARRY := {"win": 0.35, "rest": 0.6, "dmg": 10.0, "boost": 3}
 const AEGIS := {"r": 18.0, "max": 2, "every": 4.0}
@@ -64,7 +65,7 @@ func upgrades() -> Array:
 		{"id": "onepoint", "branch": "기본 · 변형", "cat": "atk", "name": "일점 찌르기", "max": 1, "excl": ["bladefan"],
 			"desc": func(_lv): return "검기 두 줄 대신 길고 빠른 찌르기 한 줄. 피해 2.4배, 적 3명을 꿰뚫고 날카롭게 꺾인다."},
 		{"id": "bladefan", "branch": "기본 · 변형", "cat": "atk", "name": "검기 부채", "max": 1, "excl": ["onepoint"],
-			"desc": func(_lv): return "검기가 다섯 갈래 부채꼴로. 저속 중에는 부채가 좁아져 한 적에게 몰린다."},
+			"desc": func(_lv): return "검기가 다섯 갈래 부채꼴로. 저속 중에는 부채가 좁아진다. 한 적에게 셋째 갈래부터는 피해 %d%%." % (FAN.weak * 100)},
 		{"id": "reflect", "branch": "보조", "cat": "atk", "name": "되받아치기", "max": 2,
 			"desc": func(lv): return "방패로 막은 탄이 빛의 화살이 되어 적을 쫓는다(피해 %d)." % REFLECT.dmg + (" 화살이 두 적을 꿰뚫고, 막을 때 곁의 탄 하나도 지운다." if lv >= 2 else "")},
 		{"id": "parry", "branch": "보조 · 변형", "cat": "atk", "name": "완벽한 방어", "max": 1, "excl": ["aegis"],
@@ -101,6 +102,12 @@ func init(g, p) -> void:
 	# 버스트 '빛의 일섬': 큰 초승달 검기
 	k.draw_burst = func(c, s): D.fx_rot(c, fxs["celes-burst"], D.loop_frame(g, fxs["celes-burst"]), s.ang + PI / 2.0, s.x + cos(s.ang) * 42.0, s.y + sin(s.ang) * 42.0, Color.WHITE, s.get("sc", 1.0))
 	k.draw_none = func(_c, _s): pass
+	# 검기 부채: 같은 적에게 겹쳐 맞는 갈래는 약해진다
+	k.fan_hit = func(s, e):
+		if not s.has("dmg0"): s.dmg0 = s.dmg
+		var n: int = s.fan.get(e.id, 0) + 1
+		s.fan[e.id] = n
+		s.dmg = s.dmg0 * (1.0 if n <= FAN.full else FAN.weak)
 	# 진화 '심판의 초승달': 벤 자리에서 빛의 화살이 양옆으로 튀어나와 휘어 든다
 	k.cres_hit = func(s, _e):
 		if g.fx.size() < 60: g.add_fx("celes-shield-hit", s.x, s.y)
@@ -150,9 +157,10 @@ func update(g, p, dt: float) -> void:
 			g.add_shot({"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": ONEPT.sp, "dmg": ONEPT.dmg * mul, "r": 4.0, "turn": ONEPT.turn, "range": 320.0, "pen": ONEPT.pen, "seed": k.volley, "owner": p.idx, "src": "main", "draw": k.draw_point})
 		elif p.up.bladefan > 0:
 			var spr: float = lerp(FAN.spread, FAN.focus, clamp(p.focus, 0.0, 1.0))
+			var hits := {}   # 이번 부채가 적마다 몇 갈래 맞았는지
 			for i in FAN.n:
 				var a: float = UP + (i - (FAN.n - 1) / 2.0) * spr / ((FAN.n - 1) / 2.0)
-				g.add_shot({"x": p.x, "y": p.y - 16.0, "ang": a, "sp": 500.0, "dmg": FAN.dmg * mul, "r": 4.0, "turn": 1.0, "range": 240.0, "pen": 1, "seed": k.volley + i, "owner": p.idx, "src": "main", "draw": k.draw_blade})
+				g.add_shot({"x": p.x, "y": p.y - 16.0, "ang": a, "sp": 500.0, "dmg": FAN.dmg * mul, "r": 4.0, "turn": 1.0, "range": 240.0, "pen": 1, "seed": k.volley + i, "owner": p.idx, "src": "main", "draw": k.draw_blade, "fan": hits, "on_hit": k.fan_hit})
 		else:
 			var off: float = 2.0 if p.focus_in else 9.0
 			for i in 2:
