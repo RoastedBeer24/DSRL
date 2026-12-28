@@ -351,7 +351,7 @@ static func _env(c: CanvasItem, g) -> void:
 			var hh: float = 56.0 * lv.d
 			c.draw_texture_rect_region(lv.tex, Rect2(0, iy, C.W, 56.0), Rect2(fposmod(-g.time * 9.0 * lv.d, lv.tex.get_width()), lv.tex.get_height() - hh, C.W * lv.d, -hh), Color.WHITE)
 		halo(g, Vector2(0, fy + 2.0), 0.0, C.W, 44.0, Color("ff7a1e"), 0.5 + 0.1 * sin(g.time * 3.0))
-	if g.dark > 0.0 and not g.me.gone:
+	if g.dark > 0.0 and not g.me.gone and g.duel.get("side", "") != "boss":   # 보스를 맡은 사람은 어둠 없이 본다
 		var k2: float = g.dark
 		# 빛의 중심: 보통은 기체(시야가 좁아진다). 보스 정의의 dark_light 가 "boss" 면 보스만 비춘다(네페르 일식: 기체는 어둠 속에 흐리게)
 		var on_boss: bool = g.boss != null and g.boss.def.get("dark_light", "") == "boss"

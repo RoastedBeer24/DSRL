@@ -5,26 +5,34 @@ const C = preload("res://game/core/cfg.gd")
 const Envs = preload("res://game/content/envs.gd")
 const Story = preload("res://game/core/story.gd")
 const Lab = preload("res://game/content/lab.gd")
+const Duel = preload("res://game/content/duel.gd")
 
 static func draw(app, g, play) -> void:
 	var ui = app.ui
-	var p = g.me
+	var du: bool = not g.duel.is_empty()
+	var p = Duel.foe(g) if du else g.me
 	var touch: bool = app.inp.touch_seen
 	var ic: Dictionary = app.assets.icons
 	var coop: bool = g.players.size() > 1
 	# 초상화는 화면 해상도 층(overlay)에 따로 그려져 컷인 띠보다 위에 온다: 컷인 동안은 감춘다
 	var pk: float = 0.0 if not play.cutin.is_empty() else 1.0
 	for i in g.max_lives: ui.tex(ic["heart"] if i < g.lives else ic["heart-empty"], 4 + i * 15, 3)
-	ui.text("%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
-	ui.text("시험장" if not g.lab.is_empty() else "최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
+	ui.text(("보스 맡음" if play.boss_side() else "도전자") if du else "%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
+	var dl: float = Duel.left(g) if du else 0.0
+	if du: ui.text("%d초" % int(ceilf(dl)), C.W / 2 + 10, 3, {"align": "center", "color": Color("ff8a7a") if dl <= 15.0 else Color("ffe46a")})
+	else: ui.text("시험장" if not g.lab.is_empty() else "최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 
 	# 버스트 게이지 (코옵은 두 사람 것을 나란히)
 	var gx := 62.0
 	var gw := C.W - 124.0
 	var gy := C.H - 9.0
 	var n: int = g.players.size()
-	for q in g.players:
-		var x0: float = gx + (gw / n) * q.idx + (1 if q.idx > 0 else 0)
+	if play.boss_side():
+		n = 0
+		Duel.draw_boss(app, g)
+	elif du: n = 1
+	for q in g.players if n == g.players.size() else ([p] if n == 1 else []):
+		var x0: float = gx + (gw / n) * (q.idx if n > 1 else 0) + (1 if q.idx > 0 and n > 1 else 0)
 		var w0: float = gw / n - (1 if n > 1 else 0)
 		var full: bool = q.gauge >= 100.0
 		ui.rect(x0 - 2, gy - 2, w0 + 4, 8, Color("8a6a32"))      # 금테 (UI 틀과 같은 색)
@@ -37,9 +45,10 @@ static func draw(app, g, play) -> void:
 	# 대시 금지 구역 안에서는 붉게 잠긴다 (금지된 대시를 누르면 깜빡인다)
 	var lock: bool = p.deny_dash
 	var lk: bool = lock and (p.deny_t <= 0.0 or int(g.time * 20.0) % 2 == 0)
-	ui.tex(ic["dash"], gx - 14, gy - 12, Color("ff4a6a") if lk else Color(1, 1, 1, 1.0 if dk >= 1.0 and not lock else 0.4))
-	ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
-	ui.rect(gx, gy - 8, roundf(40 * dk), 3, (Color("ff4a6a") if lk else Color("5a1a2a")) if lock else (Color("9affc8") if dk >= 1.0 else Color("4a7a6a")))
+	if n > 0:
+		ui.tex(ic["dash"], gx - 14, gy - 12, Color("ff4a6a") if lk else Color(1, 1, 1, 1.0 if dk >= 1.0 and not lock else 0.4))
+		ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
+		ui.rect(gx, gy - 8, roundf(40 * dk), 3, (Color("ff4a6a") if lk else Color("5a1a2a")) if lock else (Color("9affc8") if dk >= 1.0 else Color("4a7a6a")))
 
 	if not g.lab.is_empty(): _lab(ui, g)
 	elif g.boss:
@@ -61,7 +70,9 @@ static func draw(app, g, play) -> void:
 		ui.rect(10, 32, roundf(bw * hpk), 4, hc)
 		var marks: Array = g.phase_marks(e.def)
 		# 페이즈 경계 눈금: 아직 남은 경계는 막대 위아래로 튀어나온 금색, 지난 경계는 어두운 금
-		for i in range(1, pn):
+		if du:   # 셋째 기술이 열리는 자리
+			ui.rect(10 + roundf(bw * C.DUEL.third), 29, 1, 10, Color("ffd24a"))
+		for i in range(1, pn if not du else 0):
 			var mx: float = 10 + roundf(bw * (1.0 - marks[i]))
 			if i > e.phase:
 				ui.rect(mx - 1, 28, 3, 12, Color("08060c"))
@@ -84,7 +95,7 @@ static func draw(app, g, play) -> void:
 			ui.text(qn, clamp(q.x, qw, C.W - qw), q.y + 20, {"size": "s", "align": "center", "color": C.P_COLORS[q.idx], "alpha": 0.8 if q.local else 0.55})
 	if play.notice_t > 0.0: ui.text(play.notice, C.W / 2, 60, {"size": "s", "align": "center", "color": Color("ffd24a")})
 
-	if p.gauge >= 100.0 and g.phase != "intro":
+	if p.gauge >= 100.0 and g.phase != "intro" and not play.boss_side():
 		var hint: String = ("버스트 준비 · 화면 두 번 누르기" if app.save.d.touch.double_tap else "버스트 준비") if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
 
@@ -96,7 +107,7 @@ static func draw(app, g, play) -> void:
 			var rz: bool = g.rush and not g.is_final   # 보스 러시는 니힐 맵에서 단계만 센다
 			var w = load("res://game/content/index.gd").final_world() if rz else g.world
 			var a: float = clamp(min(g.pt / 0.3, (C.INTRO_TIME - g.pt) / 0.3), 0.0, 1.0)
-			ui.text("최종 구역" if g.is_final else ("보스 러시 %d단계" if rz else "구역 %d") % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
+			ui.text("보스 맡기" if du else "최종 구역" if g.is_final else ("보스 러시 %d단계" if rz else "구역 %d") % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
 			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
 			if not coop and not g.rush and not play.zone_talk and Story.zone_line(p.def.id, w.id).get("text", "") != "":
@@ -113,7 +124,7 @@ static func draw(app, g, play) -> void:
 		"warn":
 			if int(g.pt * 5.0) % 2 == 0: ui.text("강한 기척이 다가온다…!", C.W / 2, 150, {"align": "center", "color": Color("ff8a7a")})
 		"clear":
-			ui.text("균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
+			ui.text("보스 격파!" if du else "균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
 
 	# 큰 글자 알림 (윷 결과, 계절 이름 등)
 	if not g.ann.is_empty():

@@ -7,6 +7,7 @@ const Content = preload("res://game/content/index.gd")
 const Run = preload("res://game/run/run.gd")
 const Net = preload("res://game/core/net.gd")
 const Shop = preload("res://game/content/shop.gd")
+const Duel = preload("res://game/content/duel.gd")
 
 var app
 var net
@@ -17,9 +18,10 @@ var req := {}             # 호스트: 지금 답해야 하는 참여 요청
 var ip_text := ""
 var t := 0.0
 var rush := false         # 호스트가 고른 모드가 보스 러시인가 (lmode 와 같이 움직인다)
-var lmode := "normal"     # 호스트가 고른 모드: normal 일반, rush 보스 러시, practice 보스 연습
+var lmode := "normal"     # 호스트가 고른 모드: normal 일반, rush 보스 러시, practice 보스 연습, duel 보스 맡기
 var depth := 0            # 호스트가 고른 심도 (일반·러시)
 var pr := {}              # 보스 연습: { boss, phase } (호스트가 고른다. 고를 수 있는 보스는 호스트가 쓰러뜨린 보스)
+var du_boss := ""         # 보스 맡기: 호스트가 고른 보스
 var host_cfg := {}        # 게스트: 호스트가 알려 준 모드 요약 { text }
 var peer_in := true       # 상대도 방(로비)에 있다. 한 판이 끝나고 돌아오면 상대가 올 때까지 false
 var peer_char := ""       # 방: 상대가 고른 캐릭터 id 와 모습 (서로 "char" 로 알린다)
@@ -29,7 +31,7 @@ var away := false         # 방: 내가 그런 화면을 열었다 (돌아오면
 const TOOLS := [["정보", "info"], ["상점", "shop"], ["도감", "codex"], ["설정", "settings"]]
 
 ## room: 한 판이 끝나고 연결을 유지한 채 방으로 돌아왔다
-func _init(a, room := false, rush_ := false, prac := {}) -> void:
+func _init(a, room := false, rush_ := false, prac := {}, duel_ := "") -> void:
 	app = a
 	net = app.net
 	rush = rush_
@@ -38,6 +40,9 @@ func _init(a, room := false, rush_ := false, prac := {}) -> void:
 	if not prac.is_empty():
 		lmode = "practice"
 		pr = {"boss": str(prac.get("boss", "")), "phase": int(prac.get("phase", 0))}
+	if duel_ != "":
+		lmode = "duel"
+		du_boss = duel_
 	if room:
 		if net.coop():
 			mode = "ready"
@@ -112,6 +117,7 @@ func _on_message(kind: String, data) -> void:
 			net.partner_look = peer_look
 	elif kind == "busy": peer_busy = bool(data)
 	elif kind == "cfg" and data is Dictionary: host_cfg = data
+	elif kind == "start" and net.role == "guest" and str(data.get("duel", "")) != "": _start_duel(str(data.duel), int(data.seed), data.names, 1, data.chars, data.looks)
 	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)), {"depth": int(data.get("depth", 0)), "practice": data.get("practice", {})})
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
@@ -191,6 +197,12 @@ func _start(seed_: int, names: Array, me: int, char_ids: Array, looks: Array = [
 	var lk: Array = looks.slice(0, chs.size()) if looks.size() >= chs.size() else []
 	app.replace(Play.new(app, Run.new(app, chs, seed_, "host" if me == 0 else "guest", me, names, lk, rush_, opt)))
 
+## 보스 맡기: 첫 판은 방장이 보스를 맡는다 (scenes/duel.gd)
+func _start_duel(boss: String, seed_: int, names: Array, me: int, chars: Array, looks: Array) -> void:
+	_leave()
+	var Dl = load("res://game/scenes/duel.gd")
+	Dl.start(app, Dl.make(boss, true, names, chars, looks, seed_), me, seed_)
+
 ## 호스트가 연습에 고를 수 있는 보스 (호스트가 한 번 쓰러뜨린 보스, 도감 차례)
 func _prac_list() -> Array:
 	return Content.codex_entries().map(func(en): return en.def).filter(func(d): return int(app.save.d.codex.get(d.id, {}).get("down", 0)) > 0)
@@ -200,10 +212,11 @@ func _modes() -> Array:
 	var m := ["normal"]
 	if Content.rush_open(app.save.d): m.append("rush")
 	if not _prac_list().is_empty(): m.append("practice")
+	if not Duel.open_list(app.save.d).is_empty(): m.append("duel")
 	return m
 
 static func _mode_name(m: String) -> String:
-	return {"normal": "일반", "rush": "보스 러시", "practice": "보스 연습"}.get(m, m)
+	return {"normal": "일반", "rush": "보스 러시", "practice": "보스 연습", "duel": "보스 맡기"}.get(m, m)
 
 ## 모드 줄 아래의 고르기 칸 (심도, 또는 연습할 보스·페이즈)
 func _opt(i: int) -> Rect2:
@@ -224,6 +237,7 @@ func _send_cfg() -> void:
 	if lmode == "practice":
 		var d := _prac_def()
 		if not d.is_empty(): tx += " · %s %d페이즈" % [d.name, int(pr.get("phase", 0)) + 1]
+	elif lmode == "duel": tx += " · %s" % Run.find_fight(du_boss).def.name
 	elif depth > 0: tx += " · 심도 %d" % depth
 	net.send("cfg", {"text": tx})
 
@@ -338,9 +352,11 @@ func update(dt: float) -> void:
 			var modes: Array = _modes()
 			if not modes.has(lmode): lmode = "normal"
 			if net.role == "host" and lmode == "practice" and _prac_def().is_empty(): pr = {"boss": _prac_list()[0].id, "phase": 0}
+			if net.role == "host" and lmode == "duel" and not Duel.open_list(app.save.d).has(du_boss): du_boss = Duel.open_list(app.save.d)[0]
 			if net.role == "host" and modes.size() > 1 and inp.tapped(_btn(2)):
 				lmode = modes[posmod(modes.find(lmode) + 1, modes.size())]
 				rush = lmode == "rush"
+				if lmode == "duel" and du_boss == "": du_boss = Duel.open_list(app.save.d)[0]
 				app.snd.play("select")
 				_send_cfg()
 			elif net.role == "host" and _host_opts(inp):
@@ -348,6 +364,10 @@ func update(dt: float) -> void:
 			elif net.role == "host" and peer_in and not peer_busy and (inp.confirm() or inp.tapped(_btn(3))):
 				var seed_ := randi()
 				var names := [app.save.d["name"], net.partner_name]
+				if lmode == "duel":
+					net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "duel": du_boss})
+					_start_duel(du_boss, seed_, names, 0, _chars(), _looks())
+					return
 				var prac: Dictionary = {"boss": pr.boss, "phase": int(pr.phase), "zone": 1, "ups": false} if lmode == "practice" else {}
 				var dp: int = depth if lmode != "practice" else 0
 				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush, "depth": dp, "practice": prac})
@@ -369,6 +389,12 @@ func _host_opts(inp) -> bool:
 			if inp.tapped(_oarr(1, d)):
 				var pd := _prac_def()
 				if not pd.is_empty(): pr.phase = posmod(int(pr.phase) + d, pd.phases.size())
+				ch = true
+	elif lmode == "duel":
+		var bl: Array = Duel.open_list(app.save.d)
+		for d in [-1, 1]:
+			if inp.tapped(_oarr(0, d)):
+				du_boss = bl[posmod(bl.find(du_boss) + d, bl.size())]
 				ch = true
 	elif int(app.save.d.get("depth_max", 0)) > 0:
 		for d in [-1, 1]:
@@ -447,6 +473,10 @@ func draw(_c: CanvasItem) -> void:
 						var pn: Array = pd.get("phase_names", [])
 						var ph: int = int(pr.get("phase", 0))
 						rows = [["보스", pd.name, Color(pd.color)], ["시작 페이즈", "%d %s" % [ph + 1, pn[ph] if ph < pn.size() else ""], Color.WHITE]]
+				elif lmode == "duel":
+					var bd2: Dictionary = Run.find_fight(du_boss).get("def", {})
+					if not bd2.is_empty(): rows = [["보스", bd2.name, Color(bd2.color)]]
+					ui.text("첫 판은 방장이 보스, 둘째 판은 상대가 보스를 맡습니다", C.W / 2, 362, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 				elif int(app.save.d.get("depth_max", 0)) > 0:
 					rows = [["심도", "%d" % depth if depth > 0 else "끔", Color("ff9a6a")]]
 				for i in rows.size():
@@ -486,6 +516,10 @@ func test(cmd: String) -> void:
 			if not req.is_empty():
 				net.answer(false)
 				req = {}
+		"duel":
+			var nm := [app.save.d["name"], net.partner_name]
+			net.send("start", {"seed": 77, "names": nm, "chars": _chars(), "looks": _looks(), "duel": "kuroha"})
+			_start_duel("kuroha", 77, nm, 0, _chars(), _looks())
 		"start":
 			var seed_ := 1234
 			var names := [app.save.d["name"], net.partner_name]

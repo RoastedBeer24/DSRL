@@ -43,6 +43,7 @@ func _draw() -> void:
 	var f: Font = app.ui.font_s
 	var sz := int(10 * max(1.0, floor(px)))
 	for id in btn:
+		if not app.btn_only.is_empty() and not app.btn_only.has(id): continue
 		var b: Dictionary = btn[id]
 		var on: bool = app.inp.btn_held(id) or (id == "burst" and app.burst_fill >= 1.0)
 		var ic: Dictionary = app.assets.icons

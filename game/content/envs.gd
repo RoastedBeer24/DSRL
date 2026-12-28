@@ -188,8 +188,8 @@ static func update(g) -> void:
 	en.sight = maxf(0.0, en.get("sight", 0.0) - g.dt)
 	if g.auth:
 		en.next -= g.dt
-		if en.next <= 0.0: _turn(g)
-		if bs and w == "underworld":   # 보스에게 피해를 줄 때마다 혼이 떠오른다
+		if en.next <= 0.0 and g.duel.is_empty(): _turn(g)   # 보스 맡기에서는 보스를 맡은 사람이 놓는다
+		if bs and w == "underworld" and g.duel.is_empty():   # 보스에게 피해를 줄 때마다 혼이 떠오른다
 			var k: Dictionary = en.ks.underworld
 			for i in 3:
 				if en.bhp - g.boss.hp < g.boss.mx * k.part: break
@@ -276,21 +276,22 @@ static func _free_x(g, lo: float, hi: float) -> float:
 		if d > bd: bd = d; best = x
 	return best
 
-static func _make(g, id: String, k: Dictionary) -> void:
+## at 을 주면 그 자리에 낸다 (보스 맡기의 손해 기믹. 자리가 없는 밀물은 그대로, 옆바람은 그쪽으로 분다)
+static func _make(g, id: String, k: Dictionary, at = null) -> void:
 	var W: float = g.W
 	match id:
 		"youkai": _new(g, {"k": "lantern", "x": _free_x(g, 34.0, W - 34.0), "y": 150.0 + g.rng.randf() * 50.0, "vy": k.sp}, id)
 		"fantasy":
 			var s: float = 1.0 if g.rng.randf() < 0.5 else -1.0
 			_new(g, {"k": "ring", "x": W / 2.0 - s * (30.0 + g.rng.randf() * 60.0), "y": 270.0 + g.rng.randf() * 100.0, "vx": s * 12.0, "life": k.life}, id)
-		"scifi": _new(g, {"k": "spot", "x": W / 2.0, "y": 330.0, "q": g.rng.randf() * 10.0, "st": 0.0, "see": 0.0, "lock": -1.0, "life": k.life}, id)
+		"scifi": _new(g, {"k": "spot", "x": at.x if at else W / 2.0, "y": at.y if at else 330.0, "cx": at.x if at else W / 2.0, "cy": at.y if at else 330.0, "rg": 0.42 if at else 1.0, "q": 0.0 if at else g.rng.randf() * 10.0, "st": 0.0, "see": 0.0, "lock": -1.0, "life": k.life}, id)
 		"temple": _new(g, {"k": "bubble", "x": _free_x(g, 34.0, W - 34.0), "y": g.H + 16.0, "vy": -k.sp}, id)
 		"clockwork":
 			var x: float = k.w / 2.0 + 14.0 + g.rng.randf() * (W - k.w - 28.0)
 			g.beam(x, g.H, -PI / 2.0, {"deny": "wind", "pa": -PI / 2.0, "push": k.push, "warn": k.warn, "life": k.life, "width": k.w, "near": k.get("top", 0.0), "style": "x-env-draft", "noflash": true})
 			_new(g, {"k": "draft", "x": x, "life": k.warn + k.life}, id)
 		"desert":
-			_new(g, {"k": "wind", "s": 1.0 if g.rng.randf() < 0.5 else -1.0, "life": k.warn + k.blow}, id)
+			_new(g, {"k": "wind", "s": 1.0 if (at.x > W / 2.0 if at else g.rng.randf() < 0.5) else -1.0, "life": k.warn + k.blow}, id)
 			g.sfx("warn", 0.2, 0.5, true)
 		"dokkaebi", "forest":
 			var s2: float = 1.0 if g.rng.randf() < 0.5 else -1.0
@@ -305,6 +306,7 @@ static func _make(g, id: String, k: Dictionary) -> void:
 				if xs.size() >= 2 + g.zone / 2: break
 				var x2: float = 26.0 + g.rng.randf() * (W - 52.0)
 				if xs.all(func(q): return absf(q - x2) > 62.0): xs.append(x2)
+			if at: xs = [clampf(at.x - 38.0, 20.0, W - 20.0), clampf(at.x + 38.0, 20.0, W - 20.0)]   # 고른 자리의 양옆
 			for x3 in xs:
 				g.beam(x3, g.H + 4.0, -PI / 2.0, {"style": "fire", "warn": k.warn, "life": k.life, "width": k.w, "color": "ff7a2a", "noflash": true})
 				_new(g, {"k": "vent", "x": x3, "life": k.warn + k.life + 0.3}, id)
@@ -324,10 +326,10 @@ static func _make(g, id: String, k: Dictionary) -> void:
 		"desire_sky": _new(g, {"k": "dew", "x": _free_x(g, 34.0, W - 34.0), "y": 130.0, "vy": k.sp}, id)
 		"wakamo_garden": _new(g, {"k": "bud", "x": _free_x(g, 40.0, W - 40.0), "y": 250.0 + g.rng.randf() * 110.0, "life": k.life}, id)
 		"web":
-			var q1 := _far(g, 46.0, 190.0, 380.0, 52.0)
+			var q1: Vector2 = at if at else _far(g, 46.0, 190.0, 380.0, 52.0)
 			_new(g, {"k": "web", "x": q1.x, "y": q1.y, "life": k.life, "rot": g.rng.randf() * TAU}, id)
 		"rune":
-			var q2 := _far(g, 44.0, 170.0, 330.0, k.far)
+			var q2: Vector2 = at if at else _far(g, 44.0, 170.0, 330.0, k.far)
 			_new(g, {"k": "rune", "x": q2.x, "y": q2.y, "life": k.wait + 0.1, "a": g.rng.randf() * TAU}, id)
 			g.sfx("warn", 0.1, 0.35, true)
 		"pad": _new(g, {"k": "pad", "x": _free_x(g, 46.0, W - 46.0), "y": 280.0 + g.rng.randf() * 110.0, "life": k.life, "st": 0.0}, id)
@@ -339,7 +341,7 @@ static func _make(g, id: String, k: Dictionary) -> void:
 			var y4: float = clampf(g.players[g.rng.randi() % g.players.size()].y + (g.rng.randf() - 0.5) * 40.0, 230.0, 440.0)
 			_new(g, {"k": "cog", "x": W / 2.0 - s4 * (W / 2.0 + k.r + 4.0), "y": y4, "s": s4, "life": k.warn + (W + k.r * 2.0 + 8.0) / k.sp}, id)
 			g.sfx("warn", 0.1, 0.45, true)
-		"wraith": _new(g, {"k": "wraith", "x": 20.0 if g.rng.randf() < 0.5 else W - 20.0, "y": 110.0 + g.rng.randf() * 80.0, "life": k.life, "on": -1, "got": 0.0}, id)
+		"wraith": _new(g, {"k": "wraith", "x": at.x if at else 20.0 if g.rng.randf() < 0.5 else W - 20.0, "y": minf(at.y, 190.0) if at else 110.0 + g.rng.randf() * 80.0, "life": k.life, "on": -1, "got": 0.0}, id)
 		"mirage": _new(g, {"k": "mirage", "x": _free_x(g, 36.0, W - 36.0), "y": 250.0 + g.rng.randf() * 120.0, "life": k.life, "who": -1}, id)
 		"cracker":
 			var c5 = g.spawn_enemy("envcrate", _free_x(g, 46.0, W - 46.0), -14.0, "wv", "", false)
@@ -349,7 +351,7 @@ static func _make(g, id: String, k: Dictionary) -> void:
 		"ice": _new(g, {"k": "ice", "x": W / 2.0, "y": 310.0 + g.rng.randf() * 100.0, "life": k.life}, id)
 		"updraft": _new(g, {"k": "updraft", "x": k.w / 2.0 + 14.0 + g.rng.randf() * (W - k.w - 28.0), "life": k.life}, id)
 		"tome":
-			var q6 := _far(g, 56.0, 190.0, 300.0, k.r)
+			var q6: Vector2 = at if at else _far(g, 56.0, 190.0, 300.0, k.r)
 			_new(g, {"k": "tome", "x": q6.x, "y": q6.y, "life": k.life, "st": 0.0}, id)
 		"briar":
 			for s7 in [-1.0, 1.0]:
@@ -468,8 +470,8 @@ static func _step(g, it: Dictionary, k: Dictionary) -> void:
 					it.lock = -1.0; it.see = 0.0; it.shot = false
 				return
 			it.q += g.dt
-			it.x = g.W / 2.0 + sin(it.q * 0.62) * 98.0
-			it.y = 330.0 + sin(it.q * 0.97 + 1.0) * 76.0
+			it.x = it.cx + sin(it.q * 0.62) * 98.0 * it.rg
+			it.y = it.cy + sin(it.q * 0.97 + 1.0) * 76.0 * it.rg
 			if g.auth and it.t > 1.0:
 				var busy: bool = g.env.boss and g.beams.any(func(b): return not b.dead and b.deny == "")   # 보스가 광선을 겨누거나 쏘는 동안은 쉰다
 				it.see = maxf(0.0, it.see + (g.dt if not busy and _near(g, it, k.r - 3.0) != null else -g.dt * 1.5))

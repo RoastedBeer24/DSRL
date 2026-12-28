@@ -29,6 +29,7 @@ static func defaults() -> Dictionary:
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
 		# 도감: 보스 id → { met 만난 횟수, down 쓰러뜨린 횟수, by 쓰러뜨린 캐릭터 id 목록 }. codex_all 이면 만나지 않아도 전부 보인다 (/unlock all)
 		"codex": {}, "codex_all": false,
+		"duel_boss": "",   # 보스 맡기에서 마지막에 고른 보스
 		# 상점: 산 상품 id (스킨 등. 세트는 묶은 상품들로 풀어서 적는다), 캐릭터 id → 장착한 스킨 id (없으면 기본 모습)
 		"owned": [], "skin": {},
 		# 두 번째 전투 방식: 산 캐릭터 id, 캐릭터 id → 지금 고른 방식(1·2. 없으면 1)

@@ -9,6 +9,7 @@ const Hud = preload("res://game/scenes/hud.gd")
 const Dialogue = preload("res://game/scenes/dialogue.gd")
 const Cutin = preload("res://game/scenes/cutin.gd")
 const Owned = preload("res://game/scenes/owned.gd")
+const Duel = preload("res://game/content/duel.gd")
 const OWN_Y := 262.0        # 방장이 멈춘 동안 보유 카드가 시작하는 높이
 
 const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
@@ -53,6 +54,7 @@ func _init(a, run) -> void:
 	app = a
 	g = run
 	coop = g.players.size() > 1
+	if not g.duel.is_empty(): no_story = true   # 보스 맡기: 이야기 없음
 	var snd = app.snd
 	snd.duck(false)
 	g.on("zoneStart", func(w, _b): _on_zone(w))
@@ -126,7 +128,7 @@ func _init(a, run) -> void:
 			bf.burst_t = g.time
 		snd.play("burst")
 		# 컷인은 내 화면에서 내 버스트에만 (코옵의 상대 버스트는 소리만)
-		if p.local:
+		if p.local and not boss_side():
 			cutin = Cutin.make(app, p)
 			if not cutin.is_empty(): snd.play("cutin"))
 	g.on("dash", func(p, _b):
@@ -296,6 +298,10 @@ func _on_lost() -> void:
 		leave()
 		app.net.close()
 		app.replace(load("res://game/scenes/notice.gd").new(app, "호스트와 연결이 끊어졌습니다."))
+	elif not g.duel.is_empty():   # 보스 맡기: 혼자 이어 갈 수 없으니 방으로
+		leave()
+		app.replace(load("res://game/scenes/title.gd").new(app))
+		app.push(load("res://game/scenes/lobby.gd").new(app, true))
 	else:
 		for p in g.players:
 			if not p.local: p.gone = true
@@ -343,13 +349,21 @@ func update(dt: float) -> void:
 	var c: Dictionary = app.inp.controls()
 	# 코옵에서 방장이 멈춘 동안 게스트는 메뉴를 열 수 없다
 	if c.pause and g.ended == "" and not host_paused:
+		if boss_side(): g.duel.fire = false
 		app.push(load("res://game/scenes/pause.gd").new(app, self))
 		return
 	# 멈춘 동안 보유 카드를 볼 수 있다. 방장이 이어 가면 창이 닫힌다
 	if host_paused and Owned.tap(app, g.me, OWN_Y, func(dt2):
 		tick(dt2, IDLE)
 		if not host_paused: app.pop()): return
+	if boss_side() and not host_paused:
+		Duel.read(app, g, c)
+		c = IDLE
 	tick(dt, c)
+
+## 보스 맡기에서 이 기기가 보스를 맡았나
+func boss_side() -> bool:
+	return g.duel.get("side", "") == "boss"
 
 ## 한 걸음. 코옵에서는 메뉴가 떠 있어도 계속 불린다 (조작만 빈 값).
 func tick(dt: float, c: Dictionary) -> void:
@@ -361,6 +375,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	app.buttons_on = true
 	app.burst_fill = g.me.gauge / 100.0
 	app.burst_icon = "icon-burst-" + g.me.def.id
+	app.btn_only = ["pause"] if boss_side() else []
 	if host_paused:   # 방장이 멈췄다: 아무것도 움직이지 않는다
 		app.buttons_on = false
 		return
@@ -388,7 +403,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	if track:
 		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
-	g.update(dt, c)
+	g.update(dt, c if g.duel.is_empty() else Duel.control(g, c))
 	if tut != null:
 		tut.update(dt, c)
 		if tut.done: tut = null
@@ -452,6 +467,10 @@ func _tstop_sound(dt: float) -> void:
 	else: app.snd.tempo(lerpf(C.TSTOP.pitch, 1.0, clampf((v.t - ti - hold) / C.TSTOP.out, 0.0, 1.0)))
 
 func _finish() -> void:
+	if not g.duel.is_empty():   # 보스 맡기: 역할 교대 또는 결과
+		leave()
+		load("res://game/scenes/duel.gd").after(app, g)
+		return
 	if not g.practice.is_empty():   # 보스 연습: 보상 없이 연습 고르기로 (다시 하기·나가기). 코옵은 방으로
 		leave()
 		app.replace(load("res://game/scenes/title.gd").new(app))
@@ -496,7 +515,7 @@ func _finish() -> void:
 
 ## 위험 신호: 마지막 목숨이 되는 순간 경고음과 진동 (가장자리 붉은 빛은 draw)
 func _danger() -> void:
-	var on: bool = g.lives == 1 and g.ended == "" and not g.dead
+	var on: bool = g.lives == 1 and g.ended == "" and not g.dead and not boss_side()
 	if on and not last_life:
 		app.snd.play("danger")
 		_vibrate(C.DANGER.vib_last)
@@ -732,6 +751,7 @@ func test(cmd: String) -> void:
 		return
 	match cmd:
 		"god": g.god = true
+		"dueltime": g.duel.t = C.DUEL.time - 1.0   # 보스 맡기의 시간을 거의 다 쓴다
 		"track": track = true
 		"beamhit":   # 무적을 풀고 기체 위로 세로 광선 하나 (방패가 광선을 못 막는지 확인용)
 			g.god = false
