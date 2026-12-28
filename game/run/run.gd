@@ -264,6 +264,7 @@ var rush_used := {}            # 보스 러시: 이번 판에 나온 보스 id
 var rush_mid := -1             # 보스 러시: 이번 단계 중간보스 (world.midbosses 번호)
 var rush_zw = null             # 보스 러시: 이번 단계 구역 보스의 세계
 var rush := false              # 보스 러시: 웨이브 없이 보스만 잇는다. 도감·격파·해금 기록은 적고(배지·최고 점수·심도는 빼고), 내 캐릭터였던 보스도 나온다
+var deep_force := -1            # 시험용: 심도 패턴 강화를 이 값으로 (play.gd 의 deep0~2, scripts/deep-sim.gd)
 var depth := 0                 # 심도 (0 이면 없음). 양쪽이 같은 값으로 시작한다
 var dep := {}                  # 심도가 붙이는 조건을 모은 것 (depth_rules)
 var practice := {}             # 보스 연습: { boss 보스 id, phase 시작 페이즈, zone 구역 1~, ups 강화를 받나 }. 비어 있으면 아님
@@ -552,6 +553,16 @@ func layer_n(e: Foe) -> int:
 		var tbl: Array = C.LAYERS.mid if e.def.get("mid", false) else C.LAYERS.zone
 		n = tbl[clampi(zone, 0, tbl.size() - 1)]
 	return mini(n, ls.size())
+
+## 이 보스의 패턴을 심도가 몇 번 비트는가: 0 없음, 1 강화 1, 2 강화 1과 2 (cfg DEEP). 구역 보스만. 중간보스·히든 보스·니힐은 0.
+## 게스트의 보기용 코드(draw)도 같은 값을 얻는다 (심도는 양쪽이 같다)
+func deep(e) -> int:
+	if e == null or is_final or e.def.get("mid", false) or e.def.has("dims"): return 0
+	if deep_force >= 0: return deep_force
+	var n := 0
+	for d in C.DEEP:
+		if depth >= d: n += 1
+	return n
 
 func _enter_zone() -> void:
 	spawner = null

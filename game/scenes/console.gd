@@ -13,7 +13,7 @@ const CMDS := [
 	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all. all 은 캐릭터·스킨·도감·격파·러시만(배지·심도는 따로)", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
 	{"n": "/lock", "u": "/lock <종류> [대상|all] · /lock all · /lock 이름", "d": "/unlock 을 되돌린다. /lock 심도 3 은 심도를 3까지로 낮춘다", "e": "/lock 격파 이그나"},
 	{"n": "/stones", "u": "/stones 수", "d": "차원석을 그 수로 맞춘다", "e": "/stones 1000"},
-	{"n": "/tb", "u": "/tb 보스 [구역]", "d": "지금 고른 캐릭터로 그 보스와 테스트 전투. 구역 1~3, 최종보스는 4. 보상·도감 기록 없음", "e": "/tb 메아리 2"},
+	{"n": "/tb", "u": "/tb 보스 [구역] [심도 N]", "d": "지금 고른 캐릭터로 그 보스와 테스트 전투. 구역 1~3, 최종보스는 4. 심도를 붙이면 그 심도의 조건으로. 보상·도감 기록 없음", "e": "/tb 메아리 2 심도 8"},
 	{"n": "/god", "u": "/god [on|off]", "d": "무적. 피해를 받지 않는다. 껐다 켜지 않으면 게임을 닫을 때까지 유지", "e": "/god on"},
 	{"n": "/fps", "u": "/fps [on|off]", "d": "화면 왼쪽 아래에 프레임 수 표시 (설정의 화면 항목과 같다)", "e": "/fps"},
 	{"n": "/hitbox", "u": "/hitbox [on|off]", "d": "판정점과 피격 반경을 항상 보인다 (평소엔 저속 중에만)", "e": "/hitbox on"},
@@ -176,14 +176,23 @@ func run(cmd: String) -> void:
 		"/tb":
 			var parts: PackedStringArray = cmd.split(" ", false).slice(1)
 			var zn := 0
+			# 끝의 '심도 N'(또는 '심도N')
+			var dp := 0
+			for i in parts.size():
+				if i == 0 or not parts[i].begins_with("심도"): continue
+				var ds: String = parts[i].substr(2) if parts[i].length() > 2 else (parts[i + 1] if i + 1 < parts.size() else "")
+				if not ds.is_valid_int(): break
+				dp = clampi(int(ds), 0, int(C.DEPTH.max))
+				parts = parts.slice(0, i)
+				break
 			if parts.size() > 1 and parts[-1].is_valid_int():
 				zn = int(parts[-1])
 				parts = parts.slice(0, parts.size() - 1)
 			var q: String = " ".join(parts).strip_edges()
 			if q == "":
-				_out("쓰는 법: /tb 보스 이름 [구역 1~%d]" % (C.ZONES + 1), Color("ff8a7a"))
+				_out("쓰는 법: /tb 보스 이름 [구역 1~%d] [심도 1~%d]" % [C.ZONES + 1, int(C.DEPTH.max)], Color("ff8a7a"))
 				return
-			_test_battle(q, zn)
+			_test_battle(q, zn, dp)
 		"/stones":
 			if w.size() < 2 or not w[1].is_valid_int():
 				_out("쓰는 법: /stones 수", Color("ff8a7a"))
@@ -207,7 +216,7 @@ func _bosses() -> Array:
 	return out
 
 ## 콘솔 /tb: 지금 고른 캐릭터로 그 보스와 바로 싸운다 (보상·도감 기록 없음)
-func _test_battle(arg: String, zn: int) -> void:
+func _test_battle(arg: String, zn: int, dp := 0) -> void:
 	var q := _norm(arg)
 	var all: Array = _bosses()
 	var hit: Array = all.filter(func(b): return _norm(b.name) == q or _norm(b.def.name) == q or b.def.id == q)
@@ -229,7 +238,7 @@ func _test_battle(arg: String, zn: int) -> void:
 	var ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
 	var Run = load("res://game/run/run.gd")
-	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]])
+	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": dp})
 	g.setup_test_battle(b.def, b.world, b.mid, zn)
 	app.field_close()
 	app.replace(load("res://game/scenes/play.gd").new(app, g))

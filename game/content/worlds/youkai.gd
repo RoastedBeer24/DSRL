@@ -111,43 +111,74 @@ static func kuroha_l2(g, e) -> void:
 ## fd: 2페이즈 여우불 무희(반지름, 도는 빠르기 rad/초, 탄 간격). tl: 3페이즈 꼬리(길이, 부채 폭, 흔들림)
 const KB := {"fd_r": 20.0, "fd_w": 3.44, "fd_iv": 0.09,
 	"tl_len": 50.0, "tl_spread": 2.5, "tl_sway": 0.45, "tl_sw": 0.8}
+# 심도 강화 (g.deep. 임시값). 강화 1: 도는 여우불이 flip 초마다 번쩍인 뒤(tell 초) 도는 방향을 바꾼다.
+# 강화 2: 꼬리가 every 초마다 숨을 고르며 번쩍이고(tell 초, 이때는 쏘지 않는다) go 초 동안 한쪽 끝까지 훑고, 그 길을 back 초 동안 되돌아 훑는다. wide 훑는 폭
+const KD := {"flip": 4.0, "tell": 0.7, "every": 7.0, "go": 1.5, "back": 1.5, "wide": 0.95}
+
+## 도는 여우불의 각도. 강화 1 이면 flip 초마다 되돌아 돈다 (오가는 톱니라 이어진다)
+static func fd_ang(tm: float, dp: int) -> float:
+	return (pingpong(tm, KD.flip) if dp >= 1 else tm) * KB.fd_w
+
+## 방향을 바꾸기 직전 번쩍임 0~1 (강화 1)
+static func fd_tell(tm: float, dp: int) -> float:
+	return clampf((fmod(tm, KD.flip) - KD.flip + KD.tell) / KD.tell, 0.0, 1.0) if dp >= 1 else 0.0
+
+## 꼬리 훑기(강화 2)의 때: 0 평소, 1 숨 고르기(쏘지 않는다), 2 훑고 되돌아 훑는 중. [때, 그 안에서 0~1]
+static func tail_sweep(tm: float, dp: int) -> Array:
+	if dp < 2: return [0, 0.0]
+	var t: float = fmod(tm, KD.every) - (KD.every - KD.tell - KD.go - KD.back)
+	if t < 0.0: return [0, 0.0]
+	if t < KD.tell: return [1, t / KD.tell]
+	return [2, (t - KD.tell) / (KD.go + KD.back)]
 
 static func _tm(g, e) -> float:
 	return e.pt if g.auth else e.st
 
 ## 3페이즈 꼬리 i(0~8)의 불줄기 방향: 예전 아홉 갈래 부채 그대로 (아래로, 좌우로 흔들림)
-static func tail_shot(i: int, tm: float) -> float:
-	return P.DOWN + sin(tm * KB.tl_sw) * KB.tl_sway + (i / 8.0 - 0.5) * KB.tl_spread
+static func tail_shot(i: int, tm: float, dp := 0) -> float:
+	var sway: float = sin(tm * KB.tl_sw) * KB.tl_sway
+	var sw := tail_sweep(tm, dp)
+	if sw[0] > 0:
+		# 훑기: 평소 흔들림에서 왼쪽 끝으로 당겼다가(숨 고르기), 오른쪽 끝까지 갔다가 그대로 되돌아온다
+		var u: float = sw[1]
+		var side: float = -1.0 if int(tm / KD.every) % 2 == 0 else 1.0
+		if sw[0] == 1: sway = lerpf(sway, KD.wide * side, smoothstep(0.0, 1.0, u))
+		else: sway = lerpf(KD.wide * cos(u * TAU) * side, sway, smoothstep(0.93, 1.0, u))
+	return P.DOWN + sway + (i / 8.0 - 0.5) * KB.tl_spread
 
 ## 꼬리 i 의 한 점 (u 0 뿌리 ~ 1 끝). 꼬리는 불줄기 방향을 위로 비춘 쪽으로 부채처럼 펼쳐지고, 끝이 살랑인다
-static func tail_pt(e, i: int, tm: float, u: float) -> Vector2:
-	var a: float = -P.DOWN - (tail_shot(i, tm) - P.DOWN) * 0.95
+static func tail_pt(e, i: int, tm: float, u: float, dp := 0) -> Vector2:
+	var a: float = -P.DOWN - (tail_shot(i, tm, dp) - P.DOWN) * 0.95
 	var bend: float = 0.4 * sin(tm * 1.7 + i * 0.9) * u * u
 	var base := Vector2(e.x, e.y + 10.0)
 	return base + Vector2.from_angle(a + bend) * KB.tl_len * (0.25 + 0.75 * u)
 
-static func tail_tip(e, i: int, tm: float) -> Vector2:
-	return tail_pt(e, i, tm, 1.0)
+static func tail_tip(e, i: int, tm: float, dp := 0) -> Vector2:
+	return tail_pt(e, i, tm, 1.0, dp)
 
 static func kuroha_draw_back(c: CanvasItem, g, e) -> void:
 	if e.phase != 2 or not (e.state == "fight" or e.state == "down"): return
 	var tm: float = _tm(g, e)
 	var k: float = clampf(tm / 0.8, 0.0, 1.0) if e.state == "fight" else 1.0
 	var rim := Color("ff4a6a")
+	var dp: int = g.deep(e)
+	var sw := tail_sweep(tm, dp)
+	var tell: float = sin(sw[1] * PI) if sw[0] == 1 else 0.0   # 훑기 전 번쩍임
+	rim = rim.lerp(Color("fff0c8"), tell)
 	# 아홉 꼬리: 붉은 테두리 → 먹빛 속 (반투명 그림자). 바깥 꼬리부터
 	for pass_ in 2:
 		for j in 9:
 			var i: int = [0, 8, 1, 7, 2, 6, 3, 5, 4][j]
 			for s in 9:
 				var u: float = s / 8.0 * k
-				var q: Vector2 = tail_pt(e, i, tm, u)
+				var q: Vector2 = tail_pt(e, i, tm, u, dp)
 				var r: float = 2.4 + 4.6 * sin(PI * minf(u * 1.1, 1.0)) * (1.0 - 0.3 * u)
 				if pass_ == 0: c.draw_circle(q, r + 1.0, Color(rim, 0.8))
 				else: c.draw_circle(q, r, Color(0.16, 0.06, 0.2).lerp(Color(0.45, 0.1, 0.25), u * u))
 	# 꼬리 끝의 여우불 (불줄기가 나오는 자리). 위로 일렁인다
 	for i in 9:
-		var q: Vector2 = tail_pt(e, i, tm, k)
-		flame(c, g, q, "flame:red", 1.3 + 0.2 * sin(g.time * 11.0 + i), P.DOWN + 0.25 * sin(g.time * 7.0 + i * 1.3), k)
+		var q: Vector2 = tail_pt(e, i, tm, k, dp)
+		flame(c, g, q, "flame:red", 1.3 + 0.9 * tell + 0.2 * sin(g.time * 11.0 + i), P.DOWN + 0.25 * sin(g.time * 7.0 + i * 1.3), k)
 
 ## 여우불 하나 (탄 그림을 키워 그린다, 빛 번짐 포함). ang 은 불꽃 머리가 향하는 쪽
 static func flame(c: CanvasItem, g, q: Vector2, kind: String, sc: float, ang: float, a: float) -> void:
@@ -171,13 +202,18 @@ static func kuroha_draw(c: CanvasItem, g, e) -> void:
 		var a2: float = -tm * 1.3 + j * TAU / 4.0
 		var q2: Vector2 = cp + Vector2.from_angle(a2) * (KB.fd_r + 13.0)
 		flame(c, g, q2, "flame:violet", 1.0 + 0.15 * sin(g.time * 9.0 + j), P.DOWN, 0.55 * k)
+	# 강화 1: 방향을 바꾸기 직전, 흰 고리가 여우불의 길로 조여들고 여우불이 부푼다
+	var dp: int = g.deep(e)
+	var tell: float = fd_tell(tm, dp)
+	var dir: float = -1.0 if dp >= 1 and int(tm / KD.flip) % 2 == 1 else 1.0
+	if tell > 0.0: D.ring(c, cp, lerpf(KB.fd_r + 22.0, KB.fd_r, tell), Color("fff0ff"), 0.9 * tell, 0.0, TAU, 1.5)
 	# 두 무희: 나선 탄이 나오는 여우불 (꼬리처럼 빛 자국을 끈다)
 	for i in 2:
-		var a: float = tm * KB.fd_w + i * PI
+		var a: float = fd_ang(tm, dp) + i * PI
 		var q: Vector2 = cp + Vector2.from_angle(a) * KB.fd_r
-		var qb: Vector2 = cp + Vector2.from_angle(a - 0.7) * KB.fd_r
+		var qb: Vector2 = cp + Vector2.from_angle(a - 0.7 * dir) * KB.fd_r
 		D.streak(c, qb, q, Color("c890ff"), 0.8 * k, 2.0)
-		flame(c, g, q, "flame:violet", 2.2 + 0.25 * sin(g.time * 12.0 + i * 3.0), a + PI / 2.0, k)
+		flame(c, g, q, "flame:violet", 2.2 + 0.8 * tell + 0.25 * sin(g.time * 12.0 + i * 3.0), a + PI / 2.0 * dir, k)
 		D.ring(c, q, 4.0 + sin(g.time * 10.0 + i) * 0.8, Color("e0c0ff"), 0.7 * k, 0.0, TAU, 1.0)
 
 var boss := {
@@ -200,10 +236,16 @@ var boss := {
 				g.efx("efx-youkai-foxfire-ring", e.x, e.y),   # 이펙트: 여우불 화환
 		# 2) 여우불 윤무: 쿠로하 둘레를 도는 두 여우불이 나선을 흘리고(여우불에서 탄이 나온다), 노리는 부적 세 장
 		func(g, e):
+			# 심도 강화 1: 여우불이 번쩍인 뒤 도는 방향을 바꾼다 (탄이 휘는 쪽도 함께)
+			var dp: int = g.deep(e)
+			var turn := int(e.pt / KD.flip) if dp >= 1 else 0
+			if turn != int(e.v.get("fd_turn", 0)):
+				e.v.fd_turn = turn
+				g.efx("efx-youkai-foxfire-ring-violet", e.x, e.y, {"sc": 0.8})
 			if P.tick(g, e, "s", KB.fd_iv):
 				for i in 2:
-					var a: float = e.pt * KB.fd_w + i * PI
-					g.shoot(e.x + cos(a) * KB.fd_r, e.y + sin(a) * KB.fd_r, a, 78.0, "flame:violet", {"av": 0.3})
+					var a: float = fd_ang(e.pt, dp) + i * PI
+					g.shoot(e.x + cos(a) * KB.fd_r, e.y + sin(a) * KB.fd_r, a, 78.0, "flame:violet", {"av": 0.3 if turn % 2 == 0 else -0.3})
 			if P.tick(g, e, "f", 1.7):
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
@@ -215,10 +257,13 @@ var boss := {
 		func(g, e):
 			if finale(g, e): return
 			# 아홉 그림자 꼬리 끝에서 불줄기가 나간다 (꼬리는 draw_back 이 그린다. 방향은 예전 부채와 같다)
-			if P.tick(g, e, "s", 0.28):
+			# 심도 강화 2: 이따금 꼬리가 번쩍이며 숨을 고르고, 한쪽 끝까지 훑은 뒤 그 길을 되돌아 훑는다
+			var dp: int = g.deep(e)
+			var sw := tail_sweep(e.pt, dp)
+			if P.tick(g, e, "s", 0.28) and sw[0] != 1:
 				for i in 9:
-					var q: Vector2 = tail_tip(e, i, e.pt)
-					g.shoot(q.x, q.y, tail_shot(i, e.pt), 104.0, "flame:red")
+					var q: Vector2 = tail_tip(e, i, e.pt, dp)
+					g.shoot(q.x, q.y, tail_shot(i, e.pt, dp), 104.0, "flame:red")
 			if P.tick(g, e, "h", 2.4):
 				g.boss_attack(e)
 				g.efx("efx-youkai-seal", 0.0, 0.0, {"follow": e.id, "under": true})   # 이펙트: 쫓아오는 부적을 띄우는 먹 인장
