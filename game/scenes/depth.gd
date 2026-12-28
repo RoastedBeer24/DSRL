@@ -64,7 +64,7 @@ func draw(_c: CanvasItem) -> void:
 		var lc := Color("6a5a7a") if lk else (Color("ffd24a") if on else Color("ff9a6a") if act else Color("b8a8c8"))
 		ui.text(lab, r.position.x + 8, r.position.y + 6, {"size": "s", "color": lc})
 		var txt: String = "조건 없음" if i == 0 else _rule(i)
-		if lk: txt += "  (잠김)"
+		if lk: txt += " (잠김)"
 		var tc := Color("6a5a7a") if lk else (Color.WHITE if act or on else Color("8a7a9a"))
 		var x0: float = r.position.x + 58
 		ui.text(txt, x0, r.position.y + 6, {"size": ui.fit(txt, r.end.x - x0 - 6, ["s"]), "color": tc})

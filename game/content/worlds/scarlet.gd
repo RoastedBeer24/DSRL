@@ -53,6 +53,13 @@ const K := {
 	"L2_bs_pad": 0.6, "L2_retry": 0.5,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 갤리온 둘이 양쪽에 함께 붙어 번갈아 포격한다. 둘째 배의 포문 줄은 첫 배의 줄 사이(반 칸)에 온다.
+#   bs_lag 둘째 배가 늦게 쏘는 시간(첫 배의 포탄이 지나간 뒤), bs_iv 주기(한 척일 때의 두 배에 못 미친다), bs_sp 포문마다 셋씩 → 주기당 포탄 수는 비슷하다
+# 강화 2: 닻이 감길 때 멈춰 있던 사슬이 기체 쪽으로 옆으로 쓸린 뒤 올라간다.
+#   an_hold 쓸리기까지, sw_tell 깜빡임과 옆 예고선, sw_t·sw_sp 쓸리는 시간과 빠르기, sw_blink 감겨 오르기 전 깜빡임
+const KD := {"bs_lag": 2.1, "bs_iv": 4.7, "bs_sp": [150.0, 128.0, 106.0],
+	"an_hold": 1.7, "sw_tell": 0.8, "sw_t": 1.25, "sw_sp": 62.0, "sw_blink": 0.3}
+
 const SHIP_L := 62.0      # 갤리온 반 길이 (scarlet-galleon 의 len)
 const SHIP_B := 19.0      # 갤리온 반 폭 (beam)
 const PORT_GAP := 26.0    # 포문 간격 (pgap)
@@ -84,6 +91,14 @@ static func _broadside(g, e) -> void:
 	var tp = g.target_for(e.x, e.y)
 	# 맨 아래 포문 줄(가운데 + 2 × PORT_GAP)이 아래 HUD 글자(약 y 445) 위로 지나가지 않게 가운데는 H - 100 까지 (사용자 승인 제안)
 	var y: float = clamp(tp.y + (g.rng.randf() - 0.5) * PORT_GAP, 150.0 + SHIP_L * 0.5, g.H - 100.0)
+	if g.deep(e) >= 1:
+		# 심도 강화 1: 두 척이 함께 붙고, 둘째 배는 반 칸 어긋난 줄로 늦게 쏜다. 겹이 피할 시각도 둘째 포격으로 옮겨 적는다
+		_ship(g, e, left, y, 0.0)
+		_ship(g, e, not left, y + PORT_GAP / 2.0 * (-1.0 if y > g.H - 114.0 else 1.0), KD.bs_lag)
+		e.v.bs_y = y
+		e.v.bs_t0 = e.pt
+		P.later(g, e, KD.bs_lag, func(_g2, e2): e2.v.bs_t0 = e2.pt)
+		return
 	var x: float = K.bs_x if left else g.W - K.bs_x
 	var ang: float = -PI / 2.0 if left else PI / 2.0
 	var ain: float = 0.0 if left else PI
@@ -100,6 +115,20 @@ static func _broadside(g, e) -> void:
 			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "a": 1.0, "over": true})
 			for s in K.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red", {"ghost": 0.1}))   # 예고선 자리라 맺힘은 짧게
 
+## 심도 강화 1 의 갤리온 한 척: 지금 붙고, 포격은 lag 초 늦춘다 (표시 광선의 pa 가 늦춤. 그리기가 포문 불을 거기 맞춘다)
+static func _ship(g, e, left: bool, y: float, lag: float) -> void:
+	var x: float = K.bs_x if left else g.W - K.bs_x
+	var ang: float = -PI / 2.0 if left else PI / 2.0
+	var ain: float = 0.0 if left else PI
+	_marker(g, x, y, ang, lag + K.bs_fire + 4 * K.bs_step + K.bs_out + 0.5, "x-galleon", {"pa": lag})
+	g.efx("efx-temple-splash", x + (12.0 if left else -12.0), y, {"a": 0.8})
+	for i in 5:
+		var q: Vector2 = _port(ang, x, y, i)
+		P.later(g, e, lag + K.bs_lamp + i * K.bs_step, func(g2, _e2): P.warn_line(g2, q.x, q.y, ain, K.bs_fire - K.bs_lamp, 6.0, RED, g2.W))
+		P.later(g, e, lag + K.bs_fire + i * K.bs_step, func(g2, _e2):
+			g2.efx("scarlet-muzzle", q.x, q.y, {"rot": ain, "a": 1.0, "over": true})
+			for s in KD.bs_sp: g2.shoot(q.x, q.y, ain, s, "cannon:red", {"ghost": 0.1}))
+
 ## 선장의 권총: 가는 조준 예고 → 빠른 탄 셋이 줄지어
 static func _pistol(g, e, sp: float = K.pi_sp, n: int = K.pi_n) -> void:
 	var x: float = e.x + 12.0
@@ -115,7 +144,7 @@ static func _pistol(g, e, sp: float = K.pi_sp, n: int = K.pi_n) -> void:
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
 	if not e.cd.has("b"): e.cd["b"] = K.bs_first
-	if P.tick(g, e, "b", K.bs_iv): _broadside(g, e)
+	if P.tick(g, e, "b", KD.bs_iv if g.deep(e) >= 1 else K.bs_iv): _broadside(g, e)
 	if not e.cd.has("p"): e.cd["p"] = K.pi_first
 	if P.tick(g, e, "p", K.pi_iv): _pistol(g, e)
 	# 칼을 휘두르면 진홍 해골 고리 (포격 사이 박자)
@@ -153,10 +182,32 @@ static func _anchor(g, e) -> void:
 		g2.shake = maxf(g2.shake, 0.25)
 		g2.sfx("boom", 0.1, 0.4, true)
 		_whirl(g2, e2, x, y1))
+	if g.deep(e) >= 2:
+		_chain_sweep(g, e, tag, x, y1, K.an_warn + fall + KD.an_hold)
+		return
 	P.later(g, e, up_at - K.an_blink, func(g2, _e2): g2.morph(tag, {"blink": K.an_blink}))
 	P.later(g, e, up_at, func(g2, _e2):
 		g2.morph(tag, {"ang": -PI / 2.0, "sp": K.an_up})
 		g2.efx("efx-temple-splash", x, y1, {"a": 0.7}))
+
+## 심도 강화 2 · 사슬 쓸기: 멈춰 있던 사슬 벽이 깜빡이고 옆으로 짧은 예고선이 그어진 뒤, 기체 쪽으로 쓸리고 나서 감겨 올라간다.
+## 사슬은 닻 높이까지만 있으니 닻 아래로 내려가면 지나간다
+static func _chain_sweep(g, e, tag: String, x: float, y1: float, at: float) -> void:
+	P.later(g, e, at - KD.sw_tell, func(g2, e2):
+		var tp = g2.target_for(x, y1)
+		var dir: float = 1.0 if tp.x > x + 2.0 else (-1.0 if tp.x < x - 2.0 else (1.0 if x < g2.W / 2.0 else -1.0))
+		var ang: float = 0.0 if dir > 0.0 else PI
+		g2.morph(tag, {"blink": KD.sw_tell})
+		# 예고: 쓸릴 쪽으로, 쓸릴 거리만큼의 선 (닻 높이와 그 위 셋)
+		for i in 4: P.warn_line(g2, x, y1 - i * (y1 - 60.0) / 3.5, ang, KD.sw_tell, 3.0, TEAL, KD.sw_sp * KD.sw_t)
+		P.later(g2, e2, KD.sw_tell, func(g3, e3):
+			g3.morph(tag, {"ang": ang, "sp": KD.sw_sp})
+			g3.efx("efx-temple-splash", x, y1, {"a": 0.8})
+			g3.sfx("boom", 0.1, 0.25, true)
+			P.later(g3, e3, KD.sw_t - KD.sw_blink, func(g4, _e4): g4.morph(tag, {"blink": KD.sw_blink}))
+			P.later(g3, e3, KD.sw_t, func(g4, _e4):
+				g4.morph(tag, {"ang": -PI / 2.0, "sp": K.an_up})
+				g4.efx("efx-temple-splash", x + dir * KD.sw_sp * KD.sw_t, y1, {"a": 0.7}))))
 
 ## 소용돌이: 닻 둘레에서 두 갈래(mw_arms) 물방울 줄기가 돌며(휘며) 퍼진다
 static func _whirl(g, e, x: float, y: float) -> void:
@@ -409,8 +460,8 @@ static func _draw_galleon(c, g, b) -> void:
 	var x: float = b.x + (-1.0 if left else 1.0) * 46.0 * (1.0 - ez)
 	D.fx_rot(c, s, D.loop_frame(g, s), b.ang, x, b.y, Color(1, 1, 1, 0.3 + 0.7 * ez))
 	for i in 5:
-		var tl: float = K.bs_lamp + i * K.bs_step
-		var tf: float = K.bs_fire + i * K.bs_step
+		var tl: float = b.pa + K.bs_lamp + i * K.bs_step   # pa: 심도 강화 1 의 둘째 배가 늦게 쏘는 시간
+		var tf: float = b.pa + K.bs_fire + i * K.bs_step
 		if b.t < tl or b.t > tf + 0.35: continue
 		var q: Vector2 = _port(b.ang, x, b.y, i)
 		var hot: float = clampf((b.t - tl) / (tf - tl), 0.0, 1.0)

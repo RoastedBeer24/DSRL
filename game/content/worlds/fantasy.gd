@@ -128,18 +128,28 @@ static func noel_l2(g, e) -> void:
 ## 2페이즈 그림자 고양이: 산책 높이, 좌우 폭, 빠르기, 발자국이 찍혀 있는 시간(흐림)
 const NC := {"y": 50.0, "half": 112.0, "w": 1.6, "stamp": 0.45}
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 고양이 둘이 좌우로 엇갈려 걸으며 번갈아 발자국을 찍는다 (발자국 수는 그대로. y2 둘째 고양이가 더 낮게 걷는 높이).
+# 강화 2: 빗자루가 흘리는 별 가운데 하나 걸러 하나는(tr_n) 지나간 길에 흐리게 남았다가(tr_t 초) 위아래로 흩어진다. 위로 튄 별은 하늘 끝에서 튕겨 늦게 내려온다
+const KD := {"y2": 15.0, "tr_n": 2, "tr_t": 1.0, "tr_sp": 84.0}
+
 static func cat_pos(g, tm: float) -> Vector2:
 	return Vector2(g.W / 2 + sin(tm * NC.w) * NC.half, NC.y + absf(sin(tm * 6.0)) * -2.0)
+
+## 둘째 고양이 (강화 1): 첫째와 좌우 반대 자리를 걷는다
+static func cat_pos2(g, tm: float) -> Vector2:
+	var q := cat_pos(g, tm)
+	return Vector2(g.W - q.x, q.y + KD.y2)
 
 ## 그림자 고양이 (코드로 그린다): 보랏빛 실루엣이 가는 쪽을 보고 꼬리를 흔들며 걷는다. 눈은 금빛
 static func noel_draw(c: CanvasItem, g, e) -> void:
 	if e.phase != 1 or e.state != "fight": return
 	var tm: float = e.pt if g.auth else e.st
 	var k: float = clampf(tm / 0.6, 0.0, 1.0)
-	var q: Vector2 = cat_pos(g, tm) + D.off
 	var dir: float = 1.0 if cos(tm * NC.w) >= 0.0 else -1.0
-	var body := Color(0.24, 0.12, 0.38, 0.9 * k)
-	var rim := Color(0.75, 0.55, 1.0, 0.8 * k)
+	if g.deep(e) >= 1: _cat(c, cat_pos2(g, tm) + D.off, -dir, tm + 0.11, k, Color(0.4, 0.1, 0.28, 0.9 * k), Color(1.0, 0.55, 0.8, 0.8 * k))
+	_cat(c, cat_pos(g, tm) + D.off, dir, tm, k, Color(0.24, 0.12, 0.38, 0.9 * k), Color(0.75, 0.55, 1.0, 0.8 * k))
+
+static func _cat(c: CanvasItem, q: Vector2, dir: float, tm: float, k: float, body: Color, rim: Color) -> void:
 	var step: float = sin(tm * 14.0)
 	# 꼬리
 	var tail := PackedVector2Array()
@@ -191,7 +201,13 @@ var boss := {
 				e.v.n = e.v.get("n", 0) + 1
 				var q: Vector2 = cat_pos(g, e.pt)
 				var x: float = q.x + (7.0 if e.v.n % 2 else -7.0)
-				g.shoot(x, q.y + 6.0, P.DOWN, 92.0, "paw:violet", {"halt": 0.001, "hold": NC.stamp, "ghost": NC.stamp})
+				var paw := "paw:violet"
+				if g.deep(e) >= 1:   # 심도 강화 1: 두 고양이가 한 걸음씩 번갈아 찍는다
+					if e.v.n % 2:
+						q = cat_pos2(g, e.pt)
+						paw = "paw:pink"
+					x = q.x + (7.0 if int(e.v.n / 2) % 2 else -7.0)
+				g.shoot(x, q.y + 6.0, P.DOWN, 92.0, paw, {"halt": 0.001, "hold": NC.stamp, "ghost": NC.stamp})
 				if e.v.n % 4 == 0: g.efx("efx-layer-noel-twinkle-violet", x, q.y + 6.0, {"sc": 0.5, "a": 0.7})
 			if not _drawing(e) and P.tick(g, e, "t", 2.4):
 				g.boss_attack(e)
@@ -212,7 +228,15 @@ var boss := {
 			if P.tick(g, e, "s", 0.14 * (NL.cs_slow if _drawing(e) else 1.0)):
 				e.v.sn = e.v.get("sn", 0) + 1
 				var sd: float = 1.0 if e.v.sn % 2 == 0 else -1.0
-				g.shoot(e.x, e.y + 8.0, P.DOWN + sd * (0.12 + 0.2 * absf(sin(e.pt * 2.2))), 80.0 + 30.0 * float(e.v.sn % 3) / 2.0, "star:gold")
+				var stay: bool = g.deep(e) >= 2 and e.v.sn % int(KD.tr_n) == 0
+				if g.deep(e) >= 2: sd = 1.0 if int(e.v.sn / KD.tr_n) % 2 == 0 else -1.0   # 남는 별이 한쪽 기울기를 다 가져가지 않게
+				if stay:
+					# 심도 강화 2: 이 별은 지나간 길에 남았다가 위나 아래로 흩어진다 (번갈아)
+					e.v.tr = e.v.get("tr", 0) + 1
+					g.efx("efx-layer-noel-twinkle", e.x, e.y + 8.0, {"sc": 0.6, "sp": 1.0 / KD.tr_t})
+					g.shoot(e.x, e.y + 8.0, P.DOWN if e.v.tr % 2 else -P.DOWN, KD.tr_sp, "star:blue",
+						{"halt": 0.001, "hold": KD.tr_t, "ghost": KD.tr_t, "bounce": 1})
+				else: g.shoot(e.x, e.y + 8.0, P.DOWN + sd * (0.12 + 0.2 * absf(sin(e.pt * 2.2))), 80.0 + 30.0 * float(e.v.sn % 3) / 2.0, "star:gold")
 			if P.tick(g, e, "r", 2.6):
 				P.ring(g, e, 12, 70.0, e.t, "paw:pink")
 				g.efx("efx-fantasy-star-burst-pink", e.x, e.y),

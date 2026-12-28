@@ -182,7 +182,7 @@ static func _paste(g, tag: String, shift: Vector2, kind: String, warn: float) ->
 		if b.dead or b.tag != tag: continue
 		var q: Vector2 = Vector2(b.x, b.y) + Vector2(cos(b.ang), sin(b.ang)) * b.sp * warn + shift
 		if q.x < -6.0 or q.x > g.W + 6.0 or q.y < -6.0 or q.y > g.H + 6.0: continue
-		P.charged(g, q.x, q.y, b.ang, b.sp, kind, warn, {"no_fx": true})
+		P.charged(g, q.x, q.y, b.ang, b.sp / (1.0 + g.dep.bspd), kind, warn, {"no_fx": true})
 		if n % 2 == 0: g.efx("cyan-glitch", q.x, q.y, {"sp": 0.55 / warn})
 		n += 1
 

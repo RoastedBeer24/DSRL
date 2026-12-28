@@ -30,6 +30,10 @@ const K := {
 	"L2_iv": 6.8, "L2_first": 4.0, "L2_t": 1.15, "L2_w": 36.0, "L2_h": 30.0, "L2_sp": 62.0,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 글리치 부채 두 번에 한 번, 기체를 rw_over 만큼 지나친 탄이 멈춰 rw_stop 초 깜빡이고(온 길 쪽으로 짧은 예고선)
+# 온 길로 rw_back 초 되감겨 돌아가다 흩어진다. 강화 2: 방화벽 두 겹이 양쪽에서 마주 온다 (fw_lag 둘째 벽의 늦음. 포트 폭·높이 차이는 그대로, 도중에 바뀌지 않는다)
+const KD := {"rw_over": 45.0, "rw_stop": 0.75, "rw_back": 1.9, "rw_line": 70.0, "fw_lag": 0.45}
+
 ## 홀로그램 창 (cyan-window: 테두리부터 열림 0.6초 → 떠 있음 → 닫힘, 한 바퀴 2.0초). open 초에 다 열리도록 재생 속도를 맞춘다
 static func _window(g, x: float, y: float, open: float, kind := "") -> void:
 	g.efx("cyan-window" + kind, x, y, {"sp": 0.6 / open, "a": 0.95})
@@ -73,7 +77,8 @@ static func phase1(g, e) -> void:
 ## 글리치: 이름(tag)이 붙은 탄이 warn 초 뒤 사라지고, 그 순간 있을 자리에서 shift 만큼 옮긴(또는 진행 방향으로 skip 만큼 건너뛴) 곳에서
 ## 같은 방향·속도로 이어 간다. 지금 원래 탄이 깜빡이고, 나타날 자리에는 흐린 탄(맞지 않음)과 색 분리 표식(cyan-glitch)이 먼저 맺힌다.
 ## 원래 탄은 쏠 때 정한 fuse 로 그 순간 사라진다(nopop: 기본 터짐 그림 없이). 건너뛴 탄은 색이 바뀐다(kind)
-static func _glitch(g, tag: String, shift: Vector2, skip: float, kind: String, warn: float) -> void:
+## ntag 를 주면 건너뛴 탄에 그 이름을 단다 (심도 강화 1 이 뒤에 되감는다)
+static func _glitch(g, tag: String, shift: Vector2, skip: float, kind: String, warn: float, ntag := "") -> void:
 	g.morph(tag, {"blink": warn})
 	var n := 0
 	var ys := []
@@ -82,7 +87,7 @@ static func _glitch(g, tag: String, shift: Vector2, skip: float, kind: String, w
 		var d := Vector2(cos(b.ang), sin(b.ang))
 		var q: Vector2 = Vector2(b.x, b.y) + d * (b.sp * warn + skip) + shift
 		if q.x < -6.0 or q.x > g.W + 6.0 or q.y < -6.0 or q.y > g.H + 6.0: continue
-		P.charged(g, q.x, q.y, b.ang, b.sp, kind, warn, {"no_fx": true})
+		P.charged(g, q.x, q.y, b.ang, b.sp / (1.0 + g.dep.bspd), kind, warn, {"no_fx": true, "tag": ntag} if ntag != "" else {"no_fx": true})
 		# 이펙트: 건너뛸 자리 표식 (많으면 하나 걸러)
 		if n % 2 == 0: g.efx("cyan-glitch", q.x, q.y, {"sp": 0.55 / warn})
 		if n % 4 == 0: ys.append(q.y)
@@ -98,8 +103,11 @@ static func _glitch_fan(g, e) -> void:
 	var tag := "Cgf%d" % e.v.gk
 	var sd: float = 1.0 if e.v.gk % 2 else -1.0
 	P.charged_fan(g, e, P.aim(g, e), K.gf_n, K.gf_spread, K.gf_sp, "packet:cyan", 0.35, {"tag": tag, "fuse": 0.35 + K.gf_fly, "nopop": true})
+	# 심도 강화 1: 한 번 걸러 되감기는 부채
+	var rtag: String = "Crw%d" % e.v.gk if g.deep(e) >= 1 and e.v.gk % 2 else ""
+	if rtag != "": _rewind(g, e, rtag)
 	P.later(g, e, 0.35 + K.gf_fly - K.gf_warn, func(g2, e2):
-		_glitch(g2, tag, Vector2(sd * K.gf_jump, 0.0), 0.0, "packet:pink", K.gf_warn)
+		_glitch(g2, tag, Vector2(sd * K.gf_jump, 0.0), 0.0, "packet:pink", K.gf_warn, rtag)
 		P.later(g2, e2, K.gf_warn, func(g3, e3):
 			# 이펙트: 시안이 지지직 하며 다른 자리로 건너뛴다 (좌·가운데·우 중 지금과 다른 곳)
 			var spots := [70.0, 135.0, 200.0]
@@ -110,6 +118,36 @@ static func _glitch_fan(g, e) -> void:
 			g3.efx("cyan-band", g3.W / 2, e3.y, {"a": 0.9})
 			e3.v.pos = Vector2(spots[nx], 76.0 + g3.rng.randf() * 14.0)
 			e3.v.move_k = 10.0))
+
+## 심도 강화 1 · 되감기: 이름 tag 가 붙은 탄이 기체를 지나칠 즈음 멈춰 깜빡이고, 온 길로 되돌아온다. 화면 아래로 나가기 전에 멈춘다
+static func _rewind(g, e, tag: String) -> void:
+	var tp = g.target_for(e.x, e.y)
+	var d := Vector2(tp.x - e.x, tp.y - e.y)
+	var far: float = minf(d.length() + KD.rw_over, (g.H - 14.0 - e.y) / maxf(d.normalized().y, 0.3))
+	var at: float = 0.35 + maxf(far / (K.gf_sp * (1.0 + g.dep.bspd)), K.gf_fly + 0.6)
+	P.later(g, e, at, func(g2, e2):
+		var list := []
+		for b in g2.bul:
+			if not b.dead and b.tag == tag: list.append(b)
+		if list.is_empty(): return
+		var sp: float = list[0].sp
+		g2.morph(tag, {"stop": true})
+		g2.morph(tag, {"blink": KD.rw_stop})
+		var i := 0
+		for b in list:
+			# 예고: 멈춘 탄에서 온 길 쪽으로 짧은 선, 하나 걸러 되감기 표식
+			P.warn_line(g2, b.x, b.y, b.ang + PI, KD.rw_stop, 2.0, COL, KD.rw_line)
+			if i % 2 == 0: g2.efx("cyan-glitch", b.x, b.y, {"sp": 0.55 / KD.rw_stop})
+			i += 1
+		g2.efx("cyan-band", g2.W / 2, list[list.size() / 2].y, {"a": 0.8})
+		P.later(g2, e2, KD.rw_stop, func(g3, _e3): g3.morph(tag, {"dang": PI, "sp": sp, "kind": "packet:cyan"}))
+		P.later(g2, e2, KD.rw_stop + KD.rw_back, func(g3, _e3):
+			var gone := []
+			for b in g3.bul:
+				if b.dead or b.tag != tag: continue
+				gone.append(b)
+				if gone.size() % 2: g3.efx("cyan-glitch", b.x, b.y, {"sc": 0.7})
+			g3.drop_bullets(gone)))
 
 ## 랙 고리: 데이터 탄 고리가 퍼지다 깜빡이고, 표식이 뜬 자리로 '랙'처럼 앞으로 건너뛴다. 다음 번엔 뒤로 되감긴다(번갈아)
 static func _lag_ring(g, e) -> void:
@@ -154,7 +192,8 @@ static func _firewall(g, e) -> void:
 	var up: bool = y1 + K.fw_step > hi or (y1 - K.fw_step >= lo and g.rng.randf() < 0.5)
 	var y2: float = y1 - K.fw_step if up else y1 + K.fw_step
 	_wall(g, e, sd, y1, 0.0)
-	_wall(g, e, sd, y2, K.fw_gap / K.fw_sp)
+	if g.deep(e) >= 2: _wall(g, e, -sd, y2, KD.fw_lag)   # 심도 강화 2: 둘째 벽은 반대쪽에서 마주 온다
+	else: _wall(g, e, sd, y2, K.fw_gap / K.fw_sp)
 
 ## 커서 탄: 시안 양옆에서 커서가 '딸깍'(cyan-click) 하고 맺혔다가 기체를 쫓는다 (cu_home_t 초 뒤로는 곧게)
 static func _cursors(g, e) -> void:
