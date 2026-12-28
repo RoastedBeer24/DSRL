@@ -2,6 +2,8 @@
 extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 
+var skin_fx := {}   # 스킨 id → 다시 칠한 이펙트 표 (content/skinfx.gd)
+var skin_show := {} # 스킨 id → 미리 보기용 이펙트들
 var fx := {}        # 이름 → { tex, frames: [Rect2], fps, n, pivot }
 var bullets := {}   # "모양:색" → { tex, r 판정 반지름, rot 진행 방향으로 돌림, spin 초당 회전 }
 var enemies := {}   # 이름 → { tex, white }

@@ -96,7 +96,7 @@ func init(g, p) -> void:
 		"volley": 0, "pillars": [], "gate": {}, "gate_cd": 0.0, "was_focus": false, "karma": [], "karma_t": 0.0,
 		"form": 0.0, "tilt": 0.0, "late": 0.0, "toll": 0, "seen": {}}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_orb = func(c, s):
 		# 나란히 나가는 구슬이 겹쳐 보이지 않게 하나 걸러 조금 뒤에 그린다 (판정은 그대로)
 		var bk: Vector2 = Vector2.from_angle(s.ang) * (-7.0 if s.seed % 2 == 1 else 0.0) * minf(s.t * 6.0, 1.0)
@@ -107,7 +107,7 @@ func init(g, p) -> void:
 		D.dot(c, Rect2(q.x - 1.0, q.y - 3.0, 3, 1), Color("ffe8a0"), 1.0)
 		D.dot(c, Rect2(q.x, q.y + 2.0, 1, 1), Color("a06010"), 1.0)
 	k.orb_hit = func(s, e):
-		if s.get("sc", 1.0) > 1.0 and g.fx.size() < 60: g.add_fx("hit", s.x, s.y)
+		if s.get("sc", 1.0) > 1.0 and g.fx.size() < 60: g.add_fx("hit", s.x, s.y, p.fx)
 		# 시비 가리기: 노린 적(방금 쏜 적)에게 더 세게
 		if s.has("lock") and s.lock == e.id and s.get("judge", false): s.dmg *= 1.0 + JUDGE.k
 		# 불기둥: 화염탄 한 발에 하나
@@ -353,7 +353,7 @@ func _update_extras(g, p, dt: float) -> void:
 			if not b.dead and Vector2(b.x - pl.x, b.y - pl.y).length() < pl.r + b.b.r: g.block_bullet(b)
 		# 업화 기둥: 꺼지는 순간 터진다
 		if hf and pl.t <= 0.0:
-			g.add_fx("hit", pl.x, pl.y)
+			g.add_fx("hit", pl.x, pl.y, p.fx)
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - pl.x, b.y - pl.y).length() < HELLFIRE.blast_r + b.b.r: g.block_bullet(b)
 			for e in g.foes:
@@ -387,7 +387,7 @@ func _update_extras(g, p, dt: float) -> void:
 ## 변형: 인과응보(쏜 적에게 되돌림), 해태 현신(4초 둘레 방패)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.shake = 0.3
 	if p.up.haetae_form > 0:
 		g.clear_ring(p.x, p.y, 480.0, 0.4)
@@ -460,7 +460,7 @@ func _dash_out(g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var orb: Dictionary = g.A.fx["ara-orb"]
+	var orb: Dictionary = p.fx["ara-orb"]
 	# 삼켜지는 불꽃
 	for q in k.gulp:
 		D.fx_rot(c, orb, D.loop_frame(g, orb, int(q.x0) % 6), atan2(p.y - q.y, p.x - q.x), q.x, q.y)
@@ -479,8 +479,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	if not k.gate.is_empty():
 		var gt: Dictionary = k.gate
 		var ga: float = clamp(gt.t * 3.0, 0.0, 1.0)
-		c.draw_rect(Rect2(roundf(gt.x - GATE.hw), roundf(gt.y - 6.0), 3, 10), Color(0.85, 0.2, 0.15, ga))
-		c.draw_rect(Rect2(roundf(gt.x + GATE.hw - 3.0), roundf(gt.y - 6.0), 3, 10), Color(0.85, 0.2, 0.15, ga))
+		c.draw_rect(Rect2(roundf(gt.x - GATE.hw), roundf(gt.y - 6.0), 3, 10), D.tc(Color(0.85, 0.2, 0.15, ga)))
+		c.draw_rect(Rect2(roundf(gt.x + GATE.hw - 3.0), roundf(gt.y - 6.0), 3, 10), D.tc(Color(0.85, 0.2, 0.15, ga)))
 		D.streak(c, Vector2(gt.x - GATE.hw + 3.0, gt.y), Vector2(gt.x + GATE.hw - 3.0, gt.y), JADE, ga * (0.4 + 0.6 * gt.hp / float(GATE.hp)), 2.0)
 	# 해태 현신: 둘레 고리와 큰 실루엣 기운
 	if k.form > 0.0:
@@ -525,7 +525,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for i in cap:
 		var px: float = roundf(p.x) - cap * 2 + i * 4 + 1
 		if i < k.belly: D.dot(c, Rect2(px, roundf(p.y) + 22, 2, 2), FIRE)
-		else: c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), Color(0.3, 0.3, 0.4, 0.7))
+		else: c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), D.tc(Color(0.3, 0.3, 0.4, 0.7)))
 	if p.up.toll > 0:
 		for i in k.toll:
 			D.dot(c, Rect2(roundf(p.x) + 12, roundf(p.y) + 8 - i * 2, 1, 1), Color("ffd060"))

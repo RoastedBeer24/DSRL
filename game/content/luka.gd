@@ -100,7 +100,7 @@ func init(g, p) -> void:
 		"hit": {}, "kills": 0, "flames": 0, "roar_fx": 0.0, "chg": 0.0, "hold": false, "tq": [], "joint_cd": 0.0, "jbreath": 0.0,
 		"soar": 0.0, "lines": [], "ember_cone": {}, "chain": 0, "chain_win": 0.0, "grit": 0, "grit_t": 0.0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_flame = func(c, s): D.fx_rot(c, fxs["luka-flame"], D.loop_frame(g, fxs["luka-flame"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_spear = func(c, s):
 		var dir := Vector2(cos(s.ang), sin(s.ang))
@@ -118,7 +118,7 @@ func init(g, p) -> void:
 		if s.get("ball", false):
 			for f in g.foes:
 				if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < FIREBALL.splash_r + f.r: g.hurt(f, FIREBALL.splash, p.idx, "main")
-			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
+			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y, p.fx)
 	# 창 명중: 가까울수록 세고, 맞으면 용이 신난다 (투지면 층이 쌓인다)
 	k.spear_hit = func(s, e):
 		k.hit[e.id] = g.time
@@ -138,7 +138,7 @@ func init(g, p) -> void:
 				if p.up.joint >= 2 and k.joint_cd <= 0.0 and Vector2(e.x - p.x, e.y - p.y).length() < JOINT.near + e.r:
 					k.joint_cd = JOINT.cd
 					k.jbreath = JOINT.t
-		if g.fx.size() < 60: g.add_fx("hit", s.x, s.y)
+		if g.fx.size() < 60: g.add_fx("hit", s.x, s.y, p.fx)
 	g.on("kill", func(e, _o = null):
 		if k.hit.has(e.id) and g.time - k.hit[e.id] < 0.3:
 			k.kills += 1
@@ -153,7 +153,7 @@ func _evo_flame(g, p, s: Dictionary, e) -> void:
 	k.lines.append({"a": a, "b": b, "w": EVO.w, "t": EVO.t, "dps": EVO.dps, "clear": false, "src": "sub"})
 	for f in g.foes:
 		if not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < EVO.r + f.r: g.hurt(f, EVO.dmg, p.idx, "sub")
-	if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
+	if g.fx.size() < 60: g.add_fx("hit", e.x, e.y, p.fx)
 
 func _excite(p, t: float, fast: float) -> void:
 	var k: Dictionary = p.kit
@@ -391,7 +391,7 @@ func _update_fire(g, p, dt: float, dr: Vector2) -> void:
 ## 버스트: 커진 용의 화염. 용이 크게 자라 앞으로 화염을 내뿜는다. (변형: 비상, 화염 쓸기)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.35
 	if p.up.soar > 0:
@@ -438,11 +438,11 @@ func dash_tick(g, p, k: float) -> void:
 			if p.up.flamelance >= 2:
 				kit.burns[e.id] = {"e": e, "t": FLANCE.burn_t}
 				_excite(p, FLANCE.excite, FLANCE.fast)
-			if g.fx.size() < 60: g.add_fx("hit", q.x, q.y)
+			if g.fx.size() < 60: g.add_fx("hit", q.x, q.y, p.fx)
 	if first and not kit.lanced.is_empty(): _grit(p)
 	if k >= 1.0:
 		kit.lance_fx = 0.16
-		if g.fx.size() < 60: g.add_fx("hit", tip.x, tip.y)
+		if g.fx.size() < 60: g.add_fx("hit", tip.x, tip.y, p.fx)
 
 func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
@@ -486,7 +486,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var b0 := Vector2(p.x - 3.0, p.y - 12.0)
 		var tp := b0 + Vector2(0, -(14.0 + 16.0 * k.chg))
 		D.streak(c, b0, tp, STEEL, 0.4 + 0.6 * k.chg, 1.0 + 1.5 * k.chg)
-		c.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -7), tp + Vector2(2.5, 0), tp + Vector2(0, 2), tp + Vector2(-2.5, 0)]), Color.WHITE if k.chg >= 1.0 else STEEL)
+		c.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -7), tp + Vector2(2.5, 0), tp + Vector2(0, 2), tp + Vector2(-2.5, 0)]), Color.WHITE if k.chg >= 1.0 else D.tc(STEEL))
 		D.ring(c, Vector2(p.x, p.y + 2.0), 16.0, STEEL, 0.35 + 0.4 * k.chg, PI / 2.0 - PI * 0.4 * k.chg, PI / 2.0 + PI * 0.4 * k.chg, 1.5)
 		if k.chg >= 1.0: D.ring(c, tp, 5.0 + 1.5 * sin(g.time * 18.0), Color.WHITE, 0.7, 0.0, TAU, 1.0)
 	# 돌진 찌르기: 몸 앞으로 뻗은 창 빛줄기와 창끝. 끝나는 순간 창끝이 한 번 더 번쩍인다
@@ -495,7 +495,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var dir: Vector2 = l[2]
 		var a2: float = 1.0 if p.dash_t > 0.0 else k.lance_fx / 0.16
 		D.streak(c, l[0] + dir * 4.0, l[1], STEEL, a2, 2.0)
-		var th: Dictionary = g.A.fx["celes-thrust"]
+		var th: Dictionary = p.fx["celes-thrust"]
 		var fr: int = int(g.dash_k(p) * (th.n - 1)) if p.dash_t > 0.0 else th.n - 1
 		D.fx_rot(c, th, fr, dir.angle(), l[1].x - dir.x * 8.0, l[1].y - dir.y * 8.0, Color(0.75, 0.9, 1.2, a2))
 	if k.chain_win > 0.0: D.ring(c, Vector2(p.x, p.y - 14.0), 4.0, STEEL, 0.9, 0.0, TAU, 1.0)
@@ -506,11 +506,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var base := Vector2(p.x - 3.0, p.y - 14.0)
 		var dv := Vector2(cos(k.thrust_a), sin(k.thrust_a))
 		D.streak(c, base, base + dv * tip, STEEL, 0.5 + 0.5 * a, 1.5)
-		var th: Dictionary = g.A.fx["celes-thrust"]
+		var th: Dictionary = p.fx["celes-thrust"]
 		D.fx_rot(c, th, mini(int((1.0 - a) * th.n), th.n - 1), k.thrust_a, base.x + dv.x * (tip - 8.0), base.y + dv.y * (tip - 8.0), Color(0.75, 0.9, 1.2))
 	# 새끼 용: 어깨 위에서 날갯짓한다. 화염을 뿜는 동안과 비상 중에는 커진다. 무럭무럭 단계만큼 조금 크다
 	var dr: Vector2 = _perch(g, p)
-	var dk: Dictionary = g.A.fx["luka-drake"]
+	var dk: Dictionary = p.fx["luka-drake"]
 	var sc: float = 1.0 + 0.15 * _stage(p) + 1.2 * k.grow
 	D.fx_frame(c, dk, D.loop_frame(g, dk), dr.x, dr.y + 4.0 * k.grow, sc)
 	if k.excite > 0.0: D.ring(c, dr, 10.0 * sc, FLAME, 0.3, 0.0, TAU, 1.0)

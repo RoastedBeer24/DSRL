@@ -8,6 +8,7 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Pat = preload("res://game/run/patterns.gd")
 const Shop = preload("res://game/content/shop.gd")
+const SkinFx = preload("res://game/content/skinfx.gd")
 const Loot = preload("res://game/content/loot.gd")
 const Relics = preload("res://game/content/relics.gd")
 const Waves = preload("res://game/content/waves.gd")
@@ -119,6 +120,12 @@ class Player:
 	var idx := 0
 	var def                    # 캐릭터 스크립트
 	var look := ""             # 그릴 모습: assets.chars 의 키 (캐릭터 id 또는 장착한 스킨 id). 그림은 A.chars[p.look]
+	var fx := {}               # 쓸 이펙트 표: 스킨이면 색·생김새를 바꾼 것 (content/skinfx.gd). 캐릭터 코드는 g.A.fx 대신 이것을 쓴다
+	var tint: Array = []       # 코드로 그리는 색을 옮기는 규칙 (draw.gd 의 tc)
+	var tint_cache := {}
+	var skin_item := ""        # 버스트 때 흩날리는 소품
+	var skin_t := -99.0        # 마지막으로 버스트를 쓴 시각과 자리
+	var skin_at := Vector2.ZERO
 	var local := true
 	var gone := false
 	var x := 0.0
@@ -294,6 +301,9 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		if i < looks.size(): p.look = Shop.valid_look(p.def.id, str(looks[i]))
 		else: p.look = Shop.look(sv.d, p.def.id) if sv != null else p.def.id
 		if not A.chars.has(p.look): p.look = p.def.id
+		p.fx = SkinFx.table(app, p.look)
+		p.tint = SkinFx.maps(p.look)
+		p.skin_item = SkinFx.burst_item(p.look)
 		p.local = i == me_idx
 		p.x = W / 2 + (0 if chars.size() == 1 else (i * 2 - 1) * 36)
 		p.y = H - 80
@@ -933,6 +943,7 @@ func do_burst(p: Player) -> void:
 	burst_anim(p)
 	var prev_who := _clr_who
 	_clr_who = p.idx
+	_skin_mark(p)
 	p.def.burst(self, p)
 	_clr_who = prev_who
 	emit("burst", p)
@@ -2032,8 +2043,15 @@ func tstop_view() -> Dictionary:
 
 # ══ 이펙트
 ## 이펙트 재생. name 은 assets/fx/ 의 시트 이름.
-func add_fx(fx_name: String, x: float, y: float) -> void:
-	if A.fx.has(fx_name): fx.append({"s": A.fx[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
+## 스킨 버스트 소품이 흩날릴 때와 자리를 적는다 (보기용)
+func _skin_mark(p) -> void:
+	p.skin_t = time
+	p.skin_at = Vector2(p.x, p.y)
+
+## 이펙트 한 번. set 은 쓸 이펙트 표(스킨을 장착한 플레이어의 p.fx). 비우면 기본 표
+func add_fx(fx_name: String, x: float, y: float, set := {}) -> void:
+	var fs: Dictionary = set if not set.is_empty() else A.fx
+	if fs.has(fx_name): fx.append({"s": fs[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
 
 ## 보스 패턴 이펙트 (보기용, 판정 없음). 호스트가 부르면 게스트에게도 알린다(코옵에서 같은 장면).
 ## o: sc 크기, rot 방향(라디안, 시트는 오른쪽을 보고 그린다), a 불투명도(기본 C.EFX.a), col 색 곱하기("ffffff"),
@@ -2448,6 +2466,7 @@ func apply_event(e: Array) -> void:
 			p2.gauge = 0.0
 			p2.inv = max(p2.inv, 3.0)
 			burst_anim(p2)
+			_skin_mark(p2)
 			p2.def.burst(self, p2)
 			emit("burst", p2)
 		"d":

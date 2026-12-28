@@ -94,7 +94,7 @@ func init(g, p) -> void:
 		"vines": {}, "vine_no": {}, "boss_vine": {}, "lobs": [], "arrows": [], "path": {}, "stakes": [], "moon": 0.0, "circle": Vector2.ZERO,
 		"held": 0.0, "wave": 0.0, "sap": {}, "falls": [], "echo": false, "trails": []}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_arrow = func(c, s): D.fx_rot(c, fxs["elly-arrow"], D.loop_frame(g, fxs["elly-arrow"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["elly-bolt"], D.loop_frame(g, fxs["elly-bolt"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
 	k.arrow_hit = func(s, e):
@@ -130,7 +130,7 @@ func init(g, p) -> void:
 		if p.up.fullmoon >= 2 and s.get("moon", false):
 			for f in g.foes:
 				if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < MOON.splash_r + f.r: g.hurt(f, s.dmg * MOON.splash, p.idx, "sub")
-			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
+			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y, p.fx)
 	g.on("kill", func(e, _o = null):
 		k.vines.erase(e.id); k.vine_no.erase(e.id); k.boss_vine.erase(e.id))
 
@@ -150,7 +150,7 @@ func _evo_split(g, p, s: Dictionary, e) -> void:
 		var o := {"dmg": EVO.dmg, "sp": 420.0, "turn": 8.0, "range": 400.0, "life": 1.2, "lock": tgt.id, "src": "sub", "sc": 1.1, "mod": Color(0.8, 1.3, 0.7)}
 		if tgt != e: o.skip = {e.id: true}
 		g.add_shot(_arrow(g, p, s.x, s.y, a, o))
-	if g.fx.size() < 60: g.add_fx("hit", s.x, s.y)
+	if g.fx.size() < 60: g.add_fx("hit", s.x, s.y, p.fx)
 
 func _arrow(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
@@ -182,7 +182,7 @@ func _release(g, p, pw: float, breath := false) -> void:
 		k.wave = 0.3
 		o = {"mod": Color(1.5, 1.4, 0.8), "breath": true}
 	_bolt(g, p, Vector2(p.x, p.y - 18.0), UP, BOLT_DMG * pw * (BREATH.k if breath else 1.0), pw, o)
-	g.add_fx("hit", p.x, p.y - 20.0)
+	g.add_fx("hit", p.x, p.y - 20.0, p.fx)
 	if p.up.windpath > 0: k.path = {"a": Vector2(p.x, p.y - 18.0), "b": Vector2(p.x, -20.0), "t": WINDP.t}
 
 func _bolt(g, p, at: Vector2, ang: float, dmg: float, pw: float, o := {}) -> void:
@@ -276,7 +276,7 @@ func _update_extras(g, p, dt: float) -> void:
 				if not f.dead and Vector2(f.x - pos.x, f.y - pos.y).length() < LOB.r + f.r:
 					k.arrow_hit.call(s, f)
 					g.hurt(f, lb.dmg, p.idx, "main")
-			if g.fx.size() < 60: g.add_fx("hit", pos.x, pos.y)
+			if g.fx.size() < 60: g.add_fx("hit", pos.x, pos.y, p.fx)
 	k.lobs = k.lobs.filter(func(lb): return lb.t < LOB.t)
 	# 바람 길: 들어온 화살이 한 번 바람을 탄다
 	var path: Dictionary = k.path
@@ -304,7 +304,7 @@ func _update_extras(g, p, dt: float) -> void:
 				g.hurt(e2, st.dmg, p.idx, "sub")
 			for f in g.foes:
 				if not f.dead and f != e2 and Vector2(f.x - at.x, f.y - at.y).length() < STAKE.r + f.r: g.hurt(f, st.dmg * 0.5, p.idx, "sub")
-			g.add_fx("hit", at.x, at.y)
+			g.add_fx("hit", at.x, at.y, p.fx)
 	k.stakes = k.stakes.filter(func(st): return st.t > 0.0)
 	# 덩굴 발자취: 적 탄을 늦추고(호스트가 위치를 되돌린다) 닿은 적을 조인다
 	for tr in k.trails:
@@ -383,7 +383,7 @@ func _echo(g, p, pts: Array) -> void:
 ## 버스트: 화살비. 2.4초 동안 하늘에서 화살이 쏟아진다. 시위도 가득 당겨진다. (변형: 집중 사격, 세계수 새싹)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.4)
 	g.shake = 0.25
 	k.pull = 1.0 - 0.0001
@@ -445,7 +445,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var sa: float = clamp(sp.t * 2.0, 0.0, 1.0)
 		var grow: float = clamp((SAPLING.t - sp.t) / 1.5, 0.3, 1.0)
 		D.ring(c, Vector2(sp.x, sp.y), SAPLING.r, LEAF, 0.5 * sa, 0.0, TAU, 1.0)
-		c.draw_rect(Rect2(roundf(sp.x) - 1, roundf(sp.y) - 14.0 * grow, 2, 14.0 * grow), Color(0.45, 0.3, 0.15, sa))
+		c.draw_rect(Rect2(roundf(sp.x) - 1, roundf(sp.y) - 14.0 * grow, 2, 14.0 * grow), D.tc(Color(0.45, 0.3, 0.15, sa)))
 		D.dot(c, Rect2(roundf(sp.x) - 5.0 * grow, roundf(sp.y) - 18.0 * grow, 10.0 * grow, 6.0 * grow), Color(LEAF, sa), 0.8)
 	# 집중 사격 원
 	if k.rain > 0.0 and p.up.focusrain > 0:
@@ -467,7 +467,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for lb in k.lobs:
 		var u: float = clamp(lb.t / LOB.t, 0.0, 1.0)
 		var sh: Vector2 = lb.from.lerp(lb.to, u)
-		c.draw_circle(sh + D.off, 2.0, Color(0, 0, 0, 0.35))
+		c.draw_circle(sh + D.off, 2.0, D.tc(Color(0, 0, 0, 0.35)))
 	# 시위: 모이는 만큼 머리 위에 빛 화살이 길어지고, 다 차 가면 밝아진다 (만월이면 둥근 달빛)
 	if k.pull > 0.05 and p.dash_t <= 0.0:
 		var ln: float = 4.0 + 18.0 * k.pull

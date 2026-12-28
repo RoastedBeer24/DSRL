@@ -126,7 +126,7 @@ func init(g, p) -> void:
 		"rush_hit": {}, "dtrail": [], "ghosts": [], "gk": 0.0, "wing_t": 9.0, "wing_x": 0.0, "wing_y": 0.0, "blaze": [], "blaze_tick": 0.0,
 		"dread": {}, "roar": [], "lone_a": 0.0, "lone_cd": 0.0, "lone_tick": 0.0, "dr": {}, "pride_t": 0.0, "bn": 0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_scale = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
@@ -150,7 +150,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -578,16 +578,16 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	_draw_blaze(c, g, p)
 	var dr: Dictionary = k.dr
 	if dr.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var t: float = dr.t
 	# 붉은 하늘: 바람 동안 짙어지고 운석이 다 떨어지면 걷힌다
 	var a: float = clamp(t / 0.4, 0.0, 1.0)
 	a *= 1.0 - dr.out / 0.4
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.35, 0.02, 0.0, 0.22 * a))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(0.35, 0.02, 0.0, 0.22 * a)))
 	# 하늘 위쪽의 붉은 노을 띠 (운석이 떨어지는 하늘)
 	for i in 6:
 		var y: float = i * 14.0
-		c.draw_rect(Rect2(-8, y - 8, C.W + 16, 14), Color(0.9, 0.18 + i * 0.03, 0.02, DRAGON.sky * 0.18 * a * (1.0 - i / 6.0)))
+		c.draw_rect(Rect2(-8, y - 8, C.W + 16, 14), D.tc(Color(0.9, 0.18 + i * 0.03, 0.02, DRAGON.sky * 0.18 * a * (1.0 - i / 6.0))))
 	# 그림자가 지나간 줄: 위아래로 흐려지는 불빛 안개 + 너울대는 불꽃 혀
 	for f in dr.fires:
 		var u: float = f.t / DRAGON.fire_t
@@ -641,7 +641,7 @@ func _draw_blaze(c: CanvasItem, g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	_draw_ghosts(c, g, p)
 	# 타오름: 불붙은 적 둘레에 너울대는 불꽃
 	for eid in k.burn:
@@ -661,8 +661,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		if e2.dead: continue
 		var fa2: float = clamp(dr.t / 0.4, 0.0, 1.0)
 		var top := Vector2(e2.x, e2.y - e2.r - 7.0)
-		c.draw_colored_polygon(PackedVector2Array([top + Vector2(-4, 0), top + Vector2(0, -2.5), top + Vector2(4, 0), top + Vector2(0, 2.5)]), Color(GOLD, 0.85 * fa2))
-		c.draw_line(top + Vector2(0, -2), top + Vector2(0, 2), Color(0.1, 0, 0, fa2), 1.0)
+		c.draw_colored_polygon(PackedVector2Array([top + Vector2(-4, 0), top + Vector2(0, -2.5), top + Vector2(4, 0), top + Vector2(0, 2.5)]), D.tc(Color(GOLD, 0.85 * fa2)))
+		c.draw_line(top + Vector2(0, -2), top + Vector2(0, 2), D.tc(Color(0.1, 0, 0, fa2)), 1.0)
 		D.ring(c, Vector2(e2.x, e2.y), e2.r + 3.0, RUBY, 0.35 * fa2, 0.0, TAU, 1.0)
 	# 외로운 불꽃: 곁을 도는 불꽃과 지나온 호
 	if p.up.loneflame > 0:
@@ -672,8 +672,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.ring(c, ctr, LONE.r, HOT, 0.75, la - 0.45, la, 1.2)
 		var q: Vector2 = _lone_pos(p)
 		var fl: float = 0.5 + 0.5 * sin(g.time * 23.0)
-		c.draw_circle(q, 3.8 + fl, Color(1.0, 0.48, 0.18, 0.85))
-		c.draw_circle(q, 2.2, Color(1.0, 0.88, 0.5))
+		c.draw_circle(q, 3.8 + fl, D.tc(Color(1.0, 0.48, 0.18, 0.85)))
+		c.draw_circle(q, 2.2, D.tc(Color(1.0, 0.88, 0.5)))
 		D.dot(c, Rect2(q - Vector2(1, 1), Vector2(2, 2)), Color(1, 1, 0.9), 0.8)
 	_draw_breath(c, g, p)
 	# 돌진의 날개: 펼쳐지는 불꽃 날개가 기체를 따라간다
@@ -712,7 +712,7 @@ func _draw_breath(c: CanvasItem, g, p) -> void:
 	# 뿜음: 켜질 때 부채가 자라고 꺼질 때 줄어든다
 	var grow: float = clamp(bt / 0.08, 0.0, 1.0)
 	var fade: float = clamp((on - bt) / 0.1, 0.0, 1.0)
-	var bsh: Dictionary = g.A.fx["ignap-breath-blue" if blue else "ignap-breath"]
+	var bsh: Dictionary = p.fx["ignap-breath-blue" if blue else "ignap-breath"]
 	var len_px: float = 122.0 if blue else 118.0
 	var sc: float = sh[0] / len_px * (0.45 + 0.55 * grow)
 	D.fx_rot(c, bsh, D.loop_frame(g, bsh), k.br_a, m.x, m.y, Color(1, 1, 1, 0.92 * fade), sc)
@@ -724,7 +724,7 @@ func _draw_meteors(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var dr: Dictionary = k.dr
 	if dr.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var storm: bool = p.up.meteorstorm > 0
 	var r: float = DRAGON.mr * (STORM.mr if storm else 1.0)
 	for m in dr.meteors:
@@ -752,8 +752,8 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 			var col: Color = HOT.lerp(RUBY, u)
 			var src: Rect2 = g.A.char_src(sheet, gh.fr)
 			var dst: Rect2 = g.A.char_dst(sheet, gh.x, gh.y)
-			c.draw_texture_rect_region(wt, dst, src, Color(col, a * 0.45))
-			D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5)])
+			c.draw_texture_rect_region(wt, dst, src, D.tc(Color(col, a * 0.45)))
+			D.glow.append([wt, src, dst, Transform2D(0.0, D.off), D.tc(Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5))])
 	if p.dash_t > 0.0:
 		var pts: Array = k.dtrail
 		D.trail(c, g, pts, 2.0, 13.0, 0.0, 0.95, [RUBY, FIRE, HOT], 0.8)

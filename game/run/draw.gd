@@ -4,11 +4,29 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Relics = preload("res://game/content/relics.gd")
 const Envs = preload("res://game/content/envs.gd")
+const Recolor = preload("res://game/core/recolor.gd")
+const SkinFx = preload("res://game/content/skinfx.gd")
 
 # 빛 번짐(블룸) 층. main 이 ui.glow 를 넣어 준다. 여기 쌓인 것은 더하기 합성 층에 그려져 본체 아래에서 빛난다.
 #   항목: [텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, Color] 또는 Callable(c) (선 같은 것을 직접 그린다)
 static var glow: Array = []
 static var off := Vector2.ZERO          # 화면 흔들림 (play 가 정한다)
+# 스킨 색: 지금 그리는 플레이어의 색 옮기기 규칙(content/skinfx.gd). 비어 있으면 그대로. 아래 도구들이 받는 색과 tc() 로 감싼 색에만 쓴다
+static var tint: Array = []
+static var _tcache: Dictionary = {}
+
+static func use(p) -> void:
+	tint = p.tint if p != null else []
+	if p != null: _tcache = p.tint_cache
+
+static func tc(col: Color) -> Color:
+	if tint.is_empty(): return col
+	var k := Color(col, 1.0)
+	if not _tcache.has(k):
+		if _tcache.size() > 2000: _tcache.clear()
+		_tcache[k] = Recolor.color(k, tint)
+	return Color(_tcache[k], col.a)
+
 const PAD := 8.0                        # assets.gd 의 GLOW_PAD
 
 static func _glow(s: Dictionary, frame: int, dst: Rect2, xf: Transform2D, mod: Color, k := 1.0) -> void:
@@ -62,6 +80,7 @@ static func strip(c: CanvasItem, s: Dictionary, a: Vector2, ang: float, L: float
 ## 띠 둘레의 번짐 (가운데가 밝고 가장자리로 사라진다)
 static func halo(g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0) -> void:
 	var s: Dictionary = g.A.fx["strip-halo"]
+	col = tc(col)
 	glow.append([s.tex, Rect2(Vector2(8, 0), Vector2(8, s.tex.get_height())), Rect2(0.0, -w / 2.0, L, w), Transform2D(ang, a + off), Color(col.r * k, col.g * k, col.b * k)])
 
 ## 길을 따라 휘는 빛 꼬리. pts[0] 이 오래된 끝. 폭은 w0→w1, 밝기는 k0→k1, 색은 cols 를 고르게 이어 물들인다
@@ -82,10 +101,11 @@ static func trail(c: CanvasItem, g, pts: Array, w0: float, w1: float, k0: float,
 		R.append(pts[i] - nr)
 		if i > 0: dist += (pts[i] - pts[i - 1]).length()
 		us.append(dist * body.d / body.tex.get_width() - fmod(g.time * 2.0, 1.0))
-	var tint: Array = []
+	if not tint.is_empty(): cols = cols.map(tc)
+	var tints: Array = []
 	for i in n:
 		var q: float = float(i) / (n - 1) * (cols.size() - 1)
-		tint.append(cols[int(q)].lerp(cols[mini(int(q) + 1, cols.size() - 1)], fmod(q, 1.0)))
+		tints.append(cols[int(q)].lerp(cols[mini(int(q) + 1, cols.size() - 1)], fmod(q, 1.0)))
 	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var gq: Array = []
 	for i in range(1, n):
@@ -94,7 +114,7 @@ static func trail(c: CanvasItem, g, pts: Array, w0: float, w1: float, k0: float,
 		var a1: float = lerpf(k0, k1, float(i) / (n - 1))
 		var q := PackedVector2Array([L[i - 1], L[i], R[i], R[i - 1]])
 		var uv := PackedVector2Array([Vector2(us[i - 1], 0), Vector2(us[i], 0), Vector2(us[i], 1), Vector2(us[i - 1], 1)])
-		c.draw_primitive(q, PackedColorArray([Color(tint[i - 1], a0), Color(tint[i], a1), Color(tint[i], a1), Color(tint[i - 1], a0)]), uv, body.tex)
+		c.draw_primitive(q, PackedColorArray([Color(tints[i - 1], a0), Color(tints[i], a1), Color(tints[i], a1), Color(tints[i - 1], a0)]), uv, body.tex)
 		if core > 0.0:
 			var w := Color.WHITE
 			c.draw_primitive(q, PackedColorArray([Color(w, a0 * core), Color(w, a1 * core), Color(w, a1 * core), Color(w, a0 * core)]), uv, hot.tex)
@@ -102,7 +122,7 @@ static func trail(c: CanvasItem, g, pts: Array, w0: float, w1: float, k0: float,
 		var m1: Vector2 = (L[i] + R[i]) * 0.5
 		var e0: Vector2 = (L[i - 1] - m0) * 1.6 + (L[i - 1] - m0).normalized() * 5.0
 		var e1: Vector2 = (L[i] - m1) * 1.6 + (L[i] - m1).normalized() * 5.0
-		gq.append([PackedVector2Array([m0 + e0 + off, m1 + e1 + off, m1 - e1 + off, m0 - e0 + off]), _dim(tint[i - 1], a0 * 0.5), _dim(tint[i], a1 * 0.5)])
+		gq.append([PackedVector2Array([m0 + e0 + off, m1 + e1 + off, m1 - e1 + off, m0 - e0 + off]), _dim(tints[i - 1], a0 * 0.5), _dim(tints[i], a1 * 0.5)])
 	var guv := PackedVector2Array([Vector2(0.4, 0), Vector2(0.6, 0), Vector2(0.6, 1), Vector2(0.4, 1)])
 	glow.append(func(c2: CanvasItem):
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -132,11 +152,12 @@ static func _dim(col: Color, k: float) -> Color:
 static func light(g, pos: Vector2, r: float, col: Color, k := 1.0) -> void:
 	if k <= 0.0 or r <= 0.0: return
 	var s: Dictionary = g.A.fx["strip-light"]
-	glow.append([s.tex, s.frames[0], Rect2(-r, -r, r * 2.0, r * 2.0), Transform2D(0.0, pos + off), _dim(col, k)])
+	glow.append([s.tex, s.frames[0], Rect2(-r, -r, r * 2.0, r * 2.0), Transform2D(0.0, pos + off), _dim(tc(col), k)])
 
 ## 조명 기둥: a(등)에서 b(바닥)로 벌어지며 사라진다. 폭은 w0→w1
 static func cone(g, a: Vector2, b: Vector2, w0: float, w1: float, col: Color, k := 1.0) -> void:
 	var s: Dictionary = g.A.fx["strip-cone"]
+	col = tc(col)
 	var nr: Vector2 = (b - a).normalized().orthogonal() * 0.5
 	# 사다리꼴 하나로는 결이 접혀 보여 길이로 여덟 토막 낸다
 	glow.append(func(c2: CanvasItem):
@@ -154,6 +175,7 @@ static func cone(g, a: Vector2, b: Vector2, w0: float, w1: float, col: Color, k 
 ## 예고 띠: 쏘는 쪽으로 흐르는 빛 화살촉과 빛줄기, 또렷한 테두리. w 는 판정 폭 그대로. 속이 비쳐 실제 광선과 구분된다. t 는 예고가 시작된 뒤의 시간
 static func lane(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0, t := 0.0) -> void:
 	if w < 0.5 or k <= 0.01: return
+	col = tc(col)
 	var hot := col.lerp(Color.WHITE, 0.35)
 	c.draw_set_transform(a + off, ang, Vector2.ONE)
 	c.draw_rect(Rect2(0, -w / 2.0, L, w), Color(col, 0.07 * k))
@@ -166,6 +188,9 @@ static func lane(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, c
 static func beam(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, col: Color, k := 1.0, flare := true, core := 1.0) -> void:
 	if w < 0.5 or k <= 0.01: return
 	var fx: Dictionary = g.A.fx
+	var keep: Array = tint   # 이미 옮긴 색을 halo 에서 또 옮기지 않게
+	col = tc(col)
+	tint = []
 	var hot := col.lerp(Color.WHITE, 0.18)
 	strip(c, fx["strip-beam"], a, ang, L, w, g.time * 260.0, Color(hot.r * 1.12, hot.g * 1.12, hot.b * 1.12, k))
 	if core > 0.0: strip(c, fx["strip-core"], a, ang, L, w, g.time * 420.0, Color(1, 1, 1, k * core), false, 1.0 if w > 20.0 else 0.0)
@@ -176,9 +201,11 @@ static func beam(c: CanvasItem, g, a: Vector2, ang: float, L: float, w: float, c
 		var fi: int = loop_frame(g, fl)
 		fx_rot(c, fl, fi, ang, a.x, a.y, Color(col.r * 1.1, col.g * 1.1, col.b * 1.1, k), fs)
 		fx_rot(c, fx["beam-flare-core"], fi, ang, a.x, a.y, Color(1, 1, 1, k * lerpf(0.6, 1.0, core)), fs)
+	tint = keep
 
 ## 빛 고리: 매끈한 심지 + 번짐. a0~a1 이 TAU 보다 짧으면 호. k 는 밝기.
 static func ring(c: CanvasItem, pos: Vector2, r: float, col: Color, k := 1.0, a0 := 0.0, a1 := TAU, w := 1.5) -> void:
+	col = tc(col)
 	var n: int = maxi(8, int(48.0 * (a1 - a0) / TAU))
 	c.draw_arc(pos, r, a0, a1, n, Color(col, 0.85 * k), w + 1.0, true)
 	c.draw_arc(pos, r, a0, a1, n, Color(col.lerp(Color.WHITE, 0.7), k), max(0.8, w - 0.5), true)
@@ -192,6 +219,7 @@ static func ring(c: CanvasItem, pos: Vector2, r: float, col: Color, k := 1.0, a0
 
 ## 빛줄기: a(꼬리)에서 b(머리)로 갈수록 밝아지고 머리는 하얗다.
 static func streak(c: CanvasItem, a: Vector2, b: Vector2, col: Color, k := 1.0, w := 1.5) -> void:
+	col = tc(col)
 	var m: Vector2 = a.lerp(b, 0.6)
 	c.draw_polyline_colors(PackedVector2Array([a, m, b]), PackedColorArray([Color(col, 0.0), Color(col, 0.8 * k), Color(1, 1, 1, k)]), w, true)
 	var ga := a + off
@@ -203,6 +231,7 @@ static func streak(c: CanvasItem, a: Vector2, b: Vector2, col: Color, k := 1.0, 
 
 ## 작은 빛 점 (UI 표시용): 본체 사각형 + 둘레 번짐.
 static func dot(c: CanvasItem, r: Rect2, col: Color, k := 0.35) -> void:
+	col = tc(col)
 	c.draw_rect(r, col)
 	var gr := Rect2(r.position + off, r.size).grow(2.0)
 	var gc := Color(col.r * k, col.g * k, col.b * k)
@@ -235,14 +264,20 @@ static func field(c: CanvasItem, g) -> void:
 	_portal(c, g)
 	_efx(c, g, true)
 	for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
-		if not p.gone and p.def.has_method("draw_back"): p.def.draw_back(c, g, p)
+		if not p.gone and p.def.has_method("draw_back"):
+			use(p)
+			p.def.draw_back(c, g, p)
+	use(null)
 	Relics.BX.off = off
 	if Relics.BX.D == null: Relics.BX.D = load("res://game/run/draw.gd")   # 서로 부르는 사이라 여기서 넘겨준다
 	Relics.draw_under(c, g)
 	if Envs.D == null: Envs.D = load("res://game/run/draw.gd")
 	Envs.draw_under(c, g)
 	_foes(c, g)
-	for s in g.shots: s.draw.call(c, s)
+	for s in g.shots:
+		use(g.players[s.owner] if s.get("owner", -1) >= 0 and s.owner < g.players.size() else null)
+		s.draw.call(c, s)
+	use(null)
 	Relics.draw(c, g)
 	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
@@ -255,7 +290,10 @@ static func field(c: CanvasItem, g) -> void:
 	_bullets(c, g)
 	_env(c, g)
 	for p in g.players:   # 캐릭터가 탄 위에 그리는 것 (화면을 덮는 연출: 우로보로스의 턱)
-		if not p.gone and p.def.has_method("draw_over"): p.def.draw_over(c, g, p)
+		if not p.gone and p.def.has_method("draw_over"):
+			use(p)
+			p.def.draw_over(c, g, p)
+	use(null)
 	if g.polar != 0:
 		for p in g.players: _polar_aura(c, g, p)
 	for p in g.players: _hitbox(c, g, p)
@@ -508,7 +546,10 @@ static func _player(c: CanvasItem, g, p) -> void:
 		# 코옵: 발밑 표시로 누가 누구인지 구분한다
 		var pc: Color = C.P_COLORS[p.idx]
 		ring(c, Vector2(p.x, p.y + 4.0), 11.0, pc, 0.6 if p.local else 0.3, 0.0, TAU, 1.0)
+	use(p)
 	p.def.draw_under(c, g, p)
+	use(null)
+	_skin_burst(c, g, p)
 	# 대시 잔상: 빛으로 된 그림자. 번짐 층에 더해 그려 빛나 보인다
 	for i in p.trail.size():
 		var q: Vector2 = p.trail[i]
@@ -529,6 +570,18 @@ static func _player(c: CanvasItem, g, p) -> void:
 		for i in p.ward:
 			var wa: float = 0.35 + 0.15 * sin(g.time * 4.0 + i * 1.7)
 			ring(c, Vector2(p.x, p.y - p.hop), 17.0 + i * 3.0, Color("ffe08a"), wa, 0.0, TAU, 1.0)
+
+## 스킨 버스트: 옷에 맞는 소품이 버스트를 쓴 자리에서 사방으로 흩날린다 (보기용, 판정 없음)
+static func _skin_burst(c: CanvasItem, g, p) -> void:
+	var u: float = (g.time - p.skin_t) / C.SKIN_BURST.t
+	if u < 0.0 or u >= 1.0 or p.skin_item == "": return
+	var s: Dictionary = g.A.fx[p.skin_item]
+	var a: float = C.SKIN_BURST.a * (1.0 - u) * minf(1.0, u * 8.0)
+	for i in C.SKIN_BURST.n:
+		var ang: float = i * 2.39996 + p.skin_t
+		var far: float = C.SKIN_BURST.r * (0.45 + 0.55 * fmod(i * 0.618, 1.0)) * (1.0 - (1.0 - u) * (1.0 - u))
+		var q: Vector2 = p.skin_at + Vector2.from_angle(ang + u * 0.7) * far
+		fx_rot(c, s, loop_frame(g, s, i * 2), sin(ang * 3.0) * 0.5 + u * 2.0 * (1.0 if i % 2 == 0 else -1.0), q.x, q.y, Color(1, 1, 1, a), 1.0 - 0.3 * u)
 
 ## 쌓인 서리 (로키): 발밑에서부터 얼음 결정이 돋아 몸을 감싼다. 쌓일수록 수가 늘고 하얘진다
 static func _frost(c: CanvasItem, _g, p) -> void:

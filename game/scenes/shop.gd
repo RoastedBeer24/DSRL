@@ -9,6 +9,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Shop = preload("res://game/content/shop.gd")
+const SkinFx = preload("res://game/content/skinfx.gd")
 const GAP := 4.0            # 카드 사이
 const BANNER_H := 172.0     # 세트 배너 카드 높이
 const CARD_H := 80.0       # 상품 카드 높이
@@ -452,6 +453,8 @@ func _draw_item(c: CanvasItem, i: int) -> void:
 	var tw: float = r.end.x - 8 - tx
 	ui.text(it.name, tx, y0, {"size": ui.fit(it.name, tw, ["m", "s"]), "color": col})
 	var by: float = _btn(i).position.y
+	# 이 스킨의 이펙트 미리 보기
+	if it.kind == "skin" and reason == "" and by - y0 - 18.0 >= 14.0: SkinFx.draw_show(app, c, it.id, Rect2(tx, y0 + 16.0, tw, by - y0 - 19.0), t, dimc)
 	if reason != "":
 		ui.text(ui.wrap(reason, tw, "s"), tx, y0 + 20, {"size": "s", "color": Color("ff9a7a"), "lh": 12})
 	elif Shop.owned(d, it): ui.text("보유", tx, by + 3, {"size": "s", "color": Color("9affc8")})

@@ -131,7 +131,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sum_cd": VINE.first, "vines": [], "vid": 0, "lashes": [], "binds": {}, "spores": {},
 		"petals": [], "wt": {}, "myc": [], "bless_t": 0.0, "wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "pflowers": [], "dtrail_k": 0.0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 꽃씨: 지나온 길에 연분홍 빛줄기
 	k.draw_seed = func(c, s):
 		var sc: float = s.get("sc", 1.0)
@@ -193,7 +193,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE, rot := 0.0) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "sc": sc, "mod": mod, "rot": rot, "draw": p.kit.draw_sheet})
@@ -208,8 +208,8 @@ func _petal_shape(c: CanvasItem, q: Vector2, th: float, L: float, flat: float, c
 	var d := Vector2.from_angle(th) * L
 	var n := Vector2.from_angle(th + PI / 2.0) * L * (0.18 + 0.32 * flat)
 	var pts := PackedVector2Array([q - d, q - d * 0.2 + n, q + d * 0.7 + n * 0.6, q + d, q + d * 0.7 - n * 0.6, q - d * 0.2 - n])
-	c.draw_colored_polygon(pts, Color(col, a))
-	c.draw_line(q - d * 0.6, q + d * 0.6, Color(col.lerp(Color.WHITE, 0.55), a * 0.9), 1.0)
+	c.draw_colored_polygon(pts, D.tc(Color(col, a)))
+	c.draw_line(q - d * 0.6, q + d * 0.6, D.tc(Color(col.lerp(Color.WHITE, 0.55), a * 0.9)), 1.0)
 
 # ══ 기본 공격: 꽃씨
 func _seed(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
@@ -725,13 +725,13 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var gu: float = clamp(t / WT.grow, 0.0, 1.0)
 	gu = 1.0 - pow(1.0 - gu, 3.0)
 	# 숲빛으로 가라앉는 화면
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.02, 0.06, 0.02, 0.32 * a * gu))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(0.02, 0.06, 0.02, 0.32 * a * gu)))
 	var tx: float = wt.tx
 	var by: float = C.H + 6.0
 	var top: float = lerp(by, WT.crown_y + 20.0, gu)
 	var tm: float = g.time
 	# 뿌리·줄기·가지: 한 장 그림(silvap-tree)이 땅에서 솟는다. 다 자라면 가지 끝이 우듬지 높이에 닿는다
-	var tr: Dictionary = g.A.fx["silvap-tree"]
+	var tr: Dictionary = p.fx["silvap-tree"]
 	var tsz: Vector2 = tr.frames[0].size / tr.d
 	var tv: Vector2 = tr.pivot / tr.d
 	var gy: float = (by - top) / (by - WT.crown_y - 20.0)
@@ -756,7 +756,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var dx: float = cos(an) * (40.0 + 95.0 * absf(cos(an))) * cu
 		var dy: float = sin(an) * (40.0 + 20.0 * (i % 3)) * cu - 6.0
 		blobs.append([crown + Vector2(dx, dy), (22.0 + 8.0 * ((i * 7) % 3)) * cu])
-	var lf: Dictionary = g.A.fx["silvap-crown"]
+	var lf: Dictionary = p.fx["silvap-crown"]
 	for i in blobs.size():
 		var bl: Array = blobs[(i * 5) % blobs.size()]
 		var q: Vector2 = bl[0] + Vector2(sin(tm * 1.3 + bl[0].x) * 1.5, cos(tm * 1.1 + bl[0].y) * 1.0)
@@ -770,7 +770,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		for j in 5:
 			var pa: float = j * TAU / 5.0 + tm * 0.6 + i
 			_petal_shape(c, q2 + Vector2.from_angle(pa) * fr, pa, fr * 0.9, 1.0, PINK if i % 3 else PALE, 0.85 * a)
-		c.draw_circle(q2, fr * 0.45, Color(GOLDP, a))
+		c.draw_circle(q2, fr * 0.45, D.tc(Color(GOLDP, a)))
 	# 반딧불 같은 빛가루가 우듬지에서 내려앉는다
 	for i in 18:
 		var ph: float = fposmod(tm * 0.25 + i * 0.137, 1.0)
@@ -781,7 +781,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 ## 적 위·기체 아래: 덩굴 포탑과 줄기, 채찍·묶음 덩굴, 포자, 장막, 꽃잎, 개화의 물결, 도약 표시
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var root := Vector2(p.x + ROOT.x, p.y + ROOT.y - p.hop)
 	# 덩굴 장막
 	if p.up.vinewall > 0 and k.wall_down <= 0.0:
@@ -796,7 +796,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for m in k.myc:
 		var fa: float = clamp(m.t / 0.4, 0.0, 1.0) * clamp((MYC.t - m.t) / 0.2 + 0.3, 0.0, 1.0)
 		var q := Vector2(m.x, m.y)
-		c.draw_circle(q, MYC.r, Color(MOSS, 0.18 * fa))
+		c.draw_circle(q, MYC.r, D.tc(Color(MOSS, 0.18 * fa)))
 		D.ring(c, q, MYC.r, LEAF, 0.6 * fa, 0.0, TAU, 1.0)
 		for i in 5:
 			var th: float = i * TAU / 5.0 + m.sd + sin(g.time * 2.0 + i) * 0.2
@@ -853,7 +853,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			for i in m.n:
 				var an: float = g.time * 1.2 + i * TAU / need
 				var q3 := Vector2(e3.x, e3.y) + Vector2(cos(an), sin(an) * 0.7) * rr
-				c.draw_circle(q3, 1.1, Color(AMBER, 0.9))
+				c.draw_circle(q3, 1.1, D.tc(Color(AMBER, 0.9)))
 				D.dot(c, Rect2(q3.x - 0.5, q3.y - 0.5, 1, 1), GOLDP, 0.4)
 	# 꽃길: 피어 있는 꽃 둘레 (터질 반지름 예고)
 	for pf in k.pflowers:
@@ -891,9 +891,9 @@ func _vine_line(c: CanvasItem, g, a: Vector2, b: Vector2, amp: float, w: float, 
 		var u: float = float(i) / steps
 		var wv: float = sin(u * PI * 2.0 + g.time * 3.0 + sd) * amp * sin(u * PI)
 		pts.append(a + d * u + n * wv)
-	c.draw_polyline(pts, Color(MOSS * 0.6, col.a), w + 1.2, true)
+	c.draw_polyline(pts, D.tc(Color(MOSS * 0.6, col.a)), w + 1.2, true)
 	c.draw_polyline(pts, col, w, true)
-	c.draw_polyline(pts, Color(LIME, col.a * 0.5), max(0.6, w * 0.35), true)
+	c.draw_polyline(pts, D.tc(Color(LIME, col.a * 0.5)), max(0.6, w * 0.35), true)
 	# 잎과 가시: 줄기를 따라 번갈아
 	var nl: int = maxi(1, int(L / 14.0))
 	for i in nl:
@@ -903,7 +903,7 @@ func _vine_line(c: CanvasItem, g, a: Vector2, b: Vector2, amp: float, w: float, 
 		var side: float = 1.0 if (i + sd) % 2 == 0 else -1.0
 		var th: float = d.angle() + side * 0.9
 		if (i + sd) % 3 == 0:
-			c.draw_line(q, q + Vector2.from_angle(th) * 2.5, Color(AMBER, col.a), 1.0)
+			c.draw_line(q, q + Vector2.from_angle(th) * 2.5, D.tc(Color(AMBER, col.a)), 1.0)
 		else:
 			_leaf_shape(c, q + Vector2.from_angle(th) * 2.0 * grow, th, 3.0 * grow, col.a)
 
@@ -911,8 +911,8 @@ func _leaf_shape(c: CanvasItem, q: Vector2, th: float, L: float, a: float) -> vo
 	if L < 0.5 or a <= 0.01: return
 	var d := Vector2.from_angle(th) * L
 	var n := Vector2.from_angle(th + PI / 2.0) * L * 0.45
-	c.draw_colored_polygon(PackedVector2Array([q - d, q + n * 0.8, q + d, q - n * 0.8]), Color(LEAF, a))
-	c.draw_line(q - d * 0.8, q + d * 0.8, Color(LIME, a * 0.8), 1.0)
+	c.draw_colored_polygon(PackedVector2Array([q - d, q + n * 0.8, q + d, q - n * 0.8]), D.tc(Color(LEAF, a)))
+	c.draw_line(q - d * 0.8, q + d * 0.8, D.tc(Color(LIME, a * 0.8)), 1.0)
 
 ## 묶인 적에 감긴 덩굴: 위아래로 엇갈린 고리 둘과 잎, 조이는 동안 흔들린다
 func _coil(c: CanvasItem, g, e, fa: float, sd: int) -> void:
@@ -926,8 +926,8 @@ func _coil(c: CanvasItem, g, e, fa: float, sd: int) -> void:
 			var an: float = i * TAU / 20.0
 			var v := Vector2(cos(an) * r * sq, sin(an) * r * 0.38)
 			pts.append(cp + v.rotated(tilt) + Vector2(0, (j - 0.5) * r * 0.5))
-		c.draw_polyline(pts, Color(MOSS, 0.9 * fa), 2.4, true)
-		c.draw_polyline(pts, Color(LEAF, 0.95 * fa), 1.4, true)
+		c.draw_polyline(pts, D.tc(Color(MOSS, 0.9 * fa)), 2.4, true)
+		c.draw_polyline(pts, D.tc(Color(LEAF, 0.95 * fa)), 1.4, true)
 	for i in 3:
 		var an2: float = i * TAU / 3.0 + sd
 		_leaf_shape(c, cp + Vector2(cos(an2) * r, sin(an2) * r * 0.4), an2 + 0.6, 2.6, fa)

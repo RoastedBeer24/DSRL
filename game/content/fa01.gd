@@ -90,12 +90,12 @@ func init(g, p) -> void:
 	p.kit = {"charge": 0.0, "beam_t": 0.0, "burst_t": 0.0, "pulse_cd": 0.0, "over": 0.0, "od_t": 0.0, "orb_t": 0.0,
 		"ang": 0.0, "rail_t": 0.0, "rail_x": 0.0, "fire_cd": 0.0, "msl_cd": 0.0, "heat": {}}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_pulse = func(c, s): D.fx_rot(c, fxs["fa01-pulse"], D.loop_frame(g, fxs["fa01-pulse"]), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_spark = func(c, s): D.fx_frame(c, fxs["fa01-spark"], D.loop_frame(g, fxs["fa01-spark"]), s.x, s.y)
 	# 소형 미사일: 맞으면 작게 터진다 (피해는 호스트만)
 	k.missile_hit = func(s, e):
-		g.add_fx("fa01-spark", s.x, s.y)
+		g.add_fx("fa01-spark", s.x, s.y, p.fx)
 		for f in g.foes:
 			if not f.dead and f != e and Vector2(f.x - s.x, f.y - s.y).length() < MISSILE.r + f.r: g.hurt(f, _missile_dmg() * 0.5, p.idx, "sub")
 	k.pulse_hit = func(_s, _e):
@@ -252,8 +252,8 @@ func _melt(g, p) -> void:
 		var h: Dictionary = p.kit.heat[id]
 		var e = h.e
 		if e.dead: continue
-		g.add_fx("fa01-spark", e.x, e.y)
-		if g.fx.size() < 60: g.add_fx("pop", e.x, e.y)
+		g.add_fx("fa01-spark", e.x, e.y, p.fx)
+		if g.fx.size() < 60: g.add_fx("pop", e.x, e.y, p.fx)
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - e.x, b.y - e.y).length() < MELT.r + b.b.r: g.block_bullet(b)
 		g.hurt(e, MELT.per * h.t, p.idx, "main")
@@ -266,7 +266,7 @@ func _purge(g, p, r: float) -> void:
 
 func _vent_blast(g, p) -> void:
 	_purge(g, p, HEAT.end_r)
-	g.add_fx("fa01-spark", p.x, p.y - 20.0)
+	g.add_fx("fa01-spark", p.x, p.y - 20.0, p.fx)
 	for e in g.foes:
 		if not e.dead and Vector2(e.x - p.x, e.y - (p.y - 20.0)).length() < HEAT.end_r + e.r: g.hurt(e, HEAT.end_dmg, p.idx, "main")
 
@@ -299,7 +299,7 @@ func _orbital(g, p, dt: float) -> void:
 ## 버스트: 최대 출력. 굵은 빔을 2.2초 동안 내쏘며 기둥 안의 탄을 지운다. (변형: 오버드라이브, 궤도 포격)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 520.0, 0.35)
 	g.shake = 0.4
 	k.beam_t = 0.0
@@ -340,7 +340,7 @@ func _leap_volley(g, p, at: Vector2, n: int) -> void:
 			s.range = 400.0
 			s.life = SEEKER.life
 		g.add_shot(s)
-	g.add_fx("fa01-spark", at.x, at.y)
+	g.add_fx("fa01-spark", at.x, at.y, p.fx)
 
 ## 빔 기둥: 빛결이 흐르는 띠(D.beam)를 포구에서 위로 세운다. a 만큼 기울여 그린다(0 = 위). w 는 보이는 폭.
 ## 버스트의 넓은 기둥은 화면을 오래 덮으므로 흰 심지를 옅게 해 눈부시지 않게 한다
@@ -373,9 +373,9 @@ func _draw_charge(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	# 충전: 다 차 가면 빛 알갱이가 모이고, 발밑의 막대가 밝아진다
 	if k.charge > 0.55:
-		var ch: Dictionary = g.A.fx["fa01-charge"]
+		var ch: Dictionary = p.fx["fa01-charge"]
 		D.fx_frame(c, ch, D.loop_frame(g, ch), p.x, p.y - 6.0, 1.0, Color(1, 1, 1, (k.charge - 0.55) / 0.45))
 	var x: float = roundf(p.x)
 	var y: float = roundf(p.y) + 22.0
-	c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))
+	c.draw_rect(Rect2(x - 8, y, 16, 2), D.tc(Color(0.25, 0.2, 0.15, 0.8)))
 	D.dot(c, Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER, 0.25)

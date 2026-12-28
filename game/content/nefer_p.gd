@@ -115,7 +115,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "ankh_cd": 0.5, "ankh": {}, "beams": [], "n": 0, "burn": {}, "grains": [], "ra": {}, "barq_t": 0.0, "barq_cd": 0.0,
 		"rise_t": 0.0, "mirages": [], "shown": true, "side": 0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 태양 구슬: 꼬리는 지나온 방향으로 빛줄기
 	k.draw_orb = func(c, s):
 		var sh: Dictionary = fxs["neferp-orb"]
@@ -132,7 +132,7 @@ func init(g, p) -> void:
 		if s.sp > 0.0: D.streak(c, Vector2(s.x, s.y) - dir * 5.0, Vector2(s.x, s.y), GOLD, 0.6, 1.0)
 		var tw: float = 0.6 + 0.4 * sin(g.time * 20.0 + s.seed) if s.sp <= 0.0 else 1.0
 		D.dot(c, Rect2(s.x - 0.5, s.y - 0.5, 1, 1), GOLD, 0.6 * tw)
-		c.draw_circle(Vector2(s.x, s.y), 1.2, Color(GOLD, tw))
+		c.draw_circle(Vector2(s.x, s.y), 1.2, D.tc(Color(GOLD, tw)))
 		c.draw_circle(Vector2(s.x, s.y), 0.6, Color(1, 1, 1, tw))
 	k.draw_sheet = func(c, s):
 		var sh: Dictionary = fxs[s.fx]
@@ -160,7 +160,7 @@ func _sfx(g, n: String, v := 1.0) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -408,7 +408,7 @@ func _update_ra(g, p, dt: float) -> void:
 	# 눈이 감기며 태양 섬광: 화면의 적 모두, 탄 모두
 	if not ra.done and t >= ra.d1:
 		ra.done = true
-		g.add_fx("neferp-flare", eye.x, eye.y + 30.0)
+		g.add_fx("neferp-flare", eye.x, eye.y + 30.0, p.fx)
 		_vfx(g, p, "neferp-flare", eye.x, eye.y + 30.0, 2.2)
 		g.shake = max(g.shake, 0.4)
 		if p.local and g.app != null and g.app.get("save") != null and g.app.save.d.display.flash: g.flash = max(g.flash, 0.12)
@@ -472,7 +472,7 @@ func _sunbeam(c: CanvasItem, g, a: Vector2, b: Vector2, w: float, k: float, col 
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var hidden: bool = p.dash_t > 0.0 and g.dash_k(p) < 0.5
 	# 앙크: 지팡이 끝에 맺혀 번쩍인다 (기체를 따라간다)
 	if not k.ankh.is_empty() and not hidden:
@@ -503,7 +503,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var x: float = e.x + sin(i * 2.1 + g.time * 3.0) * e.r * 0.6
 			var y: float = e.y - e.r * 0.3 - q2 * (e.r + 6.0)
 			D.dot(c, Rect2(roundf(x) - 1, roundf(y) - 1, 2, 2), ORANGE, 0.5 * (1.0 - q2))
-			c.draw_rect(Rect2(roundf(x), roundf(y), 1, 1), Color(GOLD, 1.0 - q2))
+			c.draw_rect(Rect2(roundf(x), roundf(y), 1, 1), D.tc(Color(GOLD, 1.0 - q2)))
 	# 신기루: 떠난 자리에 일렁이는 반투명 모습, 사라질 때가 다가오면 깜빡이며 하얗게
 	for m in k.mirages:
 		var sheet: Dictionary = g.A.chars[p.look].sheet
@@ -512,8 +512,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var wav: float = sin(g.time * 9.0) * 1.2
 		var al: float = 0.35 + 0.15 * sin(g.time * 13.0)
 		if u2 > 0.7 and int(g.time * 16.0) % 2 == 0: al = 0.7
-		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, m.x + wav, m.y), src, Color(1.0, 0.9, 0.6, al))
-		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, m.x - wav, m.y + 1.0), src, Color(1.0, 0.7, 0.3, al * 0.4))
+		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, m.x + wav, m.y), src, D.tc(Color(1.0, 0.9, 0.6, al)))
+		c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, m.x - wav, m.y + 1.0), src, D.tc(Color(1.0, 0.7, 0.3, al * 0.4)))
 		D.ring(c, Vector2(m.x, m.y), MIRAGE.r * (0.4 + 0.6 * u2), ORANGE, 0.25 + 0.4 * u2, 0.0, TAU, 1.0)
 	# 태양의 배
 	if k.barq_t > 0.0:
@@ -534,7 +534,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var q3: float = clamp(dk * 1.3 - i * 0.06, 0.0, 1.0)
 			var mp: Vector2 = fr.lerp(to, q3) + Vector2(sin(i * 2.7 + q3 * 6.0) * 5.0, cos(i * 1.9 + q3 * 5.0) * 5.0) * (1.0 - q3)
 			D.dot(c, Rect2(roundf(mp.x) - 1, roundf(mp.y) - 1, 2, 2), GOLD, 0.6)
-			c.draw_rect(Rect2(roundf(mp.x), roundf(mp.y), 1, 1), PALE)
+			c.draw_rect(Rect2(roundf(mp.x), roundf(mp.y), 1, 1), D.tc(PALE))
 		var lr: float = FLASH.r * (SUNRISE.r_k if p.up.sunrise > 0 else 1.0)
 		D.ring(c, to, lr * (1.0 - 0.5 * dk), GOLD, 0.3 + 0.4 * dk, 0.0, TAU, 1.0)
 
@@ -543,12 +543,12 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var ra: Dictionary = k.ra
 	if ra.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var t: float = ra.t
 	var eye := Vector2(ra.x, ra.y)
 	var a: float = clamp(t / 0.3, 0.0, 1.0) * clamp((ra.end - t) / 0.4, 0.0, 1.0)
 	# 하늘이 저물녘처럼 붉게 물들고, 위에서 햇살이 내려온다
-	c.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.25, 0.08, 0.0, 0.28 * a))
+	c.draw_rect(Rect2(0, 0, C.W, C.H), D.tc(Color(0.25, 0.08, 0.0, 0.28 * a)))
 	c.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(C.W, 0), Vector2(C.W, 150), Vector2(0, 150)]),
 		PackedColorArray([Color(GOLD, 0.22 * a), Color(GOLD, 0.22 * a), Color(GOLD, 0.0), Color(GOLD, 0.0)]))
 	# 광선이 맺히는 동안: 눈동자에서 가는 예고 줄이 왼쪽 아래로

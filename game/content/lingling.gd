@@ -97,7 +97,7 @@ func init(g, p) -> void:
 		"chains": [], "over_cd": 0.0, "horde": [], "feast": 0.0, "feast_cd": 0.0, "graze_cd": 0.0, "hop_i": 0,
 		"pools": [], "still": 0.0, "stiff_cd": 0.0, "lands": []}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_orb = func(c, s): D.fx_frame(c, fxs["ling-orb"], D.loop_frame(g, fxs["ling-orb"], s.seed), s.x, s.y, s.get("sc", 1.0))
 	# 혼불이 맞힌 적을 적어 둔다 (만두: 처치 직전에 맞힌 적만 센다. 게스트는 처치에 쏜 사람이 없어 이렇게 센다)
 	k.orb_hit = func(s, e):
@@ -124,7 +124,7 @@ func init(g, p) -> void:
 		k.hit[e.id] = g.time
 		# 혼백 폭발: 터지며 혼 조각이 흩어져 가까운 다른 적들을 나눠 쫓는다 (맞은 적은 건너뛴다. 다른 적이 없으면 조각도 없다)
 		if p.up.get("evo_lingling", 0) > 0:
-			g.add_fx("hit", e.x, e.y)
+			g.add_fx("hit", e.x, e.y, p.fx)
 			var others: Array = []
 			for f in g.foes:
 				if f.dead or f == e or f.y < -4.0: continue
@@ -256,7 +256,7 @@ func _update_extras(g, p, dt: float) -> void:
 			d.t = 99.0
 			k.soul = min(cap, k.soul + DUMP.soul)
 			if p.up.dumpling >= 2: k.full_t = DUMP.t
-			g.add_fx("hit", d.x, d.y)
+			g.add_fx("hit", d.x, d.y, p.fx)
 	k.dumps = k.dumps.filter(func(d): return d.t < 3.0 and d.y < g.H + 10.0)
 	for ch in k.chains: ch.t -= dt
 	k.chains = k.chains.filter(func(ch): return ch.t > 0.0)
@@ -306,7 +306,7 @@ func _update_extras(g, p, dt: float) -> void:
 					k.soul = min(cap, k.soul + STIFF.soul)
 					k.still = 0.0
 					k.stiff_cd = STIFF.cd
-					g.add_fx("hit", p.x, p.y)
+					g.add_fx("hit", p.x, p.y, p.fx)
 					break
 
 ## 착지 충격 (반지름 r, 피해 dmg). 무거운 착지면 넓어지고 탄을 지운다
@@ -333,7 +333,7 @@ func burst(g, p) -> void:
 	for b in g.bul:
 		if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < reach: n += 1
 	k.soul = min(_cap(p), k.soul + SOUL_PER_CLEAR * n)
-	g.add_fx("ling-blast", p.x, p.y)
+	g.add_fx("ling-blast", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 440.0, 0.8)
 	g.shake = 0.35
 	if p.up.feast > 0:
@@ -377,7 +377,7 @@ func on_dash_end(g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var orb: Dictionary = g.A.fx["ling-orb"]
+	var orb: Dictionary = p.fx["ling-orb"]
 	# 만두: 하얀 동그라미에 주름
 	for d in k.dumps:
 		var q := Vector2(roundf(d.x), roundf(d.y))
@@ -391,7 +391,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var e = g._foe_by_id.get(id)
 			if e and not e.dead: pts.append(Vector2(e.x, e.y))
 		for i in range(1, pts.size()):
-			c.draw_line(pts[0], pts[i], Color(JADE, 0.6 * clamp(ch.t, 0.0, 1.0)), 1.0)
+			c.draw_line(pts[0], pts[i], D.tc(Color(JADE, 0.6 * clamp(ch.t, 0.0, 1.0))), 1.0)
 		for q in pts: D.ring(c, q + Vector2(0, 6), 5.0, JADE, 0.7, 0.0, TAU, 1.0)
 	# 꼬마 강시: 옥빛 반투명 실루엣 (도약 높이만큼 띄운다)
 	for m in k.horde:

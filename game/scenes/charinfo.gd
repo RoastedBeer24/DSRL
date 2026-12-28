@@ -7,6 +7,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Shop = preload("res://game/content/shop.gd")
+const SkinFx = preload("res://game/content/skinfx.gd")
 const Content = preload("res://game/content/index.gd")
 const LH := 13.0          # 작은 글자 한 줄 높이
 const PAD := 10.0         # 상자 안쪽 여백
@@ -27,6 +28,7 @@ var scroll := 0.0
 var _ptr := {}            # 끌기: 포인터 id → 지난 y
 const POR := Rect2(18, 32, 96, 96)   # 초상화 자리
 var looks: Array = []     # 넘겨 볼 모습: 캐릭터 id(기본) + 스킨 id 들
+var fx_y := 0.0           # 이펙트 미리 보기 줄의 위쪽 끝
 var li := 0               # 지금 보이는 모습 번호
 var slide := 0.0          # 넘길 때 초상화가 밀려 들어오는 양 (-1~1, 줄어든다)
 var _hp := {}             # 초상화에서 시작한 손가락: id → 시작 x
@@ -116,6 +118,9 @@ func _layout() -> void:
 	if not forms.is_empty():
 		forms_y = top
 		top += 26.0
+	# 스킨이 있으면 지금 보는 모습의 이펙트 줄
+	fx_y = top
+	if not Shop.skins_of(ch.id).is_empty(): top += 40.0
 	view = Rect2(box.position.x + 4.0, top, box.size.x - 8.0, close_btn.position.y - 6.0 - top - (28.0 if _form_locked() else 0.0))
 	# 본문
 	var bx: float = box.position.x + PAD
@@ -222,6 +227,12 @@ func draw(_c: CanvasItem) -> void:
 			if ok: lb = "한 번 더 누르면 엽니다 (차원석 %d)" % int(C.FORM.price) if ask else "열기 (차원석 %d)" % int(C.FORM.price)
 			elif w >= int(C.FORM.need): lb = "차원석이 모자랍니다 (%d / %d)" % [int(app.save.d.stones), int(C.FORM.price)]
 			ui.button(_buy_btn(), lb, ok, {"size": "s", "color": Color("ffe9a0") if ok else Color("8a7a9a")})
+	if looks.size() > 1:
+		var fr := Rect2(box.position.x + PAD, fx_y, box.size.x - PAD * 2.0, 35)
+		ui.c.draw_rect(fr, Color(0.03, 0.02, 0.06, 0.7))
+		ui.c.draw_rect(fr, Color(ch.color, 0.3), false, 1.0)
+		ui.text("이펙트", fr.position.x + 5.0, fr.position.y + 3.0, {"size": "s", "color": Color("b8a8c8")})
+		SkinFx.draw_show(app, ui.c, looks[li], fr.grow_individual(-34.0, 0.0, 0.0, 0.0), Time.get_ticks_msec() / 1000.0, Color(1, 1, 1, 1.0 - slide * slide * 0.6))
 	# 본문: 영역 안에 다 들어가는 줄만 그린다 (잘린 줄이 비어져 나오지 않게)
 	for b in body:
 		var y: float = view.position.y + b[2] - scroll

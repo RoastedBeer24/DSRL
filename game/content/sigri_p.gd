@@ -120,7 +120,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sp_cd": 0.3, "rime": {}, "duel": {}, "blooms": [], "rush_hit": {}, "rush_n": 0,
 		"dtrail": [], "frost": [], "ghosts": [], "gk": 0.0, "vh": {}, "bridges": [], "cry_t": 0.0, "thrust": [], "throw_t": 0.0, "throw_a": UP}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_feather = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
@@ -146,7 +146,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -562,7 +562,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	if vh.is_empty(): return
 	var t: float = vh.t
 	var a: float = clamp(t / 0.4, 0.0, 1.0) * clamp((vh.end - t) / 0.6, 0.0, 1.0)
-	_draw_curtain(c, g, a, 1.0 + (1.0 - clamp((t - vh.gate_t) / 0.5, 0.0, 1.0)) * 1.2 if vh.gate_t >= 0.0 else 1.0)
+	_draw_curtain(c, g, p, a, 1.0 + (1.0 - clamp((t - vh.gate_t) / 0.5, 0.0, 1.0)) * 1.2 if vh.gate_t >= 0.0 else 1.0)
 	# 돌격 길: 흰 심지와 오로라빛 띠가 남았다가 사라진다
 	var tr: Array = vh.trail
 	if tr.size() > 1:
@@ -574,11 +574,11 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		D.trail(c, g, tp, VH.w * 1.5 * (0.3 + 0.7 * u0), VH.w * 1.5 * (0.3 + 0.7 * u1), u0 * 0.55, u1 * 0.95, AUR, 0.9)
 
 ## 오로라 장막: 화면 위쪽에 굽이치는 빛의 띠 셋과 아래로 늘어지는 빛줄기
-func _draw_curtain(c: CanvasItem, g, a: float, boost: float) -> void:
+func _draw_curtain(c: CanvasItem, g, p, a: float, boost: float) -> void:
 	if a <= 0.01: return
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.0, 0.03, 0.06, 0.3 * a))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(0.0, 0.03, 0.06, 0.3 * a)))
 	var tm: float = g.time
-	var s: Dictionary = g.A.fx["strip-aurora"]
+	var s: Dictionary = p.fx["strip-aurora"]
 	var sw: float = s.tex.get_width() / float(s.d)
 	c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for i in 3:
@@ -614,7 +614,7 @@ func _draw_bridges(c: CanvasItem, g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	_draw_ghosts(c, g, p)
 	# 서리 표식: 적 둘레의 얼음 결정 (쌓인 수만큼)
 	if p.up.rime > 0:
@@ -627,7 +627,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			for i in m.n:
 				var an: float = g.time * 1.6 + i * TAU / need
 				var q := Vector2(e.x, e.y) + Vector2(cos(an), sin(an) * 0.6) * rr
-				c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -2), q + Vector2(1, 0), q + Vector2(0, 2), q + Vector2(-1, 0)]), PALE)
+				c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -2), q + Vector2(1, 0), q + Vector2(0, 2), q + Vector2(-1, 0)]), D.tc(PALE))
 				D.dot(c, Rect2(q.x - 0.5, q.y - 0.5, 1, 1), Color.WHITE, 0.5)
 			if m.n >= need - 1: D.ring(c, Vector2(e.x, e.y), rr + 2.0, ICE, 0.4 + 0.3 * sin(g.time * 18.0), 0.0, TAU, 1.0)
 	# 결투 표식: 찔린 적 머리 위 금빛 꺾쇠
@@ -637,7 +637,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		if e2.dead: continue
 		var fa: float = clamp(dl.t / 0.4, 0.0, 1.0)
 		var top := Vector2(e2.x, e2.y - e2.r - 6.0)
-		c.draw_polyline(PackedVector2Array([top + Vector2(-4, -2), top, top + Vector2(4, -2)]), Color(GOLD, 0.9 * fa), 1.0, true)
+		c.draw_polyline(PackedVector2Array([top + Vector2(-4, -2), top, top + Vector2(4, -2)]), D.tc(Color(GOLD, 0.9 * fa)), 1.0, true)
 		D.ring(c, Vector2(e2.x, e2.y), e2.r + 3.0, GOLD, 0.35 * fa, 0.0, TAU, 1.0)
 	# 얼음 꽃: 박힌 자리에 결정이 자라났다가 터진다 (예고)
 	for b in k.blooms:
@@ -666,7 +666,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var grow: float = clamp(th.t / 0.06, 0.0, 1.0)
 		var b2: Vector2 = th.a.lerp(th.b, grow)
 		var nrm: Vector2 = (th.b - th.a).orthogonal().normalized() * GLACIER.w * (1.0 - v * 0.6)
-		c.draw_colored_polygon(PackedVector2Array([th.a + nrm, b2, th.a - nrm]), Color(PALE, 0.75 * (1.0 - v)))
+		c.draw_colored_polygon(PackedVector2Array([th.a + nrm, b2, th.a - nrm]), D.tc(Color(PALE, 0.75 * (1.0 - v))))
 		D.streak(c, th.a, b2, Color.WHITE, 1.0 - v, 1.5)
 	_draw_valhalla(c, g, p)
 
@@ -675,7 +675,7 @@ func _draw_valhalla(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var vh: Dictionary = k.vh
 	if vh.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var t: float = vh.t
 	var wsh: Dictionary = fxs["sigrip-wings"]
 	if t * wsh.fps < wsh.n: D.fx_frame(c, wsh, int(t * wsh.fps), p.x, p.y - 2.0, 1.0)
@@ -713,11 +713,11 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 			var col: Color = AUR[int(gh.x + gh.y) % 3].lerp(PALE, 0.5)
 			var src: Rect2 = g.A.char_src(sheet, gh.fr)
 			var dst: Rect2 = g.A.char_dst(sheet, gh.x, gh.y)
-			c.draw_texture_rect_region(wt, dst, src, Color(col, a * 0.45))
-			D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5)])
+			c.draw_texture_rect_region(wt, dst, src, D.tc(Color(col, a * 0.45)))
+			D.glow.append([wt, src, dst, Transform2D(0.0, D.off), D.tc(Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5))])
 	if p.dash_t > 0.0:
 		var dir: Vector2 = _dash_dir(p)
 		var pts: Array = k.dtrail
 		# 오로라 꼬리
 		D.trail(c, g, pts, 2.0, 11.0, 0.0, 0.9, AUR, 0.8)
-		D.fx_rot(c, g.A.fx["sigrip-spear"], D.loop_frame(g, g.A.fx["sigrip-spear"]), dir.angle(), p.x + dir.x * (RUSH.ahead - 4.0), p.y + dir.y * (RUSH.ahead - 4.0), Color(1.2, 1.2, 1.3), 0.8)
+		D.fx_rot(c, p.fx["sigrip-spear"], D.loop_frame(g, p.fx["sigrip-spear"]), dir.angle(), p.x + dir.x * (RUSH.ahead - 4.0), p.y + dir.y * (RUSH.ahead - 4.0), Color(1.2, 1.2, 1.3), 0.8)

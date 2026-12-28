@@ -118,7 +118,7 @@ func init(g, p) -> void:
 		"ghosts": [], "gk": 0.0, "gn": 0, "cab": 0.0, "bands": [], "accel_t": 0.0, "bst": {}, "ret": 0, "wing_t": 0.0, "wing_cd": 0.0,
 		"wing_i": 0, "esc": [], "esc_n": 0, "rays": []}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_msl = func(c, s):
 		var tr: Array = s.get("trail", [])
 		# 꼬리 빛줄은 짧게 (점화 뒤에만): 미사일이 실처럼 이어 보이지 않게
@@ -152,11 +152,11 @@ func _msl_hit(g, p, s: Dictionary, e) -> void:
 	# 잔열 2단계: 타는 적에게 더 세다 (on_hit 은 피해보다 먼저 불린다)
 	if p.up.afterburn >= 2 and k.burns.has(e.id) and s.get("src", "") == "main": s.dmg *= EVO.msl if k.burns[e.id].get("evo", false) else BURN.msl
 	if big:
-		if g.fx.size() < 60: g.add_fx("fa00p-blast", s.x, s.y)
+		if g.fx.size() < 60: g.add_fx("fa00p-blast", s.x, s.y, p.fx)
 		g.shake = max(g.shake, 0.06)
 		for f in g.foes:
 			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < HEAVY.r + f.r: g.hurt(f, HEAVY.blast, p.idx, "main")
-	elif g.fx.size() < 60: g.add_fx("fa00p-hit", s.x, s.y)
+	elif g.fx.size() < 60: g.add_fx("fa00p-hit", s.x, s.y, p.fx)
 	if p.up.cluster > 0 and s.get("src", "") == "main":
 		for f in g.foes:
 			if not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < CLUSTER.r + f.r: g.hurt(f, CLUSTER.dmg, p.idx, "main")
@@ -335,7 +335,7 @@ func _tag(g, p, e, n: int) -> void:
 	if p.up.tagging >= 2 and m.n >= TAG.max:
 		k.tags.erase(e.id)
 		k.strikes.append({"x": e.x, "y": e.y, "t": 0.0})
-		g.add_fx("fa00p-blast", e.x, e.y)
+		g.add_fx("fa00p-blast", e.x, e.y, p.fx)
 		g.shake = max(g.shake, 0.1)
 		g.hurt(e, TAG.strike, p.idx, "main")
 		if p.up.get("evo_fa00", 0) > 0:
@@ -398,13 +398,13 @@ func _bst_marks(p) -> Array:
 
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 520.0, 0.35)
 	g.shake = 0.3
 	k.cab = SANDE.flash * 0.6
 	if p.up.wingmen > 0:
 		k.wing_t = WING.t * p.mods.bdur
-		for i in 4: g.add_fx("fa00p-hit", p.x + (-1 if i % 2 == 0 else 1) * 10.0, p.y)
+		for i in 4: g.add_fx("fa00p-hit", p.x + (-1 if i % 2 == 0 else 1) * 10.0, p.y, p.fx)
 		return
 	k.ret = RECYCLE.max if p.up.recycle > 0 else 0
 	var dr: Array = []
@@ -438,7 +438,7 @@ func _update_burst(g, p, dt: float) -> void:
 	bs.t += dt
 	var t: float = bs.t
 	if t >= mk[5]:
-		for d in bs.dr: g.add_fx("fa00p-hit", d.x, d.y)
+		for d in bs.dr: g.add_fx("fa00p-hit", d.x, d.y, p.fx)
 		k.bst = {}
 		k.ret = 0
 		_start_escort(g, p)
@@ -534,7 +534,7 @@ func _update_wing(g, p, dt: float) -> void:
 	if k.wing_t <= 0.0:
 		for i in 4:
 			var q2: Vector2 = _wing_pos(g, p, i)
-			g.add_fx("fa00p-hit", q2.x, q2.y)
+			g.add_fx("fa00p-hit", q2.x, q2.y, p.fx)
 		_start_escort(g, p)
 
 # ══ 잔류 드론 (버스트 강화)
@@ -574,13 +574,13 @@ func _update_escort(g, p, dt: float) -> void:
 			var e = g.nearest(d.x, d.y)
 			g.add_shot({"x": d.x, "y": d.y, "ang": atan2(e.y - d.y, e.x - d.x) if e else UP, "sp": 340.0, "dmg": ESCORT.dive, "r": 8.0, "turn": 8.0,
 				"range": 500.0, "life": 1.6, "big": true, "owner": p.idx, "src": "burst", "trail_len": 5, "seed": 0,
-				"on_hit": func(s, _e): g.add_fx("fa00p-blast", s.x, s.y), "draw": func(c, s): _draw_drone_shot(c, g, s)})
+				"on_hit": func(s, _e): g.add_fx("fa00p-blast", s.x, s.y, p.fx), "draw": func(c, s): _draw_drone_shot(c, g, p, s)})
 	k.esc = []
 
-func _draw_drone_shot(c: CanvasItem, g, s: Dictionary) -> void:
+func _draw_drone_shot(c: CanvasItem, g, p, s: Dictionary) -> void:
 	var tr: Array = s.get("trail", [])
 	if tr.size() > 1: D.streak(c, tr[tr.size() - 1], Vector2(s.x, s.y), CYAN, 0.7, 2.0)
-	var sh: Dictionary = g.A.fx["fa00p-drone"]
+	var sh: Dictionary = p.fx["fa00p-drone"]
 	D.fx_rot(c, sh, D.loop_frame(g, sh), s.ang, s.x, s.y, Color(1.3, 1.3, 1.3))
 
 # ══ 대시: 잔상 돌진
@@ -596,7 +596,7 @@ func on_dash(g, p) -> void:
 	k.gk = 0.0
 	k.gn = 0
 	_ghost(g, p, 0.0)
-	g.add_fx("fa00p-glitch", p.dash_from.x, p.dash_from.y)
+	g.add_fx("fa00p-glitch", p.dash_from.x, p.dash_from.y, p.fx)
 	if p.local:
 		k.cab = SANDE.flash
 		k.bands = []
@@ -634,9 +634,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	_draw_ghosts(c, g, p)
 	_draw_marks(c, g, p)
 	_draw_snipe(c, g, p)
-	for r in k.rays: _draw_ray(c, g, r.o, r.ang, r.w, 1.0 - r.t / r.life, r.has("drone"))
+	for r in k.rays: _draw_ray(c, g, p, r.o, r.ang, r.w, 1.0 - r.t / r.life, r.has("drone"))
 	_draw_burst(c, g, p)
-	var sh: Dictionary = g.A.fx["fa00p-drone"]
+	var sh: Dictionary = p.fx["fa00p-drone"]
 	if k.wing_t > 0.0:
 		var fade: float = clamp(k.wing_t / 0.3, 0.0, 1.0)
 		for i in 4:
@@ -669,17 +669,17 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 		var col: Color = SANDE_HUES[gh.i % SANDE_HUES.size()]
 		var dst: Rect2 = g.A.char_dst(sheet, gh.x, gh.y)
 		var sp: float = 1.0 + 4.0 * u
-		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(-sp, 0), dst.size), src, Color(GREEN, a * 0.22))
-		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(sp, 0), dst.size), src, Color(MAG, a * 0.22))
-		c.draw_texture_rect_region(wt, dst, src, Color(col, a * 0.42))
+		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(-sp, 0), dst.size), src, D.tc(Color(GREEN, a * 0.22)))
+		c.draw_texture_rect_region(wt, Rect2(dst.position + Vector2(sp, 0), dst.size), src, D.tc(Color(MAG, a * 0.22)))
+		c.draw_texture_rect_region(wt, dst, src, D.tc(Color(col, a * 0.42)))
 		c.draw_texture_rect_region(sheet.tex, dst, src, Color(1, 1, 1, a * 0.3))
-		D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5)])
+		D.glow.append([wt, src, dst, Transform2D(0.0, D.off), D.tc(Color(col.r * a * 0.5, col.g * a * 0.5, col.b * a * 0.5))])
 	# 대시 중인 몸: 좌우로 갈라진 색 그림자
 	if p.dash_t > 0.0:
 		var dst2: Rect2 = g.A.char_dst(sheet, p.x, p.y)
 		var src2: Rect2 = g.A.char_src(sheet, g.player_frame(p))
-		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(-2, 0), dst2.size), src2, Color(GREEN, 0.5))
-		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(2, 0), dst2.size), src2, Color(MAG, 0.5))
+		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(-2, 0), dst2.size), src2, D.tc(Color(GREEN, 0.5)))
+		c.draw_texture_rect_region(wt, Rect2(dst2.position + Vector2(2, 0), dst2.size), src2, D.tc(Color(MAG, 0.5)))
 
 ## 화면 색수차 섬광 (내 기체가 대시할 때만, 설정의 번쩍임이 꺼져 있으면 띠만 옅게)
 func _draw_cab(c: CanvasItem, g, p) -> void:
@@ -692,11 +692,11 @@ func _draw_cab(c: CanvasItem, g, p) -> void:
 	var w: float = C.W
 	var h: float = C.H
 	if strong:
-		c.draw_rect(Rect2(0, 0, w, h), Color(GREEN, 0.05 * a))
-		c.draw_rect(Rect2(0, 0, 3.0 + 4.0 * a, h), Color(GREEN, 0.22 * a))
-		c.draw_rect(Rect2(w - 3.0 - 4.0 * a, 0, 3.0 + 4.0 * a, h), Color(MAG, 0.22 * a))
+		c.draw_rect(Rect2(0, 0, w, h), D.tc(Color(GREEN, 0.05 * a)))
+		c.draw_rect(Rect2(0, 0, 3.0 + 4.0 * a, h), D.tc(Color(GREEN, 0.22 * a)))
+		c.draw_rect(Rect2(w - 3.0 - 4.0 * a, 0, 3.0 + 4.0 * a, h), D.tc(Color(MAG, 0.22 * a)))
 	for bd in k.bands:
-		c.draw_rect(Rect2(bd[2] * a, bd[0], w, bd[1]), Color(GREEN if bd[3] == 0 else MAG, (0.16 if strong else 0.07) * a))
+		c.draw_rect(Rect2(bd[2] * a, bd[0], w, bd[1]), D.tc(Color(GREEN if bd[3] == 0 else MAG, (0.16 if strong else 0.07) * a)))
 
 ## 표지(작은 눈금)와 화상(튀는 불티)
 func _draw_marks(c: CanvasItem, g, p) -> void:
@@ -729,8 +729,8 @@ func _draw_snipe(c: CanvasItem, g, p) -> void:
 			var snap: bool = u > 0.8
 			var col: Color = Color.WHITE if snap else WARN
 			var fl: float = 0.55 + 0.25 * sin(g.time * 40.0)
-			c.draw_line(o, end, Color(col, 0.16 if not snap else 0.3), 3.0)
-			c.draw_line(o, end, Color(col, fl if not snap else 0.95), 1.0 if not snap else 1.5)
+			c.draw_line(o, end, D.tc(Color(col, 0.16 if not snap else 0.3)), 3.0)
+			c.draw_line(o, end, D.tc(Color(col, fl if not snap else 0.95)), 1.0 if not snap else 1.5)
 			var go: Vector2 = o + D.off
 			var ge: Vector2 = end + D.off
 			var gc := Color(col.r * 0.3, col.g * 0.3, col.b * 0.3)
@@ -742,12 +742,12 @@ func _draw_snipe(c: CanvasItem, g, p) -> void:
 				var hh: float = lerp(13.0, 6.0, min(1.0, u * 1.4)) + sn.tgt.r * 0.4
 				_brackets(c, Vector2(sn.tgt.x, sn.tgt.y), hh, Color.WHITE if snap else WARN, 0.9)
 			# 포구에 모이는 빛
-			var mz: Dictionary = g.A.fx["fa00p-muzzle"]
+			var mz: Dictionary = p.fx["fa00p-muzzle"]
 			D.fx_rot(c, mz, D.loop_frame(g, mz), sn.ang, o.x, o.y, Color(1, 1, 1, 0.3 + 0.6 * u), 0.3 + 0.5 * u)
 		elif sn.st == "fire":
 			var w: float = _snipe_w(p) * (1.0 if sn.t < tm[1] - 0.06 else (tm[1] - sn.t) / 0.06 + 0.2)
 			_draw_beam_col(c, g, o, sn.ang, w * 2.0, SNIPE.len, 1.0)
-			var mz2: Dictionary = g.A.fx["fa00p-muzzle"]
+			var mz2: Dictionary = p.fx["fa00p-muzzle"]
 			D.fx_rot(c, mz2, D.loop_frame(g, mz2), sn.ang, o.x, o.y, Color.WHITE, 1.0 + 0.15 * k.oc)
 
 func _brackets(c: CanvasItem, q: Vector2, h: float, col: Color, a: float) -> void:
@@ -755,19 +755,24 @@ func _brackets(c: CanvasItem, q: Vector2, h: float, col: Color, a: float) -> voi
 	for sx in [-1.0, 1.0]:
 		for sy in [-1.0, 1.0]:
 			var cp := q + Vector2(sx * h, sy * h)
-			c.draw_line(cp, cp - Vector2(sx * arm, 0), Color(col, a), 1.0)
-			c.draw_line(cp, cp - Vector2(0, sy * arm), Color(col, a), 1.0)
+			c.draw_line(cp, cp - Vector2(sx * arm, 0), D.tc(Color(col, a)), 1.0)
+			c.draw_line(cp, cp - Vector2(0, sy * arm), D.tc(Color(col, a)), 1.0)
 
 ## 빔 기둥: o 에서 ang(화면 각도) 쪽으로 길이 ln, 폭 w. 빛결이 흐르는 띠(D.beam). 포구 섬광은 따로 그린다
 func _draw_beam_col(c: CanvasItem, g, o: Vector2, ang: float, w: float, ln: float, a: float) -> void:
+	if not D.tint.is_empty():
+		# 엘리트 스킨: 가는 빛줄기 두 줄 (두 줄의 바깥 폭은 원래와 같다)
+		var off := Vector2.from_angle(ang).orthogonal() * w * 0.29
+		for sd in [-1.0, 1.0]: D.beam(c, g, o + off * sd, ang, ln, w * 0.42, Color(0.2, 0.86, 1.0), a, false)
+		return
 	D.beam(c, g, o, ang, ln, w, Color(0.2, 0.86, 1.0), a, false)
 
 ## 드론·호위기 빛줄기 (드론 일제 사격이면 포구 섬광도)
-func _draw_ray(c: CanvasItem, g, o: Vector2, ang: float, w: float, a: float, muzzle: bool) -> void:
+func _draw_ray(c: CanvasItem, g, p, o: Vector2, ang: float, w: float, a: float, muzzle: bool) -> void:
 	var ww: float = w * 2.0 * (1.0 if a > 0.25 else a / 0.25)
 	_draw_beam_col(c, g, o, ang, ww, SNIPE.len, 1.0)
 	if muzzle:
-		var mz: Dictionary = g.A.fx["fa00p-muzzle"]
+		var mz: Dictionary = p.fx["fa00p-muzzle"]
 		D.fx_rot(c, mz, D.loop_frame(g, mz), ang, o.x, o.y, Color.WHITE, 0.9)
 
 ## 드론 편대: 조준선·조준 표시·고리 궤도·드론
@@ -777,7 +782,7 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 	var bs: Dictionary = k.bst
 	var mk: Array = _bst_marks(p)
 	var t: float = bs.t
-	var sh: Dictionary = g.A.fx["fa00p-drone"]
+	var sh: Dictionary = p.fx["fa00p-drone"]
 	# 조준: 드론마다 표적까지 붉은 점선, 표적에는 조여 드는 꺾쇠 (같은 표적은 한 번만)
 	if t >= mk[0] and t < mk[1]:
 		var u: float = (t - mk[0]) / (mk[1] - mk[0])
@@ -787,10 +792,10 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 			var q := Vector2(d.x, d.y)
 			var end: Vector2 = q + Vector2.from_angle(d.ang) * (SNIPE.len * ease(min(1.0, u * 4.0), 0.4))
 			var col: Color = Color.WHITE if snap else WARN
-			c.draw_dashed_line(q, end, Color(col, 0.75 if snap else 0.5 + 0.3 * sin(g.time * 30.0 + d.j)), 1.0, 4.0)
+			c.draw_dashed_line(q, end, D.tc(Color(col, 0.75 if snap else 0.5 + 0.3 * sin(g.time * 30.0 + d.j))), 1.0, 4.0)
 			if d.tgt != null and not d.tgt.dead and not seen.has(d.tgt.id):
 				seen[d.tgt.id] = true
-				var lk: Dictionary = g.A.fx["efx-scifi-lockon-cyan" if not snap else "efx-scifi-lockon"]
+				var lk: Dictionary = p.fx["efx-scifi-lockon-cyan" if not snap else "efx-scifi-lockon"]
 				D.fx_frame(c, lk, int(u * (lk.n - 1)), d.tgt.x, d.tgt.y, 1.0 + d.tgt.r / 30.0, Color(1, 1, 1, 0.9))
 	# 고리 궤도: 표적 둘레의 얇은 원과 도는 눈금 (미사일 폭풍 동안)
 	if t >= mk[2] and t < mk[4]:

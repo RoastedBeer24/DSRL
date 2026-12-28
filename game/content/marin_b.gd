@@ -158,7 +158,7 @@ func _stick(g, p, id: int, ten: float) -> void:
 	if e != null:
 		r.x = e.x
 		r.y = e.y
-		g.add_fx("hit", e.x, e.y)
+		g.add_fx("hit", e.x, e.y, p.fx)
 
 func _drop(p, wait: float) -> void:
 	p.kit.rope.merge({"st": "", "id": -1, "ten": 0.0, "over": 0.0, "cd": wait}, true)
@@ -166,7 +166,7 @@ func _drop(p, wait: float) -> void:
 func _snap(g, p) -> void:
 	var r: Dictionary = p.kit.rope
 	var m: Vector2 = _hand(p).lerp(Vector2(r.x, r.y), 0.5)
-	g.add_fx("hit", m.x, m.y)
+	g.add_fx("hit", m.x, m.y, p.fx)
 	if p.local: g.sfx("ouro-snap", 0.1, 0.5)
 	_drop(p, ROPE.snap_wait)
 
@@ -185,7 +185,7 @@ func _yank(g, p, id: int, ten: float) -> void:
 	var dmg: float = YANK.dmg * ten * ten * (ANCHOR.k if p.up.ropeanchor > 0 else 1.0)
 	g.hurt(e, dmg, p.idx, "sub")
 	g.stun(e, YANK.stun)
-	for i in 1 + roundi(ten * 3.0): g.add_fx("hit", b.x + g.vrng.randf_range(-9.0, 9.0), b.y + g.vrng.randf_range(-9.0, 9.0))
+	for i in 1 + roundi(ten * 3.0): g.add_fx("hit", b.x + g.vrng.randf_range(-9.0, 9.0), b.y + g.vrng.randf_range(-9.0, 9.0), p.fx)
 	if ten >= 1.0: g.shake = maxf(g.shake, 0.12)
 	if p.local: g.sfx("ouro-snap" if ten < 1.0 else "clear", 0.05, 0.7)
 	if p.up.ropeanchor > 0:
@@ -223,7 +223,7 @@ func on_kit(g, p, data) -> void:
 func draw_under(c: CanvasItem, g, p) -> void:
 	super.draw_under(c, g, p)
 	var r: Dictionary = p.kit.rope
-	var hp: Dictionary = g.A.fx["marin-harpoon"]
+	var hp: Dictionary = p.fx["marin-harpoon"]
 	if r.flash > 0.0:
 		# 잡아챔: 번쩍이는 줄, 박혔던 자리에서 터지는 물보라, 손으로 되돌아오는 작살
 		var u: float = 1.0 - r.flash / FLASH
@@ -254,7 +254,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		q += side * sin(u * TAU * 1.5 + g.time * 40.0) * r.ten * 0.8 * sin(u * PI)
 		pts.append(q)
 	# 꼬인 밧줄: 어두운 테 위에 밝은 마디와 어두운 마디를 번갈아 놓는다
-	c.draw_polyline(pts, Color(0.04, 0.1, 0.17, 0.9), 4.0)
+	c.draw_polyline(pts, D.tc(Color(0.04, 0.1, 0.17, 0.9)), 4.0)
 	var dk: Color = col.darkened(0.45)
 	for i in n: c.draw_line(pts[i], pts[i + 1], col if i % 2 == 0 else dk, 2.0)
 	if r.ten >= 0.6: D.halo(g, a, (b - a).angle(), a.distance_to(b), 7.0, Color("ff7a50") if warn else Color("4fd0e8"), (r.ten - 0.5) * 0.9)
@@ -263,5 +263,5 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	if r.st == "on":
 		var x: float = roundf(p.x)
 		var y: float = roundf(p.y) + 22.0
-		c.draw_rect(Rect2(x - 9, y - 1, 18, 4), Color(0.04, 0.08, 0.14, 0.85))
+		c.draw_rect(Rect2(x - 9, y - 1, 18, 4), D.tc(Color(0.04, 0.08, 0.14, 0.85)))
 		D.dot(c, Rect2(x - 8, y, roundf(16.0 * r.ten), 2), Color("ff7a50") if warn else Color("ffffff") if r.ten >= 1.0 else Color("4fd0e8"), 0.25)

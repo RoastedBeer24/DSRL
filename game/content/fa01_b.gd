@@ -148,7 +148,7 @@ func _overheat(g, p) -> void:
 	p.kit.lock = _lock_t(p)
 	p.kit.beam_t = 0.0
 	p.kit.was = false
-	g.add_fx("fa01-spark", p.x, p.y - 16.0)
+	g.add_fx("fa01-spark", p.x, p.y - 16.0, p.fx)
 	if p.local: g.sfx("warn", 0.2, 0.7)
 	if p.up.coolfin >= 2: _purge(g, p, FIN.r)
 
@@ -188,7 +188,7 @@ func _gush(g, p, h: float) -> void:
 		g.add_shot({"x": p.dash_from.x, "y": p.dash_from.y - 12.0, "ang": UP + o * GUSH.fan * 0.5, "sp": GUSH.sp * (1.0 - 0.12 * (i % 2)), "dmg": GUSH.dmg, "r": 4.0,
 			"turn": GUSH.turn, "range": 240.0, "life": GUSH.life, "sc": 1.5, "owner": p.idx, "src": "dash", "draw": k.draw_pulse})
 	if p.up.ventjump >= 2: _purge(g, p, VENT_B.r)
-	g.add_fx("fa01-spark", p.dash_from.x, p.dash_from.y - 18.0)
+	g.add_fx("fa01-spark", p.dash_from.x, p.dash_from.y - 18.0, p.fx)
 
 ## 상대 화면에서 온 소식: o 과열, v 뿜기, r 저속을 뗌
 func on_kit(g, p, data) -> void:
@@ -217,15 +217,15 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	var h: float = k.hot
 	var col: Color = Color("8a8078") if k.lock > 0.0 else AMBER.lerp(Color("ff4a30"), clampf((h - 0.3) / 0.6, 0.0, 1.0))
 	if h > 0.8 and k.lock <= 0.0 and fmod(g.time, 0.16) < 0.08: col = HOT
-	c.draw_rect(Rect2(x - 9, y - 1, 18, 4), Color(0.12, 0.08, 0.06, 0.85))
+	c.draw_rect(Rect2(x - 9, y - 1, 18, 4), D.tc(Color(0.12, 0.08, 0.06, 0.85)))
 	if h > 0.0: D.dot(c, Rect2(x - 8, y, maxf(1.0, roundf(16.0 * h)), 2), col, 0.25)
 	# 과열: 포신에서 김이 피어오른다
 	if k.lock > 0.0:
 		for i in 6:
 			var u: float = fmod(g.time * 1.4 + i * 0.37, 1.0)
 			var s: float = 2.0 + 2.0 * u
-			c.draw_rect(Rect2(roundf(p.x + 4.0 + sin(i * 2.1 + g.time * 3.0) * (2.0 + 4.0 * u)), roundf(p.y - 14.0 - 22.0 * u), s, s), Color(0.86, 0.84, 0.82, 0.55 * (1.0 - u)))
+			c.draw_rect(Rect2(roundf(p.x + 4.0 + sin(i * 2.1 + g.time * 3.0) * (2.0 + 4.0 * u)), roundf(p.y - 14.0 - 22.0 * u), s, s), D.tc(Color(0.86, 0.84, 0.82, 0.55 * (1.0 - u))))
 	# 달아오르면 포구에 빛 알갱이가 모인다
 	if h > 0.55 and k.lock <= 0.0:
-		var ch: Dictionary = g.A.fx["fa01-charge"]
+		var ch: Dictionary = p.fx["fa01-charge"]
 		D.fx_frame(c, ch, D.loop_frame(g, ch), p.x, p.y - 6.0, 1.0, Color(1, 1, 1, (h - 0.55) / 0.45))
