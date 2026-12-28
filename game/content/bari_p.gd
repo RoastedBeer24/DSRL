@@ -458,11 +458,15 @@ func _draw_cloth(c: CanvasItem, g, s: Dictionary) -> void:
 	var pts: Array = []
 	var ws: Array = []
 	var cols: Array = []
-	for i in n:
-		var u: float = float(i) / (n - 1)
-		var d: Vector2 = (src[maxi(i - 1, 0)] - src[mini(i + 1, n - 1)]).normalized().orthogonal()
-		pts.append(src[i] + d * sin(i * 1.15 - g.time * 16.0) * minf(i * 1.3, 5.5))
-		ws.append(w0 * 2.0 * (1.0 - u * 0.65) * (0.72 + 0.28 * sin(i * 1.4 - g.time * 13.0)))     # 뒤집히는 천의 폭
+	const SUB = 4      # 지나온 길의 한 마디를 넷으로 나눠 부드럽게 잇는다
+	for j in (n - 1) * SUB + 1:
+		var i: int = mini(j / SUB, n - 2)
+		var f: float = float(j) / SUB
+		var q: Vector2 = src[i].cubic_interpolate(src[i + 1], src[maxi(i - 1, 0)], src[mini(i + 2, n - 1)], f - i)
+		var u: float = f / (n - 1)
+		var d: Vector2 = (src[i] - src[i + 1]).normalized().orthogonal()
+		pts.append(q + d * sin(f * 1.15 - g.time * 16.0) * minf(f * 1.3, 5.5))
+		ws.append(w0 * 2.0 * (1.0 - u * 0.55) * (0.72 + 0.28 * sin(f * 1.4 - g.time * 13.0)) * minf(0.35 + f * 1.3, 1.0))     # 뒤집히는 천의 폭. 앞머리는 뾰족하게
 		cols.append(_silk(FIVE[(i / 3) % 5] if long else FIVE[s.col], 1.0 - u * u * 0.8))
 	D.ribbon(c, g.A.fx["strip-silk"], pts, ws, cols, -g.time * 40.0)
 	D.light(g, head, 13.0 if long else 9.0, FIVE[s.col], 0.5)

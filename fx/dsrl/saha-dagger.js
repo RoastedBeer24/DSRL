@@ -1,28 +1,25 @@
-// 사하 던지는 단검: 곧게 날아가는 가는 단검. 오른쪽이 진행 방향. 흰 심지의 금빛 날, 짧은 손잡이, 뒤로 옅은 꼬리.
-import { fit, WHITE } from "../../core/index.js";
-
+// 사하 던지는 단검: 휘어진 사막 단검. 오른쪽(날 끝)이 진행 방향. 흰 날등과 금빛 배, 붉은 손잡이, 고리 달린 끝. 반짝임이 날을 타고 흐른다. 2배 밀도.
+import { fit, WHITE, clamp } from "../../core/index.js";
+import { fillPoly } from "./lib/sdf.js";
 export const meta = {
-  name: "DSRL saha dagger", desc: "A thin thrown dagger of golden light with a white edge, a small guard and a short fading trail.",
-  tags: ["dsrl", "projectile", "loop"],
-  size: [32, 14], origin: [18, 6], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#5a2e0a", "#c0761a", "#ffc24a", "#fff0c0", "#ffffff"], seed: 1 },
+  name: "DSRL saha dagger", desc: "A curved desert throwing dagger, point first to the right: pale edge, golden belly, small guard, red wrapped grip with a ring pommel, a glint running down the blade and sandy speed lines.",
+  tags: ["dsrl", "projectile", "loop"], size: [64, 28], origin: [36, 14], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
+  options: { palette: ["#8a3a14", "#d88a20", "#ffd060", "#fff4d0", "#d83a2a"] },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
-
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), k = t / meta.duration, glint = Math.round(2 * (0.5 - 0.5 * Math.cos(k * Math.PI * 2)));
-  paint(p, -9, -3, 7, 3, (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), ay = Math.abs(yi);
-    // 날: 가운데 줄은 흰 심지, 위아래 줄은 금빛. 끝은 한 줄로 뾰족하다
-    if (xi >= 0 && xi <= 6) {
-      if (yi === 0) return [xi <= 2 + glint ? WHITE : C[3], 1];
-      if (ay === 1 && xi <= 4) return [C[2], 1];
-      return;
-    }
-    if (xi === -1) return ay <= 2 ? [ay === 2 ? C[1] : C[2], 1] : null;   // 코등이
-    if (xi >= -4) return yi === 0 ? [C[1], 1] : null;                     // 손잡이
-    if (yi !== 0) return;                                                  // 꼬리
-    const q = (-xi - 5) / 4;
-    return [C[2], Math.max(0, 0.55 - q * 0.5)];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  for (const [y0, L, w] of [[-3, 18, 1.1], [3.5, 14, 0.9]]) p.each(-34, y0 - 2, -8, y0 + 2, (x, y, sx, sy) => {
+    const u = clamp((-10 - x) / L); if (x < -10 && u < 1 && Math.abs(y - y0) < w * (1 - u)) p.blendPx(sx, sy, C[2], 0.75 * (1 - u));
   });
+  // 손잡이와 고리
+  p.each(-22, -5, -1, 5, (x, y, sx, sy) => {
+    const r = Math.abs(Math.hypot(x + 17, y) - 2.7); if (r < 1) p.blendPx(sx, sy, C[2], Math.min(1, (1 - r) * 3));
+    if (x > -14 && x < -2 && Math.abs(y) < 1.8) p.blendPx(sx, sy, (((x + y) % 4) + 4) % 4 < 1.4 ? C[0] : C[4], 1);
+  });
+  // 휘어진 날: 아래로 배가 부르고 끝이 살짝 들린다
+  fillPoly(p, [[-1, -3], [9, -3], [17, -4], [25, -6.5], [19, 0.5], [12, 4], [5, 4.4], [-1, 3]], (d, x, y) => {
+    if (Math.abs(x - y * 0.5 - 26 * k) < 1.5) return WHITE;
+    return d < 1 ? (y > 0 || x > 18 ? C[3] : C[1]) : y > 0.6 ? C[3] : C[2];
+  });
+  fillPoly(p, [[-3, -5.6], [-0.4, -5.6], [0.8, 0], [-0.4, 5.6], [-3, 5.6]], (d) => (d < 0.8 ? C[1] : C[2]));
 }

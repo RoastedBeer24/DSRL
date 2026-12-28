@@ -520,13 +520,26 @@ func _draw_gate(c: CanvasItem, g, p) -> void:
 	_img(c, "gate", cx, cy, sc, Color(1, 1, 1, a))
 	for i in 4: _img(c, ["cloud-a", "cloud-b", "cloud-b", "cloud-a"][i], cx + [-78.0, -40.0, 44.0, 80.0][i] + sin(g.time + i * 2.0) * 3.0, cy + 74.0 + (i % 2) * 5.0, 0.5, Color(1, 1, 1, 0.9 * a))
 
+## 구슬을 꿴 실: 느슨하게 처져 흔들리고, 빛이 실을 타고 흐른다
+func _draw_thread(c: CanvasItem, a: Vector2, b: Vector2, t: float) -> void:
+	var nr: Vector2 = (b - a).orthogonal().normalized()
+	var sag: float = (3.4 + 0.8 * sin(t * 9.0 + a.y * 0.05)) * clampf(a.distance_to(b) / 16.0, 0.3, 1.0)
+	var pts := PackedVector2Array()
+	for i in 9:
+		var u: float = i / 8.0
+		pts.append(a.lerp(b, u) + nr * sag * 4.0 * u * (1.0 - u))
+	c.draw_polyline(pts, Color(GOLD, 0.35), 1.8, true)
+	c.draw_polyline(pts, Color(LIGHT, 0.9), 0.7, true)
+	var q: Vector2 = pts[int(fposmod(t * 14.0 + a.x, 9.0))]
+	c.draw_circle(q, 0.9, Color(1, 1, 1, 0.9))
+
 ## 기체 아래: 뜰의 금 고리, 시(구름·비·벼락·달), 구슬을 꿴 실
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	for l in k.links:
 		var a := Vector2(l[0].x, l[0].y)
 		var b := Vector2(l[1].x, l[1].y)
-		if a.distance_to(b) < 46.0: c.draw_line(a, b, Color(GOLD, 0.55), 0.7, true)
+		if a.distance_to(b) < 46.0: _draw_thread(c, a, b, g.time)
 	if k.yr > 3.0: _draw_yard(c, g, p)
 	elif k.spent: c.draw_arc(Vector2(p.x, p.y), 17.0, UP, UP + TAU * k.yard, 32, Color(GOLD, 0.45), 1.0, true)   # 뜰이 다시 차는 중
 	_draw_poem(c, g, p)

@@ -127,9 +127,11 @@ func init(g, p) -> void:
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
 		var a: float = s.get("alpha", 1.0)
-		if tr.size() > 1 and s.sp > 0.0: D.streak(c, tr[1], Vector2(s.x, s.y), VIOLET, 0.55 * a, 1.4 * sc)
+		if tr.size() > 1 and s.sp > 0.0: 
+			D.streak(c, tr[-1], Vector2(s.x, s.y), VIOLET, 0.8 * a, 2.6 * sc)
+			D.streak(c, tr[1], Vector2(s.x, s.y), PGOLD, 0.7 * a, 1.2 * sc)
 		var sh = fxs.get("astreap-glyph")
-		if sh: D.fx_frame(c, sh, D.loop_frame(g, sh, s.seed), s.x, s.y, 0.8 * sc, Color(1, 1, 1, a))
+		if sh: D.fx_frame(c, sh, D.loop_frame(g, sh, s.seed), s.x, s.y, 0.72 * sc, Color(1, 1, 1, a))
 		else: c.draw_circle(Vector2(s.x, s.y), 2.0 * sc, PGOLD)
 	k.draw_mark = func(c, s):
 		var sh = fxs.get("astreap-bookmark")

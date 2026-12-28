@@ -1,47 +1,27 @@
-// 아스트레아 별 글자(반복): 금빛 흰 심지의 네 갈래 별(세로 빛살이 길다)이 반짝이고, 둘레를 보랏빛 작은 글자 획 셋이
-// 천천히 돈다(별자리 자수의 바늘땀처럼). 바깥은 옅은 남보라 번짐. 중심은 판정점. 0.4초 반복.
-import { fit, WHITE, clamp, mix } from "../../core/index.js";
-import { hd } from "./lib/hd.js";
-
+// 아스트레아 별 글자(반복): 네 갈래로 뾰족한 금빛 별. 세로 빛살이 길고 숨 쉬듯 반짝인다. 둘레를 보랏빛 글자 획 셋이 돈다. 중심은 판정점.
+import { fit, WHITE, TAU } from "../../core/index.js";
 export const meta = {
-  name: "DSRL astrea star glyph", desc: "A small four-point star with a white-gold core and long vertical rays, twinkling, with three tiny violet glyph strokes slowly orbiting it and a soft indigo halo.",
-  tags: ["dsrl", "library", "star", "projectile", "loop"],
-  size: [48, 48], density: 2, origin: [24, 24], duration: 0.4, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#3a3090", "#8a6ae0", "#c8b8ff", "#ffd060", "#fff0b0"] },
+  name: "DSRL astrea star glyph", desc: "A crisp four-point gold star with long vertical rays and a white heart, twinkling, ringed by three small violet calligraphy strokes orbiting it.",
+  tags: ["dsrl", "library", "star", "projectile", "loop"], size: [56, 56], density: 2, origin: [28, 28], duration: 0.4, loop: true, fps: 20, bg: "dark",
+  options: { palette: ["#4a3ab0", "#9a78f0", "#d8c8ff", "#ffc84a", "#fff2b8"] },
 };
-
-// 작은 글자 획 (2~3 칸): 룬 같은 꺾쇠·점·막대
-const STROKES = [[[0, 0], [1, 0], [1, 1]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 1], [2, 0]]];
-
+const star = (x, y, L, S) => Math.sqrt(Math.abs(y) / L) + Math.sqrt(Math.abs(x) / S);     // 안으로 휜 네 갈래 별 (1 이 가장자리)
 export function draw(p, t, o) {
-  p = hd(p);
-  const C = fit(o.palette, 5), ph = (t / meta.duration) * Math.PI * 2;
-  const tw = 0.5 + 0.5 * Math.sin(ph);
-  // 번짐 (부드러운 원)
-  p.each(-7, -7, 7, 7, (x, y, sx, sy) => {
-    const d = Math.hypot(x + 0.5, y + 0.5);
-    if (d > 6.5) return;
-    p.blendPx(sx, sy, C[0], 0.35 * (1 - d / 6.5));
+  const C = fit(o.palette, 5), k = t / meta.duration, tw = 0.5 + 0.5 * Math.sin(k * TAU);
+  // 글자 획 셋: 붓으로 그은 짧은 호. 끝이 가늘다
+  for (let i = 0; i < 3; i++) {
+    const a0 = (k + i) * (TAU / 3);
+    p.each(-22, -22, 22, 22, (x, y, sx, sy) => {
+      let d = Math.atan2(y, x) - a0; d -= Math.round(d / TAU) * TAU;
+      const u = (d + 0.42) / 0.84; if (u < 0 || u > 1) return;
+      const w = 2.1 * Math.sin(u * Math.PI) ** 0.7 * (0.55 + 0.45 * u), e = Math.abs(Math.hypot(x, y) - 16 - 1.6 * (u - 0.5) * (i - 1));
+      if (e < w) p.blendPx(sx, sy, e < w * 0.5 ? C[2] : C[1], Math.min(1, (w - e) * 2));
+    });
+  }
+  const L = 21 + 5 * tw, S = 13 + 3 * tw;
+  p.each(-20, -27, 20, 27, (x, y, sx, sy) => {
+    const e = star(x, y, L, S), d = star((x + y) * 0.7071, (x - y) * 0.7071, 8, 8);
+    const m = Math.min(e, d); if (m > 1.04) return;
+    p.blendPx(sx, sy, e < 0.62 ? WHITE : e < 0.8 ? C[4] : C[3], Math.min(1, (1.04 - m) * 9));
   });
-  // 빛살: 세로가 길고(별의 사서) 가로는 짧다. 대각은 아주 짧게
-  const L = 5 + 2 * tw, S = 3 + tw;
-  for (let i = 1; i <= L; i++) {
-    const a = 1 - i / (L + 1);
-    const c = i < 2 ? WHITE : i < 3 ? C[4] : C[3];
-    p.blend(0, -i, c, a); p.blend(0, i, c, a * 0.9);
-  }
-  for (let i = 1; i <= S; i++) {
-    const a = 1 - i / (S + 1);
-    const c = i < 2 ? C[4] : C[2];
-    p.blend(-i, 0, c, a); p.blend(i, 0, c, a);
-  }
-  for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) p.blend(dx, dy, C[3], 0.55 + 0.3 * tw);
-  // 심지
-  p.blend(0, 0, WHITE, 1);
-  // 둘레를 도는 보랏빛 글자 획 셋
-  for (let k = 0; k < 3; k++) {
-    const a = ph * 0.5 + k * (Math.PI * 2 / 3);
-    const cx = Math.round(Math.cos(a) * 7.5), cy = Math.round(Math.sin(a) * 7.5);
-    for (const [dx, dy] of STROKES[k]) p.blend(cx + dx - 1, cy + dy, mix(C[1], C[2], 0.4 + 0.3 * Math.sin(ph + k)), 0.85);
-  }
 }

@@ -1,0 +1,5 @@
+{
+  "rivetta-tracer-gold": {"from": "rivetta-tracer", "opts": {"palette": ["#8a5a10", "#ffc030", "#ffe890", "#fffbe0", "#ffffff"]}},
+  "rivetta-tracer-red": {"from": "rivetta-tracer", "opts": {"palette": ["#7a1018", "#f03a34", "#ff9a78", "#ffe8dc", "#ffffff"]}},
+  "ouro-breath-pale": {"from": "ouro-breath", "opts": {"palette": ["#4a6a9a", "#9cc8f0", "#e0f0ff", "#ffffff", "#ffffff"]}}
+}
