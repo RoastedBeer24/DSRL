@@ -238,6 +238,7 @@ main.gd (Control, 창 전체)
 | UI 틀·아이콘 | 틀은 `assets/ui/frame-*.png` 와 `frames.json`(9칸 분할 여백·늘림), 그리는 곳은 `ui.gd` 의 `nine`·`panel`·`button`. 아이콘은 `assets/ui/<이름>.png` 를 이름으로 불러 쓴다(`assets.icons`). 버스트 버튼 아이콘은 `icon-burst-<캐릭터 id>.png`, 설정 탭은 `tab-*.png` |
 | 화면 배치·배율 | `game/main.gd` 의 `layout()` |
 | 키 기본값·저장 항목 | `game/core/save.gd` |
+| 저장 보호 | `game/core/save.gd`. `flush()` 는 `save.tmp` 에 다 쓰고 확인한 뒤 `save.json` 과 바꿔치기한다. 켤 때와 5분마다 온전한 저장을 `save.bak` 으로 남긴다. 켤 때 `save.json` → `save.tmp` → `save.bak` 차례로 온전한 것을 읽고, 깨진 파일은 `save-broken.json` 으로 남긴다. 되살렸으면 `note` 를 제목 화면이 띄운다 |
 | 설정 항목 | `game/scenes/settings.gd` 의 `_items()` |
 | 회상록 | `game/scenes/memoir.gd`. 본 이야기는 `save.d.seen`(줄 id), 들은 곡은 `save.d.heard`(`sound.gd` 의 `music()` 이 적는다). 구역·보스·곡 목록은 콘텐츠에서 뽑으므로 새로 넣어도 고칠 것이 없다 |
 | 스킨 추가 | `game/content/shop.gd` 의 `ITEMS` 에 `{"id", "kind": "skin", "char", "name"(풀네임), "asset", "color", "cutin": [어두운, 중간, 밝은]}` 한 줄. 그림은 `assets/characters/skins/<asset>-sheet.png/.json`(기본 시트와 같은 칸 구성), `-portrait-<표정>.png`(기본과 같은 표정 이름), `-cutin.png`(+ `.json`). 그림이 없어도 기본 그림으로 돈다. 상점·콘솔·장착·코옵은 목록을 그대로 쓴다 |
