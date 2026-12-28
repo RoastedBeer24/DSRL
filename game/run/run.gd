@@ -167,6 +167,9 @@ class Player:
 	var mom_t := 0.0               # '기세': 대시가 끝난 뒤 피해가 느는 남은 시간
 	var name := ""
 	var env_fast := 0.0            # 마법 고리를 지난 뒤 공격이 빨라진 남은 시간 (envs.gd)
+	var env_dash := 0.0            # 충전 발판을 밟은 뒤 대시가 빨리 차는 남은 시간 (envs.gd)
+	var env_hot := false           # 용의 숨길 안에 있다: 주는 피해가 커진다 (envs.gd)
+	var env_ice := 0.0             # 얼음길 위에 있다: 미끄러지는 정도 (envs.gd)
 	var bub := false               # 물거품에 싸였다: 탄 하나를 대신 맞는다 (envs.gd. 웨이브가 끝나면 터진다)
 	var cm := {"dash_cd": 1.0, "slow": 1.0, "charge": 1.0, "inv": 0.0}   # 저주가 거는 배율 (강화 배율 mods 와 따로 둔다: 섞으면 카드가 저주를 덮어쓴다)
 	var curses: Array = []         # 받은 저주 id (갈림길의 위험한 거래. 그 판 끝까지)
@@ -748,7 +751,7 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 	var mvx := 0.0
 	p.inv = max(0.0, p.inv - dt)
 	p.contact_t = max(0.0, p.contact_t - dt)
-	p.dash_cd = max(0.0, p.dash_cd - dt)
+	p.dash_cd = max(0.0, p.dash_cd - dt * (C.ENV.pad.rate if p.env_dash > 0.0 else 1.0))
 	if p.local and not dead:
 		var px := p.x
 		_ctrl_zone(p)
@@ -767,10 +770,11 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 			var ay: float = mv.y
 			var foc: bool = ctrl.focus and not p.deny_focus
 			var sp: float = (st.focus_speed if foc else st.speed) * p.zone_sp * p.kit_sp * p.mods.spd * p.cm.slow
-			if ice > 0.0:
+			var icy: float = maxf(ice, p.env_ice)
+			if icy > 0.0:
 				# 얼음 바닥: 원하는 속도로 천천히 따라가 미끄러진다. 저속(집중) 중에는 잘 멈춘다
 				var want: Vector2 = Vector2(ax, ay) * sp + ctrl.drag * p.zone_sp / dt
-				var grip: float = lerp(30.0, C.ICE.grip_focus if foc else C.ICE.grip, ice)
+				var grip: float = lerp(30.0, C.ICE.grip_focus if foc else C.ICE.grip, icy)
 				p.vel = p.vel.lerp(want, min(1.0, dt * grip))
 				p.x = clamp(p.x + p.vel.x * dt, 8.0, W - 8.0)
 				p.y = clamp(p.y + p.vel.y * dt, 20.0, floor_y() - C.SPRITE_H * 0.45)
@@ -841,6 +845,7 @@ func _ctrl_zone(p: Player) -> void:
 	for z in env_pull:
 		var pv: Vector2 = z[0] - Vector2(p.x, p.y)
 		if pv.length() < z[1] and pv.length() > 5.0: p.zone_push += pv.normalized() * z[2]
+	Envs.ctrl(self, p)
 	_frost_step(p)
 
 ## 서리 누적 (보스의 frost 페이즈, 로키): 가만히 있으면 몸에 서리가 쌓여 느려지고, 움직이면 녹는다. 대시하면 한 번에 많이 털린다.
@@ -1343,6 +1348,7 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		var m: Dictionary = players[owner].mods
 		k = m.dmg
 		if src == "sub": k *= m.sub
+		if players[owner].env_hot: k *= C.ENV.updraft.dmg   # 용의 숨길
 		elif src == "burst": k *= m.burst
 		if e.hp < e.mx * m.fin_th: k *= 1.0 + m.finish
 		if e.boss: k *= 1.0 + m.boss

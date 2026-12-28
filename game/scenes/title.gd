@@ -46,6 +46,10 @@ func _init(a) -> void:
 	app.snd.duck(false)
 	app.backdrop = Color("221030")
 	app.queue_redraw()
+	if app.save.note != "":      # 켤 때 저장을 되살렸다 (save.gd)
+		_say(app.save.note)
+		msg_t = 7.0
+		app.save.note = ""
 
 ## 메뉴 줄. 줄이 여섯 개(PC: 끝내기까지)면 간격을 조금 줄여 아래 안내 글자 자리를 남긴다
 func _row(i: int) -> Rect2:

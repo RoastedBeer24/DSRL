@@ -743,6 +743,9 @@ func test(cmd: String) -> void:
 			g.wave_t = 0.0
 		var wy when wy.begins_with("ways-"):   # 다음 갈림길에 이 길들만 (예: ways-forge+trade+rift)
 			g.set_meta("ways", Array(wy.trim_prefix("ways-").split("+")))
+		var ek when ek.begins_with("env-"):   # 지금 구역의 기믹 하나를 바로 낸다 (예: env-cog. 이름은 content/envs.gd SIDE)
+			var kn: String = ek.trim_prefix("env-")
+			if g.env.ks.has(kn): preload("res://game/content/envs.gd")._make(g, kn, g.env.ks[kn])
 		"envtouch":   # 구역 환경의 물건들을 기체 자리로 옮긴다 (쏘아 맞히는 주머니는 바로 터뜨린다)
 			for it in g.env.get("items", []):
 				if it.k == "spot": preload("res://game/content/envs.gd")._ev(g, it, "lock", [g.me.x, g.me.y])

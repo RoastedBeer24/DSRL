@@ -2,11 +2,12 @@
 import { clamp, mix, hex, WHITE, TAU } from "../../core/index.js";
 export const meta = {
   name: "DSRL strip-draft", desc: "An updraft weave: long wind streaks, thin steam and soft chevrons pointing along +x, minty white. Tiles along x.",
-  tags: ["dsrl", "strip"], size: [256, 108], origin: [128, 54], duration: 0.05, loop: true, fps: 20, bg: "dark", density: 2, options: {},
+  tags: ["dsrl", "strip"], size: [256, 108], origin: [128, 54], duration: 0.05, loop: true, fps: 20, bg: "dark", density: 2,
+  options: { palette: ["#5ad8c0", "#d8fff2"] },
 };
-const A = hex("#5ad8c0"), B = hex("#d8fff2");
 const h1 = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-export function draw(p) {
+export function draw(p, t, o) {
+  const [A, B] = o.palette.map(hex);
   p.each(-128, -54, 128, 54, (x, y, sx, sy) => {
     const u = (x + 128) / 256, v = (y + 0.5) / 54, av = Math.abs(v), edge = clamp((1 - av) * 5);
     const steam = 0.5 + 0.25 * Math.sin(u * TAU * 2 + v * 3) + 0.25 * Math.sin(u * TAU * 3 - v * 5 + 1.4);

@@ -1,4 +1,5 @@
 # 웨이브 측정: 화면 없이 봇이 웨이브만 상대한다 (중간보스·보스 없음, 강화 없음). 배치·구역 환경 기믹의 난이도를 볼 때 쓴다.
+# 환경 변수 DSRL_REACT=0.25: 0.25초마다 한 번만 마음을 바꾸는 서툰 봇 (구역끼리 난이도를 견줄 때)
 # 쓰는 법: godot --headless --path . -s scripts/wave-sim.gd -- zone <캐릭터> <시드 수> <구역 0~2> [세계 id,...] [noenv]
 #            세계마다 웨이브 7무리를 통째로 (걸린 시간·맞은 수·처치·놓친 수·최대 탄)
 #          godot ... -- one <캐릭터> <시드 수> <구역 0~2> [배치 이름 일부]      배치 하나씩 (체력 합·걸린 시간·맞은 수·놓친 수)
@@ -68,7 +69,7 @@ func _go(ch: String, w, zone: int, seed_: int, list: Array) -> Dictionary:
 	g.boss = null
 	g.begin_zone()
 	g.world = w
-	if g.get("env") != null: g.env = {"id": "" if noenv else w.id, "t": 0.0, "next": 0.0, "on": false, "items": [], "n": 0}
+	g.no_env = noenv
 	g.queue = list.duplicate()
 	if list.is_empty(): g.queue = Content.pick_waves(g.rng, w.id, 7)
 	g.mid_done = true
@@ -96,5 +97,15 @@ func _go(ch: String, w, zone: int, seed_: int, list: Array) -> Dictionary:
 	S.miss = S.n - S.kills
 	return S
 
+## 환경 변수 DSRL_REACT=0.25 처럼 주면 그만큼(초)마다 한 번만 마음을 바꾸는 서툰 봇 (사람의 반응에 가깝다. 기본은 매 걸음)
+var react := float(OS.get_environment("DSRL_REACT")) if OS.get_environment("DSRL_REACT") != "" else 0.0
+var _next := 0.0
+var _last := {}
+
 func _bot(g, p) -> Dictionary:
-	return Bot.decide(g, p)
+	if react > 0.0 and g.time < _next and g.time > _next - react and not _last.is_empty():
+		_last.dash = false
+		return _last
+	_next = g.time + react
+	_last = Bot.decide(g, p)
+	return _last

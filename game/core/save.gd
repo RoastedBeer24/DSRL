@@ -1,8 +1,16 @@
 # 저장: 설정과 진행 상황을 user://save.json 한 파일에 둔다.
+# 쓰는 도중에 꺼져도 잃지 않도록 새 파일(TMP)에 다 쓴 뒤 바꿔치기하고, 지난 저장(BAK)을 하나 남긴다.
+# 읽을 때는 PATH → TMP → BAK 차례로 온전한 것을 쓴다. 셋 다 못 읽으면 깨진 파일을 BROKEN 으로 남겨 두고 새로 시작한다.
 extends RefCounted
 
 const PATH := "user://save.json"
+const TMP := "user://save.tmp"
+const BAK := "user://save.bak"
+const BROKEN := "user://save-broken.json"
+const BAK_GAP := 300000      # 켜 둔 동안 지난 저장을 새로 남기는 간격 (밀리초)
 var d := {}
+var note := ""               # 저장을 되살렸을 때 제목 화면에 띄울 말
+var _bak_ms := 0
 
 static func defaults() -> Dictionary:
 	return {
@@ -45,13 +53,41 @@ static func defaults() -> Dictionary:
 
 func _init() -> void:
 	d = defaults()
-	if FileAccess.file_exists(PATH):
-		var j = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-		if j is Dictionary: _merge(d, j)
+	_load()
 	if d.device == "":
 		d.device = "%08x%08x" % [randi(), randi()]
 		if d["name"] == "": d["name"] = "여우 %03d" % (randi() % 1000)
 		flush()
+
+func _load() -> void:
+	var any := false
+	for p in [PATH, TMP, BAK]:
+		if not FileAccess.file_exists(p): continue
+		any = true
+		var j = _parse(FileAccess.get_file_as_string(p))
+		if j == null: continue
+		_merge(d, j)
+		if p == PATH: _backup()
+		else:
+			# 바꿔치기하던 틈에 꺼졌으면 PATH 만 없고 TMP 가 가장 새것이다. 잃은 것이 없으므로 알리지 않는다
+			if FileAccess.file_exists(PATH): DirAccess.copy_absolute(PATH, BROKEN)
+			if p == BAK: note = "저장 파일이 깨져 지난 저장으로 되살렸습니다"
+			flush()
+		return
+	if any:
+		if FileAccess.file_exists(PATH): DirAccess.copy_absolute(PATH, BROKEN)
+		note = "저장 파일을 읽지 못해 새로 시작합니다"
+
+## 온전한 저장이면 Dictionary, 아니면 null
+static func _parse(t: String):
+	if t.strip_edges() == "": return null
+	var js := JSON.new()
+	return js.data if js.parse(t) == OK and js.data is Dictionary and not js.data.is_empty() else null
+
+## 온전한 PATH 를 BAK 으로 남긴다. BAK 도 다 쓴 뒤 바꿔치기한다
+func _backup() -> void:
+	if DirAccess.copy_absolute(PATH, BAK + ".new") == OK: DirAccess.rename_absolute(BAK + ".new", BAK)
+	_bak_ms = Time.get_ticks_msec()
 
 # 저장 파일에 없는 새 항목은 기본값을 쓴다
 func _merge(base: Dictionary, over: Dictionary) -> void:
@@ -69,8 +105,17 @@ func _merge(base: Dictionary, over: Dictionary) -> void:
 		if bk.burst == [KEY_X, KEY_SPACE]: bk.burst = [KEY_R, KEY_SPACE]
 
 func flush() -> void:
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(d))
+	var s := JSON.stringify(d)
+	var f := FileAccess.open(TMP, FileAccess.WRITE)
+	if f == null: return
+	f.store_string(s)
+	var ok := f.get_error() == OK
+	f.close()
+	# 저장 공간이 모자라면 덜 써질 수 있다. 그대로 써졌을 때만 바꾼다
+	if not ok or FileAccess.get_file_as_string(TMP) != s:
+		DirAccess.remove_absolute(TMP)
+		return
+	if DirAccess.rename_absolute(TMP, PATH) == OK and Time.get_ticks_msec() - _bak_ms > BAK_GAP: _backup()
 
 func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
@@ -78,8 +123,10 @@ func reset_progress() -> void:
 	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
 	d.cards = {}; d.rush_rec = {}; d.stats = {}
 	flush()
+	_backup()      # 지운 진행이 나중에 되살아나지 않게 한다
 
 func reset_all() -> void:
 	var dev: String = d.device
 	d = defaults(); d.device = dev; d["name"] = "여우 %03d" % (randi() % 1000)
 	flush()
+	_backup()
