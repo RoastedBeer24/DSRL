@@ -64,7 +64,7 @@ func _init(a, run) -> void:
 	g.on("midWarn", func(_a, _b): snd.play("warn"))
 	g.on("bossSpawn", func(e, _b):
 		_codex(e.def.id, "met")
-		bf = {"id": e.def.id, "hit": false, "burst": false, "dash": false, "t0": g.time}
+		bf = {"id": e.def.id, "hit": false, "burst": false, "dash": false, "t0": g.time, "ph_hit": false, "burst_t": -99.0, "said": {}}
 		# 중간보스: 전용 곡은 없다. 구역 곡을 그대로 두고 이름표를 띄운 뒤 짧은 대화
 		if e.def.get("mid", false):
 			mid_card = {"def": e.def, "t": 0.0}
@@ -83,13 +83,16 @@ func _init(a, run) -> void:
 		g.add_fx("burst", e.x, e.y)
 		if coop: return
 		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx, _downs())
-		if ls.size() > 0:
-			banner = {"lines": ls, "i": -1, "t": 0.0, "boss": e.def}
-			_banner_next())
+		_say(e.def, ls)
+		# 전환 대사 뒤에 이어지는 보스의 반응 (버스트로 끝낸 것이 먼저)
+		if e.last_src == "burst" or g.time - float(bf.get("burst_t", -99.0)) < C.REACT.burst: _react(e.def, "burst")
+		elif not bf.get("ph_hit", true): _react(e.def, "clean")
+		bf.ph_hit = false)
 	g.on("bossDown", func(e, _b):
 		if bf.get("id", "") == e.def.id: fights.append([e.def.id, g.time - float(bf.get("t0", g.time))])
 		# 마지막 일격: 잠깐 느려지며 빛 고리가 퍼진다 (중간보스는 짧게)
 		fin = {"x": e.x, "y": e.y, "t": 0.0, "dur": C.FINISH.time * (0.5 if e.def.get("mid", false) else 1.0)}
+		banner = null
 		_codex(e.def.id, "down")
 		_badges(e.def.id)
 		snd.play("boom")
@@ -101,17 +104,26 @@ func _init(a, run) -> void:
 	g.on("playerHit", func(p, _b):
 		if p.local:
 			bf.hit = true
+			bf.ph_hit = true
 			_vibrate(C.DANGER.vib_hit)
+			if g.lives == 1 and g.boss != null and g.boss.state in ["fight", "shift"]: _react(g.boss.def, "last")
 		snd.play("hurt"))
 	g.on("ward", func(p, _b):
-		if p.local: bf.hit = true
+		if p.local:
+			bf.hit = true
+			bf.ph_hit = true
 		snd.play("powerup"))
-	g.on("bub", func(p, _b): if p.local: bf.hit = true)   # 물거품이 대신 맞아도 배지에서는 맞은 것 (결계와 같다)
+	g.on("bub", func(p, _b):
+		if p.local:
+			bf.hit = true
+			bf.ph_hit = true)   # 물거품이 대신 맞아도 배지에서는 맞은 것 (결계와 같다)
 	g.on("playerDown", func(_a, _b):
 		snd.play("boom")
 		snd.music(""))
 	g.on("burst", func(p, _b):
-		if p.local: bf.burst = true
+		if p.local:
+			bf.burst = true
+			bf.burst_t = g.time
 		snd.play("burst")
 		# 컷인은 내 화면에서 내 버스트에만 (코옵의 상대 버스트는 소리만)
 		if p.local:
@@ -232,6 +244,23 @@ func _queue_story(e, kind: String, done: Callable) -> bool:
 	if app.save.d.dialogue.skip_seen and ls.all(func(l): return app.save.d.seen.has(l.id)): return false
 	story_q = {"t": C.STORY_DELAY, "lines": Dialogue.speakers(app, ls, e.def), "boss": e.def, "done": done}
 	return true
+
+## 싸움을 멈추지 않고 지나가는 말. 이미 나오는 말이 있으면 그 뒤에 잇는다
+func _say(boss: Dictionary, ls: Array) -> void:
+	if ls.is_empty(): return
+	if banner != null and banner.boss.id == boss.id and not str(ls[0].id).contains("-shift"):
+		banner.lines = banner.lines + ls
+		return
+	banner = {"lines": ls, "i": -1, "t": 0.0, "boss": boss}
+	_banner_next()
+
+## 싸움 중 보스의 반응 (Story.REACTS). 한 보스전에서 상황마다 한 번. 코옵에서는 나오지 않는다
+func _react(boss: Dictionary, kind: String) -> void:
+	if coop or no_story or bf.get("said", {}).has(kind): return
+	var ls: Array = Story.react(g.me.def.id, boss.id, kind)
+	if ls.is_empty() or (app.save.d.dialogue.skip_seen and app.save.d.seen.has(ls[0].id)): return
+	bf.said[kind] = true
+	_say(boss, ls)
 
 ## 페이즈 전환 한마디를 다음 줄로. 다 했으면 지운다
 func _banner_next() -> void:
@@ -719,6 +748,7 @@ func test(cmd: String) -> void:
 				var mk: Array = g.phase_marks(g.boss.def)
 				var i: int = min(int(cmd.substr(2)), mk.size() - 1)
 				g.boss.hp = g.boss.mx * (1.0 - mk[i] - 0.01)
+		"react-clean", "react-last", "react-burst": if g.boss: _react(g.boss.def, cmd.trim_prefix("react-"))   # 보스의 반응을 바로 띄운다
 		"bosshold": g.boss_hold = true   # 보스가 피해를 입지 않는다 (페이즈 패턴을 오래 볼 때)
 		"low":   # 보스 체력을 마지막 페이즈의 바닥(8%)으로
 			if g.boss: g.boss.hp = g.boss.mx * 0.08

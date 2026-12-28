@@ -167,6 +167,7 @@ main.gd (Control, 창 전체)
 - 말하는 이: `dialogue.gd` 의 `speakers()` 가(플레이와 회상록이 함께 쓴다) 줄마다 `sp`({id, name, color})를 붙인다. `who` 가 `boss` 면 그 장면의 보스, 그 밖의 id 면 `Index.find_boss`·`Index.character` 로 찾는다. `dialogue.gd` 는 오른쪽에 가장 최근에 말한 상대를 세운다.
 - `game/core/story.gd` 가 줄마다 id(`<캐릭터>-<보스>-<장면>-<번호>`, 구역 입장은 `<캐릭터>-zone-<구역>-<번호>`, 후일담은 `<캐릭터>-ending-<번호>`)와 음성 경로(`assets/voice/<id>.mp3`)를 붙인다.
 - `scenes/dialogue.gd` 는 음성 파일이 있으면 튼다. 넘기면 끊고, 자동 진행은 음성이 끝나기를 기다린다. 음량은 Voice 버스.
+  - 싸움 중 보스의 반응: `story/reacts.json` 의 `{보스: {"_" 또는 캐릭터: {clean·last·burst}}}` 를 `Story.react` 가 읽는다. 언제 말할지는 `play.gd` 의 `bossShift`·`playerHit` 이 보스전 기록 `bf`(`ph_hit`, `burst_t`, `said`)로 정하고, `_react` → `_say` 가 `banner` 에 잇는다. 시험 호출 `react-clean`·`react-last`·`react-burst`.
 - `scripts/voice-lines.py` 가 녹음 목록(`docs/voice-lines.csv`)을 만든다: id, 화자, 표정, 대사, 파일 유무.
 
 ## 자동 업데이트와 빌드

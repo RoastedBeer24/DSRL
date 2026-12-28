@@ -1348,8 +1348,8 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		var m: Dictionary = players[owner].mods
 		k = m.dmg
 		if src == "sub": k *= m.sub
-		if players[owner].env_hot: k *= C.ENV.updraft.dmg   # 용의 숨길
 		elif src == "burst": k *= m.burst
+		if players[owner].env_hot: k *= C.ENV.updraft.dmg   # 용의 숨길
 		if e.hp < e.mx * m.fin_th: k *= 1.0 + m.finish
 		if e.boss: k *= 1.0 + m.boss
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom

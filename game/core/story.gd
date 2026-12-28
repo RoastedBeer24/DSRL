@@ -11,6 +11,9 @@
 #     장면 { id, at: 구역, map: 보스 맵(없어도 됨), late: 보스가 나온 뒤의 시간대, cap: 위쪽 작은 글, when·unless: [보스…], lines }
 #     when 의 보스를 모두 쓰러뜨렸고 unless 의 보스는 하나도 쓰러뜨리지 않은 판에만 나온다
 #     줄 id 는 <캐릭터>-ending-<장면 id>-<번호>, 히든 보스는 <캐릭터>-ending-<보스>-<장면 id>-<번호>
+#   싸움 중 보스의 반응 story/reacts.json { <보스>: { "_"(모르는 사이) 또는 <캐릭터>: { clean·last·burst: { face, text } } } }
+#     clean 한 번도 안 맞고 페이즈를 넘겼다 / last 목숨이 하나 남았다 / burst 버스트로 페이즈를 끝냈다
+#     줄 id 는 <캐릭터>-<보스>-react-<상황>, 모르는 사이의 줄은 누가 듣든 같으므로 any-<보스>-react-<상황>
 # 더빙을 붙일 때는 대본을 고치지 않고 음성 파일만 넣으면 된다. 녹음 목록은 scripts/voice-lines.py 가 만든다.
 extends RefCounted
 
@@ -95,6 +98,19 @@ static func lines(char_id: String, boss_id: String, scene: String, downs: Array 
 		var alt: Array = _scene(m[k].get(boss_id, {}), scene)
 		if not alt.is_empty(): return _ids(alt, "%s-%s-%s-met-%s" % [char_id, boss_id, scene, k])
 	return _ids(_scene(_doc(char_id).get(boss_id, {}), scene), "%s-%s-%s" % [char_id, boss_id, scene], downs)
+
+const REACTS := ["clean", "last", "burst"]
+
+## 싸움 중 보스의 반응 한 줄 [줄]. 그 캐릭터에게 하는 말이 없으면 모르는 사이의 말, 그것도 없으면(중간보스) 빈 배열
+static func react(char_id: String, boss_id: String, kind: String) -> Array:
+	var b: Dictionary = _doc("reacts").get(boss_id, {})
+	var who: String = char_id if b.has(char_id) else "_"
+	if not b.get(who, {}).has(kind): return []
+	var l: Dictionary = b[who][kind].duplicate()
+	l.who = "boss"
+	l.id = "%s-%s-react-%s" % [char_id if who != "_" else "any", boss_id, kind]
+	l.voice = VOICE_DIR + l.id + ".mp3"
+	return [l]
 
 static func _scene(b: Dictionary, scene: String) -> Array:
 	if not scene.begins_with("shift"): return b.get(scene, [])
