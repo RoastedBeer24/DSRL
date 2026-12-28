@@ -88,8 +88,8 @@ static func draw(app, g, play) -> void:
 		var hint: String = ("버스트 준비 · 화면 두 번 누르기" if app.save.d.touch.double_tap else "버스트 준비") if touch else "버스트 준비 · %s" % app.inp.key_name(int(app.save.d["keys"].burst[0]))
 		ui.text(hint, C.W / 2, gy - 24, {"size": "s", "align": "center", "color": Color("ffd0e4")})
 
-	var eh: Array = Envs.hint(g)   # 구역 환경 기믹 한 줄
-	if not eh.is_empty(): ui.text(eh[0], C.W / 2, 96 if g.phase == "intro" else (40 if g.boss else 20), {"size": "s", "align": "center", "color": eh[1], "alpha": eh[2]})
+	var eh: Array = Envs.hint(g)   # 구역 환경 기믹 안내 (입장 때는 이득·손해 두 줄)
+	for i in eh.size(): ui.text(eh[i][0], C.W / 2, (94 if g.phase == "intro" else (40 if g.boss else 20)) + i * 13, {"size": "s", "align": "center", "color": eh[i][1], "alpha": eh[i][2]})
 
 	match g.phase:
 		"intro":

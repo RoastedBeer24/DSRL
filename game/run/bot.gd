@@ -3,6 +3,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Envs = preload("res://game/content/envs.gd")
 # 캐릭터마다 사람이 할 법한 자리 (보스와의 세로 거리 dy, 좌우로 흔드는 폭 sway)
 const STYLE := {"marin": {"dy": 125.0}, "saha": {"dy": 110.0}, "neji": {"sway": 30.0},
 	"luka": {"dy": 115.0}, "page": {"dy": 125.0}, "tobi": {"sway": 40.0}, "asmo": {"dy": 170.0}}
@@ -46,7 +47,7 @@ static func danger(g, pos: Vector2, hr: float) -> float:
 					var ep: Vector2 = p0 + dir * k2
 					if ep.x > 8.0 and ep.x < C.W - 8.0 and ep.y > 20.0 and ep.y < C.H - 14.0: esc = min(esc, abs(along - k2))
 				d += 60.0 + esc * 1.5
-	return d
+	return d + Envs.danger(g, pos, hr)
 
 ## 한 걸음의 조작. o: style(STYLE 의 한 칸), dash_farm(탄 사이로 적극 대시), burst(게이지가 차면 버스트, 기본 true)
 static func decide(g, p, o := {}) -> Dictionary:

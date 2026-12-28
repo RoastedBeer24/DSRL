@@ -148,21 +148,35 @@ const DEPTH := {
 # ── 강화 고르기 편의: 한 판에 다시 뽑기·제외 횟수 (심도 7 이상에서는 없음). 임시값
 const REROLL := {"reroll": 2, "banish": 1}
 
-# ── 구역 환경 기믹 (content/envs.gd). 웨이브와 보스전에 나온다. first 첫 등장, every 다음까지(초). 모두 임시값
+# ── 구역 환경 기믹 (content/envs.gd). 구역마다 이득 하나와 손해 하나가 번갈아 나온다(짝은 envs.gd 의 SIDE).
+# first 처음 켜졌을 때 이것이 나올 때까지, every 이것이 나온 뒤 다음 것까지(초), warn 알림. 모두 임시값
 const ENV := {
 	"wind_bullet": 0.75,   # 옆바람이 탄을 미는 정도 (기체를 미는 빠르기의 몇 배)
-	"youkai": {"first": 1.5, "every": 5.0, "sp": 20.0, "touch": 22.0, "lit": 1.6, "clear_sp": 170.0, "clear_t": 0.45},
-	"fantasy": {"first": 2.0, "every": 6.5, "touch": 20.0, "time": 5.0, "rate": 0.8, "life": 9.0},
-	"scifi": {"first": 1.0, "every": 9999.0, "r": 30.0, "see": 0.55, "aim": 0.8, "rest": 1.6, "n": 5, "spread": 0.5, "sp": 150.0},
-	"temple": {"first": 1.5, "every": 6.0, "sp": 30.0, "touch": 20.0},
-	"clockwork": {"first": 1.0, "every": 8.5, "warn": 1.2, "life": 6.0, "w": 54.0, "push": 48.0, "slow": 0.65},
-	"underworld": {"first": 0.0, "every": 9999.0, "chance": 0.55, "sp": 20.0, "life": 8.0, "magnet": 38.0, "pick": 13.0, "gauge": 5.0, "score": 200},
-	"desert": {"first": 2.5, "every": 7.5, "warn": 1.3, "blow": 3.4, "push": 40.0},
-	"dokkaebi": {"first": 1.5, "every": 6.5, "sp": 30.0, "gauge": 14.0, "score": 3000, "heart": 0.12},
-	"aurora": {"first": 1.5, "every": 9.0, "life": 6.5, "h": 74.0, "slow": 0.55},
+	"youkai": {"first": 1.5, "every": 4.5, "sp": 20.0, "touch": 22.0, "lit": 1.6, "clear_sp": 170.0, "clear_t": 0.45},
+	"fantasy": {"first": 2.0, "every": 5.5, "touch": 20.0, "time": 5.0, "rate": 0.8, "life": 9.0},
+	"scifi": {"first": 1.0, "every": 8.0, "life": 9.0, "r": 30.0, "see": 0.55, "aim": 0.8, "rest": 1.6, "n": 5, "spread": 0.5, "sp": 150.0},
+	"temple": {"first": 1.5, "every": 5.0, "sp": 30.0, "touch": 20.0},
+	"clockwork": {"first": 1.0, "every": 7.0, "warn": 1.2, "life": 6.0, "w": 54.0, "push": 48.0, "slow": 0.65},
+	"underworld": {"first": 1.0, "every": 2.0, "chance": 0.55, "sp": 20.0, "life": 8.0, "magnet": 38.0, "pick": 13.0, "gauge": 5.0, "score": 200},
+	"desert": {"first": 2.5, "every": 6.5, "warn": 1.3, "blow": 3.4, "push": 40.0},
+	"dokkaebi": {"first": 1.5, "every": 5.0, "sp": 30.0, "gauge": 14.0, "score": 3000, "heart": 0.12},
+	"aurora": {"first": 1.5, "every": 7.0, "life": 6.5, "h": 74.0, "slow": 0.55},
 	"dragon": {"first": 2.0, "every": 4.6, "warn": 1.3, "life": 0.8, "w": 32.0, "dps": 60.0},
-	"library": {"first": 1.0, "every": 6.0, "sp": 24.0, "w": 60.0, "h": 20.0, "n": 16},
-	"forest": {"first": 1.5, "every": 6.0, "sp": 26.0, "r": 92.0, "slow": 0.45, "time": 3.5, "dmg": 10.0},
+	"library": {"first": 1.0, "every": 5.0, "sp": 24.0, "w": 60.0, "h": 20.0, "n": 16},
+	"forest": {"first": 1.5, "every": 5.0, "sp": 26.0, "r": 92.0, "slow": 0.45, "time": 3.5, "dmg": 10.0},
+	# 위 12구역의 나머지 반쪽: 새 이득 셋(pad·mirage·updraft), 새 손해 아홉
+	"web": {"first": 1.5, "every": 5.0, "life": 7.5, "warn": 0.9, "r": 33.0, "slow": 0.5, "foe": 0.5},
+	"rune": {"first": 1.5, "every": 5.5, "wait": 2.4, "touch": 19.0, "gauge": 6.0, "arms": 6, "n": 3, "sp": 92.0, "gap": 24.0, "far": 64.0},
+	"pad": {"first": 1.5, "every": 6.0, "life": 9.0, "r": 24.0, "stand": 1.0, "time": 5.0, "rate": 2.0},   # rate: 대시 대기가 줄어드는 빠르기
+	"tide": {"first": 2.0, "every": 8.0, "warn": 1.6, "hold": 5.0, "y": 310.0, "slow": 0.6, "bul": 0.6},
+	"cog": {"first": 1.5, "every": 7.0, "warn": 1.7, "r": 21.0, "hit": 14.0, "sp": 105.0, "dps": 80.0},
+	"wraith": {"first": 2.0, "every": 7.0, "life": 9.0, "sp": 54.0, "touch": 13.0, "drain": 6.0, "cap": 24.0, "cut": 24.0, "bonus": 8.0},
+	"mirage": {"first": 2.0, "every": 6.0, "life": 9.0, "touch": 20.0, "time": 4.0},
+	"cracker": {"first": 1.5, "every": 5.5, "fuse": 4.2, "sp": 34.0, "n": 14, "bsp": 92.0, "r": 78.0, "up": 46.0, "dmg": 34.0},
+	"ice": {"first": 1.5, "every": 7.5, "life": 7.5, "warn": 1.0, "h": 64.0, "ice": 0.85, "fast": 1.25},
+	"updraft": {"first": 1.5, "every": 5.0, "life": 7.0, "w": 60.0, "dmg": 1.25},   # dmg: 띠 안에 있는 동안 주는 피해 배율
+	"tome": {"first": 1.5, "every": 7.0, "life": 9.0, "warn": 1.0, "r": 84.0, "shot": 1.1, "n": 3, "spread": 0.3, "sp": 84.0, "cut": 28.0},
+	"briar": {"first": 1.5, "every": 8.0, "life": 8.0, "warn": 1.2, "grow": 3.0, "w": 44.0, "top": 236.0, "back": 0.6},
 	# 최종·히든 구역 (보스전뿐)
 	"rift": {"first": 3.0, "every": 15.0, "life": 9.0, "touch": 13.0, "inv": 0.5},
 	"rift_youkai": {"first": 3.0, "every": 9.0, "sp": 18.0, "touch": 22.0, "r": 110.0, "lit": 1.2},
@@ -175,18 +189,30 @@ const ENV := {
 }
 # 보스전(중간보스·구역 보스·니힐이 연 차원)에서 달라지는 수치. 나머지는 ENV 그대로
 const ENV_BOSS := {
-	"youkai": {"first": 3.0, "every": 9.0},
-	"fantasy": {"first": 3.0, "every": 11.0},
-	"scifi": {"first": 3.0, "see": 0.75, "n": 3, "spread": 0.36, "rest": 3.0},
-	"temple": {"first": 3.0, "every": 11.0},
-	"clockwork": {"first": 3.5, "every": 14.0, "top": 190.0},     # top: 이 높이 위로는 밀어 올리지 않는다 (보스 몸에 닿지 않게)
-	"underworld": {"chance": 0.2, "part": 0.05, "gauge": 4.0, "life": 7.0},   # part: 최대 체력의 이만큼 깎일 때마다 혼 하나
-	"desert": {"first": 4.0, "every": 12.0, "push": 32.0, "blow": 3.0},
-	"dokkaebi": {"first": 3.0, "every": 11.0, "gauge": 10.0, "heart": 0.04},
-	"aurora": {"first": 3.0, "every": 14.0, "slow": 0.75},
+	"youkai": {"first": 3.0, "every": 8.0},
+	"fantasy": {"first": 3.0, "every": 9.0},
+	"scifi": {"first": 3.0, "every": 11.0, "see": 0.75, "n": 3, "spread": 0.36, "rest": 3.0},
+	"temple": {"first": 3.0, "every": 9.0},
+	"clockwork": {"first": 3.5, "every": 11.0, "top": 190.0},     # top: 이 높이 위로는 밀어 올리지 않는다 (보스 몸에 닿지 않게)
+	"underworld": {"every": 5.0, "chance": 0.2, "part": 0.05, "gauge": 4.0, "life": 7.0},   # part: 최대 체력의 이만큼 깎일 때마다 혼 하나
+	"desert": {"first": 4.0, "every": 11.0, "push": 32.0, "blow": 3.0},
+	"dokkaebi": {"first": 3.0, "every": 9.0, "gauge": 10.0, "heart": 0.04},
+	"aurora": {"first": 3.0, "every": 11.0, "slow": 0.75},
 	"dragon": {"first": 4.0, "every": 9.0},
-	"library": {"first": 3.0, "every": 11.0, "n": 14},
-	"forest": {"first": 3.0, "every": 10.0, "mist_r": 44.0, "mist_t": 4.5, "mist_slow": 0.5},
+	"library": {"first": 3.0, "every": 9.0, "n": 14},
+	"forest": {"first": 3.0, "every": 9.0, "mist_r": 44.0, "mist_t": 4.5, "mist_slow": 0.5},
+	"web": {"first": 4.0, "every": 9.0, "r": 28.0},
+	"rune": {"first": 4.0, "every": 9.0, "n": 2},
+	"pad": {"first": 3.0, "every": 10.0},
+	"tide": {"first": 4.0, "every": 11.0, "y": 336.0, "slow": 0.7},
+	"cog": {"first": 4.0, "every": 9.0, "sp": 95.0},
+	"wraith": {"first": 4.0, "every": 10.0, "sp": 46.0, "cap": 18.0},
+	"mirage": {"first": 3.0, "every": 10.0, "time": 3.0},
+	"cracker": {"first": 4.0, "every": 9.0, "n": 10, "bsp": 84.0},
+	"ice": {"first": 4.0, "every": 11.0, "h": 56.0},
+	"updraft": {"first": 3.0, "every": 10.0, "life": 6.0, "dmg": 1.2},
+	"tome": {"first": 4.0, "every": 11.0, "r": 72.0, "n": 2},
+	"briar": {"first": 4.0, "every": 12.0, "w": 34.0},
 }
 
 # 갈림길 '수수께끼의 틈': 목숨이 나올 확률, 강화와 함께 저주가 나올 확률 (나머지는 강화만. 임시값)

@@ -6,7 +6,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Envs = preload("res://game/content/envs.gd")
-const CARD := {"x": 8.0, "y": 74.0, "w": 124.0, "h": 318.0, "gap": 130.0, "map": 196.0}
+const CARD := {"x": 8.0, "y": 74.0, "w": 124.0, "h": 318.0, "gap": 130.0, "map": 160.0}
 const RAND_BTN := Rect2(55, 404, 160, 30)
 
 var app
@@ -26,7 +26,7 @@ func _init(a, play_) -> void:
 
 func _opt(w) -> Dictionary:
 	var names: Array = Content.zone_bosses(w).map(func(d): return d.name if int(app.save.d.codex.get(d.id, {}).get("met", 0)) > 0 else "???")
-	return {"world": w, "tex": load("res://assets/bg/%s-a.png" % w.id), "env": Envs.TEXT.get(w.id, ["", ""]), "bosses": names}
+	return {"world": w, "tex": load("res://assets/bg/%s-a.png" % w.id), "env": Envs.texts(w.id), "bosses": names}
 
 func _rect(i: int) -> Rect2:
 	return Rect2(CARD.x + i * CARD.gap, CARD.y, CARD.w, CARD.h)
@@ -91,10 +91,11 @@ func draw(c: CanvasItem) -> void:
 		var nm: String = ui.wrap(o.world.name, r.size.x - 12.0, "s")
 		ui.text(nm, r.get_center().x, y, {"size": "s", "align": "center", "color": Color("ffe9a0") if on else Color.WHITE, "lh": 13})
 		y += 13.0 * (nm.count("\n") + 1) + 5.0
-		ui.text(o.env[0], r.position.x + 7.0, y, {"size": "s", "color": Color("ffb07a") if Envs.HAZARD.has(o.world.id) else Color("a8f0d8")})
-		var ds: String = ui.wrap(o.env[1], r.size.x - 14.0, "s")
-		ui.text(ds, r.position.x + 7.0, y + 13.0, {"size": "s", "color": Color("d8c8e8"), "lh": 12})
-		y += 13.0 + 12.0 * (ds.count("\n") + 1) + 5.0
+		for en in o.env:   # 이득(초록)과 손해(주황)
+			var ds: String = ui.wrap(en[1], r.size.x - 14.0, "s")
+			ui.text(en[0], r.position.x + 7.0, y, {"size": "s", "color": en[2]})
+			ui.text(ds, r.position.x + 7.0, y + 12.0, {"size": "s", "color": Color("d8c8e8"), "lh": 12})
+			y += 12.0 + 12.0 * (ds.count("\n") + 1) + 4.0
 		ui.text(ui.wrap("보스 " + "·".join(o.bosses), r.size.x - 14.0, "s"), r.position.x + 7.0, y, {"size": "s", "color": Color("ff9ab0"), "lh": 12})
 	ui.button(RAND_BTN, "무작위 진입", sel == 2)
 	ui.text("둘 중 아무 데나 들어갑니다", C.W / 2, 440, {"size": "s", "align": "center", "color": Color("ffd24a") if sel == 2 else Color(0.55, 0.48, 0.65, k)})
