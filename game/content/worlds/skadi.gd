@@ -10,6 +10,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const T_CHAIN = preload("res://assets/bullets/chain-cyan.png")
 
 const COL := "b8e6ff"     # 얼음 하늘색 (보스 색, 조준선)
 const NAVY := "34489a"    # 남색 (테두리)
@@ -45,6 +46,10 @@ const K := {
 	"L2_iv": 6.4, "L2_first": 3.8, "L2_lead": 0.8, "L2_t": 0.95, "L2_bn": 6,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 덫들이 사슬로 이어져 있다. 하나가 닫히면 link 초 뒤 옆 덫이 이어 닫힌다. 아무도 안 밟아도 걸린 지 life 초 뒤 첫 덫부터 차례로.
+# 강화 2: 저격 화살이 표적을 지나 벽(옆·아래)에 한 번 튕겨 len 까지 더 난다. 튕긴 길까지 조준선(hold 초). 얼음꽃 조각은 표적과 끝에 나눠 핀다
+const SD := {"life": 3.2, "link": 0.65, "hold": 0.75, "len": 250.0, "wall": 5.0}
+
 ## 활 자리 (보스 그림의 활 손잡이: 몸 오른쪽)
 static func _bow(e) -> Vector2:
 	return Vector2(e.x + 13.0, e.y + 0.0)
@@ -61,10 +66,43 @@ static func _bloom(g, x: float, y: float, n: int, sc := 1.0) -> void:
 
 # ══ 1) 조준
 ## 조준경 하나: follow 초 동안 기체를 따라오며 조여 든다(보스 그리기가 기체 자리에 그린다) → _lock
-static func _scope(g, e, follow: float, hold: float, n: int) -> void:
+static func _scope(g, e, follow: float, hold: float, n: int, bounce := false) -> void:
 	var bw := _bow(e)
 	_marker(g, bw.x, bw.y, 0.0, follow, "x-scope")
-	P.later(g, e, follow, func(g2, e2): _lock(g2, e2, hold, n))
+	P.later(g, e, follow, func(g2, e2): _lock(g2, e2, hold, n) if not bounce else _lock_bounce(g2, e2, SD.hold, n))
+
+## 심도 강화 2 · 튕기는 저격: 표적을 꿰뚫고 벽까지 간 화살이 한 번 튕겨 되돌아 난다. 꺾인 길 전체에 조준선이 먼저 뜬다
+static func _lock_bounce(g, e, hold: float, n: int) -> void:
+	var tp = g.target_for(e.x, e.y)
+	var q := Vector2(clampf(tp.x, 8.0, g.W - 8.0), clampf(tp.y, 110.0, g.H - 8.0))
+	var b0 := _bow(e)
+	var d: Vector2 = (q - b0).normalized()
+	var m: float = SD.wall
+	# 옆벽과 아래벽 가운데 먼저 닿는 곳에서 꺾인다
+	var tx: float = 1e9 if absf(d.x) < 0.01 else ((g.W - m if d.x > 0.0 else m) - b0.x) / d.x
+	var ty: float = 1e9 if d.y < 0.01 else (g.H - m - b0.y) / d.y
+	var ln: float = minf(tx, ty)
+	var w: Vector2 = b0 + d * ln
+	var d2: Vector2 = Vector2(-d.x, d.y) if tx < ty else Vector2(d.x, -d.y)
+	var ln2: float = SD.len
+	if absf(d2.x) > 0.01: ln2 = minf(ln2, ((g.W - m if d2.x > 0.0 else m) - w.x) / d2.x)
+	if d2.y > 0.01: ln2 = minf(ln2, (g.H - m - w.y) / d2.y)
+	var a: float = d.angle()
+	var a2: float = d2.angle()
+	var fq: float = b0.distance_to(q) / K.sn_sp
+	var f1: float = ln / K.sn_sp
+	var f2: float = maxf(ln2, 10.0) / K.sn_sp
+	_marker(g, q.x, q.y, a, hold + fq, "x-lock")
+	_marker(g, w.x, w.y, a2, hold + f1, "x-sk-wall")
+	P.warn_line(g, b0.x, b0.y, a, hold, 2.0, COL, ln)
+	P.warn_line(g, w.x, w.y, a2, hold + f1, 2.0, COL, ln2)
+	P.later(g, e, hold, func(g2, e2):
+		g2.boss_attack(e2)
+		g2.efx("efx-flash-white", b0.x, b0.y, {"rot": a, "a": 0.9})
+		g2.shoot(b0.x, b0.y, a, K.sn_sp, "arrow:white", {"fuse": f1, "nopop": true, "on_fuse": func(g3, _b):
+			g3.efx("efx-flash-white", w.x, w.y, {"rot": a2, "a": 0.9})
+			g3.shoot(w.x, w.y, a2, K.sn_sp, "arrow:white", {"fuse": f2, "nopop": true, "on_fuse": func(g4, b4): _bloom(g4, b4.x, b4.y, n / 2, 0.7)})}))
+	P.later(g, e, hold + fq, func(g2, _e2): _bloom(g2, q.x, q.y, n - n / 2))
 
 ## 잠김: 그 순간의 기체 자리에 표적이 멈추고, 활에서 표적까지 조준선(hold 초) → 저격 화살이 날아와 그 자리에 꽂혀 얼음꽃
 static func _lock(g, e, hold: float, n: int) -> void:
@@ -92,7 +130,7 @@ static func phase1(g, e) -> void:
 		var nx: int = (cur + 1 + g.rng.randi() % 2) % 3
 		e.v.st = nx
 		e.v.pos = Vector2(spots[nx], 72.0 + g.rng.randf() * 12.0)
-		_scope(g, e, K.sc_follow, K.sc_hold, K.bl_n)
+		_scope(g, e, K.sc_follow, K.sc_hold, K.bl_n, g.deep(e) >= 2)
 	# 견제 사격: 저격이 꽂힌 직후 얼음 화살 부채
 	if not e.cd.has("f"): e.cd["f"] = K.fn_first
 	if P.tick(g, e, "f", K.fn_iv):
@@ -233,7 +271,10 @@ static func _traps(g, e) -> void:
 		var f = g.spawn_enemy("skaditrap", x, y, "hold", "aurora")
 		var fuse: float = K.tr_mark + K.tr_arm + K.tr_life + placed * K.tr_step
 		# life: 페이즈가 바뀌어 _trap_step 을 부르지 않아도 수명이 다하면 조용히 사라진다
+		var chain: bool = g.deep(e) >= 1
+		if chain: fuse = K.tr_mark + K.tr_arm + SD.life + placed * SD.link
 		f.v = {"by": y, "life": fuse + 0.1, "fuse": fuse}
+		if chain: g.foe_var(f, "fuse", fuse)   # 떨림(닫힐 예고)을 게스트도 똑같이 그린다
 		placed += 1
 
 ## 덫이 닫힌다: 이빨이 닫히고 얼음 가시가 튀며, tr_snap 초 맺힌 조각 고리가 퍼진다
@@ -255,6 +296,20 @@ static func _trap_step(g, e) -> void:
 			f.v.shut = true
 			f.v.life = 0.0
 			_snap(g, f.x, f.y)
+			if g.deep(e) >= 1: _link(g, f)
+
+## 심도 강화 1 · 사슬: 닫힌 덫 f 의 옆 덫(같은 때 놓인 것 가운데 다음 차례)이 link 초 뒤 이어 닫히게 당긴다. 사슬을 타고 빛이 달려간다
+static func _link(g, f) -> void:
+	var nx = null
+	for h in g.foes:
+		if h.dead or h.boss or h.key != "skaditrap" or h.v.get("shut", false) or absf(h.t - f.t) > 0.05: continue
+		if nx == null or posmod(h.id - f.id, 100000) < posmod(nx.id - f.id, 100000): nx = h
+	if nx == null: return
+	if f.t + SD.link < nx.v.fuse:
+		nx.v.life = f.t + SD.link + 0.1
+		g.foe_var(nx, "fuse", f.t + SD.link)
+	var d := Vector2(nx.x - f.x, nx.v.get("by", nx.y) - f.y)
+	_marker(g, f.x, f.y, d.angle(), SD.link, "x-sk-link", {"len": d.length()})
 
 ## 화살비: 스카디가 하늘로 화살을 쏘아 올리고, 떨어질 자리(기체 자리와 양옆) 셋에 표적과 세로 예고 → ar_t 뒤 화살 셋이 내리꽂힌다.
 ## 마지막 화살이 꽂힌 자리에서 조각 몇 개가 퍼진다
@@ -385,6 +440,7 @@ static func skadi_l2(g, e) -> void:
 
 # ══ 그리기 (보기용, 판정 없음. 호스트·게스트 각자): 늑대 졸개, 덫, 조준경(따라오는 것·잠긴 것)
 static func draw_fx(c, g, e) -> void:
+	if g.deep(e) >= 1: _draw_links(c, g)
 	_draw_traps(c, g)
 	_draw_wolves(c, g)
 	for b in g.beams:
@@ -392,6 +448,36 @@ static func draw_fx(c, g, e) -> void:
 		match b.style:
 			"x-scope": _draw_scope(c, g, e, b)
 			"x-lock": _draw_lock(c, g, b)
+			"x-sk-wall":   # 화살이 튕길 자리 (심도 강화 2)
+				var k: float = clampf(b.t / b.warn, 0.0, 1.0)
+				D.ring(c, Vector2(b.x, b.y), 12.0 - 6.0 * k, Color(COL), 0.5 + 0.5 * k)
+				D.streak(c, Vector2(b.x, b.y), Vector2(b.x, b.y) + Vector2.from_angle(b.ang) * (14.0 + 26.0 * k), Color.WHITE, 0.5 + 0.5 * k, 1.5)
+			"x-sk-link":   # 닫힌 덫에서 옆 덫으로 당겨지는 사슬 (심도 강화 1)
+				var k: float = clampf(b.t / b.warn, 0.0, 1.0)
+				var a := Vector2(b.x, b.y)
+				var z: Vector2 = a + Vector2.from_angle(b.ang) * b.len
+				_chain(c, a.lerp(z, k), z, Color(1.5, 1.5, 1.6), 1.0)
+				D.streak(c, a.lerp(z, maxf(0.0, k - 0.3)), a.lerp(z, k), Color.WHITE, 1.0, 2.0)
+				D.ring(c, z, lerpf(K.tr_r + 12.0, K.tr_r, k), Color.WHITE, 0.4 + 0.6 * k)
+
+## 사슬 한 가닥 (고리 그림을 이어 붙인다)
+static func _chain(c, a: Vector2, b: Vector2, mod: Color, k: float) -> void:
+	var L: float = a.distance_to(b)
+	if L < 4.0: return
+	c.draw_set_transform(a + D.off, (b - a).angle(), Vector2.ONE)
+	var n: int = maxi(1, int(L / 6.0))
+	for i in n: c.draw_texture_rect(T_CHAIN, Rect2((i + 0.5) * L / n - 4.0, -2.5, 8.0, 5.0), false, Color(mod, k))
+	c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+
+## 덫 사이의 사슬 (심도 강화 1): 같은 때 놓인 덫을 닫힐 차례대로 잇는다
+static func _draw_links(c, g) -> void:
+	var pv = null
+	for f in g.foes:
+		if f.dead or f.boss or f.key != "skaditrap" or f.t < K.tr_mark: continue
+		if pv != null and absf(pv.t - f.t) < 0.05:
+			var arm: float = clampf((f.t - K.tr_mark) / K.tr_arm, 0.0, 1.0)
+			_chain(c, Vector2(pv.x, pv.v.get("by", pv.y)), Vector2(f.x, f.v.get("by", f.y)), Color(0.75, 0.85, 1.0), 0.55 * arm)
+		pv = f
 
 ## 조준경 표적: 바깥 고리(남색 테 + 하늘색 심지)가 네 토막으로 돌고, 눈금 넷이 안쪽을 가리키며, 잠기면 십자선이 길게 뻗는다
 static func _reticle(c, q: Vector2, r: float, spin: float, col: Color, k: float, cross: float) -> void:

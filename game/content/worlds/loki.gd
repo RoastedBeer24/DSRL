@@ -38,6 +38,10 @@ const K := {
 	"L2_iv": 7.0, "L2_first": 4.5, "L2_t": 1.0, "L2_r": 74.0, "L2_sp": 96.0,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 가짜 그림자 하나(끊기지 않은 흰 테두리)가 진짜 손이 찍힌 뒤 beat 초 만에 진짜로 내리찍는다. 조각은 n0·n1 개, 얼음 금은 ck 갈래로 나눈다.
+# 강화 2: 빙산 둘 가운데 금이 간 쪽이 눈사태를 hold 초만 막고 무너진다. 눈사태의 예고는 warn 초로 늘리고, 무너질 칸에는 fall 초 전부터 예고가 깔린다
+const LD := {"beat": 0.8, "n0": 7, "n1": 6, "ck": 3, "warn": 2.5, "hold": 0.35, "fall": 1.3}
+
 static func _marker(g, x: float, y: float, ang: float, t: float, style: String, o := {}) -> void:
 	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL, "style": style, "noflash": true}.merged(o, true))
 
@@ -46,7 +50,7 @@ static func _rest(e) -> bool:
 
 # ══ 1) 거인의 손
 ## 진짜 손: 그림자가 짙어지다 warn 뒤에 내리찍는다 (판정은 hd_r 네모)
-static func _hand(g, e, q: Vector2, warn: float) -> void:
+static func _hand(g, e, q: Vector2, warn: float, n: int = K.hd_n, ck: int = K.ck_n) -> void:
 	var r: float = K.hd_r / 2.0
 	g.beam(q.x, q.y - r, P.DOWN, {"warn": warn, "life": K.hd_life, "width": K.hd_r, "len": K.hd_r, "color": COL, "style": "x-lk-hand", "noflash": true})
 	P.later(g, e, warn, func(g2, e2):
@@ -54,14 +58,19 @@ static func _hand(g, e, q: Vector2, warn: float) -> void:
 		g2.sfx("boom", 0.1, 0.5, true)
 		g2.shake = maxf(g2.shake, 0.25)
 		var o: float = g2.rng.randf() * TAU
-		P.ring_at(g2, q.x, q.y, K.hd_n, K.hd_sp, o, "shard:cyan", {"ghost": 0.35})
-		for i in K.ck_n:
-			g2.beam(q.x, q.y, o + 0.2 + i * TAU / K.ck_n, {"warn": K.ck_warn, "life": K.ck_life, "width": K.ck_w, "len": K.ck_len, "color": COL, "style": "x-lk-ice", "noflash": true}))
+		P.ring_at(g2, q.x, q.y, n, K.hd_sp, o, "shard:cyan", {"ghost": 0.35})
+		for i in ck:
+			g2.beam(q.x, q.y, o + 0.2 + i * TAU / ck, {"warn": K.ck_warn, "life": K.ck_life, "width": K.ck_w, "len": K.ck_len, "color": COL, "style": "x-lk-ice", "noflash": true}))
 
 ## 가짜 그림자: 속이 비고 깜빡이다 눈가루로 흩어진다 (맞지 않는다)
 static func _fake(g, e, q: Vector2, warn: float) -> void:
 	_marker(g, q.x, q.y, P.DOWN, warn, "x-lk-fake")
 	P.later(g, e, warn, func(g2, _e2): g2.efx("efx-gather-white", q.x, q.y, {"sc": 1.2, "a": 0.7}))
+
+## 심도 강화 1 · 늦은 손: 가짜인 척 비어 있던 그림자가 진짜 손이 찍힌 뒤 한 박자 만에 차올라 내리찍는다. 테두리가 끊기지 않아 가짜와 구분된다
+static func _late(g, e, q: Vector2, warn: float) -> void:
+	_marker(g, q.x, q.y, P.DOWN, warn, "x-lk-late")
+	P.later(g, e, warn, func(g2, e2): _hand(g2, e2, q, LD.beat, LD.n1, LD.ck))
 
 static func _spot(g, q: Vector2) -> Vector2:
 	return Vector2(clampf(q.x, 30.0, g.W - 30.0), clampf(q.y, 165.0, g.H - 34.0))
@@ -79,17 +88,19 @@ static func _clap(g, e, y: float) -> void:
 			for i in K.cl_n:
 				g2.shoot(g2.W / 2.0, y, s * PI / 2.0 + (float(i) / (K.cl_n - 1) - 0.5) * 2.0, K.cl_sp, "shard:cyan", {"ghost": 0.3}))
 
-static func _hands(g, e, warn: float, fakes: int) -> void:
+static func _hands(g, e, warn: float, fakes: int, late := false) -> void:
 	g.boss_attack(e, "attack")
 	g.sfx("warn", 0.2, 0.4, true)
 	var tp = g.target_for(e.x, e.y)
 	var q: Vector2 = _spot(g, Vector2(tp.x, tp.y))
-	_hand(g, e, q, warn)
+	if late: _hand(g, e, q, warn, LD.n0, LD.ck)
+	else: _hand(g, e, q, warn)
 	var s: float = 1.0 if g.rng.randf() < 0.5 else -1.0
 	for i in fakes:
 		var f := Vector2(q.x + s * (72.0 + g.rng.randf() * 20.0) * (1.0 if i == 0 else -1.0), q.y + (g.rng.randf() - 0.5) * 70.0)
 		if f.x < 26.0 or f.x > g.W - 26.0: f.x = q.x - (f.x - q.x)
-		_fake(g, e, _spot(g, f), warn)
+		if late and i == 0: _late(g, e, _spot(g, f), warn)
+		else: _fake(g, e, _spot(g, f), warn)
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
@@ -101,7 +112,7 @@ static func phase1(g, e) -> void:
 			g.boss_attack(e, "attack")
 			g.sfx("warn", 0.2, 0.45, true)
 			_clap(g, e, clampf(g.target_for(e.x, e.y).y, 170.0, g.H - 30.0))
-		else: _hands(g, e, K.hd_warn, 2)
+		else: _hands(g, e, K.hd_warn, 2, g.deep(e) >= 1)
 	if not e.cd.has("f"): e.cd["f"] = K.fn_first
 	if P.tick(g, e, "f", K.fn_iv):
 		P.charged_fan(g, e, P.aim(g, e), K.fn_n, K.fn_spread, K.fn_sp, "flake:white", K.fn_t)
@@ -171,20 +182,35 @@ static func _avalanche(g, e) -> void:
 	var xs := [48.0 + g.rng.randf() * 56.0, 166.0 + g.rng.randf() * 56.0]
 	var ys := [236.0 + g.rng.randf() * 40.0, 236.0 + g.rng.randf() * 40.0]
 	var hw: float = K.bg_w / 2.0
-	var o := {"warn": K.av_warn, "life": K.av_life, "color": COL, "style": "x-lk-snow", "noflash": true}
+	# 심도 강화 2: 한쪽 빙산에 금이 가 있다 (cr 번째, -1 이면 없음)
+	var cr: int = g.rng.randi() % 2 if g.deep(e) >= 2 else -1
+	var wn: float = LD.warn if cr >= 0 else K.av_warn
+	var o := {"warn": wn, "life": K.av_life, "color": COL, "style": "x-lk-snow", "noflash": true}
 	var edge := [0.0, xs[0] - hw, xs[0] + hw, xs[1] - hw, xs[1] + hw, g.W]
 	for i in 3:
 		var l: float = edge[i * 2]
 		var r: float = edge[i * 2 + 1]
 		g.beam((l + r) / 2.0, K.av_y, P.DOWN, o.merged({"width": r - l, "len": g.H - K.av_y}))
 	for i in 2:
-		_marker(g, xs[i], ys[i], P.DOWN, K.av_warn + K.av_life + 0.5, "x-lk-berg")
+		if i == cr:
+			# 금 간 빙산: hold 초만 버티다 무너지고, 그 칸도 눈에 덮인다
+			_marker(g, xs[i], ys[i], P.DOWN, wn + LD.hold + 0.35, "x-lk-bergc")
+			g.beam(xs[i], K.av_y, P.DOWN, o.merged({"width": K.bg_w, "len": ys[i] - 20.0 - K.av_y}))
+			P.later(g, e, 0.3, func(g2, _e2): g2.efx("loki-slam", xs[i], ys[i] + 16.0, {"sc": 0.9}))
+			P.later(g, e, wn + LD.hold - LD.fall, func(g2, _e2):
+				g2.sfx("pop", 0.1, 0.6, true)
+				g2.beam(xs[i], ys[i] - 20.0, P.DOWN, o.merged({"warn": LD.fall, "life": K.av_life - LD.hold, "width": K.bg_w, "len": g2.H - ys[i] + 20.0}, true)))
+			P.later(g, e, wn + LD.hold, func(g2, _e2):
+				g2.efx("loki-slam", xs[i], ys[i], {"sc": 1.3})
+				g2.sfx("boom", 0.08, 0.6, true))
+			continue
+		_marker(g, xs[i], ys[i], P.DOWN, wn + K.av_life + 0.5, "x-lk-berg")
 		g.beam(xs[i], K.av_y, P.DOWN, o.merged({"width": K.bg_w, "len": ys[i] - 20.0 - K.av_y}))
 		P.later(g, e, 0.3, func(g2, _e2): g2.efx("loki-slam", xs[i], ys[i] + 16.0, {"sc": 0.9}))
-	P.later(g, e, K.av_warn, func(g2, _e2):
+	P.later(g, e, wn, func(g2, _e2):
 		g2.sfx("boom", 0.1, 0.7, true)
 		g2.shake = maxf(g2.shake, 0.45))
-	e.v.busy = e.pt + K.av_warn + K.av_life
+	e.v.busy = e.pt + wn + K.av_life
 
 static func phase3(g, e) -> void:
 	P.run_later(g, e)
@@ -289,6 +315,7 @@ static func draw_back(c, g, _e) -> void:
 			"x-lk-snow":
 				if b.t < b.warn: _draw_snow_warn(c, g, b)
 			"x-lk-fake": _draw_fake(c, g, b)
+			"x-lk-late": _draw_late(c, g, b)
 			"x-lk-hand": _draw_shadow(c, b)
 
 static func draw_fx(c, g, _e) -> void:
@@ -305,6 +332,7 @@ static func draw_fx(c, g, _e) -> void:
 			"x-lk-wisp": _draw_wisp(c, g, b)
 	for b in g.beams:
 		if not b.dead and b.style == "x-lk-berg": _draw_berg(c, b)
+		elif not b.dead and b.style == "x-lk-bergc": _draw_berg(c, b, true)
 
 ## 진짜 그림자: 속이 꽉 찬 짙은 남색 원이 좁아지며 짙어진다. 네모 판정을 감싸는 크기
 static func _draw_shadow(c, b) -> void:
@@ -323,6 +351,15 @@ static func _draw_fake(c, g, b) -> void:
 	var fl: float = 0.35 + 0.25 * sin(g.time * 23.0 + b.x) + 0.15 * sin(g.time * 41.0)
 	var out: float = clampf((1.0 - k) / 0.12, 0.0, 1.0)
 	_ellipse(c, Vector2(b.x, b.y), r, r, Color(Color(VENOM), clampf(fl, 0.1, 0.7) * out), false, 1.4, 4)
+
+## 늦은 손의 그림자 (심도 강화 1): 속은 비었지만 테두리가 끊기지 않은 흰 서리 고리 두 겹. 깜빡이지 않고, 안쪽 고리가 차오르며 차례를 기다린다
+static func _draw_late(c, g, b) -> void:
+	var k: float = clampf(b.t / b.warn, 0.0, 1.0)
+	var q := Vector2(b.x, b.y)
+	var r: float = K.hd_r * 0.56
+	_ellipse(c, q, r, r, Color(0.10, 0.30, 0.62, 0.10 + 0.14 * k), true)
+	_ellipse(c, q, r, r, Color(0.85, 0.96, 1.0, 0.55 + 0.4 * k), false, 1.6)
+	D.ring(c, q, r - 5.0, Color(COL), 0.6 + 0.3 * k, -PI / 2.0, -PI / 2.0 + TAU * maxf(k, 0.02), 1.4)
 
 static func _draw_hand(c, b) -> void:
 	var q := Vector2(b.x, b.y + b.len / 2.0)
@@ -442,12 +479,31 @@ static func _draw_snow(c, g, b) -> void:
 	D.strip(c, hd, Vector2(x0, b.y + 6.0 + 1.5 * sin(g.time * 9.0)), 0.0, b.width, 40.0, g.time * 18.0, Color(1, 1, 1, out))
 
 ## 빙산: 땅에서 솟았다가 눈사태가 끝나면 부서져 가라앉는다. 뒤(아래)는 안전하다는 뜻으로 맑은 빛이 드리운다
-static func _draw_berg(c, b) -> void:
+## crack: 금이 간 빙산 (심도 강화 2). 안전한 빛이 드리우지 않고, 금이 번지며 부스러기가 떨어지다 무너진다
+static func _draw_berg(c, b, crack := false) -> void:
 	var up: float = clampf(b.t / 0.35, 0.0, 1.0)
 	up = 1.0 - pow(1.0 - up, 3.0)
 	var out: float = clampf((b.warn - b.t) / 0.35, 0.0, 1.0)
 	var q := Vector2(b.x, b.y - 8.0 + 20.0 * (1.0 - up))
 	var hw: float = K.bg_w / 2.0
+	if crack:
+		var k: float = clampf(b.t / maxf(b.warn - 0.35, 0.01), 0.0, 1.0)
+		q.x += sin(b.t * 55.0) * 1.4 * clampf((k - 0.45) / 0.55, 0.0, 1.0)
+		if b.warn - b.t < 0.35: q.y += 26.0 * (1.0 - out)   # 무너져 내린다
+		_tex(c, T_BERG, q, Vector2(1.22, 1.22 * maxf(0.05, up) * (0.6 + 0.4 * out)), out, 0.0, Color(0.72, 0.76, 0.9))
+		# 금: 꼭대기에서 아래로 번지는 톱니 (먹빛 테 + 흰 심)
+		for j in 3:
+			var pts := PackedVector2Array()
+			var x0: float = [2.0, -5.0, 8.0][j]
+			var dx: float = [-0.6, -1.3, 1.0][j]
+			var n: int = 2 + int(6.0 * minf(1.0, 0.45 + k * 0.7))
+			for i in n: pts.append(q + Vector2(x0 + dx * i + sin(i * 2.4 + j * 1.9) * 3.4, (-22.0 + j * 7.0) + i * 6.0))
+			c.draw_polyline(pts, Color(0.02, 0.05, 0.14, 0.95 * up * out), 3.4, true)
+			c.draw_polyline(pts, Color(1.0, 0.62, 0.55, (0.55 + 0.45 * k) * up * out), 1.2, true)
+		for i in 6:
+			var u: float = fmod(b.t * 1.3 + i * 0.17, 1.0)
+			c.draw_rect(Rect2(q.x - 18.0 + (i * 13) % 36, q.y + 6.0 + u * 26.0, 2.0, 2.0), Color(0.85, 0.95, 1.0, (1.0 - u) * k * out))
+		return
 	c.draw_colored_polygon(PackedVector2Array([Vector2(b.x - hw, b.y + 14), Vector2(b.x + hw, b.y + 14), Vector2(b.x + hw, 480), Vector2(b.x - hw, 480)]), Color(Color(VENOM), 0.10 * up * out))
 	_tex(c, T_BERG, q, Vector2(1.22, 1.22 * maxf(0.05, up)), out)
 

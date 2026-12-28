@@ -50,6 +50,10 @@ const YUT := [
 	{"name": "모", "w": 7, "color": "ff4a4a"},
 ]
 
+# 홍란 심도 강화 (g.deep. 임시값). 강화 1: 윷·모가 나오면 rest 초 뒤 한 번 더 던지고(한 차례만), fall 초 뒤 떨어진다. 그만큼 다음 차례를 late 초 늦춘다.
+# 강화 2: 둔갑해 날아가던 엽전이 run 초 뒤 금빛으로 돌아와 slow 빠르기로 멈칫하고(tell 초, 노리는 쪽이 보인다) 한 번 더 둔갑한다
+const HD := {"rest": 0.35, "fall": 0.75, "late": 1.6, "run": 0.4, "tell": 0.7, "slow": 26.0}
+
 static func roll(g) -> int:
 	var t: int = g.rng.randi() % 100
 	for i in YUT.size():
@@ -79,6 +83,36 @@ static func throw_result(g, e, r: int) -> void:
 				while x < g.W - 4.0:
 					if abs(x - gap) > 20.0: g.shoot(x, -6.0 - row * 26.0 + 20.0, P.DOWN, 72.0, "coin:red")
 					x += 21.0
+
+## 심도 강화 1: 윷·모가 나온 차례면 한 번 더 던질 때를 적는다 (덤으로 던진 윷에서는 또 던지지 않는다)
+static func yut_again(g, e) -> void:
+	if e.v.yut < 3 or e.v.get("ybonus", false):
+		e.v.ybonus = false
+		return
+	e.v.ybonus = true
+	e.v.yb = e.pt + HD.rest
+	e.cd["y"] = e.cd.get("y", 0.0) + HD.late
+	g.efx("efx-dokkaebi-poof-gold", e.x, e.y - 6.0, {"sc": 1.3})   # 이펙트: 신이 난 홍란 (한 번 더!)
+
+static func yut_bonus_step(g, e) -> void:
+	if not e.v.has("yb") or e.pt < e.v.yb: return
+	e.v.erase("yb")
+	e.v.yut = roll(g)
+	e.v.yt = e.pt + HD.fall
+	g.efx("efx-gather-gold", 0.0, -20.0, {"follow": e.id, "sp": 0.5 / HD.fall, "sc": 1.4})
+	g.efx("efx-dokkaebi-yut", 0.0, -20.0, {"follow": e.id, "a": 1.0, "sc": 1.5, "sp": 0.55 / HD.fall})
+
+## 심도 강화 2: 한 번 둔갑한 엽전(이름 "twice")이 멈칫했다가 다시 둔갑한다
+static func twice_step(g, e) -> void:
+	if e.v.has("tw1") and e.pt >= e.v.tw1:
+		e.v.erase("tw1")
+		g.morph("twice", {"sp": HD.slow, "kind": "coin:gold"})
+		g.morph("twice", {"blink": HD.tell})
+	if e.v.has("tw2") and e.pt >= e.v.tw2:
+		e.v.erase("tw2")
+		_fx_tagged(g, "twice", "efx-dokkaebi-poof", 10)
+		if _bigcoin_near(g, e): g.morph("twice", {"ang": P.DOWN, "sp": 70.0, "kind": "coin:red", "ntag": ""})
+		else: g.morph("twice", {"aim": true, "sp": 104.0, "kind": "coin:red", "ntag": ""})
 
 # ── 나와라 뚝딱: 방망이로 주머니를 던지면 자리에 떨어져 진짜 엽전 주머니(잡을 수 있는 졸개)가 된다.
 # 둘레 고리가 다 줄면 터진다: 금 주머니는 느린 고리, 은 주머니는 빠른 조준탄. 터지기 전에 잡으면 아무것도 안 나온다
@@ -112,6 +146,15 @@ static func pouch_tick(g, e, gold: bool) -> void:
 ## 보기용 (양쪽): 주머니 둘레에 터지기까지 남은 시간이 줄어드는 고리, 마지막엔 깜빡인다
 static func draw_fx(c, g, e) -> void:
 	if e.state != "fight" or e.dead: return
+	# 심도 강화 2: 멈칫한 엽전이 다시 날아갈 쪽 (짧은 빛줄기가 자라난다)
+	for b in g.bul:
+		if b.dead or b.tag != "twice" or b.sp > HD.slow + 1.0: continue
+		var tp = g.target_for(b.x, b.y)
+		var bq := Vector2(b.x, b.y)
+		var k2: float = clampf(1.0 - b.blink / HD.tell, 0.0, 1.0)
+		var d2: Vector2 = (Vector2(tp.x, tp.y) - bq).normalized()
+		D.streak(c, bq + d2 * 6.0, bq + d2 * (10.0 + 20.0 * k2), Color("ffb04a"), 0.5 + 0.4 * k2, 1.2)
+		D.ring(c, bq, 11.0 - 4.0 * k2, Color("ffd24a"), 0.3 + 0.6 * k2, 0.0, TAU, 1.0)
 	for f in g.foes:
 		if f.dead or f.boss or not String(f.key).begins_with("pouch_"): continue
 		var gold: bool = f.key == "pouch_g"
@@ -221,6 +264,8 @@ var boss := {
 			if e.v.has("yt") and e.pt >= e.v.yt:
 				e.v.erase("yt")
 				throw_result(g, e, e.v.yut)
+				if g.deep(e) >= 1: yut_again(g, e)
+			yut_bonus_step(g, e)
 			if P.tick(g, e, "r", 1.9): P.ring(g, e, 10, 48.0, e.t, "coin:silver"),
 		# 2) 나와라 뚝딱: 주머니 셋(금·은 섞어)이 자리 잡고 깜빡이다 터진다 + 도깨비불이 둘러쌌다 덮친다
 		func(g, e):
@@ -253,8 +298,14 @@ var boss := {
 				_fx_tagged(g, "walk", "efx-dokkaebi-poof", 4)
 				# 큰 엽전이 기체 높이를 지나는 중이면 조준을 쉬고 곧장 아래로 떨어진다 (구멍을 빠지는 동안 옆에서 노리지 않게)
 				if _bigcoin_near(g, e): g.morph("stay", {"ang": P.DOWN, "sp": 70.0, "kind": "coin:red", "ntag": ""})
+				elif g.deep(e) >= 2:
+					# 심도 강화 2: 날아가다 한 번 더 둔갑한다
+					g.morph("stay", {"aim": true, "sp": 104.0, "kind": "coin:red", "ntag": "twice"})
+					e.v.tw1 = e.pt + HD.run
+					e.v.tw2 = e.pt + HD.run + HD.tell
 				else: g.morph("stay", {"aim": true, "sp": 104.0, "kind": "coin:red", "ntag": ""})
 				g.morph("walk", {"split": 3, "spread": 0.7, "sp": 70.0, "kind": "coin:red"})
+			twice_step(g, e)
 			if low and P.tick(g, e, "B", BC.iv): big_coin(g, e),
 	],
 }
