@@ -2,6 +2,7 @@
 # 게이지가 차면 버스트를 쓰고, 구역이 끝나면 강화를 무작위로 고른다. 죽어도 체력을 채우고 계속해서
 # 몇 번 맞았는지 센다.
 # 쓰는 법: godot --headless --path . -s scripts/balance-sim.gd -- [캐릭터 id,...] [시드 수] [dash|dps|dpsmax|dps6]
+#   dps 의 play: 멀리서 좌우로 달리며 고유 손놀림을 쓴다 (네지 포탑 쳐 보내기, 토비 달리다 멈춰 쏟기. 다른 캐릭터는 그냥 달린다)
 #   dps1: 공격 카드 하나씩(최대 단계) 고른 화력을 기본과 견준다 (버스트 카드 제외)
 #         뒤에 [잴 방식들] [카드 id,...] 를 붙일 수 있다 (예: dps1 focus,fdash javelin,triple. 방식은 _measure 의 설명)
 #   audit [보스 id,...] [구역 0~2, 기본 1]: 보스 페이즈마다 24초씩(피해 없이) 봇을 세워 패턴을 잰다 (맞음·대시 없이 맞음·궁지·기습탄·탄 수·광선 예고). 환경 변수 DSRL_NOENV=1 이면 환경 기믹 없이
@@ -253,7 +254,7 @@ func _bot(g, p) -> Dictionary:
 # 보스 체력은 매 갱신 되돌려 페이즈가 바뀌지 않게 한다.
 func _dps(id: String, maxed := false) -> void:
 	var line := "%-9s" % id
-	for mode in ["far", "near", "nfocus", "focus", "dash", "ndash", "fdash"]:
+	for mode in ["far", "near", "nfocus", "focus", "dash", "ndash", "fdash", "play"]:
 		var picks: Array = []
 		if maxed:
 			var g0 = Run.new(app, [_char(id)], 1000)
@@ -332,6 +333,16 @@ func _dps6(id: String, seeds: int) -> void:
 		print(line)
 	print("%-9s 평균  far %5.1f  near %5.1f  sway %5.1f   (최고 far %.0f near %.0f)" % [id, sum.far / seeds, sum.near / seeds, sum.sway / seeds, mx.far, mx.near])
 
+## 그 캐릭터의 고유 손놀림(멀리서). 네지: 좌우로 달리며 포탑을 놓고, 곁에 포탑이 있으면 위로 대시해 쳐 보낸다.
+## 토비: 좌우로 달리다 기세가 가득하면 저속으로 멈춰 쏟는다
+func _play(p, c: Dictionary, t: float) -> void:
+	c.ax = 1.0 if fmod(t, 2.0) < 1.0 else -1.0
+	c.ay = clamp((400.0 - p.y) / 8.0, -1.0, 1.0)
+	if p.kit.has("turrets") and p.dash_cd <= 0.0:
+		for tr in p.kit.turrets:
+			if tr.send <= 0.0 and Vector2(tr.x - p.x, tr.y - p.y).length() < 14.0: c.dash = true
+	if p.kit.has("mom"): c.focus = p.kit.full or p.kit.slide > 0.0
+
 func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
 		var g = Run.new(app, [_char(id)], seed_)
 		g.god = true
@@ -358,6 +369,7 @@ func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
 				c.dash_dir = Vector2.UP if mode != "dash" else (Vector2.LEFT if int(t / 2.0) % 2 == 0 else Vector2.RIGHT)
 				c.focus = mode == "fdash" and fmod(t, 2.0) > 1.8
 				c.dash = fmod(t, 2.0) > 2.0 - C.STEP * 1.5
+			elif mode == "play" and g.boss: _play(p, c, t)
 			var before: float = g.boss.hp if g.boss else 0.0
 			g.update(C.STEP, c)
 			g.out.clear()
