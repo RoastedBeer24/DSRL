@@ -167,12 +167,17 @@ const EL := {
 	"kn_r": 66.0,      # 기체에서 떨어진 거리
 	"kn_sp": 92.0,     # 시간이 흐를 때 날아드는 빠르기
 }
+# 심도 강화 (g.deep. 임시값). 강화 1: 꽂힌 바늘 가운데 every 개마다 하나(붉게 달아오른 것)는 late 초 늦게 날아온다.
+# 강화 2: 시간이 다시 흐르고 gap 초 뒤(tell 초 전에 시계판이 먼저 돈다) 한 번 더 멈춘다. 바늘 묶음은 n1(첫째, hold1 초)과 n2(둘째, hold2 초)로 나눈다
+const ELD := {"every": 3, "late": 0.45, "gap": 1.0, "tell": 0.7, "hold1": 1.5, "hold2": 1.0, "n1": 2, "n2": 1}
 
 ## 멈춘 시간 속의 엘리제: 기체 둘레에 바늘을 꽂는다. 바늘은 멈춰 있다가(흐릿, 맞지 않음) 시간이 흐르면 그때 기체가 있던 자리로 날아든다.
 ## 묶음마다 비는 곳이 돌아간다. 바늘이 꽂히는 자리에 금빛이 반짝인다(멈춘 시간에도 도는 이펙트)
 static func _stopped(g, e) -> void:
 	e.v.zk = e.v.get("zk", 0.0) - g.dt
-	if e.v.zk > 0.0 or e.v.get("zn", 0) >= EL.ts_n: return
+	if e.v.zk > 0.0 or e.v.get("zn", 0) >= e.v.get("zmax", EL.ts_n): return
+	var late: bool = g.deep(e) >= 1
+	var nth := 0
 	e.v.zk = EL.ts_gap
 	e.v.zn = e.v.get("zn", 0) + 1
 	g.boss_attack(e)
@@ -186,8 +191,36 @@ static func _stopped(g, e) -> void:
 		var x: float = p.x + cos(a) * EL.kn_r
 		var y: float = p.y + sin(a) * EL.kn_r
 		if x < -6.0 or x > g.W + 6.0 or y < -6.0 or y > g.H + 6.0: continue
+		nth += 1
+		if late and nth % ELD.every == 0:   # 심도 강화 1: 늦게 오는 바늘 (elise_draw 가 붉게 달군다)
+			g.shoot(x, y, a + PI, EL.kn_sp, "pin:gold", {"ghost": 0.12, "halt": 0.001, "hold": ELD.late, "tag": "ElT"})
+			g.efx("efx-flash-red", x, y, {"sc": 0.7, "rot": a + PI, "live": true, "a": 1.0})
+			continue
 		g.shoot(x, y, a + PI, EL.kn_sp, "pin:gold", {"ghost": 0.12})
 		g.efx("efx-flash-gold", x, y, {"sc": 0.6, "rot": a + PI, "live": true, "a": 0.9})
+
+## 심도 강화 2: 시간이 다시 흐른 뒤 잠깐 사이를 두고 한 번 더 멈춘다 (짧고, 바늘도 적다). 멈추기 전에 시계판이 먼저 돈다
+static func _stop_again(g, e) -> void:
+	var z0: float = e.v.get("z2", 0.0)
+	if z0 <= 0.0: return
+	e.v.z2 = z0 - g.dt
+	if z0 > ELD.tell and e.v.z2 <= ELD.tell:
+		g.efx("efx-clockwork-dial", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (ELD.tell + C.TSTOP.in + ELD.hold2), "sc": 1.6, "a": 1.0, "live": true})
+		g.efx("efx-gather-gold", 0.0, 0.0, {"follow": e.id, "sp": 0.5 / ELD.tell, "sc": 1.6})
+	if e.v.z2 <= 0.0:
+		g.boss_attack(e)
+		e.v.zn = 0; e.v.zk = EL.ts_first; e.v.zmax = ELD.n2
+		g.time_stop(e, ELD.hold2)
+
+## 엘리제가 직접 그리는 것 (양쪽): 늦게 날아올 바늘(심도 강화 1)을 붉게 달군다
+static func elise_draw(c, g, _e) -> void:
+	for b in g.bul:
+		if b.dead or b.tag != "ElT": continue
+		var d := Vector2.from_angle(b.ang)
+		var q := Vector2(b.x, b.y)
+		var wait: bool = b.halt > 0.0
+		D.streak(c, q - d * 9.0, q + d * 8.0, Color("ff3a2a"), 1.0, 2.6)
+		D.light(g, q, 11.0, Color("ff3a20"), 0.8 + (0.25 * sin(g.time * 12.0) if wait else 0.0))
 
 # 두 번째 구역 보스: 에이스 파일럿 리베타 (game/content/worlds/rivetta.gd). 구역마다 엘리제와 둘 중 하나가 무작위로 나온다
 var more_bosses := [RV.new().boss, preload("res://game/content/worlds/valerie.gd").new().boss]
@@ -199,6 +232,7 @@ var boss := {
 	"phase_names": ["태엽 감기", "증기 기관", "시간 정지"],
 	# 구역 겹: 2구역 되감기, 3구역 + 시한 태엽
 	"layers": [func(g, e): elise_l1(g, e), func(g, e): elise_l2(g, e)],
+	"draw": func(c, g, e): elise_draw(c, g, e),
 	"phases": [
 		# 1) 등의 태엽 팔 넷이 돌며 톱니를 뿌린다 + 렌치로 조준 사격
 		func(g, e):
@@ -244,8 +278,14 @@ var boss := {
 			if P.tick(g, e, "z", EL.ts_iv):
 				g.boss_attack(e)
 				e.v.zn = 0; e.v.zk = EL.ts_first
-				g.efx("efx-clockwork-dial", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (C.TSTOP.in + EL.ts_hold), "sc": 1.6, "a": 1.0, "live": true})
-				g.time_stop(e, EL.ts_hold)
+				var ho: float = EL.ts_hold
+				if g.deep(e) >= 2:   # 심도 강화 2: 바늘을 두 번에 나눠 꽂는다
+					ho = ELD.hold1
+					e.v.zmax = ELD.n1
+					e.v.z2 = ELD.gap
+				g.efx("efx-clockwork-dial", 0.0, 0.0, {"follow": e.id, "under": true, "sp": 1.35 / (C.TSTOP.in + ho), "sc": 1.6, "a": 1.0, "live": true})
+				g.time_stop(e, ho)
+			elif e.v.get("z2", 0.0) > 0.0: _stop_again(g, e)
 			elif P.tick(g, e, "t", EL.ts_iv * 0.5) and e.cd.get("z", 0.0) > 1.2:
 				var tgt: int = g.target_for(e.x, e.y).idx
 				_dial(g, e, 0.55, 0.8)

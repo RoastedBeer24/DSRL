@@ -45,6 +45,12 @@ const K := {
 	"ch_warn": 0.85, "ch_sp": 46.0, "ch_acc": 0.8, "ch_max": 120.0,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1(생사부): 금빛 生 은 풀리지 않고 획째로 기체 위쪽(dy)에 반 크기(sc)로 모였다가(go 초, 맞지 않음)
+# 잠깐 굳은 뒤(stay) 사방으로 풀린다(k: 가운데에서 멀수록 빨리). 모일 자리는 tell 초 전에 금 고리로 보인다. 死 는 지금처럼 떨어진다.
+# 강화 2(판결): 쫓아 찍는 도장의 마지막 하나는 기체가 가던 쪽으로 lead 초 앞(가장 멀리 lead_max)에 찍힌다. 발밑에서 그 자리까지 금빛 길이 먼저 보인다
+const KD := {"dy": 92.0, "sc": 0.56, "go": 0.9, "stay": 0.45, "tell": 0.7, "k": 0.95, "vy": 34.0,
+	"lead": 0.75, "lead_max": 84.0, "warn": 1.05}
+
 # 글자: 상자(-1~1) 안의 획 목록. 획 = [끝 모양("s" 뾰족·"b" 뭉툭), x0, y0, x1, y1, …] (붓이 가는 순서). 획 순서가 곧 쓰는 순서
 const SEI := [   # 날 생(生): 丿 一 一 丨 一
 	["s", -0.28, -0.95, -0.42, -0.62, -0.75, -0.32],
@@ -85,7 +91,8 @@ static func _samples(pts: Array, step: float) -> Array:
 ## 글자 쓰기: 판관필이 획 순서대로 글자를 긋는다. 붓이 지나간 자리마다 주묵(또는 금니) 방울이 흐리게 맺혀 획이 된다(판정 없음).
 ## 다 쓰면 오른쪽 아래에 낙관을 찍고, 글자가 통째로 풀려 아래로 떨어지며 넓어진다 (획 사이·글자 바깥이 빈틈).
 ## 반환: 다 쓰는 데 걸린 시간. sp 는 붓 빠르기 배율. 획 모양은 draw_strokes 가 탄 자리를 이어 그린다(양쪽에서)
-static func write_glyph(g, e, glyph: Array, c: Vector2, gold: bool, sp := 1.0) -> float:
+## gather true (심도 강화 1): 다 쓴 글자가 떨어지는 대신 기체 쪽으로 모였다가 풀린다
+static func write_glyph(g, e, glyph: Array, c: Vector2, gold: bool, sp := 1.0, gather := false) -> float:
 	g.boss_attack(e, "attack")
 	e.v.gk = e.v.get("gk", 0) + 1
 	var kind: String = "ink:gold" if gold else "ink:red"
@@ -113,6 +120,12 @@ static func write_glyph(g, e, glyph: Array, c: Vector2, gold: bool, sp := 1.0) -
 		t += L / (K.br_sp * sp) + K.br_gap / sp
 	var done: float = t
 	var rel: float = done + K.rel_at
+	var at := {"q": c}   # 모일 자리 (강화 1: 풀리기 tell 초 전에 정한다)
+	if gather:
+		P.later(g, e, rel - KD.tell, func(g2, e2):
+			var tp = g2.target_for(e2.x, e2.y)
+			at.q = Vector2(clamp(tp.x, 44.0, g2.W - 44.0), clamp(tp.y - KD.dy, 150.0, g2.H - 130.0))
+			g2.beam(at.q.x, at.q.y, 0.0, {"warn": KD.tell + KD.go + KD.stay, "life": 0.0, "width": 1.0, "len": 1.0, "color": GOLD, "style": "x-ej-gather", "noflash": true}))
 	for s in strokes:
 		var smp: Array = s[0]
 		var t0: float = s[2]
@@ -126,17 +139,34 @@ static func write_glyph(g, e, glyph: Array, c: Vector2, gold: bool, sp := 1.0) -
 			var v: Vector2 = Vector2(0.0, K.gl_vy) + (p - c) * K.gl_k
 			var hold: float = rel - tw
 			P.later(g, e, tw, func(g2, _e2):
+				if gather:
+					_gather_drop(g2, p, c, at, hold, kind, tag)
+					return
 				g2.shoot(p.x, p.y, v.angle(), v.length(), kind, {"halt": 0.001, "hold": hold, "ghost": hold, "tag": tag}))
 	# 낙관: 다 쓰고 나서 글자 오른쪽 아래에 작은 '죄' 도장을 꾹 (꼬마 판관의 서명)
 	var sc_p: Vector2 = c + Vector2(S * 0.95, S * 0.95)
 	P.later(g, e, done + K.seal_at, func(g2, _e2): g2.efx("enju-seal", sc_p.x, sc_p.y, {"sc": 0.45, "a": 0.95}))
 	# 글자가 풀린다: 획마다 가운데에서 먹이 튀며 흩어지기 시작
-	P.later(g, e, rel, func(g2, _e2):
+	P.later(g, e, rel if not gather else rel + KD.go + KD.stay, func(g2, _e2):
+		if gather:
+			g2.efx("enju-ink-gold", at.q.x, at.q.y, {"sc": 1.5, "a": 1.0})
+			return
 		for s in strokes:
 			var smp2: Array = s[0]
 			var m: Vector2 = smp2[smp2.size() / 2]
 			g2.efx("enju-ink-gold" if gold else "enju-ink", m.x, m.y, {"sc": 0.8, "a": 0.85}))
 	return rel
+
+## 심도 강화 1 의 먹 방울 하나: 글자 자리에 맺혔다가(hold) → 획 모양 그대로 줄어들며 모일 자리로 날아가(go, 흐림) 굳고(stay) → 사방으로 풀린다
+static func _gather_drop(g, p: Vector2, c: Vector2, at: Dictionary, hold: float, kind: String, tag: String) -> void:
+	g.shoot(p.x, p.y, P.DOWN, 0.0, kind, {"halt": 0.001, "hold": hold + 1.0, "ghost": hold + 1.0, "fuse": hold, "nopop": true, "tag": tag,
+		"on_fuse": func(g2, b):
+			var to: Vector2 = at.q + (p - c) * KD.sc
+			var d: Vector2 = to - Vector2(b.x, b.y)
+			g2.shoot(b.x, b.y, d.angle(), d.length() / KD.go, kind, {"halt": KD.go, "hold": 9.0, "ghost": KD.go, "fuse": KD.go + KD.stay, "nopop": true,
+				"tag": tag.replace("Eb", "EbM"), "on_fuse": func(g3, b2):
+					var v: Vector2 = Vector2(0.0, KD.vy) + (Vector2(b2.x, b2.y) - at.q) * KD.k
+					g3.shoot(b2.x, b2.y, v.angle(), v.length(), kind, {"ghost": 0.05})})})
 
 ## 붓끝 튀김: 판관필을 휙 튕겨, 보스 앞에 맺힌 주묵 방울 부채가 기체를 노린다
 static func _flick(g, e) -> void:
@@ -152,8 +182,10 @@ static func phase1(g, e) -> void:
 		var tp = g.target_for(e.x, e.y)
 		var cx: float = clamp(g.W / 2 + (tp.x - g.W / 2) * 0.5 + (g.rng.randf() - 0.5) * 40.0, 84.0, g.W - 84.0)
 		var gold: bool = e.v.gn % 2 == 1
-		var rel: float = write_glyph(g, e, SEI if gold else SHI, Vector2(cx, K.gl_y), gold)
+		var gather: bool = gold and g.deep(e) >= 1   # 심도 강화 1: 生 은 기체 쪽으로 모였다 풀린다
+		var rel: float = write_glyph(g, e, SEI if gold else SHI, Vector2(cx, K.gl_y), gold, 1.0, gather)
 		e.v.gl_rel = e.pt + rel   # 글자가 풀리는 때 (겹 1 바퀴가 글자 지나는 줄을 피한다)
+		e.v.gl_m = gather
 		# 쓰는 동안 엔쥬는 글자 위로 날아가 붓을 휘두른다
 		e.v.pos = Vector2(cx, 70.0)
 	if not e.cd.has("d"): e.cd["d"] = K.dot_first
@@ -239,11 +271,16 @@ static func phase2(g, e) -> void:
 # ══ 3) 판결
 ## '죄' 도장 하나: 기체 자리에 도장의 네모 그림자가 드리우고(st_warn, 그림자 안이 맞는 자리) 하늘에서 도장이 내려와 쾅.
 ## 찍힌 자리에 인주 자국과 충격파, 도장 테두리에서 도장 탄 고리가 퍼진다. 엔쥬는 찍을 때마다 반동으로 움찔한다
-static func stamp(g, e, warn: float, ring_n: int) -> void:
+## ahead (심도 강화 2): 기체가 가던 쪽으로 그만큼 앞질러 찍는다. 발밑에서 찍힐 자리까지 금빛 길이 먼저 보인다
+static func stamp(g, e, warn: float, ring_n: int, ahead := Vector2.ZERO) -> void:
 	var tp = g.target_for(e.x, e.y)
-	var x: float = clamp(tp.x, 20.0, g.W - 20.0)
-	var y: float = clamp(tp.y, 150.0, g.H - 20.0)
+	var x: float = clamp(tp.x + ahead.x, 20.0, g.W - 20.0)
+	var y: float = clamp(tp.y + ahead.y, 150.0, g.H - 20.0)
 	var s: float = K.st_size
+	if ahead != Vector2.ZERO:
+		var dv := Vector2(x - tp.x, y - tp.y)
+		if dv.length() > s * 0.6: P.warn_line(g, tp.x, tp.y, dv.angle(), warn, 7.0, GOLD, dv.length())
+		g.efx("efx-gather-gold", x, y, {"sp": 0.5 / warn, "sc": 1.5})
 	g.beam(x - s / 2.0, y, 0.0, {"warn": warn, "life": 0.12, "width": s, "len": s, "color": COL})
 	P.later(g, e, warn, func(g2, e2):
 		g2.efx("enju-seal", x, y, {"sc": 1.15, "a": 1.0})
@@ -253,6 +290,21 @@ static func stamp(g, e, warn: float, ring_n: int) -> void:
 		for i in ring_n:
 			var a: float = off + float(i) / ring_n * TAU
 			g2.shoot(x + cos(a) * s * 0.55, y + sin(a) * s * 0.55, a, K.st_sp, "seal:red", {"ghost": 0.12}))
+
+## 기체가 가던 쪽 (심도 강화 2): 최근 0.3초의 움직임으로 lead 초 뒤의 자리를 짚는다
+static func _track(g, e) -> void:
+	var tp = g.target_for(e.x, e.y)
+	var h: Array = e.v.get("trk", [])
+	h.append([e.pt, tp.x, tp.y])
+	while h.size() > 1 and e.pt - h[0][0] > 0.3: h.pop_front()
+	e.v.trk = h
+
+static func _ahead(g, e) -> Vector2:
+	var h: Array = e.v.get("trk", [])
+	if h.size() < 2: return Vector2.ZERO
+	var dt: float = h[-1][0] - h[0][0]
+	if dt < 0.05: return Vector2.ZERO
+	return (Vector2(h[-1][1] - h[0][1], h[-1][2] - h[0][2]) / dt * KD.lead).limit_length(KD.lead_max)
 
 ## 판결봉: 엔쥬가 판결봉을 탕! 두 번 내리친다. 맺혔다 퍼지는 금 고리 둘 (두 번째는 반 칸 어긋남)
 static func gavel(g, e, n: int, times := 2) -> void:
@@ -276,10 +328,15 @@ static func phase3(g, e) -> void:
 	P.run_later(g, e)
 	var tp = g.target_for(e.x, e.y)
 	_bump_pos(g, e, clamp(g.W / 2 + (tp.x - g.W / 2) * 0.35, 80.0, g.W - 80.0), 76.0)
+	var dp: int = g.deep(e)
+	if dp >= 2: _track(g, e)
 	if not e.cd.has("s"): e.cd["s"] = K.p3_first
 	if P.tick(g, e, "s", K.p3_iv):
 		g.boss_attack(e, "attack3")
 		for i in K.st_n:
+			if dp >= 2 and i == K.st_n - 1:   # 심도 강화 2: 마지막 도장은 갈 길을 앞질러 찍힌다
+				P.later(g, e, i * K.st_gap, func(g2, e2): stamp(g2, e2, KD.warn, K.st_ring, _ahead(g2, e2)))
+				continue
 			P.later(g, e, i * K.st_gap, func(g2, e2): stamp(g2, e2, K.st_warn, K.st_ring))
 		P.later(g, e, K.gv_at, func(g2, e2): gavel(g2, e2, K.gv_n))
 
@@ -317,6 +374,8 @@ static func _glyph_on_row(g, e, y: float) -> bool:
 	if tau < -0.3: return false
 	tau = maxf(tau, 0.0)
 	var S: float = K.gl_s
+	if e.v.get("gl_m", false):   # 심도 강화 1: 모인 글자는 기체 위쪽에서 풀린다. 다 흩어질 때까지 바퀴가 쉰다
+		return tau < KD.go + KD.stay + 1.2
 	var top: float = K.gl_y - S + (K.gl_vy - S * K.gl_k) * tau
 	var bot: float = K.gl_y + S + (K.gl_vy + S * K.gl_k) * tau
 	return y > top - K.L1_clr and y < bot + K.L1_clr
@@ -442,7 +501,7 @@ static func draw_strokes(c: CanvasItem, g) -> void:
 		if b.dead or b.halt <= 0.0 or not b.tag.begins_with("Eb"): continue
 		if not groups.has(b.tag): groups[b.tag] = []
 		groups[b.tag].append(b)
-		if b.t < 0.09 and (tip == null or b.id > tip.id): tip = b
+		if b.t < 0.09 and not b.tag.begins_with("EbM") and (tip == null or b.id > tip.id): tip = b
 	for tag in groups:
 		var bs: Array = groups[tag]
 		if bs.size() < 1: continue
@@ -679,7 +738,27 @@ static func draw_escort(c: CanvasItem, g) -> void:
 		if i % 2: c.draw_rect(Rect2(q.x - 1.6, q.y - 0.9, 3.2, 1.8), col)
 		else: c.draw_rect(Rect2(q.x - 0.9, q.y - 1.4, 1.8, 2.8), col.darkened(0.25))
 
+## 심도 강화 1: 生 이 모일 자리. 금 고리가 조여 들고 사방에서 금빛 결이 모인다. 모인 뒤 풀리기 직전에는 하얗게 달아오른다
+static func draw_gather(c: CanvasItem, g) -> void:
+	for b in g.beams:
+		if b.dead or b.style != "x-ej-gather": continue
+		var q := Vector2(b.x, b.y)
+		var gold := Color(GOLD)
+		var r: float = K.gl_s * KD.sc + 9.0
+		var k: float = clampf(b.t / (KD.tell + KD.go), 0.0, 1.0)
+		var hot: float = clampf((b.t - KD.tell - KD.go) / KD.stay, 0.0, 1.0)
+		var a: float = clampf(b.t / 0.2, 0.0, 1.0)
+		D.ring(c, q, r, gold.lerp(Color.WHITE, hot), a * (0.55 + 0.45 * hot), 0.0, TAU, 1.6)
+		D.ring(c, q, lerpf(r + 34.0, r, k), gold, a * 0.7, 0.0, TAU, 1.0)
+		if hot <= 0.0:
+			for i in 10:
+				var d := Vector2.from_angle(i * TAU / 10.0 + 0.2)
+				var u: float = fposmod(b.t * 1.5 + i * 0.37, 1.0)
+				var p: Vector2 = q + d * lerpf(r + 40.0, r + 4.0, u)
+				D.streak(c, p + d * 9.0, p, gold, a * sin(u * PI) * 0.9, 1.4)
+
 static func draw_fx(c: CanvasItem, g, e) -> void:
+	draw_gather(c, g)
 	draw_scale(c, g, e)
 	draw_escort(c, g)
 	draw_wheels(c, g)

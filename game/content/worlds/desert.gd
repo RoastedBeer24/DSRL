@@ -141,6 +141,10 @@ const NF := {"wind": 42.0, "flip": 4.0, "turn_warn": 0.8}
 ## 네페르가 직접 그리는 것 (양쪽): 모래 폭풍 페이즈에 지금 바람 방향으로 쓸려 가는 모래 줄기.
 ## 바람이 바뀌기 직전(turn_warn)에는 줄기가 느려지며 소용돌이로 말려, 곧 방향이 바뀐다는 것을 보인다
 static func nefer_draw(c, g, e) -> void:
+	if e.state == "fight" and not e.dead:
+		var dp: int = g.deep(e)
+		if dp >= 1 and e.phase == 0: draw_eye(c, g, e)
+		if dp >= 2 and e.phase == 2: draw_corona(c, g, e)
 	if e.state != "fight" or e.dead or e.phase != 1: return
 	var tm: float = e.pt if g.auth else e.st
 	var dir: float = 1.0 if int(tm / NF.flip) % 2 == 0 else -1.0
@@ -167,6 +171,101 @@ static func nefer_draw(c, g, e) -> void:
 const NE3 := {"co_n": 14, "co_r": 60.0, "co_ghost": 0.9, "co_hold": 1.2, "co_sp": 58.0, "co_av": 0.3,
 	"sp_iv": 0.16, "sp_step": 0.37, "sp_v": 92.0}
 
+# 심도 강화 (g.deep. 임시값). 강화 1(태양의 눈): 광선 셋이 gap 초 간격으로 차례로 돌며 나간 뒤, 눈이 감겼다(shut 초부터) 뜨며(open 초)
+# 앞 광선들의 사이로 반대로 돌며 셋이 더 나간다. 두 바퀴가 한 묶음이라 주기 iv 를 두 배로 늦춘다.
+# 강화 2(일식): 코로나 모래알이 맺힌 채 turn_t 초 동안 slots 칸을 돌고 나서 퍼진다 (맺힌 동안 돌 길이 보인다)
+const NED := {"iv": 4.8, "first": 1.3, "gap": 0.22, "warn": 0.85, "shut": 1.35, "open": 2.0,
+	"slots": 1.5, "turn_t": 0.7, "eye_y": -34.0}
+
+## 심도 강화 1: 한쪽으로 돌고, 눈을 감았다 뜨며 반대로 돈다
+static func eye_rays(g, e) -> void:
+	e.v.ek = e.v.get("ek", 0) + 1
+	var s: float = 1.0 if e.v.ek % 2 else -1.0
+	var a: float = P.aim(g, e)
+	for k in 2:
+		var t0: float = 0.0 if k == 0 else NED.open
+		P.later(g, e, t0, func(g2, e2):
+			g2.boss_attack(e2)
+			sun(g2, e2, NED.warn))
+		for i in 3:
+			var aa: float = a + s * (i - 1) * 0.55 if k == 0 else a + s * ((1 - i) * 0.55 + 0.275)
+			P.later(g, e, t0 + i * NED.gap, func(g2, e2):
+				g2.beam(e2.x, e2.y, aa, {"warn": NED.warn, "life": 0.45, "width": 9.0, "color": "ffd24a"}))
+
+## 태양의 눈 (양쪽, 심도 강화 1): 네페르 머리 위의 호루스의 눈. 광선이 도는 쪽으로 눈동자가 쏠리고, 두 바퀴 사이에 감겼다 뜬다
+static func draw_eye(c, g, e) -> void:
+	var tm: float = e.pt if g.auth else e.st
+	if tm < NED.first - 0.3: return
+	var t: float = fposmod(tm - NED.first, NED.iv)
+	var nk: int = int(floor((tm - NED.first) / NED.iv)) + 1
+	var s: float = -1.0 if nk % 2 else 1.0     # 각도가 커지면 화면에서는 왼쪽으로 돈다
+	# 눈 뜬 정도: 평소 1, 감기(shut) 0, 다시 뜨기(open), 쉬는 동안은 반쯤
+	var o: float = 1.0 - smoothstep(NED.shut, NED.shut + 0.2, t) + smoothstep(NED.open - 0.15, NED.open + 0.15, t)
+	o *= 1.0 - 0.65 * smoothstep(3.7, 4.0, t) * (1.0 - smoothstep(4.5, 4.8, t))
+	var look: float = s * lerpf(-1.0, 1.0, clampf(t / 1.2, 0.0, 1.0)) if t < NED.shut + 0.2 else -s * lerpf(-1.0, 1.0, clampf((t - NED.open) / 1.2, 0.0, 1.0))
+	var q := Vector2(e.x, maxf(e.y + NED.eye_y, 51.0))   # 체력 막대에 가리지 않게
+	var gold := Color("ffd24a")
+	var hw := 15.0
+	var up := PackedVector2Array()
+	var dn := PackedVector2Array()
+	for i in 13:
+		var u: float = i / 12.0 * 2.0 - 1.0
+		var h: float = (1.0 - u * u)
+		up.append(q + Vector2(u * hw, -8.0 * h * o + 1.5 * h * (1.0 - o)))
+		dn.append(q + Vector2(u * hw, 6.5 * h * o + 2.0 * h * (1.0 - o)))
+	if o > 0.25:
+		var back := dn.duplicate()
+		back.reverse()
+		back.remove_at(12)
+		back.remove_at(0)
+		c.draw_colored_polygon(up + back, Color(0.16, 0.07, 0.02, 0.85))
+		var iq: Vector2 = q + Vector2(look * 6.0, -0.5)
+		c.draw_circle(iq, 4.6 * minf(1.0, o), Color("ff8a2a"), true, -1.0, true)
+		c.draw_circle(iq, 2.2 * minf(1.0, o), Color("fff6d0"), true, -1.0, true)
+	c.draw_polyline(up, Color(0.3, 0.14, 0.02, 0.9), 3.6, true)
+	c.draw_polyline(dn, Color(0.3, 0.14, 0.02, 0.9), 3.0, true)
+	c.draw_polyline(up, gold, 2.0, true)
+	c.draw_polyline(dn, gold, 1.4, true)
+	# 눈꼬리와 눈물 선
+	D.streak(c, q + Vector2(hw + 7.0, -2.0), q + Vector2(hw - 1.0, 0.0), gold, 0.9, 1.4)
+	D.streak(c, q + Vector2(-5.0, 15.0), q + Vector2(-2.0, 6.5 * o + 2.0), gold, 0.9, 1.4)
+	D.light(g, q, 20.0, Color("ff9a3c"), 0.25 + 0.45 * o)
+	# 다시 뜨는 순간: 빛 고리
+	var f: float = clampf((t - NED.open + 0.1) / 0.45, 0.0, 1.0)
+	if f > 0.0 and f < 1.0: D.ring(c, q, 12.0 + 20.0 * f, Color("fff0b0"), 1.0 - f)
+
+## 심도 강화 2: 맺힌 코로나가 도는 쪽으로 slots 칸을 돌고 나서 퍼진다. s 는 도는 쪽
+static func corona_turn(g, e, off: float, s: float) -> void:
+	e.v.ck = e.v.get("ck", 0) + 1
+	var tag := "NcR" if s > 0.0 else "NcL"
+	var arc: float = NED.slots * TAU / NE3.co_n
+	for i in NE3.co_n:
+		var a: float = off + float(i) / NE3.co_n * TAU
+		g.shoot(e.x + cos(a) * NE3.co_r, e.y + sin(a) * NE3.co_r, a + s * PI / 2.0, NE3.co_sp, "grain:gold",
+			{"halt": 0.001, "hold": 99.0, "ghost": NE3.co_ghost, "tag": tag})
+	var w: float = arc / NED.turn_t
+	P.later(g, e, NE3.co_hold, func(g2, _e2):
+		g2.morph(tag, {"sp": w * NE3.co_r, "av": s * w * 1.18, "ntag": tag + "t"}))   # 휘기는 저절로 줄어들어 조금 크게 준다
+	P.later(g, e, NE3.co_hold + NED.turn_t, func(g2, _e2):
+		g2.morph(tag + "t", {"dang": -s * PI / 2.0, "sp": NE3.co_sp, "av": NE3.co_av * s * 0.6, "ntag": ""}))
+
+## 코로나가 돌 길 (양쪽): 맺힌 모래알마다 도는 쪽으로 호가 자라고, 끝에 도착할 자리 점
+static func draw_corona(c, g, e) -> void:
+	var arc: float = NED.slots * TAU / NE3.co_n
+	for b in g.bul:
+		if b.dead or b.halt <= 0.0 or not (b.tag == "NcR" or b.tag == "NcL"): continue
+		var s: float = 1.0 if b.tag == "NcR" else -1.0
+		var k: float = clampf((b.t - 0.25) / 0.6, 0.0, 1.0)
+		if k <= 0.0: continue
+		var a0: float = b.ang - s * PI / 2.0
+		var ctr: Vector2 = Vector2(b.x, b.y) - Vector2.from_angle(a0) * NE3.co_r
+		var a1: float = a0 + s * arc * k
+		var as0: float = a1 - s * minf(arc * k, 0.62 * TAU / NE3.co_n)   # 호가 한 칸을 넘지 않게 해 도는 쪽이 보인다
+		D.ring(c, ctr, NE3.co_r, Color("ffb860"), 0.6, minf(as0, a1), maxf(as0, a1), 1.4)
+		var q: Vector2 = ctr + Vector2.from_angle(a1) * NE3.co_r
+		var tan := Vector2.from_angle(a1 + s * PI / 2.0)
+		D.streak(c, q - tan * 6.0, q, Color("fff0c0"), 0.9 * k, 2.0)
+
 var boss := {
 	"id": "nefer", "name": "네페르", "title": "우제트의 대신관", "color": "ffd24a", "music": "boss-nefer",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
@@ -181,7 +280,11 @@ var boss := {
 	"phases": [
 		# 1) 태양 원반에서 갈래 광선 + 금빛 고리
 		func(g, e):
-			if P.tick(g, e, "l", 2.4):
+			if g.deep(e) >= 1:   # 심도 강화 1: 광선이 차례로 돌고, 눈을 감았다 뜨며 반대로 돈다
+				P.run_later(g, e)
+				if not e.cd.has("ey"): e.cd["ey"] = NED.first
+				if P.tick(g, e, "ey", NED.iv): eye_rays(g, e)
+			elif P.tick(g, e, "l", 2.4):
 				g.boss_attack(e)
 				var a: float = P.aim(g, e)
 				sun(g, e, 0.85)
@@ -208,7 +311,9 @@ var boss := {
 				# 코로나: 광선 예고 동안 둘레에 흐리게 맺혀(ghost) 멈춰 있다가, 광선이 나간 뒤 살짝 돌며 바깥으로 퍼진다
 				e.v.cs = -e.v.get("cs", 1.0)
 				var off: float = g.rng.randf() * TAU
-				for i in NE3.co_n:
+				var turn: bool = g.deep(e) >= 2
+				if turn: corona_turn(g, e, off, e.v.cs)
+				for i in (0 if turn else int(NE3.co_n)):
 					var a: float = off + float(i) / NE3.co_n * TAU
 					g.shoot(e.x + cos(a) * NE3.co_r, e.y + sin(a) * NE3.co_r, a, NE3.co_sp, "grain:gold",
 						{"halt": 0.001, "hold": NE3.co_hold, "ghost": NE3.co_ghost, "av": NE3.co_av * e.v.cs})

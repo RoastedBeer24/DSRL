@@ -58,6 +58,13 @@ const K := {
 	"L2_iv": 6.4, "L2_first": 4.2, "L2_t": 0.6, "L2_n": 5, "L2_spread": 0.5, "L2_sp": 84.0, "L2_av": 0.5,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1(율법의 석판): 석판 하나에 규칙 둘이 차례로 적힌다. 첫 판결 뒤 flip 초 만에 뒤집혀 둘째 규칙이 새겨지고,
+# 첫 규칙이 다 끝나고 rest 초 뒤 그대로 판결한다. 석판은 두 배(iv)로 드물게 뜬다. 어느 규칙도 거짓말하지 않는다.
+# 강화 2(천칭): 한쪽을 벌한 뒤 바로 반대로 기운다. 새 추가 내려앉고(drop2 부터) 둘째 석판(tab2)과 예고 띠(warn 초)가 먼저 뜬 뒤 tilt2 에 기울고 dump2 에 쏟는다.
+# 한 번에 쏟는 물결은 waves 로 줄이고 주기를 iv2 로 늦춘다
+const KD := {"iv": 6.0, "flip": 0.12, "rest": 1.3,
+	"iv2": 6.6, "drop2": 1.95, "step2": 0.16, "tab2": 2.15, "tilt2": 2.55, "dump2": 3.6, "end2": 4.8, "warn": 1.1, "waves": 3}
+
 # ══ 표시 광선 (그림 운반). 맞지 않고 draw.gd 가 그리지 않는다. 보스 그리기가 이 표시를 보고 석판·성역·저울·수수께끼를 그린다
 static func _mk(g, x: float, y: float, t: float, style: String, o := {}) -> void:
 	g.beam(x, y, 0.0, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL, "style": style}.merged(o, true))
@@ -193,17 +200,37 @@ static func _pair(g, e, sp: float = K.pr_sp) -> void:
 		g.efx("efx-gather-blue", x, y, {"sp": 0.5 / K.pr_t})
 		P.charged(g, x, y, atan2(tp.y - y, tp.x - x), sp, "feather:blue", K.pr_t, {"no_fx": true})
 
+## 심도 강화 1: 규칙 둘이 차례로 적히는 석판. 첫 판결(tb_v)이 나면 뒤집혀 둘째 규칙이 새겨지고, 첫 규칙이 다 끝난 뒤 판결한다
+static func _two_rules(g, e, x: float, y: float, sa: String, sb: String) -> void:
+	if sa == "move" and sb == "still":   # 석주가 쫓는 동안 성역에 세우지 않는다: 차례를 바꾼다
+		sa = "still"
+		sb = "move"
+	var va: float = K.tb_v
+	var vb: float = va + _rule_len(sa) + KD.rest
+	_mk(g, x, y, vb + 0.45, "x-mt-tab2:%s:%.2f:%s:%.2f" % [sa, va, sb, vb])
+	g.efx("maite-rise", x, y, {"a": 0.95})
+	_rule(g, e, sa, va)
+	if sb == "still": _hush(e, e.pt + va - 0.6, e.pt + va + KD.flip)   # 둘째 성역이 새겨지기 직전에 겹이 쏘지 않게
+	P.later(g, e, va + KD.flip, func(g2, e2):
+		g2.efx("maite-rise", x, y, {"a": 0.8, "sc": 0.8})
+		g2.sfx("tick", 0.08, 0.35, true)
+		_rule(g2, e2, sb, vb - va - KD.flip))
+	P.later(g, e, vb, func(g2, _e2): g2.efx("maite-break", x, y, {"a": 0.95}))
+
 # ══ 1) 율법의 석판
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
 	_sanct(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 30.0, 70.0)
 	if not e.cd.has("t"): e.cd["t"] = K.tb_first
-	if P.tick(g, e, "t", K.tb_iv):
+	if P.tick(g, e, "t", K.tb_iv if g.deep(e) < 1 else KD.iv):
 		g.boss_attack(e)
 		e.v.tk = e.v.get("tk", 0) + 1
 		var sd: float = 1.0 if e.v.tk % 2 else -1.0
 		var sym := _next_rule(g, e)
+		if g.deep(e) >= 1:   # 심도 강화 1: 석판 하나에 규칙 둘
+			_two_rules(g, e, clamp(e.x + sd * K.tb_dx, 24.0, g.W - 24.0), e.y + K.tb_dy, sym, _next_rule(g, e))
+			return
 		tablet(g, e, clamp(e.x + sd * K.tb_dx, 24.0, g.W - 24.0), e.y + K.tb_dy, sym, K.tb_v)
 		_rule(g, e, sym, K.tb_v)
 	if P.tick(g, e, "p", K.pr_iv): _pair(g, e)
@@ -229,6 +256,7 @@ static func scale_tilt(g) -> float:
 		var q: PackedStringArray = b.style.split(":")
 		var h: float = float(q[1])
 		var u: float = clampf((b.t - K.wg_tilt) / 0.4, 0.0, 1.0)
+		if q.size() > 4: h *= 1.0 - 2.0 * smoothstep(KD.tilt2, KD.tilt2 + 0.45, b.t)   # 심도 강화 2: 이어서 반대로 기운다
 		var back: float = clampf((b.t - (b.warn - 0.6)) / 0.6, 0.0, 1.0)
 		u = u * u * (3.0 - 2.0 * u)
 		back = back * back * (3.0 - 2.0 * back)
@@ -248,6 +276,9 @@ static func _weigh(g, e) -> void:
 	var h: float = 1.0 if (e.v.wk % 2 == 1) != (g.rng.randf() < 0.25) else -1.0
 	var nh: int = 3 if e.v.wk < 3 else 4
 	var nl: int = 1
+	if g.deep(e) >= 2:
+		_weigh2(g, e, h)
+		return
 	_mk(g, g.W / 2.0, K.sc_y, K.wg_end, "x-mt-scale:%d:%d:%d" % [int(h), nh, nl])
 	tablet(g, e, g.W / 2.0, 150.0, "scaleR" if h > 0 else "scaleL", K.wg_dump)
 	# 예고: 무거운 쪽 반에 띠
@@ -259,14 +290,30 @@ static func _weigh(g, e) -> void:
 			g2.efx("efx-desert-dust", g2.W / 2.0 + h * K.sc_l, K.sc_y + K.sc_h, {"sc": 0.6, "a": 0.7}))
 	P.later(g, e, K.wg_dump, func(g2, e2): _dump(g2, e2, h))
 
-static func _dump(g, e, h: float) -> void:
+## 심도 강화 2: 한쪽을 벌하고 바로 반대로 기운다. 두 번 다 석판·추·예고 띠가 먼저 보인다
+static func _weigh2(g, e, h: float) -> void:
+	_mk(g, g.W / 2.0, K.sc_y, KD.end2, "x-mt-scale:%d:3:1:2" % int(h))
+	for k in 2:
+		var hh: float = h if k == 0 else -h
+		var t0: float = 0.0 if k == 0 else KD.tab2
+		var dump: float = K.wg_dump if k == 0 else KD.dump2
+		P.later(g, e, t0, func(g2, e2): tablet(g2, e2, g2.W / 2.0, 150.0, "scaleR" if hh > 0 else "scaleL", dump - t0))
+		var cx: float = g.W * 0.75 if hh > 0 else g.W * 0.25
+		P.later(g, e, dump - KD.warn, func(g2, _e2): P.warn_line(g2, cx, -10.0, P.DOWN, KD.warn, g2.W / 2.0 - 4.0, GOLD, g2.H + 20.0))
+		for i in 3:
+			var td: float = (K.wg_drop + i * K.wg_step if k == 0 else KD.drop2 + i * KD.step2) + 0.3
+			P.later(g, e, td, func(g2, _e2):
+				g2.efx("efx-desert-dust", g2.W / 2.0 + hh * K.sc_l, K.sc_y + K.sc_h, {"sc": 0.6, "a": 0.7}))
+		P.later(g, e, dump, func(g2, e2): _dump(g2, e2, hh, KD.waves))
+
+static func _dump(g, e, h: float, waves: int = K.dm_waves) -> void:
 	g.sfx("boom", 0.1, 0.45, true)
 	g.shake = maxf(g.shake, 0.3)
 	var tilt: float = h * K.sc_tilt
 	var hp: Vector2 = pan_pos(g, tilt, h)
 	var lp: Vector2 = pan_pos(g, tilt, -h)
 	g.efx("maite-stamp", hp.x, hp.y + 4.0, {"sc": 1.4, "a": 1.0})
-	for w in K.dm_waves:
+	for w in waves:
 		P.later(g, e, w * K.dm_gap, func(g2, _e2):
 			for i in K.dm_n:
 				# 무거운 쪽 반을 바닥까지 고르게 (물결마다 반 칸 어긋남)
@@ -293,7 +340,7 @@ static func phase2(g, e) -> void:
 			var aa: float = a if sd < 0.0 else PI - a
 			g.shoot(q.x, q.y + 4.0, aa, K.sw_sp, "feather:blue" if sd < 0.0 else "feather:gold", {"ghost": 0.15})
 	if not e.cd.has("w"): e.cd["w"] = K.wg_first
-	if P.tick(g, e, "w", K.wg_iv): _weigh(g, e)
+	if P.tick(g, e, "w", K.wg_iv if g.deep(e) < 2 else KD.iv2): _weigh(g, e)
 
 # ══ 3) 수수께끼
 # 기호: d<n> 점 n 개, sun 해, moon 달, eye 눈, ankh 앙크, fea 깃털, a<k> 화살표(k×45도, 0 이 위, 시계 방향), plus, eq, q 물음표
@@ -486,6 +533,7 @@ static func draw_fx(c, g, e) -> void:
 		var q: PackedStringArray = b.style.split(":")
 		match q[0]:
 			"x-mt-tab": _draw_tablet(c, g, b, q)
+			"x-mt-tab2": _draw_tablet2(c, g, b, q)
 			"x-mt-seal": _draw_seal(c, g, b, q)
 			"x-mt-stamp": _draw_stamp(c, g, b)
 			"x-mt-rid": _draw_riddle(c, g, b, q)
@@ -704,6 +752,48 @@ static func _slab(c: CanvasItem, p: Vector2, hw: float, hh: float, a: float, cnt
 		_gl(c, pts[i], pts[i].lerp(pts[i + 1], u), gold.lerp(Color.WHITE, hot), a * (0.75 + 0.25 * hot), 0.7)
 		acc += sl
 
+## 앙크|✕ 판결: 전장의 두 반쪽에도 커다란 앙크와 ✕ 가 흐리게 비친다
+## (석판이 여럿이면 판결이 가까운 것만: 판결 hf_warn + 0.4 초 전부터)
+static func _half_marks(c: CanvasItem, g, sym: String, t: float, v: float, a: float) -> void:
+	if (sym == "left" or sym == "right") and t < v + 0.1 and t > v - K.hf_warn - 0.4:
+		var sd: float = -1.0 if sym == "left" else 1.0
+		var fk: float = clampf((t - maxf(0.25, v - K.hf_warn - 0.4)) / 0.3, 0.0, 1.0) * a * (0.35 + 0.15 * sin(t * 9.0))
+		_ankh(c, Vector2(g.W / 2.0 + sd * g.W / 4.0, 300.0), 4.0, Color(GOLD), fk)
+		_cross(c, Vector2(g.W / 2.0 - sd * g.W / 4.0, 300.0), 4.0, Color(DOOM), fk)
+
+## 규칙 둘이 차례로 적히는 석판 (심도 강화 1): 첫 규칙이 판결되면 옆으로 뒤집혀 둘째 규칙이 새겨지고, 금 테가 처음부터 다시 차오른다.
+## 석판 아래의 구슬 둘이 지금 몇 번째 규칙인지 보여 준다 (켜진 것이 지금 규칙)
+static func _draw_tablet2(c: CanvasItem, g, b, q: PackedStringArray) -> void:
+	var va: float = float(q[2])
+	var vb: float = float(q[4])
+	var t: float = b.t
+	var tf: float = va + KD.flip + 0.13           # 뒤집히는 한가운데
+	var second: bool = t >= tf
+	var sym: String = q[3] if second else q[1]
+	var v: float = vb if second else va
+	var t0: float = tf if second else 0.0          # 이 규칙이 새겨지기 시작한 때
+	var kin: float = clampf(t / 0.25, 0.0, 1.0)
+	var kout: float = clampf((t - vb) / maxf(b.warn - vb, 0.05), 0.0, 1.0)
+	var a: float = kin * (1.0 - kout)
+	if a <= 0.0: return
+	var p := Vector2(b.x, b.y + sin(t * 3.0 + b.x * 0.1) * 1.2 + (1.0 - kin) * 8.0 + kout * kout * 14.0)
+	var hot: float = clampf(1.0 - absf(t - v) / 0.18, 0.0, 1.0)
+	var fl: float = clampf(absf(t - tf) / 0.18, 0.12, 1.0)   # 뒤집힘: 옆에서 본 폭
+	_slab(c, p, 15.0 * fl, 18.0, a, clampf((t - t0) / maxf(v - t0, 0.01), 0.0, 1.0), hot, int(b.x * 7.0 + b.y))
+	if fl > 0.75: glyph(c, sym, p, 1.75, Color(GLY).lerp(Color.WHITE, hot * 0.8), clampf((t - t0 - 0.12) / 0.3, 0.0, 1.0) * a, t)
+	if absf(t - tf) < 0.3: D.ring(c, p, 16.0 + 40.0 * absf(t - tf), Color(GOLD), a * (1.0 - absf(t - tf) / 0.3))
+	for i in 2:
+		var on: bool = (i == 1) == second
+		var bp: Vector2 = p + Vector2(-5.0 + i * 10.0, 24.0)
+		c.draw_circle(bp, 3.4, Color(0.1, 0.06, 0.03, 0.8 * a), true, -1.0, true)
+		if on: _gdot(c, bp, 2.2, Color(GOLD), a)
+		else: c.draw_arc(bp, 2.2, 0.0, TAU, 14, Color(Color(GOLD), 0.6 * a), 0.9, true)
+	_half_marks(c, g, sym, t - t0, v - t0, a)
+	if kout > 0.0:
+		for i in 3:
+			var s0 := p + Vector2(-11.0 + i * 12.0, -18.0)
+			_gl(c, s0, s0 + Vector2(2.0 - i * 1.5, 36.0 * kout), Color(0.25, 0.15, 0.06), a, 0.5)
+
 ## 규칙 석판: 떠오르며(0.25초) 기호가 새겨지고, 금 테가 차오르다 판결 순간 하얗게 빛난 뒤 금 가며 부서져 내린다
 static func _draw_tablet(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 	var sym: String = q[1]
@@ -727,13 +817,7 @@ static func _draw_tablet(c: CanvasItem, g, b, q: PackedStringArray) -> void:
 	var gk: float = clampf((t - 0.15) / 0.3, 0.0, 1.0) * a
 	var gc: Color = Color(GLY).lerp(Color.WHITE, hot * 0.8)
 	glyph(c, sym, p, (1.75 if not sym.begins_with("arw") else 1.05), gc, gk, t)
-	# 앙크|✕ 판결: 전장의 두 반쪽에도 커다란 앙크와 ✕ 가 흐리게 비친다
-	# (석판이 여럿이면 판결이 가까운 것만: 판결 hf_warn + 0.4 초 전부터)
-	if (sym == "left" or sym == "right") and t < v + 0.1 and t > v - K.hf_warn - 0.4:
-		var sd: float = -1.0 if sym == "left" else 1.0
-		var fk: float = clampf((t - maxf(0.25, v - K.hf_warn - 0.4)) / 0.3, 0.0, 1.0) * a * (0.35 + 0.15 * sin(t * 9.0))
-		_ankh(c, Vector2(g.W / 2.0 + sd * g.W / 4.0, 300.0), 4.0, Color(GOLD), fk)
-		_cross(c, Vector2(g.W / 2.0 - sd * g.W / 4.0, 300.0), 4.0, Color(DOOM), fk)
+	_half_marks(c, g, sym, t, v, a)
 	if kout > 0.0:
 		# 금: 판결 뒤 갈라지는 선
 		for i in 3:
@@ -869,6 +953,11 @@ static func _draw_scale(c: CanvasItem, g, e) -> void:
 			var n: int = int((a1 - a0).length() / 2.0)
 			for q in n: c.draw_rect(Rect2(a0.lerp(a1, (q + 0.5) / n) - Vector2(0.5, 0.5), Vector2(1.0, 1.0 if q % 2 else 1.5)), Color(gold if q % 2 else Color(0.62, 0.44, 0.14), 0.95 * k))
 		D.fx_rot(c, fxs["maite-pan"], 0, 0.0, pan.x, pan.y, Color(1, 1, 1, k))
+		if mk != null and parts.size() > 4 and sd == -h and tm > KD.drop2 and tm < KD.dump2:
+			# 심도 강화 2: 가벼웠던 접시에 새 추가 내려앉는다
+			for i in 3:
+				var f2: float = clampf((tm - KD.drop2 - i * KD.step2) / 0.3, 0.0, 1.0)
+				if f2 > 0.0: _slab(c, Vector2(pan.x - 7.0 + i * 7.0, lerpf(-10.0, pan.y - 4.0, f2 * f2)), 3.2, 3.0, 1.0, 0.0, 0.0, i + 3)
 		if mk == null or tm > K.wg_dump: continue
 		if sd == h:
 			# 돌 추: 하늘에서 떨어져 차례로 쌓인다
