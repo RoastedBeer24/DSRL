@@ -23,6 +23,8 @@ static func defaults() -> Dictionary:
 		"codex": {}, "codex_all": false,
 		# 상점: 산 상품 id (스킨 등. 세트는 묶은 상품들로 풀어서 적는다), 캐릭터 id → 장착한 스킨 id (없으면 기본 모습)
 		"owned": [], "skin": {},
+		# 두 번째 전투 방식: 산 캐릭터 id, 캐릭터 id → 지금 고른 방식(1·2. 없으면 1)
+		"forms": [], "form": {},
 		# 심도: 연 단계(0 이면 아직 없음)와 지금 고른 단계
 		"depth_max": 0, "depth": 0, "rush_open": false,
 		# 배지: 보스 id → 캐릭터 id → 배지 종류(down·nohit·noburst·nodash) → 딴 가장 높은 심도
@@ -72,7 +74,7 @@ func flush() -> void:
 
 func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
-	d.owned = []; d.skin = {}
+	d.owned = []; d.skin = {}; d.forms = []; d.form = {}
 	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
 	d.cards = {}; d.rush_rec = {}; d.stats = {}
 	flush()

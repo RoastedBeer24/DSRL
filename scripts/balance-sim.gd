@@ -70,8 +70,7 @@ func _init() -> void:
 
 func _run(id: String, seed_: int) -> void:
 	var ch = null
-	for c in Content.characters():
-		if c.id == id: ch = c
+	ch = _char(id)
 	var g = Run.new(app, [ch], seed_)
 	var p = g.me
 	var sc: Array = g.roll_start(p, int(g.dep.cards))   # 출발 카드
@@ -217,8 +216,7 @@ func _audit_one(ch, w, sp: Array, use_dash: bool) -> Dictionary:
 ## 중간보스만: 세계마다 둘을 첫 구역 조건(강화 없음)으로 하나씩 상대한다. only 가 있으면 그 id 만
 func _mid(id: String, only: String) -> void:
 	var ch = null
-	for c in Content.characters():
-		if c.id == id: ch = c
+	ch = _char(id)
 	for w in Content.worlds():
 		var ms = w.get("midbosses")
 		if ms == null: continue
@@ -263,10 +261,9 @@ func _dps(id: String, maxed := false) -> void:
 		line += "  %s %5.1f" % [mode, _measure(id, mode, picks, 1000)]
 	print(line)
 
+## "marin#2" 처럼 쓰면 두 번째 전투 방식
 func _char(id: String):
-	for c in Content.characters():
-		if c.id == id: return c
-	return null
+	return Content.character(id)
 
 ## 한 판 몫(6번) 강화를 제시 규칙대로 뽑아 공격 카드를 고르고 화력을 잰다. 고른 카드도 찍는다
 func _dps1(id: String, modes: Array, only: String) -> void:
@@ -336,7 +333,17 @@ func _dps6(id: String, seeds: int) -> void:
 ## 그 캐릭터의 고유 손놀림(멀리서). 네지: 좌우로 달리며 포탑을 놓고, 곁에 포탑이 있으면 위로 대시해 쳐 보낸다.
 ## 토비: 좌우로 달리다 기세가 가득하면 저속으로 멈춰 쏟는다. 엘리: 멀리서 저속으로 당겨 다 차면 바로 푼다.
 ## 셀레스: 보스 가까이서 저속으로 막다가 빛이 차면 돌진. 페이지: 멀리서 저속으로 덫을 써 두고 다가가 순간이동, 다시 물러난다
+## 마린 외줄 작살: 멀리서 버티다 줄이 다 팽팽해지면 옆으로 대시. FA-01 한계 출력: 멀리서 달구다 넘치기 직전에 대시로 뿜는다
 func _play(p, c: Dictionary, t: float, boss) -> void:
+	if p.def.get("form") == 2:
+		var d2 := Vector2(boss.x - p.x, 400.0 - p.y)
+		if d2.length() > 2.0: c.ax = d2.normalized().x; c.ay = d2.normalized().y
+		c.dash_dir = Vector2.LEFT if p.x > 135.0 else Vector2.RIGHT
+		if p.kit.has("rope"): c.dash = p.kit.rope.ten >= 1.0 and p.dash_cd <= 0.0
+		else:
+			c.focus = p.kit.lock <= 0.0 and p.kit.hot < 0.94
+			c.dash = p.kit.hot >= 0.9 and p.dash_cd <= 0.0 and p.kit.lock <= 0.0
+		return
 	if p.def.id in ["elly", "celes", "page"]:
 		var wy := 400.0
 		if p.def.id == "elly": c.focus = p.kit.pull < 1.0 or p.kit.moon > 0.0 and p.kit.held <= 0.0

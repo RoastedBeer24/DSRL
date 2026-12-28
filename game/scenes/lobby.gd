@@ -116,17 +116,17 @@ func _on_message(kind: String, data) -> void:
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
 func _chars() -> Array:
-	return [app.save.d["char"], net.partner_char]
+	return [Content.form_key(app.save.d, str(app.save.d["char"])), net.partner_char]
 
 ## 시작 신호에 실어 보낼 두 사람의 모습 id (장착한 스킨, 없으면 캐릭터 id). 받는 쪽은 Shop.valid_look 으로 확인하고, 그림이 없으면 기본 그림
 func _looks() -> Array:
-	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char]
+	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char.get_slice("#", 0)]
 
 ## 내 캐릭터와 모습을 상대에게 알린다 (방에서 바꿀 때마다)
 func _send_char() -> void:
 	var cid := str(app.save.d["char"])
 	net.my_look = Shop.look(app.save.d, cid)
-	net.send("char", {"char": cid, "look": net.my_look})
+	net.send("char", {"char": Content.form_key(app.save.d, cid), "look": net.my_look})
 
 ## 해금된 캐릭터 중에서 dir 쪽으로 넘긴다
 func _pick(dir: int) -> void:
@@ -147,6 +147,10 @@ func _random() -> void:
 	app.save.d["char"] = c.id
 	app.save.flush()
 	_send_char()
+
+## 이름. 두 번째 전투 방식이면 방식 이름을 붙인다
+static func _who(c) -> String:
+	return "%s · %s" % [c.name, c.form_name] if c.get("form") == 2 else c.name
 
 func _rand_btn() -> Rect2:
 	return Rect2(C.W - 66, 146, 46, 17)
@@ -427,11 +431,11 @@ func draw(_c: CanvasItem) -> void:
 			ui.button(_arrow(-1), "◀", false)
 			ui.button(_arrow(1), "▶", false)
 			ui.button(_rand_btn(), "무작위", false, {"size": "s"})
-			var mn: String = mine.name if mine else ""
+			var mn: String = _who(Content.formed(app.save.d, mine)) if mine else ""
 			ui.text("내 캐릭터", C.W / 2, 158, {"size": "s", "align": "center", "color": Color("8a7a9a")})
 			ui.text(mn, C.W / 2, 172, {"size": ui.fit(mn, C.W - 104, ["m", "s"]), "align": "center", "color": mine.color if mine else Color.WHITE})
 			var pc = Content.character(peer_char)
-			if pc: ui.text("%s 님  %s" % [net.partner_name, pc.name], C.W / 2, 194, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+			if pc: ui.text("%s 님  %s" % [net.partner_name, _who(pc)], C.W / 2, 194, {"size": "s", "align": "center", "color": Color("b8a8c8")})
 			for i in TOOLS.size(): ui.button(_tool(i), TOOLS[i][0], false, {"size": "s"})
 			if peer_busy: ui.text("%s 님이 메뉴를 보는 중%s" % [net.partner_name, dots], C.W / 2, 280, {"size": "s", "align": "center", "color": Color("ffb8a0")})
 			if net.role == "host":

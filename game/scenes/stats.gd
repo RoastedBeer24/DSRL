@@ -54,7 +54,7 @@ func _card_name(id: String) -> String:
 	for u in Content.common_upgrades() + preload("res://game/content/loot.gd").list():
 		if u.id == id: return u.name
 	for ch in Content.characters():
-		for u in ch.upgrades():
+		for u in ch.upgrades() + (Content.second(ch.id).upgrades() if Content.second(ch.id) else []):
 			if u.id == id: return u.name
 	return id
 

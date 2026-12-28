@@ -2,15 +2,20 @@
 # 소개·특징·기술 설명은 상자 안 스크롤 영역에 그린다. 넘치면 끌기·휠·위아래 키로 넘겨 본다
 # 초상화는 모습 고르기: 기본 모습 → 그 캐릭터의 스킨들(상점 목록 game/content/shop.gd 에서 저절로)을 좌우로 넘긴다
 # (초상화 위 휠·좌우 끌기·←/→·양옆 ◀ ▶). 가진 스킨으로 넘기면 바로 장착, 기본 모습이면 해제. 없는 스킨은 어둡게 값만 보인다
+# 두 번째 전투 방식이 있는 캐릭터는 본문 위에 방식 단추 둘이 있다(R·패드 Y 로도 넘긴다). 산 방식이면 고르는 즉시 저장되고, 아니면 여는 조건과 값을 보인다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Shop = preload("res://game/content/shop.gd")
+const Content = preload("res://game/content/index.gd")
 const LH := 13.0          # 작은 글자 한 줄 높이
 const PAD := 10.0         # 상자 안쪽 여백
 
 var app
-var ch
+var ch                    # 지금 보이는 방식의 정의 (첫 번째 또는 두 번째)
+var forms: Array = []     # 전투 방식 [첫 번째, 두 번째]. 하나뿐이면 비어 있다
+var forms_y := 0.0        # 방식 단추 줄의 y
+var ask := false          # 한 번 더 누르면 산다
 var box := Rect2(10, 24, C.W - 20, 432)
 var close_btn := Rect2(140, 424, 100, 24)
 var cards_btn := Rect2(30, 424, 100, 24)   # 이 캐릭터의 고유 강화 카드 목록
@@ -30,7 +35,9 @@ var arrow_r := Rect2(100, 66, 14, 28)
 
 func _init(a, character) -> void:
 	app = a
-	ch = character
+	ch = Content.formed(app.save.d, character)
+	var f2 = Content.second(character.id)
+	if f2 != null: forms = [Content.character(character.id), f2]
 	looks = [ch.id]
 	for it in Shop.skins_of(ch.id): looks.append(it.id)
 	li = maxi(0, looks.find(Shop.look(app.save.d, ch.id)))
@@ -50,6 +57,45 @@ func _go(d: int) -> void:
 	app.save.flush()
 	app.snd.play("select", 0.03)
 
+func _form_btn(i: int) -> Rect2:
+	return Rect2(box.position.x + PAD + i * 117.0, forms_y, 113, 20)
+
+func _buy_btn() -> Rect2:
+	return Rect2(box.position.x + PAD, close_btn.position.y - 28.0, box.size.x - PAD * 2.0, 22)
+
+## 지금 보이는 방식을 아직 사지 않았나
+func _form_locked() -> bool:
+	return ch.get("form") == 2 and not app.save.d.forms.has(ch.id)
+
+## 방식 i 를 보인다. 산 방식(첫 번째 포함)이면 그것으로 고른다
+func _show_form(i: int) -> void:
+	ask = false
+	ch = forms[i]
+	if not _form_locked():
+		app.save.d.form[ch.id] = i + 1
+		app.save.flush()
+	scroll = 0.0
+	head.clear()
+	body.clear()
+	_layout()
+	app.snd.play("select")
+
+## 두 번째 방식을 산다: 조건을 채웠고 차원석이 있으면. 두 번 눌러야 산다
+func _buy_form() -> void:
+	var d: Dictionary = app.save.d
+	if Content.form_wins(d, ch.id) < int(C.FORM.need) or int(d.stones) < int(C.FORM.price):
+		ask = false
+		app.snd.play("tick")
+		return
+	if not ask:
+		ask = true
+		app.snd.play("select")
+		return
+	d.stones = int(d.stones) - int(C.FORM.price)
+	d.forms.append(ch.id)
+	app.snd.play("powerup")
+	_show_form(1)
+
 ## 줄 배치를 한 번만 계산한다 (글자 폭에 맞춰 줄바꿈)
 func _layout() -> void:
 	var ui = app.ui
@@ -67,7 +113,10 @@ func _layout() -> void:
 	var bar_y := y + 15.0
 	head.append(["_bars", x, bar_y, Color.WHITE])
 	var top: float = max(136.0 if Shop.skins_of(ch.id).is_empty() else 156.0, bar_y + 30.0)   # 스킨이 있으면 초상화 아래 모습 이름 줄
-	view = Rect2(box.position.x + 4.0, top, box.size.x - 8.0, close_btn.position.y - 6.0 - top)
+	if not forms.is_empty():
+		forms_y = top
+		top += 26.0
+	view = Rect2(box.position.x + 4.0, top, box.size.x - 8.0, close_btn.position.y - 6.0 - top - (28.0 if _form_locked() else 0.0))
 	# 본문
 	var bx: float = box.position.x + PAD
 	var bw: float = box.size.x - PAD * 2.0 - 6.0   # 오른쪽은 스크롤 막대 자리
@@ -125,9 +174,20 @@ func update(dt: float) -> void:
 	if inp.held("up"): scroll -= 160.0 * dt
 	if inp.held("down"): scroll += 160.0 * dt
 	scroll = clamp(scroll, 0.0, _max_scroll())
+	if not forms.is_empty():
+		for i in 2:
+			if inp.tapped(_form_btn(i)) and ch != forms[i]:
+				_show_form(i)
+				return
+		if inp.random_hit():
+			_show_form(1 - forms.find(ch))
+			return
+		if _form_locked() and (inp.confirm() or inp.tapped(_buy_btn())):
+			_buy_form()
+			return
 	if inp.tapped(cards_btn):
 		app.snd.play("select")
-		app.push(load("res://game/scenes/cardlist.gd").new(app, "%s · 강화 카드" % ch.name, ch.color, ch.upgrades()))
+		app.push(load("res://game/scenes/cardlist.gd").new(app, "%s · 강화 카드" % (ch.form_name if ch.get("form") == 2 else ch.name), ch.color, ch.upgrades()))
 		return
 	var out := false
 	for t in inp.taps:
@@ -150,6 +210,18 @@ func draw(_c: CanvasItem) -> void:
 			_bar(h[1], h[2] + 12.0, "저속", ch.stats.focus_speed, 80.0)
 		else:
 			ui.text(h[0], h[1], h[2], {"size": "s", "color": h[3]})
+	if not forms.is_empty():
+		for i in 2:
+			var on: bool = ch == forms[i]
+			var lk: bool = i == 1 and not app.save.d.forms.has(ch.id)
+			ui.button(_form_btn(i), forms[i].form_name + (" (잠김)" if lk else ""), on, {"size": "s", "color": Color("8a7a9a") if lk and not on else Color.WHITE})
+		if _form_locked():
+			var w: int = mini(Content.form_wins(app.save.d, ch.id), int(C.FORM.need))
+			var lb: String = "최종보스 %d종 격파 %d/%d  ·  차원석 %d" % [int(C.FORM.need), w, int(C.FORM.need), int(C.FORM.price)]
+			var ok: bool = w >= int(C.FORM.need) and int(app.save.d.stones) >= int(C.FORM.price)
+			if ok: lb = "한 번 더 누르면 엽니다 (차원석 %d)" % int(C.FORM.price) if ask else "열기 (차원석 %d)" % int(C.FORM.price)
+			elif w >= int(C.FORM.need): lb = "차원석이 모자랍니다 (%d / %d)" % [int(app.save.d.stones), int(C.FORM.price)]
+			ui.button(_buy_btn(), lb, ok, {"size": "s", "color": Color("ffe9a0") if ok else Color("8a7a9a")})
 	# 본문: 영역 안에 다 들어가는 줄만 그린다 (잘린 줄이 비어져 나오지 않게)
 	for b in body:
 		var y: float = view.position.y + b[2] - scroll
