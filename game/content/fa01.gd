@@ -40,6 +40,7 @@ const SEEKER := {"turn": 6.0, "extra": 2, "life": 1.2}
 # 닿은 1초당 피해 per, 터지는 자리 반지름 r 안의 탄을 지운다 (임시값)
 const MELT := {"per": 38.0, "cap": 1.5, "r": 18.0}
 var stats := {"speed": 162.0, "focus_speed": 74.0, "max_hp": 3, "hit_r": 1.6}
+var form_name := "자동 충전"   # 첫 번째 전투 방식의 이름 (두 번째는 fa01_b.gd)
 var quotes := {"win": "\"해냈어…! 나, 실패작 아니지?\"", "lose": "\"미안해… 조금만 쉬었다가, 다시 일어날게.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
 var info := {
@@ -96,17 +97,20 @@ func init(g, p) -> void:
 	k.missile_hit = func(s, e):
 		g.add_fx("fa01-spark", s.x, s.y)
 		for f in g.foes:
-			if not f.dead and f != e and Vector2(f.x - s.x, f.y - s.y).length() < MISSILE.r + f.r: g.hurt(f, MISSILE.dmg * 0.5, p.idx, "sub")
+			if not f.dead and f != e and Vector2(f.x - s.x, f.y - s.y).length() < MISSILE.r + f.r: g.hurt(f, _missile_dmg() * 0.5, p.idx, "sub")
 	k.pulse_hit = func(_s, _e):
 		if p.up.feedback > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + FEED.per_hit[p.up.feedback - 1])
 	# 스침: 충전이 빨라진다. 양쪽 화면에서 같은 플레이어의 스침이 모두 이 사건으로 온다.
 	g.on("graze", func(q, _b):
-		if q != p: return
-		if k.beam_t > 0.0:
-			if p.up.overload > 0 and k.over < OVERLOAD.cap:
-				k.beam_t += OVERLOAD.step
-				k.over += OVERLOAD.step
-		elif k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.1))
+		if q == p: _on_graze(g, p))
+
+func _on_graze(_g, p) -> void:
+	var k: Dictionary = p.kit
+	if k.beam_t > 0.0:
+		if p.up.overload > 0 and k.over < OVERLOAD.cap:
+			k.beam_t += OVERLOAD.step
+			k.over += OVERLOAD.step
+	elif k.burst_t <= 0.0: k.charge = min(1.0, k.charge + 0.1)
 
 func _width(p) -> float:
 	var w: float = BEAM.w * (0.65 if p.focus_in else 1.0)
@@ -142,18 +146,9 @@ func update(g, p, dt: float) -> void:
 	k.rail_t = max(0.0, k.rail_t - dt)
 	if k.orb_t > 0.0: _orbital(g, p, dt)
 	if k.burst_t > 0.0:
-		# 버스트: 최대 출력. 기둥 안의 탄을 계속 지운다
-		k.burst_t -= dt
-		_burn(g, p, 23.0, 420.0, 0.0, "burst")
-		for b in g.bul:
-			if not b.dead and b.y < p.y and abs(b.x - p.x) < 23.0 + b.b.r: g.block_bullet(b)
+		_burst_tick(g, p, dt)
 		return
-	# 추적 빔: 가까운 적 쪽으로 기운다
-	if p.up.tracking > 0:
-		var t = g.nearest(p.x, p.y - 40.0, 400.0)
-		var want := 0.0
-		if t and t.y < p.y: want = clamp(atan2(t.x - p.x, p.y - t.y), -TRACK.max, TRACK.max)
-		k.ang = move_toward(k.ang, want, TRACK.turn * dt)
+	_track(g, p, dt)
 	var beaming: bool = k.beam_t > 0.0 or k.od_t > 0.0
 	if not beaming and not k.heat.is_empty(): _melt(g, p)
 	if k.od_t > 0.0:
@@ -178,6 +173,40 @@ func update(g, p, dt: float) -> void:
 			else: k.beam_t = BEAM.t
 	# 펄스탄(또는 미사일): 빔을 쏘지 않는 동안의 기본 사격. 동시 사격이면 빔 중에도
 	if beaming and p.up.fullfire == 0: return
+	_side(g, p, dt)
+
+## 버스트: 최대 출력. 기둥 안의 탄을 계속 지운다
+func _burst_tick(g, p, dt: float) -> void:
+	p.kit.burst_t -= dt
+	_burn(g, p, 23.0, 420.0, 0.0, "burst")
+	for b in g.bul:
+		if not b.dead and b.y < p.y and abs(b.x - p.x) < 23.0 + b.b.r: g.block_bullet(b)
+
+## 추적 빔: 가까운 적 쪽으로 기운다
+func _track(g, p, dt: float) -> void:
+	if p.up.tracking <= 0: return
+	var t = g.nearest(p.x, p.y - 40.0, 400.0)
+	var want := 0.0
+	if t and t.y < p.y: want = clamp(atan2(t.x - p.x, p.y - t.y), -TRACK.max, TRACK.max)
+	p.kit.ang = move_toward(p.kit.ang, want, TRACK.turn * dt)
+
+## 펄스탄이 꿰뚫는 적 수와 크기 (두 번째 방식의 잔열이 바꾼다)
+func _pulse_pen(_p) -> int:
+	return 0
+
+func _pulse_sc(_p) -> float:
+	return 1.0
+
+func _missile_dmg() -> float:
+	return MISSILE.dmg
+
+## 펄스탄 한 발의 피해
+func _pulse_dmg(p) -> float:
+	return PULSE.dmg * (FEED.dmg2 if p.up.feedback >= 2 else 1.0)
+
+## 펄스탄 또는 소형 미사일
+func _side(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
 	if p.up.missile > 0:
 		k.msl_cd -= dt
 		if not p.firing: k.msl_cd = max(k.msl_cd, 0.0)
@@ -185,7 +214,7 @@ func update(g, p, dt: float) -> void:
 			k.msl_cd += MISSILE.every * p.mods.rate
 			for i in MISSILE.n:
 				var side: float = -1.0 if i % 2 == 0 else 1.0
-				g.add_shot({"x": p.x + side * 6.0, "y": p.y - 8.0, "ang": UP + side * (0.9 + 0.25 * (i / 2)), "sp": 260.0, "dmg": MISSILE.dmg, "r": 4.0,
+				g.add_shot({"x": p.x + side * 6.0, "y": p.y - 8.0, "ang": UP + side * (0.9 + 0.25 * (i / 2)), "sp": 260.0, "dmg": _missile_dmg(), "r": 4.0,
 					"turn": 5.5, "range": 400.0, "life": 2.0, "sc": 1.2, "owner": p.idx, "src": "sub", "on_hit": k.missile_hit, "draw": k.draw_pulse})
 		return
 	k.pulse_cd -= dt
@@ -193,11 +222,11 @@ func update(g, p, dt: float) -> void:
 	elif k.pulse_cd <= 0.0:
 		k.pulse_cd += (FULL.every if p.up.fullfire > 0 else PULSE.every) * p.mods.rate
 		var n: int = PULSE.n
-		var dm: float = PULSE.dmg * (FEED.dmg2 if p.up.feedback >= 2 else 1.0)
+		var dm: float = _pulse_dmg(p)
 		for i in n:
 			var o: float = i - (n - 1) / 2.0
 			g.add_shot({"x": p.x + o * 6.0, "y": p.y - 12.0, "ang": UP + o * (0.03 if p.focus_in else 0.1), "sp": 400.0, "dmg": dm, "r": 3.5,
-				"turn": 1.7, "range": 260.0, "owner": p.idx, "src": "main", "on_hit": k.pulse_hit, "draw": k.draw_pulse})
+				"turn": 1.7, "range": 260.0, "pen": _pulse_pen(p), "sc": _pulse_sc(p), "owner": p.idx, "src": "main", "on_hit": k.pulse_hit, "draw": k.draw_pulse})
 
 ## 빔 (분광 빔이면 가운데는 그대로, 양옆 줄은 가늘고 약하다)
 func _beams(g, p) -> void:
@@ -333,14 +362,20 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.beam(c, g, Vector2(k.rail_x, p.y - 16.0), UP, 560.0, RAIL.w * rk, Color(1.0, 0.86, 0.5), rk)
 	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0), true)
 	elif (k.beam_t > 0.0 or k.od_t > 0.0) and p.firing:
-		var red: bool = p.up.overload >= 2 and k.over > 0.0
-		for a in _beam_angles(p): _column(c, g, p, PRISM.w if p.up.prism > 0 and a != 0.0 else _width(p), false, a, Color(1.0, 0.6, 0.5) if red else Color(-1, 0, 0))
-	if k.beam_t <= 0.0 and k.burst_t <= 0.0 and k.od_t <= 0.0:
-		# 충전: 다 차 가면 빛 알갱이가 모이고, 발밑의 막대가 밝아진다
-		if k.charge > 0.55:
-			var ch: Dictionary = g.A.fx["fa01-charge"]
-			D.fx_frame(c, ch, D.loop_frame(g, ch), p.x, p.y - 6.0, 1.0, Color(1, 1, 1, (k.charge - 0.55) / 0.45))
-		var x: float = roundf(p.x)
-		var y: float = roundf(p.y) + 22.0
-		c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))
-		D.dot(c, Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER, 0.25)
+		for a in _beam_angles(p): _column(c, g, p, PRISM.w if p.up.prism > 0 and a != 0.0 else _width(p), false, a, _beam_tint(p))
+	if k.beam_t <= 0.0 and k.burst_t <= 0.0 and k.od_t <= 0.0: _draw_charge(c, g, p)
+
+## 빔의 빛깔 (r < 0 이면 기본)
+func _beam_tint(p) -> Color:
+	return Color(1.0, 0.6, 0.5) if p.up.overload >= 2 and p.kit.over > 0.0 else Color(-1, 0, 0)
+
+func _draw_charge(c: CanvasItem, g, p) -> void:
+	var k: Dictionary = p.kit
+	# 충전: 다 차 가면 빛 알갱이가 모이고, 발밑의 막대가 밝아진다
+	if k.charge > 0.55:
+		var ch: Dictionary = g.A.fx["fa01-charge"]
+		D.fx_frame(c, ch, D.loop_frame(g, ch), p.x, p.y - 6.0, 1.0, Color(1, 1, 1, (k.charge - 0.55) / 0.45))
+	var x: float = roundf(p.x)
+	var y: float = roundf(p.y) + 22.0
+	c.draw_rect(Rect2(x - 8, y, 16, 2), Color(0.25, 0.2, 0.15, 0.8))
+	D.dot(c, Rect2(x - 8, y, roundf(16.0 * k.charge), 2), HOT if k.charge > 0.85 else AMBER, 0.25)

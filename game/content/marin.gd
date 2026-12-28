@@ -38,6 +38,7 @@ const CLEAVE := {"n": 7, "fan": 0.9, "k": 1.9}
 # 사라질 때 안쪽으로 무너져 반지름 r 안의 적에게 dmg, 탄을 지운다 (임시값)
 const MAELSTROM := {"k": 1.3, "r": 26.0, "dmg": 6.0}
 var stats := {"speed": 152.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
+var form_name := "산탄 작살"   # 첫 번째 전투 방식의 이름 (두 번째는 marin_b.gd)
 var quotes := {"win": "\"끝났다. ……리라에게 들려줄 이야기가 하나 늘었군.\"", "lose": "\"……아직이다. 파도는 다시 온다.\""}
 var info := {
 	"world": "가라앉은 신전의 하늘",
@@ -169,6 +170,16 @@ func update(g, p, dt: float) -> void:
 				if p.focus_in: s.life *= 1.35
 				if p.up.barb > 0: s.barb = true
 				g.add_shot(s)
+	_lance(g, p, dt)
+	_foam(g, p, dt)
+	_waves(g, p, dt)
+
+## 꿰뚫는 작살 한 발의 피해
+func _lance_dmg() -> float:
+	return LANCE_DMG
+
+func _lance(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
 	# 메인 샷: 꿰뚫는 작살. 기본 공격 몫의 유도형 장거리 탄이라 쉬지 않고 나가고, 멀리 있는 적까지 따라간다
 	k.lance_cd -= dt
 	if not p.firing: k.lance_cd = max(k.lance_cd, 0.0)
@@ -181,9 +192,12 @@ func update(g, p, dt: float) -> void:
 		for i in xs.size():
 			k.n += 1
 			g.add_shot({"x": xs[i], "y": p.y - 18.0, "ang": UP + (i - (xs.size() - 1) / 2.0) * 0.2, "sp": 460.0,
-				"dmg": LANCE_DMG * (SPRING.twin if twin else 1.0), "r": 5.0, "turn": 3.5, "range": 420.0,
+				"dmg": _lance_dmg() * (SPRING.twin if twin else 1.0), "r": 5.0, "turn": 3.5, "range": 420.0,
 				"pen": DEEP.pen if p.up.deeppierce > 0 else 2, "sc": 1.8 if hook else 1.5, "seed": k.n % 4, "hook": hook,
 				"owner": p.idx, "src": "main", "on_hit": k.lance_hit, "draw": k.draw_harpoon})
+
+func _foam(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
 	# 물거품 길: 앞쪽 길에 남겨 두고, 닿는 탄을 지운다 (2단계: 적에 닿으면 터진다)
 	k.foam_cd -= dt
 	if p.firing and p.up.foamtrail > 0 and k.foam_cd <= 0.0:
@@ -194,6 +208,9 @@ func update(g, p, dt: float) -> void:
 			if p.up.foamtrail >= 2:
 				fs.r = 6.0; fs.dmg = FOAM.dmg; fs.sc = 1.5; fs.clear = 10.0; fs.src = "main"
 			g.add_shot(fs)
+
+func _waves(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
 	# 버스트 해일: 화면 아래에서 위로 (썰물이면 위에서 다시 아래로)
 	for w in k.waves:
 		w.t += dt

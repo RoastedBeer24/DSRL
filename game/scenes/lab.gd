@@ -1,6 +1,7 @@
 # 시험장 고르기: 캐릭터(해금 전에도 된다)와 카드 단계를 골라 허수아비 앞에 선다. 제목 화면의 '시험장'에서 연다.
 # 카드는 누를 때마다 한 단계씩 오르고, 최대 다음은 빼기. 진화를 고르면 재료가 최대로 채워지고, 함께 못 고르는 카드는 빠진다.
 # 고른 것은 게임을 끌 때까지 기억한다. 판은 content/lab.gd 가 세운다
+# 두 번째 전투 방식이 있으면 이름 옆 단추(R·패드 Y)로 바꾼다. 사기 전에도 써 볼 수 있다. 카드는 방식마다 따로 기억한다
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -16,11 +17,12 @@ const ROW := 18.0
 const VIEW := Rect2(8, 104, C.W - 16, 208)
 const TABS := ["고유", "공용", "진화", "보스"]
 const OPTS := [["move", "움직이기"], ["shots", "탄 쏘기"], ["mobs", "졸개"], ["burst", "버스트 충전"]]
+const FORM_BTN := Rect2(78, 60, 100, 18)      # 전투 방식 바꾸기
 const START := Rect2(8, 444, 122, 26)
 const CLEAR := Rect2(134, 444, 62, 26)
 const CLOSE := Rect2(200, 444, 62, 26)
 
-static var memo := {"char": "", "cards": {}, "opts": {"burst": true}}   # cards: 캐릭터 id → {카드 id: 단계}
+static var memo := {"char": "", "cards": {}, "form": {}, "opts": {"burst": true}}   # form: 캐릭터 id → 방식(1·2), cards: 캐릭터 id(두 번째 방식은 id#2) → {카드 id: 단계}
 
 var app
 var ch
@@ -45,7 +47,7 @@ func _init(a) -> void:
 
 func _load() -> void:
 	memo.char = ch.id
-	var own: Array = ch.upgrades()
+	var own: Array = _def_ch().upgrades()
 	var com: Array = Content.common_upgrades().filter(func(u): return not u.get("instant", false))
 	var plain := func(u): return not u.has("evo")
 	var evo := func(u): return u.has("evo")
@@ -53,9 +55,23 @@ func _load() -> void:
 	sel = mini(sel, lists[tab].size() - 1)
 	scroll = 0.0
 
+## 지금 써 볼 방식의 정의. 처음에는 저장에서 고른 방식
+func _def_ch():
+	var f2 = Content.second(ch.id)
+	if f2 == null: return ch
+	return f2 if int(memo.form.get(ch.id, 2 if Content.formed(app.save.d, ch) == f2 else 1)) == 2 else ch
+
+func _key() -> String:
+	return ch.id + ("#2" if _def_ch() != ch else "")
+
+func _swap() -> void:
+	memo.form[ch.id] = 2 if _def_ch() == ch else 1
+	app.snd.play("select")
+	_load()
+
 func _lv() -> Dictionary:
-	if not memo.cards.has(ch.id): memo.cards[ch.id] = {}
-	return memo.cards[ch.id]
+	if not memo.cards.has(_key()): memo.cards[_key()] = {}
+	return memo.cards[_key()]
 
 func _def(id: String):
 	for l in lists:
@@ -182,6 +198,9 @@ func update(dt: float) -> void:
 				area = 2
 				sel = i
 				_bump(list[i], 1)
+	if Content.second(ch.id) != null and (inp.random_hit() or inp.tapped(FORM_BTN)):
+		_swap()
+		return
 	for i in TABS.size():
 		if inp.tapped(_tab_r(i)):
 			area = 1
@@ -194,7 +213,7 @@ func update(dt: float) -> void:
 	match go:
 		"start": _go()
 		"clear":
-			memo.cards[ch.id] = {}
+			memo.cards[_key()] = {}
 			app.snd.play("select")
 		"close":
 			app.snd.play("select")
@@ -209,7 +228,7 @@ func _go() -> void:
 	var pr: Dictionary = memo.opts.duplicate()
 	pr.lab = true
 	pr.cards = _lv().duplicate()
-	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"practice": pr})
+	var g = Run.new(app, [_def_ch()], randi(), "solo", 0, [app.save.d["name"]], [], false, {"practice": pr})
 	app.replace(load("res://game/scenes/play.gd").new(app, g))
 
 func draw(c: CanvasItem) -> void:
@@ -231,6 +250,7 @@ func draw(c: CanvasItem) -> void:
 	if STRIP.grow(2.0).encloses(rs): c.draw_rect(rs.grow(1.5), Color("ffd24a") if area == 0 else ch.color, false, 1.0)
 	var nm: String = ch.name + ("  (해금 전)" if Content.locked(app.save.d, ch) else "")
 	ui.text(nm, 10, 63, {"color": ch.color})
+	if Content.second(ch.id) != null: ui.button(FORM_BTN, "방식: " + _def_ch().form_name, false, {"size": "s"})
 	ui.text("고른 카드 %d장" % _count(), C.W - 10, 65, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	for i in TABS.size():
 		var n: int = lists[i].filter(func(u): return _lv().has(u.id)).size()

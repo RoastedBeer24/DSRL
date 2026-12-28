@@ -61,11 +61,17 @@ const CHAR_SCRIPTS := [
 	preload("res://game/content/sieglinde_p.gd"),
 	preload("res://game/content/kriemhild_p.gd"),
 ]
+## 두 번째 전투 방식: 캐릭터 id → 스크립트 (첫 번째 스크립트를 이어받고 id 가 같다. 기록·배지·대사·모습은 함께 쓴다)
+const FORM_SCRIPTS := {
+	"marin": preload("res://game/content/marin_b.gd"),
+	"fa01": preload("res://game/content/fa01_b.gd"),
+}
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")
 
 static var _worlds: Array = []
 static var _chars: Array = []
+static var _forms := {}
 
 static func _load() -> void:
 	if not _worlds.is_empty(): return
@@ -77,12 +83,14 @@ static func _load() -> void:
 			for m in ms: m["mid"] = true
 		_worlds.append(w)
 	for s in CHAR_SCRIPTS: _chars.append(s.new())
+	for id in FORM_SCRIPTS: _forms[id] = FORM_SCRIPTS[id].new()
 
 ## 끝나기 전에 비운다(main 의 _exit_tree, 개발 스크립트는 quit 앞에서). 구역·캐릭터 객체에는 람다가 들어 있어,
 ## static 변수에 담아 둔 채 끝나면 엔진이 스크립트를 먼저 치운 뒤 람다를 지우다 메모리 오류로 죽는다.
 static func release() -> void:
 	_worlds.clear()
 	_chars.clear()
+	_forms.clear()
 
 static func all_worlds() -> Array:
 	_load()
@@ -178,9 +186,34 @@ static func characters() -> Array:
 	_load()
 	return _chars
 
+## id 로 캐릭터를 찾는다. "marin#2" 처럼 쓰면 두 번째 전투 방식 (코옵 시작 신호·측정 스크립트)
 static func character(id: String):
+	var second: bool = id.ends_with("#2")
+	if second: id = id.trim_suffix("#2")
 	for c in characters():
-		if c.id == id: return c
+		if c.id == id: return _forms.get(id, c) if second else c
+
+## 두 번째 전투 방식의 정의 (없으면 null)
+static func second(id: String):
+	_load()
+	return _forms.get(id)
+
+## 저장에서 고른 방식의 정의. 사지 않았거나 없으면 첫 번째
+static func formed(save_d: Dictionary, c):
+	if c == null or not _forms.has(c.id): return c
+	return _forms[c.id] if int(save_d.get("form", {}).get(c.id, 1)) == 2 and save_d.get("forms", []).has(c.id) else character(c.id)
+
+## 코옵으로 보낼 캐릭터 글자: 두 번째 방식이면 "id#2"
+static func form_key(save_d: Dictionary, id: String) -> String:
+	var c = formed(save_d, character(id))
+	return id + "#2" if c != null and c.get("form") == 2 else id
+
+## 두 번째 방식을 여는 조건: 이 캐릭터로 쓰러뜨린 서로 다른 최종보스(히든 보스 포함) 수
+static func form_wins(save_d: Dictionary, id: String) -> int:
+	var n := 0
+	for w in all_worlds():
+		if w.final and save_d.get("codex", {}).get(w.boss.id, {}).get("by", []).has(id): n += 1
+	return n
 
 ## 보스였던 캐릭터: 그 보스를 한 번이라도 쓰러뜨려야(아무 캐릭터로, 코옵도 인정) 차원석으로 살 수 있다 (캐릭터 스크립트의 unlock_boss)
 ## unlock_all := [보스 id, …] 이면 그 보스들을 모두 한 번 이상 쓰러뜨려야 한다(여러 판에 걸쳐 쌓인다. 우로보로스: 용의 둥지의 모든 보스)

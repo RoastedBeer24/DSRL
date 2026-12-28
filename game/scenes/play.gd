@@ -482,7 +482,7 @@ func _vibrate(ms: int) -> void:
 static func restart(app, ch_id: String, depth: int, rush: bool) -> void:
 	var Index = load("res://game/content/index.gd")
 	var Run = load("res://game/run/run.gd")
-	var ch = Index.character(ch_id)
+	var ch = Index.formed(app.save.d, Index.character(ch_id))
 	app.replace(load("res://game/scenes/play.gd").new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], rush, {"depth": depth})))
 
 func can_restart() -> bool:

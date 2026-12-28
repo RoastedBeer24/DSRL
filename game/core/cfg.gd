@@ -61,6 +61,8 @@ const SCORE := {"graze": 20, "clear": 10}
 const UNLOCK_PRICE := 100
 # 보스였던 캐릭터(쿠로하·노엘·FA-00)의 해금 가격: 다른 캐릭터의 3배 (확정). 그 보스를 한 번 쓰러뜨려야 살 수 있다
 const BOSS_UNLOCK_PRICE := 300
+# 두 번째 전투 방식: 그 캐릭터로 서로 다른 최종보스(니힐·히든 보스)를 need 종 쓰러뜨린 뒤 차원석 price (확정: 사용자 결정)
+const FORM := {"need": 2, "price": 300}
 # 상점 (game/content/shop.gd 가 상품 목록을 가진다). 스킨 한 벌 가격(확정 300)과 세트 할인율(확정 15%)
 const SKIN_PRICE := 300
 const BUNDLE_OFF := 0.15

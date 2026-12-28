@@ -75,7 +75,7 @@ func _go() -> void:
 	var ch = Content.character(app.save.d["char"])
 	if ch == null or Content.locked(app.save.d, ch): ch = Content.characters()[0]
 	app.snd.play("select")
-	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"practice": pr})
+	var g = Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], false, {"practice": pr})
 	app.replace(load("res://game/scenes/play.gd").new(app, g))
 
 func draw(_c: CanvasItem) -> void:

@@ -22,6 +22,9 @@ func _init(a) -> void:
 	groups.append(["보스 카드", Color("ffd24a"), Loot.list()])
 	for ch in Ct.characters():
 		groups.append([ch.name, ch.color, ch.upgrades()])
+		# 두 번째 전투 방식: 새로 생기거나 효과가 바뀌는 카드만
+		var f = Ct.second(ch.id)
+		if f != null: groups.append(["%s · %s" % [ch.name, f.form_name], ch.color, f.upgrades().filter(func(u): return u.get("form", false))])
 
 func _cards(i: int) -> Array:
 	return groups[i][2]

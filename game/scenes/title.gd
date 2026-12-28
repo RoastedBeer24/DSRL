@@ -225,11 +225,11 @@ func update(dt: float) -> void:
 		"solo":
 			app.snd.play("select")
 			var Play = load("res://game/scenes/play.gd")
-			app.replace(Play.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": _depth()})))
+			app.replace(Play.new(app, Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": _depth()})))
 		"rush":
 			app.snd.play("select")
 			var PlayR = load("res://game/scenes/play.gd")
-			app.replace(PlayR.new(app, Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], true, {"depth": _depth()})))
+			app.replace(PlayR.new(app, Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], true, {"depth": _depth()})))
 		"coop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/lobby.gd").new(app))
@@ -334,7 +334,10 @@ func draw(c: CanvasItem) -> void:
 			if price > 0:
 				ui.tex(stone, 114, 153)
 				ui.text("%d" % price, 127, 155, {"size": "s", "color": Color("7fe8ff")})
-	ui.text("%s  %s" % [ch.title, ch.name], C.W / 2, 222, {"align": "center", "color": ch.color})
+	var nm: String = "%s  %s" % [ch.title, ch.name]
+	var fm = Content.formed(app.save.d, ch)
+	if fm.get("form") == 2: nm += " · " + fm.form_name
+	ui.text(nm, C.W / 2, 222, {"size": ui.fit(nm, C.W - 8.0, ["m", "s"]), "align": "center", "color": ch.color})
 	# 초상화를 누를 수 있다는 표시
 	ui.panel(186, 87, 12, 12, ch.color, Color(0.06, 0.04, 0.1, 0.85))
 	ui.text("i", 192, 88, {"size": "s", "align": "center", "color": ch.color})

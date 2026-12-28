@@ -10,7 +10,7 @@ const Shop = preload("res://game/content/shop.gd")
 ## 새 명령은 여기에 한 줄 넣고 run() 의 match 에 분기를 더한다.
 const CMDS := [
 	{"n": "/help", "u": "/help [명령]", "d": "명령 목록. 명령 이름을 주면 그 사용법", "e": "/help tb"},
-	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all. all 은 캐릭터·스킨·도감·격파·러시만(배지·심도는 따로)", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
+	{"n": "/unlock", "u": "/unlock <종류> [대상|all] · /unlock all · /unlock 이름", "d": "해금. 종류: 캐릭터·스킨·방식(두 번째 전투 방식)·도감(보이게)·격파(쓰러뜨린 것으로)·러시·심도 N·배지 [보스] [캐릭터] [배지]. 종류 없이 이름만 쓰면 캐릭터·스킨에서 찾는다. 1·2 는 캐릭터 all·스킨 all. all 은 캐릭터·스킨·도감·격파·러시만(배지·심도는 따로)", "e": "/unlock 배지 쿠로하 코하쿠 노히트"},
 	{"n": "/lock", "u": "/lock <종류> [대상|all] · /lock all · /lock 이름", "d": "/unlock 을 되돌린다. /lock 심도 3 은 심도를 3까지로 낮춘다", "e": "/lock 격파 이그나"},
 	{"n": "/stones", "u": "/stones 수", "d": "차원석을 그 수로 맞춘다", "e": "/stones 1000"},
 	{"n": "/tb", "u": "/tb 보스 [구역] [심도 N]", "d": "지금 고른 캐릭터로 그 보스와 테스트 전투. 구역 1~3, 최종보스는 4. 심도를 붙이면 그 심도의 조건으로. 보상·도감 기록 없음", "e": "/tb 메아리 2 심도 8"},
@@ -238,7 +238,7 @@ func _test_battle(arg: String, zn: int, dp := 0) -> void:
 	var ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
 	var Run = load("res://game/run/run.gd")
-	var g = Run.new(app, [ch], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": dp})
+	var g = Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": dp})
 	g.setup_test_battle(b.def, b.world, b.mid, zn)
 	app.field_close()
 	app.replace(load("res://game/scenes/play.gd").new(app, g))
@@ -278,12 +278,17 @@ func _apply(tg: Dictionary, on: bool) -> void:
 
 ## 해금 종류: 입력 낱말 → 종류 id
 const KINDS := {"캐릭터": "char", "char": "char", "스킨": "skin", "skin": "skin", "도감": "codex", "codex": "codex",
-	"격파": "down", "down": "down", "러시": "rush", "rush": "rush", "심도": "depth", "depth": "depth", "배지": "badge", "badge": "badge"}
-const KIND_KO := ["캐릭터", "스킨", "도감", "격파", "러시", "심도", "배지"]
+	"격파": "down", "down": "down", "러시": "rush", "rush": "rush", "심도": "depth", "depth": "depth", "배지": "badge", "badge": "badge",
+	"방식": "form", "form": "form"}
+const KIND_KO := ["캐릭터", "스킨", "방식", "도감", "격파", "러시", "심도", "배지"]
 
 ## 보스 대상: [{id, name(칭호 이름), short(이름)}] (도감 차례)
 func _boss_targets() -> Array:
 	return Content.codex_entries().map(func(en): return {"id": en.def.id, "name": ("%s %s" % [en.def.get("title", ""), en.def.name]).strip_edges(), "short": en.def.name})
+
+## 두 번째 전투 방식 대상: 캐릭터 이름이나 방식 이름으로 찾는다
+func _form_targets() -> Array:
+	return Content.FORM_SCRIPTS.keys().map(func(id): return {"id": id, "name": "%s %s" % [Content.character(id).name, Content.second(id).form_name], "short": Content.character(id).name})
 
 ## 배지 이름 대상
 static func _badge_targets() -> Array:
@@ -304,6 +309,9 @@ func _unlock_names(q: String) -> Array:
 			"skin":
 				out.append(ko + " all")
 				for tg in _targets(): if tg.kind != "char": out.append("%s %s" % [ko, tg.name])
+			"form":
+				out.append(ko + " all")
+				for tg in _form_targets(): out.append("%s %s" % [ko, tg.short])
 			"codex", "down":
 				out.append(ko + " all")
 				for b in _boss_targets(): out.append("%s %s" % [ko, b.short])
@@ -387,6 +395,18 @@ func _unlock_kind(kind: String, rest: String, on: bool) -> void:
 				return
 			var tg := _choose(_targets().filter(func(x): return x.kind != "char"), q, rest)
 			if not tg.is_empty(): _apply(tg, on)
+		"form":
+			var ft: Array = _form_targets()
+			if not all_:
+				var tg := _choose(ft, q, rest)
+				if tg.is_empty(): return
+				ft = [tg]
+			for tg in ft:
+				if on and not d.forms.has(tg.id): d.forms.append(tg.id)
+				if not on:
+					d.forms.erase(tg.id)
+					d.form.erase(tg.id)
+			_done("모든 전투 방식을" if all_ else "%s:" % ft[0].name, on)
 		"codex", "down":
 			var ids: Array = []
 			if all_: ids = _boss_targets().map(func(b): return b.id)
@@ -486,10 +506,10 @@ func _unlock(arg: String, on: bool) -> void:
 		_unlock_kind("skin", "all", on)
 		return
 	if q == "all":
-		# 요소(캐릭터·스킨·도감·격파·러시)만. 배지·심도는 따로 (/unlock 심도 all, /unlock 배지 all)
-		for kd in ["char", "skin", "codex", "down", "rush"]:
+		# 요소(캐릭터·스킨·방식·도감·격파·러시)만. 배지·심도는 따로 (/unlock 심도 all, /unlock 배지 all)
+		for kd in ["char", "skin", "form", "codex", "down", "rush"]:
 			_unlock_kind(kd, "all", on)
-		_out("캐릭터·스킨·도감·격파·러시를 %s (배지·심도는 따로)" % ("해금했습니다" if on else "되돌렸습니다"), Color("ffe9a0"))
+		_out("캐릭터·스킨·방식·도감·격파·러시를 %s (배지·심도는 따로)" % ("해금했습니다" if on else "되돌렸습니다"), Color("ffe9a0"))
 		return
 	# 종류 없이 이름만: 캐릭터·스킨에서 찾는다
 	var tg := _choose(_targets(), q, arg)
