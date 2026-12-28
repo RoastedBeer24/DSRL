@@ -59,6 +59,11 @@ const K := {
 	"L2_iv": 6.8, "L2_first": 3.6, "L2_r": 66.0, "L2_n": 18, "L2_gap": 4, "L2_t": 1.1, "L2_sp": 34.0,
 }
 
+# 심도 강화 (g.deep. 임시값)
+# 강화 1 겹거울: 반사광이 금화 둘을 거쳐 꺾인다. 첫 금화는 반대편 가장자리 쪽 위(m_x 가장자리에서, m_y 높이)에 뜨고, 토막마다 lag 초씩 늦게 켜져 빛이 꺾여 흐른다. rn 금화마다 부서지는 조각 수
+# 강화 2 이어 부서지기: 금 조각상이 부채꼴 한쪽 끝에서부터 br_gap 초 간격으로 차례로 부서진다 (저마다 제 깜빡임. 끝은 숨결마다 번갈아)
+const AD := {"m_x": 34.0, "m_y": [128.0, 160.0], "lag": 0.09, "rn": 3, "br_gap": 0.11}
+
 # ══ 표시 광선 (그림 운반). 맞지 않고 draw.gd 가 그리지 않는다. 보스 그리기가 이 표시를 보고 거울 금화·더미·숨결 부채꼴을 그린다
 static func _mk(g, x: float, y: float, t: float, style: String, ang := 0.0) -> void:
 	g.beam(x, y, ang, {"warn": t, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL, "style": style})
@@ -96,6 +101,24 @@ static func _mirror(g, e, src: Vector2, q: Vector2, warn: float, rn: int) -> voi
 		g2.efx("aurelia-glint", q.x, q.y, {"sc": 1.2, "a": 1.0, "over": true})
 		if rn > 0: P.ring_at(g2, q.x, q.y, rn, K.mr_rsp, a_out + PI / rn, "coin:gold", {"ghost": 0.15}))
 
+## 강화 1 겹거울: src → 첫 금화 p → 둘째 금화 q → 기체. 세 토막의 길을 한꺼번에 예고하고, 빛은 앞 토막부터 차례로 켜진다
+static func _mirror2(g, e, src: Vector2, p: Vector2, q: Vector2, warn: float) -> void:
+	var tp = g.target_for(q.x, q.y)
+	var a_in: float = (p - src).angle()
+	var a_mid: float = (q - p).angle()
+	var a_out: float = atan2(tp.y - q.y, tp.x - q.x)
+	_mk(g, p.x, p.y, warn + AD.lag + 0.42, "x-au-mir:%.2f:%.3f" % [warn + AD.lag, a_mid], a_in)
+	_mk(g, q.x, q.y, warn + AD.lag * 2.0 + 0.42, "x-au-mir:%.2f:%.3f" % [warn + AD.lag * 2.0, a_out], a_mid)
+	g.beam(src.x, src.y, a_in, {"warn": warn, "life": K.mr_life, "width": K.mr_w, "len": src.distance_to(p), "color": COL})
+	g.beam(p.x, p.y, a_mid, {"warn": warn + AD.lag, "life": K.mr_life, "width": K.mr_w, "len": p.distance_to(q), "color": COL})
+	g.beam(q.x, q.y, a_out, {"warn": warn + AD.lag * 2.0, "life": K.mr_life, "width": K.mr_w, "len": 620.0, "color": PALE})
+	for i in 2:
+		var c: Vector2 = p if i == 0 else q
+		var a: float = a_mid if i == 0 else a_out
+		P.later(g, e, warn + AD.lag * (i + 1), func(g2, _e2):
+			g2.efx("aurelia-glint", c.x, c.y, {"sc": 1.2, "a": 1.0, "over": true})
+			P.ring_at(g2, c.x, c.y, AD.rn, K.mr_rsp, a + PI / AD.rn, "coin:gold", {"ghost": 0.15}))
+
 ## 1페이즈 거울 금화 둘: 기체 좌우 위쪽 (기체와 mr_min 이상 떨어지게). 반사광이 기체 자리에서 X 자로 엇갈린다
 static func _mirrors(g, e) -> void:
 	g.boss_attack(e)
@@ -107,7 +130,10 @@ static func _mirrors(g, e) -> void:
 		var y: float = clampf(tp.y - 62.0 - g.rng.randf() * 54.0, 132.0, g.H - 110.0)
 		var q := Vector2(x, y)
 		if q.distance_to(Vector2(tp.x, tp.y)) < K.mr_min: q.y = clampf(tp.y - K.mr_min - 10.0, 120.0, g.H - 110.0)
-		_mirror(g, e, src, q, K.mr_warn, K.mr_rn)
+		if g.deep(e) >= 1:   # 심도 강화 1: 반대편 위 금화를 한 번 더 거친다
+			var p := Vector2(AD.m_x if sd > 0.0 else g.W - AD.m_x, minf(lerpf(AD.m_y[0], AD.m_y[1], g.rng.randf()), q.y - 24.0))
+			_mirror2(g, e, src, p, q, K.mr_warn)
+		else: _mirror(g, e, src, q, K.mr_warn, K.mr_rn)
 	g.sfx("warn", 0.2, 0.35, true)
 
 # ══ 1) 나를 봐
@@ -249,11 +275,14 @@ static func _breath(g, e, n: int) -> void:
 	var a: float = atan2(tp.y - m.y, tp.x - m.x)
 	e.v.bk = e.v.get("bk", 0) + 1
 	var tag := "Ab%d" % e.v.bk
+	var dp: int = g.deep(e)   # 심도 강화 2: 조각상마다 이름을 따로 붙여 차례로 부순다
+	var ord_n: int = n if dp >= 2 else 0
+	var bk: int = e.v.bk
 	g.efx("aurelia-glint", m.x, m.y + 6.0, {"sc": 1.2, "a": 1.0})
 	for i in n:
 		var u: float = float(i) / (n - 1) - 0.5
 		var sp: float = lerpf(K.bt_sp0, K.bt_sp1, float((i * 7) % n) / (n - 1))
-		P.charged(g, m.x, m.y + 6.0, a + u * K.bt_spread, sp, _gem(i), K.bt_t, {"no_fx": true, "tag": tag})
+		P.charged(g, m.x, m.y + 6.0, a + u * K.bt_spread, sp, _gem(i), K.bt_t, {"no_fx": true, "tag": tag if ord_n == 0 else "%s_%d" % [tag, i]})
 	var t1: float = K.bt_t + K.bt_wait
 	P.later(g, e, t1, func(g2, e2):
 		var m2 := _mouth(e2)
@@ -264,10 +293,22 @@ static func _breath(g, e, n: int) -> void:
 		var m2 := _mouth(e2)
 		g2.boss_attack(e2)
 		g2.efx("aurelia-breath", m2.x, m2.y, {"rot": a, "sc": 1.6, "a": 1.0})
-		g2.morph(tag, {"kind": "gem:gold", "stop": true})
+		if ord_n == 0: g2.morph(tag, {"kind": "gem:gold", "stop": true})
+		for i in ord_n: g2.morph("%s_%d" % [tag, i], {"kind": "gem:gold", "stop": true})
 		g2.shake = maxf(g2.shake, 0.15)
 		g2.sfx("boom", 0.1, 0.3, true))
 	var t3: float = t1 + K.bt_warn + K.bt_stand
+	if dp >= 2:
+		for i in n:
+			var tg := "%s_%d" % [tag, i if bk % 2 == 1 else n - 1 - i]
+			P.later(g, e, t3 + i * AD.br_gap, func(g2, _e2): g2.morph(tg, {"blink": K.bt_blink}))
+			P.later(g, e, t3 + K.bt_blink + i * AD.br_gap, func(g2, _e2):
+				for b in g2.bul:
+					if not b.dead and b.tag == tg:
+						g2.efx("aurelia-shatter", b.x, b.y, {"a": 1.0})
+						g2.sfx("pop", 0.06, 0.35, true)
+				g2.morph(tg, {"split": K.bt_split, "spread": TAU * (K.bt_split - 1) / K.bt_split, "kind": "flake:gold", "sp": K.bt_fsp}))
+		return
 	P.later(g, e, t3, func(g2, _e2): g2.morph(tag, {"blink": K.bt_blink}))
 	P.later(g, e, t3 + K.bt_blink, func(g2, _e2):
 		# 부서지는 소리와 몇 군데 금 조각상의 부서짐 (이펙트 수를 아낀다)

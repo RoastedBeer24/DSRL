@@ -679,6 +679,9 @@ func test(cmd: String) -> void:
 	if cmd.begins_with("layers"):   # 보스 패턴 겹 수를 정한다 (예: layers2). layers- 는 구역대로
 		g.layer_force = int(cmd.substr(6)) if cmd.length() > 6 and cmd.substr(6) != "-" else -1
 		return
+	if cmd.begins_with("deep"):   # 심도의 보스 패턴 강화 단계를 정한다 (deep1, deep2). deep- 는 심도대로
+		g.deep_force = int(cmd.substr(4)) if cmd.length() > 4 and cmd.substr(4) != "-" else -1
+		return
 	if cmd.begins_with("zb-"):   # 그 구역 보스로 바로 (예: zb-tsuzura). 세계는 그 보스의 세계
 		for w in preload("res://game/content/index.gd").worlds() + [preload("res://game/content/index.gd").final_world()]:
 			for d in preload("res://game/content/index.gd").zone_bosses(w):

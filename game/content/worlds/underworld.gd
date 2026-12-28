@@ -35,6 +35,47 @@ static func scythe(g, e, a: float, n: int, kind: String, fx := "efx-underworld-s
 		var o: float = float(i) / (n - 1) - 0.5
 		g.shoot(e.x, e.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), kind)
 
+# 심도 강화 (g.deep. 임시값). 강화 1(낫의 달): 두 번에 한 번(홀수 번째)은 낫의 호(n 발)가 go 초 동안 뻗어 간 끝에서 멈춰 hold 초 떨다가,
+# 온 길을 그대로 되돌아와 시오리에게 거둬진다. 그만큼 낫 간격을 iv 로 늦춘다.
+# 강화 2(등불 끄기): 혼불 고리가 at 초에 흔들림을 멈추고 한 알 걸러 하얗게 변한 뒤, tell 초 뒤 푸른 고리와 흰 고리가 서로 반대로 휘며(av) 엇갈린다
+const KD := {"n": 15, "go": 2.2, "hold": 0.75, "iv": 1.95, "at": 0.5, "tell": 0.7, "av": 0.55}
+
+## 심도 강화 1: 되돌아오는 낫의 호. 탄마다 온 만큼 되돌아 시오리에게서 사라진다
+static func scythe_back(g, e, a: float) -> void:
+	e.v.bk = e.v.get("bk", 0) + 1
+	var tag := "ShB%d" % e.v.bk
+	g.efx("efx-underworld-scythe", e.x + cos(a) * 6.0, e.y + sin(a) * 6.0, {"rot": a, "sc": 1.2, "a": 0.9})
+	for i in KD.n:
+		var o: float = float(i) / (KD.n - 1) - 0.5
+		g.shoot(e.x, e.y, a + o * 2.2, 70.0 + 70.0 * (1.0 - abs(o) * 2.0), "soul:white",
+			{"tag": tag, "halt": KD.go, "hold": 99.0, "fuse": KD.go * 2.0 + KD.hold - 0.1, "nopop": true})
+	P.later(g, e, KD.go + KD.hold, func(g2, _e2): g2.morph(tag, {"dang": PI}))
+
+## 되돌아올 길 (양쪽): 멈춘 혼마다 온 쪽으로 푸른 줄기가 점점 길게 뻗는다
+static func draw_back_way(c, g) -> void:
+	for b in g.bul:
+		if b.dead or b.halt <= 0.0 or b.t < b.halt or not b.tag.begins_with("ShB"): continue
+		var k: float = clampf((b.t - KD.go) / KD.hold, 0.0, 1.0)
+		var q := Vector2(b.x, b.y)
+		var d := -Vector2.from_angle(b.ang)
+		D.streak(c, q + d * (14.0 + 46.0 * k), q, Color("9ac0ff"), 0.35 + 0.6 * k, 1.6)
+		D.ring(c, q, lerpf(13.0, 6.0, k), Color("e0ecff"), 0.4 + 0.5 * k, 0.0, TAU, 1.1)
+
+## 심도 강화 2: 퍼지다 둘로 나뉘어 엇갈리는 혼불 고리 (탄 수는 그대로 열둘)
+static func ring_split(g, e) -> void:
+	e.v.rk = e.v.get("rk", 0) + 1
+	var ta := "ShR%da" % e.v.rk
+	var tb := "ShR%db" % e.v.rk
+	var dr: float = 1.0 if e.v.rk % 2 else -1.0
+	for i in 12:
+		g.shoot(e.x, e.y, e.t * 0.8 + i * TAU / 12.0, 62.0, "soul:blue", {"wa": 0.25, "wf": 3.0, "tag": ta if i % 2 == 0 else tb})
+	P.later(g, e, KD.at, func(g2, _e2):
+		g2.morph(ta, {"wa": 0.0})
+		g2.morph(tb, {"wa": 0.0, "kind": "soul:white"}))
+	P.later(g, e, KD.at + KD.tell, func(g2, _e2):
+		g2.morph(ta, {"av": KD.av * dr})
+		g2.morph(tb, {"av": -KD.av * dr}))
+
 ## 혼불: (x, y)에서 푸른 도깨비불이 피어올랐다 흩어진다 (이펙트만)
 static func soulfire(g, x: float, y: float, sc := 1.0) -> void:
 	g.efx("efx-underworld-soulfire", x, y + 6.0 * sc, {"sc": sc, "a": 0.85})
@@ -117,6 +158,7 @@ const SH := {"lan_n": 6, "lan_t0": 0.5, "lan_gap": 0.26}
 ## 시오리가 직접 그리는 것 (양쪽): 등불 끄기로 넘어가는 전환 연출 동안 양옆에 늘어선 등롱이 위에서부터 차례로 꺼지고
 ## (꺼질 때 푸른 연기), 싸움이 시작되면 어둠이 내린다. 위 두 모서리의 등롱만 푸르게 타올라 쫓아오는 큰 혼불을 낸다
 static func shiori_draw(c, g, e) -> void:
+	if e.phase == 1: draw_back_way(c, g)
 	if e.dead or e.phase != 2: return
 	var shifting: bool = e.state == "shift"
 	if not shifting and e.state != "fight": return
@@ -163,16 +205,23 @@ var boss := {
 			if P.tick(g, e, "r", 0.7): P.ring(g, e, 10, 58.0, -e.t * 0.5, "orb:blue"),
 		# 2) 낫이 그리는 초승달 + 좌우에서 겹쳐 오는 반대 방향 호
 		func(g, e):
-			if P.tick(g, e, "s", 1.7):
+			# 심도 강화 1: 두 번에 한 번은 낫의 호가 끝까지 갔다가 온 길로 되돌아온다
+			var dp: int = g.deep(e)
+			if dp >= 1: P.run_later(g, e)
+			if P.tick(g, e, "s", 1.7 if dp < 1 else KD.iv):
 				g.boss_attack(e)
 				e.v.k = e.v.get("k", 0) + 1
-				scythe(g, e, P.aim(g, e) + (0.35 if e.v.k % 2 else -0.35), 19, "soul:white")
+				if dp >= 1 and e.v.k % 2 == 1: scythe_back(g, e, P.aim(g, e) + 0.35)
+				else: scythe(g, e, P.aim(g, e) + (0.35 if e.v.k % 2 else -0.35), 19, "soul:white")
 			if P.tick(g, e, "f", 0.55): P.fan(g, e, P.aim(g, e), 3, 0.3, 130.0, "orb:red"),
 		# 3) 등불이 꺼진다: 시야가 좁아진 채 느린 혼불이 사방에서 모여든다
 		func(g, e):
 			if finale(g, e): return
+			var dp: int = g.deep(e)
+			if dp >= 1: P.run_later(g, e)
 			if P.tick(g, e, "r", 0.85):
-				P.ring(g, e, 12, 62.0, e.t * 0.8, "soul:blue", {"wa": 0.25, "wf": 3.0})
+				if dp >= 2: ring_split(g, e)   # 심도 강화 2: 고리가 둘로 나뉘어 엇갈린다
+				else: P.ring(g, e, 12, 62.0, e.t * 0.8, "soul:blue", {"wa": 0.25, "wf": 3.0})
 			if P.tick(g, e, "h", 2.0):
 				g.boss_attack(e)
 				var tgt2: int = g.target_for(e.x, e.y).idx

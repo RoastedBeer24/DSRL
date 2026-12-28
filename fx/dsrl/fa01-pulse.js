@@ -1,31 +1,23 @@
-// FA-01 펄스탄: 작고 단단한 호박색 에너지탄. 오른쪽이 진행 방향. 둥근 머리에서 꼬리로 가늘어진다.
-// 머리는 흰 심지 → 연노랑 → 호박색 테의 둥근 알, 꼬리는 위아래 대칭으로 가늘어지며 진짜 알파로 매끈하게 옅어진다.
-// 움직임은 머리 밝기의 은은한 맥동뿐이다.
-import { fit, WHITE } from "../../core/index.js";
-
+// FA-01 펄스탄: 가늘고 긴 에너지 바늘. 흰 심지가 앞뒤로 뾰족하고, 허리에 옅은 고리 하나가 뒤로 밀려나며 퍼진다. 오른쪽이 진행 방향.
+import { fit, WHITE, clamp } from "../../core/index.js";
 export const meta = {
-  name: "DSRL fa01 pulse", desc: "A small clean amber pulse round: a round white-cored head tapering into a smooth fading tail.",
-  tags: ["dsrl", "projectile", "loop"],
-  size: [32, 16], origin: [22, 8], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#7a2e0a", "#d9661a", "#ffb347", "#fff4d0", "#ffffff"], seed: 1 },
+  name: "DSRL fa01 pulse", desc: "A long slim energy needle flying right: a razor white core in an amber sheath with a thin pressure ring sliding back along it.",
+  tags: ["dsrl", "projectile", "loop"], size: [60, 24], origin: [40, 12], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
+  options: { palette: ["#a03810", "#ff8a24", "#ffd890", "#fff6e0", "#ffffff"] },
 };
-
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
-
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), k = t / meta.duration, pulse = 0.5 - 0.5 * Math.cos(k * Math.PI * 2);
-  paint(p, -11, -4, 5, 4, (x, y) => {
-    const ay = Math.abs(y);                                 // 가운데 두 줄: 0.5
-    const d = Math.hypot(Math.max(0, x - 0), y);            // 머리 중심 (0, 0), 뒤쪽은 꼬리로 이어진다
-    if (x >= 0) {
-      if (d > 3) return;
-      return [d < 1.3 + 0.4 * pulse ? WHITE : d < 2.2 ? C[3] : C[2], 1];
-    }
-    const q = -x / 11;                                      // 꼬리 0(머리 쪽) → 1
-    const h = 3 * (1 - q);
-    if (ay > h) return;
-    const v = ay / h;
-    const c = v < 0.4 && q < 0.35 ? C[3] : q < 0.45 ? C[2] : C[1];
-    return [c, Math.min(1, (1 - q) * 1.6)];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  const X0 = -34, X1 = 14;
+  p.each(X0, -6, X1, 6, (x, y, sx, sy) => {
+    const f = x > 3 ? (X1 - x) / (X1 - 3) : clamp((x - X0) / (3 - X0)) ** 1.5, w = 4.2 * f, e = Math.abs(y) / Math.max(w, 0.01);
+    if (e > 1.2) return;
+    const a = Math.min(1, (1.2 - e) * 4) * (x < -8 ? clamp((x - X0) / 26) ** 0.8 : 1);
+    p.blendPx(sx, sy, e < 0.42 ? WHITE : e < 0.72 ? C[2] : C[1], a);
+  });
+  // 뒤로 밀려나며 퍼지는 압력 고리 (비스듬히 본 타원)
+  const rx = 3 - 16 * k, R = 5.5 + 3.5 * k;
+  p.each(-20, -11, 8, 11, (x, y, sx, sy) => {
+    const e = Math.abs(Math.hypot((x - rx) / 0.36, y) - R);
+    if (e < 1.5) p.blendPx(sx, sy, C[2], (1 - e / 1.5) * (1 - k) * 0.9);
   });
 }

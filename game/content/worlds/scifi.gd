@@ -27,13 +27,55 @@ var enemies := {
 	"pdrone": {"spr": "drone", "hp": 20.0, "r": 7.0, "score": 150, "fire": func(g, e): patrol_drone(g, e)},
 }
 
-static func missiles(g, e, n: int) -> void:
+# FA-00 심도 강화 (g.deep. 임시값). 강화 1: 2페이즈의 세로 광선 격자가 바둑판과 사선 격자로 번갈아 선다.
+#   gr_warn 예고, ck_x·ck_y 바둑판의 줄 간격, dg 사선 격자의 가로 간격(줄 사이 폭은 이것의 0.7배), gr_top 가로줄이 서는 가장 높은 자리. 줄 사이는 기본 격자(67)보다 넓다
+# 강화 2: 유도 미사일이 ms_fly 초 날다 멈춰 ms_stop 초 점멸하고, 그 순간의 기체를 다시 노린다
+const FD := {"gr_warn": 1.2, "ck_x": 90.0, "ck_y": 92.0, "dg": 150.0, "gr_top": 150.0, "ms_fly": 1.3, "ms_stop": 0.75}
+
+## 강화 1 의 격자. odd 면 바둑판(세로 + 가로), 아니면 사선(두 방향). 자리는 매번 밀린다
+static func _grid(g, k: int) -> void:
+	var o := {"warn": FD.gr_warn, "life": 0.5, "width": 12.0}
+	if k % 2 == 1:
+		var ox: float = 45.0 if k % 4 == 1 else 0.0
+		for i in 4:
+			var x: float = ox + i * FD.ck_x
+			if x > 8.0 and x < g.W - 8.0: g.beam(x, -4.0, P.DOWN, o)
+		var y: float = FD.gr_top + (FD.ck_y / 2.0 if k % 4 == 1 else 0.0)
+		while y < g.H - 10.0:
+			g.beam(-4.0, y, 0.0, o)
+			y += FD.ck_y
+		return
+	# 사선: 오른쪽 아래로 가는 줄은 위·왼쪽 변에서, 왼쪽 아래로 가는 줄은 위·오른쪽 변에서 시작한다
+	var s: float = -g.H + (FD.dg / 2.0 if k % 4 == 0 else 0.0)
+	while s < g.W - 20.0:
+		var q := Vector2(s, -4.0) if s >= 0.0 else Vector2(-4.0, -s)
+		if q.y < g.H - 60.0:
+			g.beam(q.x, q.y, PI / 4.0, o)
+			g.beam(g.W - q.x, q.y, PI * 0.75, o)
+		s += FD.dg
+
+## 강화 2: 이 미사일들이 멈춘 순간 점멸하고, 노리는 기체에 조준 고정 표시가 조여 든다 (페이즈가 매 걸음 P.run_later 를 부른다)
+static func _missile_stop(g, e, tag: String) -> void:
+	P.later(g, e, FD.ms_fly, func(g2, e2):
+		var live := false
+		for b in g2.bul:
+			if not b.dead and b.tag == tag: live = true
+		if not live: return
+		g2.morph(tag, {"blink": FD.ms_stop})
+		_lock(g2, e2, FD.ms_stop))
+
+static func missiles(g, e, n: int, dp := 0) -> void:
+	var o2 := {}
+	if dp >= 2:
+		e.v.msk = e.v.get("msk", 0) + 1
+		o2 = {"halt": FD.ms_fly, "hold": FD.ms_stop, "halt_aim": true, "tag": "Fms%d" % e.v.msk}
+		_missile_stop(g, e, o2.tag)
 	# 이펙트: 양쪽 발사관에서 화염과 배기 연기 (같은 자리는 한 번만 그려진다)
 	for sd in [-1.0, 1.0]: g.efx("efx-scifi-launch", e.x + sd * 16.0, e.y, {"rot": -PI / 2 + sd * 0.9})
 	for i in n:
 		var side: float = -1.0 if i % 2 == 0 else 1.0
 		g.shoot(e.x + side * 16.0, e.y, -PI / 2 + side * (0.9 + 0.3 * (i / 2)), 80.0, "missile:red",
-			{"home": 2.6, "home_t": 1.5, "acc": 0.9, "max": 185.0, "target": g.target_for(e.x, e.y).idx})
+			{"home": 2.6, "home_t": 1.5, "acc": 0.9, "max": 185.0, "target": g.target_for(e.x, e.y).idx}.merged(o2))
 
 ## 바닥(체력 12% 아래) · 전 화력 개방: 예고선이 레이더처럼 차례로 쓸고 지나간다(빗살 사이가 안전) + 미사일
 static func finale(g, e) -> bool:
@@ -53,7 +95,9 @@ static func finale(g, e) -> bool:
 			e.v.fo = g.rng.randf() * 0.12
 			g.boss_attack(e)
 			g.efx("efx-scifi-pulse", e.x, e.y)   # 이펙트: 레이더가 방향을 바꿀 때 육각 충격파
-	if P.tick(g, e, "fm", 4.0): missiles(g, e, 2)
+	var dp: int = g.deep(e)
+	if dp >= 2: P.run_later(g, e)
+	if P.tick(g, e, "fm", 4.0): missiles(g, e, 2, dp)
 	if P.tick(g, e, "fr", 1.3):
 		P.ring(g, e, 16, 72.0, e.t, "rice:pink")
 		g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.7, "a": 0.7})
@@ -135,12 +179,15 @@ var boss := {
 				_lock(g, e),
 		# 2) 유도 미사일 일제 발사 + 세로 광선 격자
 		func(g, e):
+			var dp: int = g.deep(e)
+			if dp >= 2: P.run_later(g, e)
 			if P.tick(g, e, "m", 2.7):
 				g.boss_attack(e)
-				missiles(g, e, 4)
+				missiles(g, e, 4, dp)
 			if P.tick(g, e, "g", 3.3):
 				e.v.k = e.v.get("k", 0) + 1
-				for i in 4: g.beam(34.0 + i * 67.0 + (33.0 if e.v.k % 2 else 0.0), -4.0, P.DOWN, {"warn": 1.0, "life": 0.5, "width": 12.0})
+				if dp >= 1: _grid(g, e.v.k)
+				else: for i in 4: g.beam(34.0 + i * 67.0 + (33.0 if e.v.k % 2 else 0.0), -4.0, P.DOWN, {"warn": 1.0, "life": 0.5, "width": 12.0})
 			if P.tick(g, e, "c", 0.3): P.rain(g, 104.0, "orb:pink")
 			if P.tick(g, e, "q", 1.8):
 				var a: float = P.aim(g, e)
@@ -149,6 +196,8 @@ var boss := {
 		# 3) 전탄 발사: 포대 드론 호출 + 부채꼴 광선 → 탄창 비우기(1페이즈 교차 사격) + 두 겹 고리 + 미사일 넷
 		func(g, e):
 			if finale(g, e): return
+			var dp: int = g.deep(e)
+			if dp >= 2: P.run_later(g, e)
 			if not e.v.has("bits"):
 				e.v.bits = true
 				for sx in [-1.0, 1.0]:
@@ -180,7 +229,7 @@ var boss := {
 				P.ring(g, e, F3.ring_n, F3.ring_sp[1], off + PI / F3.ring_n, "orb:pink")
 				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.8})   # 이펙트: 두 겹 고리와 함께 육각 충격파 두 번
 				g.efx("efx-scifi-pulse", e.x, e.y, {"sc": 0.55, "a": 0.7})
-			if P.tick(g, e, "m", F3.mis_iv): missiles(g, e, F3.mis_n),
+			if P.tick(g, e, "m", F3.mis_iv): missiles(g, e, F3.mis_n, dp),
 	],
 	# 구역에 따른 겹: 2구역 순항 미사일 낙하, 3구역 + 측면 레일건
 	"layers": [func(g, e): fa00_l1(g, e), func(g, e): fa00_l2(g, e)],

@@ -39,6 +39,12 @@ const K := {
 	"L2_iv": 7.0, "L2_first": 4.6, "L2_t": 1.0, "L2_r": 34.0, "L2_d": 58.0, "L2_life": 0.45,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 엽전 고리가 두 겹 다 제 틈을 따로 베어 먹힌다. 바깥 dc_n0, 안쪽 dc_n1 개, 틈은 off 만큼 어긋나고, 안쪽은 bt2 초 늦게 베이고 lag 초 늦게 벌어진다.
+# 강화 2 편식: 삼킨 쇠붙이에 따라 다음 끼니까지 쏘는 탄의 모양이 달라진다. 맺힘 t 초.
+#   처음 물고 있는 것은 페이즈마다 무작위. 엽전은 휘어 도는 부채(av), 방울은 둘레로 퍼지는 고리(bell 개 더, 빠르기 bell_k 배), 비녀(쇠못)는 pin 갈래로 곧게 줄지어
+const BD := {"dc_n0": 24, "dc_n1": 19, "off": 0.8, "bt2": 0.3, "lag": 0.6,
+	"t": 0.65, "av": 0.4, "bell": 5, "bell_k": 0.8, "pin": 0.26, "pin_k": 0.13}
+
 static func _rest(e) -> bool:
 	return e.hp / e.mx < 0.12
 
@@ -48,6 +54,28 @@ static func eaten(e) -> int:
 	var n: int = e.v.get("eat", e.get_meta("eat", 0))
 	e.set_meta("eat", n)
 	return n
+
+## 마지막에 삼킨 쇠붙이 (심도 강화 2 편식. "" 이면 아직 없다). 단계처럼 meta 에도 적어 둔다
+static func diet(e) -> String:
+	var k: String = e.v.get("diet", e.get_meta("diet", ""))
+	e.set_meta("diet", k)
+	return k
+
+## 편식 탄: 원래 부채(n 발, 폭 spread, 빠르기 sp) 대신 삼킨 쇠붙이 모양으로 쏜다. 삼킨 것이 없으면 false
+static func _diet_shot(g, e, n: int, spread: float, sp: float, o := {}) -> bool:
+	if g.deep(e) < 2: return false
+	var a: float = P.aim(g, e)
+	match diet(e):
+		"bgs_coin":   # 엽전: 굴러가며 휘는 부채 (좌우 번갈아 휜다)
+			for i in n:
+				P.charged(g, e.x, e.y, a + (float(i) / maxi(n - 1, 1) - 0.5) * spread, sp, "bcoin:gold", BD.t, o.merged({"av": BD.av if i % 2 else -BD.av, "no_fx": i > 0}))
+		"bgs_bell":   # 방울: 둘레로 울려 퍼지는 고리 (벽에 튕기지 않는다)
+			var m: int = n + BD.bell
+			for i in m: P.charged(g, e.x, e.y, a + (i + 0.5) * TAU / m, sp * BD.bell_k, "suzu:gold", BD.t, {"no_fx": i > 0})
+		"bgs_pin":    # 비녀: 세 갈래로 곧게, 앞뒤로 줄지어
+			for i in n: P.charged(g, e.x, e.y, a + (i % 3 - 1) * BD.pin, sp * (1.0 - BD.pin_k * (i / 3)), "pin:gold", BD.t, o.merged({"no_fx": i > 0}))
+		_: return false
+	return true
 
 ## 쇠붙이 n 개를 떨어뜨린다: 왼쪽·오른쪽으로 나눠 흔들리며 내려온다
 static func _drop_food(g, e, n: int) -> void:
@@ -87,13 +115,19 @@ static func _food_step(g, e) -> void:
 		return
 	q.v.life = 0.0
 	g.foe_var(e, "eat", mini(eaten(e) + 1, 3))
+	if g.deep(e) >= 2: g.foe_var(e, "diet", q.key)
 	g.efx("bulgasari-bite", q.x, q.v.by, {"sc": 0.75, "a": 1.0})
 	g.sfx("boom", 0.1, 0.4, true)
 	P.ring_at(g, q.x, q.v.by, K.eat_n + 2 * eaten(e), K.eat_sp, g.rng.randf() * TAU, "iron:red", {"ghost": 0.25})
 
 static func _begin(g, e) -> void:
 	P.run_later(g, e)
-	if not e.v.has("eat"): g.foe_var(e, "eat", eaten(e))
+	if not e.v.has("eat"):
+		g.foe_var(e, "eat", eaten(e))
+		if g.deep(e) >= 2:   # 편식: 페이즈마다 품에서 하나(앞의 것과 다른 것)를 꺼내 물고 시작한다. 단계는 오르지 않는다
+			var i: int = FOOD.find(diet(e))
+			g.foe_var(e, "diet", FOOD[(i + 1 + g.rng.randi() % 2) % 3 if i >= 0 else g.rng.randi() % 3])
+			g.efx("bulgasari-bite", e.x - 32.0, e.y - 20.0, {"sc": 0.45, "a": 1.0})
 	_food_step(g, e)
 
 static func _busy(e) -> bool:
@@ -114,6 +148,7 @@ static func phase1(g, e) -> void:
 ## 쇳조각 튕기기: 넓은 부채. 옆벽에 한 번 튕겨 돌아온다
 static func _flick(g, e) -> void:
 	g.boss_attack(e, "attack")
+	if _diet_shot(g, e, K.fl_n + eaten(e), K.fl_spread, K.fl_sp, {"bounce": 1}): return
 	P.charged_fan(g, e, P.aim(g, e), K.fl_n + eaten(e), K.fl_spread, K.fl_sp, "iron:orange", K.fl_t, {"bounce": 1})
 
 # ══ 2) 한 입 엽전
@@ -138,6 +173,28 @@ static func _disc(g, e, c: Vector2, extra: int, kind := "coin:gold", bite := "bu
 		g2.efx(bite, m.x, m.y, {"sc": 0.62, "a": 1.0, "rot": a + PI / 2.0})
 		g2.sfx("pop", 0.06, 0.6, true))
 
+## 심도 강화 1: 두 겹 고리의 틈이 서로 어긋난다. 바깥 고리의 틈(기체 쪽)으로 들어가 안쪽 고리의 틈(s 쪽으로 off 비낀 곳)으로 빠져나온다
+static func _disc2(g, e, c: Vector2, extra: int, s: float) -> void:
+	var tp = g.target_for(c.x, c.y)
+	var a0: float = atan2(tp.y - c.y, tp.x - c.x) + (g.rng.randf() * 2.0 - 1.0) * K.dc_off
+	g.efx("efx-gather-gold", c.x, c.y, {"sp": 0.6})
+	for j in 2:
+		var a: float = a0 + j * s * BD.off
+		var n: int = (BD.dc_n0 if j == 0 else BD.dc_n1) + extra
+		var bt: float = K.dc_bt + j * BD.bt2
+		var r: float = K.dc_r - j * 14.0
+		for i in n:
+			var th: float = a + (i + 0.5) * TAU / n
+			var q: Vector2 = c + Vector2.from_angle(th) * r
+			if absf(angle_difference(th, a)) < K.dc_gap:
+				g.shoot(q.x, q.y, th, 0.0, "coin:gold", {"ghost": bt + 0.1, "fuse": bt, "nopop": true})
+			else:
+				P.charged(g, q.x, q.y, th, K.dc_sp, "coin:gold", K.dc_bt + K.dc_go + j * BD.lag, {"no_fx": true})
+		var m: Vector2 = c + Vector2.from_angle(a) * (r - 4.0)
+		P.later(g, e, bt - 0.16, func(g2, _e2):
+			g2.efx("bulgasari-bite", m.x, m.y, {"sc": 0.62 - 0.14 * j, "a": 1.0, "rot": a + PI / 2.0})
+			g2.sfx("pop", 0.06, 0.6, true))
+
 static func phase2(g, e) -> void:
 	_begin(g, e)
 	if not _busy(e): e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 34.0, 84.0)
@@ -147,14 +204,17 @@ static func phase2(g, e) -> void:
 		e.v.cn = -e.v.get("cn", 1.0)
 		var spots := [Vector2(135.0 + e.v.cn * 74.0, 104.0), Vector2(135.0 - e.v.cn * 74.0, 128.0), Vector2(135.0, 160.0)]
 		for i in (3 if eaten(e) >= 3 else 2):
-			P.later(g, e, i * K.dc_step, func(g2, e2): _disc(g2, e2, spots[i], eaten(e2)))
+			P.later(g, e, i * K.dc_step, func(g2, e2):
+				if g2.deep(e2) >= 1: _disc2(g2, e2, spots[i], eaten(e2), e2.v.cn * (1.0 if i % 2 else -1.0))
+				else: _disc(g2, e2, spots[i], eaten(e2)))
 	if not e.cd.has("n"): e.cd["n"] = K.cn_first
 	if P.tick(g, e, "n", K.cn_iv):
 		# 이빨 자국 난 엽전을 뱉는다: 줄지어 셋씩, 단계마다 한 줄 더
 		var a: float = P.aim(g, e)
 		var m: int = 1 + mini(eaten(e), 2)
-		for k in m:
-			for i in K.cn_n: P.charged(g, e.x, e.y, a + (k - (m - 1) / 2.0) * 0.34, K.cn_sp - i * 16.0, "bcoin:gold", 0.4, {"no_fx": i + k > 0})
+		if not _diet_shot(g, e, K.cn_n * m, 0.5 + 0.2 * m, K.cn_sp - 16.0):
+			for k in m:
+				for i in K.cn_n: P.charged(g, e.x, e.y, a + (k - (m - 1) / 2.0) * 0.34, K.cn_sp - i * 16.0, "bcoin:gold", 0.4, {"no_fx": i + k > 0})
 	if not e.cd.has("d"): e.cd["d"] = 3.4
 	if P.tick(g, e, "d", K.p2_fd): _drop_food(g, e, 1)
 
@@ -208,7 +268,7 @@ static func phase3(g, e) -> void:
 	if not e.cd.has("s"): e.cd["s"] = K.sw_first
 	if not e.v.has("grab") and P.tick(g, e, "s", K.sw_iv): _sword(g, e)
 	if not e.cd.has("m"): e.cd["m"] = K.mr_first
-	if P.tick(g, e, "m", K.mr_iv): P.charged_fan(g, e, P.aim(g, e), K.mr_n + eaten(e), 1.1, K.mr_sp, "iron:orange", 0.45)
+	if P.tick(g, e, "m", K.mr_iv) and not _diet_shot(g, e, K.mr_n + eaten(e), 1.1, K.mr_sp): P.charged_fan(g, e, P.aim(g, e), K.mr_n + eaten(e), 1.1, K.mr_sp, "iron:orange", 0.45)
 	if not e.cd.has("d"): e.cd["d"] = 2.4
 	if P.tick(g, e, "d", K.p3_fd): _drop_food(g, e, 1)
 
@@ -322,6 +382,18 @@ static func draw_fx(c, g, e) -> void:
 	for b in g.beams:
 		if not b.dead and b.style.begins_with("x-bg-arc"): _draw_arc(c, g, b)
 	_draw_food(c, g, e)
+	_draw_diet(c, g, e)
+
+## 편식 (심도 강화 2): 마지막에 삼킨 쇠붙이가 머리 옆에 달아올라 떠 있다 (다음 탄의 모양을 알려 준다)
+static func _draw_diet(c, g, e) -> void:
+	if g.deep(e) < 2 or e.state != "fight": return
+	var k: String = diet(e)
+	if k == "": return
+	var q := Vector2(e.x - 32.0, e.y - 20.0 + sin(g.time * 2.4) * 2.0)
+	var t: Texture2D = T_COIN if k == "bgs_coin" else (T_BELL if k == "bgs_bell" else T_PIN)
+	D.light(g, q, 26.0, Color(MOLT), 0.45 + 0.1 * sin(g.time * 5.0))
+	_tex(c, t, q, 1.1, 1.0, sin(g.time * 3.0) * 0.2, Color(2.0, 1.6, 1.3))
+	D.ring(c, q, 13.0, Color(MOLT), 0.7, g.time * 2.0, g.time * 2.0 + 4.6, 1.2)
 
 ## 떨어지는 쇠붙이: 둘레에 남은 시간 고리. 다 되어 가면 붉게 깜빡이고 불가사리와의 사이에 침 흘리듯 점선이 이어진다
 static func _draw_food(c, g, e) -> void:

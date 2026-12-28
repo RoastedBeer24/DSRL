@@ -32,6 +32,10 @@ const SG := {"shard_sp": 36.0, "shard_ghost": 0.8, "band_gap": 84.0,
 	"shard_safe": 24.0,                    # 기체 높이 ±이 안의 줄에서는 조각을 내지 않는다 (창을 옆으로 피한 자리)
 	"bz_n": 12, "bz_sp": 48.0, "bz_t": 0.6, "bz_at": 1.5}   # 눈보라 고리: 수·빠르기·맺힘, 창을 내지른 뒤 언제 (창 사이 반 박자)
 
+# 시그리 심도 강화 (g.deep. 임시값). 강화 1: 수정이 한 줄씩 이어서 깨진다. first 초에 첫 줄이 깜빡이고 tell 초 뒤 깨지며, 옆줄은 step 초씩 늦다.
+# 강화 2: 내리꽂은 창이 rest 초 뒤 아래에서 되돌아온다(예고 back 초). 다음 창은 late 초 늦춘다
+const SD := {"first": 1.95, "tell": 0.65, "step": 0.36, "groups": [4, 5, 3, 5, 5], "rest": 0.45, "back": 0.95, "late": 1.6}
+
 # ── 창 돌격: 기체 위로 옮겨 와 멈추고, 아래로 세로 예고선 → 창 광선. 광선이 지나간 자리에서 얼음 조각이 양옆으로 퍼진다
 static func lance_aim(g, e) -> void:
 	var tp = g.target_for(e.x, e.y)
@@ -98,6 +102,7 @@ static func tick_free(g, e, k: String, iv: float, busy: bool) -> bool:
 ## 시그리가 직접 그리는 것 (양쪽): 창 돌격의 예고 동안 몸 아래로 얼음 창날이 자라나며 서리가 모여들고, 나가기 직전 떨린다
 static func sigri_draw(c, g, e) -> void:
 	if e.state != "fight" or e.dead: return
+	if g.deep(e) >= 1: _draw_deep(c, g)
 	for bm in g.beams:
 		if bm.dead or bm.life <= 0.0 or bm.t >= bm.warn: continue
 		if absf(bm.ang - P.DOWN) > 0.01 or absf(bm.y - (e.y + 8.0)) > 14.0 or absf(bm.x - e.x) > 14.0: continue
@@ -120,6 +125,30 @@ static func sigri_draw(c, g, e) -> void:
 			var fp: Vector2 = tip + Vector2(cos(a), sin(a)) * d
 			c.draw_rect(Rect2(fp.x, fp.y, 1.5, 1.5), Color(0.85, 0.97, 1.0, q * (0.4 + 0.6 * k)))
 
+## 심도 강화의 예고 (양쪽): 이어서 깨질 줄의 수정에 고리가 조여 들고 금이 간다. 되돌아올 창은 화면 아래에서 창끝이 솟는다
+static func _draw_deep(c, g) -> void:
+	for b in g.bul:
+		if b.dead or b.blink <= 0.0 or not b.tag.begins_with("lat"): continue
+		var k: float = clampf(1.0 - b.blink / SD.tell, 0.0, 1.0)
+		var q := Vector2(b.x, b.y)
+		D.ring(c, q, 13.0 - 6.0 * k, Color(COL), 0.35 + 0.6 * k, 0.0, TAU, 1.2)
+		# 조각이 튈 양옆
+		for s in [-1.0, 1.0]: D.streak(c, q + Vector2(s * 5.0, 0), q + Vector2(s * (8.0 + 12.0 * k), 0), Color("d8f6ff"), 0.6 * k, 1.0)
+	for bm in g.beams:
+		if bm.dead or bm.life <= 0.0 or bm.t >= bm.warn or absf(bm.ang + P.DOWN) > 0.01: continue
+		var k: float = clampf(bm.t / bm.warn, 0.0, 1.0)
+		var jit: float = sin(bm.t * 70.0) if k > 0.75 else 0.0
+		var foot := Vector2(bm.x + jit, g.H + 2.0)
+		var tip: Vector2 = foot + Vector2(0, -20.0 - 40.0 * k)
+		var wd: float = 4.0 + 4.0 * k
+		c.draw_colored_polygon(PackedVector2Array([foot + Vector2(-wd, 0), foot + Vector2(wd, 0), tip + Vector2(wd * 0.6, 14.0), tip, tip + Vector2(-wd * 0.6, 14.0)]), Color(0.7, 0.92, 1.0, 0.45 + 0.4 * k))
+		D.streak(c, foot, tip, Color(COL), 0.4 + 0.6 * k, 2.0)
+		D.ring(c, tip, 3.0 + 4.0 * k, Color(COL), 0.5 + 0.5 * k)
+		# 위로 흐르는 서리
+		for i in 5:
+			var u: float = fmod(bm.t * 0.9 + i * 0.2, 1.0)
+			c.draw_rect(Rect2(bm.x - 7.0 + (i * 5) % 14, g.H - u * 150.0, 1.5, 3.0), Color(0.85, 0.97, 1.0, (1.0 - u) * (0.4 + 0.6 * k)))
+
 # ── 서리 결계: 수정이 화면에 격자로 맺힌다. 잠시 뒤 한꺼번에 깨져 날아가던 방향의 옆으로 조각이 퍼진다
 static func lattice(g, e, x0: float, y0: float, cols: int, rows: int, dx: float, dy: float, tag: String) -> void:
 	g.boss_attack(e)
@@ -141,7 +170,9 @@ static func _cr(g, tp, x: float, y: float, tag: String) -> void:
 	g.shoot(x, y, P.DOWN, 0.0, "crystal:cyan", {"tag": tag, "ghost": 0.7})
 
 ## 서리 결계의 모양 다섯 가지. 모양마다 지나갈 수 있는 틈이 반드시 있다 (틈 폭 약 56px). 무작위는 g.rng 만 쓴다
-static func frost(g, e, shape: int, tag: String) -> void:
+## chain: 줄마다 다른 이름(tag0, tag1 …)을 붙인다 (심도 강화 1: 줄마다 이어서 깨뜨린다)
+static func frost(g, e, shape: int, tag0: String, chain := false) -> void:
+	var tag := tag0
 	g.boss_attack(e)
 	var tp = g.target_for(e.x, e.y)
 	var W: float = g.W
@@ -150,6 +181,7 @@ static func frost(g, e, shape: int, tag: String) -> void:
 			var gx: float = 50.0 + g.rng.randf() * (W - 100.0)
 			var y: float = 118.0 + g.rng.randf() * 24.0
 			for r in 4:
+				if chain: tag = tag0 + str(r)
 				var x := 8.0
 				while x < W - 4.0:
 					if abs(x - gx) > 28.0: _cr(g, tp, x, y, tag)
@@ -160,6 +192,7 @@ static func frost(g, e, shape: int, tag: String) -> void:
 			var gy: float = 170.0 + g.rng.randf() * 160.0
 			var x0: float = 30.0 + g.rng.randf() * 14.0
 			for c in 5:
+				if chain: tag = tag0 + str(c)
 				var x: float = x0 + c * 50.0
 				var y := 104.0
 				while y < g.H - 44.0:
@@ -169,6 +202,7 @@ static func frost(g, e, shape: int, tag: String) -> void:
 		2:  # 사선 띠: 기울어진 띠 셋, 띠마다 틈 하나
 			var sgn: float = 1.0 if g.rng.randf() < 0.5 else -1.0
 			for b in 3:
+				if chain: tag = tag0 + str(b)
 				var gap: float = 40.0 + g.rng.randf() * (W - 140.0)
 				var oy: float = 112.0 + b * 84.0
 				var t := 0.0
@@ -181,6 +215,7 @@ static func frost(g, e, shape: int, tag: String) -> void:
 			var cy: float = clamp(tp.y - 60.0, 190.0, 300.0)
 			var ga: float = g.rng.randf() * TAU
 			for i in 18:
+				if chain: tag = tag0 + str(i * 5 / 18)
 				var a: float = TAU * i / 18.0
 				if abs(angle_difference(a, ga)) < 0.55 or abs(angle_difference(a, ga + PI)) < 0.55: continue
 				_cr(g, tp, cx + cos(a) * 64.0, cy + sin(a) * 64.0, tag)
@@ -190,12 +225,37 @@ static func frost(g, e, shape: int, tag: String) -> void:
 			var x0: float = (W - 5.5 * dx) / 2.0 + (g.rng.randf() - 0.5) * 24.0   # 6열이 화면 가운데에 오게
 			var y0: float = 118.0 + g.rng.randf() * 30.0
 			for r in 5:
+				if chain: tag = tag0 + str(r)
 				for c in 6:   # 6열 (7열이면 수정이 둘씩 갈라질 때 탄이 너무 많다)
 					_cr(g, tp, x0 + c * dx + (dx * 0.5 if r % 2 else 0.0), y0 + r * dy, tag)
 
-static func shatter(g, tag: String) -> void:
-	_fx_tagged(g, tag, "efx-aurora-shatter", 18)   # 이펙트: 수정이 깨진다
+static func shatter(g, tag: String, nfx := 18) -> void:
+	_fx_tagged(g, tag, "efx-aurora-shatter", nfx)   # 이펙트: 수정이 깨진다
 	g.morph(tag, {"split": 2, "spread": PI, "kind": "shard:cyan", "sp": 50.0})
+
+## 심도 강화 1: 한 줄이 깨지면 옆줄이 이어서 깨진다. 한쪽 끝 줄부터 차례로, 줄마다 깜빡임(예고) → 깨짐
+static func shatter_chain(g, e, shape: int) -> void:
+	var n: int = SD.groups[shape]
+	var rev: bool = g.rng.randf() < 0.5
+	for i in n:
+		var tg := "lat%d" % (n - 1 - i if rev else i)
+		P.later(g, e, SD.first + i * SD.step, func(g2, _e2): g2.morph(tg, {"blink": SD.tell}))
+		P.later(g, e, SD.first + SD.tell + i * SD.step, func(g2, _e2):
+			g2.sfx("pop", 0.06, 0.4, true)
+			shatter(g2, tg, 6))
+
+## 심도 강화 2: 내리꽂은 창이 아래에서 되돌아온다. 그때 띠 빈자리의 한가운데로 솟고, 시그리가 그 위로 옮겨 가 받는다
+static func lance_back(g, e) -> void:
+	if not e.v.has("bk2") or e.pt < e.v.bk2: return
+	e.v.erase("bk2")
+	var x: float = band_gap_x(g, e, e.pt + SD.back)
+	e.v.lock = e.pt + SD.back + 0.35
+	e.v.pos = Vector2(x, 70.0)
+	g.beam(x, g.H + 6.0, -P.DOWN, {"warn": SD.back, "life": 0.35, "width": 12.0, "color": COL, "len": g.H - 72.0})
+	g.sfx("warn", 0.2, 0.4, true)
+	P.later(g, e, SD.back, func(g2, e2):
+		g2.boss_attack(e2)
+		g2.efx("efx-aurora-lance", x, g2.H - 4.0, {"rot": -P.DOWN, "a": 0.95}))
 
 ## 오로라 띠 빈자리의 가로 자리. at_player 면 시각 t 에 기체 높이를 지나는 띠의 빈자리 (띠는 y=-4 에서 66px/s 로 내려온다)
 static func band_gap_x(g, e, t: float, at_player := true) -> float:
@@ -242,15 +302,21 @@ var boss := {
 		# 2) 서리 결계 (얼음 바닥): 매번 다른 모양(가로 줄·기둥·사선·고리·격자)이 맺히고 깜빡인 뒤 깨진다. 미끄러지는 기체로 멈춘 수정 사이를 빠져나간다
 		func(g, e):
 			e.v.pos = Vector2(g.W / 2, 70.0)
+			var chain: bool = g.deep(e) >= 1
+			if chain: P.run_later(g, e)
 			if P.tick(g, e, "g", 4.2):
 				# 직전과 다른 모양을 무작위로 고른다
 				var sh: int = g.rng.randi_range(0, 3)
 				if sh >= e.v.get("shape", -1): sh += 1
 				e.v.shape = sh
-				frost(g, e, sh, "lat")
-				_fx_tagged(g, "lat", "efx-aurora-frost", 18)   # 이펙트: 수정 자리에 서리꽃이 자란다
-				e.v.bk = e.pt + 2.2
-				e.v.br = e.pt + 2.7
+				frost(g, e, sh, "lat", chain)
+				if chain:   # 심도 강화 1: 한 줄씩 이어서 깨진다
+					for i in SD.groups[sh]: _fx_tagged(g, "lat%d" % i, "efx-aurora-frost", 5)
+					shatter_chain(g, e, sh)
+				else:
+					_fx_tagged(g, "lat", "efx-aurora-frost", 18)   # 이펙트: 수정 자리에 서리꽃이 자란다
+					e.v.bk = e.pt + 2.2
+					e.v.br = e.pt + 2.7
 			if e.v.has("bk") and e.pt >= e.v.bk:
 				e.v.erase("bk")
 				g.morph("lat", {"blink": 0.5})
@@ -281,7 +347,15 @@ var boss := {
 				band(g, e, band_gap_x(g, e, e.pt, false), SG.band_gap, "orb:green" if e.v.k % 2 else "orb:cyan")
 				# 이펙트: 화면 위쪽에 오로라 커튼이 일렁인다 (띠마다 겹쳐 끊기지 않게)
 				g.efx("efx-aurora-veil", g.W / 2, 0.0, {"under": true, "a": 0.7})
-			if P.tick(g, e, "l", 3.8): lance(g, e, 1.1, gx)
+			var ret: bool = g.deep(e) >= 2
+			if ret:
+				P.run_later(g, e)
+				lance_back(g, e)
+			if P.tick(g, e, "l", 3.8):
+				lance(g, e, 1.1, gx)
+				if ret:   # 심도 강화 2: 창이 왕복한다
+					e.v.bk2 = e.pt + 1.1 + SD.rest
+					e.cd["l"] += SD.late
 			lance_fx(g, e)
 			if e.v.has("sh") and e.pt >= e.v.sh: e.v.erase("sh"),
 	],

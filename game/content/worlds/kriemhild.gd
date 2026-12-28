@@ -35,6 +35,11 @@ const K := {
 	"L2_iv": 7.2, "L2_first": 4.4, "L2_t": 1.0, "L2_w": 16.0, "L2_go": 0.45, "L2_life": 0.55,
 }
 
+# 심도 강화 (g.deep. 임시값)
+# 강화 1 짧은 사슬: 돌아오는 길에는 사슬이 r2 로 짧아져 안쪽을 벤다. 두 길의 부채꼴을 처음부터 같이 보인다. 돌아올 때 꽃잎은 베인 길 바깥쪽(pet 빠르기)으로 튀어 나간다
+# 강화 2 두 말뚝: 말뚝이 기체 양쪽 위(±dx)에 둘 박힌다(내구 hpk 배). 휩쓸기는 번갈아 하나씩. 하나를 부수면 그 자리의 가시(rv_n 발)가 남은 말뚝까지 가시 줄로 이어진다
+const KD := {"r2": 122.0, "pet": 30.0, "dx": 48.0, "hpk": 0.6, "rv_n": 8, "near": 100.0, "ln_life": 0.4}
+
 static func _rest(e) -> bool:
 	return e.hp / e.mx < 0.12
 
@@ -65,14 +70,15 @@ static func _swing(g, e) -> void:
 	e.v.sd = -e.v.get("sd", 1.0) if e.v.has("sd") else (1.0 if tp.x < g.W / 2.0 else -1.0)
 	var sd: float = e.v.sd                                   # 1 이면 왼쪽 벽이 축
 	var o := Vector2(5.0 if sd > 0.0 else g.W - 5.0, clampf(tp.y - K.sw_dy, K.sw_y0, K.sw_y1))
-	var sp := {"o": o, "sd": sd}
+	var r2: float = KD.r2 if g.deep(e) >= 1 else K.sw_r   # 심도 강화 1: 돌아오는 길의 사슬 길이
+	var sp := {"o": o, "sd": sd, "r2": r2}
 	var T: float = K.sw_go + K.sw_warn
 	e.v.sw = sp
 	e.v.sw_t0 = e.pt + T
 	e.v.busy = e.pt + T + K.sw_down + K.sw_stay + K.sw_back + 0.3
 	g.sfx("warn", 0.2, 0.5, true)
 	g.beam(o.x, o.y, _swing_a(sd, 0.0), {"warn": T + K.sw_down + K.sw_stay + K.sw_back + 0.4, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL,
-		"style": "x-kr-swing:%.0f:%.2f" % [sd, T], "noflash": true})
+		"style": ("x-kr-swing:%.0f:%.2f" % [sd, T]) + ("" if r2 == K.sw_r else ":%.0f" % r2), "noflash": true})
 	P.later(g, e, T - 0.42, func(g2, e2): g2.boss_attack(e2, "attack2"))
 	for j in 2:
 		var t0: float = T + (0.0 if j == 0 else K.sw_down + K.sw_stay)
@@ -83,9 +89,12 @@ static func _swing(g, e) -> void:
 		for i in K.sw_n:
 			var u: float = (i + 0.5) / K.sw_n
 			var a: float = _swing_a(sd, u if j == 0 else 1.0 - u)
-			g.beam(o.x, o.y, a, {"warn": t0 + _unease(u) * dur, "life": K.sw_life, "width": K.sw_w, "len": K.sw_r, "color": COL, "style": "x-kr-cut", "noflash": true})
+			g.beam(o.x, o.y, a, {"warn": t0 + _unease(u) * dur, "life": K.sw_life, "width": K.sw_w, "len": K.sw_r if j == 0 else r2, "color": COL, "style": "x-kr-cut", "noflash": true})
 			if i % 3 == 1:   # 지나간 길에 꽃잎이 남아 천천히 흩어진다
 				P.later(g, e, t0 + _unease(u) * dur, func(g2, _e2):
+					if j == 1 and r2 != K.sw_r:   # 강화 1: 짧은 길의 끝에서 바깥으로 두 갈래
+						for m in 2: g2.shoot(o.x + cos(a) * r2, o.y + sin(a) * r2, a + (m - 0.5) * 0.36, KD.pet, "kpetal:red", {"ghost": 0.35, "acc": 0.5, "max": 74.0})
+						return
 					for m in 2:
 						var q: Vector2 = o + Vector2.from_angle(a) * (K.sw_r * (0.95 - 0.38 * m))
 						if q.x > 4.0 and q.x < g2.W - 4.0: g2.shoot(q.x, q.y, a + (PI / 2.0 if m == 0 else -PI / 2.0) * (1.0 if j == 0 else -1.0), K.sw_pet, "kpetal:red", {"ghost": 0.35, "acc": 0.5, "max": 74.0}))
@@ -109,7 +118,9 @@ static func phase1(g, e) -> void:
 	_begin(g, e)
 	if e.v.has("sw") and _busy(e):   # 갈고리에 매달려 도는 동안은 길 위에 있다
 		var t: float = e.pt - e.v.sw_t0
-		e.v.pos = e.v.sw.o + Vector2.from_angle(_swing_a(e.v.sw.sd, _swing_u(maxf(t, 0.0)))) * (K.sw_r - 12.0)
+		# 강화 1: 아래에서 멈춘 동안 사슬을 감아 짧아진다
+		var r: float = lerpf(K.sw_r, e.v.sw.r2, smoothstep(0.0, 1.0, clampf((t - K.sw_down) / K.sw_stay, 0.0, 1.0)))
+		e.v.pos = e.v.sw.o + Vector2.from_angle(_swing_a(e.v.sw.sd, _swing_u(maxf(t, 0.0)))) * (r - 12.0)
 		e.v.move_k = 7.0 if t < -0.1 else 60.0
 	else:
 		e.v.move_k = 3.0
@@ -131,7 +142,7 @@ static func _throw_stake(g, e) -> void:
 	g.boss_attack(e, "attack2")
 	g.beam(e.x, e.y, a, {"warn": K.st_th, "life": 0.0, "width": 9.0, "len": q.distance_to(Vector2(e.x, e.y)), "color": COL, "style": "x-kr-throw", "noflash": true})
 	P.later(g, e, K.st_th, func(g2, e2):
-		var f = g2.spawn_enemy("kr_stake", q.x, q.y, "hold", "dragon", false)
+		var f = g2.spawn_enemy("kr_stake", q.x, q.y, "hold", "dragon")
 		f.v = {"by": q.y, "life": K.st_tie + 0.4}
 		e2.v.stake = f
 		e2.v.stake_t = e2.pt
@@ -142,6 +153,67 @@ static func _throw_stake(g, e) -> void:
 		g2.efx("kriemhild-bloom", q.x, q.y, {"sc": 0.4, "a": 1.0, "under": true})
 		# 끌어당김: 화면 전체에 깔고, 사슬 길이(near) 안쪽은 끌지 않는다. 판정은 각자 자기 기체만
 		g2.beam(-10.0, g2.H / 2.0, 0.0, {"warn": 0.35, "life": K.st_tie, "width": 560.0, "len": 300.0, "color": COL, "style": "x-kr-tie", "noflash": true, "deny": "pull", "push": K.st_push, "to": q, "near": K.st_R}))
+
+## 강화 2: 기체 양쪽 위에 말뚝 둘. 사슬도 둘이라 두 고리가 겹친 곳에 묶인다. e.v.stk 는 [졸개, 자리, 사슬 광선의 y]
+static func _throw_two(g, e) -> void:
+	if not g.summon_ok(): return
+	var tp = g.target_for(e.x, e.y)
+	var c := Vector2(clampf(tp.x, KD.dx + 34.0, g.W - KD.dx - 34.0), clampf(tp.y - K.st_off, 170.0, g.H - 110.0))
+	g.boss_attack(e, "attack2")
+	for i in 2:
+		var q: Vector2 = c + Vector2(KD.dx * (1.0 if i == 0 else -1.0), 0.0)
+		g.beam(e.x, e.y, (q - Vector2(e.x, e.y)).angle(), {"warn": K.st_th, "life": 0.0, "width": 9.0, "len": q.distance_to(Vector2(e.x, e.y)), "color": COL, "style": "x-kr-throw", "noflash": true})
+		P.later(g, e, K.st_th, func(g2, e2):
+			var f = g2.spawn_enemy("kr_stake", q.x, q.y, "hold", "dragon")
+			f.hp *= KD.hpk
+			f.mx = f.hp
+			f.v = {"by": q.y, "life": K.st_tie + 0.4}
+			if not e2.v.has("stk"): e2.v.stk = []
+			var ty: float = g2.H / 2.0 + 4.0 * (i + 1)
+			e2.v.stk.append([f, q, ty])
+			e2.v.stake_t = e2.pt
+			e2.cd["w"] = K.wh_first
+			g2.foe_var(e2, "tie" if i == 0 else "tie2", q)
+			g2.sfx("boom", 0.1, 0.5, true)
+			g2.shake = maxf(g2.shake, 0.2)
+			g2.efx("kriemhild-bloom", q.x, q.y, {"sc": 0.4, "a": 1.0, "under": true})
+			g2.beam(-10.0, ty, 0.0, {"warn": 0.35, "life": K.st_tie, "width": 580.0, "len": 300.0, "color": COL, "style": "x-kr-tie", "noflash": true, "deny": "pull", "push": K.st_push, "to": q, "near": KD.near}))
+
+static func _stakes_step(g, e) -> void:
+	if not e.v.has("stk"): return
+	var left: Array = e.v.stk
+	var over: bool = e.pt - e.v.stake_t > K.st_tie
+	for s in left.duplicate():
+		var f = s[0]
+		var q: Vector2 = s[1]
+		if over: f.v.life = 0.0
+		elif not f.dead: continue
+		left.erase(s)
+		g.kill_beams_at(-10.0, s[2], 1.0)
+		for key in ["tie", "tie2"]:
+			if e.v.get(key) != null and Vector2(e.v[key]).is_equal_approx(q): g.foe_var(e, key, null)
+		if over or f.hp > 0.0: continue
+		# 앙갚음: 부순 자리에서 가시가 터지고, 남은 말뚝이 있으면 그쪽으로 가시 줄이 뻗는다
+		g.boss_attack(e, "attack3")
+		g.efx("kriemhild-rose", q.x, q.y, {"sp": 1.2 / K.rv_t, "a": 1.0, "sc": 1.3})
+		_disc(g, q, 40.0, K.rv_t, 0.25)
+		P.later(g, e, K.rv_t, func(g2, _e2): _burst(g2, q, KD.rv_n, K.rv_sp))
+		if not left.is_empty():
+			var q2: Vector2 = left[0][1]
+			g.beam(q.x, q.y, (q2 - q).angle(), {"warn": K.rv_t + 0.1, "life": KD.ln_life, "width": K.cr_w, "len": q.distance_to(q2), "color": COL, "style": "x-kr-crack", "noflash": true})
+			P.later(g, e, K.rv_t + 0.22, func(g2, _e2): g2.efx("kriemhild-bloom", q2.x, q2.y, {"sc": 0.5, "a": 0.9}))
+	if left.is_empty():
+		e.v.erase("stk")
+		return
+	if e.pt - e.v.stake_t < K.st_tie - 1.2 and P.tick(g, e, "w", K.wh_iv):   # 휩쓸기는 말뚝을 번갈아
+		e.v.wi = e.v.get("wi", 0) + 1
+		var q: Vector2 = left[e.v.wi % left.size()][1]
+		_disc(g, q, K.wh_r, K.wh_warn, 0.22)
+		g.beam(q.x, q.y, 0.0, {"warn": K.wh_warn, "life": 0.0, "width": 1.0, "len": 1.0, "color": COL, "style": "x-kr-ring:%.0f" % K.wh_r, "noflash": true})
+		P.later(g, e, K.wh_warn - 0.42, func(g2, e2): g2.boss_attack(e2, "attack"))
+		P.later(g, e, K.wh_warn - 0.04, func(g2, _e2):
+			g2.efx("kriemhild-whirl", q.x, q.y, {"a": 1.0, "rot": g2.rng.randf() * TAU})
+			g2.sfx("dash", 0.05, 0.8, true))
 
 static func _untie(g, e) -> void:
 	g.kill_beams_at(-10.0, g.H / 2.0, 1.0)
@@ -184,8 +256,11 @@ static func phase2(g, e) -> void:
 	e.v.move_k = 3.0
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 50.0, 84.0 + sin(e.pt * 1.1) * 5.0)
 	_stake_step(g, e)
+	_stakes_step(g, e)
 	_first(e, "s", K.st_first)
-	if P.tick(g, e, "s", K.st_iv): _throw_stake(g, e)
+	if P.tick(g, e, "s", K.st_iv):
+		if g.deep(e) >= 2: _throw_two(g, e)   # 심도 강화 2
+		else: _throw_stake(g, e)
 	_first(e, "f", K.p2_first)
 	if P.tick(g, e, "f", K.p2_iv): _spikes(g, e, K.p2_n, 0.6, K.p2_sp)
 	_first(e, "r", K.p2r_first)
@@ -352,6 +427,8 @@ static func draw_fx(c, g, e) -> void:
 		elif b.style == "x-kr-hook": _draw_hook(c, g, b)
 	if e.state == "fight" and e.v.get("tie") != null:
 		_draw_stake(c, g, e, Vector2(e.v.tie))
+	if e.state == "fight" and e.v.get("tie2") != null:
+		_draw_stake(c, g, e, Vector2(e.v.tie2))
 
 ## 가시 줄과 X 자 예고 (니힐 메아리에서도 rift.gd 가 부른다)
 static func draw_marks(c, g) -> void:
@@ -377,10 +454,17 @@ static func _draw_swing(c, g, b, e) -> void:
 	var half: float = (K.sw_a1 - K.sw_a0) / 2.0
 	var t: float = b.t - w
 	var end: float = K.sw_down + K.sw_stay + K.sw_back
+	var r2: float = float(b.style.get_slice(":", 3)) if b.style.get_slice_count(":") > 3 else 0.0   # 심도 강화 1: 돌아오는 짧은 길
 	# 부채꼴 예고 그림은 반지름 160, 반각 1.25. 각은 조금 눌러 맞춘다(반각 1.11)
 	var s: Dictionary = g.A.fx["kriemhild-arc"]
 	var a: float = clampf(b.t / 0.25, 0.0, 1.0) * (1.0 if t < 0.0 else (0.45 if t < end else 0.45 * clampf(1.0 - (t - end) / 0.3, 0.0, 1.0)))
-	if t >= K.sw_down and t < K.sw_down + K.sw_stay: a = 0.85      # 돌아오기 직전 다시 짙어진다
+	if r2 <= 0.0 and t >= K.sw_down and t < K.sw_down + K.sw_stay: a = 0.85      # 돌아오기 직전 다시 짙어진다
+	if r2 > 0.0:   # 바깥 길은 내려가면 옅어지고, 안쪽 길은 처음부터 옅게 보이다가 돌아오기 직전 짙어진다
+		var back: float = clampf((t - K.sw_down) / 0.15, 0.0, 1.0)
+		var a2: float = clampf(b.t / 0.25, 0.0, 1.0) * lerpf(0.4, 1.0 if t < K.sw_down + K.sw_stay else 0.5, back) * clampf(1.0 - (t - end) / 0.3, 0.0, 1.0)
+		a *= lerpf(1.0, 0.25, back)
+		D.fx_mat(c, s, D.loop_frame(g, s), Transform2D(mid, Vector2(r2 / 160.0, r2 / 160.0 * -sd * half / 1.25), 0.0, o), Color(1, 1, 1, a2))
+		D.ring(c, o, r2, Color("ffc8d0"), a2, mid - half, mid + half, 1.5)
 	var kr: float = K.sw_r / 160.0
 	var fl: float = sd if t < K.sw_down else -sd                       # 결은 베는 쪽으로 흐른다
 	D.fx_mat(c, s, D.loop_frame(g, s), Transform2D(mid, Vector2(kr, kr * fl * half / 1.25), 0.0, o), Color(1, 1, 1, a))
@@ -391,14 +475,14 @@ static func _draw_swing(c, g, b, e) -> void:
 	elif t < end + 0.1:
 		_chain(c, g, body, o, 1.0, true, 10.0)
 		var mv: bool = t < K.sw_down or (t > K.sw_down + K.sw_stay and t < end)
-		if mv: D.halo(g, o, (body - o).angle(), K.sw_r, 40.0, Color(COL), 0.4)
+		if mv: D.halo(g, o, (body - o).angle(), K.sw_r if t < K.sw_down or r2 <= 0.0 else r2, 40.0, Color(COL), 0.4)
 	for j in 2:   # 궤적
 		var t0: float = 0.0 if j == 0 else K.sw_down + K.sw_stay
 		var dur: float = K.sw_down if j == 0 else K.sw_back
 		var sl: Dictionary = g.A.fx["kriemhild-slash"]
 		var fr: int = int((t - t0) / dur * 0.36 * sl.fps)
 		var dd: float = sd if j == 0 else -sd
-		if t >= t0 and fr < sl.n: D.fx_mat(c, sl, fr, Transform2D(mid, Vector2(K.sw_r / 100.0, K.sw_r / 100.0 * dd * half / 1.25), 0.0, o))
+		if t >= t0 and fr < sl.n: D.fx_mat(c, sl, fr, Transform2D(mid, Vector2(1.0, dd * half / 1.25) * ((K.sw_r if j == 0 or r2 <= 0.0 else r2) / 100.0), 0.0, o))
 
 ## 울타리: 겹마다 예고 띠가 깔렸다가, 가시 장미 덤불이 바깥에서 그만큼 밀려 들어온다 (한 덩어리로 그린다)
 static func _draw_fence(c, g) -> void:
@@ -443,7 +527,7 @@ static func _draw_tie(c, g, b) -> void:
 static func _draw_stake(c, g, e, q: Vector2) -> void:
 	var f = null
 	for x in g.foes:
-		if not x.dead and x.key == "kr_stake": f = x
+		if not x.dead and x.key == "kr_stake" and (f == null or absf(x.x - q.x) < absf(f.x - q.x)): f = x   # 말뚝이 둘이면 이 자리의 것
 	if f == null: return
 	_chain(c, g, Vector2(e.x, e.y + 4.0), q, 0.5, false, 7.0)
 	for p in g.players:

@@ -116,14 +116,11 @@ func init(g, p) -> void:
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_tracer = func(c, s):
-		var h := Vector2(s.x, s.y)
-		var dir := Vector2.from_angle(s.ang)
-		var col: Color = GOLD if s.get("gold", false) else FIRE
-		D.streak(c, h - dir * (11.0 if s.get("gold", false) else 9.0), h + dir * 2.0, col, 0.95, 1.6)
+		var sh: Dictionary = fxs["rivetta-tracer-gold" if s.get("gold", false) else "rivetta-tracer"]
+		D.fx_rot(c, sh, D.loop_frame(g, sh, int(s.y)), s.ang, s.x, s.y, Color.WHITE, 0.8)
 	k.draw_shell = func(c, s):
-		var h := Vector2(s.x, s.y)
-		var dir := Vector2.from_angle(s.ang)
-		D.streak(c, h - dir * 15.0, h + dir * 3.0, RED if not s.get("gold", false) else GOLD, 1.0, 3.2)
+		var sh: Dictionary = fxs["rivetta-tracer-gold" if s.get("gold", false) else "rivetta-tracer-red"]
+		D.fx_rot(c, sh, D.loop_frame(g, sh, int(s.y)), s.ang, s.x, s.y, Color.WHITE, 1.5)
 	k.draw_star = func(c, s):
 		var sh: Dictionary = fxs["rivetta-star"]
 		D.fx_frame(c, sh, int(sh.n * 0.55), s.x, s.y, 0.34)
@@ -503,7 +500,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	if k.muz > 0.0:
 		var dx: float = GUN.dx
 		for sd in [-1.0, 1.0]:
-			D.streak(c, Vector2(p.x + sd * dx, p.y - 5.0), Vector2(p.x + sd * dx, p.y - 13.0), GOLD if k.ace > 0.0 else FIRE, 1.0, 3.0)
+			var ms: Dictionary = g.A.fx["rivetta-muzzle"]
+			D.fx_rot(c, ms, int((0.05 - k.muz) * 40.0), UP, p.x + sd * dx, p.y - 7.0, Color.WHITE, 0.6)
 	_draw_stars(c, g, p)
 
 ## 롤 로켓: 붉은 몸통, 흰 띠, 놋쇠 날개. fire 가 0 이면 장전된 모습(불꽃 없음)

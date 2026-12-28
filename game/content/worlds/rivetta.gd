@@ -52,6 +52,12 @@ const K := {
 	"L2_iv": 8.6, "L2_first": 5.0, "L2_wx": 46.0, "L2_warn": 0.8, "L2_t": 2.4,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1(기총소사): 두 번 가로지른 뒤 한 번 더, 이번에는 비스듬히(rise 만큼 내려가며) 지나가고 탄도 그만큼 기울어 쏟아진다.
+# 그만큼 연사를 rate 로 늦추고 떠 있는 시간을 hover 로 늘린다.
+# 강화 2(공중전 루프): 비행운 고리가 굳은 뒤 sq_t 초 동안 sq_sp 로 안쪽으로 조였다가 바깥으로 번진다. 조일 자리는 tell 초 전부터 고리로 보인다. 비행운 간격 step
+const KD := {"rise": 54.0, "warn": 1.0, "rate": 0.046, "hover": 5.0,
+	"sq_t": 0.7, "sq_sp": 40.0, "tell": 0.9, "step": 14.5}
+
 # ══ 비행 (호스트). 점들을 지나는 매끈한 길(캐트멀-롬)을 정한 빠르기로 날아간다. 매 걸음 _fly 가 e.v.pos 를 길 위로 옮긴다
 
 static func _spline(pts: Array, per := 8) -> Array:
@@ -230,6 +236,56 @@ static func _pass(g, e, sd: float, ys: float, a0: float, warn: float) -> float:
 	P.later(g, e, warn * 0.6, func(g2, e2): g2.boss_attack(e2, "attack"))
 	return warn + dur
 
+## 비스듬한 가로지르기의 기울기와 그때의 총구 방향 (심도 강화 1)
+static func _tilt(g) -> float:
+	return atan2(KD.rise, g.W - 140.0)
+
+## 심도 강화 1: 비스듬히 가로지르기. 위 모서리에서 들어와 반대편으로 갈수록 낮아진다. 총구도 기울어 탄이 뒤쪽 아래로 비껴 쏟아진다.
+## 예고: 몸 길 띠 + 쏠 구간마다 금빛 줄(길과 나란히) + 그 양 끝에서 탄이 갈 쪽으로 뻗는 짧은 줄
+static func _pass_slant(g, e, sd: float, ys: float, a0: float, warn: float) -> float:
+	var W: float = g.W
+	var x0: float = -50.0 if sd > 0 else W + 50.0
+	var xa: float = W / 2 - sd * (W / 2 - 70.0)
+	var tl: float = _tilt(g)
+	var dir := Vector2(sd * cos(tl), sin(tl))
+	var xb: float = W - x0
+	var pts := [Vector2(x0, ys - 70.0), Vector2(xa, ys), Vector2(W / 2, ys + KD.rise / 2), Vector2(W - xa, ys + KD.rise), Vector2(xb, ys + KD.rise + absf(xb - (W - xa)) * tan(tl))]
+	var path := _spline(pts)
+	_warp(e, path[0])
+	_warn_path(g, path, warn)
+	var aim: float = dir.angle() + sd * PI / 2.0
+	var k0: int = floori((K.st_flat - a0) / K.st_per) - 1
+	for k in range(k0, k0 + 6):
+		var lo: float = maxf(a0 + k * K.st_per, K.st_flat)
+		var hi: float = minf(a0 + k * K.st_per + K.st_on, W - K.st_flat)
+		if hi <= lo: continue
+		var c0: float = maxf(lo - K.gx, 0.0)
+		var c1: float = minf(hi + K.gx, W)
+		var y0: float = ys + (c0 - xa) * sd * tan(tl) + K.gy + 10.0
+		var y1: float = ys + (c1 - xa) * sd * tan(tl) + K.gy + 10.0
+		P.warn_line(g, c0, y0, atan2(y1 - y0, c1 - c0), warn, 5.0, BRASS, Vector2(c1 - c0, y1 - y0).length())
+		P.warn_line(g, c0, y0, aim, warn, 2.5, BRASS, 150.0)
+		P.warn_line(g, c1, y1, aim, warn, 2.5, BRASS, 150.0)
+	var dur := _plan(e, path, K.st_sp, warn)
+	e.v.gun = {"ys": ys, "a0": a0, "xa": xa, "sd": sd}
+	P.later(g, e, warn * 0.6, func(g2, e2): g2.boss_attack(e2, "attack"))
+	return warn + dur
+
+## 비스듬한 사격: 총구가 날개를 따라 기울고, 탄은 길에 직각으로 나간다
+static func _guns_slant(g, e, gn: Dictionary) -> void:
+	if e.x < K.st_flat or e.x > g.W - K.st_flat: return
+	if fposmod(e.x - gn.a0, K.st_per) > K.st_on: return
+	if not P.tick(g, e, "gf", KD.rate): return
+	e.v.gk = e.v.get("gk", 0) + 1
+	var tl: float = _tilt(g)
+	var dir := Vector2(gn.sd * cos(tl), sin(tl))
+	var aim: float = dir.angle() + gn.sd * PI / 2.0
+	var o: Vector2 = Vector2(e.x, e.y) + Vector2.from_angle(aim) * K.gy
+	for s in [-1.0, 1.0]:
+		var q: Vector2 = o + dir * s * K.gx
+		g.shoot(q.x, q.y, aim, K.st_bsp, "tracer:red" if e.v.gk % 3 else "tracer:gold", _o(e))
+		if e.v.gk % 3 == 1: g.efx("rivetta-muzzle", q.x, q.y, {"rot": aim, "sc": 0.8})
+
 ## 날개 기총 (가로지르는 동안 매 걸음): 쏘는 구간 안이면 두 정이 아래로 연사. 총구 섬광은 몇 발마다
 static func _guns(g, e) -> void:
 	var gn = e.v.get("gun")
@@ -237,9 +293,12 @@ static func _guns(g, e) -> void:
 	if not e.v.has("fl"):
 		e.v.erase("gun")
 		return
+	if gn.has("sd"):
+		_guns_slant(g, e, gn)
+		return
 	if absf(e.y - gn.ys) > 10.0 or e.x < K.st_flat or e.x > g.W - K.st_flat: return
 	if fposmod(e.x - gn.a0, K.st_per) > K.st_on: return
-	if not P.tick(g, e, "gf", K.st_rate): return
+	if not P.tick(g, e, "gf", K.st_rate if g.deep(e) < 1 else KD.rate): return
 	e.v.gk = e.v.get("gk", 0) + 1
 	for sd in [-1.0, 1.0]:
 		var x: float = e.x + sd * K.gx
@@ -263,6 +322,16 @@ static func _strafe(g, e) -> void:
 		P.later(g2, e2, t1, func(g3, e3):
 			var t2: float = _pass(g3, e3, -sd, clamp(ys + 34.0, 120.0, 260.0), a0 + K.st_per / 2.0, K.st_warn2)
 			P.later(g3, e3, t2, func(g4, e4):
+				if g4.deep(e4) >= 1:   # 심도 강화 1: 한 번 더, 비스듬히
+					var tq = g4.target_for(g4.W / 2, 300.0)
+					# 기울어 흐르는 만큼 되짚어, 기체 자리에 탄이 떨어지도록 쏠 구간을 맞춘다
+					var yq: float = clamp(tq.y - K.ys_up - KD.rise, 96.0, 226.0)
+					var bx: float = tq.x + sd * (tq.y - yq - KD.rise / 2.0) * tan(_tilt(g4))
+					var t4: float = _pass_slant(g4, e4, sd, yq, bx - K.st_on / 2.0, KD.warn)
+					P.later(g4, e4, t4, func(g5, e5):
+						var t5: float = _reenter(g5, e5)
+						P.later(g5, e5, t5, func(_g6, e6): _to_hover(e6, KD.hover, K.pr1_iv)))
+					return
 				var t3: float = _reenter(g4, e4)
 				P.later(g4, e4, t3, func(_g5, e5): _to_hover(e5, K.hover1, K.pr1_iv)))))
 
@@ -270,7 +339,7 @@ static func _strafe(g, e) -> void:
 ## 기체보다 한참 위(ys)에서 짧게(dv_life) 번지고 사라지므로 아래로 내려와 닿지는 않는다
 static func _dive_steam(g, e) -> void:
 	var gn = e.v.get("gun")
-	if gn == null or not e.v.has("fl") or g.foe_away(e): return
+	if gn == null or gn.has("sd") or not e.v.has("fl") or g.foe_away(e): return
 	if e.y > gn.ys - 8.0 or e.y < 12.0: return
 	var q := Vector2(e.x, e.y)
 	var last: Vector2 = e.v.get("dvq", Vector2(-999, -999))
@@ -422,6 +491,9 @@ static func _loop(g, e) -> void:
 	var s1: float = s0 + TAU * R
 	var tc: float = e.pt + K.lp_warn + s1 / K.lp_sp + K.lp_hold
 	e.v.lp = {"c": c, "dr": dr, "s0": s0, "s1": s1, "tc": tc, "next": s0}
+	if g.deep(e) >= 2:   # 심도 강화 2: 굳은 뒤 안쪽으로 조였다가 바깥으로 번진다
+		g.beam(c.x, c.y, 0.0, {"warn": tc - e.pt + KD.sq_t, "life": 0.0, "width": 1.0, "len": 1.0, "color": CLOUD, "style": "x-rv-squeeze", "noflash": true})
+		_unsqueeze(g, e, tc, c)
 	P.later(g, e, K.lp_warn * 0.5, func(g2, e2): g2.boss_attack(e2, "attack3"))
 	# 고리 맨 아래에서 연사: 그 자리에서 기체 쪽으로 예고선 0.45초 → 다섯 발
 	var tb: float = K.lp_warn + (s0 + PI * R) / K.lp_sp
@@ -438,14 +510,24 @@ static func _loop(g, e) -> void:
 		var t3: float = _reenter(g2, e2)
 		P.later(g2, e2, t3, func(_g3, e3): _to_hover(e3, K.hover3, K.pr3_iv)))
 
+## 심도 강화 2: 조였던 비행운이 바깥으로 풀린다 (바람을 타는 이름 "Rw" 로 돌아간다)
+static func _unsqueeze(g, e, tc: float, c: Vector2) -> void:
+	P.later(g, e, tc - e.pt + KD.sq_t, func(g2, e2):
+		g2.morph("Rl", {"wx": e2.cd.get("Lgw", 0.0)})
+		g2.morph("Rl", {"dang": PI, "sp": K.lp_sp0, "ntag": "Rw"})
+		for i in 6:
+			var q: Vector2 = c + Vector2.from_angle(i * TAU / 6.0) * (K.lp_r - KD.sq_t * KD.sq_sp)
+			g2.efx("rivetta-puff", q.x, q.y, {"sc": 0.9, "a": 0.7, "under": true}))
+
 ## 비행운 (도는 동안 매 걸음): 고리 위를 lp_step 마다 날개 끝 두 곳에 흐린 김 탄을 남긴다. 굳을 때(tc)까지 맞지 않고 그 자리에 서 있다
 static func _contrail(g, e) -> void:
 	var lp = e.v.get("lp")
 	if lp == null: return
 	var s: float = _flown(e)
+	var sq: bool = g.deep(e) >= 2
 	while s >= lp.next and lp.next <= lp.s1:
 		var u: float = (lp.next - lp.s0) / (lp.s1 - lp.s0)
-		lp.next += K.lp_step
+		lp.next += K.lp_step if not sq else KD.step
 		var arc: int = int(u * K.lp_arcs)
 		if arc % 3 == 2 or u >= 1.0: continue
 		var a: float = -PI / 2 + lp.dr * TAU * u
@@ -453,7 +535,8 @@ static func _contrail(g, e) -> void:
 		var wait: float = lp.tc - e.pt
 		for wr in [K.lp_r - K.lp_wing, K.lp_r + K.lp_wing]:
 			var p: Vector2 = lp.c + d * wr
-			g.shoot(p.x, p.y, a, K.lp_sp0, "puff:white", _o(e, {"halt": 0.001, "hold": wait, "ghost": wait}))
+			if sq: g.shoot(p.x, p.y, a + PI, KD.sq_sp, "puff:white", _o(e, {"halt": 0.001, "hold": wait, "ghost": wait, "tag": "Rl"}))
+			else: g.shoot(p.x, p.y, a, K.lp_sp0, "puff:white", _o(e, {"halt": 0.001, "hold": wait, "ghost": wait}))
 
 static func phase3(g, e) -> void:
 	if finale(g, e): return
@@ -501,6 +584,7 @@ static func finale(g, e) -> bool:
 	if not e.v.has("ace"):
 		e.v.ace = true
 		e.v["_q"] = []   # 루프·다시 들어오기의 남은 예약은 버린다
+		if e.v.has("lp") and g.deep(e) >= 2: _unsqueeze(g, e, e.v.lp.tc, e.v.lp.c)
 		e.v.erase("lp"); e.v.erase("gun"); e.v.erase("bombs"); e.v.erase("fl")
 		g.boss_attack(e, "attack3")
 		# 이펙트: 격추 표시 별이 크게 박히고, 엔진을 한껏 돌리며 치솟는다. 첫 돌파는 연출 뒤에
@@ -602,6 +686,28 @@ static func rivetta_l2(g, e) -> void:
 		e2.cd["Lge"] = e2.pt + K.L2_t
 		g2.morph("Rw", {"wx": sd * K.L2_wx}))
 
+## 심도 강화 2 예고 (양쪽): 비행운이 조여 들 자리. 굳기 tell 초 전부터 고리가 안쪽 끝까지 조여 들고, 안으로 향한 꺾쇠가 흐른다
+static func draw_squeeze(c, g, _e) -> void:
+	for b in g.beams:
+		if b.dead or b.style != "x-rv-squeeze": continue
+		var left: float = b.warn - KD.sq_t - b.t      # 조이기 시작할 때까지
+		if left > KD.tell: continue
+		var o := Vector2(b.x, b.y)
+		var r1: float = K.lp_r - K.lp_wing - KD.sq_t * KD.sq_sp   # 안쪽 고리가 닿는 끝
+		var k: float = clampf(1.0 - left / KD.tell, 0.0, 1.0)
+		var out: float = clampf((b.warn - b.t) / 0.2, 0.0, 1.0)
+		var red := Color("ff9a80")
+		D.ring(c, o, r1, red, (0.4 + 0.5 * k) * out, 0.0, TAU, 1.6)
+		D.ring(c, o, lerpf(K.lp_r - K.lp_wing, r1, k), Color(CLOUD), 0.7 * out, 0.0, TAU, 1.0)
+		for i in 12:
+			var d := Vector2.from_angle(i * TAU / 12.0 + 0.13)
+			var n := Vector2(-d.y, d.x)
+			var u: float = fposmod(b.t * 1.8, 1.0)
+			var q: Vector2 = o + d * lerpf(K.lp_r - 6.0, r1 + 4.0, u)
+			var a: float = sin(u * PI) * out
+			D.streak(c, q + d * 5.0 + n * 5.0, q, red, a, 1.6)
+			D.streak(c, q + d * 5.0 - n * 5.0, q, red, a, 1.6)
+
 ## 보기용 (양쪽에서 각자): 빠르게 날 때 날개 끝에서 흰 비행운 두 줄이 뒤로 길게 남는다 (몸 뒤에 그린다)
 ## 게스트에는 e.v 가 비어 있으니 이 그림만의 자취를 e.v 의 "_tr" 에 둔다 (호스트도 같은 방식)
 static func draw_trail(c, g, e) -> void:
@@ -633,5 +739,7 @@ var boss := {
 	"phases": [func(g, e): phase1(g, e), func(g, e): phase2(g, e), func(g, e): phase3(g, e)],
 	# 구역에 따른 겹: 2구역 윙맨 드론, 3구역 + 난기류
 	"layers": [func(g, e): rivetta_l1(g, e), func(g, e): rivetta_l2(g, e)],
-	"draw_back": func(c, g, e): draw_trail(c, g, e),
+	"draw_back": func(c, g, e):
+		draw_trail(c, g, e)
+		draw_squeeze(c, g, e),
 }

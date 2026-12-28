@@ -589,7 +589,7 @@ func _draw_ring(c: CanvasItem, g, s: Dictionary) -> void:
 			c2.draw_circle(gp, gr, Color(0.12, 0.1, 0.03))
 			c2.draw_circle(gp, gr * 0.6, Color(0.14, 0.11, 0.04)))
 
-## 숨결 덩이: 앞이 둥글고 뒤로 가늘어지는 불꽃 (흰 심지 → 흰 금 → 금 → 호박빛 테). 여유(heat)가 찰수록 진하고 심지가 크다
+## 숨결 덩이: 앞이 뾰족한 용 비늘이 줄지어 난다. 여유(heat)가 찰수록 진하고 크다
 func _draw_puff(c: CanvasItem, g, s: Dictionary) -> void:
 	var q := Vector2(s.x, s.y)
 	var dir := Vector2.from_angle(s.ang)
@@ -598,21 +598,9 @@ func _draw_puff(c: CanvasItem, g, s: Dictionary) -> void:
 	var heat: float = s.get("heat", 0.0)
 	var kind: int = s.get("kind", 0)
 	var a: float = clamp((s.life - s.t) / 0.2, 0.0, 1.0)
-	var fl: float = 1.0 + 0.12 * sin(g.time * 26.0 + s.seed * 1.9)
-	var tail: float = r * (3.4 if kind == 2 else 2.5) * fl
-	var wid: float = r * (0.8 if kind == 2 else 1.0)
-	var rim: Color = PALE.lerp(Color("bfe8ff"), 0.5) if kind == 2 else AMBER
-	var body: Color = Color.WHITE.lerp(PALE, 0.5) if kind == 2 else GOLD
-	# 바깥 테 → 본색 → 심지 차례로 겹쳐 매끈한 불꽃 모양
-	var layers := [[1.2, Color(rim, (0.22 + 0.2 * heat) * a)], [0.92, Color(body, (0.6 + 0.3 * heat) * a)], [0.62, Color(PALE, (0.8 + 0.2 * heat) * a)], [0.3 + 0.14 * heat, Color(1, 1, 1, a)]]
-	for l in layers:
-		var rr: float = wid * l[0]
-		var tip: Vector2 = q - dir * tail * l[0]
-		# 둥근 머리(반원) + 뒤로 가늘어지는 꼬리를 한 다각형으로 (겹쳐 칠하면 반투명 테가 이중으로 진해진다)
-		var pts := PackedVector2Array()
-		for j in 9: pts.append(q + Vector2.from_angle(s.ang - PI / 2.0 + j * PI / 8.0) * rr)
-		pts.append(tip)
-		c.draw_colored_polygon(pts, l[1])
+	# 용 비늘 세 장이 줄지어 나는 숨결. 여유가 찰수록 진하고 커진다 (그림은 반지름 10 기준)
+	var sh: Dictionary = g.A.fx["ouro-breath-pale" if kind == 2 else "ouro-breath"]
+	D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, Color(1, 1, 1, (0.72 + 0.28 * heat) * a), r / 10.0 * (0.92 + 0.12 * heat))
 	if kind == 1:
 		# 날개바람: 양옆으로 번지는 바람결
 		for sd in [-1.0, 1.0]:
@@ -622,14 +610,6 @@ func _draw_puff(c: CanvasItem, g, s: Dictionary) -> void:
 		# 여유가 찬 숨결: 곁에 불티가 인다
 		var sp: Vector2 = q - dir * r * (1.0 + fposmod(g.time * 3.0 + s.seed * 0.37, 1.0) * 1.5) + nr * sin(g.time * 9.0 + s.seed) * r
 		D.dot(c, Rect2(sp.x, sp.y, 1, 1), PALE, 0.5 * a)
-	var gp: Vector2 = q + D.off
-	var gk: float = (0.1 + 0.08 * heat) * a
-	var gr: float = r * 1.5
-	D.glow.append(func(c2: CanvasItem):
-		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c2.draw_circle(gp, gr * 1.7, Color(GOLD.r * gk * 0.5, GOLD.g * gk * 0.5, GOLD.b * gk * 0.5))
-		c2.draw_circle(gp, gr * 1.25, Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk))
-		c2.draw_circle(gp, gr * 0.8, Color(GOLD.r * gk, GOLD.g * gk, GOLD.b * gk)))
 
 ## 박쥐 날개 한 장: 어깨 sh 에서 뼈대 넷이 base 각(위에서 바깥으로)부터 open 간격으로 펼쳐지고, 뼈 사이에 막이 걸린다. sd 는 -1 왼쪽 / 1 오른쪽
 func _wing(c: CanvasItem, sh: Vector2, sd: float, L: float, base: float, open: float, a: float) -> void:

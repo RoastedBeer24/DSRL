@@ -51,6 +51,10 @@ const K := {
 	"L2_iv": 6.2, "L2_first": 4.2, "L2_dx": 60.0, "L2_warn": 1.0, "L2_life": 0.9, "L2_vx": 22.0, "L2_w": 5.0, "L2_retry": 0.6,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 발자국을 끝까지 밟고 bk_wait 초 뒤 금빛 발자국으로 길을 거꾸로 되밟는다. 다음 발자국은 bk_late 초 늦춘다.
+# 강화 2: 탈 둘이 함께 뜬다. 둘째는 곁에서 기다리다가 pr_lead 초 뒤에 흉내를 시작한다. 다음 탈놀이는 pr_late 초 늦춘다
+const MD := {"bk_wait": 0.8, "bk_late": 2.0, "pr_lead": 1.7, "pr_late": 3.2, "pr_dx": 62.0, "pr_y": 100.0}
+
 # ══ 기체 자취 (호스트)
 ## 플레이어마다 [x, y, 페이즈 시각] 을 rec_dt 초마다 적어 둔다
 static func _record(g, e) -> void:
@@ -76,7 +80,8 @@ static func _print(g, e, q: Vector2, ang: float, show: float, act: float, tag: S
 		g2.efx(stepfx, q.x, q.y + 2.0, {"a": 0.95}))
 
 ## 메아리 발자국: 한 기체가 age0~age1 초 전에 지나온 길을 발자국으로 되짚는다 (코옵이면 번갈아)
-static func _footsteps(g, e, rate: float = K.fs_rate) -> void:
+## back: 끝까지 밟은 뒤 거꾸로 되밟는다 (심도 강화 1. 옆으로 나는 혼은 가는 길과 오는 길에 나눠 낸다)
+static func _footsteps(g, e, rate: float = K.fs_rate, back := false) -> void:
 	var trs: Dictionary = e.v.get("trs", {})
 	var ids: Array = []
 	for p in g.players:
@@ -103,11 +108,23 @@ static func _footsteps(g, e, rate: float = K.fs_rate) -> void:
 			var q: Vector2 = c + Vector2(cos(a), sin(a)) * K.st_r
 			var show: float = i * K.fs_show
 			var act: float = K.fs_lead + i * K.st_step
+			var soul: Callable = func(g3, b): g3.shoot(b.x, b.y, a + PI, K.st_sp, "soul:white", {"ghost": 0.1})
 			P.later(g, e, show, func(g2, _e2):
 				g2.shoot(q.x, q.y, a + PI / 2.0, 0.0, "print:white", {"ghost": act - show, "fuse": act - show + K.fs_hold, "tag": tag, "nopop": true,
-					"on_fuse": func(g3, b): g3.shoot(b.x, b.y, a + PI, K.st_sp, "soul:white", {"ghost": 0.1})}))
+					"on_fuse": soul if not back or i % 2 == 0 else func(_g3, _b): pass}))
 			P.later(g, e, act, func(g2, _e2):
 				g2.efx("meari-step", q.x, q.y + 2.0, {"a": 0.95}))
+			if not back: continue
+			var end: float = K.fs_lead + (K.st_n - 1) * K.st_step
+			var j: int = K.st_n - 1 - i
+			var show2: float = end + 0.1 + j * K.fs_show
+			var act2: float = end + MD.bk_wait + j * K.st_step
+			P.later(g, e, show2, func(g2, _e2):
+				g2.shoot(q.x, q.y, a - PI / 2.0, 0.0, "print:gold", {"ghost": act2 - show2, "fuse": act2 - show2 + K.fs_hold, "tag": "Mf%dbp%d" % [e.v.fk, pi], "nopop": true,
+					"on_fuse": soul if i % 2 == 1 else func(_g3, _b): pass}))
+			P.later(g, e, act2, func(g2, _e2):
+				g2.efx("meari-step", q.x, q.y + 2.0, {"a": 0.95}))
+		if back: _turn_back(g, e, K.fs_lead + (K.st_n - 1) * K.st_step, c)
 		return
 	var t0: float = pts[0][1]
 	for i in pts.size():
@@ -115,7 +132,20 @@ static func _footsteps(g, e, rate: float = K.fs_rate) -> void:
 		var ang: float = (pts[i + 1][0] - q).angle() if i < pts.size() - 1 else (q - pts[i - 1][0]).angle()
 		var show: float = i * K.fs_show
 		var act: float = maxf(K.fs_lead + (pts[i][1] - t0) * rate, show + 0.5)
-		_print(g, e, q, ang, show, act, tag, i % 2 == 0)
+		_print(g, e, q, ang, show, act, tag, i % 2 == 0 if not back else i % 4 == 0)
+		if not back: continue
+		# 되밟기: 마지막 발자국부터 거꾸로, 온 길과 같은 빠르기로
+		var end: float = maxf(K.fs_lead + (pts[-1][1] - t0) * rate, (pts.size() - 1) * K.fs_show + 0.5)
+		var show2: float = end + 0.1 + (pts.size() - 1 - i) * K.fs_show
+		var act2: float = maxf(end + MD.bk_wait + (pts[-1][1] - pts[i][1]) * rate, show2 + 0.6)
+		_print(g, e, q, ang + PI, show2, act2, "Mf%dbp%d" % [e.v.fk, pi], i % 4 == 2, "print:gold")
+		if i == 0: _turn_back(g, e, end, pts[-1][0])
+
+## 되밟기 직전: 길 끝에서 탈이 찢어지게 웃으며 돌아선다 (t 초 뒤)
+static func _turn_back(g, e, t: float, q: Vector2) -> void:
+	P.later(g, e, t, func(g2, _e2):
+		g2.efx("meari-twist", q.x, q.y, {"over": true, "a": 0.9, "sc": 0.8})
+		g2.sfx("warn", 0.2, 0.4, true))
 
 ## 부르는 소리: 혼 고리가 맺혔다 퍼지고, 같은 각도로 메아리 고리 둘이 되풀이된다 (첫 고리가 다음 고리의 길을 보여 준다)
 static func _call(g, e) -> void:
@@ -130,7 +160,10 @@ static func phase1(g, e) -> void:
 	_record(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.45) * 56.0, 78.0 + sin(e.pt * 1.1) * 5.0)
 	if not e.cd.has("f"): e.cd["f"] = K.fs_first
-	if P.tick(g, e, "f", K.fs_iv): _footsteps(g, e)
+	if P.tick(g, e, "f", K.fs_iv):
+		var back: bool = g.deep(e) >= 1
+		if back: e.cd["f"] += MD.bk_late
+		_footsteps(g, e, K.fs_rate, back)
 	if not e.cd.has("c"): e.cd["c"] = K.cl_first
 	if P.tick(g, e, "c", K.cl_iv): _call(g, e)
 
@@ -232,6 +265,13 @@ static func _mimic_wisps(g, e, tw: bool) -> void:
 				g2.efx("efx-dokkaebi-poof", qg.x, qg.y, {"sc": 0.9})
 				g2.shoot(qg.x, qg.y, ag + PI, K.wi_sp, "soul:white", {"halt": 0.001, "hold": K.mk_true, "ghost": K.mk_true, "tag": tag}))
 
+## 흉내 k 번째 (0 홀짝, 1 일제 포격, 2 도깨비불 포위)
+static func _mimic(g, e, k: int, tw: bool) -> void:
+	match k:
+		0: _mimic_holjjak(g, e, tw)
+		1: _mimic_broadside(g, e, tw)
+		2: _mimic_wisps(g, e, tw)
+
 static func phase2(g, e) -> void:
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.6) * 40.0, 72.0)
@@ -240,10 +280,19 @@ static func phase2(g, e) -> void:
 		g.boss_attack(e, "attack2")
 		e.v.mk = e.v.get("mk", -1) + 1
 		var tw: bool = _twist(g, e)
-		match e.v.mk % 3:
-			0: _mimic_holjjak(g, e, tw)
-			1: _mimic_broadside(g, e, tw)
-			2: _mimic_wisps(g, e, tw)
+		_mimic(g, e, e.v.mk % 3, tw)
+		if g.deep(e) >= 2:
+			# 심도 강화 2: 둘째 탈이 메아리 곁에 함께 떠 기다린다 (얼굴이 다음 흉내를 알려 준다) → 첫 탈이 끝날 무렵 흉내를 시작
+			e.v.mk += 1
+			var k2: int = e.v.mk % 3
+			var tw2: bool = _twist(g, e)
+			var mx: float = g.W / 2.0 + (MD.pr_dx if e.v.mk % 4 == 1 else -MD.pr_dx)
+			e.cd["m"] += MD.pr_late
+			_mask(g, mx, MD.pr_y, ["", "-cry", "-crack"][k2], MD.pr_lead)
+			P.later(g, e, MD.pr_lead, func(g2, e2):
+				g2.efx("efx-dokkaebi-poof", mx, MD.pr_y, {"sc": 0.8, "a": 0.8})
+				g2.boss_attack(e2, "attack2")
+				_mimic(g2, e2, k2, tw2))
 	if P.tick(g, e, "r", K.r2_iv):
 		e.v.rs = -e.v.get("rs", 1.0)
 		P.charged_ring(g, e.x, e.y, K.r2_n, K.r2_sp, g.rng.randf() * TAU, "tal:white", 0.45, {"av": e.v.rs * K.r2_av})
@@ -494,7 +543,8 @@ static func _draw_net(c, g, e, tg: String, bs: Array) -> void:
 
 ## 발자국: 흐린 발자국끼리 옅은 길로 잇고, 지금 밟히는(맞는) 가장 앞 발자국 자리에 그 기체의 일그러진 흰 그림자(메아리)가 선다
 static func _draw_steps(c, g, tg: String, bs: Array) -> void:
-	var cl := Color(COL)
+	var back: bool = tg.get_slice("p", 0).ends_with("b")   # 되밟는 길 (심도 강화 1)
+	var cl := Color(HONG if back else COL)
 	var front = null
 	for i in bs.size():
 		var b = bs[i]
@@ -502,7 +552,7 @@ static func _draw_steps(c, g, tg: String, bs: Array) -> void:
 			var pv = bs[i - 1]
 			var qa := Vector2(pv.x, pv.y)
 			var qb := Vector2(b.x, b.y)
-			if qa.distance_to(qb) < 40.0 and (pv.t < pv.ghost or b.t < b.ghost): c.draw_line(qa, qb, Color(cl, 0.16), 1.0, true)
+			if qa.distance_to(qb) < 40.0 and (pv.t < pv.ghost or b.t < b.ghost): c.draw_line(qa, qb, Color(cl, 0.4 if back else 0.16), 1.0, true)
 		if b.t >= b.ghost: front = b
 	if front == null: return
 	var pi: int = int(tg.get_slice("p", 1))

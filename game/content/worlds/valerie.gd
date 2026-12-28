@@ -42,6 +42,10 @@ const K := {
 	"L2_iv": 6.8, "L2_first": 4.0, "L2_t": 0.85, "L2_gap": 0.28, "L2_n": 4, "L2_sp": 210.0,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1(칙령): 칙령 하나가 at 초 뒤 빈 열로 옮겨 간다. 옮길 열에 fl 초 전에 깃발이 먼저 꽂힌다.
+# 강화 2(전압 개방): 대각선 균열을 br_a 까지 줄이고, 그 끝이 양옆(±br_ang)으로 br_b 만큼 한 번 더 갈라진다(br_warn 초 예고)
+const KD := {"at": 3.4, "fl": 1.9, "br_a": 104.0, "br_b": 140.0, "br_ang": 0.45, "br_warn": 0.8, "br_w": 14.0}
+
 ## 해머 머리가 닿는 자리 (공격 모션에서 발 앞)
 static func _ham(e) -> Vector2:
 	return Vector2(e.x + 4.0, e.y + 27.0)
@@ -97,14 +101,28 @@ static func phase1(g, e) -> void:
 
 # ══ 2) 근위대 칙령
 ## 칙령: 세 열에 kinds 의 규칙을 찍는다 ("" 는 빈 열). 판정이 없는 구역이다 (run.gd 의 조작 금지 구역)
-static func _decree(g, e, kinds: Array, life: float) -> void:
+## move true (심도 강화 1): 빈 열 옆의 칙령 하나가 도중에 빈 열로 옮겨 간다 (옮길 열에 깃발이 먼저 꽂힌다)
+static func _decree(g, e, kinds: Array, life: float, move := false) -> void:
 	g.boss_attack(e, "attack2")
 	g.sfx("warn", 0.2, 0.45, true)
+	var mv := -1
+	var to: int = kinds.find("")
+	if move and to >= 0: mv = 1 if to != 1 else (0 if g.rng.randf() < 0.5 else 2)
 	for i in 3:
 		if kinds[i] == "": continue
-		g.beam(45.0 + i * 90.0, 0.0, P.DOWN, {"warn": K.dc_warn, "life": life, "width": 88.0, "len": g.H, "color": DEC[kinds[i]],
-			"style": "x-vl-dec:" + kinds[i], "deny": kinds[i], "speed": K.dc_slow if kinds[i] == "slow" else 1.0, "noflash": true})
+		_dec_beam(g, i, kinds[i], KD.at if i == mv else life)
+	if mv >= 0:
+		var kd: String = kinds[mv]
+		P.later(g, e, K.dc_warn + KD.at - KD.fl, func(g2, e2):
+			_marker(g2, 45.0 + to * 90.0, 45.0 + mv * 90.0, 0.0, KD.fl + 0.4, "x-vl-flag:" + kd)
+			g2.sfx("warn", 0.2, 0.35, true)
+			P.later(g2, e2, KD.fl - K.dc_warn, func(g3, _e3): _dec_beam(g3, to, kd, life - KD.at))
+			P.later(g2, e2, KD.fl, func(g3, _e3): g3.sfx("boom", 0.1, 0.3, true)))
 	P.later(g, e, K.dc_warn, func(g2, _e2): g2.sfx("boom", 0.1, 0.35, true))
+
+static func _dec_beam(g, i: int, kind: String, life: float) -> void:
+	g.beam(45.0 + i * 90.0, 0.0, P.DOWN, {"warn": K.dc_warn, "life": life, "width": 88.0, "len": g.H, "color": DEC[kind],
+		"style": "x-vl-dec:" + kind, "deny": kind, "speed": K.dc_slow if kind == "slow" else 1.0, "noflash": true})
 
 ## 함대 포격: 그 열 위에 비행선이 내려와 포문 셋을 겨눈 뒤 세로로 쏜다
 static func _volley(g, _e, col: int, warn: float) -> void:
@@ -139,7 +157,7 @@ static func phase2(g, e) -> void:
 		var ks := ["dash", "focus", "slow"]
 		ks.remove_at(g.rng.randi() % 3)
 		ks.insert(g.rng.randi() % 3, "")
-		_decree(g, e, ks, K.dc_life)
+		_decree(g, e, ks, K.dc_life, g.deep(e) >= 1)
 	if not e.cd.has("v"): e.cd["v"] = K.vo_first
 	if P.tick(g, e, "v", K.vo_iv):
 		e.v.vn = e.v.get("vn", 0) + 1
@@ -177,10 +195,21 @@ static func _rush(g, e) -> void:
 		g2.shake = maxf(g2.shake, 0.35)
 		P.ring_at(g2, h.x, h.y, K.rs_n, K.rs_sp, g2.rng.randf() * TAU, "rivet:gold", {"ghost": 0.3})
 		var o: float = g2.rng.randf() * 0.5
-		for i in 4: _crack(g2, e2, h, PI / 4.0 + o + i * PI / 2.0, K.cr_warn, K.cr_len, 16.0))
+		var split: bool = g2.deep(e2) >= 2
+		for i in 4:
+			var ca: float = PI / 4.0 + o + i * PI / 2.0
+			_crack(g2, e2, h, ca, K.cr_warn, KD.br_a if split else K.cr_len, 16.0)
+			if split: _branch(g2, e2, h + Vector2.from_angle(ca) * KD.br_a, ca))
 	P.later(g, e, K.rs_warn + K.rs_go + K.rs_stay, func(_g2, e2):
 		e2.v.move_k = 3.2
 		e2.v.pos = Vector2(135.0, 84.0))
+
+## 심도 강화 2: 균열이 솟는 순간 그 끝 q 에서 두 갈래 금이 새로 뻗고, br_warn 초 뒤 증기가 솟는다 (화면 밖이면 건너뛴다)
+static func _branch(g, e, q: Vector2, a: float) -> void:
+	if q.x < -6.0 or q.x > g.W + 6.0 or q.y > g.H + 6.0 or q.y < -6.0: return
+	P.later(g, e, K.cr_warn, func(g2, e2):
+		g2.efx("efx-flash-gold", q.x, q.y, {"rot": a, "sc": 1.0})
+		for s in [-1.0, 1.0]: _crack(g2, e2, q, a + s * KD.br_ang, KD.br_warn, KD.br_b, KD.br_w))
 
 ## 과압 방출: 틈이 조금씩 도는 증기 고리 셋
 static func _over(g, e) -> void:
@@ -298,6 +327,44 @@ static func draw_back(c, g, _e) -> void:
 		if not b.dead and b.style.begins_with("x-vl-dec:"): _draw_decree(c, g, b)
 	for b in g.beams:
 		if not b.dead and b.style == "x-vl-ship": _draw_ship(c, g, b)
+	for b in g.beams:
+		if not b.dead and b.style.begins_with("x-vl-flag:"): _draw_flag(c, g, b)
+
+## 옮겨 갈 칙령의 깃발 (심도 강화 1): 옮길 열(b.x) 위에서 내려와 꽂히고, 떠날 열(표시의 y 에 실어 온 x)에서 화살표가 흘러온다
+static func _draw_flag(c, g, b) -> void:
+	var kind: String = b.style.get_slice(":", 1)
+	var col := Color(DEC[kind])
+	var inn: float = clampf(b.t / 0.3, 0.0, 1.0)
+	var a: float = inn * clampf((b.warn - b.t) / 0.4, 0.0, 1.0)
+	var y: float = 236.0 - 90.0 * (1.0 - inn) * (1.0 - inn)
+	var top := Vector2(b.x - 13.0, y - 40.0)
+	# 깃대와 나부끼는 깃발
+	c.draw_line(top + Vector2(0, -4), top + Vector2(0, 58), Color(0.35, 0.2, 0.1, a), 3.5, true)
+	c.draw_line(top + Vector2(0, -4), top + Vector2(0, 58), Color(Color(BRASS), a), 1.6, true)
+	c.draw_circle(top + Vector2(0, -5), 2.6, Color(1.0, 0.95, 0.75, a), true, -1.0, true)
+	var up := PackedVector2Array()
+	var dn := PackedVector2Array()
+	for i in 9:
+		var u: float = i / 8.0
+		var w: float = sin(g.time * 7.0 - u * 5.0) * 2.6 * u
+		up.append(top + Vector2(u * 36.0, w))
+		dn.append(top + Vector2(u * 36.0 - (3.0 if i == 8 else 0.0), 27.0 + w))
+	var back := dn.duplicate()
+	back.reverse()
+	c.draw_colored_polygon(up + back, Color(col.darkened(0.35), 0.92 * a))
+	c.draw_polyline(up, Color(Color(BRASS), a), 1.4, true)
+	c.draw_polyline(dn, Color(Color(BRASS), a), 1.4, true)
+	_icon(c, g, kind, top + Vector2(17.0, 13.5 + sin(g.time * 7.0 - 2.5) * 1.3), col.lerp(Color.WHITE, 0.4), a)
+	D.light(g, top + Vector2(17.0, 13.0), 30.0, col, 0.35 * a)
+	# 떠날 열에서 흘러오는 꺾쇠
+	var dir: float = signf(b.x - b.y)
+	var span: float = absf(b.x - b.y)
+	for i in 4:
+		var u: float = fposmod(b.t * 0.9 + i * 0.25, 1.0)
+		var q := Vector2(b.y + dir * u * span, 250.0)
+		var k: float = sin(u * PI) * a
+		D.streak(c, q + Vector2(-dir * 7.0, -7.0), q, col.lerp(Color.WHITE, 0.35), k, 2.0)
+		D.streak(c, q + Vector2(-dir * 7.0, 7.0), q, col.lerp(Color.WHITE, 0.35), k, 2.0)
 
 ## 칙령 열: 놋쇠 테두리 융단이 위에서 깔리고 인장이 쿵 찍힌다. 규칙 그림(대시 금지·저속 금지·서행)이 두 곳에 옅게 남는다
 static func _draw_decree(c, g, b) -> void:

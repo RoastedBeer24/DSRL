@@ -30,6 +30,12 @@ const K := {
 	"ko_pluck": 1.1, "ko_dt": 0.16, "ko_sp": 40.0, "ko_ghost": 0.9,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 은실이 남아 th_re 초 뒤 반대로 한 번 더 튕긴다. 정상파라 배마다 튕기는 쪽이 엇갈린다:
+# 첫 튕김에 기체 쪽으로 오지 않은 배가 둘째 튕김에 온다. 이슬 수는 그대로이고, 배마다 th_away 알에 하나는 반대쪽으로 흩어진다.
+# 강화 2: 실 감옥이 조여 든 지 cg_at 초에 틈이 옆으로 옮겨 간다. cg_tell 초 전부터 옮겨 갈 자리가 금빛으로 깜빡이고, 옛 틈에는 흐린 이슬이 맺힌다.
+# cg_side 옛 틈과 새 틈 사이에 남는 말뚝 수
+const KD := {"th_re": 0.9, "th_blink": 0.6, "th_away": 4, "cg_at": 1.15, "cg_tell": 0.8, "cg_side": 3}
+
 static func _low(e) -> bool:
 	return e.hp / e.mx < 0.12
 
@@ -68,6 +74,9 @@ static func thread(g, e, ym: float, tilt: float) -> void:
 	var na: float = nrm.angle()
 	var T: float = K.th_warn
 	var wv: int = K.th_wave
+	if g.deep(e) >= 1:
+		_thread2(g, e, tag, st, ang, na)
+		return
 	g.beam(st.x, st.y, ang, {"warn": T, "life": 0.4, "width": 1.0, "color": SILK, "len": L, "style": "silk", "wave": wv})
 	# 이슬: 실이 다 뻗은 뒤 맺힌다 (흐림 → 굳어 매달림 → 깜빡 → 튕김)
 	P.later(g, e, K.th_bead, func(g2, _e2):
@@ -88,6 +97,44 @@ static func thread(g, e, ym: float, tilt: float) -> void:
 			var q: Vector2 = st + dd * (L * (j + 0.5) / wv)
 			if q.x > -20.0 and q.x < g2.W + 20.0: g2.efx("efx-tsuzura-pluck", q.x, q.y, {"rot": ang})
 		g2.morph(tag, {"ntag": ""}))
+
+## 심도 강화 1 · 두 번 튕기는 은실: 실은 같은 모양으로 걸리고, 먼저 튕길 이슬은 은색, 나중에 튕길 이슬은 보라색이다.
+## 첫 튕김 뒤 실이 다시 팽팽해지며(예고) 남은 이슬이 깜빡이고, 반대로 한 번 더 튕긴다. 금 매듭 자리는 두 번 다 빈다
+static func _thread2(g, e, tag: String, st: Vector2, ang: float, na: float) -> void:
+	var L: float = K.th_len
+	var T: float = K.th_warn
+	var T2: float = T + KD.th_re
+	var wv: int = K.th_wave
+	var dd := Vector2(cos(ang), sin(ang))
+	var flip: int = (int(e.v.tk) / 2) % 2   # 먼저 튕기는 배도 번갈아
+	var silk := {"life": 0.4, "width": 1.0, "color": SILK, "len": L, "style": "silk", "wave": wv}
+	g.beam(st.x, st.y, ang, silk.merged({"warn": T}))
+	P.later(g, e, K.th_bead, func(g2, _e2):
+		var s := 0.0
+		var i := 0
+		while s <= L:
+			var q: Vector2 = st + dd * s
+			var near: float = 1e9
+			for j in range(1, wv): near = minf(near, absf(s - L * j / wv))
+			if near > K.th_knot and q.x > 4.0 and q.x < g2.W - 4.0 and q.y > 8.0 and q.y < g2.H - 8.0:
+				var sp: float = K.th_sp0 + K.th_sp1 * absf(sin(PI * wv * s / L))
+				var first: bool = (int(s / (L / wv)) + flip) % 2 == 0   # 이 배가 기체 쪽으로 튕기는 차례
+				var away: bool = i % int(KD.th_away) == 1
+				if away: first = not first
+				g2.shoot(q.x, q.y, na + (PI if away else 0.0), sp, "dew:silver" if first else "dew:violet",
+					{"halt": 0.001, "hold": (T if first else T2) - K.th_bead, "ghost": K.th_ghost, "tag": tag + ("a" if first else "b")})
+			s += K.th_step
+			i += 1)
+	var pluck := func(g2, w: int):
+		for j in wv:
+			var q: Vector2 = st + dd * (L * (j + 0.5) / wv)
+			if q.x > -20.0 and q.x < g2.W + 20.0: g2.efx("efx-tsuzura-pluck", q.x, q.y, {"rot": ang + (PI if (j + flip + w) % 2 else 0.0)})
+	P.later(g, e, T - 0.35, func(g2, _e2): g2.morph(tag + "a", {"blink": 0.35}))
+	P.later(g, e, T, func(g2, _e2):
+		pluck.call(g2, 0)
+		g2.beam(st.x, st.y, ang, silk.merged({"warn": KD.th_re})))   # 실이 남아 다시 팽팽해진다
+	P.later(g, e, T2 - KD.th_blink, func(g2, _e2): g2.morph(tag + "b", {"blink": KD.th_blink}))
+	P.later(g, e, T2, func(g2, _e2): pluck.call(g2, 1))
 
 ## 거미집: 기체 위쪽에 바큇살과 세 고리가 쳐지고, 교차점마다 이슬이 맺힌다.
 ## 줄이 떨리면 바깥 고리부터 차례로 풀려 바깥으로 퍼진다 (고리마다 비틀리는 쪽이 번갈아, 바큇살 사이가 빈다)
@@ -179,7 +226,11 @@ static func cage(g, e) -> void:
 	var gap := {}
 	for i in K.cg_gap: gap[posmod(g0 + i, n)] = true
 	var form: float = K.cg_form
-	var life: float = (R - K.cg_end) / K.cg_sp
+	var vk: float = K.cg_sp * (1.0 + g.dep.bspd)   # 심도에서 빨라진 이슬의 실제 빠르기 (실과 말뚝, 끝나는 때를 거기 맞춘다)
+	var life: float = (R - K.cg_end) / vk
+	if g.deep(e) >= 2:
+		_cage2(g, e, C, gap, g0, ga, to_mid)
+		return
 	for i in n:
 		if gap.has(i): continue
 		var a: float = float(i) / n * TAU
@@ -192,23 +243,77 @@ static func cage(g, e) -> void:
 	_fence(g, C, R, n, gap, form, form >= 0.5)
 	var tt: float = form
 	while tt < form + life - 0.2:
-		var rr: float = R - (tt - form) * K.cg_sp
+		var rr: float = R - (tt - form) * vk
 		P.later(g, e, tt, func(g2, _e2): _fence(g2, C, rr, n, gap, K.cg_redraw + 0.04, false))
 		tt += K.cg_redraw
 
-static func _fence(g, C: Vector2, r: float, n: int, gap: Dictionary, warn: float, first: bool) -> void:
+## 심도 강화 2 · 틈이 옮겨 가는 감옥: 울타리가 조여 드는 중 옆자리 말뚝이 금빛으로 깜빡이면(금 매듭) 틈이 그리로 옮겨 간다.
+## 옛 틈에는 흐린 이슬이 맺혔다가 틈이 옮겨 가는 순간 굳는다. 새 틈도 말뚝 수(폭)는 같다. 옮겨 가는 쪽은 화면 안쪽
+static func _cage2(g, e, C: Vector2, gap: Dictionary, g0: int, ga: float, to_mid: float) -> void:
+	var R: float = K.cg_r
+	var n: int = K.cg_n
+	var form: float = K.cg_form
+	var vk: float = K.cg_sp * (1.0 + g.dep.bspd)   # 심도에서 빨라진 이슬의 실제 빠르기 (실과 말뚝, 끝나는 때를 거기 맞춘다)
+	var life: float = (R - K.cg_end) / vk
+	var dir: int = 1 if angle_difference(ga, to_mid) >= 0.0 else -1
+	var hop: int = dir * (int(K.cg_gap) + int(KD.cg_side))
+	var ng := {}
+	for i in K.cg_gap: ng[posmod(g0 + hop + i, n)] = true
+	var na: float = ga + float(hop) / n * TAU
+	var ts: float = form + KD.cg_at        # 틈이 옮겨 가는 때
+	var tn: float = ts - KD.cg_tell        # 금빛 예고가 시작되는 때
+	e.v.cgk = e.v.get("cgk", 0) + 1
+	var tag: String = "tzg%d" % e.v.cgk
+	for i in n:
+		if gap.has(i): continue
+		var a: float = float(i) / n * TAU
+		var q := C + Vector2(cos(a), sin(a)) * R
+		var o := {"halt": 0.001, "hold": form, "ghost": form, "fuse": form + life}
+		if ng.has(i):
+			o.fuse = ts
+			o["tag"] = tag
+			o["nopop"] = true   # 여럿이 한꺼번에 터져 뿌옇게 가리지 않게 (아래 실 튕김이 대신한다)
+		g.shoot(q.x, q.y, a + PI, K.cg_sp, "dew:violet" if i % 4 else "dew:gold", o)
+	var gq := C + Vector2(cos(ga), sin(ga)) * R
+	g.efx("efx-gather-gold", gq.x, gq.y, {"sp": 0.6})
+	P.later(g, e, tn, func(g2, _e2):
+		# 금 매듭: 새 틈이 될 말뚝이 금빛으로 깜빡이고, 옛 틈에 흐린 이슬이 맺혀 함께 조여 든다
+		g2.morph(tag, {"kind": "dew:gold"})
+		g2.morph(tag, {"blink": KD.cg_tell})
+		var r: float = R - (tn - form) * vk
+		var r2: float = R - (ts - form) * vk
+		var mid := C + Vector2(cos(na), sin(na)) * r2
+		g2.efx("efx-gather-gold", mid.x, mid.y, {"sp": 0.5 / KD.cg_tell, "sc": 1.3})
+		for i in gap:
+			var a: float = float(i) / n * TAU
+			g2.shoot(C.x + cos(a) * r, C.y + sin(a) * r, a + PI, K.cg_sp, "dew:violet", {"ghost": KD.cg_tell, "fuse": form + life - tn}))
+	P.later(g, e, ts, func(g2, _e2):
+		var r2: float = R - (ts - form) * vk
+		for d in [-0.3, 0.0, 0.3]: g2.efx("efx-tsuzura-pluck", C.x + cos(na + d) * r2, C.y + sin(na + d) * r2, {"rot": na + d, "sc": 0.7}))   # 이펙트: 매듭이 풀리며 틈이 열린다
+	_fence(g, C, R, n, gap, form, form >= 0.5)
+	var tt: float = form
+	while tt < form + life - 0.2:
+		var rr: float = R - (tt - form) * vk
+		var at: float = tt
+		P.later(g, e, tt, func(g2, _e2): _fence(g2, C, rr, n, gap if at < ts else ng, K.cg_redraw + 0.04, false, ng if at >= tn and at < ts else {}))
+		tt += K.cg_redraw
+
+## gold 에 든 말뚝에 걸친 실은 금실로 긋는다 (틈이 옮겨 갈 자리 예고)
+static func _fence(g, C: Vector2, r: float, n: int, gap: Dictionary, warn: float, first: bool, gold := {}) -> void:
 	var i := 0
 	while i < n:
 		var j: int = i + 4
 		var skip := false
+		var col := SILK
 		for k in range(i, j + 1):
 			if gap.has(posmod(k, n)): skip = true
+			if gold.has(posmod(k, n)): col = GOLD
 		if not skip:
 			var a: float = float(i) / n * TAU
 			var a2: float = float(j) / n * TAU
 			var q := C + Vector2(cos(a), sin(a)) * r
 			var q2 := C + Vector2(cos(a2), sin(a2)) * r
-			g.beam(q.x, q.y, (q2 - q).angle(), {"warn": warn, "life": 0.2 if first else 0.0, "width": 1.0, "color": SILK, "len": q.distance_to(q2), "style": "silk"})
+			g.beam(q.x, q.y, (q2 - q).angle(), {"warn": warn, "life": 0.2 if first else 0.0, "width": 1.0, "color": col, "len": q.distance_to(q2), "style": "silk"})
 		i += 4
 
 ## 바닥(체력 12% 아래) · 천 갈래 실: 보스 손끝에서 아홉 갈래 실이 부챗살처럼 화면 아래로 드리우고, 실마다 이슬이 맺힌다.

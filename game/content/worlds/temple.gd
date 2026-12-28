@@ -2,6 +2,7 @@
 extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
+const D = preload("res://game/run/draw.gd")
 const SC = preload("res://game/content/worlds/scarlet.gd")   # 두 번째 구역 보스 스칼렛 (미믹 상자도 그쪽 패턴)
 
 var id := "temple"
@@ -58,11 +59,17 @@ static func prison(g, e, n: int, rad: float, dim := false, exit_a := INF) -> voi
 
 ## 감옥 출구 방향: 좌우로 흔들리는 음표 줄기(보스에서 빠르기 sp, 각 DOWN + sin(pt·w)·amp)가 ahead 초 뒤 기체 높이에서 지나갈 자리의 반대쪽.
 ## 그 높이에 닿는 음표는 날아오는 시간만큼 먼저 쏜 것이라 그만큼 앞의 각을 본다. 그쪽이 벽에 막히면 아래(바닥에 붙어 있으면 위)로 낸다
-static func stream_exit(g, e, w: float, amp: float, sp: float, ahead := 1.4) -> float:
+## dp: 심도 강화. 박자마다 멈추는 줄기는 멈춘 만큼을 뺀 시간(flow)으로, 듀엣은 그 소절을 부르는 쪽의 자리로 구한다
+static func stream_exit(g, e, w: float, amp: float, sp: float, ahead := 1.4, dp := 0) -> float:
 	var tp = g.target_for(e.x, e.y)
 	var fly: float = Vector2(tp.x - e.x, tp.y - e.y).length() / sp
 	var sa: float = P.DOWN + sin((e.pt + ahead - fly) * w) * amp
-	var sx: float = e.x + (tp.y - e.y) * cos(sa) / maxf(sin(sa), 0.3)
+	var ox: float = e.x
+	if dp >= 1:
+		var u: float = flow(e.pt + ahead) - fly
+		sa = P.DOWN + sin(u * w) * amp
+		ox = singer_x(g, e, int(maxf(u, 0.0) / (LD.beat - LD.stop)), dp)
+	var sx: float = ox + (tp.y - e.y) * cos(sa) / maxf(sin(sa), 0.3)
 	var right: bool = sx < tp.x
 	if (right and tp.x > g.W - 60.0) or (not right and tp.x < 60.0):
 		return P.DOWN if tp.y < g.H - 70.0 else -P.DOWN
@@ -150,11 +157,85 @@ static func lyra_l2(g, e) -> void:
 	var ex: float = cx - 80.0 if left else cx + 80.0
 	P.later(g, e, 0.9, func(g2, _e2): g2.efx("efx-pop-pink", ex, cy, {"sc": 1.2}))
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 2페이즈의 음표 줄기가 beat 초마다 한 번 멈춰 stop 초 깜빡이다 다시 흐른다 (이미 날고 있는 음표까지 모두).
+# 강화 2 · 듀엣: 무대 반대편(가운데 세로줄 건너 side 만큼씩)에 그림자 리라가 서서 한 소절씩 번갈아 줄기를 이어 부른다. 음표 수는 혼자 부를 때와 같다
+const LD := {"beat": 2.4, "stop": 0.7, "side": 58.0}
+
+## 줄기가 흐른 시간: 멈춘 동안을 뺀 페이즈 시간
+static func flow(tm: float) -> float:
+	var n: float = floorf(tm / LD.beat)
+	return n * (LD.beat - LD.stop) + minf(tm - n * LD.beat, LD.beat - LD.stop)
+
+## 지금 멈춰 있으면 0~1, 흐르는 중이면 -1
+static func pausing(tm: float) -> float:
+	var u: float = (fmod(tm, LD.beat) - (LD.beat - LD.stop)) / LD.stop
+	return u if u >= 0.0 else -1.0
+
+## m 번째 소절을 부르는 쪽의 가로 자리 (강화 2: 짝수는 리라, 홀수는 그림자)
+static func singer_x(g, e, m: int, dp: int) -> float:
+	return g.W - e.x if dp >= 2 and m % 2 == 1 else e.x
+
+## 2페이즈 음표 줄기 (심도 강화 1·2)
+static func _measured(g, e, dp: int) -> void:
+	var m: int = int(e.pt / LD.beat)
+	if dp >= 2:
+		e.v.pos = Vector2(g.W / 2 - LD.side + sin(e.pt * 0.8) * 8.0, 82.0 + sin(e.pt * 0.9) * 6.0)
+	if pausing(e.pt) >= 0.0:
+		if e.v.get("rest", -1) == m: return
+		e.v.rest = m
+		# 쉼표: 날고 있는 음표가 모두 멈춰 깜빡인다
+		var list := []
+		for b in g.bul:
+			if not b.dead and b.tag == "Lst": list.append(b)
+		g.hold_bullets(list, LD.stop, 0.0)
+		g.morph("Lst", {"blink": LD.stop})
+		return
+	if P.tick(g, e, "s", 0.16 if dp < 2 else 0.14):
+		var a: float = P.DOWN + sin(flow(e.pt) * LYRA_STREAM.x) * LYRA_STREAM.y
+		var x: float = singer_x(g, e, m, dp)
+		g.shoot(x, e.y + 6.0, a, LYRA_STREAM_SP, "note:pink" if dp < 2 or m % 2 == 0 else "note:violet", {"wa": 0.25, "wf": 7.0, "tag": "Lst"})
+	if e.v.get("sing", -1) != m:
+		e.v.sing = m
+		g.efx("efx-temple-song" if dp < 2 or m % 2 == 0 else "efx-temple-song-violet", singer_x(g, e, m, dp), e.y, {"under": true, "sc": 1.5, "a": 0.9})
+
+## 보기용 (양쪽에서 각자): 쉼표 동안 다음에 부를 쪽으로 빛 고리가 조여 들고, 듀엣의 그림자 리라를 그린다
+static func lyra_draw(c: CanvasItem, g, e) -> void:
+	var dp: int = g.deep(e)
+	if dp < 1 or e.phase != 1 or e.state != "fight": return
+	var tm: float = e.pt if g.auth else e.st
+	var m: int = int(tm / LD.beat)
+	var ps: float = pausing(tm)
+	var nm: int = m + 1 if ps >= 0.0 else m
+	if dp >= 2:
+		var k: float = clampf(tm / 0.7, 0.0, 1.0)
+		var on: float = 0.0   # 그림자가 부르는 세기
+		if m % 2 == 1: on = 1.0 if ps < 0.0 else 1.0 - ps
+		elif ps >= 0.0: on = ps
+		var q := Vector2(g.W - e.x, e.y)
+		var B: Dictionary = g.A.bosses[e.def.id].sheet
+		var src: Rect2 = g.A.boss_src(B, g.boss_frame(e))
+		var ds: Vector2 = g.A.boss_size(B)
+		var px1: float = 1.0 / g.A.density(B)
+		c.draw_set_transform(q.round() + D.off, 0.0, Vector2(-1.0, 1.0))
+		var dst := Rect2(-ds / 2.0, ds)
+		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			c.draw_texture_rect_region(B.white, Rect2(dst.position + o * px1, dst.size), src, Color(0.78, 0.55, 1.0, (0.45 + 0.5 * on) * k))
+		c.draw_texture_rect_region(B.white, dst, src, Color(0.13, 0.08, 0.3, 0.95 * k))
+		c.draw_texture_rect_region(B.tex, dst, src, Color(0.65, 0.5, 1.0, (0.35 + 0.4 * on) * k))
+		c.draw_set_transform(D.off, 0.0, Vector2.ONE)
+		D.light(g, q, 34.0, Color("b080ff"), (0.25 + 0.5 * on) * k)
+	if ps >= 0.0:
+		var qn := Vector2(singer_x(g, e, nm, dp), e.y)
+		var col := Color("ff9ad8") if dp < 2 or nm % 2 == 0 else Color("c8a0ff")
+		for j in 2: D.ring(c, qn, lerpf(46.0 + j * 14.0, 20.0, smoothstep(0.0, 1.0, ps)), col, (0.9 - 0.4 * j) * sin(PI * minf(ps + 0.15, 1.0)), 0.0, TAU, 1.5)
+
 var boss := {
 	"id": "lyra", "name": "리라", "title": "심해의 가희", "color": "7fe8ff", "music": "boss-lyra",
 	# 페이즈별 체력: 기대 화력(C.BOSS_REF_DPS)으로 그 페이즈를 버티는 초. 패턴이 두세 바퀴 돌 만큼 (임시값)
 	"phase_t": [20, 24, 28], "r": 15.0, "score": 5000,
 	"phase_names": ["첫 소절", "거품의 무대", "앙코르"],
+	# 보기용: 심도 강화의 쉼표 고리와 그림자 리라
+	"draw": func(c, g, e): lyra_draw(c, g, e),
 	# 구역 겹: 2구역 서라운드 앰프, 3구역 + 진주 목걸이
 	"layers": [func(g, e): lyra_l1(g, e), func(g, e): lyra_l2(g, e)],
 	"phases": [
@@ -168,10 +249,12 @@ var boss := {
 			if P.tick(g, e, "b", 2.2): P.fan(g, e, P.aim(g, e), 5, 0.6, 100.0, "bubble:cyan"),
 		# 2) 거품 감옥 + 좌우로 흔들리며 쏟아지는 음표 줄기
 		func(g, e):
+			var dp: int = g.deep(e)
 			if P.tick(g, e, "p", 3.2):
 				g.boss_attack(e)
-				prison(g, e, 12, 74.0, false, stream_exit(g, e, LYRA_STREAM.x, LYRA_STREAM.y, LYRA_STREAM_SP))
-			if P.tick(g, e, "s", 0.16):
+				prison(g, e, 12, 74.0, false, stream_exit(g, e, LYRA_STREAM.x, LYRA_STREAM.y, LYRA_STREAM_SP, 1.4, dp))
+			if dp >= 1: _measured(g, e, dp)   # 심도 강화: 박자마다 멈추는 줄기, 듀엣
+			elif P.tick(g, e, "s", 0.16):
 				var a: float = P.DOWN + sin(e.pt * LYRA_STREAM.x) * LYRA_STREAM.y
 				g.shoot(e.x, e.y + 6.0, a, LYRA_STREAM_SP, "note:pink", {"wa": 0.25, "wf": 7.0}),
 		# 3) 무대를 오가며 겹겹의 물결 고리, 큰 거품이 다가와 터진다

@@ -99,7 +99,10 @@ func init(g, p) -> void:
 		"form": 0.0, "tilt": 0.0, "late": 0.0, "late_eat": 0, "toll": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
-	k.draw_orb = func(c, s): D.fx_rot(c, fxs["ara-orb"], D.loop_frame(g, fxs["ara-orb"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
+	k.draw_orb = func(c, s):
+		# 나란히 나가는 구슬이 겹쳐 보이지 않게 하나 걸러 조금 뒤에 그린다 (판정은 그대로)
+		var bk: Vector2 = Vector2.from_angle(s.ang) * (-7.0 if s.seed % 2 == 1 else 0.0) * minf(s.t * 6.0, 1.0)
+		D.fx_rot(c, fxs["ara-orb"], D.loop_frame(g, fxs["ara-orb"], s.seed), s.ang, s.x + bk.x, s.y + bk.y, s.get("mod", Color.WHITE), 0.86 * s.get("sc", 1.0))
 	k.draw_bell = func(c, s):
 		var q := Vector2(roundf(s.x), roundf(s.y))
 		D.dot(c, Rect2(q.x - 2.0, q.y - 2.0, 5, 4), Color("ffd060"), 1.0)

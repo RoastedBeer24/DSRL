@@ -1,36 +1,17 @@
-// 엘리 화살: 숲빛을 머금은 가는 화살. 오른쪽이 진행 방향. 흰 화살촉, 연한 나무 살대, 초록 잎 깃,
-// 뒤로 연둣빛 잔광이 옅게 남는다.
-import { fit, WHITE } from "../../core/index.js";
-
+// 엘리 화살: 미늘이 달린 흰 화살촉, 곧은 살대, 나뭇잎 깃 두 장. 오른쪽이 진행 방향. 뒤로 연둣빛 잔광이 가늘게 이어진다. 2배 밀도.
+import { fit, WHITE, clamp } from "../../core/index.js";
+import { fillPoly } from "./lib/sdf.js";
 export const meta = {
-  name: "DSRL elly arrow", desc: "A slim elven arrow: white glinting head, pale shaft, green leaf fletching and a faint green trail.",
-  tags: ["dsrl", "projectile", "loop"],
-  size: [44, 16], origin: [28, 8], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
-  options: { palette: ["#1a4a1a", "#3aa04a", "#9be86a", "#e8ffd0", "#d8c090"], seed: 1 },
+  name: "DSRL elly arrow", desc: "A slim elven arrow flying right: barbed white-green head, straight pale shaft, two veined leaf fletchings and a thin green light trail.",
+  tags: ["dsrl", "projectile", "loop"], size: [76, 24], origin: [48, 12], density: 2, duration: 0.2, loop: true, fps: 20, bg: "dark",
+  options: { palette: ["#1c5a28", "#3cc05a", "#a8f47a", "#eaffd8", "#e8cc90"] },
 };
-const paint = (p, x0, y0, x1, y1, fn) => p.each(x0 * 2, y0 * 2, x1 * 2, y1 * 2, (x, y, sx, sy) => { const r = fn(x / 2, y / 2); if (r) p.blendPx(sx, sy, r[0], r[1]); });   // 2배 밀도: 좌표는 화면 px 그대로 쓰고 반 칸마다 칠한다
-
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), k = t / meta.duration, glint = k < 0.5;
-  paint(p, -14, -4, 8, 4, (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), ay = yi < 0 ? -yi - 1 : yi;   // ay: 가운데 줄 0 (yi -1, 0 이 가운데 두 줄)
-    // 화살촉: 앞으로 뾰족한 세모
-    if (xi >= 3 && xi <= 7) {
-      const w = (7 - xi) * 0.5;
-      if (yi === 0) return [glint || xi > 5 ? WHITE : C[3], 1];
-      if (ay <= w && yi !== 0) return [C[3], 1];
-      return;
-    }
-    // 살대
-    if (xi >= -9 && xi <= 2) return yi === 0 ? [xi > -1 ? C[3] : C[4], 1] : null;
-    // 잎 깃: 위아래로 비스듬한 잎 두 장
-    if (xi >= -13 && xi <= -10) {
-      const u = (xi + 13) / 3;
-      if (yi === 0) return [C[2], 1];
-      if (ay === 1 && u < 0.9) return [C[1], 1];
-      if (ay === 2 && u < 0.4) return [C[1], 0.8];
-      return;
-    }
-    if (xi < -13 && yi === 0) return [C[2], 0.4];
+  const C = fit(o.palette, 5), k = t / meta.duration;
+  p.each(-47, -3, -20, 3, (x, y, sx, sy) => {
+    const u = clamp((-20 - x) / 27), w = 2.4 * (1 - u); if (Math.abs(y) < w) p.blendPx(sx, sy, C[2], (1 - u) * 0.8);
   });
+  p.each(-26, -1, 6, 1, (x, y, sx, sy) => { if (Math.abs(y) < 0.95) p.blendPx(sx, sy, y < 0 ? C[3] : C[4], 1); });
+  for (const s of [-1, 1]) fillPoly(p, [[-13, s * 0.9], [-17, s * 4.4], [-23, s * 6.6], [-29, s * 6], [-26, s * 3], [-25, s * 0.9]], (d, x, y) => (d < 0.9 ? C[0] : Math.abs(Math.abs(y) - (-13 - x) * 0.34) < 0.6 ? C[2] : C[1]));
+  fillPoly(p, [[17, 0], [8, 3.2], [1, 6.2], [4.5, 1.4], [4.5, -1.4], [1, -6.2], [8, -3.2]], (d, x, y) => (Math.abs(x - 2 - 15 * k) < 1.4 || Math.abs(y) < 0.7 ? WHITE : d < 0.9 ? C[2] : C[3]));
 }

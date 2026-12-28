@@ -81,6 +81,12 @@ const K := {
 	"L2_iv": 6.2, "L2_first": 4.0, "L2_t": 0.9, "L2_sp": 118.0, "L2_dy": 13.0, "L2_bar": [4, 7],
 }
 
+# 심도 강화 (g.deep. 임시값)
+# 강화 1 손자 웅덩이: 새끼 웅덩이가 bd_at 초 뒤 잉크 줄기를 한 번 더 뻗어 더 작고(k 배) 짧은(life 초) 웅덩이를 틔운다. 물보라 수는 세대마다 ring (그만큼 줄인다)
+# 강화 2 뒤집힌 낙인: 하트가 조여든 뒤 gap 초에 그때의 기체 둘레로 거꾸로 선 하트가 한 번 더 그려진다(틈은 맨 아래). 하트마다 n 개로 성기게, 주기는 iv 초로 늦춘다
+#    세대가 이어지게 어미는 life0 초로 짧게 남고, 던지기 주기는 p1_iv 로 늦춘다 (한 번에 pl_cap 개까지는 그대로)
+const AD := {"bd_at": 1.15, "k": 0.74, "life": 1.7, "ring": [6, 5, 4], "life0": 2.9, "p1_iv": 4.8, "gap": 0.3, "n": 14, "iv": 5.4}
+
 ## 마도서 자리 (그림의 사슬 마도서: 몸 왼쪽 위, 어깨 높이)
 static func _book(e) -> Vector2:
 	return Vector2(e.x - 15.0, e.y - 28.0)
@@ -129,7 +135,8 @@ static func pool(g, e, c: Vector2, r: float, col: String, o: Dictionary) -> void
 	for bt in o.get("bub", []):
 		P.later(g, e, bt, func(g2, e2): _bubble(g2, e2, c, r, kind))
 	if o.get("breed", false):
-		P.later(g, e, K.bd_at, func(g2, e2): _bud(g2, e2, c, r, col, kind, o.get("wcol", INK)))
+		var gen: int = o.get("gen", 0)
+		P.later(g, e, K.bd_at if gen < 2 else AD.bd_at, func(g2, e2): _bud(g2, e2, c, r, col, kind, o.get("wcol", INK), gen))
 
 ## 거품: 웅덩이 속 한 곳에서 거품이 부풀어 오르다(흐린 방울 = 그리기 훅의 거품) 터지며 기체 쪽으로 방울 부채
 static func _bubble(g, e, c: Vector2, r: float, kind: String) -> void:
@@ -141,9 +148,10 @@ static func _bubble(g, e, c: Vector2, r: float, kind: String) -> void:
 		P.charged(g, q.x, q.y, a + (float(i) / (K.bb_n - 1) - 0.5) * K.bb_spread, K.bb_sp, kind, K.bb_t, {"no_fx": true, "tag": "Ab%d" % e.v.bb})
 
 ## 번식: 웅덩이 옆(기체 쪽으로 기울어, 화면 안·다른 웅덩이와 덜 겹치는 곳)으로 잉크 줄기가 뻗고 bd_t 초 뒤 새끼 웅덩이
-static func _bud(g, e, c: Vector2, r: float, col: String, kind: String, wcol: String) -> void:
+## gen (심도 강화 1): 0 보통, 1 틔운 새끼도 한 번 더 틔운다, 2 손자 웅덩이
+static func _bud(g, e, c: Vector2, r: float, col: String, kind: String, wcol: String, gen := 0) -> void:
 	if pool_n(g) >= K.pl_cap: return
-	var rc: float = r * K.bd_k
+	var rc: float = r * (K.bd_k if gen < 2 else AD.k)
 	var tp = g.target_for(c.x, c.y)
 	var to_p: float = atan2(tp.y - c.y, tp.x - c.x)
 	var best := Vector2.ZERO
@@ -164,7 +172,10 @@ static func _bud(g, e, c: Vector2, r: float, col: String, kind: String, wcol: St
 	if bs == -INF: return
 	g.beam(best.x - rc, best.y, 0.0, {"warn": K.bd_t, "life": 0.0, "width": rc * 2.0, "len": rc * 2.0, "color": wcol,
 		"style": "x-asmo-bud:%d:%d" % [roundi(c.x), roundi(c.y)]})
-	P.later(g, e, K.bd_t, func(g2, e2): pool(g2, e2, best, rc, col, {"life": K.bd_life, "ring": K.bd_ring, "kind": kind}))
+	var co := {"life": K.bd_life, "ring": K.bd_ring, "kind": kind}
+	if gen == 1: co.merge({"ring": AD.ring[1], "breed": true, "gen": 2, "wcol": wcol}, true)
+	elif gen == 2: co.merge({"life": AD.life, "ring": AD.ring[2]}, true)
+	P.later(g, e, K.bd_t, func(g2, e2): pool(g2, e2, best, rc, col, co))
 
 ## 떨어질 자리: 기체 둘레 바닥 쪽 (화면 안)
 static func _spot(g, q: Vector2, r: float) -> Vector2:
@@ -187,17 +198,18 @@ static func _throw3(g, e) -> void:
 		if q.x < K.p1_r + 4.0 or q.x > g.W - K.p1_r - 4.0: q.x = c0.x - s * (dx + 40.0)
 		spots.append(_spot(g, q, K.p1_r))
 	spots.append(c0)
+	var dp: int = g.deep(e)
 	for i in spots.size():
 		var q: Vector2 = spots[i]
 		P.later(g, e, i * K.p1_gap, func(g2, e2):
 			throw_ink(g2, e2, _book(e2), q, K.p1_r, COL,
-				{"life": K.p1_life, "ring": K.p1_ring, "rsp": K.p1_rsp, "kind": "drop:pink", "breed": true, "bub": [K.bb_at]}))
+				{"life": K.p1_life if dp < 1 else AD.life0, "ring": K.p1_ring if dp < 1 else AD.ring[0], "gen": mini(dp, 1), "rsp": K.p1_rsp, "kind": "drop:pink", "breed": true, "bub": [K.bb_at]}))
 
 static func phase1(g, e) -> void:
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.45) * 56.0, 74.0 + sin(e.pt * 0.9) * 6.0)
 	if not e.cd.has("t"): e.cd["t"] = K.p1_first
-	if P.tick(g, e, "t", K.p1_iv): _throw3(g, e)
+	if P.tick(g, e, "t", K.p1_iv if g.deep(e) < 1 else AD.p1_iv): _throw3(g, e)
 
 # ══ 2) 사상 전파
 ## 책장 하나: 마도서에서 날아와 펼쳐지고, 깃펜이 세 줄을 한 자씩 써 내려간다. 가운데 줄의 낱말 하나는 하트로 쓰다가 검열 띠가 덮는다.
@@ -298,23 +310,26 @@ static func _heart_pt(u: float, s: float) -> Vector2:
 	return Vector2(x, y) * s
 
 ## 하트 낙인: 기체 자리를 두른 하트 테두리에 하트 탄이 맨 위부터 양쪽으로 그려지고(흐림), 다 그려지면 한꺼번에 가운데로 끌려 들어와 지나쳐 퍼진다
-static func _brand(g, e) -> void:
+## inv: 거꾸로 선 하트 (심도 강화 2의 두 번째 낙인)
+static func _brand(g, e, inv := false) -> void:
+	var dp: int = g.deep(e)
 	g.boss_attack(e)
 	e.v.hk = e.v.get("hk", 0) + 1
 	var tp = g.target_for(e.x, e.y)
 	var s: float = K.br_s
 	var c := Vector2(clampf(tp.x, 16.0 * s + 4.0, g.W - 16.0 * s - 4.0), clampf(tp.y, 120.0, g.H - 18.0 * s))
-	var tag := "Ah%d_%d_%d" % [e.v.hk, roundi(c.x), roundi(c.y)]
+	var tag := "Ah%d_%d_%d%s" % [e.v.hk, roundi(c.x), roundi(c.y), "_i" if inv else ""]
 	var T: float = K.br_draw + K.br_t
-	g.efx("asmo-brand", c.x, c.y, {"sp": 1.0 / T, "a": 1.0, "under": true})
+	g.efx("asmo-brand", c.x, c.y, {"sp": 1.0 / T, "a": 1.0, "under": true} if not inv else {"sp": 1.0 / T, "a": 1.0, "under": true, "rot": PI})
 	g.efx("asmo-kiss", _face(e).x, _face(e).y, {"a": 1.0})
 	g.sfx("warn", 0.2, 0.45, true)
-	var half: int = K.br_n / 2
+	var half: int = (K.br_n if dp < 2 else AD.n) / 2
+	if dp >= 2 and not inv: P.later(g, e, T + AD.gap, func(g2, e2): _brand(g2, e2, true))
 	for i in half:
 		var u: float = K.br_cleft + (PI - K.br_cleft) * float(i) / (half - 1)
 		var st: float = K.br_draw * float(i) / (half - 1)
 		for sd in [-1.0, 1.0]:
-			var q: Vector2 = c + _heart_pt(u * sd, s)
+			var q: Vector2 = c + _heart_pt(u * sd, s) * (Vector2(1, -1) if inv else Vector2.ONE)
 			var a: float = (c - q).angle()
 			if i == half - 1 and sd > 0.0: continue   # 아래 끝은 하나만
 			P.later(g, e, st, func(g2, _e2):
@@ -339,7 +354,7 @@ static func phase3(g, e) -> void:
 	P.run_later(g, e)
 	e.v.pos = Vector2(g.W / 2.0 + sin(e.pt * 0.5) * 48.0, 72.0)
 	if not e.cd.has("h"): e.cd["h"] = K.br_first
-	if P.tick(g, e, "h", K.br_iv): _brand(g, e)
+	if P.tick(g, e, "h", K.br_iv if g.deep(e) < 2 else AD.iv): _brand(g, e)
 	if not e.cd.has("w"): e.cd["w"] = K.wk_first
 	if P.tick(g, e, "w", K.wk_iv): _wink(g, e)
 
@@ -942,7 +957,9 @@ static func _draw_hearts(c, g) -> void:
 		var cc := Vector2(float(parts[1]), float(parts[2]))
 		var arr: Array = groups[tag]
 		# 맨 위(오목한 곳, -π/2)에서 시계 방향 각도로 줄 세운다: 틈이 배열의 처음과 끝 사이에 온다
-		arr.sort_custom(func(a, b2): return fposmod(atan2(a.y - cc.y, a.x - cc.x) + PI / 2.0, TAU) < fposmod(atan2(b2.y - cc.y, b2.x - cc.x) + PI / 2.0, TAU))
+		# (거꾸로 선 하트는 틈이 맨 아래라 거기서부터)
+		var a0: float = PI / 2.0 if parts.size() < 4 else -PI / 2.0
+		arr.sort_custom(func(a, b2): return fposmod(atan2(a.y - cc.y, a.x - cc.x) + a0, TAU) < fposmod(atan2(b2.y - cc.y, b2.x - cc.x) + a0, TAU))
 		var k: float = clampf(arr[0].t / maxf(arr[0].ghost, 0.01), 0.0, 1.0)
 		var col := Color(Color(COL), 0.35 + 0.45 * k)
 		for i in arr.size() - 1:

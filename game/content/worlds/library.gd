@@ -3,6 +3,7 @@ extends RefCounted
 
 const P = preload("res://game/run/patterns.gd")
 const D = preload("res://game/run/draw.gd")
+const FONT = preload("res://assets/ui/fonts/Galmuri9.ttf")
 
 var id := "library"
 var name := "별의 도서관 하늘"
@@ -37,6 +38,38 @@ static func text_row(g, gaps: Array, gap_w: float, kind: String, sp: float, paus
 	# 이펙트: 보이지 않는 깃펜이 화면 위를 그으며 글자 획을 남긴다 (낭독)
 	g.efx("efx-library-quill", 0.0, 34.0, {"a": 0.75})
 
+# ── 심도 강화 (g.deep. 임시값)
+# 강화 1 거꾸로 읽기: 낭독의 푸른 글줄(둘에 하나)은 쉼표에서 read 초 멈춰 되읽힐 자리를 비추고, slide 초 동안 옆으로 미끄러져 빈칸이 지나온 쪽으로 back 만큼 되돌아온다
+# 강화 2 각주: 별자리의 별 n 개가 번호를 달고, 별자리가 꺼진 뒤 그 차례대로 iv 초 간격으로 늦게 터진다
+const LD := {"read": 0.65, "slide": 0.4, "back": 44.0, "fn_n": 3, "fn_iv": 0.6}
+
+## 거꾸로 읽히는 글줄 (강화 1): dx 만큼 미끄러질 자리까지 화면 밖에도 글자를 둔다
+static func text_row_back(g, e, gx: float, nx: float, gap_w: float, kind: String, sp: float, pause: float, step: float) -> void:
+	var dx: float = nx - gx
+	e.v.rb = e.v.get("rb", 0) + 1
+	var tag := "Rb%d" % e.v.rb
+	var x: float = 7.0
+	while x < g.W - 4.0:
+		if absf(x - gx) >= gap_w / 2.0: g.shoot(x, -4.0, P.DOWN, sp, kind, {"halt": pause, "hold": 9.0, "tag": tag})
+		x += step
+	g.efx("efx-library-quill", 0.0, 34.0, {"a": 0.75})
+	var k: float = 1.0 + float(g.dep.get("bspd", 0.0))
+	var y: float = -4.0 + sp * k * pause
+	P.later(g, e, pause, func(g2, _e2):
+		g2.morph(tag, {"blink": LD.read})
+		g2.efx("efx-gather-gold", nx, y, {"sp": 0.5 / LD.read})   # 이펙트: 빈칸이 되돌아올 자리
+		g2.efx("efx-library-quill-gold", g2.W if dx < 0.0 else 0.0, y, {"rot": PI if dx < 0.0 else 0.0, "a": 0.8}))   # 이펙트: 깃펜이 거꾸로 훑는다
+	var v: float = absf(dx) / LD.slide
+	P.later(g, e, pause + LD.read, func(g2, _e2): g2.morph(tag, {"ang": 0.0 if dx > 0.0 else PI, "sp": v}))
+	# 미끄러지며 비는 가장자리는 화면 밖에서 이어지는 글자가 따라 들어와 채운다
+	var xe: float = 7.0 - step if dx > 0.0 else x
+	while (xe + dx > 0.0) if dx > 0.0 else (xe + dx < g.W):
+		var xs: float = clampf(xe, -12.0, g.W + 12.0)   # 더 먼 글자는 그만큼 늦게 가장자리에서 들어온다
+		P.later(g, e, pause + LD.read + absf(xe - xs) / v, func(g2, _e2):
+			g2.shoot(xs, y, 0.0 if dx > 0.0 else PI, v / k, kind, {"tag": tag}))
+		xe += step if dx < 0.0 else -step
+	P.later(g, e, pause + LD.read + LD.slide, func(g2, _e2): g2.morph(tag, {"ang": P.DOWN, "sp": sp * k, "ntag": ""}))
+
 ## 빈칸 위치를 화면 안에서 접는다 (오른쪽 끝을 넘으면 왼쪽부터)
 static func fold_x(g, x: float) -> float:
 	var w: float = g.W - 50.0
@@ -57,15 +90,20 @@ static func page_flip(g, e, from_left: bool, t: float, dur: float) -> void:
 # ── 별자리: 별이 자리를 잡는 동안 별과 별 사이에 점선 예고 → 선분 광선
 ## burst: 별 하나가 흩어질 때 뿌리는 탄 수, bk: 그 탄. 같은 페이즈의 다른 탄과 모양·색이 겹치지 않게 고른다
 ##   (2페이즈는 금빛 책장 글자 사이라 보라 글자, 3페이즈는 보라 글줄 사이라 금빛 별)
+## 심도 강화 2 면 별 몇이 번호를 달고(탄 이름 "Fn<번호>", 그림은 draw_notes) 늦게 차례로 터진다
 static func constellation(g, e, pts: Array, loop: bool, warn: float, burst := 5, bk := "glyph:violet") -> void:
+	var notes: int = LD.fn_n if g.deep(e) >= 2 else 0
+	var i0 := -1
 	g.boss_attack(e, "attack3")   # 모션: 두 책을 펼치고 별자리를 긋는다
 	for p in pts:
 		var d := Vector2(p.x - e.x, p.y - e.y)
 		# 0.8초에 자리를 잡고, 광선이 끝나면 작게 흩어진다
 		# 이펙트: 별이 박힐 자리에 별빛이 맺혔다가 0.8초에 번쩍인다
 		g.efx("efx-library-star", p.x, p.y)
-		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8,
-			"fuse": warn + 0.55, "on_fuse": func(g2, b):
+		i0 += 1
+		var no: int = i0 - (pts.size() - notes) + 1 if notes > 0 else 0   # 각주 번호 (1 부터. 0 이하는 보통 별)
+		g.shoot(e.x, e.y, d.angle(), d.length() / 0.8, "star:gold", {"halt": 0.8, "hold": 9.0, "ghost": 0.8, "tag": "Fn%d" % no if no > 0 else "",
+			"fuse": warn + 0.55 + (LD.fn_iv * no if no > 0 else 0.0), "on_fuse": func(g2, b):
 				g2.efx("efx-pop-violet", b.x, b.y)   # 이펙트: 별이 흩어진다
 				P.ring_at(g2, b.x, b.y, burst, 56.0, g2.rng.randf() * TAU, bk, {"ghost": 0.15})})
 	var n: int = pts.size()
@@ -85,6 +123,22 @@ static func net(g, e, n: int, rad: float, rot: float) -> void:
 		var a: float = rot + float(i) / n * TAU
 		pts.append(c + Vector2(cos(a), sin(a)) * rad)
 	constellation(g, e, pts, true, 1.3, AS.net_burst, "star:gold")
+
+## 각주 (강화 2, 보기용. 게스트도 탄 이름으로 같이 그린다): 별 곁의 번호와, 터질 때까지 닫혀 가는 고리. 마지막 순간 하얗게
+static func draw_notes(c: CanvasItem, _g, _e) -> void:
+	for b in _g.bul:
+		if b.dead or not b.tag.begins_with("Fn") or b.t < b.ghost: continue
+		var q := Vector2(b.x, b.y)
+		var left: float = b.fuse - b.t
+		var k: float = clampf(1.0 - left / maxf(b.fuse - b.ghost, 0.01), 0.0, 1.0)
+		var hot: float = clampf(1.0 - left / 0.6, 0.0, 1.0)
+		var col := Color("ffe08a").lerp(Color.WHITE, hot)
+		D.ring(c, q, 11.0, Color("ffd060"), 0.35)
+		D.ring(c, q, 11.0 - 2.0 * hot, col, 0.6 + 0.4 * hot, -PI / 2.0, -PI / 2.0 + TAU * k, 1.5)
+		var s: String = b.tag.substr(2)
+		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			c.draw_string(FONT, q + Vector2(9.0, -6.0) + o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.08, 0.05, 0.2))
+		c.draw_string(FONT, q + Vector2(9.0, -6.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 
 # 아스트레아 패턴 수치. 1페이즈 낭독은 1구역(강화 없음)에서도 평균 탄 50 안팎이 되게 잡았다 (임시값)
 const AS := {
@@ -106,9 +160,11 @@ var boss := {
 	"phase_names": ["낭독", "별자리 색인", "금서 개봉"],
 	# 구역 겹 (2구역 +1, 3구역 +2): 취소선, 반짝이는 각주
 	"layers": [func(g, e): astrea_strike(g, e), func(g, e): astrea_twinkle(g, e)],
+	"draw": func(c, g, e): draw_notes(c, g, e),
 	"phases": [
 		# 1) 낭독: 빈칸이 옮겨 가는 글줄이 쉼표마다 멈춘다 + 책갈피 조준탄
 		func(g, e):
+			if g.deep(e) >= 1: P.run_later(g, e)
 			if P.tick(g, e, "r", AS.read_iv):
 				# 빈칸은 한쪽으로 옮겨 가다 화면 가장자리에 닿으면 되돌아온다 (예전처럼 반대편으로 접히면 한 줄 사이에 화면을 가로질러야 했다)
 				e.v.dir = e.v.get("dir", 1.0)
@@ -118,7 +174,9 @@ var boss := {
 					nx = e.v.get("gx", g.W / 2) + AS.read_move * e.v.dir
 				e.v.gx = nx
 				e.v.k = e.v.get("k", 0) + 1
-				text_row(g, [e.v.gx], AS.read_gap, "glyph:violet" if e.v.k % 2 else "glyph:blue", AS.read_sp, 1.1, AS.read_step)
+				if g.deep(e) >= 1 and e.v.k % 2 == 0:   # 심도 강화 1: 푸른 글줄은 쉼표에서 거꾸로 읽힌다
+					text_row_back(g, e, e.v.gx, clampf(e.v.gx - LD.back * e.v.dir, 34.0, g.W - 34.0), AS.read_gap, "glyph:blue", AS.read_sp, 1.1, AS.read_step)
+				else: text_row(g, [e.v.gx], AS.read_gap, "glyph:violet" if e.v.k % 2 else "glyph:blue", AS.read_sp, 1.1, AS.read_step)
 			if P.tick(g, e, "b", AS.read_aim):
 				g.boss_attack(e, "attack")   # 모션: 책에서 글자가 흘러나온다 (낭독)
 				# 조준은 빈칸이 옮겨 가는 쪽의 반대쪽으로 조금 비껴 쏜다: 다음 빈칸으로 건너가는 길에 조준탄이 겹치지 않게
@@ -131,8 +189,10 @@ var boss := {
 			var t: float = fmod(e.pt, cyc)
 			var k: int = int(e.pt / cyc)
 			if t < 1.7: page_flip(g, e, k % 2 == 0, t, 1.7)
-			if P.tick(g, e, "c", cyc) or (e.pt > 2.4 and not e.v.has("c0")):
+			if not e.v.has("c0"):   # 첫 별자리는 2.4초에
 				e.v.c0 = true
+				e.cd["c"] = 2.4
+			if P.tick(g, e, "c", cyc):
 				var tp = g.target_for(e.x, e.y)
 				var pts := []
 				var x0: float = clamp(tp.x - 90.0, 20.0, g.W - 200.0)

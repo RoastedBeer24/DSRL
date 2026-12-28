@@ -34,6 +34,10 @@ const MB := {
 	"br_r": 14.0, "br_vt": 1.5, "br_vk": 0.3, "cl_off": 4.0, "k_off": 5.0,
 }
 
+# 심도 강화 (g.deep. 임시값). 강화 1: 반사 광선이 반대쪽 거울을 하나 더 거친다 (m1_min 첫 거울의 가장 높은 자리, m1_up 둘째 거울보다 적어도 이만큼 위).
+# 강화 2: 만화경이 한 획을 비춘 뒤 거울이 반 칸 돌아(k_turn 초) 같은 획을 한 번 더 비춘다. k_first 첫 획, k_cyc 두 획 한 묶음의 주기(탄 수는 그대로), k_go 첫 획 뒤 돌기 시작하는 때
+const KD := {"m1_min": 128.0, "m1_up": 48.0, "k_first": 0.8, "k_cyc": 2.7, "k_go": 0.45, "k_turn": 0.7}
+
 # ── 거울 기하: m 에 놓인 거울이 a 에서 온 빛을 b 로 보내려면 거울 면이 어느 쪽을 향해야 하나 (면의 방향각)
 static func _face(m: Vector2, a: Vector2, b: Vector2) -> float:
 	var n: Vector2 = (a - m).normalized() + (b - m).normalized()
@@ -49,10 +53,11 @@ static func _break(g, x: float, y: float, sc := 1.0) -> void:
 	g.efx("efx-mirabel-shatter", x, y, {"sc": sc})
 
 # ── 거울 깨기: 패턴이 놓은 거울(1페이즈 반사 거울·조각 거울)을 이름표와 함께 적어 두고, 대시가 지나가면 깬다
-static func _reg(g, e, m: Vector2, life: float, kind: String) -> int:
+## cut: 이 거울이 깨지면 함께 꺼지는 뒤쪽 거울 자리 (심도 강화 1)
+static func _reg(g, e, m: Vector2, life: float, kind: String, cut: Array = []) -> int:
 	e.v.mid = e.v.get("mid", 0) + 1
 	if not e.v.has("mirs"): e.v.mirs = []
-	e.v.mirs.append({"x": m.x, "y": m.y, "end": e.pt + life, "kind": kind, "id": e.v.mid})
+	e.v.mirs.append({"x": m.x, "y": m.y, "end": e.pt + life, "kind": kind, "id": e.v.mid, "cut": cut})
 	return e.v.mid
 
 static func _broken(e, id: int) -> bool:
@@ -77,6 +82,7 @@ static func _check_mirrors(g, e) -> void:
 		if not e.v.has("mbroke"): e.v.mbroke = {}
 		e.v.mbroke[d.id] = true
 		g.kill_beams_at(q.x, q.y, 3.0)   # 거울에서 꺾여 나가던 광선·예고선이 사라진다
+		for q2 in d.cut: g.kill_beams_at(q2.x, q2.y, 3.0)
 		_shatter_hit(g, e, q)
 
 # ══ 1페이즈 · 거울 반사
@@ -106,11 +112,23 @@ static func _p1_beam(g, e) -> void:
 	var o := {"warn": w, "life": MB.p1_life, "width": MB.p1_w, "color": BEAM}
 	var o1 := o.duplicate(); o1["len"] = b.distance_to(m)
 	var o2 := o.duplicate(); o2["len"] = 560.0
-	g.beam(b.x, b.y, (m - b).angle(), o1)
+	var id1 := -1
+	if g.deep(e) >= 1:
+		# 심도 강화 1: 보스 → 반대쪽 거울 → 이 거울 → 기체 자리. 첫 거울을 깨면 뒤가 모두 끊긴다
+		var m1 := Vector2(g.W - m.x, clamp((b.y + m.y) / 2.0, KD.m1_min, m.y - KD.m1_up))
+		_mirror(g, m1.x, m1.y, _face(m1, b, m), w + MB.p1_life + 0.25)
+		id1 = _reg(g, e, m1, w + MB.p1_life, "beam", [m])
+		o1["len"] = b.distance_to(m1)
+		var o3 := o.duplicate(); o3["len"] = m1.distance_to(m)
+		g.beam(b.x, b.y, (m1 - b).angle(), o1)
+		g.beam(m1.x, m1.y, (m - m1).angle(), o3)
+		P.later(g, e, w, func(g2, e2): if not _broken(e2, id1): g2.efx("efx-mirabel-glint", m1.x, m1.y, {"sc": 1.3}))
+		P.later(g, e, w + MB.p1_life + 0.05, func(g2, e2): if not _broken(e2, id1): _break(g2, m1.x, m1.y, 0.8))
+	else: g.beam(b.x, b.y, (m - b).angle(), o1)
 	g.beam(m.x, m.y, (t - m).angle(), o2)
 	P.later(g, e, w, func(g2, e2): if not _broken(e2, id): g2.efx("efx-mirabel-glint", m.x, m.y, {"sc": 1.3}))   # 이펙트: 꺾이는 점의 반짝임
 	P.later(g, e, w + MB.p1_life + 0.05, func(g2, e2):
-		if _broken(e2, id): return
+		if _broken(e2, id) or _broken(e2, id1): return
 		_break(g2, m.x, m.y)   # 이펙트: 빛을 다 받아낸 거울이 깨진다
 		P.ring_at(g2, m.x, m.y, 6, 38.0, g2.rng.randf() * TAU, "mirror:violet", {"ghost": 0.2, "acc": 0.6, "max": 80.0}))
 
@@ -231,10 +249,30 @@ static func _mimic_shot(g, e, c: Vector2, tp) -> void:
 		g.shoot(c.x + sd * 7.0, c.y + 6.0, a + sd * MB.cl_out, sp, m.k, o)
 
 # ══ 3페이즈 · 만화경
+## 거울 고리가 돈 각도. 강화 2 면 한 획을 비출 때마다 반 칸(30도)을 더 돈다 (시간만으로 정해져 양쪽이 같다)
+static func k_ang(tm: float, dp: int) -> float:
+	var a: float = tm * MB.k_w
+	if dp >= 2 and tm > KD.k_first:
+		var u: float = (tm - KD.k_first) / KD.k_cyc
+		a += (floorf(u) + smoothstep(0.0, 1.0, (fposmod(u, 1.0) * KD.k_cyc - KD.k_go) / KD.k_turn)) * TAU / 12.0
+	return a
+
+## 강화 2: 반 칸 도는 중이면 0~1, 아니면 -1 (그리기용)
+static func k_turning(tm: float, dp: int) -> float:
+	if dp < 2 or tm < KD.k_first: return -1.0
+	var u: float = (fmod(tm - KD.k_first, KD.k_cyc) - KD.k_go) / KD.k_turn
+	return u if u > 0.0 and u < 1.0 else -1.0
+
+## 강화 2: 지금까지 비춘 획 수 (한 묶음에 둘: 처음, 그리고 반 칸 돈 뒤)
+static func k_strokes(tm: float) -> int:
+	if tm < KD.k_first: return 0
+	var u: float = tm - KD.k_first
+	return int(u / KD.k_cyc) * 2 + (2 if fmod(u, KD.k_cyc) >= KD.k_go + KD.k_turn else 1)
+
 ## 둘레를 도는 거울 여섯의 자리 (k 번째). 호스트는 e.pt, 게스트는 e.st 로 돈다
 static func k_pos(g, e, k: int) -> Vector2:
 	var tm: float = e.pt if g.auth else e.st
-	var a: float = tm * MB.k_w + k * TAU / 6.0
+	var a: float = k_ang(tm, g.deep(e)) + k * TAU / 6.0
 	return Vector2(e.x + cos(a) * MB.k_r, e.y + sin(a) * MB.k_r)
 
 static func p3(g, e) -> void:
@@ -258,13 +296,23 @@ static func p3(g, e) -> void:
 			_shatter_hit(g, e, q0, 1.0)
 	if P.tick(g, e, "kf", 2.4): g.efx("efx-mirabel-kaleido", 0.0, 0.0, {"follow": e.id, "under": true, "dur": 2.45, "a": 0.8})   # 이펙트: 발밑 만화경 무늬
 	# 한 획을 여섯 겹으로: 짝수 거울은 그대로, 홀수 거울은 비춰서(거울상) 쏜다 → 눈꽃 같은 대칭 무늬. 비낌은 매번 바뀐다
-	if P.tick(g, e, "kb", MB.k_iv):
+	# 심도 강화 2: 한 획을 비추고, 거울이 반 칸 돈 뒤 같은 획을 한 번 더 비춘다
+	var dp: int = g.deep(e)
+	var stroke := false
+	var again := false
+	if dp >= 2:
+		var ns: int = k_strokes(e.pt)
+		stroke = ns != e.v.get("ks", 0)
+		again = ns % 2 == 0
+		e.v.ks = ns
+	else: stroke = P.tick(g, e, "kb", MB.k_iv)
+	if stroke:
 		g.boss_attack(e)
-		e.v.kn = e.v.get("kn", 0) + 1
+		if not again: e.v.kn = e.v.get("kn", 0) + 1
 		var dl: float = [0.0, 0.32, 0.64, 0.32][e.v.kn % 4]
 		var tm: float = e.pt
 		for k in 6:
-			var a: float = tm * MB.k_w + k * TAU / 6.0
+			var a: float = k_ang(tm, dp) + k * TAU / 6.0
 			var q := Vector2(e.x + cos(a) * MB.k_r, e.y + sin(a) * MB.k_r)
 			if e.pt < kb.get(k, -99.0): continue   # 깨진 거울은 비추지 못한다
 			var d: float = a + (dl if k % 2 == 0 else -dl)
@@ -273,7 +321,7 @@ static func p3(g, e) -> void:
 	# 만화경 섬광: 거울과 거울 사이 여섯 갈래 광선 (빈 쐐기가 넓다)
 	if not e.cd.has("kl"): e.cd["kl"] = MB.k_beam_first
 	if P.tick(g, e, "kl", MB.k_beam_iv):
-		var a0: float = e.pt * MB.k_w + TAU / 12.0
+		var a0: float = k_ang(e.pt, dp) + TAU / 12.0
 		for k in 6: g.beam(e.x, e.y, a0 + k * TAU / 6.0, {"warn": 1.0, "life": 0.3, "width": 6.0, "color": BEAM})
 	# 비추어 노리기: 세 갈래 조준 (만화경 무늬 사이에 숨지 못하게)
 	if P.tick(g, e, "ka", MB.k_aim_iv):
@@ -376,11 +424,20 @@ static func draw_fx(c: CanvasItem, g, e) -> void:
 	if e.phase == 1: _draw_clone(c, g, e, tm)
 	elif e.phase == 2 and e.hp / e.mx >= 0.12:
 		var kb: Dictionary = e.v.get("kb", {})
+		var dp: int = g.deep(e)
+		var tu: float = k_turning(tm, dp)
+		var ce := Vector2(e.x, e.y)
 		for k in 6:
 			var kt: float = kb.get(k, -99.0)
 			if tm < kt: continue   # 깨진 거울
 			var ka: float = clampf((tm - kt) / 0.5, 0.0, 1.0)   # 다시 맺힐 때 서서히
-			_draw_pane(c, g, k_pos(g, e, k), tm * MB.k_w + k * TAU / 6.0 + PI / 2.0, 0.5 + 0.5 * sin(tm * 3.0 + k), ka)
+			_draw_pane(c, g, k_pos(g, e, k), k_ang(tm, dp) + k * TAU / 6.0 + PI / 2.0, 0.5 + 0.5 * sin(tm * 3.0 + k) if tu < 0.0 else 1.0, ka)
+			if tu >= 0.0:
+				# 강화 2: 반 칸 도는 동안 갈 자리에 옅은 거울이 먼저 비치고, 지나온 길에 빛 자국이 남는다
+				var a1: float = k_ang(tm, dp) + k * TAU / 6.0
+				var ae: float = k_ang(tm + (1.0 - tu) * KD.k_turn, dp) + k * TAU / 6.0
+				_draw_pane(c, g, ce + Vector2.from_angle(ae) * MB.k_r, ae + PI / 2.0, 0.0, 0.45 * ka * sin(PI * minf(tu + 0.3, 1.0)))
+				D.ring(c, ce, MB.k_r, Color("d8c0ff"), 0.7 * ka * (1.0 - tu), a1 - 0.35 * sin(PI * tu), a1, 1.0)
 
 ## 작은 타원 거울 한 장 (code 로 그린다): 옅은 유리 + 은 테두리 + 반짝 점
 static func _draw_pane(c: CanvasItem, g, q: Vector2, rot: float, shine: float, a: float, rx := 6.5, ry := 3.0) -> void:
