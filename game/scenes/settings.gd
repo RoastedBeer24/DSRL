@@ -50,6 +50,7 @@ func _items() -> Array:
 				out.append({"t": "toggle", "label": "쓸어서 대시", "d": d.touch, "k": "flick_dash"})
 				out.append({"t": "slider", "label": "쓸기 감도", "d": d.touch, "k": "flick", "min": 0.5, "max": 2.0})
 				out.append({"t": "toggle", "label": "두 번 눌러 버스트", "d": d.touch, "k": "double_tap"})
+				out.append({"t": "open", "label": "단추 배치", "id": "padedit"})
 			if app.mobile: out.append({"t": "toggle", "label": "진동", "d": d.touch, "k": "vibrate"})
 			if not app.mobile:
 				# 패드 안내는 한 줄에 다 안 들어가서 두 줄로
@@ -117,6 +118,11 @@ func _adjust(it: Dictionary, dir: int) -> void:
 func _activate(it: Dictionary) -> void:
 	match it.t:
 		"toggle", "choice": _adjust(it, 0)
+		"open":
+			app.snd.play("select", 0.03)
+			var pe = load("res://game/scenes/padedit.gd").new(app)
+			pe.under = under
+			app.push(pe)
 		"key":
 			waiting = true
 			msg = "누를 키를 입력하세요 (Esc: 비우기)"
@@ -269,6 +275,9 @@ func draw(_c: CanvasItem) -> void:
 		var lc := Color("ffe9a0") if on else Color.WHITE
 		match it.t:
 			"info": ui.text(it.label, C.W / 2, y, {"size": "s", "align": "center", "color": Color("8a7a9a")})
+			"open":
+				ui.text(it.label, 16, y, {"color": lc})
+				ui.text("▶", C.W - 16, y, {"align": "right", "color": Color("9affc8")})
 			"action": ui.text(("▶ " if confirm == it.id else "") + it.label, 16, y, {"color": Color("ff8a7a") if confirm == it.id else lc})
 			"slider":
 				ui.text(it.label, 16, y, {"color": lc})

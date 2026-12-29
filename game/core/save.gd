@@ -21,7 +21,9 @@ static func defaults() -> Dictionary:
 			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
-		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true, "vibrate": true},
+		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true, "vibrate": true,
+			# 단추 배치 (scenes/padedit.gd): 단추 id → [가로, 세로(쓸 수 있는 창 안의 비율), 크기 배율]. 없으면 기본 자리. mirror 면 단추가 왼쪽, 조이스틱이 오른쪽
+			"btn": {}, "btn_alpha": 1.0, "mirror": false},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "shake_lv": 2, "flash": true, "glow": 1, "fps": false, "cutin": true,
 			"dim": 0.0, "outline": false, "dmgnum": false, "kw": true},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},

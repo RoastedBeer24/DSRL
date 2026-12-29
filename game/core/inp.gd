@@ -20,6 +20,7 @@ var touch_seen := false
 var buttons := {}         # 화면 버튼: id → { pos(화면), r(화면) }. overlay 가 채운다
 var stick_on := false     # 조이스틱 이동을 쓰는 중 (플레이 화면 + 터치 + 설정이 조이스틱). main 이 정한다
 var win_w := 540.0        # 창 너비(화면 좌표). 조이스틱 영역(왼쪽 절반)을 가른다
+var stick_right := false  # 조이스틱을 오른쪽 절반에서 쓴다 (단추 좌우 뒤집기)
 var stick := Vector2.ZERO # 조이스틱 기울기 (-1~1)
 var btn_hit := {}         # 이번 갱신에 눌린 화면 버튼
 var capture: Callable     # 키 설정 화면이 다음 키 입력을 가로챌 때
@@ -115,7 +116,7 @@ func _ptr_down(id: int, sp: Vector2, mouse: bool) -> void:
 			btn_hit[b] = true
 	if role == "drag" and stick_on and not mouse:
 		role = "swipe"
-		if sp.x < win_w * 0.5:
+		if (sp.x < win_w * 0.5) != stick_right:
 			var busy := false
 			for q in pointers.values():
 				if q.role == "stick": busy = true
