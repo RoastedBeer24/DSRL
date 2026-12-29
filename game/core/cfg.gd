@@ -71,6 +71,9 @@ const FORM := {"need": 2, "price": 300}
 const SKIN_PRICE := 300
 const BUNDLE_OFF := 0.15
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
+# 더 깊은 균열: 최종보스 뒤로 이어지는 층. waves 층마다 웨이브 수, final 이 층마다 최종보스, hp 층마다 적·보스 체력(마지막 일반 구역·최종 구역 값에 더하는 비율),
+# bspd 층마다 적 탄 속도(+bspd_max 까지, 심도와 더해 +bspd_cap 까지), twist 구역 보스 패턴 강화 1·2 가 켜지는 층, stones 층마다 차원석(심도 배율이 붙는다). 모두 임시값
+const DEEPER := {"waves": 4, "final": 3, "hp": 0.12, "bspd": 0.02, "bspd_max": 0.2, "bspd_cap": 0.4, "twist": [2, 5], "stones": 10}
 # 보스 러시: 웨이브 없이 보스만 잇는 모드. 니힐을 한 번 쓰러뜨리면 열린다. 차원석은 일반 모드의 이 비율 (임시값). 도감·해금 조건에는 적지 않는다
 const RUSH := {"stones": 0.4}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).

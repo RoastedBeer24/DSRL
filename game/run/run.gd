@@ -220,6 +220,10 @@ var _hid := 0
 var zone := 0
 var zones := C.ZONES
 var is_final := false
+var deep_on := false           # 더 깊은 균열로 내려가기로 했다 (scenes/deeper.gd. 호스트)
+var deep_n := 0                # 더 깊은 균열의 층 (0 이면 보통 판). 층에서는 zone 이 마지막 일반 구역 값, 최종보스 층에서는 최종 구역 값이다
+var last_final := ""           # 방금 싸운 최종 구역의 세계 id (바로 다음 최종보스로 다시 나오지 않게)
+var met_bosses := {}           # 이번 판에 나온 구역 보스 id (깊은 층에서 안 만난 쪽부터)
 var diff := 1.0
 var score := 0
 var shake := 0.0
@@ -516,7 +520,8 @@ func begin_zone() -> void:
 	diff = 1.0 + zone * C.DIFF_SCALE
 	# 첫 구역은 무작위, 다음부터는 아직 안 나온 세계 중 무작위로 뽑힌 둘에서 고른 곳(zone_to, scenes/zonepick.gd) (확정 사양)
 	if is_final:
-		world = Content.world(route) if route != "" else Content.final_world()
+		world = _deep_final() if deep_n > 0 else Content.world(route) if route != "" else Content.final_world()
+		last_final = world.id
 	elif rush:
 		_rush_pick()
 	else:
@@ -526,10 +531,35 @@ func begin_zone() -> void:
 		seen_worlds[world.id] = true
 		run_worlds[world.id] = true
 	if not (rush and not is_final): pick_zone_boss()
-	queue = [] if is_final or rush else Content.pick_waves(rng, world.id, C.WAVES_PER_ZONE)
-	mid_done = is_final
+	queue = [] if is_final or rush else Content.pick_waves(rng, world.id, C.DEEPER.waves if deep_n > 0 else C.WAVES_PER_ZONE)
+	mid_done = is_final or deep_n > 0   # 깊은 층에는 중간보스가 없다
 	_enter_zone()
-	out.append(["z", zone, world.id, zone_boss.id])
+	out.append(["z", zone, world.id, zone_boss.id, deep_n])
+
+## 더 깊은 균열의 n 층이 된다 (양쪽에서). 탄 속도는 심도의 것에 얹는다
+func _deep_layer(n: int) -> void:
+	deep_n = n
+	var k: Dictionary = C.DEEPER
+	dep = depth_rules(depth)
+	dep.bspd = maxf(dep.bspd, minf(dep.bspd + minf(n * k.bspd, k.bspd_max), k.bspd_cap))
+
+## 이 층이 최종보스 층인가
+static func deep_is_final(n: int) -> bool:
+	return n > 0 and n % int(C.DEEPER.final) == 0
+
+## 깊은 층의 최종보스: 니힐과 지금까지 쓰러뜨린 히든 보스 가운데 무작위. 방금 싸운 쪽은 뺀다
+func _deep_final():
+	var sv = app.get("save")
+	var ws: Array = [Content.final_world()]
+	for w in Content.hidden_worlds():
+		if not w.hidden.get("rush_only", false) and (sv == null or int(sv.d.codex.get(w.boss.id, {}).get("down", 0)) > 0): ws.append(w)
+	var left: Array = ws.filter(func(w): return w.id != last_final)
+	if left.is_empty(): left = ws
+	return left[rng.randi() % left.size()]
+
+## 깊은 층에서 적·보스 체력에 곱하는 값
+func deep_hp() -> float:
+	return 1.0 + C.DEEPER.hp * deep_n
 
 ## 아직 안 나온 세계 중에서 무작위로 n 곳 (다 나왔으면 처음부터 다시)
 func roll_zones(n: int) -> Array:
@@ -574,7 +604,11 @@ func pick_zone_boss() -> void:
 		if mine != null and mine != "":
 			var left: Array = cands.filter(func(d): return d.id != mine)
 			if not left.is_empty(): cands = left
+	if deep_n > 0:
+		var fresh: Array = cands.filter(func(d): return not met_bosses.has(d.id))
+		if not fresh.is_empty(): cands = fresh
 	zone_boss = cands[0] if cands.size() == 1 else cands[rng.randi() % cands.size()]
+	met_bosses[zone_boss.id] = true
 
 ## 이 보스에 지금 더할 패턴 겹 수 (구역이 깊을수록 늘어난다. cfg LAYERS)
 func layer_n(e: Foe) -> int:
@@ -595,6 +629,7 @@ func deep(e) -> int:
 	var n := 0
 	for d in C.DEEP:
 		if depth >= d: n += 1
+	if deep_n > 0: n = maxi(n, C.DEEPER.twist.filter(func(v): return deep_n >= v).size())
 	return n
 
 func _enter_zone() -> void:
@@ -697,11 +732,12 @@ func _update_director() -> void:
 		"boss":
 			if boss == null:
 				phase = "clear"; pt = 0.0
-				lives = max_lives          # 보스를 쓰러뜨리면 체력을 최대까지 회복 (확정)
+				# 보스를 쓰러뜨리면 체력을 최대까지 회복 (확정). 더 깊은 균열에서는 하나만, 최종보스 층 뒤에는 최대까지
+				lives = max_lives if deep_n == 0 or is_final else mini(max_lives, lives + 1)
 				emit("zoneClear")
 				out.append(["c", lives])
 		"clear":
-			if pt > 2.2: _end("test" if test_tb else "won" if is_final else "zoneClear")
+			if pt > 2.2: _end("test" if test_tb else "won" if is_final and deep_n == 0 else "zoneClear")
 		"dying":
 			if pt > 1.5: _end("lost")
 
@@ -767,7 +803,10 @@ func next_zone(to := "", way := "") -> void:
 	if to != "": route = to
 	zone_to = way
 	pick_n += 1
-	zone += 1
+	if deep_on:
+		_deep_layer(deep_n + 1)
+		zone = C.ZONES if deep_is_final(deep_n) else C.ZONES - 1
+	else: zone += 1
 	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 	ended = ""
 	begin_zone()
@@ -1139,7 +1178,7 @@ func spawn_enemy(key: String, x: float, y: float, move: String, wid := "", tell 
 	e.key = key
 	e.def = Envs.FOES[key] if Envs.FOES.has(key) else w.enemies[key]
 	e.x = x; e.y = y; e.tx = x; e.ty = y
-	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * (C.COOP.foe_hp if _present() > 1 else 1.0)
+	e.hp = e.def.hp * (1.0 + zone * C.ZONE_HP_SCALE) * deep_hp() * (C.COOP.foe_hp if _present() > 1 else 1.0)
 	e.mx = e.hp
 	e.r = e.def.r
 	e.nohome = e.def.get("nohome", false) or (e.def.get("env", false) and boss != null)   # 정의에 nohome: 돌진형 졸개·덫 (유도 공격이 노리지 않고, 소환 제한도 받지 않는다)
@@ -1164,7 +1203,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 	e.boss = true
 	e.x = W / 2; e.y = -40.0
 	var base: float = def.hp if def.has("hp") else Array(def.phase_t).reduce(func(a, b): return a + b, 0.0) * C.BOSS_REF_DPS
-	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0) * (C.MIDBOSS.hp_k if mid >= 0 else 1.0)
+	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * deep_hp() * (C.COOP.boss_hp if _present() > 1 else 1.0) * (C.MIDBOSS.hp_k if mid >= 0 else 1.0)
 	e.hp *= dep.mid_hp if mid >= 0 else dep.boss_hp
 	if not duel.is_empty(): e.hp = C.DUEL.hp
 	e.mx = e.hp
@@ -2280,6 +2319,10 @@ func apply_upgrade(p: Player, id: String) -> void:
 			emit("heal", p)
 		p.set_meta("chose", pick_n)
 		return
+	if id == "ev:full":     # 더 고를 카드가 없을 때: 버스트 가득
+		p.gauge = 100.0
+		p.set_meta("chose", pick_n)
+		return
 	if id == "ev:done":     # 갈림길을 마쳤다 (고른 것은 이미 적용했다)
 		p.set_meta("chose", pick_n)
 		return
@@ -2522,6 +2565,7 @@ func apply_event(e: Array) -> void:
 		"z":
 			zone = e[1]
 			is_final = zone >= C.ZONES
+			if e.size() > 4 and int(e[4]) > 0: _deep_layer(int(e[4]))
 			world = Content.world(e[2])
 			zone_boss = Content.boss_def(world, e[3]) if e.size() > 3 else world.boss
 			if rush and e.size() > 3 and zone_boss.id != e[3]: zone_boss = find_fight(e[3]).get("def", zone_boss)
@@ -2531,6 +2575,7 @@ func apply_event(e: Array) -> void:
 			_enter_zone()
 		"w": emit("bossWarn")
 		"mw": emit("midWarn")
+		"dq": ended = "quit"   # 방장이 더 내려가지 않고 마쳤다
 		"c":
 			if e.size() > 1: lives = e[1]
 			emit("zoneClear")

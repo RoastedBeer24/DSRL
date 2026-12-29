@@ -83,6 +83,7 @@ func _draw_result(ui) -> void:
 		["보유 차원석", "%d" % app.save.d.stones, Color("7fe8ff")],
 	]
 	if int(r.get("depth", 0)) > 0: rows.insert(3, ["심도", "%d" % int(r.depth), Color("ff9a6a")])
+	if int(r.get("deep", 0)) > 0: rows.insert(3, ["더 깊은 균열", "%d층 돌파%s" % [int(r.deep_clear), "  새 기록!" if r.deep_new else ""], Color("ffd24a") if r.deep_new else Color("c8a0ff")])
 	var rr: Dictionary = r.get("rush_rec", {})
 	if not rr.is_empty() and r.won:
 		rows.insert(2, ["러시 완주", "%s%s" % [_clock(int(r.get("time", 0))), "  새 기록!" if rr.new_time else "  (최고 %s)" % _clock(rr.time)], Color("ffd24a") if rr.new_time else Color("b8a8c8")])

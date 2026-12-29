@@ -90,6 +90,22 @@ main.gd (Control, 창 전체)
 - **유물(지속 효과):** `game/content/relics.gd`. 카드의 `apply` 에서 `R.add(p, {kind, ...})` 로 `p.relics` 에 붙인다. run.gd 가 `Relics.update`(매 프레임, 양쪽), `Relics.after_hurt`(호스트, 적이 맞을 때), `Relics.dash_end` 를 부르고, `Relics.init` 이 처치·대시·버스트·피격·결계 사건을 잇는다. 그리기는 draw.gd 의 `Relics.draw`. 피해와 적에게 거는 상태는 `g.auth` 일 때만 계산하고, 탄은 플레이어 탄이라 양쪽이 같은 규칙으로 쏜다. 피해 출처는 "relic". 종류: orbit·volley·drone·onhit·chain·killburst·killshard·heartkill·dashtrail·dashnova·dashshot·graze·hitguard·mark·execute·aura·mine·refund·vulnsub·hunt·counter·gust·bx(보스 카드의 고유 기술). `after_hurt` 는 들어간 피해(dmg)와 배율 전 피해(base)를 받는다. 바닥에 까는 그림은 `draw_under` 가 적 아래에 그린다.
 - 측정: `balance-sim.gd -- <캐릭터> 1 relic [카드 id 일부,...]` 이 보스 카드·진화를 하나씩(진화는 재료 최대 포함) 고른 화력과 제시 여부를 찍는다. 전부 재면 오래 걸리니 카드를 나눠 돌린다.
 
+## 카드 구성·상점 카드
+
+- `content/deck.gd` 가 규칙이다. 구성은 **바꿈표** `{기본 카드 id: 끼운 상점 카드 id}` 라 카드 수와 갈래 비율이 저절로 지켜진다. 저장은 `save.d.decks[캐릭터 id, 둘째 방식은 id#2]`, 산 카드는 `save.d.cards_own`.
+- 상점 카드의 정의: 전용은 캐릭터 스크립트의 `extras()`, 공용은 `content/upgrades.gd` 의 `extras()`. **id 는 온 게임에서 하나뿐**이어야 한다(산 카드를 id 로 적는다).
+- 판에 나올 카드는 `Run._init` 이 `Deck.pool` 로 고른다. 코옵은 시작 신호의 `decks`(두 사람의 바꿈표), 시험장은 모두, 보스 맡기는 기본. `p.up` 에는 안 나오는 카드도 0 으로 들어 있다.
+- 공용 조건 카드의 배율은 `p.mods` 에 두고 `run.gd` `_cond()` 가 피해에 곱한다. 무결은 `_flaw()`, 두 걸음은 `dash_wait()`.
+- 화면: 상점 `scenes/shop_cards.gd`, 구성 `scenes/deck.gd`. 목록 넘기기는 `core/scroller.gd`.
+- 점검: `scripts/deck-check.gd`(자리·갈래·id·공용 조건, 상점 카드를 다 달고 굴리기), 화력은 `balance-sim … dps1 <손놀림> <카드 id>`.
+
+## 더 깊은 균열
+
+- `play.gd` `_finish()` 가 후일담 뒤 `_settle()`(정산. 한 번만)을 하고 `scenes/deeper.gd` 를 연다. 마치면 `close_run()` 이 결과 화면으로 간다. 코옵에서 마침은 사건 `dq`.
+- 내려가면 `run.gd` `deep_on` 이 켜지고 `next_zone()` 이 `deep_n` 을 올린다. `zone` 은 마지막 일반 구역 값(최종보스 층은 최종 구역 값)에 머문다. 체력은 `deep_hp()`, 탄 속도는 `_deep_layer()` 가 `dep.bspd` 에 얹고, 패턴 강화는 `deep()` 이 정한다. 게스트는 `z` 사건의 다섯째 값으로 층을 안다.
+- 층을 돌파할 때마다 `_deep_gain()` 이 차원석과 `save.d.deep` 을 바로 적는다.
+- 난이도 재기: `scripts/deeper-sim.gd -- <캐릭터> <씨앗 수>`.
+
 ## 편의·연출 (play.gd 중심)
 
 - **첫 플레이 안내:** `game/scenes/tutorial.gd`. 혼자 하는 일반 판(러시·연습·`/tb` 아님)에서 `save.d.tut_done` 이 거짓이면 play.gd 가 만든다. 이동 → 저속 → 대시 → 공격 → 버스트 → 강화 순서, 안내 중에는 웨이브 시간(`g.pt`)을 붙잡는다. 설정 > 기타 '첫 플레이 안내 다시 보기'.

@@ -21,6 +21,9 @@ const WAYS := {
 	"rift": ["수수께끼의 틈", "c8a0ff", "무엇이 나올지 모른다", "강화 하나나 목숨 하나. 때로는 강화와 저주가 함께 나온다."],
 }
 
+# 더 깊은 균열에서 더 고를 카드가 없을 때 (run.gd apply_upgrade 의 "ev:")
+const SPARE := [{"id": "ev:rest", "branch": "덤", "name": "숨 돌리기", "max": 1, "text": "목숨 +1 (최대까지)."}, {"id": "ev:full", "branch": "덤", "name": "끓는 피", "max": 1, "text": "버스트 게이지가 가득 찬다."}]
+
 var app
 var play
 var g
@@ -52,7 +55,17 @@ func _init(a, play_, mid_ := false, start_ := false) -> void:
 	n_cards = int(g.dep.cards)
 	fork = mid and not g.rush and not g.test_tb
 	choices = g.roll_start(p, n_cards) if start else g.roll_upgrades(p, n_cards, 0, _loot())
+	for u in SPARE: p.up[u.id] = 0
+	_fill()
 	app.snd.duck(true)
+
+## 더 깊은 균열에서 고를 카드가 하나도 없으면 덤 둘을 내놓는다
+func _fill() -> void:
+	if choices.is_empty() and g.deep_n > 0: choices = SPARE.duplicate()
+
+## 다시 뽑기·제외를 쓸 수 있는 화면인가
+func _can_reroll() -> bool:
+	return stage == "pick" and not start and not g.dep.noreroll and not choices.is_empty() and not choices[0].has("text")
 
 ## 방금 쓰러뜨린 구역 보스 (그 보스의 카드가 한 장 더 나온다). 구역 중간·최종 구역은 없다
 func _loot() -> String:
@@ -65,7 +78,7 @@ func _rect(i: int) -> Rect2:
 
 ## 카드가 넉 장: 위쪽 초상화를 줄이고 카드를 낮게
 func _tall() -> bool:
-	return choices.size() > 3 and stage != "fork"
+	return choices.size() > 3 and not stage in ["fork", "curse"]
 
 ## 진화 안내 줄이 있는 자리 (없으면 빈 칸)
 func _evo_rect(i: int) -> Rect2:
@@ -99,6 +112,18 @@ func update(dt: float) -> void:
 	if stage == "fork":
 		_update_fork()
 		return
+	if stage == "curse":
+		sel = posmod(sel + inp.nav().y, ways.size())
+		var ok: bool = inp.confirm()
+		for i in ways.size():
+			if inp.tapped(_way_rect(i)):
+				sel = i
+				ok = true
+		if ok:
+			_send("ev:deal:" + ways[sel])
+			_send("ev:done")
+			picked = true
+		return
 	if stage == "result":
 		if inp.confirm() or inp.tapped(Rect2(0, 0, C.W, C.H)):
 			_send("ev:done")
@@ -111,7 +136,7 @@ func update(dt: float) -> void:
 		app.snd.play("pop")
 		return
 	# 다시 뽑기·제외 (첫 고르기에서만. Q 다시 뽑기, E 제외)
-	if stage == "pick" and not start and p.rerolls > 0 and (inp.tapped(REROLL_BTN) or inp.key_hit(KEY_Q)):
+	if _can_reroll() and p.rerolls > 0 and (inp.tapped(REROLL_BTN) or inp.key_hit(KEY_Q)):
 		p.rerolls -= 1
 		salt += 1
 		banning = false
@@ -119,7 +144,7 @@ func update(dt: float) -> void:
 		sel = 0
 		app.snd.play("select")
 		return
-	if stage == "pick" and not start and p.banish > 0 and (inp.tapped(BANISH_BTN) or inp.key_hit(KEY_E)):
+	if _can_reroll() and p.banish > 0 and (inp.tapped(BANISH_BTN) or inp.key_hit(KEY_E)):
 		banning = not banning
 		app.snd.play("pop")
 		return
@@ -141,6 +166,12 @@ func update(dt: float) -> void:
 		return
 	if go:
 		var u: Dictionary = choices[sel]
+		if stage == "pick" and _curse_next():
+			_send("pre:" + u.id)
+			stage = "curse"
+			sel = 0
+			t = 0.2
+			return
 		if stage == "pick" and fork:
 			_send("pre:" + u.id)
 			stage = "fork"
@@ -180,9 +211,18 @@ func _ban(i: int) -> void:
 			put = c
 			break
 	if put != null: choices[i] = put
-	else: choices.remove_at(i)
+	else:
+		choices.remove_at(i)
+		_fill()
 	sel = clampi(sel, 0, maxi(0, choices.size() - 1))
 	app.snd.play("pop")
+
+## 더 깊은 균열의 최종보스 뒤: 아직 없는 저주 가운데 둘을 내놓고 하나를 받는다. 다 받았으면 false
+func _curse_next() -> bool:
+	if g.deep_n == 0 or not g.is_final: return false
+	var ids: Array = C.CURSES.filter(func(cu): return not p.curses.has(cu.id)).map(func(cu): return cu.id)
+	ways = _shuffled(ids, "deepcurse").slice(0, 2)
+	return not ways.is_empty()
 
 ## 갈림길에 나올 셋을 고른다 (판의 시드·구역·사람으로 정해진다). 지금 얻을 것이 없는 길은 빼고, 모자라면 있는 만큼만
 func _open_fork() -> void:
@@ -300,13 +340,18 @@ func _wait() -> void:
 		play.pump_out()
 		_close()
 		return
+	# 더 깊은 균열: 다음 층이 최종보스면 바로, 아니면 구역을 고른다
+	if not mid and g.deep_n > 0 and not g.deep_is_final(g.deep_n + 1):
+		app.pop()
+		app.push(load("res://game/scenes/zonepick.gd").new(app, play))
+		return
 	# 다음 일반 구역은 둘 중에서 고른다 (코옵은 호스트가 고른다. 보스 러시는 무작위)
-	if not mid and not g.rush and g.zone < C.ZONES - 1:
+	if not mid and not g.rush and g.deep_n == 0 and g.zone < C.ZONES - 1:
 		app.pop()
 		app.push(load("res://game/scenes/zonepick.gd").new(app, play))
 		return
 	# 마지막 일반 구역 뒤: 히든 세계가 열려 있으면 갈림길에서 고른다 (코옵은 호스트가 고른다)
-	if not mid and g.zone == C.ZONES - 1:
+	if not mid and g.deep_n == 0 and g.zone == C.ZONES - 1:
 		var opts: Array = preload("res://game/content/index.gd").hidden_open(app.save.d, g.run_worlds, play.coop, g.rush)
 		if not opts.is_empty():
 			app.pop()
@@ -325,11 +370,12 @@ func _close() -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.9)
-	ui.text("출발 준비" if start else "숨 고르기" if mid else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
+	ui.text("출발 준비" if start else "숨 고르기" if mid else "깊이 %d층 돌파!" % g.deep_n if g.deep_n > 0 else "구역 돌파!", C.W / 2, 16, {"size": "l", "align": "center", "color": Color("ffe46a")})
 	var por: Dictionary = app.assets.chars[p.look].portraits
 	var say := "힘이 하나 더 깨어나려 해. 어느 걸로 할까?"
 	if start: say = "떠나기 전에 하나만 챙겨 가자."
 	if stage == "fork": say = "길이 갈라져 있어. 어느 쪽으로 갈까?"
+	elif stage == "curse": say = "깊은 곳의 공기가 몸에 들러붙어. 하나는 안고 가야 해."
 	elif stage == "result": say = "틈에서 무언가 나왔어."
 	elif stage == "extra": say = {"forge": "어느 걸 더 벼려 볼까?", "trade": "목숨 하나와 바꾸는 거야. 신중하게 고르자."}.get(way, "대가는 치렀어. 하나 더 고르자.")
 	if _tall():
@@ -350,6 +396,9 @@ func draw(c: CanvasItem) -> void:
 	if stage == "fork":
 		_draw_fork()
 		return
+	if stage == "curse":
+		_draw_curse()
+		return
 	if stage == "result":
 		_draw_result()
 		return
@@ -357,7 +406,7 @@ func draw(c: CanvasItem) -> void:
 	if banning: head = "이 판에서 뺄 카드를 누르세요"
 	elif stage == "extra": head = {"forge": "대장간: 단계를 올릴 카드를 고르세요", "trade": "교환소: 고르면 목숨이 하나 줄어듭니다"}.get(way, "위험한 거래: 강화를 하나 더 고르세요")
 	ui.text(head, C.W / 2, 97 if _tall() else 152, {"size": "s", "align": "center", "color": Color("ff8a7a") if banning else Color("b8a8c8")})
-	if stage == "pick" and not start and not g.dep.noreroll:
+	if _can_reroll():
 		ui.button(REROLL_BTN, "다시 뽑기 (%d)" % p.rerolls, false, {"size": "s", "color": Color("8a7a9a")} if p.rerolls <= 0 else {"size": "s"})
 		ui.button(BANISH_BTN, ("취소" if banning else "제외 (%d)" % p.banish), banning, {"size": "s", "color": Color("8a7a9a")} if p.banish <= 0 else {"size": "s"})
 	if stage == "extra" and way in ["forge", "trade"]: ui.button(BACK_BTN, "돌아가기", false, {"size": "s"})
@@ -373,7 +422,8 @@ func draw(c: CanvasItem) -> void:
 			c.draw_rect(Rect2(r.position - Vector2(2, 2), r.size + Vector2(4, 4)), Color(pc.r, pc.g, pc.b, 0.35 + 0.25 * sin(t * 5.0)), false, 1.0)
 		ui.text(u.branch, r.position.x + 8, r.position.y + 5, {"size": "s", "color": Color("ffb0ff") if u.has("evo") else Color("ffd24a") if u.has("loot") else Color("8ad4ff")})
 		var tag := "공용" if u.get("common", false) else "새 강화"
-		if u.has("evo"): tag = "진화!"
+		if u.has("text"): tag = "바로 적용"
+		elif u.has("evo"): tag = "진화!"
 		elif u.has("loot"): tag = ""
 		elif u.get("instant", false): tag = "바로 적용"
 		elif lv > 0: tag = "%d단계 → %d단계" % [lv, lv + 1]
@@ -410,6 +460,18 @@ func _draw_fork() -> void:
 		var names: Array = p.curses.map(func(id): return _curse_def(id).name)
 		ui.text("지금 저주: " + ", ".join(names), C.W / 2, 462, {"size": "s", "align": "center", "color": Color("ff8a7a")})
 
+func _draw_curse() -> void:
+	var ui = app.ui
+	ui.text("안고 갈 저주를 고르세요 (이 판 끝까지)", C.W / 2, 152, {"size": "s", "align": "center", "color": Color("ff8a7a")})
+	for i in ways.size():
+		var cu: Dictionary = _curse_def(ways[i])
+		var r := _way_rect(i)
+		var on: bool = i == sel
+		ui.panel(r.position.x, r.position.y, r.size.x, r.size.y, Color("ff8a7a") if on else Color("5a4a7a"), Color(0.2, 0.08, 0.12, 0.96) if on else Color(0.07, 0.05, 0.11, 0.94))
+		ui.text("저주", r.position.x + 8, r.position.y + 7, {"size": "s", "color": Color("ff8a7a")})
+		ui.text(cu.name, r.position.x + 8, r.position.y + 23, {"color": Color("ffe9a0") if on else Color.WHITE})
+		ui.text(cu.text, r.position.x + 8, r.position.y + 45, {"size": "s", "color": Color("d8c8e8"), "rich": true})
+
 func _draw_result() -> void:
 	var ui = app.ui
 	ui.text("수수께끼의 틈", C.W / 2, 152, {"size": "s", "align": "center", "color": Color("c8a0ff")})
@@ -426,6 +488,7 @@ func state() -> Dictionary:
 
 ## 효과 글: 이미 가진 카드면 바뀌는 숫자를 '지금→다음'으로 (글의 나머지가 같을 때만)
 func _cmp(u: Dictionary, lv: int) -> String:
+	if u.has("text"): return u.text
 	var nxt: String = u.desc.call(lv + 1)
 	if lv <= 0: return nxt
 	var now: String = u.desc.call(lv)

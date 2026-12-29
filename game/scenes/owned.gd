@@ -36,7 +36,13 @@ static func _lay(ui, p, y0: float) -> Array:
 			x = 14.0
 			y += LH
 		if y + LH > BOTTOM - 4.0:
-			out.append(["외 %d장" % (items.size() - i), x, y - LH, Color("b8a8c8")])
+			# 마지막 줄 끝에 자리가 날 때까지 물리고 '외 n장'을 적는다
+			var n: int = items.size() - i
+			x = C.W
+			while x + ui.width("외 %d장" % n, "s") > C.W - 14.0 and out.size() > 1:
+				x = out.pop_back()[1]
+				n += 1
+			out.append(["외 %d장" % n, x, y - LH, Color("b8a8c8")])
 			break
 		out.append([items[i][0], x, y, items[i][1]])
 		x += w + 10.0

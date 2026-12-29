@@ -110,6 +110,12 @@ func draw(c: CanvasItem) -> void:
 			ui.text("%s · %s" % [_clock(roundi(b.sum / maxf(1, b.n))), _clock(roundi(b.max))], C.W - 24, y, {"size": "s", "align": "right", "color": Color("d8c8e8")})
 			y += 13
 		y += 8
+	# 더 깊은 균열
+	var dp: Dictionary = app.save.d.deep.by.get(id, {}) if id != "" else {"n": app.save.d.deep.best}
+	if int(dp.get("n", 0)) > 0:
+		ui.text("가장 깊은 층", 16, y, {"size": "s", "color": Color("c8a0ff")})
+		ui.text("%d층%s" % [int(dp.n), " · 심도 %d" % int(dp.depth) if int(dp.get("depth", 0)) > 0 else ""], C.W - 24, y, {"size": "s", "align": "right"})
+		y += 17
 	# 보스 러시 기록
 	var rr: Dictionary = app.save.d.get("rush_rec", {})
 	var lines: Array = []

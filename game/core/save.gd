@@ -46,6 +46,8 @@ static func defaults() -> Dictionary:
 		"badges": {},
 		# 판 기록: 최근 것이 앞. 1구역 이상 돌파한 판만, 최대 C.HISTORY_MAX 개
 		"history": [],
+		# 더 깊은 균열: best 가장 깊이 돌파한 층, by 캐릭터 id → { n 층, depth 그때의 심도, score, picked 고른 강화, at 때 }
+		"deep": {"best": 0, "by": {}},
 		# 카드 도감: 한 번이라도 고른 강화 카드 id (진화·전리품 포함)
 		"cards": {},
 		# 보스 러시 기록: 캐릭터 id → 심도(글자) → { score 최고 점수, time 가장 빠른 완주 초 }
@@ -127,7 +129,7 @@ func flush() -> void:
 func reset_progress() -> void:
 	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false; d.foes = {}; d.envs = {}
 	d.owned = []; d.skin = {}; d.forms = []; d.form = {}; d.cards_own = []; d.decks = {}
-	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
+	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []; d.deep = {"best": 0, "by": {}}
 	d.cards = {}; d.rush_rec = {}; d.stats = {}
 	flush()
 	_backup()      # 지운 진행이 나중에 되살아나지 않게 한다
