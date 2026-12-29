@@ -61,12 +61,19 @@ const SCORE := {"graze": 20, "clear": 10}
 const UNLOCK_PRICE := 100
 # 보스였던 캐릭터(쿠로하·노엘·FA-00)의 해금 가격: 다른 캐릭터의 3배 (확정). 그 보스를 한 번 쓰러뜨려야 살 수 있다
 const BOSS_UNLOCK_PRICE := 300
+# 카드 상점: 공용·전용 카드 값 (임시값)
+const CARD_SHOP := {"common": 150, "own": 100}
+# 상점 공용 카드의 조건 (upgrades.gd extras): 근접전이 걸리는 거리 [가득, 끝], 남은 열기 초, 무결이 세는 웨이브 수 (임시값)
+const COND := {"near": [90.0, 240.0], "heat": 8.0, "flaw": 3}
 # 두 번째 전투 방식: 그 캐릭터로 서로 다른 최종보스(니힐·히든 보스)를 need 종 쓰러뜨린 뒤 차원석 price (확정: 사용자 결정)
 const FORM := {"need": 2, "price": 300}
 # 상점 (game/content/shop.gd 가 상품 목록을 가진다). 스킨 한 벌 가격(확정 300)과 세트 할인율(확정 15%)
 const SKIN_PRICE := 300
 const BUNDLE_OFF := 0.15
 const STONES := {"per_zone": 10, "per_score": 1.0 / 2000.0, "clear": 30}
+# 더 깊은 균열: 최종보스 뒤로 이어지는 층. waves 층마다 웨이브 수, final 이 층마다 최종보스, hp 층마다 적·보스 체력(마지막 일반 구역·최종 구역 값에 더하는 비율),
+# bspd 층마다 적 탄 속도(+bspd_max 까지, 심도와 더해 +bspd_cap 까지), twist 구역 보스 패턴 강화 1·2 가 켜지는 층, stones 층마다 차원석(심도 배율이 붙는다). 모두 임시값
+const DEEPER := {"waves": 4, "final": 3, "hp": 0.12, "bspd": 0.02, "bspd_max": 0.2, "bspd_cap": 0.4, "twist": [2, 5], "stones": 10}
 # 보스 러시: 웨이브 없이 보스만 잇는 모드. 니힐을 한 번 쓰러뜨리면 열린다. 차원석은 일반 모드의 이 비율 (임시값). 도감·해금 조건에는 적지 않는다
 const RUSH := {"stones": 0.4}
 # 대시: 짧게 순간 이동. 그동안 무적이고 직접 쏘는 공격은 멈춘다. inv_after 는 끝난 뒤 짧은 무적, contact_after 는 끝난 뒤 적 몸에 닿아도 맞지 않는 시간 (임시값).
@@ -81,6 +88,8 @@ const LEAP_H := 12.0   # 도약할 때 그림이 떠오르는 높이 (그림만.
 const FLICK := {"speed": 620.0, "dist": 22.0, "window": 0.08, "start": 0.2}
 const DOUBLE_TAP := {"time": 0.3, "dist": 36.0}
 # 떠오르는 조이스틱: r 끝까지 기울이는 데 필요한 거리(게임 픽셀), dead 가운데 무시하는 비율 (임시값)
+# 단추 배치 화면: 단추 크기 배율의 끝값, 단추 진하기의 끝값, 단추 사이에 두는 틈(게임 좌표) (임시값)
+const PAD_EDIT := {"min": 0.7, "max": 1.5, "a_min": 0.3, "a_max": 1.5, "gap": 2.0}
 const STICK := {"r": 32.0, "dead": 0.12}   # r: 기본 반지름(게임 좌표). 설정의 조이스틱 크기를 곱한다
 # 보스 연출 시간(초)
 # 얼음 바닥(보스의 ice 페이즈): 원하는 속도를 따라가는 빠르기. 낮을수록 더 미끄럽다 (임시값)

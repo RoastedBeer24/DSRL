@@ -61,6 +61,12 @@ const SUNRISE := {"r_k": 1.5, "t": 1.5, "rate": 0.7}
 # 진화 백열 낙인: 앙크 광선이 타는 적에 닿으면 태양 불꽃이 터져 반지름 r 안 적(그 적 포함)에게 dmg 를 주고 작열을 옮긴다 (임시값)
 const FLARE := {"r": 34.0, "dmg": 12.0}
 
+# ── 상점 카드 (extras, 임시값)
+# 오벨리스크: 저속을 시작한 자리에 t 초 선다(n 기까지, 세우는 대기 cd). 서 있는 동안 앙크 광선(피해 k 배)은 지팡이 대신 오벨리스크마다 나간다
+const OBEL := {"n": 2, "t": 8.0, "cd": 2.0, "k": 0.8}
+# 해시계: 바늘이 turn 초에 한 바퀴 돈다. 정오를 가리키는 win 초 안에 대시하면 t 초 동안 태양 구슬 하나 더(피해 k 배)
+const DIAL := {"turn": 3.0, "win": 0.6, "t": 3.0, "k": 0.4}
+
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 155.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"태양 아래 숨을 곳은 없느니라. 당연한 결과다.\"", "lose": "\"해가… 저물 리가… 없는데…\""}
@@ -88,9 +94,9 @@ func upgrades() -> Array:
 		{"id": "zenith", "branch": "보조", "name": "정오의 빛", "max": 2, "cat": "atk",
 			"desc": func(lv): return "앙크 광선이 %.1f배 길어지고(멀리까지 닿는다) 굵어지며 피해 +%d%%." % [ZENITH.len, (ZENITH.dmg - 1.0) * 100] if lv == 1 \
 				else "앙크 광선이 닿은 탄을 지운다."},
-		{"id": "sundisc", "branch": "보조 · 변형", "name": "태양 원반", "max": 1, "cat": "atk", "excl": ["corona"],
+		{"id": "sundisc", "branch": "보조 · 변형", "name": "태양 원반", "max": 1, "cat": "atk", "excl": ["corona", "nefer_obelisk"],
 			"desc": func(_lv): return "후광 양옆에서도 광선이 나가 앙크 광선과 한곳에 모인다(%d갈래, 양옆 갈래 %d%%)." % [SUNDISC.n, SUNDISC.side * 100]},
-		{"id": "corona", "branch": "보조 · 변형", "name": "일식 코로나", "max": 1, "cat": "atk", "excl": ["sundisc"],
+		{"id": "corona", "branch": "보조 · 변형", "name": "일식 코로나", "max": 1, "cat": "atk", "excl": ["sundisc", "nefer_obelisk"],
 			"desc": func(_lv): return "광선 끝에 모래알 코로나 %d개가 맺혔다가 퍼지며 적을 쫓는다(피해 %.1f)." % [CORONA.n, CORONA.dmg]},
 		{"id": "brand", "branch": "보조", "name": "태양 낙인", "max": 2, "cat": "atk",
 			"desc": func(lv): return "앙크 광선에 맞은 적은 %d초 동안 받는 피해 +%d%%." % [BRAND.t, BRAND.vuln * 100] if lv == 1 \
@@ -111,9 +117,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "앙크 광선이 타는 적에 닿으면 불꽃이 터져 그 적과 둘레 적에게 피해 %d, 작열을 옮겨 붙인다." % FLARE.dmg},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "nefer_obelisk", "branch": "보조 · 변형", "name": "오벨리스크", "max": 1, "cat": "atk", "excl": ["sundisc", "corona"],
+			"desc": func(_lv): return "저속을 시작한 자리에 오벨리스크를 세운다(%d기, %d초). 앙크 광선이 거기서 나간다(피해 %d%%)." % [OBEL.n, OBEL.t, OBEL.k * 100]},
+		{"id": "nefer_dial", "branch": "기본", "name": "해시계", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "후광의 바늘이 %d초마다 정오를 가리킨다. 그때 대시하면 %d초 동안 태양 구슬을 하나 더 쏜다." % [DIAL.turn, DIAL.t]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "ankh_cd": 0.5, "ankh": {}, "beams": [], "n": 0, "burn": {}, "grains": [], "ra": {}, "barq_t": 0.0, "barq_cd": 0.0,
-		"rise_t": 0.0, "mirages": [], "shown": true, "side": 0}
+		"rise_t": 0.0, "mirages": [], "shown": true, "side": 0,
+		"obel": [], "obel_cd": 0.0, "foc": false, "dial": 0.0, "dial_on": false, "dial_t": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 태양 구슬: 꼬리는 지나온 방향으로 빛줄기
@@ -211,6 +227,8 @@ func update(g, p, dt: float) -> void:
 						"life": ORB.life, "owner": p.idx, "src": "main", "orb": true, "draw": k.draw_scarab, "on_hit": k.scarab_hit})
 				else:
 					g.add_shot(_orb(g, p, hx, hy, UP + u * spread))
+		# 해시계: 정오의 구슬 하나 더 (어떤 기본 변형이든 태양 구슬)
+		if k.dial_t > 0.0: g.add_shot(_orb(g, p, p.x, p.y - 26.0, UP, {"dmg": ORB.dmg * DIAL.k * (2.0 if p.up.khepri > 0 else 1.0), "sc": 1.15}))
 	# 구슬: 잠깐 곧게 날다가 쫓기 시작한다
 	for s in g.shots:
 		if s.dead or not s.get("orb", false) or s.owner != p.idx: continue
@@ -225,8 +243,15 @@ func update(g, p, dt: float) -> void:
 				var bp: Vector2 = _barque_pos(g, p, i)
 				g.add_shot(_orb(g, p, bp.x, bp.y - 10.0, UP, {"dmg": BARQUE.dmg, "child": true, "sc": 0.85, "turn": ORB.turn}))
 	# ── 보조: 앙크 광선
+	_update_obelisks(g, p, dt)
+	if p.up.nefer_dial > 0:
+		k.dial = fmod(k.dial + dt, DIAL.turn)
+		k.dial_t = max(0.0, k.dial_t - dt)
+		var noon: bool = k.dial >= DIAL.turn - DIAL.win
+		if noon and not k.dial_on and p.local: _sfx(g, "tick", 0.5)
+		k.dial_on = noon
 	k.ankh_cd -= dt
-	if not p.firing: k.ankh_cd = max(k.ankh_cd, 0.1)
+	if not p.firing or not k.obel.is_empty(): k.ankh_cd = max(k.ankh_cd, 0.1)
 	elif k.ankh_cd <= 0.0 and k.ankh.is_empty():
 		k.ankh_cd += ANKH.every * (BRAND.gap_k if p.up.brand >= 2 else 1.0)
 		k.ankh = {"t": 0.0, "fired": false}
@@ -234,7 +259,7 @@ func update(g, p, dt: float) -> void:
 		k.ankh.t += dt
 		if not k.ankh.fired and k.ankh.t >= ANKH.charge:
 			k.ankh.fired = true
-			_ankh_fire(g, p)
+			_ankh_fire(g, p, _ankh_pos(p))
 		if k.ankh.t >= 0.5: k.ankh = {}
 	for i in range(k.beams.size() - 1, -1, -1):
 		k.beams[i].t += dt
@@ -255,14 +280,15 @@ func _ankh_pos(p) -> Vector2:
 	return Vector2(p.x - 9.0, p.y - 21.0)
 
 ## 앙크 광선: 사거리 안의 가장 가까운 적 쪽으로(위에서 ±aim 까지) 꺾어 긋는다. 닿은 적마다 한 번
-func _ankh_fire(g, p) -> void:
+## 오벨리스크에서 나갈 때는 o 가 그 꼭대기, ok 가 피해 배율이고 광선은 그 자리에 남는다(fixed)
+func _ankh_fire(g, p, o: Vector2, ok := 1.0, fixed := false) -> void:
 	var k: Dictionary = p.kit
-	var o: Vector2 = _ankh_pos(p)
 	var L: float = ANKH.len * (ZENITH.len if p.up.zenith > 0 else 1.0)
 	var w: float = ANKH.w * (ZENITH.w if p.up.zenith > 0 else 1.0)
 	var ang := UP
 	var tgt = g.nearest(o.x, o.y, L + 10.0)
-	if tgt and tgt.y < o.y: ang = UP + clamp(angle_difference(UP, atan2(tgt.y - o.y, tgt.x - o.x)), -ANKH.aim, ANKH.aim)
+	if tgt and fixed: ang = atan2(tgt.y - o.y, tgt.x - o.x)   # 오벨리스크는 어느 쪽으로든 겨눈다
+	elif tgt and tgt.y < o.y: ang = UP + clamp(angle_difference(UP, atan2(tgt.y - o.y, tgt.x - o.x)), -ANKH.aim, ANKH.aim)
 	# 광선마다 [시작점, 각도, 길이, 피해 배율]. 태양 원반: 후광 양옆에서 나간 두 줄기가 앙크 광선이 노린 자리에 모인다
 	var dirs: Array = [[o, ang, L, 1.0]]
 	if p.up.sundisc > 0:
@@ -271,13 +297,13 @@ func _ankh_fire(g, p) -> void:
 		for j in [-1, 1]:
 			var so := Vector2(p.x + j * SUNDISC.x, p.y - 18.0)
 			dirs.append([so, (meet - so).angle(), (meet - so).length() + 24.0, SUNDISC.side])
-	var f: float = ZENITH.dmg if p.up.zenith > 0 else 1.0
+	var f: float = (ZENITH.dmg if p.up.zenith > 0 else 1.0) * ok
 	for d in dirs:
 		o = d[0]
 		var a: float = d[1]
 		L = d[2]
 		var dir := Vector2.from_angle(a)
-		k.beams.append({"ang": a, "len": L, "w": w * (1.0 if d[3] >= 1.0 else 0.7), "t": 0.0, "ox": o.x - p.x, "oy": o.y - p.y})
+		k.beams.append({"ang": a, "len": L, "w": w * (1.0 if d[3] >= 1.0 else 0.7), "t": 0.0, "ox": o.x - (0.0 if fixed else p.x), "oy": o.y - (0.0 if fixed else p.y), "fixed": fixed})
 		for e in g.foes:
 			if e.dead: continue
 			var rel := Vector2(e.x, e.y) - o
@@ -303,6 +329,30 @@ func _ankh_fire(g, p) -> void:
 					{"hold": CORONA.hold + i * 0.02, "r": -999.0}))
 				k.grains.append(s)
 	_sfx(g, "tick", 0.35)
+
+## 오벨리스크: 저속을 시작한 자리에 세우고, 저마다 앙크 광선을 긋는다
+func _update_obelisks(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if p.up.nefer_obelisk <= 0: return
+	k.obel_cd = max(0.0, k.obel_cd - dt)
+	if p.focus_in and not k.foc and k.obel_cd <= 0.0 and p.firing:
+		k.obel_cd = OBEL.cd
+		if k.obel.size() >= OBEL.n: k.obel.pop_front()
+		k.obel.append({"x": p.x, "y": p.y - 6.0, "t": 0.0, "cd": 0.3})
+		_vfx(g, p, "neferp-gather", p.x, p.y - 10.0, 0.7)
+		_sfx(g, "ready", 0.4)
+	k.foc = p.focus_in
+	for i in range(k.obel.size() - 1, -1, -1):
+		var ob: Dictionary = k.obel[i]
+		ob.t += dt
+		if ob.t >= OBEL.t:
+			k.obel.remove_at(i)
+			continue
+		ob.cd -= dt
+		if ob.cd <= 0.0 and p.firing:
+			ob.cd += ANKH.every * (BRAND.gap_k if p.up.brand >= 2 else 1.0)
+			_ankh_fire(g, p, Vector2(ob.x, ob.y - 22.0), OBEL.k, true)
+		ob.cd = max(ob.cd, 0.0)
 
 ## 진화 백열 낙인: 타는 적에서 불꽃이 터져 둘레 적에게 피해를 주고 작열을 옮긴다
 func _flare(g, p, e) -> void:
@@ -436,11 +486,24 @@ func _ray_hit(g, p, o: Vector2, dir: Vector2, L: float, w: float, dmg: float, hi
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.shown = false
+	# 해시계: 맞았는지는 자기 기체에서 정해 상대에게 알린다
+	if p.up.nefer_dial > 0 and p.local and k.dial_on:
+		_noon(g, p)
+		g.kit_tell(p, ["n"])
 	_vfx(g, p, "neferp-scatter", p.dash_from.x, p.dash_from.y)
 	if p.up.mirage > 0:
 		var m := {"x": p.dash_from.x, "y": p.dash_from.y, "t": MIRAGE.t, "fr": g.player_frame(p)}
 		m.decoy = g.add_decoy(m.x, m.y, MIRAGE.t)
 		k.mirages.append(m)
+
+func on_kit(g, p, d: Array) -> void:
+	if d[0] == "n": _noon(g, p)
+
+## 해시계가 정오에 맞았다
+func _noon(g, p) -> void:
+	p.kit.dial_t = DIAL.t + p.dash_t
+	_vfx(g, p, "neferp-flare", p.dash_from.x, p.dash_from.y - 18.0, 0.4)
+	_sfx(g, "ready", 0.6)
 
 func dash_tick(g, p, kk: float) -> void:
 	if kk >= 0.5 and not p.kit.shown: _appear(g, p)
@@ -479,10 +542,30 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var ah: Dictionary = fxs["neferp-ankh"]
 		var o: Vector2 = _ankh_pos(p)
 		D.fx_frame(c, ah, int(k.ankh.t * ah.fps), o.x, o.y - 2.0, 0.75)
+	# 오벨리스크: 땅에서 솟은 뾰족한 금빛 돌기둥, 꼭대기에 앙크. 사라지기 직전 깜빡인다
+	for ob in k.obel:
+		if OBEL.t - ob.t < 1.0 and int(g.time * 14.0) % 2 == 0: continue
+		var up: float = clamp(ob.t / 0.25, 0.0, 1.0)
+		var bx: float = ob.x
+		var by: float = ob.y + 12.0
+		var h: float = 30.0 * up
+		c.draw_colored_polygon(PackedVector2Array([Vector2(bx - 5, by), Vector2(bx - 3, by - h + 4), Vector2(bx, by - h - 1), Vector2(bx + 3, by - h + 4), Vector2(bx + 5, by)]), D.tc(Color(LAPIS, 0.9)))
+		c.draw_polyline(PackedVector2Array([Vector2(bx - 5, by), Vector2(bx - 3, by - h + 4), Vector2(bx, by - h - 1), Vector2(bx + 3, by - h + 4), Vector2(bx + 5, by), Vector2(bx - 5, by)]), D.tc(GOLD), 1.0)
+		for j in 3: D.dot(c, Rect2(bx - 1, by - 6 - j * 6 * up, 2, 2), TURQ, 0.5 + 0.3 * sin(g.time * 5.0 + j))
+		var ah2: Dictionary = fxs["neferp-ankh"]
+		D.fx_frame(c, ah2, D.loop_frame(g, ah2, int(ob.x)), bx, by - h - 5.0, 0.5)
+	# 해시계: 후광 둘레를 도는 바늘. 정오를 가리키는 동안 고리가 밝아진다
+	if p.up.nefer_dial > 0 and not hidden:
+		var dc := Vector2(p.x, p.y - 18.0)
+		var on: float = 1.0 if k.dial_on else 0.0
+		var da: float = UP if k.dial_on else UP + (k.dial / (DIAL.turn - DIAL.win)) * TAU
+		D.ring(c, dc, 14.0, PALE if k.dial_on else GOLD, 0.25 + 0.6 * on, 0.0, TAU, 1.0 + on)
+		D.streak(c, dc + Vector2.from_angle(da) * 6.0, dc + Vector2.from_angle(da) * (14.0 + 3.0 * on), PALE, 0.7 + 0.3 * on, 1.2)
+		if k.dial_t > 0.0: D.ring(c, dc, 10.0, ORANGE, 0.7, UP, UP + TAU * k.dial_t / DIAL.t, 1.5)
 	# 앙크 광선: 지팡이 끝에서 뻗어 빠르게 가늘어진다. 광선 위로 작은 태양 마디가 흘러간다
 	for bm in k.beams:
 		var u: float = bm.t / ANKH.life
-		var o2 := Vector2(p.x + bm.ox, p.y + bm.oy)
+		var o2 := Vector2(bm.ox, bm.oy) if bm.fixed else Vector2(p.x + bm.ox, p.y + bm.oy)
 		var dir := Vector2.from_angle(bm.ang)
 		var grow: float = clamp(bm.t / 0.05, 0.0, 1.0)
 		var tip: Vector2 = o2 + dir * bm.len * grow

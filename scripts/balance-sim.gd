@@ -269,7 +269,7 @@ func _char(id: String):
 func _dps1(id: String, modes: Array, only: String) -> void:
 	var base := {}
 	for mode in modes: base[mode] = _measure(id, mode, [], 1000)
-	var g0 = Run.new(app, [_char(id)], 1000)
+	var g0 = Run.new(app, [_char(id)], 1000, "solo", 0, [], [], false, {"all": true})
 	for u in g0.me.upgrades:
 		if only != "" and not only.split(",").has(u.id): continue
 		if only == "" and (u.get("cat", "atk") != "atk" or str(u.get("branch", "")).begins_with("버스트")): continue
@@ -368,7 +368,7 @@ func _play(p, c: Dictionary, t: float, boss) -> void:
 	if p.kit.has("mom"): c.focus = p.kit.full or p.kit.slide > 0.0
 
 func _measure(id: String, mode: String, picks: Array, seed_: int) -> float:
-		var g = Run.new(app, [_char(id)], seed_)
+		var g = Run.new(app, [_char(id)], seed_, "solo", 0, [], [], false, {"all": true})
 		g.god = true
 		var p = g.me
 		for pid in picks: g.apply_upgrade(p, pid)

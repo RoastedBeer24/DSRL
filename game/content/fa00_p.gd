@@ -61,6 +61,11 @@ const GHOST := {"every": 2, "dmg": 7.0}                             # 잔상 사
 const ACCEL := {"cd": 0.8, "r": 8.0, "t": 1.5, "rate": 0.6}          # 가속 회로
 const EVO := {"need": 8, "r": 30.0, "k": 0.5, "msl": 1.08}         # 진화 '소이 표지': 표지 need 개면 불이 붙고(이 불에는 잔열 2단계 미사일 배율 대신 msl), 포격이 둘레 r 에 k 배로 번진다
 
+# 상점 카드 (deck.gd). '관성 미사일': 미사일 피해가 쏘는 순간 기체의 빠르기에 따라 lo 배(멈춤)에서 hi 배(보통 이동 빠르기)까지.
+# '급제동': 저속으로 대시하면 멈추는 순간 life 초짜리 정밀 빔 (모두 맞으면 피해 dmg) (임시값)
+const INERTIA := {"lo": 0.85, "hi": 1.3, "ease": 8.0}
+const BRAKE := {"dmg": [20.0, 32.0], "life": 0.2, "w": 6.0}
+
 var stats := {"speed": 160.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완료. 피해 경미. ……다음 지시는, 본 기체가 정합니다.\"", "lose": "\"기능 저하. 재기동까지 대기합니다.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -78,9 +83,9 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "cluster", "branch": "기본 · 변형", "cat": "atk", "name": "확산 탄두", "max": 1, "excl": ["heavy"],
+		{"id": "cluster", "branch": "기본 · 변형", "cat": "atk", "name": "확산 탄두", "max": 1, "excl": ["heavy", "fa00_inertia"],
 			"desc": func(_lv): return "미사일이 터지며 둘레(반지름 %d)의 적 모두에게 %.1f 피해를 더 준다." % [CLUSTER.r, CLUSTER.dmg]},
-		{"id": "heavy", "branch": "기본 · 변형", "cat": "atk", "name": "중탄두", "max": 1, "excl": ["cluster"],
+		{"id": "heavy", "branch": "기본 · 변형", "cat": "atk", "name": "중탄두", "max": 1, "excl": ["cluster", "fa00_inertia"],
 			"desc": func(_lv): return "미사일 대신 %.2f초마다 큰 미사일(피해 %d). 맞으면 크게 터진다(둘레 %d)." % [HEAVY.gap, HEAVY.dmg, HEAVY.blast]},
 		{"id": "tagging", "branch": "기본", "cat": "atk", "name": "표적 지정", "max": 2,
 			"desc": func(lv): return "미사일이 맞은 적에 표지가 쌓인다(최대 %d). 정밀 빔이 표지 하나마다 +%d%% 세진다." % [TAG.max, roundi(TAG.per * 100.0)] if lv == 1 \
@@ -112,11 +117,21 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "표지가 %d개 쌓인 적은 미사일만으로도 불이 붙는다(잔열). 포격이 둘레 적에게도 번진다(%d%%)." % [EVO.need, roundi(EVO.k * 100.0)]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "fa00_inertia", "branch": "기본 · 변형", "cat": "atk", "name": "관성 미사일", "max": 1, "excl": ["cluster", "heavy"],
+			"desc": func(_lv): return "미사일이 쏘는 순간의 이동 빠르기를 물려받는다. 빠르게 움직이면 피해 +%d%%, 멈춰 있으면 -%d%%." % [roundi((INERTIA.hi - 1.0) * 100.0), roundi((1.0 - INERTIA.lo) * 100.0)]},
+		{"id": "fa00_brake", "branch": "대시", "cat": "atk", "name": "급제동", "max": 2,
+			"desc": func(lv): return "저속으로 대시하면 멈추는 순간 예고선 없이 정밀 빔이 나간다(피해 %d)." % BRAKE.dmg[lv - 1]},
+	]
+
 ## 런 시작 때 한 번. 상태는 전부 p.kit 에 둔다 (같은 캐릭터를 둘이 골라도 섞이지 않게)
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "shot_n": 0, "msls": [], "sn": _sniper(), "sn2": _sniper(), "oc": 0, "tags": {}, "burns": {}, "strikes": [],
 		"ghosts": [], "gk": 0.0, "gn": 0, "cab": 0.0, "bands": [], "accel_t": 0.0, "bst": {}, "ret": 0, "wing_t": 0.0, "wing_cd": 0.0,
-		"wing_i": 0, "esc": [], "esc_n": 0, "rays": []}
+		"wing_i": 0, "esc": [], "esc_n": 0, "rays": [], "brk": false, "brake": false,
+		"mv": 0.0, "at": Vector2(p.x, p.y)}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_msl = func(c, s):
@@ -191,7 +206,10 @@ func _fire_main(g, p, dt: float) -> void:
 			"max": 330.0, "turn_hot": 6.0, "ignite": 0.14, "trail_len": 6})
 	else:
 		# 세 발마다 튀는 각을 조금씩 달리해 줄기 두 가닥으로 굳지 않게 한다
-		_missile(g, p, p.x + sd * 7.0, p.y - 6.0, UP + sd * kick * [0.75, 1.0, 1.2][k.shot_n % 3])
+		var o := {}
+		if p.up.fa00_inertia > 0:
+			o = {"dmg": MSL.dmg * lerpf(INERTIA.lo, INERTIA.hi, k.mv), "sc": lerpf(1.1, 1.5, k.mv), "sp0": MSL.sp0 * lerpf(1.0, 1.6, k.mv)}
+		_missile(g, p, p.x + sd * 7.0, p.y - 6.0, UP + sd * kick * [0.75, 1.0, 1.2][k.shot_n % 3], o)
 		k.shot_n += 1
 
 # ══ 보조: 정밀 빔 (저속 중)
@@ -367,6 +385,10 @@ func update(g, p, dt: float) -> void:
 	for gh in k.ghosts: gh.t += dt
 	k.ghosts = k.ghosts.filter(func(gh): return gh.t < SANDE.life)
 	_update_missiles(g, p, dt)
+	# 관성 미사일: 이동 빠르기 (자리가 바뀐 만큼으로 재서 상대 기체도 같게 센다). 저속 이동은 절반이 안 된다
+	var now := Vector2(p.x, p.y)
+	k.mv = lerpf(k.mv, clampf(now.distance_to(k.at) / maxf(dt, 0.001) / stats.speed, 0.0, 1.0), minf(1.0, dt * INERTIA.ease))
+	k.at = now
 	_fire_main(g, p, dt)
 	_update_snipe(g, p, dt)
 	_update_marks(g, p, dt)
@@ -586,6 +608,7 @@ func _draw_drone_shot(c: CanvasItem, g, p, s: Dictionary) -> void:
 # ══ 대시: 잔상 돌진
 ## 도착점: 그 순간의 이동 빠르기에 비례한 거리 (평소 그대로, 저속이면 짧게, 가속 구역·빠르기가 오른 상태면 멀리)
 func dash_target(_g, p, to: Vector2) -> Vector2:
+	p.kit.brk = p.focus_in
 	var sp: float = (p.def.stats.focus_speed if p.focus_in else p.def.stats.speed) * p.zone_sp   # focus_in 은 직전 갱신의 저속 여부
 	var k: float = clampf(sp / DASH_SP.base, DASH_SP.lo, DASH_SP.hi)
 	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * k if to != p.dash_from else to
@@ -595,6 +618,9 @@ func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.gk = 0.0
 	k.gn = 0
+	# 급제동: 저속 대시인지는 자기 기체에서만 안다 (dash_target). 상대에게는 kit_tell 로
+	k.brake = p.local and k.brk and p.up.fa00_brake > 0
+	if k.brake: g.kit_tell(p, ["brk"])
 	_ghost(g, p, 0.0)
 	g.add_fx("fa00p-glitch", p.dash_from.x, p.dash_from.y, p.fx)
 	if p.local:
@@ -618,6 +644,21 @@ func dash_tick(g, p, kk: float) -> void:
 func on_dash_end(g, p) -> void:
 	_ghost(g, p, 1.0)
 	if p.up.accel >= 2: p.kit.accel_t = ACCEL.t
+	if p.kit.brake: _brake(g, p)
+
+## 상대가 알린 일: 저속으로 대시했다
+func on_kit(_g, p, d: Array) -> void:
+	if d[0] == "brk": p.kit.brake = true
+
+## 급제동: 멈춘 자리에서 곧바로 정밀 빔
+func _brake(g, p) -> void:
+	var k: Dictionary = p.kit
+	k.brake = false
+	var o := Vector2(p.dash_to.x, p.dash_to.y - 18.0)
+	var e = _snipe_target(g, p)
+	k.rays.append({"o": o, "ang": atan2(e.y - o.y, e.x - o.x) if e else UP, "t": 0.0, "life": BRAKE.life, "w": BRAKE.w,
+		"dps": BRAKE.dmg[p.up.fa00_brake - 1] / BRAKE.life, "src": "dash", "clear": false})
+	g.shake = max(g.shake, 0.08)
 
 func _ghost(g, p, kk: float) -> void:
 	var k: Dictionary = p.kit

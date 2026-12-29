@@ -67,8 +67,8 @@ func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	var k: float = clampf(t / 0.4, 0.0, 1.0)
 	ui.dim(0.95 * k)
-	ui.text("다음 구역", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
-	ui.text("어느 하늘로 갈까?", C.W / 2, 50, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
+	ui.text("깊이 %d층" % (g.deep_n + 1) if g.deep_on else "다음 구역", C.W / 2, 22, {"size": "l", "align": "center", "color": Color(1.0, 0.9, 0.6, k)})
+	ui.text("어느 쪽으로 내려갈까?" if g.deep_on else "어느 하늘로 갈까?", C.W / 2, 50, {"size": "s", "align": "center", "color": Color(0.85, 0.78, 0.92, k)})
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var r := _rect(i)

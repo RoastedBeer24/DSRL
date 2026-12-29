@@ -45,6 +45,10 @@ const WFEATHER := {"clear": 6.0, "pull": 0.15}
 const VTRAIL := {"t": 3.0, "w": 10.0, "slow": 0.5, "dps": 20.0}
 # 진화 '월광 사냥' (사냥꾼의 박자 + 만월 시위): 모아 쏜 화살이 적을 꿰뚫을 때마다 깃 화살로 갈라진다. 깃 화살 피해 +k (임시값)
 const EVO := {"n": 3, "dmg": 7.0, "r": 160.0, "feather": 0.25}
+# 상점 카드 (deck.gd). '꺾이는 화살': 모아 쏜 화살이 맞을 때마다 r 안의 다음 적에게 꺾인다(n 번까지). 다른 적이 없으면 sp 로 늦춰 돌아 back 배로 한 번 더.
+# '숨결 잇기': 숨을 맞출 때마다 한 겹(최대 max), 겹마다 화살 피해 +per. keep 초 안에 다음 숨을 맞추지 못하면 사라진다 (임시값)
+const BEND := {"n": 5, "r": 200.0, "turn": 16.0, "back": 0.5, "sp": 420.0, "wait": 0.3}
+const FLOW := {"max": 4, "per": [0.05, 0.08], "keep": 6.0}
 var stats := {"speed": 156.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"……명중이에요. 숲으로 돌아가요.\"", "lose": "\"숨을 고를게요. 다음 화살은 빗나가지 않아요.\""}
 var info := {
@@ -67,9 +71,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "화살이 포물선으로 날아 다른 적에 걸리지 않고 표적 위로 떨어져 둘레 적 모두를 맞힌다."},
 		{"id": "rhythm", "branch": "기본", "cat": "atk", "name": "사냥꾼의 박자", "max": 2,
 			"desc": func(lv): return "네 번째 화살마다 깃 화살: 피해 2배, 적 둘을 꿰뚫는다." + (" 깃 화살이 맞을 때마다 시위가 10% 당겨진다." if lv >= 2 else "")},
-		{"id": "windpath", "branch": "보조 · 변형", "cat": "atk", "name": "바람 길", "max": 1, "excl": ["stake"],
+		{"id": "windpath", "branch": "보조 · 변형", "cat": "atk", "name": "바람 길", "max": 1, "excl": ["stake", "elly_bend"],
 			"desc": func(_lv): return "모아 쏜 화살 뒤에 2초 바람 길. 길에 들어온 화살은 빨라지고 피해 +40%, 하나 더 꿰뚫는다."},
-		{"id": "stake", "branch": "보조 · 변형", "cat": "atk", "name": "말뚝 화살", "max": 1, "excl": ["windpath"],
+		{"id": "stake", "branch": "보조 · 변형", "cat": "atk", "name": "말뚝 화살", "max": 1, "excl": ["windpath", "elly_bend"],
 			"desc": func(_lv): return "모아 쏜 화살이 첫 적에 박혔다가 1.5초 뒤 한 번 더 터진다(둘레 절반). 박힌 적을 화살이 먼저 노린다."},
 		{"id": "fullmoon", "branch": "보조", "cat": "atk", "name": "만월 시위", "max": 2,
 			"desc": func(lv): return "잡아 둔 시위가 더 당겨져 최대 +50%. 만월 화살은 굵고 지나는 길의 탄을 지운다." + (" 맞은 자리마다 바람이 터진다." if lv >= 2 else "")},
@@ -89,10 +93,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "모아 쏜 화살이 꿰뚫을 때마다 깃 화살 %d발(각 %d)로 갈라져 다른 적을 쫓는다. 깃 화살 피해 +%d%%." % [EVO.n, EVO.dmg, EVO.feather * 100]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "elly_bend", "branch": "보조 · 변형", "cat": "atk", "name": "꺾이는 화살", "max": 1, "excl": ["windpath", "stake"],
+			"desc": func(_lv): return "모아 쏜 화살이 맞을 때마다 다음 적에게 꺾인다(%d번까지). 다른 적이 없으면 돌아와 %d%%로 한 번 더 맞힌다." % [BEND.n, roundi(BEND.back * 100.0)]},
+		{"id": "elly_flow", "branch": "기본", "cat": "atk", "name": "숨결 잇기", "max": 2,
+			"desc": func(lv): return "숨을 맞춘 한 발마다 화살 피해 +%d%% (%d번까지 쌓임). 숨을 놓치면 모두 사라진다." % [roundi(FLOW.per[lv - 1] * 100.0), FLOW.max]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "n": 0, "pull": 0.0, "was_focus": false, "rain": 0.0, "rain_cd": 0.0, "rn": 0, "flash": 0.0, "volley": 0, "shots": 0,
 		"vines": {}, "vine_no": {}, "boss_vine": {}, "lobs": [], "arrows": [], "path": {}, "stakes": [], "moon": 0.0, "circle": Vector2.ZERO,
-		"held": 0.0, "wave": 0.0, "sap": {}, "falls": [], "echo": false, "trails": []}
+		"held": 0.0, "wave": 0.0, "sap": {}, "falls": [], "echo": false, "trails": [], "bends": [], "flow": 0, "flow_t": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_arrow = func(c, s): D.fx_rot(c, fxs["elly-arrow"], D.loop_frame(g, fxs["elly-arrow"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
@@ -131,6 +144,7 @@ func init(g, p) -> void:
 			for f in g.foes:
 				if f != e and not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < MOON.splash_r + f.r: g.hurt(f, s.dmg * MOON.splash, p.idx, "sub")
 			if g.fx.size() < 60: g.add_fx("hit", e.x, e.y, p.fx)
+		if s.has("bend"): _bend(g, p, s, e)
 	g.on("kill", func(e, _o = null):
 		k.vines.erase(e.id); k.vine_no.erase(e.id); k.boss_vine.erase(e.id))
 
@@ -151,6 +165,31 @@ func _evo_split(g, p, s: Dictionary, e) -> void:
 		if tgt != e: o.skip = {e.id: true}
 		g.add_shot(_arrow(g, p, s.x, s.y, a, o))
 	if g.fx.size() < 60: g.add_fx("hit", s.x, s.y, p.fx)
+
+## 꺾이는 화살: 맞은 자리에서 가장 가까운 다른 적에게 꺾인다. 없으면 잠깐 지나쳤다가 돌아서 같은 적을 한 번 더 (돌아온 뒤에는 끝)
+func _bend(g, p, s: Dictionary, e) -> void:
+	s.bend -= 1
+	if s.has("back") or s.bend < 0:
+		s.pen = 0
+		return
+	var skip: Dictionary = s.get("skip", {})
+	var nx = null
+	var bd: float = BEND.r
+	for f in g.foes:
+		if f.dead or f == e or f.y < -4.0 or skip.has(f.id): continue
+		var d: float = Vector2(f.x - s.x, f.y - s.y).length()
+		if d < bd:
+			bd = d
+			nx = f
+	s.turn = BEND.turn
+	if nx != null:
+		s.lock = nx.id
+		s.ang = atan2(nx.y - s.y, nx.x - s.x)
+		return
+	s.lock = e.id
+	s.sp = BEND.sp
+	s.back = true
+	p.kit.bends.append({"s": s, "t": BEND.wait})
 
 func _arrow(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	var k: Dictionary = p.kit
@@ -178,6 +217,9 @@ func _release(g, p, pw: float, breath := false) -> void:
 	k.moon = 0.0
 	k.flash = 0.15
 	var o := {}
+	if p.up.elly_flow > 0:
+		k.flow = mini(FLOW.max, k.flow + 1) if breath else 0
+		k.flow_t = FLOW.keep
 	if breath:
 		k.wave = 0.3
 		o = {"mod": Color(1.5, 1.4, 0.8), "breath": true}
@@ -199,6 +241,9 @@ func _bolt(g, p, at: Vector2, ang: float, dmg: float, pw: float, o := {}) -> voi
 		s.r = 9.0
 		if pw >= 1.0 + MOON.max - 0.001: s.clear = 8.0
 	if o.has("breath"): s.sc *= 1.2
+	if p.up.elly_bend > 0:
+		s.bend = BEND.n
+		s.life = 2.5
 	s.merge(o, true)
 	g.add_shot(s)
 
@@ -215,6 +260,9 @@ func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.flash = max(0.0, k.flash - dt)
 	k.wave = max(0.0, k.wave - dt)
+	if k.flow > 0:
+		k.flow_t -= dt
+		if k.flow_t <= 0.0: k.flow = 0
 	# 기본 공격: 화살 (변형: 곡사). 네 번째마다 깃 화살
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
@@ -224,6 +272,7 @@ func update(g, p, dt: float) -> void:
 		var o := {}
 		if p.up.rhythm > 0 and k.shots % RHYTHM.every == 0:
 			o = {"dmg": ARROW[0] * RHYTHM.k * (1.0 + EVO.feather if p.up.get("evo_elly", 0) > 0 else 1.0), "pen": RHYTHM.pen, "feather": true, "sc": 1.3, "mod": Color(0.8, 1.3, 0.7)}
+		if k.flow > 0: o.dmg = o.get("dmg", ARROW[0]) * (1.0 + FLOW.per[p.up.elly_flow - 1] * k.flow)
 		if p.up.lob > 0: _lob(g, p, o)
 		else:
 			var s := _arrow(g, p, p.x, p.y - 14.0, UP, o)
@@ -277,6 +326,13 @@ func _update_extras(g, p, dt: float) -> void:
 					k.arrow_hit.call(s, f)
 					g.hurt(f, lb.dmg, p.idx, "main")
 			if g.fx.size() < 60: g.add_fx("hit", pos.x, pos.y, p.fx)
+	# 꺾이는 화살: 되돌아서면 같은 적을 다시 맞힐 수 있다
+	for bd in k.bends:
+		bd.t -= dt
+		if bd.t <= 0.0:
+			bd.s.skip = {}
+			bd.s.dmg *= BEND.back
+	k.bends = k.bends.filter(func(bd): return bd.t > 0.0 and not bd.s.dead)
 	k.lobs = k.lobs.filter(func(lb): return lb.t < LOB.t)
 	# 바람 길: 들어온 화살이 한 번 바람을 탄다
 	var path: Dictionary = k.path
@@ -481,6 +537,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var hk: float = clamp(1.0 - k.held / BREATH.win, 0.0, 1.0)
 			D.ring(c, base + Vector2(0, -ln), 4.0 + 10.0 * hk, Color("fff4c0") if hk > 0.0 else LEAF, 1.0 if hk > 0.0 else 0.35, 0.0, TAU, 1.5)
 		if k.moon > 0.0: D.ring(c, base + Vector2(0, -ln), 3.0 + k.moon * 10.0, Color("fff4c0"), 0.8, 0.0, TAU, 1.5)
+	# 숨결 잇기: 이은 숨만큼 어깨에 달빛 점
+	for i in k.flow:
+		D.dot(c, Rect2(roundf(p.x) - 6.0 + i * 4.0, roundf(p.y) + 20.0, 2, 2), Color("fff4c0"), 0.8 * clampf(k.flow_t, 0.2, 1.0))
 	# 돌진 사격: 활을 겨눈 채 달린다 (발밑 잎빛 호)
 	if p.dash_t > 0.0: D.ring(c, Vector2(p.x, p.y + 2.0), 13.0, LEAF, 0.6, PI * 0.15, PI * 0.85, 1.0)
 	if k.flash > 0.0: D.ring(c, Vector2(p.x, p.y - 18.0), 10.0 - k.flash * 30.0, LEAF, k.flash / 0.15, 0.0, TAU, 1.5)

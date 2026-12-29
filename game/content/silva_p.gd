@@ -75,6 +75,12 @@ const BLESS := {"t": 8.0, "k": 0.75, "more": 2}                                 
 const PATH := {"n": 3, "delay": 0.4, "r": 20.0, "dmg": 16.0}                      # 꽃길
 const DANCE := {"r_k": 1.4, "cd": 0.8}                                            # 꽃잎 춤
 const MYC := {"t": 2.0, "r": 26.0, "dps": 12.0, "bind": 0.4, "max": 6}            # 진화 균사밭: 포자가 터진 자리에 남는 덩굴밭 (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 겨우살이: 덩굴 포탑 대신, r 안에 든 적에게 옮겨붙어 t 초(가까이 있으면 다시 채움) 동안 초당 dps. 붙는 순간 덩굴로 묶는다.
+#    (덩굴 포탑 수 + more) 명까지, 붙은 적이 쓰러지면 jump 안의 다른 적에게 남은 시간째 옮겨 간다. gap 초에 한 명씩 붙는다
+const MISTLE := {"r": 150.0, "t": 10.0, "dps": 30.0, "more": 1, "jump": 100.0, "gap": 0.25}
+# 꽃방석: 내려앉은 자리에 t 초 남는다(하나만). 그 위(r)에 서 있는 동안 기본 공격 간격 rate 배
+const BED := {"t": 5.0, "r": 24.0, "rate": 0.8}
 
 var stats := {"speed": 155.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"다들 다친 데는 없지요? 그럼 됐어요. 숲에 들러 쉬었다 가요.\"", "lose": "\"……괜찮아요. 씨앗은 땅에 떨어져야 다시 싹이 튼답니다.\""}
@@ -102,9 +108,9 @@ func upgrades() -> Array:
 		{"id": "thornvine", "branch": "보조", "name": "가시 덩굴", "max": 2, "cat": "atk",
 			"desc": func(lv): return "가시 피해 +%d%%, 가시가 적 %d명을 더 꿰뚫는다." % [roundi((THORN.dmg - 1.0) * 100.0), THORN.pen] if lv == 1 \
 				else "덩굴에 묶는 시간이 %.1f배, 묶인 적은 받는 피해 +%d%%." % [THORN.bind_k, roundi(THORN.vuln * 100.0)]},
-		{"id": "vinewall", "branch": "보조 · 변형", "name": "덩굴 장막", "max": 1, "cat": "atk", "excl": ["flytrap"],
+		{"id": "vinewall", "branch": "보조 · 변형", "name": "덩굴 장막", "max": 1, "cat": "atk", "excl": ["flytrap", "silva_mistle"],
 			"desc": func(_lv): return "덩굴 포탑끼리 실바의 머리 위로 덩굴을 이어 장막을 친다. 닿은 적 탄을 막고(%d개 막으면 %d초 동안 다시 자람), 닿은 적에게 초당 %d." % [WALL.hp, WALL.regrow, WALL.dps]},
-		{"id": "flytrap", "branch": "보조 · 변형", "name": "식충 꽃", "max": 1, "cat": "atk", "excl": ["vinewall"],
+		{"id": "flytrap", "branch": "보조 · 변형", "name": "식충 꽃", "max": 1, "cat": "atk", "excl": ["vinewall", "silva_mistle"],
 			"desc": func(_lv): return "덩굴 포탑이 식충 꽃이 된다. 가시 대신 %.1f초마다 덩굴을 길게 뻗어 적을 문다(피해 %d, 언제나 묶음)." % [TRAP.gap, TRAP.dmg]},
 		{"id": "sprawl", "branch": "보조", "name": "번식", "max": 2, "cat": "atk",
 			"desc": func(lv): return "덩굴 포탑을 %d개 더 둘 수 있다." % SPRAWL.n if lv == 1 \
@@ -127,9 +133,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "포자가 터진 자리에 덩굴밭이 %d초 남는다. 위의 적을 묶고(보스는 느려짐) 초당 %d." % [MYC.t, MYC.dps]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "silva_mistle", "branch": "보조 · 변형", "name": "겨우살이", "max": 1, "cat": "atk", "excl": ["vinewall", "flytrap"],
+			"desc": func(_lv): return "덩굴 포탑 대신, 가까이 간 적 %d명까지 겨우살이가 %d초 붙어 초당 %d. 쓰러지면 옆 적에게 옮는다." % [VINE.max + MISTLE.more, MISTLE.t, MISTLE.dps]},
+		{"id": "silva_bed", "branch": "대시", "name": "꽃방석", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "내려앉은 자리에 꽃방석이 %d초 남는다. 그 위에 서 있는 동안 꽃씨를 %d%% 더 자주 쏜다." % [BED.t, roundi((1.0 / BED.rate - 1.0) * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sum_cd": VINE.first, "vines": [], "vid": 0, "lashes": [], "binds": {}, "spores": {},
-		"petals": [], "wt": {}, "myc": [], "bless_t": 0.0, "wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "pflowers": [], "dtrail_k": 0.0}
+		"petals": [], "wt": {}, "myc": [], "bless_t": 0.0, "wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "pflowers": [], "dtrail_k": 0.0,
+		"mistle": {}, "mis_cd": 0.0, "bed": {}, "on_bed": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 꽃씨: 지나온 길에 연분홍 빛줄기
@@ -270,6 +286,13 @@ func update(g, p, dt: float) -> void:
 	# ── 기본: 꽃씨 (머리의 꽃, 좌우 번갈아). 민들레면 솜털 공, 황금 꽃잎이면 큰 꽃잎 하나
 	var gold: bool = p.up.goldpetal > 0
 	var gap: float = (GOLD.gap if gold else SEED.gap) * p.mods.rate * (BLESS.k if bless else 1.0)
+	# 꽃방석: 위에 서 있으면 더 자주 쏜다
+	k.on_bed = false
+	if not k.bed.is_empty():
+		k.bed.t -= dt
+		k.on_bed = Vector2(p.x, p.y).distance_to(k.bed.at) < BED.r
+		if k.on_bed: gap *= BED.rate
+		if k.bed.t <= 0.0: k.bed = {}
 	k.fire_cd -= dt
 	if not p.firing: k.fire_cd = max(k.fire_cd, 0.0)
 	elif k.fire_cd <= 0.0:
@@ -289,7 +312,8 @@ func update(g, p, dt: float) -> void:
 	_update_spores(g, p, dt)
 	_update_myc(g, p, dt)
 	# ── 보조: 덩굴 포탑
-	_update_vines(g, p, dt)
+	if p.up.silva_mistle > 0: _update_mistle(g, p, dt)
+	else: _update_vines(g, p, dt)
 	_update_lashes(g, p, dt)
 	_update_binds(g, p, dt)
 	if p.up.vinewall > 0: _update_wall(g, p, dt)
@@ -386,6 +410,57 @@ func _update_vines(g, p, dt: float) -> void:
 		if s.dead or not s.get("thorn", false) or s.owner != p.idx: continue
 		var u: float = clamp((s.t - VINE.flat) / (VINE.slow - VINE.flat), 0.0, 1.0)
 		s.dmg = lerp(VINE.near, VINE.far, u) * s.mul
+
+## 겨우살이 (보조 변형): 가까운 적에게 옮겨붙어 빨아들인다 (모습은 양쪽, 피해·묶음은 호스트)
+func _update_mistle(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if not k.vines.is_empty(): k.vines = []   # 도중에 고르면 돋아 있던 포탑은 거둔다
+	var life: float = MISTLE.t + (SPRAWL.life if p.up.sprawl >= 2 else 0.0)
+	var dps: float = MISTLE.dps * (THORN.dmg if p.up.thornvine > 0 else 1.0)
+	var me := Vector2(p.x, p.y)
+	k.mis_cd = max(0.0, k.mis_cd - dt)
+	for eid in k.mistle.keys():
+		if not k.mistle.has(eid): continue
+		var m: Dictionary = k.mistle[eid]
+		var e = m.e
+		if e.dead:
+			k.mistle.erase(eid)
+			# 옆 적에게 옮는다
+			var best = null
+			var bd: float = MISTLE.jump
+			for f in g.foes:
+				if f.dead or f.y < 0.0 or k.mistle.has(f.id): continue
+				var d: float = Vector2(f.x - e.x, f.y - e.y).length()
+				if d < bd:
+					bd = d
+					best = f
+			if best: _attach(g, p, best, m.t)
+			continue
+		m.t -= dt
+		if m.t <= 0.0:
+			k.mistle.erase(eid)
+			_vfx(g, p, "silvap-petals", e.x, e.y, 0.5)
+			continue
+		if me.distance_to(Vector2(e.x, e.y)) < MISTLE.r + e.r: m.t = life
+		g.hurt(e, dps * dt, p.idx, "sub")
+	if k.mis_cd > 0.0 or not p.firing or k.mistle.size() >= _max_vines(p) + MISTLE.more: return
+	var near = null
+	var nd := 9999.0
+	for e in g.foes:
+		if e.dead or e.y < 0.0 or k.mistle.has(e.id) or (e.boss and g.foe_away(e)): continue
+		var d: float = me.distance_to(Vector2(e.x, e.y)) - e.r
+		if d < MISTLE.r and d < nd:
+			nd = d
+			near = e
+	if near:
+		k.mis_cd = MISTLE.gap
+		_attach(g, p, near, life)
+
+func _attach(g, p, e, t: float) -> void:
+	p.kit.mistle[e.id] = {"e": e, "t": t, "t0": g.time}
+	_bind(g, p, e, VINE.bind * (THORN.bind_k if p.up.thornvine >= 2 else 1.0), -1)
+	_vfx(g, p, "silvap-sprout", e.x, e.y + e.r * 0.4, 0.8)
+	_sfx(g, "ready", 0.3, 0.25)
 
 ## 덩굴 포탑 하나가 빈 자리에 돋는다
 func _sprout(g, p) -> void:
@@ -565,6 +640,7 @@ func on_dash_end(g, p) -> void:
 			if b.dead or Vector2(b.x - at.x, b.y - at.y).length() > lr + b.b.r: continue
 			g.dash_dodge(p, b)
 			_to_petal(g, p, b, PINK)
+	if p.up.silva_bed > 0: k.bed = {"at": at, "t": BED.t}
 	if p.up.flowerpath > 0:
 		for i in PATH.n:
 			var q: Vector2 = p.dash_from.lerp(at, (i + 0.5) / PATH.n)
@@ -792,6 +868,28 @@ func draw_under(c: CanvasItem, g, p) -> void:
 				_vine_line(c, g, pts[i - 1], pts[i], 7.0, 1.6, Color(LEAF, 0.85), i * 3, 0.5 + 0.5 * hp)
 			if k.wall_fl > 0.0:
 				for q in pts: D.ring(c, q, 5.0, PALE, k.wall_fl / 0.15, 0.0, TAU, 1.0)
+	# 꽃방석: 내려앉은 자리에 둥글게 깔린 꽃잎. 위에 서 있으면 밝게 핀다
+	if not k.bed.is_empty():
+		var ba: float = clamp(k.bed.t / 0.5, 0.0, 1.0) * (1.0 if k.on_bed else 0.55)
+		var bq: Vector2 = k.bed.at + Vector2(0, 4)
+		c.draw_circle(bq, BED.r, D.tc(Color(PINK, 0.12 * ba)))
+		D.ring(c, bq, BED.r, PALE, 0.5 * ba, 0.0, TAU, 1.0)
+		for i in 12:
+			var bt: float = i * TAU / 12.0 + g.time * 0.25
+			_petal_shape(c, bq + Vector2.from_angle(bt) * (BED.r - 5.0), bt, 4.5, 0.8, PINK if i % 2 == 0 else PALE, 0.8 * ba)
+	# 겨우살이: 적 아랫도리에 둥글게 돋은 잎과 흰 열매. 시들 때가 되면 옅어진다
+	for eid in k.mistle:
+		var mi: Dictionary = k.mistle[eid]
+		if mi.e.dead: continue
+		var ma: float = clamp(mi.t / 1.0, 0.25, 1.0)
+		var mr: float = minf(mi.e.r + 2.0, 26.0)
+		for i in 7:
+			var mt: float = PI * (0.1 + 0.8 * i / 6.0) + sin(g.time * 2.0 + i) * 0.08
+			var mq := Vector2(mi.e.x, mi.e.y) + Vector2.from_angle(mt) * mr
+			_leaf_shape(c, mq, mt + (0.5 if i % 2 == 0 else -0.5), 5.0, ma)
+			if i % 2 == 1:
+				c.draw_circle(mq, 1.6, D.tc(Color(PALE, ma)))
+				D.dot(c, Rect2(mq.x - 0.5, mq.y - 0.5, 1, 1), Color.WHITE, 0.6 * ma)
 	# 균사밭 (진화): 옅은 이끼 바닥과 둘레 덩굴 고리, 돋아난 잎
 	for m in k.myc:
 		var fa: float = clamp(m.t / 0.4, 0.0, 1.0) * clamp((MYC.t - m.t) / 0.2 + 0.3, 0.0, 1.0)

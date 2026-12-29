@@ -60,6 +60,11 @@ const SPANNER := {"r": 24.0, "dmg": 45.0, "tune_r": 60.0, "boost": 3.0}
 const SPRING := {"delay": 1.0, "dmg": 15.0, "clear_r": 8.0, "boom_r": 12.0}
 # 정비 모드: 저속 중 정비하는 거리
 const MAINT_R := 70.0
+# ── 상점 카드 (extras)
+# 대형 포탑: 하나만 둔다. 한 발 피해 k 배, 사거리 range, 수명 life
+const HUGE := {"k": 2.0, "range": 200.0, "life": 7.0}
+# 죄는 리벳: 포탑에서 r 안의 적에게 리벳 피해 +k(단계별)
+const CLAMP := {"r": 90.0, "k": [0.25, 0.45]}
 # 진화 '자력 회로'(자석 리벳 + 구리선 연결): 포탑마다 len 안의 가장 가까운 자석 표지 적에게 구리선을 걸어 초당 dps (임시값)
 const TETHER := {"len": 170.0, "dps": 7.0}
 var stats := {"speed": 155.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
@@ -86,11 +91,11 @@ func upgrades() -> Array:
 		{"id": "gear_rivet", "branch": "기본", "name": "톱니 리벳", "max": 2, "cat": "atk", "excl": ["screw_drill"],
 			"desc": func(lv): return "리벳이 톱니가 되어 적 하나를 꿰뚫는다." if lv == 1 \
 				else "꿰뚫은 톱니가 다음 적에게 세게 휘고, 가는 길의 탄 한 발을 갈아 지운다."},
-		{"id": "copper_wire", "branch": "보조 · 변형", "name": "구리선 연결", "max": 1, "cat": "atk", "excl": ["march_turret"],
+		{"id": "copper_wire", "branch": "보조 · 변형", "name": "구리선 연결", "max": 1, "cat": "atk", "excl": ["march_turret", "neji_big"],
 			"desc": func(_lv): return "%d 안의 포탑끼리 구리선으로 잇는다. 선에 닿은 적 초당 %d." % [WIRE.len, WIRE.dps]},
 		{"id": "mortar_turret", "branch": "보조 · 변형", "name": "박격 포탑", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "포탑이 %.1f초마다 조금 더 멀리 곡사 포탄. 떨어져 반경 %d 폭발, 피해 %d." % [MORTAR.gap, MORTAR.r, MORTAR.dmg]},
-		{"id": "march_turret", "branch": "보조 · 변형", "name": "행군 포탑", "max": 1, "cat": "atk", "excl": ["copper_wire"],
+		{"id": "march_turret", "branch": "보조 · 변형", "name": "행군 포탑", "max": 1, "cat": "atk", "excl": ["copper_wire", "neji_big"],
 			"desc": func(_lv): return "포탑이 네지 뒤를 줄지어 따라오며 멀리까지 쏜다. 쳐 보낼 수는 없다. 수명 %d초, 한 발 %.1f." % [MARCH.life, MARCH.dmg]},
 		{"id": "recover", "branch": "보조", "name": "회수 정비", "max": 2, "cat": "util", "excl": ["maint_mode"],
 			"desc": func(lv): return "저속 중 포탑에 닿으면 회수. 남은 1초당 버스트 게이지 +%d." % RECOVER.gauge if lv == 1 \
@@ -112,6 +117,15 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "포탑마다 가까운 자석 표지 적에게 구리선을 건다. 선에 닿은 적 초당 %d." % TETHER.dps},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "neji_big", "branch": "보조 · 변형", "name": "대형 포탑", "max": 1, "cat": "atk", "excl": ["copper_wire", "march_turret"],
+			"desc": func(_lv): return "포탑을 하나만 둔다. 대신 %.1f배 세고 더 멀리 쏜다. 태엽이 풀리기 전에 쳐 보내야 다시 감긴다." % HUGE.k},
+		{"id": "neji_clamp", "branch": "기본", "name": "죄는 리벳", "max": 2, "cat": "atk",
+			"desc": func(lv): return "포탑 곁(%d 안)에 있는 적은 리벳 피해 +%d%%." % [CLAMP.r, roundi(CLAMP.k[lv - 1] * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "turrets": [], "walk": 0.0, "last": Vector2(p.x, p.y), "salvo": 0.0, "n": 0,
 		"mag": {}, "drills": [], "gears": [], "wires": [], "shells": [], "big": {}, "fly": [], "springs": [], "swing": 0.0, "swing_dir": Vector2.UP}
@@ -125,6 +139,10 @@ func init(g, p) -> void:
 		D.ring(c, Vector2(s.x, s.y), 4.0, GREEN, 0.6, g.time * 12.0, g.time * 12.0 + PI * 1.4, 1.0)
 	# 리벳 명중: 자석 표지와 드릴
 	k.rivet_hit = func(s, e):
+		# 죄는 리벳: 포탑 곁의 적에게 더 세다 (드릴로 박힌 뒤의 피해도)
+		if p.up.neji_clamp > 0 and k.turrets.any(func(t): return Vector2(t.x - e.x, t.y - e.y).length() < CLAMP.r + e.r):
+			s.clamp = 1.0 + CLAMP.k[p.up.neji_clamp - 1]
+			s.dmg *= s.clamp
 		if p.up.magnet_rivet > 0: k.mag[e.id] = g.time + MAG.t
 		if p.up.screw_drill > 0: _drill(g, p, s, e)
 	# 큰 포탄·스프링: 맞은 자리 둘레도 터진다
@@ -140,11 +158,17 @@ func _place(g, p, x: float, y: float, life := -1.0) -> void:
 	var k: Dictionary = p.kit
 	var tl: Array = k.turrets
 	var march: bool = p.up.march_turret > 0 and life < 0.0
-	if tl.size() >= _max_turrets(p) and life < 0.0:
+	var huge: bool = p.up.neji_big > 0 and life < 0.0
+	if huge:     # 대형 포탑은 하나뿐 (버스트로 펼친 포탑은 세지 않는다)
+		for t in tl:
+			if t.huge: k.fly.append({"x": t.x, "y": t.y, "t": 0.0})
+		k.turrets = tl.filter(func(t): return not t.huge)
+		tl = k.turrets
+	elif tl.size() >= _max_turrets(p) and life < 0.0:
 		var old = tl.pop_front()
 		k.fly.append({"x": old.x, "y": old.y, "t": 0.0})
-	var lf: float = life if life > 0.0 else (MARCH.life if march else TURRET_LIFE)
-	tl.append({"x": x, "y": y, "t": 0.0, "life": lf, "cd": 0.2, "boost": 0.0, "march": march, "tuned": false, "idle": false, "send": 0.0, "wait": 0.0, "dir": Vector2.UP})
+	var lf: float = life if life > 0.0 else (MARCH.life if march else (HUGE.life if huge else TURRET_LIFE))
+	tl.append({"x": x, "y": y, "t": 0.0, "life": lf, "cd": 0.2, "boost": 0.0, "march": march, "huge": huge, "tuned": false, "idle": false, "send": 0.0, "wait": 0.0, "dir": Vector2.UP})
 	g.add_fx("pop", x, y, p.fx)
 
 ## 포탑 하나를 쳐 보낸다. 태엽이 새로 감기고, 가장 새 포탑이 된다(다음 설치 때 밀려나지 않게)
@@ -222,7 +246,7 @@ func _fly_turret(g, p, t: Dictionary, dt: float) -> void:
 ## 나사 드릴: 리벳이 적에 박힌다. 한 적에 DRILL.n 개가 모이면 조여서 한꺼번에 터진다 (남은 지속 피해도 함께)
 func _drill(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
-	k.drills.append({"id": e.id, "t": DRILL.t, "ox": s.x - e.x, "oy": s.y - e.y, "a": s.ang})
+	k.drills.append({"id": e.id, "t": DRILL.t, "ox": s.x - e.x, "oy": s.y - e.y, "a": s.ang, "k": s.get("clamp", 1.0)})
 	var mine: Array = k.drills.filter(func(d): return d.id == e.id and d.t > 0.0)
 	if mine.size() < DRILL.n: return
 	var left := 0.0
@@ -248,6 +272,7 @@ func _turret_target(g, p, t: Dictionary):
 ## 포탑의 사거리. 일제 사격 중과 행군 포탑은 멀리까지, 박격 포탑은 조금 더 멀리
 func _reach(p, t: Dictionary) -> float:
 	if t.march or p.kit.salvo > 0.0: return MARCH.range
+	if t.huge: return HUGE.range
 	return MORTAR.range if p.up.mortar_turret > 0 else TURRET_RANGE
 
 func _fire_turret(g, p, t: Dictionary) -> bool:
@@ -257,7 +282,7 @@ func _fire_turret(g, p, t: Dictionary) -> bool:
 	if t.idle: return false      # 사거리 안에 적이 없으면 쉰다
 	var src := "burst" if k.salvo > 0.0 else "sub"
 	var marked: bool = p.up.magnet_rivet > 0 and k.mag.get(tgt.id, 0.0) >= g.time
-	var mul: float = MAG.mul if marked else 1.0
+	var mul: float = (MAG.mul if marked else 1.0) * (HUGE.k if t.huge else 1.0)
 	if p.up.mortar_turret > 0:
 		# 곡사 포탄: 쏜 순간 적의 자리로 날아가 떨어지며 터진다
 		k.shells.append({"x0": t.x, "y0": t.y - 4.0, "x1": tgt.x, "y1": tgt.y, "t": 0.0, "dmg": MORTAR.dmg * mul, "src": src})
@@ -266,6 +291,7 @@ func _fire_turret(g, p, t: Dictionary) -> bool:
 	k.n += 1
 	var s := {"x": t.x, "y": t.y - 4.0, "ang": a, "sp": 420.0, "dmg": (MARCH.dmg if t.march else TURRET_DMG) * mul, "r": 3.5,
 		"seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot, "src": src}
+	if t.huge: s.sc = 1.8; s.r = 5.0
 	if marked:
 		s.lock = tgt.id; s.turn = MAG.turn; s.range = 400.0
 	if k.salvo > 0.0 and p.up.overclock > 0: s.clear = 5.0
@@ -292,7 +318,7 @@ func update(g, p, dt: float) -> void:
 			var o: float = i - 0.5
 			var s := {"x": p.x + o * 6.0, "y": p.y - 14.0, "ang": UP + o * 0.03, "sp": 480.0, "turn": 2.0, "range": 420.0,
 				"dmg": DRILL.hit if drill else RIVET_DMG, "r": 3.5, "seed": k.n % 4, "owner": p.idx, "draw": k.draw_shot, "src": "main"}
-			if p.up.magnet_rivet > 0 or drill: s.on_hit = k.rivet_hit
+			if p.up.magnet_rivet > 0 or p.up.neji_clamp > 0 or drill: s.on_hit = k.rivet_hit
 			if gear > 0:
 				s.pen = 1; s.gear = true; s.sc = 1.3
 				if gear >= 2:
@@ -318,7 +344,7 @@ func update(g, p, dt: float) -> void:
 			d.t = 0.0
 			continue
 		d.t -= dt
-		g.hurt(e, DRILL.dps * dt, p.idx, "main")
+		g.hurt(e, DRILL.dps * d.k * dt, p.idx, "main")
 	k.drills = k.drills.filter(func(d): return d.t > 0.0)
 	# 포탑 설치: 저속이 아닐 때 움직인 거리가 쌓이면 지나간 자리에 놓는다
 	var here := Vector2(p.x, p.y)
@@ -326,7 +352,9 @@ func update(g, p, dt: float) -> void:
 	k.last = here
 	if k.walk >= TURRET_STEP:
 		k.walk = 0.0
-		_place(g, p, p.x, p.y + 6.0)
+		# 대형 포탑은 서 있는 동안 새로 놓지 않는다. 사라지면 바로 그 자리에 다시
+		if p.up.neji_big > 0 and k.turrets.any(func(t): return t.huge): k.walk = TURRET_STEP
+		else: _place(g, p, p.x, p.y + 6.0)
 	# 포탑: 가까운 적을 쏜다. 일제 사격 중에는 쉬지 않고 쏜다
 	var gap: float = (MORTAR.gap if p.up.mortar_turret > 0 else TURRET_GAP) * (SALVO_RATE if k.salvo > 0.0 else 1.0)
 	var lead := Vector2(p.x, p.y + 8.0)
@@ -503,11 +531,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		# 태엽이 거의 풀리면 깜빡인다
 		var left: float = t.life - t.t
 		if left < 1.0 and int(g.time * 12.0) % 2 == 0: continue
-		D.fx_frame(c, tf, D.loop_frame(g, tf, int(t.x) % 5), t.x, t.y, 1.0, Color(0.62, 0.62, 0.7) if t.idle else Color.WHITE)
+		D.fx_frame(c, tf, D.loop_frame(g, tf, int(t.x) % 5), t.x, t.y, 1.6 if t.huge else 1.0, Color(0.62, 0.62, 0.7) if t.idle else Color.WHITE)
 		# 남은 태엽의 호. 쏠 적이 없으면 흐리고, 두 배로 쏘는 동안은 반짝인다. 지금 대시하면 칠 수 있는 포탑은 구릿빛
 		var near: bool = p.local and not t.march and p.dash_cd <= 0.0 and tp.distance_to(Vector2(p.x, p.y)) < (SPANNER.tune_r if p.up.spanner > 0 else KICK.r)
 		var ak: float = 0.5 + 0.3 * sin(g.time * 14.0) if t.boost > 0.0 or t.tuned else (0.9 if near else (0.25 if t.idle else 0.5))
-		D.ring(c, tp, 9.0, COPPER if near else GREEN, ak, UP, UP + TAU * clamp(left / t.life, 0.0, 1.0), 1.0)
+		D.ring(c, tp, 14.0 if t.huge else 9.0, COPPER if near else GREEN, ak, UP, UP + TAU * clamp(left / t.life, 0.0, 1.0), 1.0)
 		if t.tuned: D.streak(c, Vector2(p.x, p.y), Vector2(t.x, t.y), GREEN, 0.25, 1.0)
 	# 회수·합체로 빨려 드는 포탑
 	for f in k.fly:

@@ -90,6 +90,22 @@ main.gd (Control, 창 전체)
 - **유물(지속 효과):** `game/content/relics.gd`. 카드의 `apply` 에서 `R.add(p, {kind, ...})` 로 `p.relics` 에 붙인다. run.gd 가 `Relics.update`(매 프레임, 양쪽), `Relics.after_hurt`(호스트, 적이 맞을 때), `Relics.dash_end` 를 부르고, `Relics.init` 이 처치·대시·버스트·피격·결계 사건을 잇는다. 그리기는 draw.gd 의 `Relics.draw`. 피해와 적에게 거는 상태는 `g.auth` 일 때만 계산하고, 탄은 플레이어 탄이라 양쪽이 같은 규칙으로 쏜다. 피해 출처는 "relic". 종류: orbit·volley·drone·onhit·chain·killburst·killshard·heartkill·dashtrail·dashnova·dashshot·graze·hitguard·mark·execute·aura·mine·refund·vulnsub·hunt·counter·gust·bx(보스 카드의 고유 기술). `after_hurt` 는 들어간 피해(dmg)와 배율 전 피해(base)를 받는다. 바닥에 까는 그림은 `draw_under` 가 적 아래에 그린다.
 - 측정: `balance-sim.gd -- <캐릭터> 1 relic [카드 id 일부,...]` 이 보스 카드·진화를 하나씩(진화는 재료 최대 포함) 고른 화력과 제시 여부를 찍는다. 전부 재면 오래 걸리니 카드를 나눠 돌린다.
 
+## 카드 구성·상점 카드
+
+- `content/deck.gd` 가 규칙이다. 구성은 **바꿈표** `{기본 카드 id: 끼운 상점 카드 id}` 라 카드 수와 갈래 비율이 저절로 지켜진다. 저장은 `save.d.decks[캐릭터 id, 둘째 방식은 id#2]`, 산 카드는 `save.d.cards_own`.
+- 상점 카드의 정의: 전용은 캐릭터 스크립트의 `extras()`, 공용은 `content/upgrades.gd` 의 `extras()`. **id 는 온 게임에서 하나뿐**이어야 한다(산 카드를 id 로 적는다).
+- 판에 나올 카드는 `Run._init` 이 `Deck.pool` 로 고른다. 코옵은 시작 신호의 `decks`(두 사람의 바꿈표), 시험장은 모두, 보스 맡기는 기본. `p.up` 에는 안 나오는 카드도 0 으로 들어 있다.
+- 공용 조건 카드의 배율은 `p.mods` 에 두고 `run.gd` `_cond()` 가 피해에 곱한다. 무결은 `_flaw()`, 두 걸음은 `dash_wait()`.
+- 화면: 상점 `scenes/shop_cards.gd`, 구성 `scenes/deck.gd`. 목록 넘기기는 `core/scroller.gd`.
+- 점검: `scripts/deck-check.gd`(자리·갈래·id·공용 조건, 상점 카드를 다 달고 굴리기), 화력은 `balance-sim … dps1 <손놀림> <카드 id>`.
+
+## 더 깊은 균열
+
+- `play.gd` `_finish()` 가 후일담 뒤 `_settle()`(정산. 한 번만)을 하고 `scenes/deeper.gd` 를 연다. 마치면 `close_run()` 이 결과 화면으로 간다. 코옵에서 마침은 사건 `dq`.
+- 내려가면 `run.gd` `deep_on` 이 켜지고 `next_zone()` 이 `deep_n` 을 올린다. `zone` 은 마지막 일반 구역 값(최종보스 층은 최종 구역 값)에 머문다. 체력은 `deep_hp()`, 탄 속도는 `_deep_layer()` 가 `dep.bspd` 에 얹고, 패턴 강화는 `deep()` 이 정한다. 게스트는 `z` 사건의 다섯째 값으로 층을 안다.
+- 층을 돌파할 때마다 `_deep_gain()` 이 차원석과 `save.d.deep` 을 바로 적는다.
+- 난이도 재기: `scripts/deeper-sim.gd -- <캐릭터> <씨앗 수>`.
+
 ## 편의·연출 (play.gd 중심)
 
 - **첫 플레이 안내:** `game/scenes/tutorial.gd`. 혼자 하는 일반 판(러시·연습·`/tb` 아님)에서 `save.d.tut_done` 이 거짓이면 play.gd 가 만든다. 이동 → 저속 → 대시 → 공격 → 버스트 → 강화 순서, 안내 중에는 웨이브 시간(`g.pt`)을 붙잡는다. 설정 > 기타 '첫 플레이 안내 다시 보기'.
@@ -196,6 +212,7 @@ main.gd (Control, 창 전체)
 | 웨이브 배치 | `game/content/waves.gd` — `COMMON`(공용)·`ZONE`(구역 전용 [앞, 뒤]) 이름 목록과 `units(이름, rng, 구역)` 이 주는 적 목록 `{t, e, x, y, m, v, …}`. 움직임은 `game/run/wavemove.gd` 의 `step`(적이 산 시간 `q` 의 함수). `run.gd` 의 `spawner` 가 시간 순서로 `_spawn_unit` 을 부른다. 움직임은 호스트만 계산하고 게스트는 스냅샷 자리를 받는다. 새 배치는 `units` 에 한 갈래를 넣고 목록에 이름을 적는다. 확인: 시험 호출 `wave-<이름>`, `scripts/wave-sim.gd` |
 | 구역 환경 기믹 | `game/content/envs.gd` — 상태 `g.env`, 수치 `C.ENV`(보스전은 `C.ENV_BOSS` 를 덮어쓴다. 켜질 때 `g.env.ks[기믹]` 에 합쳐 둔다). 구역마다 `SIDE` 의 [이득, 손해]가 차례로 나온다(`_turn`). 지금 구역은 `_want` 가 보스 상태·페이즈·`g.dim_id` 로 정한다(양쪽이 같은 답). 손해가 쉬는 때는 `_harm`(`REST` 와 보스 정의의 `sand`·`dark`·`lava`, 보스의 광선). 기체의 움직임을 바꾸는 것(거미줄·밀물·얼음길)은 `ctrl`(각자 자기 기체), 봇이 볼 위험은 `danger`. 끄려면 `g.no_env`(도감 미리보기). 호스트가 물건을 내고(`_new` → 사건 `vs`) 닿음·깨짐을 정한다(`_ev` → 사건 `ve`, `apply` 가 양쪽에서 처리). 물건의 움직임, 옆바람(`g.env_wind`), 탄이 느려지는 자리(`g.env_slow`), 기체를 끄는 자리(`g.env_pull`)는 양쪽이 같은 식으로 계산한다. 쏘아 맞히는 주머니는 적(`FOES`, `"env": true`)이지만 `foes_clear()`·처치 보상에서 빠진다(유도는 웨이브에서만 노린다). 그림은 `env-*`·`strip-draft`·`strip-updraft`·`strip-veil`·`strip-ice`. 시험 호출 `zone-<구역 id>`, `env-<기믹>`(하나를 바로 낸다), `envtouch`. 구역끼리 난이도는 `DSRL_REACT=0.3 scripts/wave-sim.gd`(서툰 봇)로 견준다 |
 | 웨이브 측정 | `scripts/wave-sim.gd -- zone <캐릭터> <시드 수> <구역 0~2> [세계 id,…]` 웨이브만 통째로, `-- one …` 배치 하나씩 (체력 합·시간·맞은 수) |
+| 코옵 점검 | `scripts/coop-check.gd` — 방장과 게스트의 런을 한 프로그램에서 이어 모든 캐릭터를 양쪽 자리에 앉히고 카드를 다 달아 돌린다. 인자 0~3 으로 네 몫을 동시에 돌리면 30초쯤. "어긋남 0" 이고 스크립트 오류가 없어야 한다 |
 | 밸런스 측정 | `scripts/balance-sim.gd` — 화면 없이 런을 끝까지 돌린다 (탄을 피하는 봇, 무작위 강화). `godot --headless --path . -s scripts/balance-sim.gd -- <캐릭터 id,… 또는 all> <시드 수> [dash\|dps\|dpsmax\|dps6\|dps1]`. 인자가 없으면 런을 끝까지 돌려 보스별 시간을 찍는다. `dash` 는 대시로 탄을 뚫고 다녀 게이지를 재고, `dps` 는 강화 없이 보스 밑에서 20초 화력을 잰다(멀리·가까이·좌우로 흔들며). `dpsmax` 는 강화를 다 모은 상태로, `dps6` 은 무작위 6장(한 런 분량)을 고른 상태로, `dps1` 은 공격 카드 하나씩 최대 단계로 기본과 비교한다. 마무리·기세·대시·저속 카드는 이 측정에 잡히지 않는다. 캐릭터마다 사람이 할 법한 자리는 `game/run/bot.gd` 의 `STYLE`. `audit` 는 보스 페이즈마다 회피 봇이 맞은 수·궁지·기습·탄 수를 찍는다 |
 | 플레이어 탄의 피해 | `pierce` 는 적과 겹친 동안 **초당** `dmg`, `pen` 은 적마다 한 번씩 `dmg` (꿰뚫는 수). 빠르게 지나가는 꿰뚫는 탄은 `pen` 을 쓴다 |
 | 페이즈별 브금 | 보스 정의 `"music_phase": {페이즈: "곡"}` → `play.gd` 의 bossShift |

@@ -8,6 +8,7 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Loot = preload("res://game/content/loot.gd")
 const Run = preload("res://game/run/run.gd")
+const Deck = preload("res://game/content/deck.gd")
 const Shop = preload("res://game/content/shop.gd")
 
 const FACE := Rect2(64, 30, 128, 128)
@@ -47,8 +48,8 @@ func _init(a) -> void:
 
 func _load() -> void:
 	memo.char = ch.id
-	var own: Array = _def_ch().upgrades()
-	var com: Array = Content.common_upgrades().filter(func(u): return not u.get("instant", false))
+	var own: Array = _def_ch().upgrades() + Deck.own_extras(_def_ch())
+	var com: Array = (Content.common_upgrades() + Deck.common_extras()).filter(func(u): return not u.get("instant", false))
 	var plain := func(u): return not u.has("evo")
 	var evo := func(u): return u.has("evo")
 	lists = [own.filter(plain), com.filter(plain), own.filter(evo) + com.filter(evo), Loot.list()]
@@ -94,6 +95,16 @@ func _put(u: Dictionary, n: int) -> void:
 	# 재료가 모자라게 된 진화는 빠진다
 	for v in lists[2]:
 		if lv.has(v.id) and v.evo.any(func(m): return _def(m) != null and int(lv.get(m, 0)) < int(_def(m).max)): lv.erase(v.id)
+
+## 상점에서 '시험장'으로 열 때: 그 카드를 최대로 달고 그 줄을 보여 준다
+func preset(id: String) -> void:
+	var u = _def(id)
+	if u == null: return
+	_put(u, int(u.max))
+	for i in lists.size(): if lists[i].has(u): tab = i
+	sel = lists[tab].find(u)
+	area = 2
+	_reveal()
 
 ## 단 보스 카드 수. 실제 판에서 모을 수 있는 만큼(C.LAB.loot)만 단다 — 다 겹치면 서로를 불러 탄이 끝없이 는다
 func _loots() -> int:
@@ -266,7 +277,7 @@ func draw(c: CanvasItem) -> void:
 		var on: bool = i == sel
 		c.draw_rect(r, Color(0.2, 0.14, 0.28, 0.95) if on else Color(0.09, 0.06, 0.14, 0.95))
 		if on: c.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), Color("ffd24a") if area == 2 else Color("8a7a9a"), false, 1.0)
-		ui.text(u.name, r.position.x + 6, r.position.y + 2, {"size": "s", "color": Color.WHITE if lv > 0 else Color("a898b8")})
+		ui.text(u.name + ("  (상점)" if u.get("shop", false) else ""), r.position.x + 6, r.position.y + 2, {"size": "s", "color": Color.WHITE if lv > 0 else Color("a898b8")})
 		var mx := int(u.max)
 		for k in mx:
 			var q := Rect2(r.end.x - 8 - (mx - k) * 10, r.position.y + 5, 7, 6)

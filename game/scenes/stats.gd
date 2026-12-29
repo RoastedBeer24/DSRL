@@ -5,6 +5,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
+const Deck = preload("res://game/content/deck.gd")
 const PREV := Rect2(8, 40, 30, 22)
 const NEXT := Rect2(232, 40, 30, 22)
 const CLOSE := Rect2(85, 446, 100, 24)
@@ -51,10 +52,10 @@ func _sum(id: String) -> Dictionary:
 	return out_
 
 func _card_name(id: String) -> String:
-	for u in Content.common_upgrades() + preload("res://game/content/loot.gd").list():
+	for u in Content.common_upgrades() + Deck.common_extras() + preload("res://game/content/loot.gd").list():
 		if u.id == id: return u.name
 	for ch in Content.characters():
-		for u in ch.upgrades() + (Content.second(ch.id).upgrades() if Content.second(ch.id) else []):
+		for u in ch.upgrades() + Deck.own_extras(ch) + (Content.second(ch.id).upgrades() + Deck.own_extras(Content.second(ch.id)) if Content.second(ch.id) else []):
 			if u.id == id: return u.name
 	return id
 
@@ -109,6 +110,12 @@ func draw(c: CanvasItem) -> void:
 			ui.text("%s · %s" % [_clock(roundi(b.sum / maxf(1, b.n))), _clock(roundi(b.max))], C.W - 24, y, {"size": "s", "align": "right", "color": Color("d8c8e8")})
 			y += 13
 		y += 8
+	# 더 깊은 균열
+	var dp: Dictionary = app.save.d.deep.by.get(id, {}) if id != "" else {"n": app.save.d.deep.best}
+	if int(dp.get("n", 0)) > 0:
+		ui.text("가장 깊은 층", 16, y, {"size": "s", "color": Color("c8a0ff")})
+		ui.text("%d층%s" % [int(dp.n), " · 심도 %d" % int(dp.depth) if int(dp.get("depth", 0)) > 0 else ""], C.W - 24, y, {"size": "s", "align": "right"})
+		y += 17
 	# 보스 러시 기록
 	var rr: Dictionary = app.save.d.get("rush_rec", {})
 	var lines: Array = []

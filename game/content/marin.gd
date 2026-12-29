@@ -34,6 +34,11 @@ const WHALE := {"t": 1.2, "w": 60.0, "dps": 900.0, "sp": 420.0}
 const SPRING := {"t": 6.0, "k": 1.9, "twin": 0.75}
 const BIGWAVE := {"r": 22.0, "push": 40.0}
 const CLEAVE := {"n": 7, "fan": 0.9, "k": 1.9}
+# ── 상점 카드 (extras)
+# 파도 부르기: 해일이 좁은 파도 n 개로 나뉜다. 하나는 바로, 나머지는 t 초 안에 대시할 때마다 떠난 자리에서. 반폭 hw, 해일 피해의 k 배
+const CALL := {"n": 3, "t": 10.0, "hw": 46.0, "k": 0.75}
+# 물마루: 돌진 거리의 at 넘게 달려 부딪히면 피해가 더해진다(단계별)
+const CREST := {"at": 0.5, "dmg": [35.0, 60.0]}
 # 진화 '심해 와류'(소용돌이 작살 + 깊은 관통): 소용돌이가 커지고(반지름 k 배),
 # 사라질 때 안쪽으로 무너져 반지름 r 안의 적에게 dmg, 탄을 지운다 (임시값)
 const MAELSTROM := {"k": 1.3, "r": 26.0, "dmg": 6.0}
@@ -68,9 +73,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "산탄이 기체 둘레 8방향으로 퍼진다(사거리 0.7배). 저속 중에는 앞쪽 4방향만."},
 		{"id": "barb", "branch": "보조 · 변형", "cat": "atk", "name": "미늘 작살", "max": 1,
 			"desc": func(_lv): return "산탄 작살이 적에 박혔다가 1초 뒤 빠지며 1.6배 피해. 한 적에 6개가 박히면 바로 한꺼번에 빠진다."},
-		{"id": "ebbflow", "branch": "버스트", "cat": "atk", "name": "밀물과 썰물", "max": 2, "excl": ["whale"],
+		{"id": "ebbflow", "branch": "버스트", "cat": "atk", "name": "밀물과 썰물", "max": 2, "excl": ["whale", "marin_call"],
 			"desc": func(lv): return "해일이 위에 닿으면 썰물이 되어 한 번 더 쓸어 내려간다." + (" 그 뒤 4초 동안 적 탄이 느려진다." if lv >= 2 else "")},
-		{"id": "whale", "branch": "버스트 · 변형", "cat": "atk", "name": "고래의 길", "max": 1, "excl": ["ebbflow"],
+		{"id": "whale", "branch": "버스트 · 변형", "cat": "atk", "name": "고래의 길", "max": 1, "excl": ["ebbflow", "marin_call"],
 			"desc": func(_lv): return "해일 대신 물의 고래가 솟구쳐 가장 센 적에게 돌진한다. 지나는 길의 탄을 지우고 크게 친다."},
 		{"id": "springtide", "branch": "버스트", "cat": "atk", "name": "만조", "max": 2,
 			"desc": func(lv): return "버스트 뒤 6초 동안 산탄이 거리와 상관없이 가장 센 피해." + (" 그동안 꿰뚫는 작살이 두 갈래." if lv >= 2 else "")},
@@ -83,9 +88,18 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "소용돌이가 커지고, 사라질 때 안으로 무너지며 둘레 적에게 %d 피해, 탄을 지운다." % MAELSTROM.dmg},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "marin_call", "branch": "버스트 · 변형", "cat": "atk", "name": "파도 부르기", "max": 1, "excl": ["ebbflow", "whale"],
+			"desc": func(_lv): return "해일이 좁은 파도 %d개로 나뉜다. 하나는 바로, 나머지는 %d초 안에 대시할 때마다 떠난 자리에서 솟는다." % [CALL.n, CALL.t]},
+		{"id": "marin_crest", "branch": "대시", "cat": "atk", "name": "물마루", "max": 2,
+			"desc": func(lv): return "돌진 거리의 절반 넘게 달려 적에 부딪히면 피해 +%d. 너무 가까우면 듣지 않는다." % CREST.dmg[lv - 1]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "foam_cd": 0.0, "n": 0, "ln": 0, "waves": [], "surf_hit": {},
-		"whirls": [], "barbs": [], "spring": 0.0, "whale": {}}
+		"whirls": [], "barbs": [], "spring": 0.0, "whale": {}, "calls": 0, "calls_t": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_harpoon = func(c, s): D.fx_rot(c, fxs["marin-harpoon"], D.loop_frame(g, fxs["marin-harpoon"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -211,16 +225,19 @@ func _foam(g, p, dt: float) -> void:
 
 func _waves(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
-	# 버스트 해일: 화면 아래에서 위로 (썰물이면 위에서 다시 아래로)
+	k.calls_t = max(0.0, k.calls_t - dt)
+	if k.calls_t <= 0.0: k.calls = 0
+	# 버스트 해일: 화면 아래에서 위로 (썰물이면 위에서 다시 아래로). hw 가 있으면 x 둘레의 좁은 파도다 (파도 부르기)
 	for w in k.waves:
 		w.t += dt
 		if w.t < 0.0: continue
 		w.y += w.get("dir", -1.0) * 300.0 * dt
 		if g.auth:
 			for b in g.bul:
-				if not b.dead and b.y > w.y - 6.0 and b.y < w.y + 26.0: g.clear_bullet(b)
+				if not b.dead and b.y > w.y - 6.0 and b.y < w.y + 26.0 and (not w.has("hw") or absf(b.x - w.x) < w.hw + b.b.r): g.clear_bullet(b)
 		for e in g.foes:
-			if not e.dead and abs(e.y - (w.y + 10.0)) < 18.0 + e.r: g.hurt(e, 420.0 * dt, p.idx, "burst")
+			if e.dead or abs(e.y - (w.y + 10.0)) >= 18.0 + e.r or (w.has("hw") and absf(e.x - w.x) >= w.hw + e.r): continue
+			g.hurt(e, 420.0 * w.get("k", 1.0) * dt, p.idx, "burst")
 		if w.get("dir", -1.0) < 0.0 and w.y <= -60.0 and p.up.ebbflow > 0 and not w.get("ebb", false):
 			w.ebb = true
 			k.waves.append({"y": -40.0, "t": 0.0, "dir": 1.0, "ebb": true})
@@ -286,12 +303,24 @@ func burst(g, p) -> void:
 		var d: Vector2 = (to - from).normalized()
 		k.whale = {"x": from.x, "y": from.y, "dx": d.x, "dy": d.y, "t": WHALE.t * p.mods.bdur}
 		return
+	if p.up.marin_call > 0:
+		k.calls = CALL.n - 1
+		k.calls_t = CALL.t * p.mods.bdur
+		_call_wave(p, Vector2(p.x, p.y))
+		return
 	k.waves.append({"y": g.H + 20.0, "t": 0.0, "dir": -1.0})
+
+## 파도 부르기: at 에서 좁은 파도 하나가 솟아 위로 밀려간다
+func _call_wave(p, at: Vector2) -> void:
+	p.kit.waves.append({"y": at.y - 6.0, "t": 0.0, "dir": -1.0, "x": at.x, "hw": CALL.hw, "k": CALL.k})
 
 ## 대시: 파도를 타고 돌진. 몸과 파도 머리에 닿은 적에게 대시 한 번에 한 번씩 피해를 준다.
 ## 양쪽 화면에서 불리고 위치는 출발·도착점으로 똑같이 계산한다. 피해는 g.hurt 가 호스트에서만 준다.
 func on_dash(g, p) -> void:
 	p.kit.surf_hit = {}
+	if p.kit.calls > 0:
+		p.kit.calls -= 1
+		_call_wave(p, p.dash_from)
 	g.add_fx("hit", p.dash_from.x, p.dash_from.y + 6.0, p.fx)
 
 func dash_tick(g, p, k: float) -> void:
@@ -307,8 +336,9 @@ func dash_tick(g, p, k: float) -> void:
 		if e.dead or p.kit.surf_hit.has(e.id): continue
 		if pos.distance_to(Vector2(e.x, e.y)) < hr + e.r or front.distance_to(Vector2(e.x, e.y)) < hr + e.r:
 			p.kit.surf_hit[e.id] = true
-			g.hurt(e, SURF.dmg, p.idx, "dash")
-			g.add_fx("hit", e.x, e.y, p.fx)
+			var crest: bool = p.up.marin_crest > 0 and pos.distance_to(p.dash_from) >= p.dash_to.distance_to(p.dash_from) * CREST.at
+			g.hurt(e, SURF.dmg + (CREST.dmg[p.up.marin_crest - 1] if crest else 0.0), p.idx, "dash")
+			g.add_fx("pop" if crest else "hit", e.x, e.y, p.fx)
 
 func on_dash_end(g, p) -> void:
 	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
@@ -347,6 +377,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 해일: 뒤쪽 물결(느리고 어둡다)과 앞쪽 물마루 두 겹이 서로 반대로 흐른다. 썰물은 위아래를 뒤집는다
 	var wv: Dictionary = p.fx["strip-tide"]
 	for w in k.waves:
+		if w.has("hw"):   # 좁은 파도: 돌진 파도 그림을 크게
+			var sf3: Dictionary = p.fx["marin-surf"]
+			D.fx_rot(c, sf3, D.loop_frame(g, sf3), 0.0, w.x, w.y + 8.0, Color(0.9, 1.05, 1.2), w.hw / 22.0)
+			D.halo(g, Vector2(w.x - w.hw, w.y + 4.0), 0.0, w.hw * 2.0, 26.0, Color(0.3, 0.8, 1.0), 0.5)
+			continue
 		var dn: float = w.get("dir", -1.0)
 		var at := Vector2(-4.0, w.y - 12.0) if dn < 0.0 else Vector2(C.W + 4.0, w.y + 32.0)
 		var wa: float = 0.0 if dn < 0.0 else PI
@@ -354,6 +389,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.strip(c, wv, at + up, wa, C.W + 8.0, 64.0, g.time * -34.0 + 60.0, Color(0.55, 0.75, 0.95, 0.7), true)
 		D.strip(c, wv, at, wa, C.W + 8.0, 64.0, g.time * 58.0, Color.WHITE, true)
 		D.halo(g, Vector2(-4.0, w.y - 2.0), 0.0, C.W + 8.0, 34.0, Color(0.3, 0.8, 1.0), 0.6)
+	# 파도 부르기: 남은 파도 수만큼 발밑에 물결 호
+	for i in k.calls: D.ring(c, Vector2(p.x, p.y + 10.0), 11.0 + i * 4.0, Color(0.5, 0.95, 1.0), 0.8, 0.5, PI - 0.5, 1.5)
 	# 만조: 발밑에 물빛 점
 	if k.spring > 0.0:
 		for i in 6:

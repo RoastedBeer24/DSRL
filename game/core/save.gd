@@ -21,7 +21,9 @@ static func defaults() -> Dictionary:
 			"focus": [KEY_CTRL, 0], "dash": [KEY_SHIFT, 0], "burst": [KEY_R, KEY_SPACE],
 			"pause": [KEY_ESCAPE, KEY_P], "mute": [KEY_M, 0], "console": [KEY_QUOTELEFT, 0],
 		},
-		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true, "vibrate": true},
+		"touch": {"move": "stick", "stick": 1.0, "stick_size": 1.0, "drag": 1.0, "flick": 1.0, "double_tap": false, "flick_dash": true, "vibrate": true,
+			# 단추 배치 (scenes/padedit.gd): 단추 id → [가로, 세로(쓸 수 있는 창 안의 비율), 크기 배율]. 없으면 기본 자리. mirror 면 단추가 왼쪽, 조이스틱이 오른쪽
+			"btn": {}, "btn_alpha": 1.0, "mirror": false},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "shake_lv": 2, "flash": true, "glow": 1, "fps": false, "cutin": true,
 			"dim": 0.0, "outline": false, "dmgnum": false, "kw": true},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
@@ -29,9 +31,13 @@ static func defaults() -> Dictionary:
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
 		# 도감: 보스 id → { met 만난 횟수, down 쓰러뜨린 횟수, by 쓰러뜨린 캐릭터 id 목록 }. codex_all 이면 만나지 않아도 전부 보인다 (/unlock all)
 		"codex": {}, "codex_all": false,
+		# 적 도감: 그림 이름 → 쓰러뜨린 수(0 이면 만나기만), 기믹 도감: 본 기믹 id → true
+		"foes": {}, "envs": {},
 		"duel_boss": "",   # 보스 맡기에서 마지막에 고른 보스
 		# 상점: 산 상품 id (스킨 등. 세트는 묶은 상품들로 풀어서 적는다), 캐릭터 id → 장착한 스킨 id (없으면 기본 모습)
 		"owned": [], "skin": {},
+		# 카드 상점: 산 카드 id, 카드 구성: 캐릭터 id(두 번째 방식은 id#2) → {기본 카드 id: 끼운 카드 id} (content/deck.gd)
+		"cards_own": [], "decks": {},
 		# 두 번째 전투 방식: 산 캐릭터 id, 캐릭터 id → 지금 고른 방식(1·2. 없으면 1)
 		"forms": [], "form": {},
 		# 심도: 연 단계(0 이면 아직 없음)와 지금 고른 단계
@@ -40,6 +46,8 @@ static func defaults() -> Dictionary:
 		"badges": {},
 		# 판 기록: 최근 것이 앞. 1구역 이상 돌파한 판만, 최대 C.HISTORY_MAX 개
 		"history": [],
+		# 더 깊은 균열: best 가장 깊이 돌파한 층, by 캐릭터 id → { n 층, depth 그때의 심도, score, picked 고른 강화, at 때 }
+		"deep": {"best": 0, "by": {}},
 		# 카드 도감: 한 번이라도 고른 강화 카드 id (진화·전리품 포함)
 		"cards": {},
 		# 보스 러시 기록: 캐릭터 id → 심도(글자) → { score 최고 점수, time 가장 빠른 완주 초 }
@@ -119,9 +127,9 @@ func flush() -> void:
 	if DirAccess.rename_absolute(TMP, PATH) == OK and Time.get_ticks_msec() - _bak_ms > BAK_GAP: _backup()
 
 func reset_progress() -> void:
-	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false
-	d.owned = []; d.skin = {}; d.forms = []; d.form = {}
-	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []
+	d.stones = 0; d.best = 0; d.seen = {}; d.heard = {}; d.unlocked = []; d.codex = {}; d.codex_all = false; d.foes = {}; d.envs = {}
+	d.owned = []; d.skin = {}; d.forms = []; d.form = {}; d.cards_own = []; d.decks = {}
+	d.depth_max = 0; d.depth = 0; d.rush_open = false; d.badges = {}; d.history = []; d.deep = {"best": 0, "by": {}}
 	d.cards = {}; d.rush_rec = {}; d.stats = {}
 	flush()
 	_backup()      # 지운 진행이 나중에 되살아나지 않게 한다

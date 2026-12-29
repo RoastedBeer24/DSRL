@@ -10,6 +10,7 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Shop = preload("res://game/content/shop.gd")
 const SkinFx = preload("res://game/content/skinfx.gd")
+const Cards = preload("res://game/scenes/shop_cards.gd")   # 카드 칸과 상점 머리
 const GAP := 4.0            # 카드 사이
 const BANNER_H := 172.0     # 세트 배너 카드 높이
 const CARD_H := 80.0       # 상품 카드 높이
@@ -23,7 +24,7 @@ var app
 var opaque := true          # 아래 장면(제목)은 그리지 않는다
 var list: Array = []        # [{it, y(내용 안), h}]
 var total_h := 0.0
-var view := Rect2(0, 54, C.W, 370.0)
+var view := Rect2(0, 56, C.W, 368.0)
 var close_btn := Rect2(85, 446, 100, 24)
 var scroll := 0.0
 var goal := 0.0           # 휠·키보드로 옮길 목표 스크롤 (부드럽게 따라간다)
@@ -190,6 +191,7 @@ func update(dt: float) -> void:
 		msg = ""
 		confirm = ""
 	var inp = app.inp
+	if Cards.tab_input(app, 0): return
 	var has_car: bool = not bundles.is_empty()
 	var car_r: Rect2 = _card(0).intersection(view) if has_car else Rect2()
 	for id in inp.pointers:
@@ -306,11 +308,7 @@ func draw(c: CanvasItem) -> void:
 		var a: float = 0.85 * (1.0 - k / 6.0)
 		c.draw_rect(Rect2(0, view.position.y + k, C.W - 6, 1), Color(bg, a))
 		c.draw_rect(Rect2(0, view.end.y - 1 - k, C.W - 6, 1), Color(bg, a))
-	ui.text("상점", C.W / 2, 10, {"size": "l", "align": "center", "color": Color("ffe9a0")})
-	var st: String = "%d" % int(app.save.d.stones)
-	var sw: float = 14.0 + ui.width(st, "s")
-	ui.tex(app.assets.icons.stone, C.W / 2 - sw / 2.0, 37)
-	ui.text(st, C.W / 2 - sw / 2.0 + 14.0, 38, {"size": "s", "color": Color("7fe8ff")})
+	Cards.draw_head(app, 0)
 	var ms := _max_scroll()
 	if ms > 0.0:
 		c.draw_rect(Rect2(C.W - 4, view.position.y, 2, view.size.y), Color(0.25, 0.2, 0.35))

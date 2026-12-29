@@ -10,6 +10,7 @@ const Dialogue = preload("res://game/scenes/dialogue.gd")
 const Cutin = preload("res://game/scenes/cutin.gd")
 const Owned = preload("res://game/scenes/owned.gd")
 const Duel = preload("res://game/content/duel.gd")
+const Bestiary = preload("res://game/content/bestiary.gd")
 const OWN_Y := 262.0        # 방장이 멈춘 동안 보유 카드가 시작하는 높이
 
 const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
@@ -35,6 +36,11 @@ var zone_talk := false    # 이 구역의 입장 한마디가 대화 장면으�
 var handled_end := false
 var host_paused := false   # 게스트: 방장이 일시정지했다 (둘 다 멈춘다)
 var snap_t := 0
+var settled := {}          # 끝까지 간 판의 정산 (더 깊은 균열로 내려간 뒤에도 그대로 결과 화면에 나온다)
+var hist := {}             # 이번 판의 기록 줄 (내려간 층을 덧붙인다)
+var deep_stones := 0       # 더 깊은 균열에서 받은 차원석
+var deep_clear := 0        # 돌파한 층
+var deep_new := false      # 이 캐릭터의 가장 깊은 층을 새로 썼다
 var no_story := false     # 시험용: 이야기 대화를 띄우지 않는다
 var track := false        # 시험용: 기체가 보스(없으면 가장 가까운 적)의 x 를 따라간다
 var ending_done := false  # 후일담을 이미 띄웠다
@@ -49,6 +55,8 @@ var tut = null            # 첫 플레이 안내 (tutorial.gd)
 var dn: Array = []        # 피해 숫자 { x, y, v, t }
 var dn_hp := {}           # 적 id → 지난번에 본 체력
 var dn_t := 0.0
+var foe_ids := {}         # 도감이 세는 적 그림 이름
+var see_t := 0.0
 
 func _init(a, run) -> void:
 	app = a
@@ -83,7 +91,7 @@ func _init(a, run) -> void:
 		g.shake = 0.4
 		hstop = C.HITSTOP
 		g.add_fx("burst", e.x, e.y)
-		if coop: return
+		if coop or g.deep_n > 0: return
 		var ls: Array = Story.lines(g.me.def.id, e.def.id, "shift%d" % idx, _downs())
 		_say(e.def, ls)
 		# 전환 대사 뒤에 이어지는 보스의 반응 (버스트로 끝낸 것이 먼저)
@@ -101,7 +109,10 @@ func _init(a, run) -> void:
 		if not e.def.get("mid", false): snd.music("")
 		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
 	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
-	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
+	for q in Bestiary.foe_ids(): foe_ids[q] = true
+	g.on("kill", func(e, _b):
+		snd.play("pop", 0.06)
+		if _count_foes() and foe_ids.has(e.def.get("spr", "")): app.save.d.foes[e.def.spr] = int(app.save.d.foes.get(e.def.spr, 0)) + 1)
 	g.on("zoneClear", func(_a, _b): snd.play("clear"))
 	g.on("playerHit", func(p, _b):
 		if p.local:
@@ -165,7 +176,8 @@ func _dim_bg() -> void:
 	dim_old_a = move_toward(dim_old_a, 0.0, dt * 1.2)
 
 func _on_zone(w) -> void:
-	if route_ws.is_empty() or route_ws[-1] != w.id: route_ws.append(w.id)
+	if g.deep_n > 0: no_story = true   # 더 깊은 균열: 이야기는 후일담에서 끝났다
+	elif route_ws.is_empty() or route_ws[-1] != w.id: route_ws.append(w.id)
 	# 보스 러시: 맵은 니힐 맵으로 고정. 곡은 중간보스 세계의 구역 곡 (구역 보스는 전용 곡)
 	var bw = load("res://game/content/index.gd").final_world() if g.rush and not g.is_final else w
 	bg = Bg.new(bw, g.zone + 1)
@@ -200,6 +212,21 @@ func _codex(id: String, kind: String) -> void:
 		if not by.has(g.me.def.id): by.append(g.me.def.id)
 		r.by = by
 	app.save.flush()
+
+## 적·기믹 도감에 적는 판인가 (시험장·미리보기·테스트 전투·보스 맡기는 아니다)
+func _count_foes() -> bool:
+	return not g.test_tb and g.lab.is_empty() and g.duel.is_empty()
+
+## 화면에 나온 적과 기믹을 도감에 적는다 (0.5초마다. 양쪽 기기에서 각자, 저장은 다른 기록과 함께)
+func _see(dt: float) -> void:
+	see_t -= dt
+	if see_t > 0.0 or not _count_foes(): return
+	see_t = 0.5
+	var d: Dictionary = app.save.d
+	for e in g.foes:
+		var sp: String = e.def.get("spr", "")
+		if not e.dead and foe_ids.has(sp) and not d.foes.has(sp) and e.y > 0.0: d.foes[sp] = 0
+	if g.env.get("tip", "") != "": d.envs[g.env.tip] = true
 
 ## 배지: 보스를 쓰러뜨렸을 때 내 기체의 이번 보스전 기록으로 (보스 러시·연습·테스트 전투는 빼고, 코옵은 넣는다).
 ## 같은 배지는 더 높은 심도에서 따면 심도만 갱신된다. 처음 딴 배지마다 차원석
@@ -400,6 +427,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	_danger()
 	dt = gdt
 	_dmg_numbers(dt)
+	_see(dt)
 	if track:
 		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)
@@ -424,6 +452,7 @@ func tick(dt: float, c: Dictionary) -> void:
 			app.push(Dialogue.new(app, g.me.def, q.boss, q.lines, q.done, g.me.look))
 	if g.ended != "" and not handled_end:
 		handled_end = true
+		if g.ended == "zoneClear" and g.deep_n > 0: _deep_gain()
 		if g.ended == "zoneClear": app.push(load("res://game/scenes/upgrade.gd").new(app, self))
 		elif g.ended == "midPick": app.push(load("res://game/scenes/upgrade.gd").new(app, self, true))
 		elif g.ended == "start": app.push(load("res://game/scenes/upgrade.gd").new(app, self, false, true))
@@ -490,6 +519,15 @@ func _finish() -> void:
 		if not els.is_empty() and not (app.save.d.dialogue.skip_seen and els.all(func(l): return app.save.d.seen.has(l.id))):
 			app.push(Dialogue.new(app, g.me.def, {}, els, _finish, g.me.look))
 			return
+	if settled.is_empty(): _settle()
+	# 더 깊은 균열: 끝까지 간 보통 판이면 마칠지 내려갈지 고른다
+	if g.ended == "won" and not g.rush:
+		app.push(load("res://game/scenes/deeper.gd").new(app, self))
+		return
+	close_run()
+
+## 정산: 차원석·심도·최고 점수·기록·통계를 적는다. 한 판에 한 번 (더 깊은 균열로 내려가기 전에)
+func _settle() -> void:
 	var won: bool = g.ended == "won"
 	var s: Dictionary = app.save.d
 	var stones := int(g.zone * C.STONES.per_zone + g.score * C.STONES.per_score + (C.STONES.clear if won else 0))
@@ -507,11 +545,35 @@ func _finish() -> void:
 	_stats(won)
 	var rr := _rush_rec(won) if g.rush and not coop else {}
 	app.save.flush()
+	settled = {"won": won, "score": g.score, "best": best, "stones": stones, "depth_up": depth_up, "rush_rec": rr, "zone": g.zone, "final": g.is_final}
+
+## 더 깊은 균열의 한 층을 돌파했다: 차원석과 기록을 바로 적는다 (그 뒤에 쓰러지거나 나가도 남는다)
+func _deep_gain() -> void:
+	var d: Dictionary = app.save.d
+	var v := int(C.DEEPER.stones * (1.0 + C.DEPTH.stones * g.depth))
+	d.stones = int(d.stones) + v
+	deep_stones += v
+	deep_clear = g.deep_n
+	d.deep.best = maxi(int(d.deep.best), deep_clear)
+	var was: Dictionary = d.deep.by.get(g.me.def.id, {})
+	if deep_clear > int(was.get("n", 0)):
+		deep_new = true
+		d.deep.by[g.me.def.id] = {"n": deep_clear, "depth": g.depth, "score": g.score, "picked": g.me.picked.duplicate(), "at": int(Time.get_unix_time_from_system())}
+	hist.deep = deep_clear
+	hist.stones = int(settled.stones) + deep_stones
+	app.save.flush()
+
+## 판을 닫고 결과 화면으로
+func close_run() -> void:
 	# 코옵은 연결을 끊지 않는다: 결과 화면에서 둘 다 방으로 돌아가 다시 시작할 수 있다
 	leave()
 	var who: Array = []
 	for p in g.players: who.append({"name": p.name if p.name != "" else p.def.name, "color": p.def.color, "me": p.local})
-	app.replace(load("res://game/scenes/result.gd").new(app, {"won": won, "score": g.score, "best": best, "zone": g.zone, "final": g.is_final, "stones": stones, "char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who, "depth": g.depth, "depth_up": depth_up, "rush_rec": rr, "time": int(g.time), "again": [g.me.def.id, g.depth, g.rush] if can_restart() else []}))
+	var res := settled.duplicate()
+	res.merge({"char": g.me.def, "look": g.me.look, "picked": g.me.picked, "coop": coop, "rush": g.rush, "stats": g.stats(), "who": who, "depth": g.depth, "time": int(g.time), "again": [g.me.def.id, g.depth, g.rush] if can_restart() else [],
+		"deep": g.deep_n, "deep_clear": deep_clear, "deep_new": deep_new}, true)
+	res.stones += deep_stones
+	app.replace(load("res://game/scenes/result.gd").new(app, res))
 
 ## 위험 신호: 마지막 목숨이 되는 순간 경고음과 진동 (가장자리 붉은 빛은 draw)
 func _danger() -> void:
@@ -598,6 +660,7 @@ func _history(won: bool, stones: int) -> void:
 		"picked": g.me.picked.duplicate(), "won": won, "killer": killer, "zone": g.zone, "final": g.is_final,
 		"score": g.score, "stones": stones, "time": int(g.time), "st": mine, "mate": mate,
 	}
+	hist = ent
 	var h: Array = app.save.d.get("history", [])
 	h.push_front(ent)
 	while h.size() > C.HISTORY_MAX: h.pop_back()
@@ -746,7 +809,8 @@ func test(cmd: String) -> void:
 		var xy := cmd.split("-")
 		g.me.x = float(xy[1]); g.me.y = float(xy[2])
 		return
-	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
+	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다. 구성에 없는 상점 카드도 된다
+		if not g.me.upgrades.any(func(u): return u.id == cmd.substr(3)): g.me.upgrades = preload("res://game/content/deck.gd").every(g.me.def)
 		g.apply_upgrade(g.me, cmd.substr(3))
 		return
 	match cmd:
@@ -803,6 +867,22 @@ func test(cmd: String) -> void:
 				it.y = g.me.y
 			for e in g.foes:
 				if e.def.get("env", false) and not e.dead: g.hurt(e, 99999.0, 0)
+		"won":   # 최종보스를 쓰러뜨린 것처럼 (더 깊은 균열 고르기로)
+			g.zone = C.ZONES
+			g.is_final = true
+			g.last_final = "rift"
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g._end("won")
+		"floorclear":   # 더 깊은 균열: 이 층을 바로 돌파
+			for e in g.foes: e.dead = true
+			g.boss = null
+			g.clear_all()
+			g.lives = g.max_lives if g.is_final else mini(g.max_lives, g.lives + 1)
+			g._end("zoneClear")
+		"allcards":   # 모든 카드를 최대로 (고를 카드가 떨어진 화면)
+			for u in g.me.upgrades: g.me.up[u.id] = u.max
 		"midpick":   # 구역 중간 강화 화면을 바로 (갈림길까지)
 			for e in g.foes: e.dead = true
 			g._end("midPick")

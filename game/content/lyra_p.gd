@@ -55,6 +55,11 @@ const STAGE := {"r_k": 1.5, "t": 1.5, "rate": 0.7}
 # 진화 '열광' (매료 + 포르테): 음파 고리가 매료된 적에 닿으면 그 적이 울려 작은 고리가 퍼진다(반지름 R, 피해 dmg. 그 적도 맞는다) (임시값)
 const EVO := {"R": 46.0, "grow": 0.25, "dmg": 9.0}
 
+# 상점 카드 (deck.gd). '마이크 스탠드': 내려앉은 자리에 t 초 동안 마이크가 서고, 음파 고리가 거기서 퍼진다(피해 k 배).
+# '정박 착지': 고리가 울릴 때(±win 초)에 맞춰 내려앉으면 그 자리에서 고리가 하나 더(본 고리의 k 배) (임시값)
+const STAND := {"t": 6.0, "k": 1.25}
+const BEAT := {"win": 0.12, "k": [0.9, 1.5], "cue": 0.3}
+
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 158.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"앙코르, 고마워~! 다음 무대에서 또 만나요♪\"", "lose": "\"아직… 마지막 곡이 남았는데…\""}
@@ -82,9 +87,9 @@ func upgrades() -> Array:
 		{"id": "resonance", "branch": "보조", "name": "공명", "max": 2, "cat": "atk",
 			"desc": func(lv): return "음파 고리가 한 박 늦게 한 번 더 울린다(%d%%)." % (ECHO.k * 100) if lv == 1 \
 				else "음파 고리가 다 퍼지면 끝에서 하트 음표 %d개가 흩어져 적을 쫓는다(피해 %d)." % [ECHO.n, ECHO.dmg]},
-		{"id": "prison", "branch": "보조 · 변형", "name": "거품 감옥", "max": 1, "cat": "atk", "excl": ["amp"],
+		{"id": "prison", "branch": "보조 · 변형", "name": "거품 감옥", "max": 1, "cat": "atk", "excl": ["amp", "lyra_stand"],
 			"desc": func(_lv): return "음파 고리에 맞은 적을 거품에 가둔다(%.1f초 묶음, 보스 제외). 거품이 터지며 %d." % [PRISON.stun, PRISON.dmg]},
-		{"id": "amp", "branch": "보조 · 변형", "name": "서라운드 앰프", "max": 1, "cat": "atk", "excl": ["prison"],
+		{"id": "amp", "branch": "보조 · 변형", "name": "서라운드 앰프", "max": 1, "cat": "atk", "excl": ["prison", "lyra_stand"],
 			"desc": func(_lv): return "양옆 벽에 거품 앰프가 따라온다. 음파 고리가 울릴 때마다 앰프도 하트 음표 %d개씩(피해 %d)." % [AMP.n, AMP.dmg]},
 		{"id": "forte", "branch": "보조", "name": "포르테", "max": 2, "cat": "atk",
 			"desc": func(lv): return "음파 고리 피해 +%d%%." % ((FORTE.k - 1.0) * 100) if lv == 1 \
@@ -104,9 +109,18 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "음파 고리가 매료된 적에 닿으면 그 적이 울려 둘레로 작은 음파가 퍼진다(피해 %d, 그 적도 맞는다)." % EVO.dmg},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "lyra_stand", "branch": "보조 · 변형", "name": "마이크 스탠드", "max": 1, "cat": "atk", "excl": ["prison", "amp"],
+			"desc": func(_lv): return "내려앉은 자리에 마이크가 %d초 동안 선다. 그동안 음파 고리는 마이크에서 퍼진다(피해 +%d%%)." % [STAND.t, roundi((STAND.k - 1.0) * 100.0)]},
+		{"id": "lyra_beat", "branch": "대시", "name": "정박 착지", "max": 2, "cat": "atk",
+			"desc": func(lv): return "음파 고리가 울리는 순간에 맞춰 내려앉으면 그 자리에서 고리가 하나 더 퍼진다(피해 %d%%)." % roundi(BEAT.k[lv - 1] * 100.0)},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "big_cd": 0.2, "ring_cd": 0.5, "n": 0, "rings": [], "echo": [], "charm": {}, "bubs": [], "amps": [], "amp_y": p.y,
-		"pearls": [], "con": {}, "chorus_t": 0.0, "chorus_cd": 0.0, "stage_t": 0.0, "confetti": [], "ring_fl": 0.0}
+		"pearls": [], "con": {}, "chorus_t": 0.0, "chorus_cd": 0.0, "stage_t": 0.0, "confetti": [], "ring_fl": 0.0, "stand": {}, "on_beat": false}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 하트 음표: 똑바로 세워 그리고, 꼬리는 지나온 방향으로 빛줄기
@@ -219,6 +233,9 @@ func update(g, p, dt: float) -> void:
 				var mp: Vector2 = _mic_pos(g, p, i)
 				g.add_shot(_note(g, p, mp.x, mp.y - 6.0, UP, {"dmg": CHORUS.dmg, "child": true, "sc": 0.85, "col": 2}))
 	# ── 보조: 음파 고리 (두 박마다)
+	if not k.stand.is_empty():
+		k.stand.t -= dt
+		if k.stand.t <= 0.0: k.stand = {}
 	k.ring_cd -= dt
 	if not p.firing: k.ring_cd = max(k.ring_cd, 0.1)
 	elif k.ring_cd <= 0.0:
@@ -239,9 +256,14 @@ func update(g, p, dt: float) -> void:
 func _sing(g, p, k_dmg: float) -> void:
 	var k: Dictionary = p.kit
 	k.ring_fl = 0.18
-	_ring(g, p, p.x, p.y - 6.0, k_dmg, AQUA)
+	# 마이크 스탠드: 고리가 세워 둔 마이크에서 퍼진다
+	var at := Vector2(p.x, p.y - 6.0)
+	if not k.stand.is_empty():
+		at = Vector2(k.stand.x, k.stand.y)
+		k_dmg *= STAND.k
+	_ring(g, p, at.x, at.y, k_dmg, AQUA)
 	k.rings[-1].main_ring = true
-	if p.up.resonance > 0: k.echo.append({"x": p.x, "y": p.y - 6.0, "t": ECHO.delay})
+	if p.up.resonance > 0: k.echo.append({"x": at.x, "y": at.y, "t": ECHO.delay})
 	if p.up.amp > 0:
 		for a in _amp_pos(g, p):
 			a.pulse = 0.3
@@ -430,6 +452,9 @@ func _confetti(g, p, n: int) -> void:
 
 # ══ 대시: 거품을 타고 도약
 func on_dash(g, p) -> void:
+	# 정박 착지: 내려앉는 때가 고리가 울릴 때인가. 자기 기체에서 정하고 상대에게 알린다
+	p.kit.on_beat = p.up.lyra_beat > 0 and p.local and absf(p.kit.ring_cd - p.dash_time) < BEAT.win
+	if p.kit.on_beat: g.kit_tell(p, ["beat"])
 	_vfx(g, p, "lyrap-splash", p.dash_from.x, p.dash_from.y + 6.0, 0.5)
 	if p.up.pearl > 0:
 		var k: Dictionary = p.kit
@@ -439,8 +464,17 @@ func on_dash(g, p) -> void:
 				"seed": i, "owner": p.idx, "src": "dash", "draw": k.draw_pearl, "on_hit": k.pearl_hit})
 			k.pearls.append(s)
 
+func on_kit(_g, p, d: Array) -> void:
+	if d[0] == "beat": p.kit.on_beat = true
+
 func on_dash_end(g, p) -> void:
 	var k: Dictionary = p.kit
+	if p.up.lyra_stand > 0: k.stand = {"x": p.dash_to.x, "y": p.dash_to.y - 6.0, "t": STAND.t}
+	if k.on_beat:
+		k.on_beat = false
+		_ring(g, p, p.dash_to.x, p.dash_to.y - 6.0, BEAT.k[p.up.lyra_beat - 1], GOLD)
+		_vfx(g, p, "lyrap-heart-pop", p.dash_to.x, p.dash_to.y - 10.0, 1.6)
+		_sfx(g, "ready", 0.6)
 	var big: float = STAGE.r_k if p.up.stage > 0 else 1.0
 	var r: float = LAND.r * big
 	var at: Vector2 = p.dash_to
@@ -527,6 +561,17 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			if a.pulse > 0.0:
 				var q2: float = 1.0 - a.pulse / 0.3
 				D.ring(c, ap, 10.0 + 18.0 * q2, AQUA, 0.8 * (1.0 - q2), (-1.2 if a.x < C.W / 2.0 else PI - 1.2), (1.2 if a.x < C.W / 2.0 else PI + 1.2), 1.4)
+	# 마이크 스탠드: 세워 둔 마이크와 발밑 고리. 사라질 때가 되면 옅어진다
+	if not k.stand.is_empty():
+		var ss: Dictionary = fxs["lyrap-mic"]
+		var sf: float = clampf(k.stand.t / 0.8, 0.0, 1.0)
+		c.draw_line(Vector2(k.stand.x, k.stand.y + 4.0), Vector2(k.stand.x, k.stand.y + 16.0), D.tc(Color(LILAC, 0.8 * sf)), 1.0)
+		D.ring(c, Vector2(k.stand.x, k.stand.y + 17.0), 6.0, AQUA, 0.6 * sf, 0.0, TAU, 1.0)
+		D.fx_frame(c, ss, D.loop_frame(g, ss), k.stand.x, k.stand.y, 1.2, Color(1, 1, 1, sf))
+	# 정박 착지: 뛰어오를 때가 되면 몸 둘레로 고리가 조여든다. 몸에 닿는 순간 뛰면 정박에 내려앉는다
+	if p.up.lyra_beat > 0 and p.local and p.dash_t <= 0.0:
+		var bt: float = k.ring_cd - C.DASH_KIND.leap
+		if bt > -BEAT.win and bt < BEAT.cue: D.ring(c, Vector2(p.x, p.y), 16.0 + 40.0 * maxf(bt, 0.0), GOLD if absf(bt) < BEAT.win else LILAC, 0.7, 0.0, TAU, 1.2)
 	# 백코러스 마이크
 	if k.chorus_t > 0.0:
 		var ms: Dictionary = fxs["lyrap-mic"]

@@ -78,6 +78,8 @@ const REDACT := {"t": 1.5, "dps": 30.0}                                         
 const RUMOR := {"t": 3.0, "vuln": 0.1, "dmg_k": 1.5}                                 # 소문
 const INKSTEP := {"k": 0.9}                                                          # 잉크 발자국: 대시 양끝 웅덩이 크기
 const PAGEWIND := {"r_k": 1.4, "cd": 0.8}                                            # 책장 바람
+const TATE := {"dmg": 47.0}                                                          # 세로쓰기(상점): 띠가 모두 세로로, 칠하기 시작할 때 기체가 있는 줄에. 띠 피해 (임시값)
+const BLEED := {"k": [0.13, 0.24]}                                                   # 번진 글씨(상점): 잉크 웅덩이 위의 적에게 기본 공격 피해 (임시값)
 const EVO := {"k": 0.8, "life": 1.6, "every": 0.5}                                   # 진화 금서의 번식: 낙인이 터진 자리 웅덩이 크기·남는 초, 웅덩이 위 낙인 간격
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -116,9 +118,9 @@ func upgrades() -> Array:
 		{"id": "moreband", "branch": "버스트", "name": "삭제 지시", "max": 2, "cat": "atk",
 			"desc": func(lv): return "검열 띠 +%d줄." % MOREBAND.n if lv == 1 \
 				else "띠가 걷힐 때 새어 나오는 글자 +%d개." % MOREBAND.leak},
-		{"id": "redact", "branch": "버스트 · 변형", "name": "먹칠", "max": 1, "cat": "atk", "excl": ["rumor"],
+		{"id": "redact", "branch": "버스트 · 변형", "name": "먹칠", "max": 1, "cat": "atk", "excl": ["rumor", "asmo_tategaki"],
 			"desc": func(_lv): return "띠가 %.1f초 더 남아 닿는 탄을 지우고, 띠 위의 적에게 초당 %d." % [REDACT.t, REDACT.dps]},
-		{"id": "rumor", "branch": "버스트 · 변형", "name": "소문", "max": 1, "cat": "atk", "excl": ["redact"],
+		{"id": "rumor", "branch": "버스트 · 변형", "name": "소문", "max": 1, "cat": "atk", "excl": ["redact", "asmo_tategaki"],
 			"desc": func(_lv): return "새어 나온 글자 피해 +%d%%. 맞은 적은 %d초 동안 받는 피해 +%d%%." % [roundi((RUMOR.dmg_k - 1.0) * 100.0), RUMOR.t, roundi(RUMOR.vuln * 100.0)]},
 		{"id": "inkstep", "branch": "대시 · 변형", "name": "잉크 발자국", "max": 1, "cat": "atk",
 			"desc": func(_lv): return "사라진 자리와 나타난 자리에 잉크 웅덩이가 생긴다(최대 수와 따로)."},
@@ -129,6 +131,16 @@ func upgrades() -> Array:
 		# 진화: 하트 낙인 + 번식을 모두 최대로 모으면 나온다
 		{"id": "evo_asmo", "branch": "진화", "name": "금서의 번식", "max": 1, "cat": "atk", "evo": ["heartbrand", "breed"],
 			"desc": func(_lv): return "낙인이 터진 자리에 잉크 웅덩이가 생긴다. 웅덩이 위의 적에게 %.1f초마다 낙인이 하나씩 쌓인다." % EVO.every},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "asmo_tategaki", "branch": "버스트 · 변형", "name": "세로쓰기", "max": 1, "cat": "atk", "excl": ["redact", "rumor"],
+			"desc": func(_lv): return "검열 띠가 모두 세로로, 그때 기체가 있는 줄에 그어진다. 대신 띠 피해 %d → %d." % [CENSOR.dmg, TATE.dmg]},
+		{"id": "asmo_bleed", "branch": "기본", "name": "번진 글씨", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("잉크 웅덩이 위에 있는 적에게 기본 공격 피해 +%d%%." % roundi(BLEED.k[0] * 100.0)) if lv == 1 \
+				else "웅덩이 위의 적에게 기본 공격 피해 +%d%% → +%d%%." % [roundi(BLEED.k[0] * 100.0), roundi(BLEED.k[1] * 100.0)]},
 	]
 
 func init(g, p) -> void:
@@ -179,7 +191,17 @@ func _heart(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 	g.add_shot(s)
 	return s
 
+## 웅덩이 위에 있는 적인가 (판정은 _update_ink 와 같다)
+func _inked(p, e) -> bool:
+	for pl in p.kit.pools:
+		if pl.t < pl.life - THROW.dry and Vector2(e.x - pl.x, e.y - pl.y).length() < pl.r * 0.9 + e.r * 0.5: return true
+	return false
+
 func _heart_hit(g, p, s: Dictionary, e) -> void:
+	# 번진 글씨: 꿰뚫는 조각은 적마다 다시 본다 (d0 은 원래 피해)
+	if p.up.asmo_bleed > 0:
+		if not s.has("d0"): s.d0 = s.dmg
+		s.dmg = s.d0 * (1.0 + (BLEED.k[mini(p.up.asmo_bleed, 2) - 1] if _inked(p, e) else 0.0))
 	if p.up.heartbrand > 0 and not s.get("child", false): _brand(g, p, e, 1)
 
 ## 하트 낙인: 맞힌 수를 세다가 다 차면 터진다 (양쪽에서 세어 같은 장면이 보인다. 피해는 호스트만)
@@ -461,7 +483,7 @@ func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	var n: int = maxi(CENSOR.n, int(round(CENSOR.n * p.mods.bdur))) + (MOREBAND.n if p.up.moreband > 0 else 0)
 	var bands: Array = []
-	for i in n: bands.append({"t0": CENSOR.open + i * CENSOR.gap, "vert": i % 2 == 1, "pos": -1.0, "hit": {}, "on": false, "leaked": false, "tk": 0.0, "i": i})
+	for i in n: bands.append({"t0": CENSOR.open + i * CENSOR.gap, "vert": i % 2 == 1 or p.up.asmo_tategaki > 0, "pos": -1.0, "hit": {}, "on": false, "leaked": false, "tk": 0.0, "i": i})
 	var extra: float = REDACT.t if p.up.redact > 0 else 0.0
 	var last: float = CENSOR.open + (n - 1) * CENSOR.gap + CENSOR.warn + CENSOR.life + extra
 	k.cen = {"t": 0.0, "bands": bands, "stamp_at": last + CENSOR.stamp, "stamped": false, "end": last + CENSOR.stamp + 0.6, "seed": k.n, "extra": extra}
@@ -494,6 +516,9 @@ func _update_censor(g, p, dt: float) -> void:
 			# 칠하기 시작: 자리를 정한다 (기준에서 off 만큼, 화면 밖이면 반대쪽으로 접는다)
 			var f: Vector2 = _focus(g, p)
 			var off: float = CENSOR.off[bd.i % CENSOR.off.size()]
+			if p.up.asmo_tategaki > 0:   # 세로쓰기: 지금 기체가 있는 줄
+				f.x = p.x
+				off = 0.0
 			var lim: float = C.W if bd.vert else C.H * 0.8
 			var v: float = (f.x if bd.vert else f.y) + off
 			if v < 12.0 or v > lim - 12.0: v = (f.x if bd.vert else f.y) - off
@@ -508,7 +533,7 @@ func _update_censor(g, p, dt: float) -> void:
 				if e.dead or e.y < -10.0 or bd.hit.has(e.id) or not _in_band(bd, e.x, e.y, e.r): continue
 				if e.boss and g.boss_invuln(e): continue
 				bd.hit[e.id] = true
-				g.hurt(e, CENSOR.dmg, p.idx, "burst")
+				g.hurt(e, TATE.dmg if p.up.asmo_tategaki > 0 else CENSOR.dmg, p.idx, "burst")
 				if e.boss: _sfx(g, "boom", 0.1, 0.6)
 		if bd.on and u < off_t:
 			for b in g.bul:

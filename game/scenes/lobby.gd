@@ -4,6 +4,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
+const Deck = preload("res://game/content/deck.gd")
 const Run = preload("res://game/run/run.gd")
 const Net = preload("res://game/core/net.gd")
 const Shop = preload("res://game/content/shop.gd")
@@ -115,10 +116,11 @@ func _on_message(kind: String, data) -> void:
 		if net.role == "host":
 			net.partner_char = peer_char
 			net.partner_look = peer_look
+			net.partner_deck = data.deck if data.get("deck") is Dictionary else {}
 	elif kind == "busy": peer_busy = bool(data)
 	elif kind == "cfg" and data is Dictionary: host_cfg = data
 	elif kind == "start" and net.role == "guest" and str(data.get("duel", "")) != "": _start_duel(str(data.duel), int(data.seed), data.names, 1, data.chars, data.looks)
-	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)), {"depth": int(data.get("depth", 0)), "practice": data.get("practice", {})})
+	elif kind == "start" and net.role == "guest": _start(int(data.seed), data.names, 1, data.chars, data.get("looks", []), bool(data.get("rush", false)), {"depth": int(data.get("depth", 0)), "practice": data.get("practice", {}), "decks": data.get("decks", [])})
 
 ## 시작 신호에 실어 보낼 두 사람의 캐릭터 id (호스트, 게스트).
 func _chars() -> Array:
@@ -128,11 +130,18 @@ func _chars() -> Array:
 func _looks() -> Array:
 	return [Shop.look(app.save.d, str(app.save.d["char"])), net.partner_look if net.partner_look != "" else net.partner_char.get_slice("#", 0)]
 
+## 내 카드 구성 (deck.gd 바꿈표). 시작 신호에는 두 사람 것을 함께 싣는다. 양쪽이 같은 카드를 뽑아야 한다
+func _my_deck() -> Dictionary:
+	return Deck.of(app.save.d, Content.formed(app.save.d, Content.character(str(app.save.d["char"]))))
+
+func _decks() -> Array:
+	return [_my_deck(), net.partner_deck]
+
 ## 내 캐릭터와 모습을 상대에게 알린다 (방에서 바꿀 때마다)
 func _send_char() -> void:
 	var cid := str(app.save.d["char"])
 	net.my_look = Shop.look(app.save.d, cid)
-	net.send("char", {"char": Content.form_key(app.save.d, cid), "look": net.my_look})
+	net.send("char", {"char": Content.form_key(app.save.d, cid), "look": net.my_look, "deck": _my_deck()})
 
 ## 해금된 캐릭터 중에서 dir 쪽으로 넘긴다
 func _pick(dir: int) -> void:
@@ -370,8 +379,9 @@ func update(dt: float) -> void:
 					return
 				var prac: Dictionary = {"boss": pr.boss, "phase": int(pr.phase), "zone": 1, "ups": false} if lmode == "practice" else {}
 				var dp: int = depth if lmode != "practice" else 0
-				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush, "depth": dp, "practice": prac})
-				_start(seed_, names, 0, _chars(), _looks(), rush, {"depth": dp, "practice": prac})
+				var dk := _decks()
+				net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "rush": rush, "depth": dp, "practice": prac, "decks": dk})
+				_start(seed_, names, 0, _chars(), _looks(), rush, {"depth": dp, "practice": prac, "decks": dk})
 			elif back:
 				net.close()
 				mode = "menu"
@@ -523,5 +533,5 @@ func test(cmd: String) -> void:
 		"start":
 			var seed_ := 1234
 			var names := [app.save.d["name"], net.partner_name]
-			net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks()})
-			_start(seed_, names, 0, _chars(), _looks())
+			net.send("start", {"seed": seed_, "names": names, "chars": _chars(), "looks": _looks(), "decks": _decks()})
+			_start(seed_, names, 0, _chars(), _looks(), false, {"decks": _decks()})

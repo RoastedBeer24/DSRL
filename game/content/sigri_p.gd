@@ -65,6 +65,11 @@ const WARCRY := {"t": 8.0, "k": 0.75}                                           
 const GLACIER := {"len": 56.0, "w": 8.0, "dmg": 26.0}                             # 빙하 돌진: 돌진 끝에 앞으로 뻗는 얼음 창날
 const HONOR := {"t": 3.0, "k": 0.12, "max": 6, "r": 14.0, "dmg": 8.0}             # 명예로운 결투
 const FROSTBLOOM := {"stack": 4}                                                  # 진화 서리꽃: 창이 박히면 서리 stack 겹 (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 사슬 창: 창이 첫 적에 박혀(피해 hit 배) t 초 남는다(모두 n 자루까지, 넘치면 먼저 박힌 것이 빠진다). 대시하면 모두 뽑혀 그 창 피해의 pull 배
+const CHAIN := {"hit": 0.6, "pull": 0.9, "n": 5, "t": 6.0}
+# 깃 세우기: 적과 가로 차이가 w 안이면 깃털 피해 +k
+const PLUMB := {"w": 14.0, "k": 0.16}
 
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"훌륭한 결투였다. 오늘 겨룬 이름은 모두 창자루에 새기마.\"", "lose": "\"……여기까지인가. 하지만 등을 보이고 쓰러지지는 않는다.\""}
@@ -92,9 +97,9 @@ func upgrades() -> Array:
 		{"id": "spearcraft", "branch": "보조", "name": "창술 단련", "max": 2, "cat": "atk",
 			"desc": func(lv): return "창 피해 +%d%%, 꿰뚫는 적 +%d." % [roundi((CRAFT.dmg - 1.0) * 100.0), CRAFT.pen] if lv == 1 \
 				else "창을 %d%% 더 자주 던지고, 창이 %.1f배 커진다." % [roundi((1.0 / CRAFT.gap - 1.0) * 100.0), CRAFT.sc]},
-		{"id": "twinspear", "branch": "보조 · 변형", "name": "쌍창", "max": 1, "cat": "atk", "excl": ["gungnir"],
+		{"id": "twinspear", "branch": "보조 · 변형", "name": "쌍창", "max": 1, "cat": "atk", "excl": ["gungnir", "sigri_chain"],
 			"desc": func(_lv): return "창을 두 자루씩 조금 벌려 던진다(한 자루 피해 %d%%)." % roundi(TWIN.k * 100.0)},
-		{"id": "gungnir", "branch": "보조 · 변형", "name": "궁니르", "max": 1, "cat": "atk", "excl": ["twinspear"],
+		{"id": "gungnir", "branch": "보조 · 변형", "name": "궁니르", "max": 1, "cat": "atk", "excl": ["twinspear", "sigri_chain"],
 			"desc": func(_lv): return "창이 가장 강한 적을 쫓아가 꽂힌 뒤 손으로 돌아온다. 돌아오는 길에도 찌른다(피해 %d, 멀어도 약해지지 않음). 던지는 간격은 조금 길어진다." % GUNG.dmg},
 		{"id": "icebloom", "branch": "보조", "name": "얼음 꽃", "max": 2, "cat": "atk",
 			"desc": func(lv): return "창이 박힌 자리에 얼음 꽃이 맺혔다가 %.1f초 뒤 터진다(반지름 %d, 피해 %d)." % [BLOOM.delay, BLOOM.r, BLOOM.dmg] if lv == 1 \
@@ -116,9 +121,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "창이 박히면 서리가 %d겹 쌓인다. 서리가 깨지는 자리에도 얼음 꽃이 핀다." % FROSTBLOOM.stack},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "sigri_chain", "branch": "보조 · 변형", "name": "사슬 창", "max": 1, "cat": "atk", "excl": ["twinspear", "gungnir"],
+			"desc": func(_lv): return "창이 적에 박혀 남는다(피해 %d%%, %d자루까지). 대시하면 모두 뽑혀 나오며 한 번 더 찌른다(%d%%)." % [roundi(CHAIN.hit * 100.0), CHAIN.n, roundi(CHAIN.pull * 100.0)]},
+		{"id": "sigri_plumb", "branch": "기본", "name": "깃 세우기", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "적과 세로로 나란히 서 있는 동안(좌우 %d) 그 적에게 꽂히는 깃털 피해 +%d%%." % [PLUMB.w, roundi(PLUMB.k * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sp_cd": 0.3, "rime": {}, "duel": {}, "blooms": [], "rush_hit": {}, "rush_n": 0,
-		"dtrail": [], "frost": [], "ghosts": [], "gk": 0.0, "vh": {}, "bridges": [], "cry_t": 0.0, "thrust": [], "throw_t": 0.0, "throw_a": UP}
+		"dtrail": [], "frost": [], "ghosts": [], "gk": 0.0, "vh": {}, "bridges": [], "cry_t": 0.0, "thrust": [], "throw_t": 0.0, "throw_a": UP,
+		"stuck": [], "pulls": [], "plumb_t": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_feather = func(c, s):
@@ -169,6 +184,10 @@ func _feather_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	if (k.n % 3 == 0 or s.get("big", false)) and g.shots.size() < 320: _vfx(g, p, "sigrip-feather-pop", s.x, s.y, 0.0, 1.3 if s.get("big", false) else 0.9)
 	if s.get("big", false): g.slow(e, SWAN.slow_t, SWAN.slow_k)
+	if p.up.sigri_plumb > 0 and s.src == "main" and absf(e.x - p.x) <= PLUMB.w and not s.has("plumb"):
+		s.plumb = true
+		s.dmg *= 1.0 + PLUMB.k
+		k.plumb_t = 0.15
 	if p.up.rime > 0 and not s.get("child", false): _rime(g, p, e, 3 if s.get("big", false) else 1)
 
 ## 서리 표식 쌓기 (양쪽에서 세어 같은 장면이 보인다. 깨질 때 피해는 호스트만)
@@ -221,7 +240,9 @@ func update(g, p, dt: float) -> void:
 		k.sp_cd += sgap
 		_throw(g, p)
 	k.throw_t = max(0.0, k.throw_t - dt)
+	k.plumb_t = max(0.0, k.plumb_t - dt)
 	_update_spears(g, p, dt)
+	_update_stuck(k, dt)
 	# 서리 표식·결투 표식: 오래 안 맞으면 사라진다
 	for eid in k.rime.keys():
 		var m: Dictionary = k.rime[eid]
@@ -270,6 +291,8 @@ func _throw(g, p) -> void:
 			var ox: float = (j * 2 - 1) * TWIN.dx
 			var aj: float = atan2(e.y - hy, e.x - (hx + ox)) if e else UP + (j * 2 - 1) * TWIN.spread
 			_spear(g, p, hx + ox, hy + absf(ox) * 0.3, aj, {"mul": mul * TWIN.k, "pen": pen, "sc": sc * 0.9})
+	elif p.up.sigri_chain > 0:
+		_spear(g, p, hx, hy, a, {"mul": mul, "pen": 0, "sc": sc, "chain": true})
 	else:
 		_spear(g, p, hx, hy, a, {"mul": mul, "pen": pen, "sc": sc})
 
@@ -291,11 +314,39 @@ func _spear_hit(g, p, s: Dictionary, e) -> void:
 	else:
 		var d: float = Vector2(s.x - s.x0, s.y - s.y0).length()
 		s.dmg = lerp(SPEAR.near, SPEAR.far, clamp((d - SPEAR.d0) / (SPEAR.d1 - SPEAR.d0), 0.0, 1.0)) * s.mul
+		# 사슬 창: 박혀 남는다. 뽑힐 때 줄 피해는 지금 정해진 창 피해로 센다
+		if s.get("chain", false):
+			if k.stuck.size() >= CHAIN.n: k.stuck.pop_front()
+			k.stuck.append({"e": e, "dmg": s.dmg * CHAIN.pull, "ang": s.ang, "ox": s.x - e.x, "oy": s.y - e.y, "t": CHAIN.t, "sc": s.get("sc", 1.0)})
+			s.dmg *= CHAIN.hit
 	if g.shots.size() < 340: _vfx(g, p, "sigrip-shatter", s.x, s.y, 0.0, 0.55 * s.get("sc", 1.0))
 	g.shake = max(g.shake, 0.04)
 	if p.up.get("evo_sigri", 0) > 0 and p.up.rime > 0: _rime(g, p, e, FROSTBLOOM.stack)
 	if p.up.icebloom > 0 and k.blooms.size() < 12 and (not k.blooms.any(func(b): return b.eid == e.id and b.t < 0.25)):
 		k.blooms.append({"x": e.x, "y": e.y, "t": 0.0, "eid": e.id, "e": e})
+
+## 사슬 창: 박힌 창의 시간. 적이 쓰러지면 함께 사라진다
+func _update_stuck(k: Dictionary, dt: float) -> void:
+	for st in k.stuck: st.t -= dt
+	k.stuck = k.stuck.filter(func(st): return st.t > 0.0 and not st.e.dead)
+	for q in k.pulls: q.t += dt
+	k.pulls = k.pulls.filter(func(q): return q.t < 0.25)
+
+## 대시하며 박힌 창을 모두 뽑는다 (적마다 합쳐서 한 번)
+func _pull_spears(g, p) -> void:
+	var k: Dictionary = p.kit
+	if k.stuck.is_empty(): return
+	var sum := {}
+	for st in k.stuck:
+		if st.e.dead: continue
+		var at := Vector2(st.e.x + st.ox, st.e.y + st.oy)
+		sum[st.e] = sum.get(st.e, 0.0) + st.dmg
+		k.pulls.append({"a": at, "ang": st.ang, "t": 0.0})
+		_vfx(g, p, "sigrip-shatter", at.x, at.y, 0.0, 0.7)
+	k.stuck = []
+	for e in sum: g.hurt(e, sum[e], p.idx, "sub")
+	g.shake = max(g.shake, 0.08)
+	_sfx(g, "pop", 0.06, 0.6)
 
 func _strongest(g):
 	var best = null
@@ -351,6 +402,7 @@ func on_dash(g, p) -> void:
 	k.rush_n = 0
 	k.gk = 0.0
 	k.dtrail = [p.dash_from]
+	_pull_spears(g, p)
 	_vfx(g, p, "sigrip-feather-pop", p.dash_from.x, p.dash_from.y, 0.0, 1.5)
 
 func _dash_dir(p) -> Vector2:
@@ -616,6 +668,20 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	_draw_ghosts(c, g, p)
+	# 사슬 창: 적에 박힌 창과 손까지 이어진 얼음 사슬. 뽑힐 때 창이 뒤로 튀어나온다
+	var ssh: Dictionary = fxs["sigrip-spear"]
+	for st in k.stuck:
+		if st.e.dead: continue
+		var sq := Vector2(st.e.x + st.ox, st.e.y + st.oy)
+		D.streak(c, Vector2(p.x + 6.0, p.y - 14.0), sq, ICE, 0.16, 0.8)
+		D.fx_rot(c, ssh, D.loop_frame(g, ssh, int(st.dmg)), st.ang, sq.x - cos(st.ang) * 8.0, sq.y - sin(st.ang) * 8.0, Color(1, 1, 1, clamp(st.t / 0.4, 0.0, 1.0)), 0.6 * st.sc)
+	for pq in k.pulls:
+		var pu: float = pq.t / 0.25
+		var pv: Vector2 = pq.a - Vector2.from_angle(pq.ang) * (8.0 + 50.0 * pu)
+		D.streak(c, pq.a, pv, PALE, 0.8 * (1.0 - pu), 1.5)
+		D.fx_rot(c, ssh, 0, pq.ang, pv.x, pv.y, Color(1, 1, 1, 1.0 - pu), 0.6)
+	# 깃 세우기: 나란한 깃이 꽂히는 동안 머리 위로 곧은 빛깃
+	if k.plumb_t > 0.0: D.streak(c, Vector2(p.x, p.y - 26.0), Vector2(p.x, p.y - 44.0), PALE, 0.8 * k.plumb_t / 0.15, 1.4)
 	# 서리 표식: 적 둘레의 얼음 결정 (쌓인 수만큼)
 	if p.up.rime > 0:
 		var need: int = RIME.need[mini(p.up.rime, 2) - 1]

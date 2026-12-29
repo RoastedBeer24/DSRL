@@ -50,6 +50,9 @@ const FLANCE := {"t": 1.2, "w": 12.0, "dps": 40.0, "excite": 1.2, "fast": 0.2, "
 const GRIT := {"max": 5, "per": 0.05, "decay": 2.5}
 # 진화 '화룡창' (합격 + 불붙은 창): 창이 맞으면 창이 지나간 줄에 불길이 남고, 맞은 적 둘레로 불꽃이 터진다 (임시값)
 const EVO := {"t": 0.5, "w": 10.0, "dps": 12.0, "r": 26.0, "dmg": 4.0, "len": 60.0}
+# 상점 카드 (deck.gd). '창 신호': 용이 창에 맞은 적 곁으로 날아가 keep 초 동안 아래쪽 off 거리에서 뱉는다(불꽃 피해 k 배). '창끝': 닿는 거리의 from 너머에서 맞은 찌르기의 피해 배율 (임시값)
+const HUNT := {"sp": 240.0, "off": 24.0, "keep": 2.0, "k": 1.2}
+const TIP := {"from": 0.6, "k": [2.0, 3.0]}
 var stats := {"speed": 154.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"이겼다! 봤지, 불씨야? 우리 진짜 용기사 같았어!\"", "lose": "\"또 넘어졌다. ……괜찮아, 일어나는 건 잘하니까.\""}
 var info := {
@@ -94,11 +97,21 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "창이 맞으면 맞은 자리 둘레로 불꽃이 터지고(%d), 창이 지나간 줄에 불길이 %.1f초 남는다(초당 %d)." % [EVO.dmg, EVO.t, EVO.dps]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "luka_signal", "branch": "기본 · 변형", "cat": "atk", "name": "창 신호", "max": 1,
+			"desc": func(_lv): return "창에 맞은 적에게 용이 날아가 %d초 동안 곁에서 불꽃을 뱉는다. 그 불꽃은 피해 +%d%%." % [HUNT.keep, roundi((HUNT.k - 1.0) * 100.0)]},
+		{"id": "luka_tip", "branch": "보조", "cat": "atk", "name": "창끝", "max": 2,
+			"desc": func(lv): return "찌르기가 창끝(거리 %d 너머)에 걸리면 피해 %d배." % [roundi(SPEAR_REACH * TIP.from), TIP.k[lv - 1]]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "spear_cd": 0.2, "n": 0, "excite": 0.0, "excite_k": EXCITE, "burns": {}, "breath": 0.0, "breath_t": 0.0, "puff_cd": 0.0,
 		"thrust": 0.0, "thrust_a": UP, "tip": 0.0, "grow": 0.0, "lanced": {}, "lance_fx": 0.0,
 		"hit": {}, "kills": 0, "flames": 0, "roar_fx": 0.0, "chg": 0.0, "hold": false, "tq": [], "joint_cd": 0.0, "jbreath": 0.0,
-		"soar": 0.0, "lines": [], "ember_cone": {}, "chain": 0, "chain_win": 0.0, "grit": 0, "grit_t": 0.0}
+		"soar": 0.0, "lines": [], "ember_cone": {}, "chain": 0, "chain_win": 0.0, "grit": 0, "grit_t": 0.0,
+		"hunt": 0.0, "hunt_e": null, "drake": Vector2.ZERO, "out": false, "tip_fx": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_flame = func(c, s): D.fx_rot(c, fxs["luka-flame"], D.loop_frame(g, fxs["luka-flame"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -125,7 +138,12 @@ func init(g, p) -> void:
 		if not s.get("jav", false):
 			var dist: float = Vector2(s.x - s.x0, s.y - s.y0).length()
 			s.dmg = s.base * lerp(1.7, 0.6, clamp(dist / s.reach, 0.0, 1.0))
+			# 창끝: 끝에 걸린 찌르기만 세다
+			if p.up.luka_tip > 0 and dist >= SPEAR_REACH * TIP.from:
+				s.dmg *= TIP.k[p.up.luka_tip - 1]
+				k.tip_fx = {"x": s.x, "y": s.y, "t": 0.16}
 		_excite(p, EXCITE_T, EXCITE)
+		_signal(p, e)
 		var once: Dictionary = s.get("once", {})
 		if not once.get("hit", false):
 			once.hit = true
@@ -166,7 +184,40 @@ func _grit(p) -> void:
 	p.kit.grit = mini(p.kit.grit + 1, GRIT.max)
 	p.kit.grit_t = GRIT.decay
 
+## 창 신호: 창에 맞은 적을 용에게 알린다
+func _signal(p, e) -> void:
+	if p.up.luka_signal <= 0: return
+	p.kit.hunt = HUNT.keep
+	p.kit.hunt_e = e
+
+## 창 신호의 용: 표적 아래로 날아가고, 시간이 다하거나 적이 쓰러지면 어깨로 돌아온다
+func _update_drake(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	k.hunt = maxf(0.0, k.hunt - dt)
+	var e = k.hunt_e
+	if k.hunt <= 0.0 or e == null or e.dead or not g.foes.has(e) or k.breath > 0.0 or k.soar > 0.0:
+		k.hunt = 0.0
+		k.hunt_e = null
+		e = null
+	var home: Vector2 = _shoulder(g, p)
+	if not k.out:
+		if e == null: return
+		k.out = true
+		k.drake = home
+	var to: Vector2 = home if e == null else Vector2(clampf(e.x, 10.0, g.W - 10.0), e.y + e.r + HUNT.off)
+	k.drake = k.drake.move_toward(to, HUNT.sp * dt * (1.0 if e != null else 1.6))
+	if e == null and k.drake.distance_to(home) < 4.0: k.out = false
+
+## 용이 표적 곁에 다 왔나
+func _near_prey(p) -> bool:
+	var k: Dictionary = p.kit
+	return k.out and k.hunt_e != null and k.drake.distance_to(Vector2(k.hunt_e.x, k.hunt_e.y)) < k.hunt_e.r + HUNT.off + 16.0
+
 func _perch(g, p) -> Vector2:
+	var k: Dictionary = p.kit
+	return k.drake if k.out and k.breath <= 0.0 and k.soar <= 0.0 else _shoulder(g, p)
+
+func _shoulder(g, p) -> Vector2:
 	return Vector2(p.x + PERCH.x, p.y + PERCH.y + sin(g.time * 5.0) * 1.5)
 
 func _stage(p) -> int:
@@ -183,6 +234,7 @@ func _flame(g, p, dr: Vector2, ang: float, o := {}) -> Dictionary:
 	if big:
 		s.sc = 1.3; s.pen = 1
 	s.merge(o, true)
+	if k.out and s.src == "main" and _near_prey(p): s.dmg *= HUNT.k
 	return s
 
 ## 창 한 번 찌르기 (각도 ang, 피해 배율 mul, 닿는 거리 배율 rk)
@@ -236,6 +288,10 @@ func update(g, p, dt: float) -> void:
 			k.grit -= 1
 			k.grit_t = GRIT.decay
 	k.grow = move_toward(k.grow, 1.0 if k.breath > 0.0 or k.soar > 0.0 else 0.0, dt * 4.0)
+	if p.up.luka_signal > 0: _update_drake(g, p, dt)
+	if not k.tip_fx.is_empty():
+		k.tip_fx.t -= dt
+		if k.tip_fx.t <= 0.0: k.tip_fx = {}
 	var dr: Vector2 = _perch(g, p)
 	# 기본 공격: 새끼 용의 불꽃 (화염구면 0.4초마다 큰 한 발). 화염을 뿜는 동안은 쉰다
 	var fast: float = 1.0 + (k.excite_k if k.excite > 0.0 else 0.0)
@@ -305,7 +361,7 @@ func update(g, p, dt: float) -> void:
 		k.chain_win -= dt
 		if k.chain_win <= 0.0 and p.dash_t <= 0.0:
 			k.chain = 0
-			p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd * CHAIN.cd_k
+			p.dash_cd = g.dash_wait(p) * CHAIN.cd_k
 	_update_fire(g, p, dt, dr)
 
 ## 부채꼴(가운데 ang, 반각 half, 길이 len) 안의 탄을 지우고 적에게 dmg
@@ -435,6 +491,7 @@ func dash_tick(g, p, k: float) -> void:
 			kit.lanced[e.id] = true
 			kit.hit[e.id] = g.time
 			g.hurt(e, dmg, p.idx, "dash")
+			_signal(p, e)
 			if p.up.flamelance >= 2:
 				kit.burns[e.id] = {"e": e, "t": FLANCE.burn_t}
 				_excite(p, FLANCE.excite, FLANCE.fast)
@@ -459,7 +516,7 @@ func on_dash_end(g, p) -> void:
 			p.dash_cd = 0.0
 		else:
 			k.chain = 0
-			p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd * CHAIN.cd_k
+			p.dash_cd = g.dash_wait(p) * CHAIN.cd_k
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
@@ -508,6 +565,10 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.streak(c, base, base + dv * tip, STEEL, 0.5 + 0.5 * a, 1.5)
 		var th: Dictionary = p.fx["celes-thrust"]
 		D.fx_rot(c, th, mini(int((1.0 - a) * th.n), th.n - 1), k.thrust_a, base.x + dv.x * (tip - 8.0), base.y + dv.y * (tip - 8.0), Color(0.75, 0.9, 1.2))
+	# 창끝: 끝에 걸린 자리가 번쩍인다
+	if not k.tip_fx.is_empty():
+		var tk: float = k.tip_fx.t / 0.16
+		D.ring(c, Vector2(k.tip_fx.x, k.tip_fx.y), 4.0 + 8.0 * (1.0 - tk), Color.WHITE, tk, 0.0, TAU, 1.5)
 	# 새끼 용: 어깨 위에서 날갯짓한다. 화염을 뿜는 동안과 비상 중에는 커진다. 무럭무럭 단계만큼 조금 크다
 	var dr: Vector2 = _perch(g, p)
 	var dk: Dictionary = p.fx["luka-drake"]

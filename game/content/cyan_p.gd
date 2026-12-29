@@ -69,6 +69,11 @@ const OC := {"t": 8.0, "k": 0.75, "sub": 0.7}                                   
 const ERR := {"delay": 0.45, "n": 10, "dmg": 4.0, "r": 22.0, "turn": 3.0, "range": 180.0, "sc": 0.5}   # 오류 잔상
 const LOSS := {"r": 30.0, "dmg": 18.0, "cd": 0.8}                                       # 패킷 손실
 const BACKDOOR := {"every": 2, "r": 48.0}                                              # 진화 백도어: 해킹된 적에게는 랙이 every 개마다, 쓰러지면 반지름 r 로 해킹이 옮는다 (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 드래그: 대시한 두 점을 모서리로(둘레로 pad 만큼 넓게) 선택 상자. delay 초 뒤 안의 적에게 dmg, 적 탄은 n 발까지 지운다. 비스듬히 갈수록 상자가 커진다
+const DRAG := {"pad": 14.0, "delay": 0.3, "dmg": 20.0, "n": 10}
+# 화면 분할: 화면 좌우 끝 edge 안에 있을 때 열린 창은 데이터 탄을 more 발(쏟아붓기는 rows 줄) 더 쏜다
+const SNAP := {"edge": 46.0, "more": 5, "rows": 2}
 
 var stats := {"speed": 160.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"킥킥, 로그 확인 끝~ 이번 판도 내 승리로 저장해 둘게?\"", "lose": "\"……에이, 랙 걸렸어. 방금 건 무효야, 무효! 다시 접속할 거거든?\""}
@@ -110,7 +115,7 @@ func upgrades() -> Array:
 		{"id": "overclock", "branch": "버스트", "name": "오버클럭", "max": 2, "cat": "atk",
 			"desc": func(lv): return ("재부팅 뒤 %d초 동안 커서를 %d%% 더 자주 쏜다." % [OC.t, roundi((1.0 / OC.k - 1.0) * 100.0)]) if lv == 1 \
 				else "그동안 패킷 전송도 %d%% 더 자주 한다." % roundi((1.0 / OC.sub - 1.0) * 100.0)},
-		{"id": "errtrail", "branch": "대시 · 변형", "name": "오류 잔상", "max": 1, "cat": "atk",
+		{"id": "errtrail", "branch": "대시 · 변형", "name": "오류 잔상", "max": 1, "cat": "atk", "excl": ["cyan_drag"],
 			"desc": func(_lv): return "순간이동으로 떠난 자리에 오류 창이 남았다가 %.2f초 뒤 데이터 탄 %d개의 고리로 터진다(피해 %d, 둘레 적 탄 지움)." % [ERR.delay, ERR.n, ERR.dmg]},
 		{"id": "packetloss", "branch": "대시", "name": "패킷 손실", "max": 2, "cat": "util",
 			"desc": func(lv): return ("나타나는 자리의 색 분리 표식이 둘레(반지름 %d)의 적 탄을 지우고(피한 것으로 센다) 적에게 %d." % [LOSS.r, LOSS.dmg]) if lv == 1 \
@@ -121,9 +126,18 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "해킹된 적을 맞힌 커서는 %d개 중 하나가 되감긴다. 해킹된 적이 쓰러지면 둘레 적에게 해킹이 옮는다." % BACKDOOR.every},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "cyan_drag", "branch": "대시 · 변형", "name": "드래그", "max": 1, "cat": "atk", "excl": ["errtrail"],
+			"desc": func(_lv): return "떠난 자리와 나타난 자리를 모서리로 선택 상자를 그린다. 안의 적에게 피해 %d, 적 탄은 %d발까지 지운다." % [DRAG.dmg, DRAG.n]},
+		{"id": "cyan_snap", "branch": "보조", "name": "화면 분할", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "화면 왼쪽이나 오른쪽 끝(%d 안)에 붙어 있으면 창마다 데이터 탄을 %d발 더 쏜다." % [SNAP.edge, SNAP.more]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "sub_cd": PKT.first, "wins": [], "lag_n": 0, "hack": {}, "oc_t": 0.0,
-		"wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "fw_t": 0.0, "errs": [], "tp": {}, "down": {}}
+		"wall_hp": WALL.hp, "wall_down": 0.0, "wall_fl": 0.0, "fw_t": 0.0, "errs": [], "tp": {}, "down": {}, "drags": []}
 	var k: Dictionary = p.kit
 	k.draw_cursor = func(c, s): _draw_cursor(c, g, s)
 	k.draw_packet = func(c, s):
@@ -235,6 +249,7 @@ func update(g, p, dt: float) -> void:
 	_update_wall(g, p, dt)
 	_update_hack(g, p, dt)
 	_update_errs(g, p, dt)
+	_update_drags(g, p, dt)
 	_update_down(g, p, dt)
 	if not k.tp.is_empty():
 		k.tp.t += dt
@@ -253,6 +268,11 @@ func _win_pos(p, sd: float) -> Vector2:
 	var dx: float = WALL.dx if p.up.firewall > 0 else PKT.dx
 	return Vector2(p.x + sd * dx, p.y + PKT.dy)
 
+## 화면 분할: 기체가 화면 좌우 끝에 붙어 있는가 (-1 왼쪽, 1 오른쪽, 0 아님)
+func _snap(p) -> int:
+	if p.up.cyan_snap <= 0: return 0
+	return -1 if p.x < SNAP.edge else (1 if p.x > C.W - SNAP.edge else 0)
+
 func _update_sub(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	var dump: bool = p.up.dump > 0
@@ -266,18 +286,19 @@ func _update_sub(g, p, dt: float) -> void:
 		else:
 			k.sub_cd += every
 			var slots: Array = _slots(p)
+			var more: int = 0 if _snap(p) == 0 else (SNAP.rows if dump else SNAP.more)
 			for i in slots.size():
 				var w := {"sd": slots[i], "t": 0.0, "n": 0, "cd": PKT.open, "dump": dump and slots[i] != 0.0, "ad": slots[i] == 0.0,
-					"hide": p.up.firewall > 0 and slots[i] != 0.0}
+					"hide": p.up.firewall > 0 and slots[i] != 0.0, "max": (DUMP.rows if dump else PKT.n) + more}
 				if w.ad:
 					w.life = PKT.open + PKT.n * PKT.gap + PKT.linger
 				elif dump:
 					w.e = targets[i % targets.size()]
 					w.x = w.e.x + (i - (slots.size() - 1) / 2.0) * 6.0 * float(targets.size() == 1)
 					w.y = max(14.0, w.e.y - DUMP.y)
-					w.life = PKT.open + DUMP.rows * DUMP.gap + PKT.linger
+					w.life = PKT.open + w.max * DUMP.gap + PKT.linger
 				else:
-					w.life = PKT.open + PKT.n * PKT.gap + PKT.linger
+					w.life = PKT.open + w.max * PKT.gap + PKT.linger
 				k.wins.append(w)
 			_sfx(g, "tick", 0.1, 0.3)
 	for w in k.wins:
@@ -291,13 +312,13 @@ func _update_sub(g, p, dt: float) -> void:
 			w.cd = max(w.cd, 0.0)
 			continue
 		if w.dump:
-			while w.n < DUMP.rows and w.cd <= 0.0:
+			while w.n < w.max and w.cd <= 0.0:
 				w.cd += DUMP.gap
 				w.n += 1
 				for c in DUMP.cols:
 					_packet(g, p, w.x + (c - (DUMP.cols - 1) / 2.0) * DUMP.dx, w.y + 9.0, DOWNA, {"sp": DUMP.sp, "dmg": DUMP.dmg, "col": PINK, "life": 1.0})
 		else:
-			while w.n < PKT.n and w.cd <= 0.0:
+			while w.n < w.max and w.cd <= 0.0:
 				w.cd += PKT.gap
 				var q: Vector2 = _win_pos(p, w.sd)
 				var tg = g.nearest(q.x, q.y, PKT.range * 1.2)
@@ -427,6 +448,9 @@ func on_dash(g, p) -> void:
 	_vfx(g, p, "cyan-band", p.dash_from.x, p.dash_from.y, 0.35, Color(1, 1, 1, 0.7), 1.5)
 	_sfx(g, "tick", 0.05, 0.45)
 	if p.up.errtrail > 0: k.errs.append({"x": p.dash_from.x, "y": p.dash_from.y, "t": 0.0, "pop": false, "seed": k.n})
+	if p.up.cyan_drag > 0:
+		var tl := Vector2(minf(p.dash_from.x, p.dash_to.x), minf(p.dash_from.y, p.dash_to.y))
+		k.drags.append({"rc": Rect2(tl, (p.dash_to - p.dash_from).abs()).grow(DRAG.pad), "a": p.dash_from, "b": p.dash_to, "t": 0.0, "done": false})
 
 func dash_tick(g, p, kk: float) -> void:
 	if kk >= 0.5 and not p.kit.tp.is_empty() and not p.kit.tp.shown: _appear(g, p)
@@ -447,6 +471,28 @@ func _appear(g, p) -> void:
 			if not b.dead and Vector2(b.x - at.x, b.y - at.y).length() < LOSS.r + b.b.r:
 				g.dash_dodge(p, b)
 				g.block_bullet(b)
+
+## 드래그 (대시 변형): 선택 상자가 그려졌다가 안의 것을 지운다
+func _update_drags(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if k.drags.is_empty(): return
+	for dg in k.drags:
+		dg.t += dt
+		if dg.done or dg.t < DRAG.delay: continue
+		dg.done = true
+		for e in g.foes:
+			if e.dead: continue
+			var q := Vector2(e.x, e.y)
+			if q.distance_to(q.clamp(dg.rc.position, dg.rc.end)) < e.r: g.hurt(e, DRAG.dmg, p.idx, "dash")
+		var n := 0
+		for b in g.bul:
+			if n >= DRAG.n: break
+			if b.dead or not dg.rc.grow(b.b.r).has_point(Vector2(b.x, b.y)): continue
+			n += 1
+			g.block_bullet(b)
+		_vfx(g, p, "cyan-click", dg.b.x, dg.b.y, 0.6, Color.WHITE, 2.0)
+		_sfx(g, "pop", 0.1, 0.4)
+	k.drags = k.drags.filter(func(dg): return dg.t < DRAG.delay + 0.2)
 
 ## 오류 잔상: 떠난 자리의 오류 창이 데이터 고리로 터진다
 func _update_errs(g, p, dt: float) -> void:
@@ -726,6 +772,23 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			c.draw_line(a, b, Color(PALE.lerp(Color.WHITE, fl), hum), max(1.0, WALL.w * 0.6))
 			D.streak(c, a, b, CYAN, 0.5 * hum, WALL.w)
 			D.streak(c, b, a, CYAN, 0.5 * hum, WALL.w)
+	# 드래그: 떠난 자리에서 끌려 펴지는 선택 상자. 지워지는 순간 하얗게 번쩍인다
+	for dg in k.drags:
+		var du: float = clamp(dg.t / (DRAG.delay * 0.6), 0.0, 1.0)
+		var full: Rect2 = dg.rc
+		var from := Vector2(full.position.x if dg.a.x <= dg.b.x else full.end.x, full.position.y if dg.a.y <= dg.b.y else full.end.y)
+		var to: Vector2 = from.lerp(full.position + full.end - from, du)
+		var rc := Rect2(from, to - from).abs()
+		var fl2: float = clamp(1.0 - (dg.t - DRAG.delay) / 0.2, 0.0, 1.0) if dg.done else 0.0
+		c.draw_rect(rc, Color(CYAN, 0.16 + 0.3 * fl2) if not dg.done else Color(PALE, 0.5 * fl2))
+		c.draw_rect(rc, Color(PALE, 0.9 if not dg.done else fl2), false, 1.0)
+	# 화면 분할: 붙은 쪽 벽에 빛줄과 창 모서리가 물린다
+	var snap: int = _snap(p)
+	if snap != 0 and not hidden:
+		var sx: float = 1.0 if snap < 0 else C.W - 1.0
+		var sy: float = p.y + PKT.dy
+		D.streak(c, Vector2(sx, sy - 26.0), Vector2(sx, sy + 26.0), CYAN, 0.7 + 0.2 * sin(g.time * 10.0), 2.0)
+		for sg in [-1.0, 1.0]: c.draw_line(Vector2(sx, sy + sg * 26.0), Vector2(sx - snap * 8.0, sy + sg * 26.0), Color(PALE, 0.9), 1.0)
 	# 오류 잔상
 	for er in k.errs: _win(c, g, "cyan-window-err", er.x, er.y, ERR.sc, er.t, ERR.delay + 0.2, 0.12, 0.2)
 	# 글리치 순간이동: 떠난 자리에 갈라진 잔상, 나타날 자리에 색 분리 그림이 먼저 맺히고, 나타난 뒤 잠깐 어긋났다 모인다

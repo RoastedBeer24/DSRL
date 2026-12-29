@@ -88,6 +88,9 @@ func update(dt: float) -> void:
 				items[sel][0] = "정말 그만두기"
 			else:
 				app.snd.duck(false)
+				if play.g.deep_n > 0 and not play.coop:   # 더 깊은 균열: 이미 끝까지 간 판이라 결과 화면으로
+					play.close_run()
+					return
 				play.leave()
 				app.net.close()
 				app.replace(load("res://game/scenes/title.gd").new(app))

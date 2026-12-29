@@ -62,6 +62,11 @@ const INTEREST := {"per": 3, "cap": 20.0, "per2": 50, "k2": 0.03, "cap2": 0.15} 
 const CLUB := {"n": 6, "dmg": 8.0}                                         # 뚝딱 방망이
 const SHIFT := {"r": 34.0, "max": 6, "dmg": 6.0, "cd": 0.8}                 # 둔갑 발걸음
 const SHINMYEONG := {"dmg": 3.5}                                           # 진화 도깨비 신명: 복전에 맞춰 도깨비불마다 덧쏘는 불덩이 (피해 고정, 임시값)
+# ── 상점 카드 (extras, 임시값)
+# 쥐불놀이: 도깨비불이 곁의 자리 대신 반지름 r 로 w(라디안/초) 만큼 돈다. 적 탄에 닿으면(touch) 그 탄을 태우고 가까운 적에게 날아들어 터진다(불 하나에 탄 하나). 다음 불은 늦어도 next 초 뒤에 부른다
+const SPIN := {"r": 24.0, "w": 4.2, "touch": 8.0, "dmg": 38.0, "wide": 16.0, "next": 1.3}
+# 빚 문서: 엽전이 맞은 적에게 빚 한 닢(큰 엽전은 big), max 까지. 내려찍기에 맞으면 한 닢에 per 씩 한꺼번에 받는다. keep 초 동안 안 맞으면 없던 일
+const DEBT := {"max": 30, "per": 1.3, "big": 4, "keep": 8.0}
 
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -90,9 +95,9 @@ func upgrades() -> Array:
 		{"id": "morefire", "branch": "보조", "name": "도깨비불 한 무리", "max": 2, "cat": "atk",
 			"desc": func(lv): return "곁에 띄우는 도깨비불 +%d." % MORE.n if lv == 1 \
 				else "도깨비불이 불덩이를 %d%% 더 자주 쏜다." % roundi((1.0 / MORE.gap - 1.0) * 100.0)},
-		{"id": "spark", "branch": "보조 · 변형", "name": "불똥", "max": 1, "cat": "atk", "excl": ["lastfire"],
+		{"id": "spark", "branch": "보조 · 변형", "name": "불똥", "max": 1, "cat": "atk", "excl": ["lastfire", "hongran_spin"],
 			"desc": func(_lv): return "불덩이가 맞으면 불똥이 튀어 둘레 적에게 %d. 맞은 적은 %.1f초 동안 불이 붙어 초당 %d." % [SPARK.dmg, SPARK.burn_t, SPARK.burn]},
-		{"id": "lastfire", "branch": "보조 · 변형", "name": "막불", "max": 1, "cat": "atk", "excl": ["spark"],
+		{"id": "lastfire", "branch": "보조 · 변형", "name": "막불", "max": 1, "cat": "atk", "excl": ["spark", "hongran_spin"],
 			"desc": func(_lv): return "도깨비불이 꺼질 때 가장 가까운 적에게 날아들어 터진다(피해 %d, 둘레 적에게도)." % LAST.dmg},
 		{"id": "bewitch", "branch": "보조", "name": "홀림불", "max": 2, "cat": "atk",
 			"desc": func(lv): return "불덩이에 맞은 적은 %d초 동안 받는 피해 +%d%%." % [BEWITCH.t, roundi(BEWITCH.k * 100.0)] if lv == 1 \
@@ -115,9 +120,18 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "복전이 맞으면 곁의 도깨비불이 모두 장단을 맞춰 그 적에게 불덩이를 한 발씩 더 쏜다(피해 %.1f)." % SHINMYEONG.dmg},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "hongran_spin", "branch": "보조 · 변형", "name": "쥐불놀이", "max": 1, "cat": "atk", "excl": ["spark", "lastfire"],
+			"desc": func(_lv): return "도깨비불이 몸 둘레를 돈다. 적 탄에 닿은 불은 그 탄을 태우고 적에게 날아들어 터진다(피해 %d)." % SPIN.dmg},
+		{"id": "hongran_debt", "branch": "기본", "name": "빚 문서", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "엽전이 맞은 적에게 빚이 쌓인다(%d닢까지). 내려찍기로 밟으면 한 닢에 %.1f씩 한꺼번에 받아 낸다." % [DEBT.max, DEBT.per]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "big_cd": 0.15, "side": 1.0, "n": 0, "thrown": 0, "sum_cd": FIRE_K.first, "fires": [], "fid": 0, "burn": {},
-		"hx": {}, "twin_t": 0.0, "twin_cd": 0.0, "got": 0, "club_t": 0.0, "dash_on": false}
+		"hx": {}, "twin_t": 0.0, "twin_cd": 0.0, "got": 0, "club_t": 0.0, "dash_on": false, "debt": {}, "spin_a": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 엽전: 돌며 날아가고, 지나온 길에 짧은 금빛 줄
@@ -149,11 +163,15 @@ func init(g, p) -> void:
 	k.big_hit = func(s, e):
 		_vfx(g, p, "hongranp-coin-pop", s.x, s.y, 1.5)
 		_coin_bonus(p, s)
+		_owe(p, e, DEBT.big)
 		for i in BIGC.bits:
 			g.add_shot(_coin(g, p, s.x, s.y, UP + PI + (i - 0.5) * 2.2, {"dmg": BIGC.bit_dmg, "sc": 0.75, "sp": 220.0, "turn": COIN.turn, "skip": {e.id: true}, "child": true}))
 	k.bolt_hit = func(s, e): _bolt_hit(g, p, s, e)
+	k.spin_hit = func(s, _e): _blast(g, p, s.x, s.y, LAST.r, SPIN.dmg * 0.5, "sub", s.get("prim", -1), 1.1)
 	k.last_hit = func(s, _e): _blast(g, p, s.x, s.y, LAST.r, LAST.dmg, "sub", s.get("prim", -1), 1.1)
-	g.on("kill", func(e, _o): k.burn.erase(e.id))
+	g.on("kill", func(e, _o):
+		k.burn.erase(e.id)
+		k.debt.erase(e.id))
 
 func _sfx(g, n: String, gap := 0.05, vol := 1.0) -> void:
 	if g.has_method("sfx"): g.sfx(n, gap, vol)
@@ -178,12 +196,21 @@ func _coin(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 func _coin_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	_coin_bonus(p, s)
+	if s.src == "main" and not s.get("child", false): _owe(p, e, 1)
 	if s.get("lucky", false):
 		_vfx(g, p, "hongranp-coin-pop", s.x, s.y, 1.3, Color(1.2, 0.8, 0.7))
 		if p.up.lucky >= 2: _blast(g, p, s.x, s.y, LUCKY.r, LUCKY.dmg, "main", e.id, 0.8)
 		if p.up.get("evo_hongran", 0) > 0: _volley(g, p, e)
 	elif (k.n % 3 == 0 or s.get("child", false)) and g.shots.size() < 300:
 		_vfx(g, p, "hongranp-coin-pop", s.x, s.y, 0.8)
+
+## 빚 문서: 맞은 엽전만큼 빚을 적는다 (양쪽에서 세어 같은 장면이 보인다. 받아 내는 피해는 호스트만)
+func _owe(p, e, n: int) -> void:
+	if p.up.hongran_debt <= 0 or e.dead: return
+	var d: Dictionary = p.kit.debt.get(e.id, {"e": e, "n": 0, "t": 0.0})
+	d.n = mini(DEBT.max, d.n + n)
+	d.t = DEBT.keep
+	p.kit.debt[e.id] = d
 
 ## 이자 2단계: 거둔 탄만큼 엽전이 무거워진다 (on_hit 은 피해보다 먼저 불린다)
 func _coin_bonus(p, s: Dictionary) -> void:
@@ -237,6 +264,10 @@ func update(g, p, dt: float) -> void:
 	_update_hex(g, p, dt)
 	_update_twin(g, p, dt)
 	k.club_t = max(0.0, k.club_t - dt)
+	for eid in k.debt.keys():
+		var d: Dictionary = k.debt[eid]
+		d.t -= dt
+		if d.e.dead or d.t <= 0.0: k.debt.erase(eid)
 
 # ══ 보조: 나와라 — 도깨비불
 func _max_fires(p) -> int:
@@ -253,13 +284,16 @@ func _update_fires(g, p, dt: float) -> void:
 		_summon(g, p)
 	elif k.sum_cd < 0.0: k.sum_cd = 0.0
 	var gap: float = FIRE_K.gap * (MORE.gap if p.up.morefire >= 2 else 1.0)
+	var spin: bool = p.up.hongran_spin > 0
+	k.spin_a = fmod(k.spin_a + SPIN.w * dt, TAU)
 	for f in fl:
 		f.t += dt
 		# 곁의 자리로 느슨하게 따라온다 (위아래로 일렁인다)
 		var sl: Vector2 = SLOTS[f.slot]
 		var want := Vector2(p.x + sl.x, p.y + sl.y + sin(g.time * 3.0 + f.slot * 1.7) * 2.5)
-		f.x = lerp(f.x, want.x, min(1.0, dt * FIRE_K.follow))
-		f.y = lerp(f.y, want.y, min(1.0, dt * FIRE_K.follow))
+		if spin: want = Vector2(p.x, p.y - 4.0) + Vector2.from_angle(k.spin_a + f.slot * TAU / _max_fires(p)) * SPIN.r
+		f.x = lerp(f.x, want.x, min(1.0, dt * (14.0 if spin else FIRE_K.follow)))
+		f.y = lerp(f.y, want.y, min(1.0, dt * (14.0 if spin else FIRE_K.follow)))
 		f.x = clamp(f.x, 6.0, C.W - 6.0)
 		f.cd -= dt
 		f.fl = max(0.0, f.fl - dt)
@@ -273,6 +307,7 @@ func _update_fires(g, p, dt: float) -> void:
 				g.add_shot({"x": f.x + cos(a) * 5.0, "y": f.y + sin(a) * 5.0, "ang": a, "sp": FIRE_K.sp, "dmg": FIRE_K.near, "r": 4.0, "turn": FIRE_K.turn,
 					"lock": tgt.id, "range": FIRE_K.range, "life": 1.6, "trail_len": 4, "seed": k.n % 4, "owner": p.idx, "src": "sub", "bolt": true,
 					"draw": k.draw_bolt, "on_hit": k.bolt_hit})
+		if spin and f.t > 0.25 and _burn_one(g, p, f): continue
 		# 홀림불 2단계: 곁에 닿은 적 탄을 태운다
 		if p.up.bewitch >= 2:
 			for b in g.bul:
@@ -282,6 +317,9 @@ func _update_fires(g, p, dt: float) -> void:
 	# 꺼짐: 수명이 다하면 (막불이면 적에게 날아든다)
 	for i in range(fl.size() - 1, -1, -1):
 		var f: Dictionary = fl[i]
+		if f.get("gone", false):
+			fl.remove_at(i)
+			continue
 		if f.t < f.life: continue
 		fl.remove_at(i)
 		var tgt2 = g.nearest(f.x, f.y, 400.0) if p.up.lastfire > 0 else null
@@ -297,6 +335,31 @@ func _update_fires(g, p, dt: float) -> void:
 		if s.dead or not s.get("bolt", false) or s.owner != p.idx: continue
 		var u: float = clamp((s.t - FIRE_K.flat) / (FIRE_K.slow - FIRE_K.flat), 0.0, 1.0)
 		s.dmg = lerp(FIRE_K.near, FIRE_K.far, u)
+
+## 쥐불놀이: 도는 불이 적 탄 하나를 태우고 가까운 적에게 날아든다 (홀림불 2단계면 둘레의 탄도 함께 태운다)
+func _burn_one(g, p, f: Dictionary) -> bool:
+	var q := Vector2(f.x, f.y)
+	var hit = null
+	for b in g.bul:
+		if not b.dead and q.distance_to(Vector2(b.x, b.y)) < SPIN.touch + b.b.r:
+			hit = b
+			break
+	if hit == null: return false
+	var k: Dictionary = p.kit
+	g.block_bullet(hit)
+	if p.up.bewitch >= 2:
+		for b in g.bul:
+			if not b.dead and q.distance_to(Vector2(b.x, b.y)) < SPIN.wide + b.b.r: g.block_bullet(b)
+	f.gone = true
+	k.sum_cd = minf(k.sum_cd, SPIN.next)
+	var tgt = g.nearest(f.x, f.y, 400.0)
+	if tgt:
+		k.n += 1
+		g.add_shot({"x": f.x, "y": f.y, "ang": atan2(tgt.y - f.y, tgt.x - f.x), "sp": LAST.sp, "dmg": SPIN.dmg, "r": 6.0, "turn": 5.0, "lock": tgt.id,
+			"range": 420.0, "life": 2.5, "trail_len": 5, "seed": k.n % 4, "sc": 1.7, "prim": tgt.id, "owner": p.idx, "src": "sub",
+			"draw": k.draw_bolt, "on_hit": k.spin_hit})
+	_vfx(g, p, "hongranp-poof", f.x, f.y, 0.8)
+	return true
 
 ## 진화 도깨비 신명: 곁의 도깨비불마다 그 적에게 불덩이를 한 발씩 (피해는 거리와 상관없이 SHINMYEONG.dmg)
 func _volley(g, p, e) -> void:
@@ -362,7 +425,13 @@ func on_dash_end(g, p) -> void:
 	g.shake = max(g.shake, 0.09)
 	_sfx(g, "pop", 0.08, 0.7)
 	for e in g.foes:
-		if not e.dead and Vector2(e.x - at.x, e.y - at.y).length() < SLAM.r + e.r: g.hurt(e, SLAM.dmg, p.idx, "dash")
+		if not e.dead and Vector2(e.x - at.x, e.y - at.y).length() < SLAM.r + e.r:
+			# 빚 문서: 쌓인 빚을 내려찍기에 얹어 한꺼번에 받는다
+			var due: int = k.debt[e.id].n if k.debt.has(e.id) else 0
+			if due > 0:
+				k.debt.erase(e.id)
+				_vfx(g, p, "hongranp-coin-pop", e.x, e.y, 1.2 + 1.2 * due / float(DEBT.max), Color(1.25, 1.1, 0.8))
+			g.hurt(e, SLAM.dmg + due * DEBT.per, p.idx, "dash")
 	if p.up.clubslam > 0:
 		for i in CLUB.n:
 			var a: float = UP + (i - (CLUB.n - 1) / 2.0) * 0.55
@@ -568,6 +637,18 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var b: Dictionary = k.burn[eid]
 			if b.e.dead: continue
 			D.fx_frame(c, ff, D.loop_frame(g, ff, b.e.id), b.e.x + sin(g.time * 9.0 + b.e.id) * 2.0, b.e.y - b.e.r * 0.4, 0.5, Color(1, 1, 1, clamp(b.t / 0.3, 0.0, 1.0)))
+	# 빚 문서: 적 둘레에 금빛 호가 빚만큼 차오른다. 가득하면 붉은 고리
+	for eid in k.debt:
+		var de: Dictionary = k.debt[eid]
+		if de.e.dead: continue
+		var du: float = de.n / float(DEBT.max)
+		D.ring(c, Vector2(de.e.x, de.e.y), de.e.r + 5.0, GOLD, 0.6, UP, UP + TAU * du, 1.5)
+		if du >= 1.0: D.ring(c, Vector2(de.e.x, de.e.y), de.e.r + 8.0, RED, 0.5 + 0.3 * sin(g.time * 12.0), 0.0, TAU, 1.2)
+	# 쥐불놀이: 불마다 지나온 호
+	if p.up.hongran_spin > 0:
+		for f in k.fires:
+			var fa: float = Vector2(f.x - p.x, f.y - p.y + 4.0).angle()
+			D.ring(c, Vector2(p.x, p.y - 4.0), SPIN.r, FIRE, 0.45, fa - 1.1, fa, 1.6)
 	# 도깨비불: 곁에 떠서 일렁인다. 불러낼 때 커지고, 꺼질 때 작아진다. 쏠 때 밝게 번쩍
 	var fs: Dictionary = fxs["hongranp-fire"]
 	for f in k.fires:

@@ -7,6 +7,7 @@ extends SceneTree
 const C = preload("res://game/core/cfg.gd")
 const UI = preload("res://game/core/ui.gd")
 const Content = preload("res://game/content/index.gd")
+const Deck = preload("res://game/content/deck.gd")
 const Loot = preload("res://game/content/loot.gd")
 const Shop = preload("res://game/content/shop.gd")
 const Story = preload("res://game/core/story.gd")
@@ -57,10 +58,10 @@ func _init() -> void:
 	for c in _defs():
 		chk("미리보기 캐릭터·시간", "%s · %.0f초" % [c.name, 999.0], "s", 110.0)
 	# 강화 카드 (upgrade.gd): 폭 254, 높이 80(넉 장일 때), 설명은 33 에서 시작해 줄마다 12(진화 재료의 석 줄은 11). 진화 재료면 아래 16 을 안내 줄이 쓴다
-	var ups: Array = Content.common_upgrades().duplicate()
+	var ups: Array = Content.common_upgrades() + Deck.common_extras()
 	for c in _defs():
-		var own: Array = c.upgrades()
-		_evo_lines(Content.common_upgrades() + own)
+		var own: Array = c.upgrades() + Deck.own_extras(c)
+		_evo_lines(Content.common_upgrades() + Deck.common_extras() + own)
 		ups += own
 	ups += Loot.list()
 	var mats := {}
@@ -107,7 +108,7 @@ func _defs() -> Array:
 ## 시험장 (scenes/lab.gd): 카드 이름은 단계 칸 앞까지, 머리 줄 한 줄, 효과는 재료 줄까지 네 줄
 func _lab() -> void:
 	for ch in _defs():
-		var all: Array = ch.upgrades() + Content.common_upgrades() + Loot.list()
+		var all: Array = Deck.every(ch) + Loot.list()
 		for u in all:
 			if u.get("instant", false): continue
 			chk("시험장 카드 이름", u.name, "s", 200.0)
@@ -132,8 +133,8 @@ func _evo_lines(l: Array) -> void:
 ## 화면별 점검: 결과·제목·정보창·강화·대화·HUD·설정·로비. 칸 폭은 각 화면 코드의 배치를 옮겨 적었다
 func _screens() -> void:
 	var chars: Array = _defs()
-	var ups: Array = Content.common_upgrades().duplicate()
-	for c in chars: ups += c.upgrades()
+	var ups: Array = Content.common_upgrades() + Deck.common_extras()
+	for c in chars: ups += c.upgrades() + Deck.own_extras(c)
 	var longest_up := ""
 	for u in ups:
 		if ui.width(u.name, "s") > ui.width(longest_up, "s"): longest_up = u.name

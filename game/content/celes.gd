@@ -43,6 +43,12 @@ const PATH := {"t": 1.2, "w": 10.0, "dps": 50.0}
 const DOUBLE := {"win": 0.6, "k": 1.5}
 # 진화 '심판의 초승달'(초승달 베기 + 되받아치기): 초승달이 적을 벨 때마다 빛의 화살 n 발이 양옆으로 튀어나와 적을 쫓는다 (임시값)
 const JUDGE := {"n": 2, "dmg": 10.0, "pen": 2}
+# ── 상점 카드 (extras)
+# 방패 던지기: 저속을 hold 초 넘게 누르다 떼면 방패가 앞으로 나갔다(빠르기 sp, out 초) 돌아온다. 가고 올 때 닿은 적에게 dmg, 판정 r.
+# 지울 수 있는 탄은 던질 때 남은 막기 수만큼. 받은 뒤 rest 초가 지나야 또 던진다 (임시값)
+const DISC := {"hold": 0.25, "sp": 420.0, "out": 0.4, "back": 520.0, "dmg": 10.0, "r": 13.0, "rest": 0.7, "life": 2.5}
+# 빛의 검: 빛이 가득 담긴 동안 every 번째 발사마다(단계별) 한 자루. 피해 dmg, pen 명을 꿰뚫는다 (임시값)
+const LSWORD := {"every": [6, 4], "dmg": 11.0, "pen": 2}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"임무 완수. 경과는 보고서에 정확히 적어 두겠습니다.\"", "lose": "\"수련이 부족했습니다. 원인을 정리해 다시 출격하겠습니다.\""}
 # 제목 화면의 캐릭터 정보창에 나오는 글
@@ -68,9 +74,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "검기가 다섯 갈래 부채꼴로. 저속 중에는 부채가 좁아진다. 한 적에게 셋째 갈래부터는 피해 %d%%." % (FAN.weak * 100)},
 		{"id": "reflect", "branch": "보조", "cat": "atk", "name": "되받아치기", "max": 2,
 			"desc": func(lv): return "방패로 막은 탄이 빛의 화살이 되어 적을 쫓는다(피해 %d)." % REFLECT.dmg + (" 화살이 두 적을 꿰뚫고, 막을 때 곁의 탄 하나도 지운다." if lv >= 2 else "")},
-		{"id": "parry", "branch": "보조 · 변형", "cat": "atk", "name": "완벽한 방어", "max": 1, "excl": ["aegis"],
+		{"id": "parry", "branch": "보조 · 변형", "cat": "atk", "name": "완벽한 방어", "max": 1, "excl": ["aegis", "celes_throw"],
 			"desc": func(_lv): return "저속을 막 시작한 0.35초 동안 막은 탄은 방패가 닳지 않고 적에게 튕겨 간다. 튕겨 내면 다음 검기 3번이 2배."},
-		{"id": "aegis", "branch": "보조 · 변형", "cat": "def", "name": "빛의 방벽", "max": 1, "excl": ["parry"],
+		{"id": "aegis", "branch": "보조 · 변형", "cat": "def", "name": "빛의 방벽", "max": 1, "excl": ["parry", "celes_throw"],
 			"desc": func(_lv): return "저속 중 방패가 둥근 방벽이 되어 모든 방향의 탄을 막는다. 막는 수 2, 4초마다 회복."},
 		{"id": "shieldbash", "branch": "보조", "cat": "atk", "name": "방패 강타", "max": 2,
 			"desc": func(lv): return "저속 중 방패 앞의 적에게 초당 %d." % BASH.dps + (" 방패가 다 닳는 순간 터져 둘레의 탄을 지우고 %d 피해." % BASH.pop_dmg if lv >= 2 else "")},
@@ -89,14 +95,27 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "초승달이 적을 벨 때마다 빛의 화살 %d발이 양옆으로 튀어 적을 쫓는다(피해 %d, 꿰뚫음)." % [JUDGE.n, JUDGE.dmg]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "celes_throw", "branch": "보조 · 변형", "cat": "atk", "name": "방패 던지기", "max": 1, "excl": ["parry", "aegis"],
+			"desc": func(_lv): return "저속을 떼면 방패가 날아갔다 돌아오며 적을 친다(%d). 남은 막기 수만큼 탄을 지운다. 그동안은 못 막는다." % DISC.dmg},
+		{"id": "celes_sword", "branch": "기본", "cat": "atk", "name": "빛의 검", "max": 2,
+			"desc": func(lv): return "방패에 빛이 %d칸 가득한 동안, %d번째 발사마다 빛의 검(피해 %d, 꿰뚫음)이 함께 나간다." % [LIGHT.max, LSWORD.every[lv - 1], LSWORD.dmg]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "volley": 0, "sh": 3.0, "sh_cd": 0.0, "sh_flash": 0.0, "emp": 0.0, "rush_hit": {},
-		"focus_t": 0.0, "rest": 0.0, "boost": 0, "extra": 0, "sanct": [], "paths": [], "chain": 0.0, "second": false, "trip": [], "light": 0, "cycle": 0, "seen": {}}
+		"focus_t": 0.0, "rest": 0.0, "boost": 0, "extra": 0, "sanct": [], "paths": [], "chain": 0.0, "second": false, "trip": [], "light": 0, "cycle": 0, "seen": {},
+		"disc": {}, "disc_cd": 0.0, "held": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 탄 그리기: pixelfx 로 구운 시트를 진행 방향으로 돌려 그린다
 	k.draw_blade = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y)
 	k.draw_point = func(c, s): D.fx_rot(c, fxs["celes-blade"], D.loop_frame(g, fxs["celes-blade"], s.seed), s.ang, s.x, s.y, Color(1.3, 1.3, 1.5), 1.5)
+	k.draw_sword = func(c, s):
+		D.streak(c, Vector2(s.x, s.y) - Vector2.from_angle(s.ang) * 26.0, Vector2(s.x, s.y), GOLD, 0.7, 2.0)
+		D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"], s.seed), s.ang, s.x, s.y, Color(1.3, 1.3, 1.3), 1.7)
 	k.draw_crescent = func(c, s): D.fx_rot(c, fxs["celes-crescent"], D.loop_frame(g, fxs["celes-crescent"]), s.ang, s.x, s.y)
 	k.draw_bolt = func(c, s): D.fx_rot(c, fxs["celes-bolt"], D.loop_frame(g, fxs["celes-bolt"]), s.ang, s.x, s.y)
 	# 버스트 '빛의 일섬': 큰 초승달 검기
@@ -130,7 +149,7 @@ func update(g, p, dt: float) -> void:
 	# 연속 돌진: 첫 돌진 뒤 잠깐 다시 돌진할 수 있다. 창이 지나면 평소 재사용 대기로 돌아간다
 	if k.chain > 0.0:
 		k.chain -= dt
-		if k.chain <= 0.0 and p.dash_t <= 0.0: p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd - DOUBLE.win
+		if k.chain <= 0.0 and p.dash_t <= 0.0: p.dash_cd = g.dash_wait(p) - DOUBLE.win
 	# 저속을 막 시작한 시간 (완벽한 방어의 받아치기 창)
 	if p.focus > 0.5:
 		if k.focus_t == 0.0 and k.rest > 0.0: k.focus_t = 99.0   # 저속을 너무 빨리 다시 쓰면 창이 열리지 않는다
@@ -167,6 +186,10 @@ func update(g, p, dt: float) -> void:
 				g.add_shot({"x": p.x + (i * 2 - 1) * off, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": BLADE.dmg * mul, "r": 5.0, "turn": 1.7, "range": 260.0, "pen": 1, "seed": k.volley + i * 3, "owner": p.idx, "src": "main", "draw": k.draw_blade})
 		for i in extra:
 			g.add_shot({"x": p.x, "y": p.y - 16.0, "ang": UP, "sp": 520.0, "dmg": BLADE.dmg, "r": 5.0, "turn": 2.5, "range": 300.0, "pen": 1, "seed": k.volley + 7, "owner": p.idx, "src": "main", "draw": k.draw_blade})
+		# 빛의 검: 빛이 가득 담겨 있는 동안만
+		if p.up.celes_sword > 0 and k.light >= LIGHT.max and k.volley % LSWORD.every[p.up.celes_sword - 1] == 0:
+			g.add_shot({"x": p.x, "y": p.y - 22.0, "ang": UP, "sp": 640.0, "dmg": LSWORD.dmg, "r": 6.0, "turn": 3.0, "range": 320.0, "pen": LSWORD.pen, "seed": k.volley, "sc": 1.0,
+				"owner": p.idx, "src": "main", "draw": k.draw_sword})
 		var cl: int = p.up.crescent
 		if cl > 0 and k.volley % CRESC.every[cl - 1] == 0:
 			var cs := {"x": p.x, "y": p.y - 18.0, "ang": UP, "sp": 300.0, "dmg": CRESC.dmg, "r": 17.0, "pen": 99, "owner": p.idx, "src": "main", "draw": k.draw_crescent}
@@ -182,13 +205,63 @@ func update(g, p, dt: float) -> void:
 			k.sh_cd -= every
 			k.sh = min(float(mx), k.sh + 1.0)
 	else: k.sh_cd = 0.0
-	if p.focus > 0.5 and p.dash_t <= 0.0:
+	_update_disc(g, p, dt)
+	if p.focus > 0.5 and p.dash_t <= 0.0 and k.disc.is_empty():
 		# 방패 강타: 방패 앞의 적을 친다
 		if p.up.shieldbash > 0 and k.sh >= 1.0:
 			for e in g.foes:
 				if e.dead: continue
 				if abs(e.x - p.x) < 15.0 + e.r and e.y < p.y - 8.0 and e.y > p.y - 34.0 - e.r: g.hurt(e, BASH.dps * dt, p.idx, "sub")
 		if k.sh >= 1.0: _block(g, p)
+
+## 방패 던지기: 저속을 떼는 순간은 자기 기체에서 정하고 상대에게 알린다. 대시로 저속이 끊긴 것은 던지기로 치지 않는다
+func _update_disc(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if p.up.celes_throw <= 0: return
+	var d: Dictionary = k.disc
+	if d.is_empty():
+		k.disc_cd = max(0.0, k.disc_cd - dt)
+		if p.focus_in: k.held += dt
+		else:
+			if p.local and p.firing and k.held >= DISC.hold and k.disc_cd <= 0.0:
+				g.kit_tell(p, ["t", int(k.sh)])
+				_throw(g, p, int(k.sh))
+			k.held = 0.0
+		return
+	k.held = 0.0
+	d.t += dt
+	if not d.back:
+		d.y -= DISC.sp * (1.0 - 0.7 * d.t / DISC.out) * dt
+		if d.t >= DISC.out:
+			d.back = true
+			d.hit = {}     # 돌아올 때 같은 적을 한 번 더 친다
+	else:
+		var q: Vector2 = Vector2(d.x, d.y).move_toward(Vector2(p.x, p.y - 12.0), DISC.back * dt)
+		d.x = q.x
+		d.y = q.y
+		if q.distance_to(Vector2(p.x, p.y - 12.0)) < 6.0 or d.t > DISC.life:
+			k.disc = {}
+			k.disc_cd = DISC.rest
+			g.add_fx("celes-shield-hit", p.x, p.y - 16.0, p.fx)
+			return
+	for e in g.foes:
+		if e.dead or d.hit.has(e.id) or Vector2(e.x - d.x, e.y - d.y).length() > DISC.r + e.r: continue
+		d.hit[e.id] = true
+		g.hurt(e, DISC.dmg, p.idx, "sub")
+		g.add_fx("celes-shield-hit", d.x, d.y, p.fx)
+	for b in g.bul:
+		if d.left <= 0: break
+		if b.dead or Vector2(b.x - d.x, b.y - d.y).length() > DISC.r + b.b.r: continue
+		g.block_bullet(b)
+		g.add_fx("celes-shield-hit", b.x, b.y, p.fx)
+		d.left -= 1
+		_charge(g, p, b)
+		if p.up.reflect > 0: _reflect(g, p, b)
+		if k.emp <= 0.0 or p.up.oath <= 0: k.sh = max(0.0, k.sh - 1.0)
+
+func _throw(g, p, n: int) -> void:
+	p.kit.disc = {"x": p.x, "y": p.y - 18.0, "t": 0.0, "back": false, "left": n, "hit": {}}
+	g.add_fx("celes-shield-hit", p.x, p.y - 18.0, p.fx)
 
 ## 방패로 막기. 완벽한 방어의 창 안이거나 맹세 중이면 닳지 않는다
 func _block(g, p) -> void:
@@ -211,22 +284,25 @@ func _block(g, p) -> void:
 			k.boost = PARRY.boost * 2
 			g.add_shot({"x": b.x, "y": b.y, "ang": UP, "sp": 460.0, "dmg": PARRY.dmg, "r": 4.0, "turn": 6.0, "range": 360.0, "owner": p.idx, "src": "sub", "draw": k.draw_bolt})
 		if p.up.oath >= 2 and k.emp > 0.0: k.extra = min(OATH.extra_max, k.extra + 1)
-		if p.up.reflect > 0:
-			var rs := {"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": REFLECT.dmg, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "src": "sub", "draw": k.draw_bolt}
-			if p.up.reflect >= 2:
-				rs.pen = 2
-				var near_b = null
-				var nd := 16.0
-				for b2 in g.bul:
-					if b2.dead: continue
-					var d2 := Vector2(b2.x - b.x, b2.y - b.y).length()
-					if d2 < nd: nd = d2; near_b = b2
-				if near_b: g.block_bullet(near_b)
-			g.add_shot(rs)
+		if p.up.reflect > 0: _reflect(g, p, b)
 		if not hold:
 			k.sh -= 1.0
 			if k.sh < 1.0 and p.up.shieldbash >= 2: _pop(g, p)
 		if k.sh < 1.0: break
+
+## 되받아치기: 막은 탄이 빛의 화살이 된다
+func _reflect(g, p, b) -> void:
+	var rs := {"x": b.x, "y": b.y, "ang": UP, "sp": 420.0, "dmg": REFLECT.dmg, "r": 4.0, "turn": 5.0, "range": 320.0, "owner": p.idx, "src": "sub", "draw": p.kit.draw_bolt}
+	if p.up.reflect >= 2:
+		rs.pen = 2
+		var near_b = null
+		var nd := 16.0
+		for b2 in g.bul:
+			if b2.dead: continue
+			var d2 := Vector2(b2.x - b.x, b2.y - b.y).length()
+			if d2 < nd: nd = d2; near_b = b2
+		if near_b: g.block_bullet(near_b)
+	g.add_shot(rs)
 
 ## 막은 빛을 한 칸 담는다. cycle 은 몇 번째로 모으는 중인지: 다 쓴 뒤에 늦게 온 소식은 버린다
 func _charge(g, p, b) -> void:
@@ -237,9 +313,10 @@ func _charge(g, p, b) -> void:
 	if p.local or g.auth: g.kit_tell(p, ["l", k.cycle, b.id])
 	if p.local and k.light >= LIGHT.max: g.sfx("tick", 0.1, 0.9)
 
-func on_kit(_g, p, d: Array) -> void:
+func on_kit(g, p, d: Array) -> void:
 	var k: Dictionary = p.kit
 	match d[0]:
+		"t": _throw(g, p, int(d[1]))
 		"l":
 			if int(d[1]) != k.cycle or k.seen.has(int(d[2])): return
 			k.seen[int(d[2])] = true
@@ -386,13 +463,18 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			D.ring(c, Vector2(p.x, p.y), 24.0 + i * 5.0, GOLD, 0.9 - 0.2 * i, dir.angle() - 0.9, dir.angle() + 0.9, 2.0)
 		return
 	var n: int = int(k.sh)
+	# 던진 방패: 빙글 돌며 날아간다
+	if not k.disc.is_empty():
+		var ds: Dictionary = p.fx["celes-shield"]
+		D.fx_rot(c, ds, D.loop_frame(g, ds), g.time * 22.0, k.disc.x, k.disc.y, Color(1.4, 1.4, 1.4) if k.disc.left > 0 else Color(0.9, 0.9, 1.0), 1.1)
+		D.ring(c, Vector2(k.disc.x, k.disc.y), DISC.r, GOLD, 0.6, g.time * 22.0, g.time * 22.0 + PI, 1.5)
 	# 담긴 빛: 머리 위에 떠 있는 빛 조각. 가득 차면 반짝인다
 	for i in k.light:
 		var lp := Vector2(p.x + (i - (k.light - 1) / 2.0) * 7.0, p.y - 27.0 + sin(g.time * 4.0 + i) * 1.0)
 		var lk: float = 0.75 + 0.25 * sin(g.time * 10.0) if k.light >= LIGHT.max else 0.7
 		c.draw_colored_polygon(PackedVector2Array([lp + Vector2(0, -3.5), lp + Vector2(2.2, 0), lp + Vector2(0, 3.5), lp + Vector2(-2.2, 0)]), D.tc(Color(GOLD, lk)))
 		D.dot(c, Rect2(lp.x - 0.75, lp.y - 0.75, 1.5, 1.5), WHITE, 0.5 * lk)
-	if p.focus > 0.5 and n > 0:
+	if p.focus > 0.5 and n > 0 and k.disc.is_empty():
 		if p.up.aegis > 0:
 			# 빛의 방벽: 둘레를 감싸는 둥근 막
 			D.ring(c, Vector2(p.x, p.y), AEGIS.r, GOLD, 1.0 if k.sh_flash > 0.0 else 0.6, 0.0, TAU, 1.5)

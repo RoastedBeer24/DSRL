@@ -42,6 +42,9 @@ var view_rect := Rect2()
 var mobile := false
 var build := 0
 var btn_only: Array = []          # 화면 버튼 중 이것만 쓴다 (비어 있으면 모두). 플레이 장면이 정한다
+var btn_area := Rect2()          # 화면 버튼을 놓을 수 있는 창 영역 (노치를 뺀 곳)
+var btn_base := {}               # 화면 버튼의 기본 자리
+var btn_edit := ""               # 단추 배치 화면: 고른 버튼 id (비어 있으면 배치 중이 아니다)
 var buttons_on := false           # 플레이 중에만 화면 버튼을 보인다
 var burst_fill := 0.0             # 버스트 버튼 충전 표시 (0~1)
 var burst_icon := ""              # 버스트 버튼 아이콘 (assets/ui 의 이름)
@@ -212,16 +215,35 @@ func layout() -> void:
 	var below: float = avail.end.y - view_rect.end.y
 	var by: float = view_rect.end.y + below / 2.0 if below >= r * 2.0 + 12.0 else view_rect.end.y - 34.0 * px
 	var bx: float = view_rect.end.x - 34.0 * px
-	overlay.btn = {
+	btn_area = avail
+	btn_base = {
 		"burst": {"pos": Vector2(bx, by), "r": r, "label": "버스트"},
 		"dash": {"pos": Vector2(bx - 58.0 * px, by + 8.0 * px), "r": rs, "label": "대시"},
 		"focus": {"pos": Vector2(bx + 4.0 * px, by - 52.0 * px), "r": rs, "label": "저속"},
 		"pause": {"pos": Vector2(view_rect.end.x - 14.0 * px, view_rect.position.y + 14.0 * px), "r": 11.0 * px, "label": ""},
 	}
+	var mir: bool = save.d.touch.get("mirror", false)
+	inp.stick_right = mir
+	if mir:   # 왼손잡이: 기본 자리를 좌우로 뒤집는다 (일시정지는 왼쪽 위의 체력 칸과 겹치므로 그대로)
+		for id in ["burst", "dash", "focus"]: btn_base[id].pos.x = 2.0 * view_rect.get_center().x - btn_base[id].pos.x
+	place_buttons()
 	# 조이스틱을 쥐지 않았을 때 자리를 알려 주는 흐린 표시 (게임 좌표)
 	overlay.stick_home = Vector2(52.0, C.H - 52.0) if below < r * 2.0 + 12.0 else (Vector2(view_rect.position.x + 52.0 * px, by) - view_rect.position) / px
+	if mir: overlay.stick_home.x = C.W - overlay.stick_home.x
 	inp.win_w = win.x
 	queue_redraw()
+
+## 화면 버튼의 실제 자리: 기본 자리(btn_base)에 설정의 단추 배치를 얹는다. 화면 밖으로는 나가지 않는다
+func place_buttons() -> void:
+	overlay.btn = {}
+	for id in btn_base:
+		var b: Dictionary = btn_base[id].duplicate()
+		var o: Array = save.d.touch.get("btn", {}).get(id, [])
+		if o.size() == 3:
+			b.r *= clampf(float(o[2]), C.PAD_EDIT.min, C.PAD_EDIT.max)
+			b.pos = btn_area.position + Vector2(float(o[0]), float(o[1])) * btn_area.size
+			b.pos = Vector2(clampf(b.pos.x, btn_area.position.x + b.r, btn_area.end.x - b.r), clampf(b.pos.y, btn_area.position.y + b.r, btn_area.end.y - b.r))
+		overlay.btn[id] = b
 
 func _input(ev: InputEvent) -> void:
 	var seen: bool = inp.touch_seen

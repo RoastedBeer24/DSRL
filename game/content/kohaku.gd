@@ -50,6 +50,11 @@ const STORM := {"r": 26.0, "t": 1.0, "dps": 60.0}
 # 진화 '여우불 부적'(갈래 부적 + 여우불 행렬): 부적이 맞힌 적을 burn_t 초 동안 태운다(초당 burn, 겹치지 않는다).
 # 갈라진 작은 부적은 여우불 불씨가 되어 피해 k 배, 맞은 적을 같이 태운다 (임시값)
 const FOXCHARM := {"k": 1.5, "burn_t": 2.0, "burn": 10.0}
+# ── 상점 카드 (extras)
+# 꼬리 아끼기: 버스트의 아홉 불을 t 초 동안 곁에 두고, 대시할 때마다 n 개씩 부채꼴(사이 각 fan)로 날린다. 한 개의 초당 피해 dmg
+const SAVED := {"t": 12.0, "all": 9, "n": 3, "fan": 0.2, "dmg": 300.0}
+# 깜짝 부적: 순간이동으로 적의 몸에서 r 안에 나타나면 부적 n 장(단계마다)이 부채꼴로 붙는다. 한 장 dmg
+const AMBUSH := {"r": 45.0, "n": [5, 9], "dmg": 6.0}
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 158.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"해냈다. ……쿠로하, 이번엔 내가 데리러 갈게.\"", "lose": "\"아직이야. 한 번 더 갈게.\""}
@@ -85,9 +90,9 @@ func upgrades() -> Array:
 		{"id": "spreadflame", "branch": "보조", "name": "번지는 여우불", "max": 2, "cat": "atk",
 			"desc": func(lv): return "여우불로 쓰러뜨린 적에게서 불씨 %d개가 튄다(피해 %d)." % [EMBER.n, EMBER.dmg] if lv == 1 \
 				else "불씨에 맞은 적은 %d초 동안 탄다(초당 %d). 타다 쓰러지면 또 튄다." % [EMBER.burn_t, EMBER.burn]},
-		{"id": "returntail", "branch": "버스트 · 변형", "name": "되돌리는 꼬리", "max": 1, "cat": "atk", "excl": ["ninetails"],
+		{"id": "returntail", "branch": "버스트 · 변형", "name": "되돌리는 꼬리", "max": 1, "cat": "atk", "excl": ["ninetails", "kohaku_tails"],
 			"desc": func(_lv): return "버스트로 지운 탄(최대 %d발)이 부적이 되어 적에게 돌아간다." % RET.max},
-		{"id": "ninetails", "branch": "버스트 · 변형", "name": "구미 강림", "max": 1, "cat": "atk", "excl": ["returntail"],
+		{"id": "ninetails", "branch": "버스트 · 변형", "name": "구미 강림", "max": 1, "cat": "atk", "excl": ["returntail", "kohaku_tails"],
 			"desc": func(_lv): return "버스트가 %d초 변신이 된다: 둘레 탄을 지우고 부적 %d장 더, 피해 %.1f배." % [NINE.t, NINE.extra, NINE.mul]},
 		{"id": "lingertail", "branch": "버스트", "name": "남은 꼬리", "max": 2, "cat": "atk",
 			"desc": func(lv): return "버스트 뒤 꼬리 하나가 %d초 곁을 돌며 적을 태우고 탄을 지운다." % LINGER.t if lv == 1 \
@@ -102,10 +107,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "부적이 맞힌 적을 %d초 태운다(초당 %d). 갈라진 부적은 여우불 불씨가 되어 피해 %.1f배." % [FOXCHARM.burn_t, FOXCHARM.burn, FOXCHARM.k]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "kohaku_tails", "branch": "버스트 · 변형", "name": "꼬리 아끼기", "max": 1, "cat": "atk", "excl": ["returntail", "ninetails"],
+			"desc": func(_lv): return "버스트의 아홉 불을 곁에 두었다가, %d초 안에 대시할 때마다 %d개씩 날린다." % [SAVED.t, SAVED.n]},
+		{"id": "kohaku_ambush", "branch": "대시", "name": "깜짝 부적", "max": 2, "cat": "atk",
+			"desc": func(lv): return "적 바로 곁에 나타나면 부적 %d장이 한꺼번에 붙는다(한 장 피해 %d)." % [AMBUSH.n[lv - 1], AMBUSH.dmg]},
+	]
+
 ## 런 시작 때 한 번. 캐릭터 전용 상태는 p.kit 에 둔다.
 func init(g, p) -> void:
 	p.kit = {"fox_a": 0.0, "fox": [], "fire_cd": 0.0, "bolt_cd": 0.0, "ret": 0, "hit_n": 0, "shot_n": 0, "volley": 0, "ward_cd": [], "fs": [], "tails": [], "shown": true,
-		"seal": {}, "burn": {}, "emb_hit": {}, "nine": 0.0, "linger": [], "linger_t": 0.0, "lt_a": 0.0, "clone": {}}
+		"seal": {}, "burn": {}, "emb_hit": {}, "nine": 0.0, "linger": [], "linger_t": 0.0, "lt_a": 0.0, "clone": {}, "saved": 0, "saved_t": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 탄 그리기: 부적과 여우불 화살은 이펙트 시트를 진행 방향으로 돌려 그린다. 탄마다 시작 프레임을 달리해 한꺼번에 깜빡이지 않게 한다.
@@ -253,6 +267,9 @@ func update(g, p, dt: float) -> void:
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < NINE.r + b.b.r: g.block_bullet(b)
 	_update_linger(g, p, dt)
+	# 꼬리 아끼기: 시간이 지나면 남은 불은 꺼진다
+	k.saved_t = max(0.0, k.saved_t - dt)
+	if k.saved_t <= 0.0: k.saved = 0
 	# 버스트 여우불: 부채꼴로 퍼졌다가 점차 가운데 줄기(쓴 자리 위쪽)로 모인다. 약한 유도는 탄의 turn 이 맡는다
 	for s in k.tails:
 		if s.dead or s.y < s.cy: continue
@@ -416,16 +433,26 @@ func burst(g, p) -> void:
 	if p.up.ninetails > 0:
 		k.nine = NINE.t * p.mods.bdur
 		return
+	if p.up.kohaku_tails > 0:
+		k.saved = SAVED.all
+		k.saved_t = SAVED.t * p.mods.bdur
+		return
 	k.ret = RET.max if p.up.returntail > 0 else 0
-	for i in 9:
-		k.tails.append(g.add_shot({"x": p.x, "y": p.y - 6.0, "ang": UP + (i - 4) * 0.3, "sp": 250.0, "dmg": 230.0, "r": 14.0, "pierce": true, "clear": 26.0,
-			"turn": 0.6, "range": 220.0, "cx": p.x, "cy": p.y - 260.0, "trail_len": 5, "owner": p.idx, "src": "burst", "draw": k.draw_tail}))
+	for i in 9: _tail(g, p, p.x, p.y, (i - 4) * 0.3, 230.0)
+
+## 버스트 여우불 하나. 위에서 a 만큼 기울어 나간다
+func _tail(g, p, x: float, y: float, a: float, dmg: float) -> void:
+	p.kit.tails.append(g.add_shot({"x": x, "y": y - 6.0, "ang": UP + a, "sp": 250.0, "dmg": dmg, "r": 14.0, "pierce": true, "clear": 26.0,
+		"turn": 0.6, "range": 220.0, "cx": x, "cy": y - 260.0, "trail_len": 5, "owner": p.idx, "src": "burst", "draw": p.kit.draw_tail}))
 
 ## 대시: 순간이동. 떠나는 자리에 벚꽃잎이 흩날리고, 절반이 지나면 도착점에 벚꽃잎과 함께 나타난다.
 ## '여우 분신': 떠난 자리에 분신이 남는다. '벚꽃 회오리': 나타나는 자리의 탄을 지운다.
 func on_dash(g, p) -> void:
 	p.kit.shown = false
 	g.add_fx("kohaku-sakura", p.dash_from.x, p.dash_from.y, p.fx)
+	if p.kit.saved > 0:
+		p.kit.saved -= SAVED.n
+		for i in SAVED.n: _tail(g, p, p.dash_from.x, p.dash_from.y, (i - (SAVED.n - 1) / 2.0) * SAVED.fan, SAVED.dmg)
 	if p.up.foxdouble > 0: p.kit.clone = {"x": p.dash_from.x, "y": p.dash_from.y, "t": DOUBLE.t, "cd": 0.0}
 
 func dash_tick(g, p, k: float) -> void:
@@ -437,6 +464,7 @@ func on_dash_end(g, p) -> void:
 func _appear(g, p) -> void:
 	p.kit.shown = true
 	g.add_fx("kohaku-sakura", p.dash_to.x, p.dash_to.y, p.fx)
+	if p.up.kohaku_ambush > 0: _ambush(g, p)
 	if p.up.sakurastorm <= 0: return
 	for b in g.bul:
 		if not b.dead and Vector2(b.x - p.dash_to.x, b.y - p.dash_to.y).length() < STORM.r + b.b.r:
@@ -445,6 +473,22 @@ func _appear(g, p) -> void:
 	if p.up.sakurastorm >= 2:
 		g.add_shot({"x": p.dash_to.x, "y": p.dash_to.y, "ang": UP, "sp": 0.0, "dmg": STORM.dps, "r": STORM.r, "pierce": true, "clear": STORM.r,
 			"life": STORM.t, "owner": p.idx, "src": "dash", "draw": p.kit.draw_storm})
+
+## 깜짝 부적: 나타난 자리 바로 곁에 적이 있으면 그 적에게 부적이 한꺼번에 날아가 붙는다
+func _ambush(g, p) -> void:
+	var at: Vector2 = p.dash_to
+	var best = null
+	var bd: float = AMBUSH.r
+	for e in g.foes:
+		if e.dead: continue
+		var d: float = Vector2(e.x, e.y).distance_to(at) - e.r
+		if d < bd: bd = d; best = e
+	if best == null: return
+	var n: int = AMBUSH.n[p.up.kohaku_ambush - 1]
+	var a: float = atan2(best.y - at.y, best.x - at.x)
+	for i in n:
+		g.add_shot(talisman(g, p, at.x, at.y, a + (i - (n - 1) / 2.0) * 0.28, {"child": true, "sp": 300.0, "dmg": AMBUSH.dmg, "turn": 14.0, "life": 1.2,
+			"lock": best.id, "src": "dash"}))
 
 ## 플레이어 스프라이트 바로 아래에 그릴 것.
 func draw_under(c: CanvasItem, g, p) -> void:
@@ -465,6 +509,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var q: Vector2 = Vector2(p.x, p.y + 4.0) + Vector2.from_angle(a2) * (20.0 + 4.0 * absf(i - 4))
 			D.fx_frame(c, fox, D.loop_frame(g, fox, i * 3), q.x, q.y + 4.0, 1.2, Color(0.85, 0.9, 1.0, 0.8 * fade))
 		D.ring(c, Vector2(p.x, p.y), NINE.r, Color("ff8ab8"), 0.55 * fade, g.time * 2.0, g.time * 2.0 + TAU, 1.0)
+	# 꼬리 아끼기: 등 뒤에 남은 불이 부채로 늘어선다. 꺼지기 전에는 깜빡인다
+	if k.saved > 0 and not (k.saved_t < 2.0 and int(g.time * 10.0) % 2 == 0):
+		for i in k.saved:
+			var q3: Vector2 = Vector2(p.x, p.y + 4.0) + Vector2.from_angle(PI / 2.0 + (i - (k.saved - 1) / 2.0) * 0.32) * (21.0 + sin(g.time * 5.0 + i))
+			D.fx_frame(c, fox, D.loop_frame(g, fox, i * 3), q3.x, q3.y + 3.0, 0.8, Color(0.9, 0.95, 1.0, 0.9))
 	# 남은 꼬리
 	for t in k.linger:
 		D.fx_frame(c, fox, D.loop_frame(g, fox, 5), t.x, t.y + 6.0, 1.7, Color(0.82, 0.88, 1.0))

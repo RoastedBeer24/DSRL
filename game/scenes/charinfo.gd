@@ -9,6 +9,7 @@ const C = preload("res://game/core/cfg.gd")
 const Shop = preload("res://game/content/shop.gd")
 const SkinFx = preload("res://game/content/skinfx.gd")
 const Content = preload("res://game/content/index.gd")
+const Deck = preload("res://game/content/deck.gd")
 const LH := 13.0          # 작은 글자 한 줄 높이
 const PAD := 10.0         # 상자 안쪽 여백
 
@@ -18,8 +19,9 @@ var forms: Array = []     # 전투 방식 [첫 번째, 두 번째]. 하나뿐이
 var forms_y := 0.0        # 방식 단추 줄의 y
 var ask := false          # 한 번 더 누르면 산다
 var box := Rect2(10, 24, C.W - 20, 432)
-var close_btn := Rect2(140, 424, 100, 24)
-var cards_btn := Rect2(30, 424, 100, 24)   # 이 캐릭터의 고유 강화 카드 목록
+var close_btn := Rect2(182, 424, 72, 24)
+var deck_btn := Rect2(98, 424, 80, 24)    # 카드 구성 (scenes/deck.gd)
+var cards_btn := Rect2(16, 424, 78, 24)   # 이 캐릭터의 고유 강화 카드 목록
 var head: Array = []      # 머리 부분 줄 [글, x, y, 색]
 var body: Array = []      # 스크롤 영역 줄 [글, x, 영역 안 y, 색]
 var view := Rect2()       # 스크롤 영역 (게임 좌표)
@@ -192,7 +194,11 @@ func update(dt: float) -> void:
 			return
 	if inp.tapped(cards_btn):
 		app.snd.play("select")
-		app.push(load("res://game/scenes/cardlist.gd").new(app, "%s · 강화 카드" % (ch.form_name if ch.get("form") == 2 else ch.name), ch.color, ch.upgrades()))
+		app.push(load("res://game/scenes/cardlist.gd").new(app, "%s · 강화 카드" % (ch.form_name if ch.get("form") == 2 else ch.name), ch.color, Deck.pool(ch, Deck.of(app.save.d, ch)).filter(func(u): return not u.get("common", false))))
+		return
+	if inp.tapped(deck_btn):
+		app.snd.play("select")
+		app.push(load("res://game/scenes/deck.gd").new(app, ch))
 		return
 	var out := false
 	for t in inp.taps:
@@ -247,6 +253,7 @@ func draw(_c: CanvasItem) -> void:
 		var ty: float = view.position.y + (view.size.y - th) * scroll / ms
 		ui.c.draw_rect(Rect2(tx, ty, 2, th), ch.color)
 	ui.button(cards_btn, "강화 카드", false, {"size": "s"})
+	ui.button(deck_btn, "카드 구성", false, {"size": "s", "color": Color("ffd24a") if app.save.d.decks.has(Deck.key(ch)) else Color.WHITE})
 	ui.button(close_btn, "닫기", true, {"size": "s"})
 
 ## 초상화(모습 고르기). 스킨이 있으면 양옆 ◀ ▶, 아래에 모습 이름·상태와 점
