@@ -43,6 +43,11 @@ const FORM := {"t": 4.0, "r": 26.0, "k": 1.4}
 const CURVE := {"max": 0.52, "rate": 1.05, "n": 12, "dmg": 8.0}
 const LONG := {"r": 18.0, "over": 2, "late": 0.5, "late_r": 14.0}   # over: 배가 차도 더 삼켜 바로 내뿜는 수
 const TOLL := {"every": 6, "n": 8, "dmg": 9.0}
+# ── 상점 카드 (extras)
+# 통째 토하기: 배에 든 것을 한 덩이로 토한다. 피해 = 화염탄 × 칸 수 × (가득하면 full, 아니면 k). 방패가 다시 서는 때는 한 발씩 토할 때와 같다
+const LUMP := {"full": 1.6, "k": 0.75}
+# 입가심: 토한 뒤 방패가 다시 설 때까지 구슬 피해 +k(단계별)
+const RINSE := [0.25, 0.4]
 # 진화 '업화 기둥'(불기둥 + 불씨 곳간): 불기둥이 t 초 타고 반지름 r 로 커진다. 사라질 때 터져 반지름 blast_r 안의 탄을 지우고 적에게 dmg (임시값)
 const HELLFIRE := {"t": 1.0, "r": 16.0, "blast_r": 26.0, "dmg": 15.0}
 var stats := {"speed": 148.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -67,9 +72,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "토해 낸 화염탄이 맞은 자리에 불기둥이 솟아 적을 태우고 탄을 지운다. 화염탄 피해는 조금 준다."},
 		{"id": "bell_orb", "branch": "기본", "cat": "atk", "name": "방울 구슬", "max": 2,
 			"desc": func(lv): return "다섯 번 쏠 때마다 방울 구슬(피해 %d)이 함께 나가 가는 길의 탄을 지운다." % BELL.dmg + (" 맞으면 방울 소리가 퍼져 둘레 탄을 지운다." if lv >= 2 else "")},
-		{"id": "cloud_shield", "branch": "보조 · 변형", "cat": "def", "name": "구름 방패", "max": 1, "excl": ["gate"],
+		{"id": "cloud_shield", "branch": "보조 · 변형", "cat": "def", "name": "구름 방패", "max": 1, "excl": ["gate", "ara_lump"],
 			"desc": func(_lv): return "방패가 앞만이 아니라 몸 둘레를 둥글게 감싼다. 토한 뒤 다시 서는 데 %.1f초 걸린다." % CLOUD.shut},
-		{"id": "gate", "branch": "보조 · 변형", "cat": "util", "name": "문 닫기", "max": 1, "excl": ["cloud_shield"],
+		{"id": "gate", "branch": "보조 · 변형", "cat": "util", "name": "문 닫기", "max": 1, "excl": ["cloud_shield", "ara_lump"],
 			"desc": func(_lv): return "저속을 시작하면 앞에 넓은 문을 %d초 세워, 토하는 동안 탄 %d발을 막아 준다(%d초마다)." % [GATE.t, GATE.hp, GATE.cd]},
 		{"id": "ember_store", "branch": "보조", "cat": "atk", "name": "불씨 곳간", "max": 2,
 			"desc": func(lv): return "배가 %d칸이 된다. %d칸 이상 차면 몸에 불이 둘러 닿는 적을 태운다." % [STORE.cap[lv - 1], STORE.aura_at] + (" 가득하면 구슬이 한 알 더." if lv >= 2 else "")},
@@ -88,6 +93,15 @@ func upgrades() -> Array:
 		# 진화: 불기둥과 불씨 곳간을 모두 최대로 모으면 나온다
 		{"id": "evo_ara", "branch": "진화", "cat": "atk", "name": "업화 기둥", "max": 1, "evo": ["ember_pillar", "ember_store"],
 			"desc": func(_lv): return "불기둥이 더 크고 %.1f초 동안 탄다. 꺼질 때 터져 둘레 탄을 지우고 적에게 %d." % [HELLFIRE.t, HELLFIRE.dmg]},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "ara_lump", "branch": "보조 · 변형", "cat": "atk", "name": "통째 토하기", "max": 1, "excl": ["cloud_shield", "gate"],
+			"desc": func(_lv): return "토할 때 배에 든 것을 한 덩이로 뱉는다. 배가 가득하면 화염탄을 모두 합친 것의 %.1f배, 덜 차면 %.2f배." % [LUMP.full, LUMP.k]},
+		{"id": "ara_rinse", "branch": "기본", "cat": "atk", "name": "입가심", "max": 2,
+			"desc": func(lv): return "토한 뒤 방패가 다시 설 때까지 불꽃 구슬의 피해 +%d%%." % roundi(RINSE[lv - 1] * 100.0)},
 	]
 
 func init(g, p) -> void:
@@ -207,6 +221,19 @@ func _spit(g, p) -> void:
 	k.shut = _shut(p)
 	_flames(g, p, 1, 0.0, "sub")
 
+## 불덩이: 배에 든 n 칸을 한 덩이로 토한다. 한 발씩 토하는 데 걸렸을 시간만큼 방패가 늦게 선다
+func _lump(g, p, n: int) -> void:
+	var k: Dictionary = p.kit
+	k.belly = 0
+	k.shut = _shut(p) + SPIT.gap * (n - 1)
+	k.spew = 0.25
+	var s := _orb(g, p, p.x, p.y - 14.0, UP, {"dmg": SPIT.dmg * n * (LUMP.full if n >= _cap(p) else LUMP.k), "sc": 2.0 + 0.35 * n, "r": 7.0 + n, "sp": 320.0,
+		"turn": 6.0, "range": 480.0, "src": "sub"})
+	if p.up.ember_pillar > 0:
+		s.dmg *= PILLAR.mul
+		s.pillar = {"used": false}
+	g.add_shot(s)
+
 ## 상대 화면의 아라: 배의 칸 수·토하기·내뿜기·통행세를 알려 온 대로 따라 한다
 func on_kit(g, p, d: Array) -> void:
 	match d[0]:
@@ -217,6 +244,7 @@ func on_kit(g, p, d: Array) -> void:
 		"s":
 			p.kit.belly = int(d[1])
 			_spit(g, p)
+		"l": _lump(g, p, int(d[1]))
 		"f":
 			if p.up.hold_gulp > 0: p.kit.shut = _shut(p)
 			_flames(g, p, int(d[1]), 0.7, "dash")
@@ -238,12 +266,15 @@ func update(g, p, dt: float) -> void:
 		if p.up.ember_store >= 2 and k.belly >= _cap(p): n += 1
 		if k.form > 0.0: n *= 2
 		var mul: float = FORM.k if k.form > 0.0 else 1.0
+		var rinse: bool = p.up.ara_rinse > 0 and k.shut > 0.0
+		if rinse: mul *= 1.0 + RINSE[p.up.ara_rinse - 1]
 		var tgt = _culprit(g, p.x, p.y) if p.up.judge > 0 else null
 		for i in n:
 			var o: float = i - (n - 1) / 2.0
 			var s := _orb(g, p, p.x + o * 7.0, p.y - 14.0, UP + o * (0.05 if p.focus_in else 0.16), {"dmg": (ORB[0] if k.form > 0.0 else ORB[mini(n, 4) - 2]) * mul})
 			if tgt:
 				s.lock = tgt.id; s.turn = JUDGE.turn; s.range = 999.0; s.judge = true
+			if rinse: s.mod = Color(1.35, 1.1, 0.8)
 			g.add_shot(s)
 		if p.up.bell_orb > 0 and k.volley % BELL.every == 0:
 			k.n += 1
@@ -305,9 +336,13 @@ func _update_guard(g, p, dt: float) -> void:
 	# 토하기: 저속 중에 배를 비운다. 자기 기체에서 쏘는 순간을 정하고 상대에게 알린다
 	if p.local and p.focus_in and p.firing and k.belly > 0 and k.spit_cd <= 0.0:
 		k.spit_cd = SPIT.gap
-		k.belly -= 1
-		g.kit_tell(p, ["s", k.belly])
-		_spit(g, p)
+		if p.up.ara_lump > 0:
+			g.kit_tell(p, ["l", k.belly])
+			_lump(g, p, k.belly)
+		else:
+			k.belly -= 1
+			g.kit_tell(p, ["s", k.belly])
+			_spit(g, p)
 	if p.dash_t <= 0.0:
 		if k.form > 0.0:
 			for b in g.bul:

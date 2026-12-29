@@ -79,6 +79,12 @@ const MAJ := {"t0": 2.0, "t": 9.0, "k": 0.78}                                   
 const TAIL := {"r": 34.0, "dmg": 22.0, "t": 0.26}                                                            # 꼬리 후리기
 const GUST := {"r": 1.4, "cd": 0.8}                                                                          # 돌풍
 const VENOM := {"k": 0.05}                                                                                   # 진화 맹독 숨결: 숨결도 이빨 자국을 남기고, 자국 하나마다 숨결 피해 +k (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 굴렁쇠: 고리뱀 대신 gap 초마다 고리 하나(dmg). 문 고리는 튕겨 올랐다 떨어지고(옆으로 vx 까지, 떨어지는 빠르기 fall 까지),
+#    catch 안에서 몸으로 받으면 바로 다시 던진다(re, 다시 던진 고리는 떨어지지 않는다). 한 번에 n 개까지 떨어진다
+const HOOP := {"gap": 0.5, "dmg": 12.5, "re": 13.0, "sc": 1.35, "vx": 34.0, "up": 70.0, "g": 190.0, "fall": 175.0, "catch": 17.0, "n": 8}
+# 새끼 뱀: 여유가 full 이상 찬 채 대시하면 떠난 자리에서 고리뱀 n 마리(하나 dmg)
+const BROOD := {"full": 0.95, "n": 6, "dmg": 5.0}
 
 var stats := {"speed": 148.0, "focus_speed": 66.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"음, 끝났나. 서두를 것 없다고 했잖나. 자, 돌아가서 한숨 자야겠군.\"", "lose": "\"허, 이거 참. 오랜만에 몸을 썼더니…… 조금만 누웠다 가지.\""}
@@ -96,9 +102,9 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "jormun", "branch": "기본 · 변형", "name": "세계뱀", "max": 1, "cat": "atk", "excl": ["coil"],
+		{"id": "jormun", "branch": "기본 · 변형", "name": "세계뱀", "max": 1, "cat": "atk", "excl": ["coil", "ouroboros_hoop"],
 			"desc": func(_lv): return "고리뱀 대신 %.1f초마다 큰 뱀 고리 하나(피해 %.1f, 적 %d명 꿰뚫음)가 적을 쫓는다." % [JOR.gap, JOR.dmg, JOR.pen + 1]},
-		{"id": "coil", "branch": "기본 · 변형", "name": "똬리", "max": 1, "cat": "atk", "excl": ["jormun"],
+		{"id": "coil", "branch": "기본 · 변형", "name": "똬리", "max": 1, "cat": "atk", "excl": ["jormun", "ouroboros_hoop"],
 			"desc": func(_lv): return "고리뱀이 문 적을 한 바퀴 감아 %d번 더 조인 뒤 돌아온다(한 번 피해 %d%%)." % [COIL.n, roundi(COIL.k * 100.0)]},
 		{"id": "fang", "branch": "기본", "name": "이빨 자국", "max": 2, "cat": "atk",
 			"desc": func(lv): return "고리뱀이 문 적에게 이빨 자국이 남는다(%d개까지, %.1f초). 자국 하나마다 그 적이 받는 고리뱀 피해 +%d%%." % [FANG.max, FANG.t, roundi(FANG.k[mini(lv, 2) - 1] * 100.0)]},
@@ -130,9 +136,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "숨결도 이빨 자국을 남긴다. 자국 하나마다 그 적이 받는 숨결 피해 +%d%%." % roundi(VENOM.k * 100.0)},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "ouroboros_hoop", "branch": "기본 · 변형", "name": "굴렁쇠", "max": 1, "cat": "atk", "excl": ["jormun", "coil"],
+			"desc": func(_lv): return "%.1f초마다 고리 하나(피해 %.1f). 문 고리가 튕겨 떨어지고, 몸으로 받으면 바로 다시 던진다(피해 %d)." % [HOOP.gap, HOOP.dmg, HOOP.re]},
+		{"id": "ouroboros_brood", "branch": "대시", "name": "새끼 뱀", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "여유가 가득 찬 채 대시하면 떠난 자리에 새끼 뱀 %d마리가 풀려나 적을 쫓는다(피해 %d)." % [BROOD.n, BROOD.dmg]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "br_cd": 0.2, "bn": 0, "ease": EASE.start, "spd": 0.0, "last": Vector2(p.x, p.y), "full_t": 9.0,
-		"fang": {}, "coils": [], "claw_cd": 0.3, "slashes": [], "maj_t": 0.0, "flap": {}, "tail": {}, "bu": {}, "last_bite": {}}
+		"fang": {}, "coils": [], "claw_cd": 0.3, "slashes": [], "maj_t": 0.0, "flap": {}, "tail": {}, "bu": {}, "last_bite": {},
+		"drops": [], "dn": 0}
 	var k: Dictionary = p.kit
 	k.draw_ring = func(c, s): _draw_ring(c, g, s)
 	k.draw_puff = func(c, s): _draw_puff(c, g, s)
@@ -210,6 +226,10 @@ func _ring_hit(g, p, s: Dictionary, e) -> void:
 	if p.up.coil > 0 and not big and not s.get("child", false) and k.coils.size() < 24:
 		# 똬리: 문 적을 한 바퀴 감아 조인 뒤 돌아온다
 		k.coils.append({"e": e, "t": 0.0, "n": 0, "dmg": s.base * COIL.k, "a0": s.ang + PI, "dir": 1.0 if k.n % 2 == 0 else -1.0})
+	elif s.get("hoop", false) and k.drops.size() < HOOP.n:
+		# 굴렁쇠: 문 고리가 튕겨 떨어진다 (좌우로 번갈아)
+		k.dn += 1
+		k.drops.append({"x": s.x, "y": s.y, "vx": sin(k.dn * 2.4) * HOOP.vx, "vy": -HOOP.up, "t": 0.0, "sd": k.dn % 8})
 	elif s.get("pen", 0) <= 0: _ring_back(g, p, s.x, s.y, s.get("sc", 1.0))
 
 func _update_rings(g, p, dt: float) -> void:
@@ -248,6 +268,35 @@ func _update_rings(g, p, dt: float) -> void:
 		f.t -= dt
 		if f.e.dead or f.t <= 0.0: k.fang.erase(eid)
 
+## 굴렁쇠: 떨어지는 고리. 받았는지는 자기 기체에서 정해 상대에게 알린다
+func _update_drops(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	if k.drops.is_empty(): return
+	var me := Vector2(p.x, p.y - 4.0)
+	for i in range(k.drops.size() - 1, -1, -1):
+		var d: Dictionary = k.drops[i]
+		d.t += dt
+		d.vy = minf(HOOP.fall, d.vy + HOOP.g * dt)
+		d.x += d.vx * dt
+		d.y += d.vy * dt
+		if d.x < 8.0 or d.x > C.W - 8.0:
+			d.x = clampf(d.x, 8.0, C.W - 8.0)
+			d.vx = -d.vx
+		if d.y > C.H + 12.0:
+			k.drops.remove_at(i)
+			continue
+		if p.local and not p.gone and d.t > 0.2 and me.distance_to(Vector2(d.x, d.y)) < HOOP.catch:
+			k.drops.remove_at(i)
+			_catch(g, p, d.x, d.y)
+			g.kit_tell(p, ["c", d.x, d.y])
+
+## 받은 고리를 다시 던진다
+func _catch(g, p, x: float, y: float) -> void:
+	p.kit.side = -p.kit.side
+	_ring(g, p, x, y - 6.0, UP + p.kit.side * 0.25, {"dmg": HOOP.re, "sc": HOOP.sc})
+	_vfx(g, p, "efx-pop-gold", x, y, 0.6, Color.WHITE, 1.4)
+	_sfx(g, "tick", 0.08, 0.5)
+
 func _coil_pos(cl: Dictionary) -> Vector2:
 	var u: float = cl.t / (COIL.n * COIL.iv)
 	return Vector2(cl.e.x, cl.e.y) + Vector2.from_angle(cl.a0 + cl.dir * u * TAU) * (cl.e.r + 3.0)
@@ -267,10 +316,14 @@ func update(g, p, dt: float) -> void:
 			k.fire_cd += JOR.gap * rate
 			_ring(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * kick * 0.5, {"dmg": JOR.dmg, "pen": JOR.pen, "r": JOR.r, "sc": JOR.sc, "big": true,
 				"spmax": JOR.sp, "turn1": JOR.turn, "trail_len": 4})
+		elif p.up.ouroboros_hoop > 0:
+			k.fire_cd += HOOP.gap * rate
+			_ring(g, p, p.x + k.side * RING.dx, p.y + RING.dy, UP + k.side * kick, {"dmg": HOOP.dmg, "sc": HOOP.sc, "r": 5.5, "hoop": true})
 		else:
 			k.fire_cd += RING.gap * rate
 			_ring(g, p, p.x + k.side * RING.dx, p.y + RING.dy, UP + k.side * kick * [0.8, 1.0, 1.2][k.n % 3])
 	_update_rings(g, p, dt)
+	_update_drops(g, p, dt)
 	# ── 보조: 용왕의 숨결
 	_update_breath(g, p, dt)
 	_update_claw(g, p, dt)
@@ -369,6 +422,11 @@ func _update_claw(g, p, dt: float) -> void:
 
 # ══ 대시: 날갯짓 도약
 func on_dash(g, p) -> void:
+	# 새끼 뱀: 가득 찬 여유를 쏟아 고리뱀을 푼다 (여유를 비우기 전에 본다)
+	if p.up.ouroboros_brood > 0 and p.kit.ease >= BROOD.full:
+		for i in BROOD.n:
+			_ring(g, p, p.dash_from.x, p.dash_from.y - 4.0, UP + (i - (BROOD.n - 1) / 2.0) * 0.75, {"dmg": BROOD.dmg, "src": "dash", "child": true, "sc": 0.85, "sp0": 190.0})
+		_vfx(g, p, "efx-pop-gold", p.dash_from.x, p.dash_from.y, 1.2, Color.WHITE, 1.2)
 	# 여유: 대시하면 다 쏟는다 (용왕의 여유가 걸려 있는 동안은 그대로)
 	if p.kit.get("maj_t", 0.0) <= 0.0: p.kit.ease = 0.0
 	var k: Dictionary = p.kit
@@ -552,8 +610,20 @@ func _update_burst(g, p, dt: float) -> void:
 	if t >= bu.end: k.bu = {}
 
 ## 게스트: 호스트가 센 삼킨 양으로 맞춘다 (탄을 지운 시점이 조금씩 달라 세는 수가 다를 수 있다)
-func on_kit(_g, p, data) -> void:
+func on_kit(g, p, data) -> void:
 	var k: Dictionary = p.kit
+	# 굴렁쇠: 상대가 고리를 받았다. 이쪽에서 가장 가까운 떨어지는 고리를 거두고 같은 고리를 던진다
+	if data is Array and data.size() >= 3 and data[0] == "c":
+		var bi := -1
+		var bd := 60.0
+		for i in k.drops.size():
+			var d: float = Vector2(k.drops[i].x - data[1], k.drops[i].y - data[2]).length()
+			if d < bd:
+				bd = d
+				bi = i
+		if bi >= 0: k.drops.remove_at(bi)
+		_catch(g, p, data[1], data[2])
+		return
 	if not (data is Array) or data.size() < 2 or data[0] != "bite": return
 	var f: float = float(data[1])
 	if not k.bu.is_empty():
@@ -828,6 +898,13 @@ func draw_under(c: CanvasItem, g, p) -> void:
 				var fx: float = e.x + (i - (f.n - 1) * 0.5) * 4.0
 				var fy: float = e.y - e.r - 5.0
 				c.draw_colored_polygon(PackedVector2Array([Vector2(fx - 1.2, fy), Vector2(fx + 1.2, fy), Vector2(fx, fy + 3.2)]), Color(PALE if f.n >= FANG.max else GOLD, fa))
+	# 굴렁쇠: 튕겨 떨어지는 고리. 받을 수 있는 높이에 오면 둘레가 밝아진다
+	for d in k.drops:
+		var dq := Vector2(d.x, d.y)
+		# 적 탄과 헷갈리지 않게 떨어지는 동안은 흐리고 꼬리가 길다
+		D.streak(c, dq - Vector2(d.vx, d.vy).normalized() * 20.0, dq, GOLD, 0.35, 2.4)
+		_snake_ring(c, dq, 4.0 * HOOP.sc, d.t * 11.0 + d.sd, 0.6)
+		D.ring(c, dq, 9.0, PALE, 0.1 + 0.7 * clamp(1.0 - absf(p.y - d.y) / 120.0, 0.0, 1.0), 0.0, TAU, 1.0)
 	# 똬리: 적을 감아 도는 고리
 	for cl in k.coils:
 		if cl.e.dead: continue

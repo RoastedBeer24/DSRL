@@ -53,6 +53,8 @@ const EDICT := {"stun": 2.5, "t": 5.0, "k": 0.12}           # 칙명
 const PEACE := {"t": 4.0, "r": 2.0}                         # 태평
 const STORMC := {"t": 0.5, "r": 32.0, "dmg": 24.0, "range": 420.0}   # 먹구름
 const WALK := {"cd": 0.8}                                   # 구름 걸음
+const LEAD := {"dist": 120.0, "k": 1.25, "top": 24.0}       # 앞구름(상점): 구름이 적을 따라가지 않고 기체 앞 dist 에 머문다. 시의 피해 k 배 (임시값)
+const COURT := {"k": [0.03, 0.05], "max": 10}               # 어전 조회(상점): 펼친 뜰 안의 적 탄 하나마다 시의 피해 (max 개까지, 임시값)
 const FULL := {"dmg": 6.0, "max": 10}                       # 진화 보름달 조칙
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -79,9 +81,9 @@ func upgrades() -> Array:
 		{"id": "strandknot", "branch": "기본", "name": "옥 매듭", "max": 2, "cat": "atk",
 			"desc": func(lv): return "한 줄에 옥구슬이 한 알 더 꿰인다(무거운 옥은 피해 +%d%%)." % roundi((HEAVY.n1 - 1.0) * 100.0) if lv == 1 \
 				else "한 줄이 같은 적에게 다 맞으면 마지막 알의 피해 %d배(무거운 옥은 %d번째마다 %d배)." % [KNOT.last, HEAVY.every, HEAVY.n2]},
-		{"id": "quatrain", "branch": "시 · 변형", "name": "오언절구", "max": 1, "cat": "atk", "excl": ["regulated"],
+		{"id": "quatrain", "branch": "시 · 변형", "name": "오언절구", "max": 1, "cat": "atk", "excl": ["regulated", "sangje_lead"],
 			"desc": func(_lv): return "시가 빨라진다. 한 구가 %.2f초마다 넘어간다(피해 -%d%%)." % [QUAT.step, roundi((1.0 - QUAT.k) * 100.0)]},
-		{"id": "regulated", "branch": "시 · 변형", "name": "칠언율시", "max": 1, "cat": "atk", "excl": ["quatrain"],
+		{"id": "regulated", "branch": "시 · 변형", "name": "칠언율시", "max": 1, "cat": "atk", "excl": ["quatrain", "sangje_lead"],
 			"desc": func(_lv): return "시가 느리고 커진다. 한 구 %.1f초, 비·벼락·달의 크기 +%d%%, 피해 +%d%%." % [REGU.step, roundi((REGU.size - 1.0) * 100.0), roundi((REGU.k - 1.0) * 100.0)]},
 		{"id": "rhyme", "branch": "시", "name": "운율", "max": 2, "cat": "atk",
 			"desc": func(lv): return "비를 맞은 적은 %d초 동안 받는 피해 +%d%%." % [RHYME.t, roundi(RHYME.k * 100.0)] if lv == 1 \
@@ -105,9 +107,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "달이 뜨면 그 둘레에도 뜰이 펼쳐진다. 달이 질 때 그 안의 탄이 옥구슬이 되어 적을 쫓는다(한 알 피해 %d, %d개까지)." % [FULL.dmg, FULL.max]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "sangje_lead", "branch": "시 · 변형", "name": "앞구름", "max": 1, "cat": "atk", "excl": ["quatrain", "regulated"],
+			"desc": func(_lv): return "시의 구름이 적을 따라가지 않고 기체 앞(거리 %d)에 머문다. 시의 피해 +%d%%." % [LEAD.dist, roundi((LEAD.k - 1.0) * 100.0)]},
+		{"id": "sangje_court", "branch": "고유", "name": "어전 조회", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("질서의 뜰을 펼친 동안 뜰 안의 적 탄 하나마다 시의 피해 +%d%%(최대 +%d%%)." % [roundi(COURT.k[0] * 100.0), roundi(COURT.k[0] * COURT.max * 100.0)]) if lv == 1 \
+				else "뜰 안의 적 탄 하나마다 시의 피해 +%d%% → +%d%%(최대 +%d%%)." % [roundi(COURT.k[0] * 100.0), roundi(COURT.k[1] * 100.0), roundi(COURT.k[1] * COURT.max * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.2, "n": 0, "q": [], "strand": [], "poem": {"i": 0, "t": 0.0, "x": p.x, "y": -40.0, "tx": p.x, "ty": 0.0, "tick": 0.0, "done": false, "on": false},
-		"yard": 1.0, "yr": 0.0, "spent": false, "beat": 0.0, "stay": {}, "clouds": [], "storms": [], "gate": {}, "peace": 0.0, "bolts": [], "moons": [], "links": []}
+		"yard": 1.0, "yr": 0.0, "spent": false, "beat": 0.0, "stay": {}, "clouds": [], "storms": [], "gate": {}, "peace": 0.0, "bolts": [], "moons": [], "links": [], "court": 0, "court_cd": 0.0}
 	var k: Dictionary = p.kit
 	k.draw_bead = func(c, s): _img(c, "orb-m" if s.mid else "orb-s", s.x, s.y, 0.5)
 	k.draw_heavy = func(c, s):
@@ -230,7 +242,9 @@ func _step(p) -> float:
 	return QUAT.step if p.up.quatrain > 0 else (REGU.step if p.up.regulated > 0 else POEM.step)
 
 func _poem_k(p) -> float:
-	return QUAT.k if p.up.quatrain > 0 else (REGU.k if p.up.regulated > 0 else 1.0)
+	var kk: float = QUAT.k if p.up.quatrain > 0 else (REGU.k if p.up.regulated > 0 else (LEAD.k if p.up.sangje_lead > 0 else 1.0))
+	if p.up.sangje_court > 0: kk *= 1.0 + COURT.k[mini(p.up.sangje_court, 2) - 1] * p.kit.court
+	return kk
 
 func _size(p) -> float:
 	return REGU.size if p.up.regulated > 0 else 1.0
@@ -244,6 +258,9 @@ func _update_poem(g, p, dt: float) -> void:
 	if e:
 		m.tx = e.x
 		m.ty = e.y
+		if p.up.sangje_lead > 0:   # 앞구름: 적이 어디 있든 기체 앞에 머문다
+			m.tx = p.x
+			m.ty = maxf(LEAD.top, p.y - LEAD.dist)
 	# 구름은 적을 따라 미끄러진다. 적이 없으면 상제 머리 위에서 쉰다
 	var to := Vector2(m.tx, m.ty - POEM.h) if e else Vector2(p.x, p.y - 44.0)
 	var np: Vector2 = Vector2(m.x, m.y).move_toward(to, POEM.sp * dt * (1.0 if e else 0.6))
@@ -356,6 +373,17 @@ func _update_yard(g, p, dt: float) -> void:
 	var r: float = YARD.r * (WIDE.r if p.up.garden > 0 else 1.0) * (PEACE.r if free and p.up.greatpeace >= 2 else 1.0)
 	k.yr = lerpf(k.yr, r if want else 0.0, minf(1.0, dt * (12.0 if want else 16.0)))
 	if want: _order(g, p, Vector2(p.x, p.y), k.yr, "yard")
+	# 어전 조회: 뜰 안에 선 탄을 센다 (YARD.beat 마다)
+	if p.up.sangje_court == 0: return
+	if not want: k.court = 0
+	k.court_cd -= dt
+	if not want or k.court_cd > 0.0: return
+	k.court_cd = YARD.beat
+	var n := 0
+	for b in g.bul:
+		if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < k.yr + b.b.r: n += 1
+		if n >= COURT.max: break
+	k.court = n
 
 # ══ 대시: 구름길
 func on_dash(g, p) -> void:
@@ -564,6 +592,11 @@ func _draw_yard(c: CanvasItem, g, p) -> void:
 	for i in 4:
 		var a1: float = g.time * 0.7 + i * TAU / 4.0
 		_img(c, "orb-s", q.x + cos(a1) * r, q.y + sin(a1) * r, 0.5)
+	# 어전 조회: 세고 있는 탄 수만큼 고리 안쪽 위에 옥빛 눈금이 켜진다
+	if p.up.sangje_court > 0:
+		for i in int(k.court):
+			var d := Vector2.from_angle(UP + (i - (k.court - 1) / 2.0) * 0.16)
+			D.streak(c, q + d * (r - 13.0), q + d * (r - 9.0), PALE, 0.9, 1.6)
 
 func _draw_poem(c: CanvasItem, g, p) -> void:
 	var m: Dictionary = p.kit.poem

@@ -37,6 +37,9 @@ const HOP := {"dist": 87.0, "cone": 0.52, "k": 1.5, "cd": 0.7}
 const SPARK := {"r": 30.0, "max": 10, "dmg": 35.0}
 # 진화 '퇴고' (문장 완성 + 덧쓰기): 덫이 터지면 맞은 적마다 글자가 쌓이고, 완성된 문장 자리에 덫이 하나 새로 써진다 (임시값)
 const EVO := {"letters": 2, "layer": 1}
+# 상점 카드 (deck.gd). '낱장 날리기': 대시하면 덫 n 개까지 그 자리에서 sp 로 적에게 날아간다(피해 k 배). '묵힌 글자': 머무는 덫이 1초마다 +per, 최대 +max (임시값)
+const FLING := {"n": 6, "k": 0.9, "sp": 250.0, "turn": 6.0, "life": 3.0, "step": 0.05}
+const AGED := {"per": [0.4, 0.6], "max": [1.2, 1.8]}
 # 대시: 반짝이는 빛과 함께 순간이동. 출발점과 도착점에 반짝임 (page-blink)
 var dash := {"kind": "teleport"}
 var stats := {"speed": 150.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -73,7 +76,7 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "책 폭풍 대신 센 적 8을 별빛으로 이어 2.5초 동안 나눠 태운다. 선에 닿는 탄은 지운다."},
 		{"id": "epilogue", "branch": "버스트", "cat": "atk", "name": "끝맺음", "max": 2,
 			"desc": func(lv): return "버스트 동안 지운 탄 6발마다 끝에 흩어지는 깃펜 +1(24까지)." + (" 그 깃펜이 맞은 자리에 덫을 남긴다." if lv >= 2 else "")},
-		{"id": "glyphhop", "branch": "대시 · 변형", "cat": "atk", "name": "글자 사이 이동", "max": 1,
+		{"id": "glyphhop", "branch": "대시 · 변형", "cat": "atk", "name": "글자 사이 이동", "max": 1, "excl": ["page_fling"],
 			"desc": func(_lv): return "덫이 따라오는 대신, 대시 방향 가까이 머무는 덫으로 순간이동해 1.5배로 터뜨린다. 대시도 빨리 찬다."},
 		{"id": "sparkle", "branch": "대시", "cat": "util", "name": "별빛 반짝", "max": 2,
 			"desc": func(lv): return "떠나는 자리의 반짝임이 터지며 둘레 탄을 지운다." + (" 나타나는 자리도 터져 적에게 %d, 덫 하나를 남긴다." % SPARK.dmg if lv >= 2 else "")},
@@ -81,6 +84,15 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "떠오르는 덫이 깃펜에 닿으면 깃펜에 실려 날아가 맞은 적에게 터진다."},
 		{"id": "evo_page", "branch": "진화", "cat": "atk", "name": "퇴고", "max": 1, "evo": ["sentence", "overwrite"],
 			"desc": func(_lv): return "덫이 터지면 맞은 적에게 글자 %d개가 적힌다. 문장이 완성된 자리에는 덫이 하나 새로 써진다." % EVO.letters},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "page_fling", "branch": "대시 · 변형", "cat": "atk", "name": "낱장 날리기", "max": 1, "excl": ["glyphhop"],
+			"desc": func(_lv): return "덫이 따라오는 대신, 대시하면 써 둔 덫이 %d개까지 그 자리에서 적에게 날아간다(피해 %d%%)." % [FLING.n, roundi(FLING.k * 100.0)]},
+		{"id": "page_aged", "branch": "보조", "cat": "atk", "name": "묵힌 글자", "max": 2,
+			"desc": func(lv): return "저속으로 쓴 덫은 제자리에 머무는 1초마다 피해 +%d%% (최대 +%d%%)." % [roundi(AGED.per[lv - 1] * 100.0), roundi(AGED.max[lv - 1] * 100.0)]},
 	]
 
 func init(g, p) -> void:
@@ -141,7 +153,7 @@ func _glyph(_g, p, x: float, y: float, still: bool, o := {}) -> void:
 	# 덧쓰기: 가까운 덫에 겹친다
 	if p.up.overwrite > 0 and o.is_empty():
 		for gl in k.glyphs:
-			if gl.pop < 0.0 and not gl.has("on") and not gl.has("mv") and gl.get("layer", 1) < OVER.max and Vector2(gl.x - x, gl.y - y).length() < OVER.r:
+			if gl.pop < 0.0 and not gl.has("on") and not gl.has("mv") and not gl.has("fly") and gl.get("layer", 1) < OVER.max and Vector2(gl.x - x, gl.y - y).length() < OVER.r:
 				gl.layer = gl.get("layer", 1) + 1
 				gl.t = 0.0
 				return
@@ -154,6 +166,11 @@ func _glyph(_g, p, x: float, y: float, still: bool, o := {}) -> void:
 	k.glyphs.append(gl)
 	if k.glyphs.size() > 18: k.glyphs.pop_front()
 
+## 묵힌 글자: 머문 시간만큼 붙는 피해
+func _aged(p, gl: Dictionary) -> float:
+	if p.up.page_aged <= 0: return 0.0
+	return minf(AGED.max[p.up.page_aged - 1], AGED.per[p.up.page_aged - 1] * gl.get("age", 0.0))
+
 func _pop(g, p, gl: Dictionary, mul := 1.0) -> void:
 	var k: Dictionary = p.kit
 	gl.pop = 0.0
@@ -161,6 +178,8 @@ func _pop(g, p, gl: Dictionary, mul := 1.0) -> void:
 	var rr: float = gl.get("r", 16.0) * (1.0 + 0.1 * (layer - 1))
 	var dmg: float = gl.get("dmg", GLYPH_DMG) * (1.0 + OVER.k * (layer - 1)) * mul
 	if p.up.question > 0: dmg *= QUEST.k
+	dmg *= 1.0 + _aged(p, gl)
+	if gl.has("fly"): dmg *= FLING.k
 	for e in g.foes:
 		if e.dead or Vector2(e.x - gl.x, e.y - gl.y).length() >= rr + e.r: continue
 		g.hurt(e, dmg, p.idx, "sub")
@@ -232,6 +251,8 @@ func update(g, p, dt: float) -> void:
 				gl.x = sh.x; gl.y = sh.y
 				continue
 		gl.t += dt
+		if gl.has("fly"): _fly(g, gl, dt)
+		elif gl.vy == 0.0: gl.age = gl.get("age", 0.0) + dt
 		gl.y += gl.vy * dt
 		gl.vy *= 1.0 - 0.2 * dt
 		# 떠오르는 덫은 가까운 적 쪽으로 조금씩 옆걸음한다
@@ -253,6 +274,27 @@ func update(g, p, dt: float) -> void:
 				break
 	k.glyphs = k.glyphs.filter(func(gl): return gl.has("on") or (gl.pop < 0.0 and gl.t < gl.life and gl.y > -12.0) or (gl.pop >= 0.0 and gl.pop < 0.2))
 	_update_burst(g, p, dt)
+
+## 낱장 날리기: 차례로 떠서 가까운 적을 쫓는다
+func _fly(g, gl: Dictionary, dt: float) -> void:
+	gl.fly.wait -= dt
+	if gl.fly.wait > 0.0: return
+	var e = g.nearest(gl.x, gl.y)
+	if e: gl.fly.ang += clampf(angle_difference(gl.fly.ang, atan2(e.y - gl.y, e.x - gl.x)), -FLING.turn * dt, FLING.turn * dt)
+	gl.x += cos(gl.fly.ang) * FLING.sp * dt
+	gl.y += sin(gl.fly.ang) * FLING.sp * dt
+
+## 대시: 써 둔 덫을 그 자리에서 날려 보낸다. 오래 머문 덫부터
+func _fling(g, p) -> void:
+	var list: Array = p.kit.glyphs.filter(func(gl): return gl.pop < 0.0 and not gl.has("on") and not gl.has("mv") and not gl.has("fly"))
+	list.sort_custom(func(a, b): return a.get("age", 0.0) > b.get("age", 0.0))
+	for i in mini(FLING.n, list.size()):
+		var gl: Dictionary = list[i]
+		var e = g.nearest(gl.x, gl.y)
+		gl.fly = {"wait": FLING.step * i, "ang": atan2(e.y - gl.y, e.x - gl.x) if e else UP}
+		gl.vy = 0.0
+		gl.t = 0.2
+		gl.life = FLING.life + FLING.step * i
 
 ## 종이비행기(가장자리에서 돌아오고, 같은 적을 0.5초 뒤 다시 맞힌다)·번지는 획
 func _update_shots(g, p, dt: float) -> void:
@@ -421,7 +463,8 @@ func on_dash(g, p) -> void:
 	p.kit.arrived = false
 	g.add_fx("page-blink", p.dash_from.x, p.dash_from.y, p.fx)
 	if p.up.sparkle > 0: _spark(g, p, p.dash_from, false)
-	if p.up.glyphhop <= 0: _bookmark(p)
+	if p.up.page_fling > 0: _fling(g, p)
+	elif p.up.glyphhop <= 0: _bookmark(p)
 
 ## 책갈피: 써 둔 덫을 도착할 자리 앞에 나란히 불러온다. 머무는 덫을 먼저, 그다음은 오래 남을 덫부터
 func _bookmark(p) -> void:
@@ -483,6 +526,10 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.streak(c, gl.mv.a.lerp(at, 0.55), at, INK, 0.8, 2.0)
 		if rb != null: D.streak(c, rb, at, Color("ffe9a0"), 0.7, 1.0)
 		rb = at
+	# 낱장 날리기: 날아가는 글자의 꼬리
+	for gl in k.glyphs:
+		if gl.has("fly") and gl.pop < 0.0 and gl.fly.wait <= 0.0:
+			D.streak(c, Vector2(gl.x, gl.y) - Vector2.from_angle(gl.fly.ang) * 14.0, Vector2(gl.x, gl.y), PAPER, 0.7, 1.5)
 	var gf: Dictionary = p.fx["page-glyph"]
 	for gl in k.glyphs:
 		var sc: float = gl.get("sc", 1.0) * pow(1.2, gl.get("layer", 1) - 1)
@@ -494,6 +541,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var left: float = gl.life - gl.t
 		var fade: float = clamp(gl.t * 6.0, 0.0, 1.0) * clamp(left * 2.0, 0.0, 1.0)
 		D.fx_frame(c, gf, D.loop_frame(g, gf, gl.seed), gl.x, gl.y, sc, Color(1, 1, 1, fade))
+		# 묵힌 글자: 묵은 만큼 금빛 고리가 차오른다
+		if p.up.page_aged > 0 and gl.get("age", 0.0) > 0.0:
+			D.ring(c, Vector2(gl.x, gl.y), 9.0 * sc, Color("ffd27a"), 0.7 * fade, UP, UP + TAU * _aged(p, gl) / AGED.max[p.up.page_aged - 1], 1.0)
 		if gl.get("layer", 1) > 1: D.ring(c, Vector2(gl.x, gl.y), 7.0 * sc, INK, 0.5 * fade, 0.0, TAU, 1.0)
 	# 문장 완성: 적 머리 위 글자 칸
 	for id in k.letters:

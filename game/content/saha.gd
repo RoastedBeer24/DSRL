@@ -43,6 +43,11 @@ const PIT := {"t": 4.0, "r": 40.0, "pull": 30.0, "dps": 200.0}
 const PLUNDER := {"gauge": 0.3, "gauge_max": 30.0, "per": 5, "max": 12, "dmg": 15.0, "coin": 10}
 const SHADOW := {"cd": 0.15, "chain": 3, "dmg": 38.0}
 const TRAIL := {"t": 2.0, "w": 10.0, "push": 80.0, "k": 1.4}
+# ── 상점 카드 (extras)
+# 실 감은 칼날: 저속을 누르면 나가던 칼날이 그 자리에서 t 초까지 돌며 하나가 초당 dps, 닿는 반지름 r
+const STRING := {"t": 1.6, "dps": 24.0, "r": 10.0}
+# 빈손 놀림: 돌진한 칼날이 돌아올 때까지 단검을 k 만큼 빨리(단계별)
+const EMPTY := [0.35, 0.6]
 # 진화 '도적의 칼춤'(표식 단검 + 받아 던지기): 표식이 터지면 그 적에게서 칼날이 튀어나와 사하에게 돌아오며 벤다(피해 dmg).
 # 표식 덤 피해도 k 배 (임시값)
 const DANCE := {"dmg": 4.0, "k": 1.2}
@@ -68,9 +73,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "단검으로 적을 쓰러뜨리면 그 둘레의 적 탄을 금화로 훔친다."},
 		{"id": "prey", "branch": "기본", "cat": "atk", "name": "사냥꾼의 촉", "max": 2,
 			"desc": func(lv): return "단검이 체력이 가장 적은 적을 노리고, 쓰러뜨리면 단검 한 자루가 바로 더 날아간다." + (" 그리고 1초 동안 단검을 두 배로 빨리 던진다." if lv >= 2 else "")},
-		{"id": "orbit_blade", "branch": "보조 · 변형", "cat": "atk", "name": "휘도는 칼날", "max": 1, "excl": ["sand_saw"],
+		{"id": "orbit_blade", "branch": "보조 · 변형", "cat": "atk", "name": "휘도는 칼날", "max": 1, "excl": ["sand_saw", "saha_string"],
 			"desc": func(_lv): return "칼날이 곧게 왕복하지 않고 좌우로 크게 원을 그리며 휩쓸고 돌아온다. 돌진 자리에 남은 칼날도 더 넓게 돈다."},
-		{"id": "sand_saw", "branch": "보조 · 변형", "cat": "atk", "name": "모래 칼날", "max": 1, "excl": ["orbit_blade"],
+		{"id": "sand_saw", "branch": "보조 · 변형", "cat": "atk", "name": "모래 칼날", "max": 1, "excl": ["orbit_blade", "saha_string"],
 			"desc": func(_lv): return "칼날이 돌아오지 않고 멀리 박혀 1.2초 동안 갈아 낸다. 던지는 간격은 길어진다. 돌진 자리의 칼날은 %d초 더 남고 피해 +%d%%." % [SAW.stay_t, roundi((SAW.stay_k - 1.0) * 100.0)]},
 		{"id": "catch_throw", "branch": "보조", "cat": "atk", "name": "받아 던지기", "max": 2,
 			"desc": func(lv): return "돌아온 칼날을 받자마자 단검을 날린다." + (" 받는 순간 둘레의 적 탄도 베어 지운다." if lv >= 2 else "")},
@@ -89,6 +94,15 @@ func upgrades() -> Array:
 		# 진화: 표식 단검과 받아 던지기를 모두 최대로 모으면 나온다
 		{"id": "evo_saha", "branch": "진화", "cat": "atk", "name": "도적의 칼춤", "max": 1, "evo": ["mark", "catch_throw"],
 			"desc": func(_lv): return "표식이 터지면 그 적에게서 칼날이 튀어나와 사하에게 돌아오며 벤다(%d). 표식 피해 +%d%%." % [DANCE.dmg, roundi((DANCE.k - 1.0) * 100.0)]},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "saha_string", "branch": "보조 · 변형", "cat": "atk", "name": "실 감은 칼날", "max": 1, "excl": ["orbit_blade", "sand_saw"],
+			"desc": func(_lv): return "저속을 누르면 나가던 칼날이 그 자리에 멈춰 돌며 적을 갈아 낸다(초당 %d, 최대 %.1f초). 놓으면 돌아온다." % [STRING.dps, STRING.t]},
+		{"id": "saha_empty", "branch": "기본", "cat": "atk", "name": "빈손 놀림", "max": 2,
+			"desc": func(lv): return "칼날과 함께 돌진한 뒤, 칼날이 돌아올 때까지 단검을 %d%% 빨리 던진다." % roundi(EMPTY[lv - 1] * 100.0)},
 	]
 
 func init(g, p) -> void:
@@ -285,6 +299,7 @@ func update(g, p, dt: float) -> void:
 				s.back = true
 				s.skip = {}
 			continue
+		if p.up.saha_string > 0 and not s.back and _string(p, s, dt): continue
 		if not s.back:
 			s.sp = max(60.0, s.sp - 520.0 * dt)
 			if s.t >= s.out:
@@ -308,7 +323,7 @@ func update(g, p, dt: float) -> void:
 				_catch(g, p)
 	k.blades = k.blades.filter(func(s): return not s.dead)
 	# 기본 공격: 던지는 단검. 유도형 장거리 탄이라 쉬지 않고 나간다
-	k.coin_cd -= dt * (2.0 if k.frenzy > 0.0 else 1.0)
+	k.coin_cd -= dt * (2.0 if k.frenzy > 0.0 else 1.0) * (1.0 + EMPTY[p.up.saha_empty - 1] if p.up.saha_empty > 0 and not k.db.is_empty() else 1.0)
 	if not p.firing: k.coin_cd = max(k.coin_cd, 0.0)
 	elif k.coin_cd <= 0.0:
 		k.coin_cd += DAGGER_GAP * p.mods.rate
@@ -318,6 +333,25 @@ func update(g, p, dt: float) -> void:
 			g.add_shot(_dagger(g, p, dc.x, dc.y - 8.0, UP, 0, {"dmg": DAGGER[0] * MIRAGE.k, "mod": Color(1, 0.9, 0.6, 0.6)}))
 	_update_burst(g, p, dt)
 	_update_trails(g, p, dt)
+
+## 실 감은 칼날: 저속인 동안 칼날을 그 자리에 붙든다. 놓거나 시간이 다 되면 돌아온다. 붙들고 있으면 true
+func _string(p, s: Dictionary, dt: float) -> bool:
+	if not s.has("tied"):
+		if not p.focus_in: return false
+		s.tied = STRING.t
+		s.sp = 0.0
+		s.pierce = true
+		s.dmg = STRING.dps
+		s.r = STRING.r
+		s.sc *= 1.3
+	s.tied -= dt
+	if p.focus_in and s.tied > 0.0: return true
+	s.back = true
+	s.pierce = false
+	s.dmg = BLADE_DMG
+	s.r = 5.5
+	s.skip = {}
+	return false
 
 ## 돌아온 칼날을 받았다: 받아 던지기
 func _catch(g, p) -> void:

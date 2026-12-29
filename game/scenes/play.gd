@@ -768,7 +768,8 @@ func test(cmd: String) -> void:
 		var xy := cmd.split("-")
 		g.me.x = float(xy[1]); g.me.y = float(xy[2])
 		return
-	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다
+	if cmd.begins_with("up-"):   # 강화 하나 고르기 (예: up-split). 여러 번 부르면 단계가 오른다. 구성에 없는 상점 카드도 된다
+		if not g.me.upgrades.any(func(u): return u.id == cmd.substr(3)): g.me.upgrades = preload("res://game/content/deck.gd").every(g.me.def)
 		g.apply_upgrade(g.me, cmd.substr(3))
 		return
 	match cmd:

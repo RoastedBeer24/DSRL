@@ -60,6 +60,8 @@ const TRI := {"n": 3, "k": 0.44}                             # 세 송이 멸망
 const WARD := {"t": 6.0, "k": 2.0}                           # 꽃감관
 const PAIR := {"wait": 0.3, "k": 0.7}                        # 쌍작두
 const BARE := {"wrap": 2, "cd": 0.8}                         # 맨발
+const ANKLET := {"k": 1.1}                                   # 발방울(상점): 방울이 저절로 울리지 않고 대시를 마칠 때 울린다 (임시값)
+const DOUBLE := {"k": [2.5, 3.3]}                            # 겹꽃(상점): 씨앗을 두 겹 채워 피운 꽃의 위력 배율. 한 겹이면 그대로 (임시값)
 const FULL := {"k": 1.15}                                    # 진화 만화방창
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -86,9 +88,9 @@ func upgrades() -> Array:
 		{"id": "untie", "branch": "기본", "name": "매듭 풀이", "max": 2, "cat": "atk",
 			"desc": func(lv): return "적 하나에 천이 %d폭까지 감긴다." % (BELL.cap + TIE.cap) if lv == 1 \
 				else "다섯 빛깔이 다 감긴 적은 방울 피해 +%d%%." % roundi((TIE.k - 1.0) * 100.0)},
-		{"id": "sevenbell", "branch": "방울 · 변형", "name": "칠성방울", "max": 1, "cat": "atk", "excl": ["bara"],
+		{"id": "sevenbell", "branch": "방울 · 변형", "name": "칠성방울", "max": 1, "cat": "atk", "excl": ["bara", "bari_anklet"],
 			"desc": func(_lv): return "방울이 %.1f초마다 울린다(피해 %d%%)." % [BELL.gap * SEVEN.gap, roundi(SEVEN.k * 100.0)]},
-		{"id": "bara", "branch": "방울 · 변형", "name": "바라", "max": 1, "cat": "atk", "excl": ["sevenbell"],
+		{"id": "bara", "branch": "방울 · 변형", "name": "바라", "max": 1, "cat": "atk", "excl": ["sevenbell", "bari_anklet"],
 			"desc": func(_lv): return "방울 대신 바라를 친다. %.1f초마다, 피해 %d%%. 둘레 %d 안의 탄을 지우고, 감긴 적을 %.1f초 묶는다(보스 제외)." % [BELL.gap * BARA.gap, roundi(BARA.k * 100.0), BARA.r, BARA.stun]},
 		{"id": "oracle", "branch": "방울", "name": "공수", "max": 2, "cat": "atk",
 			"desc": func(lv): return "방울 소리를 들은 적은 %.1f초 동안 받는 피해 +%d%%." % [WORD.t, roundi(WORD.k * 100.0)] if lv == 1 \
@@ -111,9 +113,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "서천꽃이 두 송이씩 핀다. 뼈살이는 살살이와, 피살이는 숨살이와 함께. 꽃의 피해 +%d%%." % roundi((FULL.k - 1.0) * 100.0)},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "bari_anklet", "branch": "방울 · 변형", "name": "발방울", "max": 1, "cat": "atk", "excl": ["sevenbell", "bara"],
+			"desc": func(_lv): return "방울이 저절로 울리지 않고 대시를 마칠 때마다 울린다. 방울 피해 +%d%%." % roundi((ANKLET.k - 1.0) * 100.0)},
+		{"id": "bari_double", "branch": "고유", "name": "겹꽃", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("씨앗이 두 겹(%d칸)까지 찬다. 두 겹을 다 채우고 피운 꽃은 위력 %.1f배." % [SEED.n * 2, DOUBLE.k[0]]) if lv == 1 \
+				else "두 겹을 다 채우고 피운 꽃의 위력 %.1f배 → %.1f배." % [DOUBLE.k[0], DOUBLE.k[1]]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.2, "n": 0, "wrap": {}, "bell": BELL.gap, "ring": 9.0, "rings": [], "seed": 0.0, "fi": 0, "fcd": 0.0, "bleed": [], "cuts": [], "gz": 0,
-		"field": {}, "petals": [], "ward": 0.0, "swing": 0.0}
+		"field": {}, "petals": [], "ward": 0.0, "swing": 0.0, "step": false}
 	var k: Dictionary = p.kit
 	k.draw_cloth = func(c, s): _draw_cloth(c, g, s)
 	k.draw_bone = func(c, s):
@@ -220,6 +232,10 @@ func _update_bell(g, p, dt: float) -> void:
 	for eid in k.wrap.keys():
 		if not g._foe_by_id.has(eid) or g._foe_by_id[eid].dead: k.wrap.erase(eid)
 	if not p.firing: return
+	if p.up.bari_anklet > 0:   # 발방울: 대시를 마친 다음에만 울린다
+		if not k.step: return
+		k.step = false
+		k.bell = 0.0
 	k.bell -= dt / maxf(p.mods.rate, 0.2)
 	if k.bell > 0.0: return
 	if k.wrap.is_empty():
@@ -228,7 +244,7 @@ func _update_bell(g, p, dt: float) -> void:
 	var bara: bool = p.up.bara > 0
 	k.bell = BELL.gap * (SEVEN.gap if p.up.sevenbell > 0 else (BARA.gap if bara else 1.0))
 	k.ring = 0.0
-	var kk: float = SEVEN.k if p.up.sevenbell > 0 else (BARA.k if bara else 1.0)
+	var kk: float = SEVEN.k if p.up.sevenbell > 0 else (BARA.k if bara else (ANKLET.k if p.up.bari_anklet > 0 else 1.0))
 	_sfx(g, "ready", 0.2, 0.35)
 	k.rings.append({"x": p.x, "y": p.y, "t": 0.0, "r": BARA.r if bara else 30.0})
 	if bara:
@@ -265,8 +281,11 @@ func _update_bell(g, p, dt: float) -> void:
 		if k.wrap[eid].is_empty(): k.wrap.erase(eid)
 
 # ══ 고유: 아뢰야식
+func _seed_max(p) -> int:
+	return SEED.n * (2 if p.up.bari_double > 0 else 1)
+
 func _seed(p, v: float) -> void:
-	p.kit.seed = minf(SEED.n, p.kit.seed + v * (WARD.k if p.kit.ward > 0.0 else 1.0))
+	p.kit.seed = minf(_seed_max(p), p.kit.seed + v * (WARD.k if p.kit.ward > 0.0 else 1.0))
 
 func _update_seed(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
@@ -274,12 +293,14 @@ func _update_seed(g, p, dt: float) -> void:
 	k.fcd -= dt
 	if p.up.scent > 0 and p.graze_n > k.gz: _seed(p, (p.graze_n - k.gz) * SCENT.graze)
 	k.gz = p.graze_n
-	if k.seed >= SEED.n and k.fcd <= 0.0 and p.dash_t <= 0.0 and p.firing and ((p.focus_in and p.focus > 0.5) or (k.ward > 0.0 and p.up.warden >= 2)):
+	# 겹꽃: 저절로 피는 동안(꽃감관)에는 두 겹이 다 차기를 기다린다
+	if k.seed >= SEED.n and k.fcd <= 0.0 and p.dash_t <= 0.0 and p.firing and ((p.focus_in and p.focus > 0.5) or (k.ward > 0.0 and p.up.warden >= 2 and k.seed >= _seed_max(p))):
+		var dbl: float = DOUBLE.k[mini(p.up.bari_double, 2) - 1] if p.up.bari_double > 0 and k.seed >= _seed_max(p) else 1.0
 		k.fcd = SEED.gap
 		k.seed = SCENT.keep if p.up.scent >= 2 else 0.0
 		var two: bool = p.up.get("evo_bari", 0) > 0
 		for i in (2 if two else 1):
-			_bloom(g, p, k.fi, FULL.k if two else 1.0)
+			_bloom(g, p, k.fi, (FULL.k if two else 1.0) * dbl)
 			k.fi = (k.fi + 1) % 4
 	for b in k.bleed:
 		b.t += dt
@@ -334,6 +355,7 @@ func on_dash(g, p) -> void:
 	_sfx(g, "dash", 0.05, 0.4)
 
 func on_dash_end(g, p) -> void:
+	p.kit.step = true
 	for z in p.kit.cuts:
 		if z.live:
 			z.live = false
@@ -556,6 +578,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var sd: Dictionary = g.A.fx["bari-seed"]
 		if u < 1.0: D.fx_rot(c, sd, 0, a + PI / 2.0, q.x, q.y, Color(1, 1, 1, 0.55), 0.8)
 		if u > 0.0: D.fx_rot(c, sd, 1 + (int(g.time * sd.fps) + i * 2) % 6, a + PI / 2.0, q.x, q.y, Color(col.lerp(Color.WHITE, 0.15), 0.35 + 0.65 * u), 0.35 + 0.45 * u + (0.12 * pulse if full else 0.0))
+		# 겹꽃: 둘째 겹은 바깥에 작은 씨앗으로
+		if k.seed > SEED.n + i: D.fx_rot(c, sd, 1, a + PI / 2.0, q.x + cos(a) * 6.0, q.y + sin(a) * 6.0, Color(col.lerp(Color.WHITE, 0.3), clampf(k.seed - SEED.n - i, 0.0, 1.0)), 0.5)
 
 ## 기체 위: 방울, 감긴 천, 소리 고리, 꽃잎
 func draw_over(c: CanvasItem, g, p) -> void:

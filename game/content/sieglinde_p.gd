@@ -57,6 +57,8 @@ const FAF := {"n": 3, "k": 0.75}                              # 파프니르 사
 const HEART := {"t": 3.0, "dps": 42.0, "w": 22.0}             # 심장까지
 const TARN := {"inv": 0.35, "cd": 0.82}                       # 타른카페
 const ROSE := {"wait": 0.5, "dmg": 34.0, "r": 40.0}           # 무쇠 장미
+const KEPT := {"t": 3.0, "k": 1.5, "arm": 0.1}                # 남긴 칼금(상점): 베인 자리가 저절로 터지지 않고 t 초 남아, 베기·검풍이 닿으면 터진다(피해 k 배) (임시값)
+const SWAP := {"k": [0.35, 0.6]}                              # 바꿔 쥐기(상점): 지난번과 다른 방식(참격↔검풍)으로 휘두른 한 차례의 피해 (임시값)
 const BALMUNG := {"L": 320.0, "w": 13.0, "dmg": 38.0, "R": 122.0, "spin": 44.0}   # 진화 발뭉: 집중 중의 칼금, 평소의 회전 베기
 
 var stats := {"speed": 158.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -101,16 +103,26 @@ func upgrades() -> Array:
 		{"id": "tarnkappe", "branch": "대시", "name": "타른카페", "max": 2, "cat": "atk",
 			"desc": func(lv): return "대시가 끝난 뒤에도 %.2f초 더 모습을 감춘다(무적)." % TARN.inv if lv == 1 else "대시 대기 시간 -%d%%." % roundi((1.0 - TARN.cd) * 100.0),
 			"apply": func(_g, p, lv): if lv == 2: p.mods.dash_cd *= TARN.cd},
-		{"id": "ironrose", "branch": "대시 · 변형", "name": "무쇠 장미", "max": 1, "cat": "atk",
+		{"id": "ironrose", "branch": "대시 · 변형", "name": "무쇠 장미", "max": 1, "cat": "atk", "excl": ["sieglinde_kept"],
 			"desc": func(_lv): return "대시를 시작한 자리에 무쇠 장미가 남아 %.1f초 뒤 핀다(반지름 %d, 피해 %d). 둘레의 탄도 지운다." % [ROSE.wait, ROSE.r, ROSE.dmg]},
 		# 진화: 등의 잎자리 + 칼바람을 모두 최대로 모으면 나온다
 		{"id": "evo_sieglinde", "branch": "진화", "name": "명검 발뭉", "max": 1, "cat": "atk", "evo": ["leafmark", "bladewind"],
 			"desc": func(_lv): return "마지막 베기가 둘레를 크게 돌려 벤다(반지름 %d, 피해 %d). 집중 중에는 앞으로 한 줄을 가른다(피해 %d). 닿은 탄도 지운다." % [BALMUNG.R, BALMUNG.spin, BALMUNG.dmg]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "sieglinde_kept", "branch": "대시 · 변형", "name": "남긴 칼금", "max": 1, "cat": "atk", "excl": ["ironrose"],
+			"desc": func(_lv): return "대시로 베인 자리가 저절로 터지지 않고 %d초 남는다. 그동안 베기나 검풍이 닿으면 터진다(피해 %d)." % [KEPT.t, roundi(CL.dmg * KEPT.k)]},
+		{"id": "sieglinde_swap", "branch": "베기", "name": "바꿔 쥐기", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("발뭉을 지난 차례와 다른 방식(참격·검풍)으로 휘두르면 그 차례의 피해 +%d%%." % roundi(SWAP.k[0] * 100.0)) if lv == 1 \
+				else "방식을 바꿔 휘두른 차례의 피해 +%d%% → +%d%%." % [roundi(SWAP.k[0] * 100.0), roundi(SWAP.k[1] * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.2, "n": 0, "sl_cd": 0.6, "combo": 0, "combo_t": 0.0, "arcs": [], "side": 1.0, "blood": 0.0, "full_t": 0.0, "mark": {}, "weak": {}, "marks": [], "dash_hit": {},
-		"hide": 0.0, "roses": [], "dr": {}, "lines": [], "spins": [], "gash": [], "cracks": [], "fin": {}, "aim": UP}
+		"hide": 0.0, "roses": [], "dr": {}, "lines": [], "spins": [], "gash": [], "cracks": [], "fin": {}, "aim": UP, "style": -1, "swap": false}
 	var k: Dictionary = p.kit
 	var A: Dictionary = g.A.fx
 	k.draw_leaf = func(c, s):
@@ -198,6 +210,16 @@ func _crack(g, p, e) -> float:
 	if p.up.leafmark >= 2: g.vuln(e, WEAK.t, WEAK.vuln)
 	return 1.0 + WEAK.k
 
+## 남긴 칼금: 베기·검풍이 닿은 적에게 남아 있던 베인 자리를 터뜨린다
+func _open_mark(g, p, e) -> void:
+	if p.up.sieglinde_kept == 0: return
+	for m in p.kit.marks:
+		if m.done or m.id != e.id or m.t < KEPT.arm: continue
+		m.done = true
+		_fx(g, "sieglinde-scar", e.x, e.y, 1.0 if e.boss else 0.8, {"sp": 1.8})
+		g.hurt(e, CL.dmg * KEPT.k, p.idx, "dash")
+		_sfx(g, "pop", 0.06, 0.6)
+
 func _charge(p, v: float) -> void:
 	var k: Dictionary = p.kit
 	if k.blood >= 1.0: return
@@ -215,6 +237,8 @@ func _slash(g, p, i: int) -> void:
 	k.aim = atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP
 	var o := Vector2(p.x, p.y - 4.0)
 	var dmg: float = SL.dmg[2] * WIDE.k if wide else (SL.dmg[2 if last else 0] * (FOUR.k if n == FOUR.n else 1.0))
+	# 바꿔 쥐기: 차례를 시작한 방식 그대로 휘두른 것만 세진다
+	if k.swap and int(far) == k.style: dmg *= 1.0 + SWAP.k[mini(p.up.sieglinde_swap, 2) - 1]
 	_sfx(g, "dash", 0.08, 0.35 if not last else 0.5)
 	if far: _wave(g, p, i, dmg, wide, last)
 	else: _cut(g, p, i, o, dmg, wide, last)
@@ -234,6 +258,7 @@ func _cut(g, p, i: int, o: Vector2, dmg: float, wide: bool, last: bool) -> void:
 		if d > R + e.r or (d > e.r + 14.0 and absf(angle_difference(k.aim, v.angle())) > SL.half): continue
 		hit = true
 		g.hurt(e, dmg * _crack(g, p, e), p.idx, "sub")
+		_open_mark(g, p, e)
 		g.add_fx("hit", e.x, e.y)
 	if hit:
 		_charge(p, 3.0 if wide else 1.0)
@@ -255,6 +280,7 @@ func _wave(g, p, i: int, dmg: float, wide: bool, last: bool) -> void:
 
 func _wave_hit(g, p, s: Dictionary, e) -> void:
 	s.dmg = s.base * _crack(g, p, e)
+	_open_mark(g, p, e)
 	if not s.has("ch") and Vector2(s.x - s.x0, s.y - s.y0).length() < WV.near:
 		s.ch = true
 		_charge(p, BL.wave * (3.0 if p.up.greatslash > 0 else 1.0))
@@ -319,6 +345,8 @@ func _update_slash(g, p, dt: float) -> void:
 	if k.sl_cd <= 0.0 and p.dash_t <= 0.0 and k.dr.is_empty():
 		k.sl_cd = SL.gap
 		k.combo = _count(p)
+		k.swap = p.up.sieglinde_swap > 0 and k.style >= 0 and k.style != int(p.focus_in)
+		k.style = int(p.focus_in)
 		k.combo_t = 0.0
 
 # ══ 고유: 용혈
@@ -372,11 +400,14 @@ func _update_dash(g, p, dt: float) -> void:
 			var q := Vector2(e.x, e.y)
 			if Geometry2D.get_closest_point_to_segment(q, p.dash_from, b).distance_to(q) > CL.w + e.r: continue
 			k.dash_hit[e.id] = true
+			if p.up.sieglinde_kept > 0: k.marks = k.marks.filter(func(m): return m.id != e.id)   # 겹치지 않고 새로 남는다
 			k.marks.append({"id": e.id, "t": 0.0, "done": false})
 			g._efx_local("sieglinde-scar", 0.0, 0.0, {"follow": e.id, "sc": 1.0 if e.boss else 0.8, "a": 1.0})
 	for m in k.marks:
 		m.t += dt
-		if m.t >= CL.wait and not m.done:
+		if p.up.sieglinde_kept > 0:
+			if m.t >= KEPT.t: m.done = true   # 닿지 않으면 그냥 아문다
+		elif m.t >= CL.wait and not m.done:
 			m.done = true
 			var e = g._foe_by_id.get(m.id)
 			if e and not e.dead:
@@ -618,6 +649,13 @@ func draw_over(c: CanvasItem, g, p) -> void:
 		if l.get("sword", false):
 			var a: float = clampf(1.0 - l.t / 0.3, 0.0, 1.0)
 			_sword(c, l.from + Vector2.from_angle(l.a) * 8.0, l.a + PI / 2.0, 0.62, Color(1.3, 1.4, 1.35, a))
+	if p.up.sieglinde_kept > 0:   # 남긴 칼금: 적의 몸에 비스듬한 칼자국 (사라질 때가 되면 옅어진다)
+		for m in k.marks:
+			var me = g._foe_by_id.get(m.id)
+			if me == null or me.dead: continue
+			var ma: float = clampf((KEPT.t - m.t) / 0.8, 0.0, 1.0) * (0.75 + 0.25 * sin(g.time * 12.0))
+			var md: Vector2 = Vector2.from_angle(-0.6) * (me.r + 6.0)
+			D.streak(c, Vector2(me.x, me.y) - md, Vector2(me.x, me.y) + md, PALE, ma, 2.0)
 	var lf := _tex("leaf")
 	for eid in k.weak:
 		var e = g._foe_by_id.get(eid)

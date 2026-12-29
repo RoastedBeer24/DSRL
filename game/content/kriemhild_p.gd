@@ -66,6 +66,8 @@ const CAGE := {"hold": 1.0, "stay": 3.0}                              # 가시 �
 const WALTZ := {"n": 3, "k": 0.46, "gap": 0.22}                       # 붉은 왈츠
 const REEL := {"cd": 0.55, "r": 84.0, "t": 0.6}                       # 사슬 되감기
 const VINE := {"n": 3, "wait": 0.4, "r": 28.0, "dmg": 20.0}           # 장미 덩굴길
+const FARHOOK := {"range": 200.0, "max": 150.0, "cone": 0.4, "stop": 14.0, "min": 14.0}   # 먼 갈고리(상점): 대시 방향 둘레(반각 cone) range 안의 적에게 걸려 몸 앞 stop 까지, 많아도 max 만큼 끌려간다. 이미 붙어 있으면(min) 보통 대시. 대시 시간은 그대로 (임시값)
+const NOTCH := {"k": [0.03, 0.05], "max": 8}                         # 방패 자국(상점): 방패로 막은 탄 하나마다 그 차징 참격의 피해 (max 개까지, 임시값)
 const FEAST := {"r": 1.2, "dmg": 34.0, "max": 8, "back": 0.3}         # 진화 피의 연회
 
 var stats := {"speed": 154.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.7}
@@ -110,17 +112,27 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "마지막 베기가 %d번으로 이어진다(한 번 피해 %d%%)." % [WALTZ.n, roundi(WALTZ.k * 100.0)]},
 		{"id": "reel", "branch": "대시", "name": "사슬 되감기", "max": 2, "cat": "atk",
 			"desc": func(lv): return "대시로 적을 낚아채면 다음 대시가 %d%% 빨리 돌아온다." % roundi((1.0 - REEL.cd) * 100.0) if lv == 1 else "도착한 자리의 회전이 넓어지고(반지름 %d), 방패가 %.1f초 더 버틴다." % [REEL.r, REEL.t]},
-		{"id": "rosevine", "branch": "대시 · 변형", "name": "장미 덩굴길", "max": 1, "cat": "atk",
+		{"id": "rosevine", "branch": "대시 · 변형", "name": "장미 덩굴길", "max": 1, "cat": "atk", "excl": ["kriemhild_farhook"],
 			"desc": func(_lv): return "끌려간 길에 장미가 %d송이 남아 %.1f초 뒤 터진다(하나 피해 %d). 둘레의 탄도 지운다." % [VINE.n, VINE.wait, VINE.dmg]},
 		# 진화: 박힌 톱니 + 벼린 톱날을 모두 최대로 모으면 나온다
 		{"id": "evo_kriemhild", "branch": "진화", "name": "피의 연회", "max": 1, "cat": "atk", "evo": ["barbs", "sawedge"],
 			"desc": func(_lv): return "원한을 실은 차징 참격이 둘레를 통째로 벤다. 그때 화면의 적 %d명까지 사슬이 걸려 피해 %d을 입고, 원한이 %d%% 돌아온다." % [FEAST.max, FEAST.dmg, roundi(FEAST.back * 100.0)]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "kriemhild_farhook", "branch": "대시 · 변형", "name": "먼 갈고리", "max": 1, "cat": "atk", "excl": ["rosevine"],
+			"desc": func(_lv): return "대시하는 쪽(거리 %d 안)에 적이 있으면 갈고리가 그 적에게 걸려 바로 앞까지 끌려간다." % FARHOOK.range},
+		{"id": "kriemhild_notch", "branch": "고유", "name": "방패 자국", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("방패가 막은 탄 하나마다 이어지는 차징 참격 피해 +%d%%(최대 +%d%%)." % [roundi(NOTCH.k[0] * 100.0), roundi(NOTCH.k[0] * NOTCH.max * 100.0)]) if lv == 1 \
+				else "막은 탄 하나마다 차징 참격 피해 +%d%% → +%d%%(최대 +%d%%)." % [roundi(NOTCH.k[0] * 100.0), roundi(NOTCH.k[1] * 100.0), roundi(NOTCH.k[1] * NOTCH.max * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.2, "n": 0, "sw_cd": 0.4, "tick": 0.0, "grudge": 0.0, "full_t": 0.0, "gz": p.graze_n, "barb": {}, "bleed": {}, "arcs": [], "whirls": [], "drops": [], "links": [],
 		"chg": 0.0, "foc": false, "hold": 0.0, "full_fx": 9.0, "sweeps": [], "spin": {}, "armed": false, "guard": 0.0, "guard_fx": 0.0,
-		"dash_hit": {}, "roses": [], "wd": {}, "walls": 0.0, "side": 1.0, "spin_a": 0.0, "spin_on": 0.0, "aim": UP}
+		"dash_hit": {}, "roses": [], "wd": {}, "walls": 0.0, "side": 1.0, "spin_a": 0.0, "spin_on": 0.0, "aim": UP, "notch": 0}
 	var k: Dictionary = p.kit
 	k.draw_saw = func(c, s): _draw_saw(c, g, s)
 	k.saw_hit = func(s, e): _saw_hit(g, p, s, e)
@@ -279,8 +291,8 @@ func _cut(g, p, e, dmg: float) -> void:
 	g.hurt(e, dmg, p.idx, "sub")
 	g.add_fx("hit", e.x, e.y)
 
-## 차징 참격. u 는 모은 정도, wr 은 원한을 실었나. 부르는 쪽(자기 기체)이 정한 값을 양쪽이 똑같이 쓴다
-func _release(g, p, u: float, aim: float, wr: bool) -> void:
+## 차징 참격. u 는 모은 정도, wr 은 원한을 실었나, nt 는 방패 자국 수. 부르는 쪽(자기 기체)이 정한 값을 양쪽이 똑같이 쓴다
+func _release(g, p, u: float, aim: float, wr: bool, nt := 0) -> void:
 	var k: Dictionary = p.kit
 	k.chg = 0.0
 	k.hold = 0.0
@@ -288,6 +300,8 @@ func _release(g, p, u: float, aim: float, wr: bool) -> void:
 	k.side = -k.side
 	k.sw_cd = maxf(k.sw_cd, CG.rest)
 	var dmg: float = CG.dmg * u * _cut_dmg(p) * (_spend(p) if wr else 1.0)
+	if p.up.kriemhild_notch > 0: dmg *= 1.0 + NOTCH.k[mini(p.up.kriemhild_notch, 2) - 1] * nt
+	k.notch = 0
 	_sfx(g, "dash", 0.05, 0.5 + 0.4 * u)
 	if u >= 1.0 or wr: _sfx(g, "boom", 0.08, 0.35 + 0.15 * float(wr))
 	g.shake = maxf(g.shake, 0.06 + 0.12 * u)
@@ -352,6 +366,7 @@ func _update_charge(g, p, dt: float) -> void:
 	if p.focus_in:
 		if k.armed and k.spin.is_empty():      # 회전한 뒤 첫 차징: 앞쪽에 방패
 			k.armed = false
+			k.notch = 0
 			k.guard = GD.t + (REEL.t if p.up.reel >= 2 else 0.0)
 			_sfx(g, "pop", 0.05, 0.6)
 		var c0: float = k.chg
@@ -372,12 +387,12 @@ func _update_charge(g, p, dt: float) -> void:
 		return
 	var tgt = _in_reach(g, p, _reach(p, k.chg))
 	if tgt == null and k.hold > 0.0: return
-	var d := ["cut", k.chg, atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP, tgt != null and _full(p)]
+	var d := ["cut", k.chg, atan2(tgt.y - p.y, tgt.x - p.x) if tgt else UP, tgt != null and _full(p), k.notch]
 	g.kit_tell(p, d)
-	_release(g, p, d[1], d[2], d[3])
+	_release(g, p, d[1], d[2], d[3], d[4])
 
 func on_kit(g, p, d: Array) -> void:
-	if d[0] == "cut": _release(g, p, d[1], d[2], d[3])
+	if d[0] == "cut": _release(g, p, d[1], d[2], d[3], int(d[4]) if d.size() > 4 else 0)
 
 ## 앞쪽 방패: 호에 닿은 탄을 막고, 막은 만큼 원한이 쌓인다
 func _update_guard(g, p, dt: float) -> void:
@@ -391,6 +406,7 @@ func _update_guard(g, p, dt: float) -> void:
 		if d > GD.r + b.b.r or d < GD["in"] or absf(angle_difference(UP, v.angle())) > GD.half: continue
 		g.block_bullet(b)
 		_add(p, GR.block)
+		if p.up.kriemhild_notch > 0: k.notch = mini(NOTCH.max, k.notch + 1)
 		k.guard_fx = 0.14
 		_sfx(g, "tick", 0.06, 0.5)
 
@@ -484,10 +500,26 @@ func _update_sword(g, p, dt: float) -> void:
 
 # ══ 대시: 사슬에 끌려간다
 ## 도착점: 그 순간의 이동 빠르기에 비례한 거리 (저속이면 짧게, 가속 구역이나 빨라진 상태에서는 멀리)
-func dash_target(_g, p, to: Vector2) -> Vector2:
+func dash_target(g, p, to: Vector2) -> Vector2:
 	if to == p.dash_from: return to
+	if p.up.kriemhild_farhook > 0:
+		var at = _hook_at(g, p, (to - p.dash_from).normalized())
+		if at != null: return at
 	var sp: float = (p.def.stats.focus_speed if p.focus_in else p.def.stats.speed) * p.zone_sp * p.kit_sp * p.mods.spd * p.cm.slow
 	return p.dash_from + (to - p.dash_from).normalized() * C.DASH.dist * clampf(sp / CH.base, CH.lo, CH.hi)
+
+## 먼 갈고리: 대시 방향에 있는 가장 가까운 적의 바로 앞. 걸 적이 없거나 이미 붙어 있으면 null
+func _hook_at(g, p, dir: Vector2):
+	var best = null
+	var bd: float = FARHOOK.range
+	for e in g.foes:
+		if not _live(g, e): continue
+		var v: Vector2 = Vector2(e.x, e.y) - p.dash_from
+		var d: float = v.length() - e.r - FARHOOK.stop
+		if d < FARHOOK.min or v.length() - e.r > bd or absf(dir.angle_to(v)) > FARHOOK.cone: continue
+		bd = v.length() - e.r
+		best = p.dash_from + v.normalized() * minf(d, FARHOOK.max)
+	return best
 
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
@@ -737,6 +769,9 @@ func _draw_charge(c: CanvasItem, g, p, o: Vector2) -> void:
 		var a: float = minf(1.0, k.guard / 0.25) * (1.0 if k.guard > 0.4 or fmod(k.guard, 0.12) > 0.05 else 0.55)
 		D.fx_rot(c, gf, D.loop_frame(g, gf), 0.0, p.x, p.y, Color(1, 1, 1, a) if k.guard_fx <= 0.0 else Color(1.7, 1.6, 1.6, a), 1.0)
 		D.light(g, Vector2(p.x, p.y - 18.0), 34.0, ROSE, 0.5 * a)
+	for i in int(k.notch):   # 방패 자국: 막은 수만큼 방패 앞에 칼자국이 남는다 (참격이 나가면 사라진다)
+		var nv := Vector2.from_angle(UP + (i - (k.notch - 1) / 2.0) * 0.22)
+		D.streak(c, Vector2(p.x, p.y) + nv * (GD.r + 3.0), Vector2(p.x, p.y) + nv * (GD.r + 9.0), PALE, 0.9 * al, 1.6)
 	if k.chg <= 0.02 or p.dash_t > 0.0: return
 	var u: float = k.chg
 	var full: bool = u >= 1.0

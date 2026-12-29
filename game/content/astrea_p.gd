@@ -66,6 +66,11 @@ const HUSH := {"t": 3.0, "k": 0.4, "after": 8.0, "rate": 0.8}                   
 const LINES := {"n": 5, "hold": 0.3, "dmg": 8.0}                                    # 행간
 const NEXT := {"r_k": 1.4, "cd": 0.8}                                               # 다음 장
 const ATLAS := {"stack": 5, "n": 2, "hop": 120.0, "dmg": 9.0}                         # 진화 별자리 지도: 선이 별을 새기고, 박힌 별에서 선이 이어진다 (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 별 긋기: 대시로 떠난 자리에 별이 t 초 남는다. 앞 별이 남아 있으면 두 별을 지나는 선(폭 w)이 화면 끝까지 그어져 닿은 적에게 dmg (min 보다 가까운 두 별은 잇지 않는다)
+const RULE := {"t": 6.0, "dmg": 30.0, "w": 5.0, "min": 12.0}
+# 이어 쓰기: 대시하지 않고 쓰는 동안 t 초에 걸쳐 별 글자(책갈피) 피해 +k 까지. 대시하면 처음부터
+const FLOW := {"t": 6.0, "k": 0.2}
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"…기록 끝. 이 장은 여기서 덮겠습니다.\"", "lose": "\"…여백이 모자랐군요. 이 결말은 고쳐 쓰겠습니다.\""}
@@ -107,7 +112,7 @@ func upgrades() -> Array:
 		{"id": "hush", "branch": "버스트", "name": "정숙", "max": 2, "cat": "atk",
 			"desc": func(lv): return "금서를 열면 %d초 동안 화면의 적 탄이 %d%% 느려진다." % [HUSH.t, roundi(HUSH.k * 100.0)] if lv == 1 \
 				else "버스트 뒤 %d초 동안 별 글자를 %d%% 더 자주 쓴다." % [HUSH.after, roundi((1.0 / HUSH.rate - 1.0) * 100.0)]},
-		{"id": "between", "branch": "대시 · 변형", "name": "행간", "max": 1, "cat": "atk",
+		{"id": "between", "branch": "대시 · 변형", "name": "행간", "max": 1, "cat": "atk", "excl": ["astrea_rule"],
 			"desc": func(_lv): return "지나온 자리에 별 글자 %d개가 한 줄로 남았다가 %.1f초 뒤 한꺼번에 적을 쫓는다(피해 %d)." % [LINES.n, LINES.hold, LINES.dmg]},
 		{"id": "nextpage", "branch": "대시", "name": "다음 장", "max": 2, "cat": "util",
 			"desc": func(lv): return "펼쳐지는 책장이 %.1f배 커지고 닿은 탄을 지운다(피한 것으로 센다)." % NEXT.r_k if lv == 1 \
@@ -118,9 +123,18 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "별자리 선이 별을 %d개씩 새긴다. 별이 박히면 가까운 적 %d명에게 선이 이어진다(피해 %d)." % [ATLAS.stack, ATLAS.n, ATLAS.dmg]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "astrea_rule", "branch": "대시 · 변형", "name": "별 긋기", "max": 1, "cat": "atk", "excl": ["between"],
+			"desc": func(_lv): return "대시로 떠난 자리에 별이 남는다. 앞서 남긴 별과 새 별을 지나는 선이 화면 끝까지 그어진다(피해 %d)." % RULE.dmg},
+		{"id": "astrea_flow", "branch": "기본", "name": "이어 쓰기", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "대시하지 않고 쓰는 동안 별 글자 피해가 %d초에 걸쳐 +%d%%까지 오른다. 대시하면 처음부터." % [FLOW.t, roundi(FLOW.k * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "slot": 0, "n": 0, "ln_cd": 0.4, "cast": {}, "beams": [], "nets": [], "marks": {}, "book": {}, "hush_t": 0.0,
-		"shown": true, "lines": [], "obl": 0}
+		"shown": true, "lines": [], "obl": 0, "star": {}, "flow": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_glyph = func(c, s):
@@ -202,6 +216,11 @@ func _engrave(g, p, e, n: int) -> void:
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.hush_t = max(0.0, k.hush_t - dt)
+	if p.up.astrea_flow > 0 and p.firing: k.flow = minf(1.0, k.flow + dt / FLOW.t)
+	var fk: float = 1.0 + FLOW.k * k.flow   # 이어 쓰기 (카드가 없으면 1)
+	if not k.star.is_empty():
+		k.star.t -= dt
+		if k.star.t <= 0.0: k.star = {}
 	var rate: float = p.mods.rate * (HUSH.rate if k.hush_t > 0.0 else 1.0)
 	# ── 기본: 별 글자
 	k.fire_cd -= dt
@@ -211,7 +230,7 @@ func update(g, p, dt: float) -> void:
 		if p.up.bookmark > 0:
 			k.fire_cd += MARK.gap * rate
 			k.n += 1
-			var s := {"x": p.x, "y": p.y - 20.0, "ang": UP, "sp": 300.0, "dmg": MARK.dmg, "r": 6.0, "turn": MARK.turn, "range": 360.0, "life": 2.4,
+			var s := {"x": p.x, "y": p.y - 20.0, "ang": UP, "sp": 300.0, "dmg": MARK.dmg * fk, "r": 6.0, "turn": MARK.turn, "range": 360.0, "life": 2.4,
 				"pen": MARK.pen, "seed": k.n % 8, "owner": p.idx, "src": "main", "draw": k.draw_mark, "on_hit": k.mark_hit}
 			g.add_shot(s)
 			_sfx(g, "tick", 0.2, 0.25)
@@ -219,14 +238,14 @@ func update(g, p, dt: float) -> void:
 			k.fire_cd += RECITE.gap * rate
 			for i in RECITE.n:
 				var u: float = (i - (RECITE.n - 1) / 2.0) / ((RECITE.n - 1) / 2.0)
-				_glyph(g, p, p.x + u * RECITE.w, p.y - GLY.y - (1.0 - u * u) * 3.0, UP + u * spread * 1.4, {"dmg": RECITE.dmg})
+				_glyph(g, p, p.x + u * RECITE.w, p.y - GLY.y - (1.0 - u * u) * 3.0, UP + u * spread * 1.4, {"dmg": RECITE.dmg * fk})
 		else:
 			k.fire_cd += GLY.gap * rate
 			# 글줄의 다음 칸 (왼쪽 → 오른쪽)
 			var i: int = k.slot
 			k.slot = (k.slot + 1) % GLY.slots
 			var u: float = (i - (GLY.slots - 1) / 2.0) / ((GLY.slots - 1) / 2.0)
-			_glyph(g, p, p.x + u * GLY.w * 2.0, p.y - GLY.y - (1.0 - u * u) * 2.0, UP + u * spread)
+			_glyph(g, p, p.x + u * GLY.w * 2.0, p.y - GLY.y - (1.0 - u * u) * 2.0, UP + u * spread, {"dmg": GLY.dmg * fk})
 	# 별 글자: 떠오르다가 빨라지며 쫓는다. 맺혀 있는 글자(hold)는 그 자리에서 기다린다
 	for s in g.shots:
 		if s.dead or not s.get("gly", false) or s.owner != p.idx: continue
@@ -405,6 +424,8 @@ func _brand_clear(g, nodes: Array) -> void:
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.shown = false
+	k.flow = 0.0
+	if p.up.astrea_rule > 0: _rule(g, p, p.dash_from)
 	_vfx(g, p, "astreap-page", p.dash_from.x, p.dash_from.y, 0.8)
 	_sfx(g, "tick", 0.05, 0.4)
 	if p.up.between > 0:
@@ -415,6 +436,25 @@ func on_dash(g, p) -> void:
 			var q: Vector2 = a.lerp(b, (i + 0.5) / LINES.n)
 			_glyph(g, p, q.x, q.y, UP, {"dmg": LINES.dmg, "src": "dash", "sp": 0.0, "r": -999.0, "hold": LINES.hold + i * 0.02, "hold0": LINES.hold + i * 0.02,
 				"alpha": 0.55, "child": true, "life": LINES.hold + 3.0})
+
+## 별 긋기: 떠난 자리에 별을 박고, 앞 별이 남아 있으면 두 별을 지나는 선을 화면 끝까지 긋는다 (적마다 한 번)
+func _rule(g, p, at: Vector2) -> void:
+	var k: Dictionary = p.kit
+	_vfx(g, p, "astreap-star", at.x, at.y, 0.7)
+	if not k.star.is_empty() and k.star.at.distance_to(at) >= RULE.min:
+		var dir: Vector2 = (at - k.star.at).normalized()
+		var a: Vector2 = at - dir * 560.0
+		var b: Vector2 = at + dir * 560.0
+		k.beams.append({"a": a, "b": b, "t": 0.0})
+		for e in g.foes:
+			if e.dead or e.y < -10.0: continue
+			var q := Vector2(e.x, e.y)
+			if Geometry2D.get_closest_point_to_segment(q, a, b).distance_to(q) > RULE.w * 0.5 + e.r: continue
+			g.hurt(e, RULE.dmg, p.idx, "dash")
+			_vfx(g, p, "astreap-glyph-pop", e.x, e.y, 1.3)
+		g.shake = max(g.shake, 0.05)
+		_sfx(g, "tick", 0.05, 0.6)
+	k.star = {"at": at, "t": RULE.t}
 
 func dash_tick(g, p, kk: float) -> void:
 	if kk >= 0.5 and not p.kit.shown: _appear(g, p)
@@ -603,6 +643,22 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	if p.firing and not hidden:
 		var o: Vector2 = _origin(p)
 		c.draw_arc(o + Vector2(0, -1), 3.0, PI * 0.35, PI * 1.65, 10, D.tc(Color(GOLD, 0.8)), 1.0, true)
+	# 이어 쓰기: 글줄 밑에 자라는 금빛 밑줄. 다 차면 반짝인다
+	if p.up.astrea_flow > 0 and k.flow > 0.02 and not hidden:
+		var fw: float = 14.0 * k.flow
+		var fy: float = p.y - GLY.y + 5.0
+		D.streak(c, Vector2(p.x - fw, fy), Vector2(p.x + fw, fy), PGOLD, 0.35 + 0.35 * k.flow + (0.2 * sin(g.time * 8.0) if k.flow >= 1.0 else 0.0), 1.0)
+	# 별 긋기: 떠난 자리에 남은 별과, 지금 대시하면 그어질 선(흐린 점선)
+	if not k.star.is_empty():
+		var sa: float = clamp(k.star.t / 0.5, 0.0, 1.0)
+		var st: Vector2 = k.star.at
+		D.ring(c, st, 5.0 + sin(g.time * 6.0), GOLD, 0.6 * sa, 0.0, TAU, 1.0)
+		c.draw_line(st - Vector2(0, 6), st + Vector2(0, 6), D.tc(Color(PGOLD, sa)), 1.0)
+		c.draw_line(st - Vector2(4, 0), st + Vector2(4, 0), D.tc(Color(PGOLD, sa)), 1.0)
+		var me := Vector2(p.x, p.y)
+		if p.local and p.firing and st.distance_to(me) >= RULE.min:
+			var sd: Vector2 = (me - st).normalized()
+			_dotted(c, me - sd * 560.0, me + sd * 560.0, g.time, 0.22 * sa)
 	# 별 새김: 적 둘레에 새겨진 별 (모인 수만큼)
 	if p.up.engrave > 0:
 		var need: int = ENGRAVE.need[mini(p.up.engrave, 2) - 1]

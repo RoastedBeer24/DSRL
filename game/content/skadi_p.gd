@@ -56,6 +56,8 @@ const ALPHA := {"k": 1.8, "bite": 0.6}                                       # �
 const HOWL := {"slow_t": 2.5, "slow_k": 0.4, "again": 1.4}                   # 긴 울음
 const TRAPS := {"clear": 42.0}                                               # 겹덫
 const LEAP := {"n": 5, "dmg": 6.0, "spread": 1.0}                            # 뛰어 쏘기
+const HOLD := {"k": [0.25, 0.45], "sp": 45.0, "need": 0.6}                     # 숨죽이기(상점): 겨누는 동안(PREY.aim) need 넘게 멈춰 있으면(빠르기 sp 아래) 저격 피해 +k (임시값)
+const THROW := {"sp": 340.0, "arm": 0.05}                                     # 덫 던지기(상점): 뛰는 방향으로 날아가 처음 닿은 적에게서 터진다. 빗나가면 사라진다 (임시값)
 const FLOWER := {"delay": 1.0, "r": 40.0, "dmg": 26.0}                       # 진화 눈꽃 자리
 
 var stats := {"speed": 160.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
@@ -102,16 +104,26 @@ func upgrades() -> Array:
 				else "%.1f초 뒤 한 번 더 울어 둘레의 탄을 지운다." % HOWL.again},
 		{"id": "doubletrap", "branch": "대시", "name": "겹덫", "max": 2, "cat": "def",
 			"desc": func(lv): return "내려앉은 자리에도 덫을 하나 더 놓는다." if lv == 1 else "덫이 터질 때 둘레 %d 안의 적 탄을 지운다." % TRAPS.clear},
-		{"id": "leapshot", "branch": "대시 · 변형", "name": "뛰어 쏘기", "max": 1, "cat": "atk",
+		{"id": "leapshot", "branch": "대시 · 변형", "name": "뛰어 쏘기", "max": 1, "cat": "atk", "excl": ["skadi_throw"],
 			"desc": func(_lv): return "가장 높이 뛴 순간 화살 %d발을 부채로 쏜다(한 발 피해 %d, 표식도 새긴다)." % [LEAP.n, LEAP.dmg]},
 		# 진화: 동상 + 매의 눈을 모두 최대로 모으면 나온다
 		{"id": "evo_skadi", "branch": "진화", "name": "눈꽃 자리", "max": 1, "cat": "atk", "evo": ["frostbite", "keeneye"],
 			"desc": func(_lv): return "저격이 꽂힌 적에게 눈꽃이 피어 %d초 뒤 터진다(반지름 %d, 피해 %d). 꽃이 피어 있는 동안 표식이 두 배로 조여든다." % [FLOWER.delay, FLOWER.r, FLOWER.dmg]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "skadi_throw", "branch": "대시 · 변형", "name": "덫 던지기", "max": 1, "cat": "atk", "excl": ["leapshot"],
+			"desc": func(_lv): return "덫을 바닥에 놓지 않고 뛰는 방향으로 던진다. 처음 닿은 적에게서 바로 터지고, 빗나가면 사라진다."},
+		{"id": "skadi_hold", "branch": "고유", "name": "숨죽이기", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("표식이 잠기고 저격을 겨누는 %.1f초 동안 멈춰 있으면 그 저격 피해 +%d%%." % [PREY.aim, roundi(HOLD.k[0] * 100.0)]) if lv == 1 \
+				else "멈춰 서서 겨눈 저격 피해 +%d%% → +%d%%." % [roundi(HOLD.k[0] * 100.0), roundi(HOLD.k[1] * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.0, "n": 0, "prey": {}, "aims": [], "wolves": [], "traps": [], "sky": {}, "frenzy": 0.0, "howl2": -1.0, "flowers": [], "leapt": false,
-		"bow_t": 0.0, "steps": []}
+		"bow_t": 0.0, "steps": [], "px": p.x, "py": p.y}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_arrow = func(c, s):
@@ -261,9 +273,16 @@ func update(g, p, dt: float) -> void:
 		if m.lock > 0.0: m.lock = maxf(0.0, m.lock - dt)
 		else: m.t -= dt
 		if m.e.dead or m.t <= 0.0: k.prey.erase(eid)
+	# 숨죽이기: 겨누는 동안 얼마나 멈춰 있었는지 잰다 (자리 변화로 보므로 상대 화면에서도 된다)
+	var still: bool = p.dash_t <= 0.0 and Vector2(p.x - k.px, p.y - k.py).length() <= HOLD.sp * dt
+	k.px = p.x
+	k.py = p.y
 	for a in k.aims:
 		a.t += dt
-		if a.t >= PREY.aim: _snipe(g, p, a.eid, a.k)
+		if still: a.st = a.get("st", 0.0) + dt
+		if a.t < PREY.aim: continue
+		if p.up.skadi_hold > 0 and a.get("st", 0.0) >= PREY.aim * HOLD.need: a.k *= 1.0 + HOLD.k[mini(p.up.skadi_hold, 2) - 1]
+		_snipe(g, p, a.eid, a.k)
 	k.aims = k.aims.filter(func(a): return a.t < PREY.aim)
 	for f in k.flowers:
 		f.t += dt
@@ -342,7 +361,11 @@ func on_dash(g, p) -> void:
 
 func _lay_trap(_g, p, x: float, y: float) -> void:
 	var k: Dictionary = p.kit
-	k.traps.append({"x": x, "y": y, "t": 0.0})
+	var z := {"x": x, "y": y, "t": 0.0}
+	if p.up.skadi_throw > 0:   # 덫 던지기: 뛰는 쪽으로 날아간다 (벽에 막혀 제자리면 위로)
+		var d: Vector2 = p.dash_to - p.dash_from
+		z.v = (d.normalized() if d.length() > 1.0 else Vector2.UP) * THROW.sp
+	k.traps.append(z)
 	if k.traps.size() > TRAP.max: k.traps.pop_front()
 
 func dash_tick(g, p, kk: float) -> void:
@@ -365,7 +388,13 @@ func _update_traps(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	for z in k.traps:
 		z.t += dt
-		if z.t < TRAP.arm: continue
+		if z.has("v"):
+			z.x += z.v.x * dt
+			z.y += z.v.y * dt
+			if z.t >= TRAP.fuse or z.x < -12.0 or z.x > C.W + 12.0 or z.y < -12.0 or z.y > C.H + 12.0:
+				z.t = 999.0
+				continue
+		if z.t < (THROW.arm if z.has("v") else TRAP.arm): continue
 		var q := Vector2(z.x, z.y)
 		if z.t >= TRAP.fuse or g.foes.any(func(e): return not e.dead and q.distance_to(Vector2(e.x, e.y)) < TRAP.r + e.r):
 			z.t = 999.0

@@ -63,6 +63,11 @@ const BLAST := {"r": 28.0, "dmg": 34.0}                            # 증기 폭�
 const VEIL := {"cd": 0.8, "t": 0.9, "r": 10.0}                     # 증기 장막: 1단계 대시 대기 배율, 2단계 길의 증기가 탄을 지운다
 const EVO := {"k": 1.5, "r": 26.0, "splash": 0.5, "cog": 2}        # 진화 '태엽 해머': 주먹이 감긴 태엽을 단숨에 푼다(피해 k 배), 둘레 r 에 splash 배 증기. 회전 톱날은 cog 번 감는다
 
+# 상점 카드 (deck.gd). '태엽 집게': 주먹 대신 집게가 적을 물고 주먹 간격마다 조인다. 피해는 from 배에서 조일 때마다 +step, 최대 max 배. 사거리 leave 배를 벗어나면 풀린다.
+# '증기 압력': need 초 동안 대시하지 않으면 압력이 차고, 찬 채로 돌진이 끝나면 주먹 n 개가 날아간다(하나 dmg) (임시값)
+const CLAMP := {"from": 0.5, "step": 0.3, "max": 1.8, "leave": 1.1}
+const PRESS := {"need": 4.0, "n": 4, "dmg": [11.0, 16.0]}
+
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"계산대로군! 오차는 0.01초 이내!\"", "lose": "\"서, 설계 오류야! 태엽만 다시 감으면… 다시…!\""}
@@ -91,9 +96,9 @@ func upgrades() -> Array:
 		{"id": "piston", "branch": "보조", "name": "증기 피스톤", "max": 2, "cat": "atk",
 			"desc": func(lv): return "주먹이 맞은 자리에서 증기가 터진다(반지름 %d, 피해 %d)." % [PISTON.r, PISTON.dmg] if lv == 1 \
 				else "주먹을 %d%% 더 자주 내지른다." % roundi((1.0 / PISTON.gap - 1.0) * 100.0)},
-		{"id": "rocketfist", "branch": "보조 · 변형", "name": "로켓 주먹", "max": 1, "cat": "atk", "excl": ["fourarms"],
+		{"id": "rocketfist", "branch": "보조 · 변형", "name": "로켓 주먹", "max": 1, "cat": "atk", "excl": ["fourarms", "elise_clamp"],
 			"desc": func(_lv): return "팔이 닿지 않는 적에게는 %.1f초마다 주먹을 날린다(피해 %d)." % [ROCKET.gap, ROCKET.dmg]},
-		{"id": "fourarms", "branch": "보조 · 변형", "name": "네 팔 연타", "max": 1, "cat": "atk", "excl": ["rocketfist"],
+		{"id": "fourarms", "branch": "보조 · 변형", "name": "네 팔 연타", "max": 1, "cat": "atk", "excl": ["rocketfist", "elise_clamp"],
 			"desc": func(_lv): return "팔 둘이 함께 내지른다 (두 번째 주먹 피해 %d%%)." % roundi(FOUR.k * 100.0)},
 		{"id": "overheat", "branch": "보조", "name": "과열 증기", "max": 2, "cat": "atk",
 			"desc": func(lv): return "주먹에 맞은 적이 %d초 동안 받는 피해 +%d%%." % [HEAT.t, roundi(HEAT.k * 100.0)] if lv == 1 \
@@ -115,10 +120,20 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "주먹이 감긴 태엽을 단숨에 푼다(피해 %.1f배, 둘레에 절반). 회전 톱날도 태엽을 감는다." % EVO.k},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "elise_clamp", "branch": "보조 · 변형", "name": "태엽 집게", "max": 1, "cat": "atk", "excl": ["rocketfist", "fourarms"],
+			"desc": func(_lv): return "주먹 대신 집게로 적을 문다. 떨어지지 않고 붙어 있을수록 세게 조인다(주먹의 %.1f배까지)." % CLAMP.max},
+		{"id": "elise_pressure", "branch": "대시", "name": "증기 압력", "max": 2, "cat": "atk",
+			"desc": func(lv): return "%d초 동안 대시하지 않으면 압력이 찬다. 압력이 찬 돌진 끝에 주먹 %d개가 날아간다(피해 %d)." % [PRESS.need, PRESS.n, PRESS.dmg[lv - 1]]},
+	]
+
 ## 런 시작 때 한 번. 상태는 전부 p.kit 에 둔다 (같은 캐릭터를 둘이 골라도 섞이지 않게)
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "punch_cd": 0.3, "rocket_cd": 0.5, "arm_i": 0, "punches": [], "grinds": [], "wind": {},
-		"bs": {}, "hands": [], "slots": {}, "stored": {}, "haste_t": 0.0, "dk": 0.0, "veils": [], "shat": -1.0, "shat_x": 0.0, "shat_y": 0.0}
+		"bs": {}, "hands": [], "slots": {}, "stored": {}, "haste_t": 0.0, "dk": 0.0, "veils": [], "shat": -1.0, "shat_x": 0.0, "shat_y": 0.0,
+		"clamp": {}, "press": 0.0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	# 톱니: 시트는 2배 밀도라 0.5배로 돌려 그린다. 돌기는 g.time 으로 (멈춘 시간에도 엘리제의 톱니는 돈다)
@@ -286,7 +301,9 @@ func _update_punch(g, p, dt: float) -> void:
 	var rate: float = (PISTON.gap if p.up.piston >= 2 else 1.0) * (HASTE.rate if k.haste_t > 0.0 else 1.0)
 	k.punch_cd -= dt
 	k.rocket_cd -= dt
-	if not p.firing:
+	if p.up.elise_clamp > 0:
+		_update_clamp(g, p, rate)
+	elif not p.firing:
 		k.punch_cd = max(k.punch_cd, 0.05)
 	elif k.punch_cd <= 0.0:
 		var e = _punch_target(g, p)
@@ -311,6 +328,30 @@ func _update_punch(g, p, dt: float) -> void:
 			pu.hit = true
 			_punch_land(g, p, pu)
 		if pu.t >= PUNCH.out + PUNCH.hold + PUNCH.back: k.punches.remove_at(i)
+
+## 태엽 집게: 가까운 적을 물고 놓지 않는다. 주먹 간격마다 조이고, 조일 때마다 세진다
+func _update_clamp(g, p, rate: float) -> void:
+	var k: Dictionary = p.kit
+	var cl: Dictionary = k.clamp
+	if not cl.is_empty():
+		var e = cl.e
+		if e.dead or not g.foes.has(e) or _away(g, e) or Vector2(e.x - p.x, e.y - (p.y - 8.0)).length() - e.r > PUNCH.reach * CLAMP.leave:
+			k.clamp = {}
+			k.punch_cd = maxf(k.punch_cd, 0.2)
+			return
+		cl.tgt = Vector2(e.x, e.y + e.r * 0.3)
+		cl.t = minf(cl.t + g.dt, PUNCH.out)
+		if k.punch_cd > 0.0 or not p.firing: return
+		k.punch_cd += PUNCH.gap * rate
+		_punch_land(g, p, cl)
+		cl.mul = minf(CLAMP.max, cl.mul + CLAMP.step)
+		return
+	if not p.firing or k.punch_cd > 0.0: return
+	var n = _punch_target(g, p)
+	if n == null: return
+	_punch(g, p, n, CLAMP.from)
+	k.clamp = k.punches.pop_back()
+	k.punch_cd = PUNCH.out
 
 func _punch(g, p, e, mul: float) -> void:
 	var k: Dictionary = p.kit
@@ -374,19 +415,26 @@ func _punch_extra(g, p, e, _at: Vector2) -> void:
 	if p.up.overheat > 0: g.vuln(e, HEAT.t, HEAT.k)
 
 ## 로켓 주먹: 손목에서 떨어져 나가 증기 꼬리를 끌며 쫓아간다
-func _rocket(g, p, e) -> void:
+func _rocket(g, p, e, x := {}) -> void:
 	var k: Dictionary = p.kit
 	var o: Vector2 = ARMS[k.arm_i % 2]
 	k.arm_i += 1
 	var a: float = atan2(e.y - (p.y + o.y), e.x - (p.x + o.x))
-	g.add_shot({"x": p.x + o.x, "y": p.y + o.y, "ang": a, "sp": ROCKET.sp, "dmg": ROCKET.dmg, "r": 6.0, "turn": 5.0, "range": 500.0, "life": 2.0,
-		"lock": e.id, "trail_len": 6, "owner": p.idx, "src": "sub", "draw": k.draw_rocket, "on_hit": k.rocket_hit})
+	var s := {"x": p.x + o.x, "y": p.y + o.y, "ang": a + x.get("fan", 0.0), "sp": ROCKET.sp, "dmg": ROCKET.dmg, "r": 6.0, "turn": 5.0, "range": 500.0, "life": 2.0,
+		"lock": e.id, "trail_len": 6, "owner": p.idx, "src": "sub", "draw": k.draw_rocket, "on_hit": k.rocket_hit}
+	s.merge(x, true)
+	g.add_shot(s)
 	_vfx(g, p, "elisep-steam", p.x + o.x, p.y + o.y, 0.0, 0.8)
 
 # ══ 갱신
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	if k.haste_t > 0.0: k.haste_t -= dt
+	if p.up.elise_pressure > 0 and k.press < PRESS.need:
+		k.press += dt
+		if k.press >= PRESS.need:
+			_vfx(g, p, "elisep-steam", p.x, p.y + 4.0, 0.0, 1.2)
+			if p.local: _sfx(g, "ready", 0.5)
 	_fire_main(g, p, dt)
 	_update_punch(g, p, dt)
 	_update_glide(g, p, dt)
@@ -580,6 +628,14 @@ func dash_tick(g, p, kk: float) -> void:
 func on_dash_end(g, p) -> void:
 	_vfx(g, p, "elisep-steam", p.x, p.y + 2.0, 0.0, 1.1)
 	if p.up.steamveil >= 2: p.kit.veils.append({"x": p.x, "y": p.y, "t": VEIL.t})
+	# 증기 압력: 찬 압력으로 주먹을 한꺼번에 쏜다. 덜 찼으면 그대로 샌다
+	if p.up.elise_pressure > 0:
+		var pe = g.nearest(p.x, p.y)
+		if p.kit.press >= PRESS.need and pe:
+			for i in PRESS.n: _rocket(g, p, pe, {"fan": (i - (PRESS.n - 1) / 2.0) * 0.5, "dmg": PRESS.dmg[p.up.elise_pressure - 1], "src": "dash"})
+			_vfx(g, p, "elisep-steam", p.x, p.y, 0.0, 1.8)
+			g.shake = max(g.shake, 0.08)
+		p.kit.press = 0.0
 	if p.up.steamblast <= 0: return
 	_vfx(g, p, "elisep-punch", p.x, p.y, UP, 1.4)
 	_vfx(g, p, "elisep-steam", p.x - 8.0, p.y, 0.0, 1.6)
@@ -603,6 +659,16 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			if not s.dead and s.owner == p.idx and s.has("gear"): s.draw.call(c, s)
 	# 태엽 팔: 등에서 늘어나는 놋쇠 피스톤 팔과 주먹
 	for pu in k.punches: _draw_arm(c, g, p, pu)
+	# 태엽 집게: 양팔이 문 채로 있고, 세질수록 문 자리의 고리가 조여든다
+	if not k.clamp.is_empty():
+		for sx in [-1.0, 1.0]:
+			_draw_arm(c, g, p, {"o": Vector2(sx * 9.0, -7.0), "tgt": k.clamp.tgt + Vector2(sx * 5.0, 0.0), "t": k.clamp.t, "hit": true})
+		var cu: float = (k.clamp.mul - CLAMP.from) / (CLAMP.max - CLAMP.from)
+		D.ring(c, k.clamp.tgt, 14.0 - 6.0 * cu, GOLD, 0.3 + 0.5 * cu, 0.0, TAU, 1.0)
+	# 증기 압력: 등 뒤에 차오르는 눈금
+	if p.up.elise_pressure > 0:
+		var pk: float = clampf(k.press / PRESS.need, 0.0, 1.0)
+		D.ring(c, Vector2(p.x, p.y + 20.0), 4.0, GOLD if pk >= 1.0 else BRASS, 0.8 if pk >= 1.0 else 0.45, UP, UP + TAU * pk, 1.2)
 	# 회전 톱날 (박혀 갈아 내는 중)
 	var sh: Dictionary = fxs["elisep-gear"]
 	for gr in k.grinds:

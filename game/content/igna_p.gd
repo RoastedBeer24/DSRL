@@ -70,6 +70,11 @@ const PRIDE := {"t": 8.0, "k": 0.75}                                            
 const BLAZE := {"t": 1.6, "dps": 30.0, "tick": 0.2, "w": 10.0}                                     # 불타는 궤적: 돌진한 길이 불탄다
 const DREAD := {"t": 3.0, "k": 0.15, "r": 40.0, "dmg": 20.0}                                       # 용의 위압: 찔린 적 취약, 2단계 돌진 끝 포효
 const KARMA := {"k": 0.5}                                                                          # 진화 업화: 숨결이 불씨를 붙이고, 타오르는 적에게 숨결 피해 +k (임시값)
+# ── 상점 카드 (extras, 임시값)
+# 머금은 불: 저속 동안 숨결을 멈추고 t 초까지 머금는다. 저속을 풀면 on 초 동안, 머금은 만큼 사거리 +range 배·피해 +dmg 배·먼 곳 피해 +far 배로 뿜는다
+const HOLD := {"t": 2.0, "on": 0.9, "range": 1.7, "dmg": 0.8, "far": 0.2, "min": 0.4}
+# 발톱 자국: 돌진에 꿰뚫린 적에게 t 초 동안 비늘 피해 +k
+const TALON := {"t": 4.0, "k": 0.28}
 
 var stats := {"speed": 152.0, "focus_speed": 68.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"흥, 당연한 결과다. 화룡에게 덤빈 대가를 치렀을 뿐.\"", "lose": "\"……이 내가 무릎을 꿇다니. 착각하지 마라. 내 불은 아직 꺼지지 않았다.\""}
@@ -97,9 +102,9 @@ func upgrades() -> Array:
 		{"id": "deepbreath", "branch": "보조", "name": "깊은 숨", "max": 2, "cat": "atk",
 			"desc": func(lv): return "숨결이 %d%% 멀리, %d%% 넓게 뻗는다." % [roundi((DEEPB.range - 1.0) * 100.0), roundi((DEEPB.half - 1.0) * 100.0)] if lv == 1 \
 				else "숨결을 %d%% 더 오래 뿜는다." % roundi((DEEPB.on / BREATH.on - 1.0) * 100.0)},
-		{"id": "blueflame", "branch": "보조 · 변형", "name": "청염", "max": 1, "cat": "atk", "excl": ["firesweep"],
+		{"id": "blueflame", "branch": "보조 · 변형", "name": "청염", "max": 1, "cat": "atk", "excl": ["firesweep", "igna_hold"],
 			"desc": func(_lv): return "숨결이 푸른 불꽃이 된다. 폭은 좁지만 %d%% 멀리 뻗고, 멀어도 덜 약해진다(먼 곳 피해 %.1f배)." % [roundi((BLUEF.range - 1.0) * 100.0), BLUEF.far]},
-		{"id": "firesweep", "branch": "보조 · 변형", "name": "불길 휩쓸기", "max": 1, "cat": "atk", "excl": ["blueflame"],
+		{"id": "firesweep", "branch": "보조 · 변형", "name": "불길 휩쓸기", "max": 1, "cat": "atk", "excl": ["blueflame", "igna_hold"],
 			"desc": func(_lv): return "고개를 좌우로 크게 돌리며 숨결로 앞을 휩쓴다(폭 %d%%, 피해 +%d%%)." % [roundi(SWEEP.half * 100.0), roundi((SWEEP.dmg - 1.0) * 100.0)]},
 		{"id": "melt", "branch": "보조", "name": "녹아내림", "max": 2, "cat": "atk",
 			"desc": func(lv): return "숨결에 닿은 적의 갑옷이 녹는다: %.1f초 동안 받는 피해 +%d%%." % [MELT.t, roundi(MELT.k * 100.0)] if lv == 1 \
@@ -121,10 +126,20 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "숨결에 닿은 적에도 불씨가 붙는다. 타오르는 적은 숨결 피해 +%d%%." % roundi(KARMA.k * 100.0)},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "igna_hold", "branch": "보조 · 변형", "name": "머금은 불", "max": 1, "cat": "atk", "excl": ["blueflame", "firesweep"],
+			"desc": func(_lv): return "저속 동안 숨결을 머금는다. 저속을 풀면 머금은 만큼 멀리, 세게 뿜는다(%d초에 사거리 %.1f배)." % [HOLD.t, 1.0 + HOLD.range]},
+		{"id": "igna_talon", "branch": "기본", "name": "발톱 자국", "max": 1, "cat": "atk",
+			"desc": func(_lv): return "돌진으로 꿰뚫은 적에게 발톱 자국이 %d초 남는다. 그 적은 비늘 피해를 %d%% 더 받는다." % [TALON.t, roundi(TALON.k * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "br_t": 0.55, "br_a": UP, "br_tick": 0.0, "br_on": false, "burn": {}, "pops": [],
 		"rush_hit": {}, "dtrail": [], "ghosts": [], "gk": 0.0, "wing_t": 9.0, "wing_x": 0.0, "wing_y": 0.0, "blaze": [], "blaze_tick": 0.0,
-		"dread": {}, "roar": [], "lone_a": 0.0, "lone_cd": 0.0, "lone_tick": 0.0, "dr": {}, "pride_t": 0.0, "bn": 0}
+		"dread": {}, "roar": [], "lone_a": 0.0, "lone_cd": 0.0, "lone_tick": 0.0, "dr": {}, "pride_t": 0.0, "bn": 0,
+		"hold": 0.0, "hold_x": 0.0, "hold_u": 0.0, "talon": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_scale = func(c, s):
@@ -146,7 +161,8 @@ func init(g, p) -> void:
 		if k.burn.has(e.id):
 			if p.up.ember >= 2 and k.pops.size() < 10: k.pops.append({"x": e.x, "y": e.y})
 			k.burn.erase(e.id)
-		k.dread.erase(e.id))
+		k.dread.erase(e.id)
+		k.talon.erase(e.id))
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
@@ -179,6 +195,9 @@ func _scale_hit(g, p, s: Dictionary, e) -> void:
 		for f in g.foes:
 			if f.dead or f == e or q.distance_to(Vector2(f.x, f.y)) > REV.r + f.r: continue
 			g.hurt(f, REV.aoe, p.idx, "main")
+	if s.src == "main" and k.talon.has(e.id) and not s.has("tal"):
+		s.tal = true
+		s.dmg *= 1.0 + TALON.k
 	if p.up.ember > 0 and not s.get("child", false): _ignite(p, e)
 
 ## 불씨 (기본 강화): 타오름을 붙이거나 새로 한다 (양쪽에서 같은 장면이 보이고, 피해는 호스트만)
@@ -224,6 +243,10 @@ func update(g, p, dt: float) -> void:
 		var dr: Dictionary = k.dread[eid]
 		dr.t -= dt
 		if dr.e.dead or dr.t <= 0.0: k.dread.erase(eid)
+	for eid in k.talon.keys():
+		var tl: Dictionary = k.talon[eid]
+		tl.t -= dt
+		if tl.e.dead or tl.t <= 0.0: k.talon.erase(eid)
 	_update_dash_fx(g, p, dt)
 	_update_dragon(g, p, dt)
 
@@ -288,6 +311,12 @@ func _breath_shape(p) -> Array:
 	elif p.up.firesweep > 0:
 		half *= SWEEP.half
 		mul = SWEEP.dmg
+	elif p.kit.hold_x > 0.0:
+		var u: float = p.kit.hold_u
+		rng *= 1.0 + HOLD.range * u
+		half *= 1.0 - 0.45 * u
+		mul = 1.0 + HOLD.dmg * u
+		farm = 1.0 + HOLD.far * u
 	return [rng, half, mul, farm]
 
 func _mouth(p) -> Vector2:
@@ -301,9 +330,11 @@ func _update_breath(g, p, dt: float, pride: bool) -> void:
 		# 대시 중에는 숨을 멈춘다 (다시 들이쉬는 데서 시작)
 		k.br_t = min(k.br_t, -BREATH.inhale)
 		k.br_on = false
+		k.hold_x = 0.0
 		return
 	k.br_t += dt
 	if k.br_t >= cyc - BREATH.inhale: k.br_t -= cyc
+	if p.up.igna_hold > 0 and _update_hold(p, dt, on): return
 	# br_t: 음수(-inhale~0) 들이쉼, 0~on 뿜음, on~ 쉼
 	var was: bool = k.br_on
 	k.br_on = k.br_t >= 0.0 and k.br_t < on
@@ -323,6 +354,29 @@ func _update_breath(g, p, dt: float, pride: bool) -> void:
 	if k.br_tick > 0.0: return
 	k.br_tick += BREATH.tick
 	_breath_hit(g, p, m, sh)
+
+## 머금은 불: 저속 동안 머금고(true 를 돌려주면 이번에는 뿜지 않는다), 풀면 길게 뿜는다. br_t 를 맞춰 숨결 그림을 그대로 쓴다
+func _update_hold(p, dt: float, on: float) -> bool:
+	var k: Dictionary = p.kit
+	if k.hold_x > 0.0:
+		k.hold_x -= dt
+		if k.hold_x <= 0.0:
+			k.hold_x = 0.0
+			k.br_t = on   # 다 뿜었다: 숨을 고르고 평소 숨결로
+			return false
+		k.br_t = (1.0 - k.hold_x / HOLD.on) * on * 0.999
+		return false
+	if p.focus_in:
+		k.hold = minf(HOLD.t, k.hold + dt)
+		k.br_t = minf(-0.001, -BREATH.inhale * (1.0 - k.hold / HOLD.t))
+		k.br_on = false
+		return true
+	if k.hold >= HOLD.min:
+		k.hold_u = k.hold / HOLD.t
+		k.hold_x = HOLD.on
+		k.br_t = 0.0
+	k.hold = 0.0
+	return false
 
 ## 숨결 한 번의 판정: 부채 안의 적에게 거리에 따라 피해 (가까울수록 셈). 녹아내림이면 취약·안쪽 탄 녹이기
 func _breath_hit(g, p, m: Vector2, sh: Array) -> void:
@@ -385,6 +439,7 @@ func dash_tick(g, p, kk: float) -> void:
 			g.hurt(e, RUSH.dmg, p.idx, "dash")
 			_vfx(g, p, "ignap-scale-pop", e.x, e.y, 0.0, 1.3)
 			g.shake = max(g.shake, 0.08)
+			if p.up.igna_talon > 0: k.talon[e.id] = {"t": TALON.t, "e": e}
 			if p.up.dread > 0:
 				g.vuln(e, DREAD.t, DREAD.k)
 				k.dread[e.id] = {"t": DREAD.t, "e": e}
@@ -664,6 +719,15 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		c.draw_colored_polygon(PackedVector2Array([top + Vector2(-4, 0), top + Vector2(0, -2.5), top + Vector2(4, 0), top + Vector2(0, 2.5)]), D.tc(Color(GOLD, 0.85 * fa2)))
 		c.draw_line(top + Vector2(0, -2), top + Vector2(0, 2), D.tc(Color(0.1, 0, 0, fa2)), 1.0)
 		D.ring(c, Vector2(e2.x, e2.y), e2.r + 3.0, RUBY, 0.35 * fa2, 0.0, TAU, 1.0)
+	# 발톱 자국: 꿰뚫린 적 몸에 비스듬한 붉은 세 줄
+	for eid in k.talon:
+		var tl: Dictionary = k.talon[eid]
+		if tl.e.dead: continue
+		var ta: float = clamp(tl.t / 0.5, 0.0, 1.0)
+		var tr2: float = minf(tl.e.r, 16.0)
+		for i in 3:
+			var tc := Vector2(tl.e.x + (i - 1) * tr2 * 0.5, tl.e.y)
+			D.streak(c, tc + Vector2(tr2 * 0.35, -tr2 * 0.8), tc + Vector2(-tr2 * 0.35, tr2 * 0.8), RUBY if i != 1 else HOT, 0.85 * ta, 1.6)
 	# 외로운 불꽃: 곁을 도는 불꽃과 지나온 호
 	if p.up.loneflame > 0:
 		var ctr := Vector2(p.x, p.y - 6.0)

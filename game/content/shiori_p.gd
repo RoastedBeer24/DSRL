@@ -66,6 +66,11 @@ const STEP := {"max": 6, "r": 14.0, "dmg": 9.0}                             # �
 const DEEPC := {"k": 1.6, "w": 1.5, "stay": 1.5, "dps": 30.0}               # 깊게 벤 자리
 const EVO := {"wait": 0.4, "self": 0.6, "r": 30.0, "k": 0.5}              # 진화 '넋 터뜨리기': 표식이 가득 찬 채 wait 초면 저절로 터진다(표식 피해 self 배, 낙인), 둘레 r 에 k 배
 
+# 상점 카드 (deck.gd). '십자 베기': 벤 자리가 stay 초 남고, 새로 벤 금이 남은 금과 엇갈리면 엇갈린 자리가 반지름 r 로 터진다(dmg). 엇갈린 금은 사라진다.
+# '빈 낫질': 베기가 아무도 베지 못할 때마다 날이 벼려지고(최대 max), 다음에 벤 적에게 벼린 만큼 dmg 씩 더 (임시값)
+const CROSS := {"stay": 5.0, "max": 3, "r": 34.0, "dmg": 110.0}
+const WHET := {"max": 4, "dmg": [6.0, 10.0]}
+
 var stats := {"speed": 154.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"…거둘 혼은 다 거뒀다. 장부에 적어 두지.\"", "lose": "\"…내 차례가 아니었던 모양이다. 다음엔 놓치지 않는다.\""}
 var info := {
@@ -106,7 +111,7 @@ func upgrades() -> Array:
 		{"id": "ledger", "branch": "버스트", "name": "저승 장부", "max": 2, "cat": "atk",
 			"desc": func(lv): return "이번 판에 거둔 혼(쓰러뜨린 적)을 장부에 적는다. 혼 %d개마다 버스트 피해 +%d%% (최대 +%d%%)." % [LEDGER.per, roundi(LEDGER.k * 100.0), roundi(LEDGER.cap * 100.0)] if lv == 1 \
 				else "혼 %d개마다 혼불 피해 +%d%% (최대 +%d%%)." % [LEDGER.per2, roundi(LEDGER.k2 * 100.0), roundi(LEDGER.cap2 * 100.0)]},
-		{"id": "reaperstep", "branch": "대시 · 변형", "name": "사신의 발", "max": 1, "cat": "atk",
+		{"id": "reaperstep", "branch": "대시 · 변형", "name": "사신의 발", "max": 1, "cat": "atk", "excl": ["shiori_cross"],
 			"desc": func(_lv): return "돌진하는 낫이 닿은 탄을 거둔다(지우고 피한 것으로 센다). 거둔 탄마다 혼불 하나(최대 %d)." % STEP.max},
 		{"id": "deepcut", "branch": "대시", "name": "깊게 벤 자리", "max": 2, "cat": "atk",
 			"desc": func(lv): return "베인 자리의 피해 %.1f배, 폭 %.1f배." % [DEEPC.k, DEEPC.w] if lv == 1 \
@@ -115,10 +120,20 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "넋 표식이 가득 찬 채 %.1f초면 저절로 터진다(표식 피해 %d%%, 낙인). 둘레 적에게도 %d%%." % [EVO.wait, roundi(EVO.self * 100.0), roundi(EVO.k * 100.0)]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "shiori_cross", "branch": "대시 · 변형", "name": "십자 베기", "max": 1, "cat": "atk", "excl": ["reaperstep"],
+			"desc": func(_lv): return "베인 자리에 금이 %d초 남는다. 다른 돌진으로 금을 엇갈려 베면 엇갈린 자리가 크게 터진다(피해 %d)." % [CROSS.stay, CROSS.dmg]},
+		{"id": "shiori_whet", "branch": "보조", "name": "벼린 낫", "max": 2, "cat": "atk",
+			"desc": func(lv): return "낫이 아무도 베지 못할 때마다 날이 벼려진다(%d번까지). 다음에 벤 적에게 한 번마다 피해 +%d." % [WHET.max, WHET.dmg[lv - 1]]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "scy_cd": 0.25, "swing_dir": 1.0, "swings": [], "pend": [], "wisps": [], "marks": {},
 		"rush_hit": {}, "cuts": [], "stay": [], "motes": [], "hv": {}, "lan": Vector2(p.x, p.y - HARV.lan_dy), "lr_t": 0.0, "lr_cd": 0.0,
-		"souls": 0, "reaped": 0, "step_n": 0, "ghosts": [], "gk": 0.0, "dash_on": false}
+		"souls": 0, "reaped": 0, "step_n": 0, "ghosts": [], "gk": 0.0, "dash_on": false,
+		"lines": [], "xs": [], "whet": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_wisp = func(c, s):
@@ -298,6 +313,7 @@ func update(g, p, dt: float) -> void:
 				if m.full >= EVO.wait: _evo_pop(g, p, m.e, m)
 			else: m.full = 0.0
 	_update_cuts(g, p, dt)
+	if p.up.shiori_cross > 0: _update_cross(g, p, dt)
 	_update_motes(g, p, dt)
 	_update_harvest(g, p, dt)
 	_update_lanterns(g, p, dt)
@@ -328,13 +344,20 @@ func _swing(g, p, dir: float, mul: float) -> void:
 	var cx: float = p.x
 	var cy: float = p.y - 6.0
 	var r: float = SCY.r * wide
+	var cut := false
 	for e in g.foes:
 		if e.dead or e.y < -4.0: continue
 		var d := Vector2(e.x - cx, e.y - cy)
 		if d.length() > r + e.r: continue
 		if absf(angle_difference(UP, d.angle())) > SCY.span / 2.0 + asin(clampf(e.r / max(d.length(), 1.0), 0.0, 1.0)): continue
-		g.hurt(e, SCY.dmg * mul, p.idx, "sub")
+		cut = true
+		g.hurt(e, SCY.dmg * mul + (WHET.dmg[p.up.shiori_whet - 1] * k.whet if p.up.shiori_whet > 0 else 0.0), p.idx, "sub")
+		if k.whet > 0: _vfx(g, p, "shiorip-soulburst", e.x, e.y, 0.0, 0.5 + 0.12 * k.whet)
 		_scythe_touch(g, p, e, e.x, e.y)
+	# 벼린 낫: 헛벤 만큼 벼려지고, 베면 다 쓴다 (되베기는 세지 않는다)
+	if p.up.shiori_whet > 0:
+		if cut: k.whet = 0
+		elif mul >= 1.0: k.whet = mini(WHET.max, k.whet + 1)
 	k.n += 1
 	var o := {"x": cx + dir * 4.0, "y": cy - 22.0 * wide, "ang": UP + dir * 0.06, "sp": SCY.wave_sp, "dmg": SCY.near * mul, "r": SCY.wave_r * wide, "pen": SCY.pen,
 		"life": SCY.wave_life, "seed": k.n % 4, "flip": dir, "sc": 1.25 * wide * (0.85 if mul < 1.0 else 1.0), "mul": mul * (WIDE.dmg if p.up.widescythe > 0 else 1.0),
@@ -386,6 +409,36 @@ func on_dash_end(g, p) -> void:
 	if dir == Vector2.ZERO: dir = Vector2.UP
 	# 지나간 자리: 잠시 뒤 갈라지며 베인다
 	k.cuts.append({"a": p.dash_from - dir * CUT.ext, "b": p.dash_to + dir * CUT.ext, "t": 0.0, "done": false})
+	if p.up.shiori_cross > 0: _cross(g, p, k.cuts[-1].a, k.cuts[-1].b)
+
+## 십자 베기: 새 금이 남은 금과 엇갈리면 그 자리가 터지고 두 금이 사라진다. 엇갈리지 않으면 새 금이 남는다
+func _cross(g, p, a: Vector2, b: Vector2) -> void:
+	var k: Dictionary = p.kit
+	for i in range(k.lines.size() - 1, -1, -1):
+		var x = Geometry2D.segment_intersects_segment(a, b, k.lines[i].a, k.lines[i].b)
+		if x == null: continue
+		k.lines.remove_at(i)
+		k.xs.append({"x": x.x, "y": x.y, "t": 0.0, "done": false})
+		return
+	k.lines.append({"a": a, "b": b, "t": CROSS.stay})
+	if k.lines.size() > CROSS.max: k.lines.pop_front()
+
+func _update_cross(g, p, dt: float) -> void:
+	var k: Dictionary = p.kit
+	for ln in k.lines: ln.t -= dt
+	k.lines = k.lines.filter(func(ln): return ln.t > 0.0)
+	for x in k.xs:
+		x.t += dt
+		if x.done or x.t < CUT.delay: continue
+		x.done = true
+		_vfx(g, p, "shiorip-soulburst", x.x, x.y, 0.0, 1.5)
+		g.shake = max(g.shake, 0.12)
+		_sfx(g, "boom", 0.08, 0.6)
+		for e in g.foes:
+			if e.dead or Vector2(e.x - x.x, e.y - x.y).length() > CROSS.r + e.r: continue
+			g.hurt(e, CROSS.dmg, p.idx, "dash")
+			_scythe_touch(g, p, e, e.x, e.y)
+	k.xs = k.xs.filter(func(x): return x.t < CUT.delay + CUT.fade)
 
 func _cut_w(p) -> float:
 	return CUT.w * (DEEPC.w if p.up.deepcut > 0 else 1.0)
@@ -656,6 +709,16 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		else:
 			var v: float = (ct.t - CUT.delay) / CUT.fade
 			_draw_gash(c, ct.a, ct.b, w * (1.0 + 0.6 * v), 1.0 - v, 0.0)
+	# 십자 베기: 남은 금과, 엇갈려 터지는 자리
+	for ln in k.lines:
+		D.streak(c, ln.a, ln.b, SOUL, 0.55 * clampf(ln.t / 0.8, 0.0, 1.0), 1.0)
+	for x in k.xs:
+		var xu: float = clampf(x.t / CUT.delay, 0.0, 1.0)
+		if not x.done: D.ring(c, Vector2(x.x, x.y), CROSS.r * (1.0 - 0.8 * xu), PALE, 0.4 + 0.5 * xu, 0.0, TAU, 1.2)
+		else: D.ring(c, Vector2(x.x, x.y), CROSS.r, CRIMSON, 1.0 - (x.t - CUT.delay) / CUT.fade, 0.0, TAU, 1.6)
+	# 벼린 낫: 벼린 만큼 머리 위에 초승달 빛 점
+	for i in k.whet:
+		D.dot(c, Rect2(roundf(p.x + (i - (k.whet - 1) / 2.0) * 5.0), roundf(p.y - 30.0), 2, 2), PALE, 0.8)
 	for z in k.stay:
 		var za: float = clamp(z.t / 0.4, 0.0, 1.0)
 		_draw_gash(c, z.a, z.b, _cut_w(p) * 0.8, 0.45 * za, 0.0)

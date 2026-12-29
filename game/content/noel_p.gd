@@ -58,6 +58,11 @@ const DUST := {"extra": 2, "k": 1.5, "clear_r": 8.0}
 const EVO := {"t": 1.5, "r_aura": 24.0, "k": 1.25, "r": 18.0, "splash": 0.35}
 const EVO_COL := {"fire": Color("ff8a3a"), "ice": Color("8ae8ff"), "poison": Color("9aff6a"), "bolt": Color("ffe46a"), "hex": Color("c08aff")}
 
+# 상점 카드 (deck.gd). '물약 선반': 던질 물약을 max 병까지 곁에 띄워 두었다가 저속을 켜는 순간 range 안으로 step 초 간격으로 던진다. 물약 간격 gap_k 배.
+# '젖은 별': 물약에 맞은 적이 t 초 젖어 별 피해 +k (임시값)
+const SHELF := {"max": 3, "range": 330.0, "step": 0.09, "gap_k": 0.95}
+const WET := {"t": 3.0, "k": [0.15, 0.28]}
+
 var stats := {"speed": 162.0, "focus_speed": 72.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"헤헤, 노엘 님의 대승리~! 박수, 박수!\"", "lose": "\"으앗, 물약 배합을 틀렸나…? 다시 한 번!\""}
 var info := {
@@ -83,9 +88,9 @@ func upgrades() -> Array:
 				else "별 %d개가 맞을 때마다 작은 별 둘이 갈라져 나온다. 튕길 때도 하나." % BOUNCE.every},
 		{"id": "brew", "branch": "보조", "name": "물약 연구", "max": 2, "cat": "atk",
 			"desc": func(lv): return "물약을 %d%% 더 자주 던진다." % ((1.0 / BREW.gap_k - 1.0) * 100) if lv == 1 else "가까이 다른 적이 있으면 그 적에게도 한 병 더 던진다."},
-		{"id": "bigflask", "branch": "보조 · 변형", "name": "대형 플라스크", "max": 1, "cat": "atk", "excl": ["mixbrew"],
+		{"id": "bigflask", "branch": "보조 · 변형", "name": "대형 플라스크", "max": 1, "cat": "atk", "excl": ["mixbrew", "noel_shelf"],
 			"desc": func(_lv): return "물약 범위 %.1f배, 효과 %.1f배. 던지는 간격은 %.1f배." % [FLASK.r_k, FLASK.k, FLASK.gap_k]},
-		{"id": "mixbrew", "branch": "보조 · 변형", "name": "혼합 물약", "max": 1, "cat": "atk", "excl": ["bigflask"],
+		{"id": "mixbrew", "branch": "보조 · 변형", "name": "혼합 물약", "max": 1, "cat": "atk", "excl": ["bigflask", "noel_shelf"],
 			"desc": func(_lv): return "한 병에 물약 두 가지가 섞인다(각 %d%%)." % (MIX.k * 100)},
 		{"id": "special", "branch": "보조", "name": "특제 배합", "max": 2, "cat": "atk",
 			"desc": func(lv): return "물약 효과 +%d%%." % ((SPECIAL.k - 1.0) * 100) if lv == 1 else "병이 깨질 때 작은 별 %d개가 튀어 적을 쫓는다." % SPECIAL.bits},
@@ -104,9 +109,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "물약이 깨진 자리에 기운이 %.1f초 남아, 지나는 별이 원소를 머금는다: 피해 %.1f배, 맞으면 둘레로 터짐." % [EVO.t, EVO.k]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "noel_shelf", "branch": "보조 · 변형", "name": "물약 선반", "max": 1, "cat": "atk", "excl": ["bigflask", "mixbrew"],
+			"desc": func(_lv): return "물약을 바로 던지지 않고 %d병까지 곁에 띄워 둔다. 저속을 켜는 순간 먼 적에게도 한꺼번에 던진다." % SHELF.max},
+		{"id": "noel_wet", "branch": "기본", "name": "젖은 별", "max": 2, "cat": "atk",
+			"desc": func(lv): return "물약에 맞은 적은 %d초 동안 별 피해를 %d%% 더 받는다." % [WET.t, roundi(WET.k[lv - 1] * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "pot_cd": 0.3, "n": 0, "pot_n": 0, "bag": [], "stars": [], "pots": [], "puddles": [], "bolts": [], "dstars": [],
-		"dash_d": 0.0, "met": {}, "fam_t": 0.0, "fam_cd": 0.0, "rain": false, "auras": []}
+		"dash_d": 0.0, "met": {}, "fam_t": 0.0, "fam_cd": 0.0, "rain": false, "auras": [],
+		"shelf": 0, "foc": false, "wet": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_star = func(c, s):
@@ -152,6 +167,8 @@ func _star(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 
 func _star_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
+	# 젖은 별: 물약에 젖은 적 (on_hit 은 피해보다 먼저 불린다)
+	if p.up.noel_wet > 0 and k.wet.has(e.id): s.dmg *= 1.0 + WET.k[p.up.noel_wet - 1]
 	if (k.n % 2 == 0 or s.get("big", false)) and g.shots.size() < 300: _vfx(g, p, "noel-star-hit", s.x, s.y, 0.0, 1.4 if s.get("big", false) else 1.0)
 	if s.get("big", false): _bits(g, p, s.x, s.y, BIG.bits, BIG.bit_dmg, e)
 	# 진화 원소 별: 원소를 머금은 별은 맞은 자리 둘레로 터진다
@@ -193,7 +210,8 @@ func update(g, p, dt: float) -> void:
 	_update_stars(g, p)
 	# ── 보조: 물약
 	k.pot_cd -= dt
-	if not p.firing: k.pot_cd = max(k.pot_cd, 0.05)
+	if p.up.noel_shelf > 0: _update_shelf(g, p)
+	elif not p.firing: k.pot_cd = max(k.pot_cd, 0.05)
 	elif k.pot_cd <= 0.0:
 		var e = g.nearest(p.x, p.y, POT.range * (FLASK.r_k * 0.8 if p.up.bigflask > 0 else 1.0))
 		if e == null: k.pot_cd = 0.15
@@ -203,6 +221,9 @@ func update(g, p, dt: float) -> void:
 			if p.up.brew >= 2:
 				var e2 = _other_foe(g, p, e)
 				if e2: _throw(g, p, p.x, p.y - 10.0, e2, 0.08)
+	for eid in k.wet.keys():
+		k.wet[eid].t -= dt
+		if k.wet[eid].t <= 0.0 or k.wet[eid].e.dead: k.wet.erase(eid)
 	_update_pots(g, p, dt)
 	_update_auras(g, p, dt)
 	_update_dash_stars(g, p, dt)
@@ -242,6 +263,30 @@ func _update_stars(g, p) -> void:
 		if p.up.bounceup >= 2: _bits(g, p, s.x, s.y, 1, s.base * 0.5)
 		if s.get("big", false) and s.bounce <= 0: _bits(g, p, s.x, s.y, BIG.bits, BIG.bit_dmg)
 	k.stars = keep
+
+## 물약 선반: 간격마다 한 병을 띄워 두고, 저속을 켜는 순간 모두 던진다 (호스트가 정하고 병 수를 알린다)
+func _update_shelf(g, p) -> void:
+	var k: Dictionary = p.kit
+	if not p.firing:   # 대시 중에는 저속이 풀린 것으로 보이므로 세지 않는다
+		k.pot_cd = max(k.pot_cd, 0.05)
+		return
+	var press: bool = p.focus_in and not k.foc
+	k.foc = p.focus_in
+	if not g.auth: return
+	if k.pot_cd <= 0.0:
+		k.pot_cd = maxf(0.0, k.pot_cd + POT.gap * SHELF.gap_k * (BREW.gap_k if p.up.brew > 0 else 1.0)) if k.shelf < SHELF.max else 0.0
+		if k.shelf < SHELF.max: _set_shelf(g, p, k.shelf + 1)
+	if not press or k.shelf <= 0: return
+	var e = g.nearest(p.x, p.y, SHELF.range)
+	if e == null: return
+	var e2 = _other_foe(g, p, e)
+	for i in k.shelf: _throw(g, p, p.x, p.y - 10.0, e2 if e2 != null and i % 2 == 1 else e, SHELF.step * i)
+	if p.up.brew >= 2 and e2 != null: _throw(g, p, p.x, p.y - 10.0, e2, SHELF.step * k.shelf)
+	_set_shelf(g, p, 0)
+
+func _set_shelf(g, p, n: int) -> void:
+	p.kit.shelf = n
+	g.kit_event(p, ["shf", n])
 
 func _other_foe(g, p, e):
 	var best = null
@@ -315,6 +360,10 @@ func _break(g, p, x: float, y: float, kinds: Array, tgt = null) -> void:
 	var rk: float = FLASK.r_k if p.up.bigflask > 0 else 1.0
 	var sc: float = rk
 	g.shake = max(g.shake, 0.05)
+	if p.up.noel_wet > 0:
+		if tgt != null and not tgt.dead: _wet(p, tgt)
+		for f in g.foes:
+			if not f.dead and Vector2(f.x - x, f.y - y).length() < POISON.r * rk + f.r: _wet(p, f)
 	for kind in kinds:
 		_vfx(g, p, "noel-shatter-" + kind, x, y, 0.0, sc)
 		match kind:
@@ -373,6 +422,10 @@ func _update_auras(_g, p, dt: float) -> void:
 				s.dmg *= EVO.k
 				break
 
+## 젖은 별: 물약에 맞은 적 (양쪽에서 세고 피해는 g.hurt 가 호스트에서만 준다)
+func _wet(p, e) -> void:
+	p.kit.wet[e.id] = {"e": e, "t": WET.t}
+
 func _aoe(g, p, x: float, y: float, r: float, dmg: float) -> Array:
 	var out: Array = []
 	for e in g.foes:
@@ -401,6 +454,7 @@ func on_kit(g, p, d: Array) -> void:
 				if f.id == d[3]: e = f
 			_add_pot(p, d[1], d[2], e, d[4], d[5])
 		"brk": _break(g, p, d[1], d[2], d[3])
+		"shf": p.kit.shelf = d[1]
 
 func dash_tick(g, p, kk: float) -> void:
 	var k: Dictionary = p.kit
@@ -537,6 +591,16 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			pts.append(a2.lerp(b2, u) + side * off)
 		var al: float = clamp(bo.t / 0.25, 0.0, 1.0)
 		for j in n: D.streak(c, pts[j], pts[j + 1], GOLD, al, 1.5)
+	# 물약 선반: 머리 뒤에 둥둥 떠 있는 병
+	for i in k.shelf:
+		var ph: Dictionary = fxs["noel-potion-" + KINDS[i]]
+		D.fx_frame(c, ph, D.loop_frame(g, ph, i * 3), p.x + (i - (k.shelf - 1) / 2.0) * 13.0, p.y + 24.0 + sin(g.time * 4.0 + i) * 1.5, 0.8)
+	# 젖은 별: 젖은 적 아래로 물방울
+	for eid in k.wet:
+		var we: Dictionary = k.wet[eid]
+		for i in 3:
+			var wu: float = fmod(g.time * 1.4 + i / 3.0, 1.0)
+			D.dot(c, Rect2(roundf(we.e.x + (i - 1) * we.e.r * 0.7), roundf(we.e.y + we.e.r * 0.5 + wu * 12.0), 1, 2), SKY, 0.7 * (1.0 - wu) * clampf(we.t, 0.0, 1.0))
 	# 날아가는 물약병 (돌며 포물선)
 	for q in k.pots:
 		if q.t < 0.0: continue

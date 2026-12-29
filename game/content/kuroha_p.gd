@@ -52,6 +52,11 @@ const STEP := {"clear_r": 24.0, "r_k": 1.6}
 # 진화 '먹물 저주' (깊은 저주 + 번지는 먹): 먹이 스민 적에게 터지는 저주는 피해 +more, 터지면 둘레 r 로 먹이 튀어 k 배 피해 (임시값)
 const EVO := {"more": 0.5, "r": 34.0, "k": 0.5}
 
+# 상점 카드 (deck.gd). '품은 달': 흑월이 머리 위 dy 에 붙어 brk 초 동안 반지름 r 안의 탄만 빨아들이고, 먹물 비가 삼킨 탄마다 한 방울(최대 extra) 는다. 방울 피해는 k 배.
+# '한 붓 먹': 부채 한 번의 방울 need 개가 한 적에게 맞으면 저주가 터진다 (임시값)
+const CARRY := {"dy": 34.0, "brk": 5.0, "r": 84.0, "extra": 40, "k": 1.5}
+const STROKE := {"need": [5, 4]}
+
 # 판정점은 스프라이트 틀(32×48)의 (16, 24)
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"…끝났네. 생각보다 시시했어.\"", "lose": "\"하. 이 정도로 끝날 리가… 없잖아.\""}
@@ -87,9 +92,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "산탄 대신 넓은 먹 물결 하나: 멀리까지 가며 적 %d명을 꿰뚫고(피해 %d) 탄을 지운다." % [WAVE.pen, WAVE.dmg]},
 		{"id": "inkmore", "branch": "보조", "name": "부채질", "max": 2, "cat": "atk",
 			"desc": func(lv): return "부채를 %d%% 더 자주 휘두른다." % ((1.0 / MORE.gap_k - 1.0) * 100) if lv == 1 else "먹물 방울 %d개 더." % MORE.extra},
-		{"id": "eclipse", "branch": "버스트 · 변형", "name": "일식", "max": 1, "cat": "util", "excl": ["bloodmoon"],
+		{"id": "eclipse", "branch": "버스트 · 변형", "name": "일식", "max": 1, "cat": "util", "excl": ["bloodmoon", "kuroha_carry"],
 			"desc": func(_lv): return "검은 달이 %d초 더 떠서 계속 탄을 빨아들인다." % ECLIPSE.more},
-		{"id": "bloodmoon", "branch": "버스트 · 변형", "name": "핏빛 달", "max": 1, "cat": "atk", "excl": ["eclipse"],
+		{"id": "bloodmoon", "branch": "버스트 · 변형", "name": "핏빛 달", "max": 1, "cat": "atk", "excl": ["eclipse", "kuroha_carry"],
 			"desc": func(_lv): return "빨아들인 탄마다 먹물 비가 한 방울씩 늘고, 방울이 표식 %d개를 쌓는다." % BLOOD.marks},
 		{"id": "crescent", "branch": "버스트", "name": "남은 그믐", "max": 2, "cat": "atk",
 			"desc": func(lv): return "버스트 뒤 %d초 동안 그믐달이 머리 위에서 검은 부적을 쏜다." % CRESC.t if lv == 1 else "그믐달 둘."},
@@ -100,8 +105,17 @@ func upgrades() -> Array:
 				else "여우불 폭발이 %.1f배 커지고, 폭발에 닿은 탄을 지운다." % STEP.r_k},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "kuroha_carry", "branch": "버스트 · 변형", "name": "품은 달", "max": 1, "cat": "atk", "excl": ["eclipse", "bloodmoon"],
+			"desc": func(_lv): return "흑월이 %d초 동안 머리 위에 붙어 다니며 둘레의 탄만 삼킨다. 먹물 비 피해 %.1f배, 삼킨 탄마다 한 방울 는다(%d까지)." % [CARRY.brk, CARRY.k, CARRY.extra]},
+		{"id": "kuroha_stroke", "branch": "보조", "name": "한 붓 먹", "max": 2, "cat": "atk",
+			"desc": func(lv): return "부채 한 번에 먹물 방울 %d개가 한 적에게 맞으면 저주가 바로 터진다." % STROKE.need[lv - 1]},
+	]
+
 func init(g, p) -> void:
-	p.kit = {"fire_cd": 0.0, "fan_cd": 0.3, "n": 0, "marks": {}, "echo": [], "dots": {}, "clouds": [], "wisps": [], "moon": {}, "cres": [], "cres_t": 0.0, "cres_cd": 0.0, "shown": true}
+	p.kit = {"fire_cd": 0.0, "fan_cd": 0.3, "n": 0, "marks": {}, "echo": [], "dots": {}, "clouds": [], "wisps": [], "moon": {}, "cres": [], "cres_t": 0.0, "cres_cd": 0.0, "shown": true, "stroke": 0, "stroke_n": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_tal = func(c, s):
@@ -199,6 +213,10 @@ func _mark(g, p, e, n: int, pop := true) -> void:
 func _ink_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	if g.shots.size() < 300: _vfx(g, p, "kuroha-inksplat", s.x, s.y, s.ang, 0.8)
+	# 한 붓 먹: 이번 부채의 방울이 한 적에게 몇 개 맞았나
+	if p.up.kuroha_stroke > 0 and s.get("fan", false) and s.stroke == k.stroke:
+		k.stroke_n[e.id] = k.stroke_n.get(e.id, 0) + 1
+		if k.stroke_n[e.id] == STROKE.need[p.up.kuroha_stroke - 1]: _mark(g, p, e, CURSE.need)
 	if p.up.inkspread > 0:
 		g.slow(e, SPREAD.slow_t, SPREAD.slow)
 		if p.up.inkspread >= 2: k.dots[e.id] = {"e": e, "t": SPREAD.dot_t}
@@ -277,6 +295,8 @@ func _fan(g, p) -> void:
 		g.add_shot({"x": mx, "y": my, "ang": UP, "sp": WAVE.sp, "dmg": WAVE.dmg, "r": 16.0, "pen": WAVE.pen, "clear": WAVE.clear, "life": WAVE.life,
 			"seed": k.n % 6, "owner": p.idx, "src": "sub", "draw": k.draw_wave, "on_hit": k.ink_hit})
 		return
+	k.stroke += 1
+	k.stroke_n = {}
 	var n: int = FAN.n + (MORE.extra if p.up.inkmore >= 2 else 0)
 	var spread: float = lerp(FAN.spread, FAN.focus, p.focus)
 	for i in n:
@@ -285,7 +305,7 @@ func _fan(g, p) -> void:
 		# 방울마다 속도와 각도를 조금씩 달리해 손으로 뿌린 먹처럼 (보기용 편차는 번호로 정해 양쪽이 같다)
 		var jit: float = float((k.n * 37) % 11) / 10.0 - 0.5
 		var s := {"x": mx + u * 4.0, "y": my, "ang": UP + u * spread + jit * 0.06, "sp": FAN.sp * (1.0 + jit * 0.16), "dmg": FAN.near, "r": 3.5,
-			"life": FAN.life, "seed": k.n % 6, "sc": 1.15 + (k.n % 3) * 0.12, "owner": p.idx, "src": "sub", "draw": k.draw_ink, "on_hit": k.ink_hit, "fan": true}
+			"life": FAN.life, "seed": k.n % 6, "sc": 1.15 + (k.n % 3) * 0.12, "owner": p.idx, "src": "sub", "draw": k.draw_ink, "on_hit": k.ink_hit, "fan": true, "stroke": k.stroke}
 		g.add_shot(s)
 
 ## 그림자 순간이동의 여우불
@@ -333,6 +353,11 @@ func _update_moon(g, p, dt: float) -> void:
 	if m.t < brk:
 		# 빨아들이는 반경이 점점 커져 화면 전체에 닿는다
 		var rr: float = MOON.suck_r * clamp((m.t - 0.15) / MOON.suck_t, 0.0, 1.0)
+		# 품은 달: 기체 머리 위를 따라다니며 둘레만 빨아들인다
+		if p.up.kuroha_carry > 0:
+			m.x = p.x
+			m.y = p.y - CARRY.dy
+			rr = CARRY.r * clampf(m.t / MOON.rise, 0.0, 1.0)
 		var motes := 0
 		for b in g.bul:
 			if b.dead: continue
@@ -351,6 +376,7 @@ func _update_moon(g, p, dt: float) -> void:
 		g.add_fx("kuroha-moon-break", m.x, m.y, p.fx)
 		g.shake = max(g.shake, 0.35)
 		var extra: int = min(BLOOD.cap, m.n) if p.up.bloodmoon > 0 else min(MOON.extra, m.n / MOON.per)
+		if p.up.kuroha_carry > 0: extra = mini(CARRY.extra, m.n)
 		m.left = MOON.base + extra
 		m.total = m.left
 		m.rain_cd = 0.0
@@ -362,7 +388,7 @@ func _update_moon(g, p, dt: float) -> void:
 		var i: int = m.total - m.left
 		var a: float = UP + sin(i * 2.39996) * 2.2
 		k.n += 1
-		g.add_shot({"x": m.x + cos(a) * 18.0, "y": m.y + sin(a) * 18.0, "ang": a, "sp": 250.0, "dmg": MOON.dmg, "r": 5.0, "turn": 4.2, "range": 520.0, "life": 2.4,
+		g.add_shot({"x": m.x + cos(a) * 18.0, "y": m.y + sin(a) * 18.0, "ang": a, "sp": 250.0, "dmg": MOON.dmg * (CARRY.k if p.up.kuroha_carry > 0 else 1.0), "r": 5.0, "turn": 4.2, "range": 520.0, "life": 2.4,
 			"seed": k.n % 6, "owner": p.idx, "src": "burst", "draw": k.draw_drop, "on_hit": k.drop_hit, "child": true})
 	if m.left <= 0 and m.t > brk + 0.6: k.moon = {}
 
@@ -376,6 +402,10 @@ func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	var mx: float = clamp(p.x, 60.0, C.W - 60.0)
 	k.moon = {"x": mx, "y": MOON.y, "t": 0.0, "n": 0, "broke": false, "brk": MOON.brk + (ECLIPSE.more if p.up.eclipse > 0 else 0.0)}
+	if p.up.kuroha_carry > 0:
+		k.moon.x = p.x
+		k.moon.y = p.y - CARRY.dy
+		k.moon.brk = CARRY.brk
 	g.add_fx("kuroha-shade", p.x, p.y, p.fx)
 	g.shake = 0.2
 	# 몸 둘레는 바로 지운다 (달이 다 빨아들이기 전에 맞지 않게)
@@ -456,6 +486,13 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var sc2: float = lerp(0.3, 1.0, 1.0 - pow(1.0 - rise, 3.0)) * (1.0 + 0.04 * sin(g.time * 6.0))
 		var mf: Dictionary = fxs["kuroha-moon"]
 		var oy: float = (1.0 - rise) * 30.0
+		# 품은 달: 작게 떠서 기체를 따라다니고, 빨아들이는 둘레를 고리로 보인다
+		if p.up.kuroha_carry > 0:
+			D.fx_frame(c, mf, D.loop_frame(g, mf), mo.x, mo.y + oy, sc2 * 0.6, Color(1, 1, 1, rise))
+			D.ring(c, Vector2(mo.x, mo.y), CARRY.r * rise, CRIMSON if mo.t > mo.brk - 0.5 else VIOLET, 0.45, 0.0, TAU, 1.2)
+			var qk: float = fmod(g.time * 0.9, 1.0)
+			D.ring(c, Vector2(mo.x, mo.y), lerpf(CARRY.r, 16.0, qk), VIOLET, 0.4 * qk * rise, 0.0, TAU, 1.0)
+			return
 		D.fx_frame(c, mf, D.loop_frame(g, mf), mo.x, mo.y + oy, sc2, Color(1, 1, 1, rise))
 		var sk: float = clamp((mo.t - 0.15) / MOON.suck_t, 0.0, 1.0)
 		if sk < 1.0:

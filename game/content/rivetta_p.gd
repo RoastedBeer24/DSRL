@@ -59,6 +59,8 @@ const ESCORT := {"t": 8.0, "dx": 38.0, "gap": 0.17, "dmg": 2.6}             # �
 const SMOKE := {"t": [2.2, 3.4], "r": 13.0, "slow_t": 0.5, "slow_k": 0.3}   # 연막
 const IMMEL := {"n": 12, "dmg": 5.0, "sp": 300.0, "turn": 9.0}              # 임멜만 선회: 로켓이 터지며 쫓는 파편이 둘레로
 const WASH := {"t": [0.9, 1.5], "r": 13.0, "per": 6}                        # 프로펠러 후류
+const BELT := {"max": 1.2, "k": 1.0, "sp": 2.0}                            # 긴 탄띠(상점): 저속으로 쉰 시간(max 초까지)의 k 배만큼 탄을 재어, 풀면 sp 배로 빨리 쏜다 (임시값)
+const STAMP := {"n": [2, 1]}                                                # 격추 도장(상점): 롤 로켓을 n 번 맞힐 때마다 별 하나 (임시값)
 const HUNDRED := {"every": 4, "r": 24.0, "dmg": 9.0}                        # 진화 100번째 별
 
 var stats := {"speed": 168.0, "focus_speed": 74.0, "max_hp": 3, "hit_r": 1.6}
@@ -77,9 +79,9 @@ var info := {
 
 func upgrades() -> Array:
 	return [
-		{"id": "crossfire", "branch": "기본 · 변형", "name": "교차 사격", "max": 1, "cat": "atk", "excl": ["autocannon"],
+		{"id": "crossfire", "branch": "기본 · 변형", "name": "교차 사격", "max": 1, "cat": "atk", "excl": ["autocannon", "rivetta_belt"],
 			"desc": func(_lv): return "기수에도 기총을 달아 세 줄로 쏜다(한 발 피해 %d%%)." % roundi(CROSS.k * 100.0)},
-		{"id": "autocannon", "branch": "기본 · 변형", "name": "기관포", "max": 1, "cat": "atk", "excl": ["crossfire"],
+		{"id": "autocannon", "branch": "기본 · 변형", "name": "기관포", "max": 1, "cat": "atk", "excl": ["crossfire", "rivetta_belt"],
 			"desc": func(_lv): return "예광탄 대신 큰 포탄을 %.2f초마다 두 발씩 쏜다(피해 %.1f). 맞으면 터져 둘레 %d에 피해 %d." % [CANNON.gap, CANNON.dmg, CANNON.r, CANNON.boom]},
 		{"id": "tracer", "branch": "기본", "name": "소이탄", "max": 2, "cat": "atk",
 			"desc": func(lv): return "기총에 맞은 적이 %d초 동안 불탄다(초당 %d)." % [FIREB.t, FIREB.dps[0]] if lv == 1 \
@@ -110,9 +112,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "에이스 타임 동안 기총 %d발마다 하나가 별이 되어 터진다(반지름 %d, 피해 %d)." % [HUNDRED.every, HUNDRED.r, HUNDRED.dmg]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "rivetta_belt", "branch": "기본 · 변형", "name": "긴 탄띠", "max": 1, "cat": "atk", "excl": ["crossfire", "autocannon"],
+			"desc": func(_lv): return "저속으로 쉰 만큼(최대 %.1f초) 탄을 재어 둔다. 저속을 풀면 재어 둔 탄을 %d배로 빨리 쏟아 낸다." % [BELT.max * BELT.k, roundi(BELT.sp)]},
+		{"id": "rivetta_stamp", "branch": "고유", "name": "격추 도장", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("롤 로켓을 %d번 맞힐 때마다 별 하나. 에이스 타임에는 세지 않는다." % STAMP.n[0]) if lv == 1 \
+				else "롤 로켓을 맞힐 때마다 별 하나."},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"cd": 0.0, "n": 0, "stars": 0, "ace": 0.0, "bossd": 0.0, "bossl": -1.0, "burn": {}, "six": {"id": -1, "n": 0}, "sq": [], "bombs": [], "smoke": [],
-		"wash": [], "washn": 0, "esc": 0.0, "esc_cd": 0.0, "roll": [], "gk": 0.0, "pop": 0.0, "muz": 0.0, "hold": false, "rocket": false}
+		"wash": [], "washn": 0, "esc": 0.0, "esc_cd": 0.0, "roll": [], "gk": 0.0, "pop": 0.0, "muz": 0.0, "hold": false, "rocket": false, "belt": 0.0, "stamp": 0}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = g.A.fx
 	k.draw_tracer = func(c, s):
@@ -143,6 +155,12 @@ func init(g, p) -> void:
 	k.big_hit = func(s, e):
 		_boom(g, p, s.x, s.y, ROCKET.r, ROCKET.boom, "dash", 1.0)
 		g.shake = maxf(g.shake, 0.1)
+		# 격추 도장: 로켓을 맞히면 별 (별은 호스트가 센다)
+		if g.auth and p.up.rivetta_stamp > 0 and k.ace <= 0.0:
+			k.stamp += 1
+			if k.stamp >= STAMP.n[mini(p.up.rivetta_stamp, 2) - 1]:
+				k.stamp = 0
+				_add_star(g, p, s.x, s.y)
 		if p.up.immelmann > 0:
 			# 파편: 맞은 적의 둘레에서 바깥으로 퍼졌다가 휘어 돌아와 꽂힌다
 			for i in IMMEL.n:
@@ -273,8 +291,13 @@ func update(g, p, dt: float) -> void:
 	var cannon: bool = p.up.autocannon > 0
 	var gap: float = (CANNON.gap if cannon else GUN.gap) * p.mods.rate * (STAR.gap_k if ace else 1.0)
 	k.cd -= dt
+	# 긴 탄띠: 쉬는 동안 재어 두고, 풀면 그만큼 빨리 쏜다 (빨리 쏘는 몫만 탄띠에서 나간다)
+	if p.up.rivetta_belt > 0 and k.hold and p.dash_t <= 0.0: k.belt = minf(BELT.max * BELT.k, k.belt + dt * BELT.k)
 	if not p.firing or k.hold: k.cd = maxf(k.cd, 0.0)
 	elif k.cd <= 0.0:
+		if k.belt > 0.0:
+			gap /= BELT.sp
+			k.belt = maxf(0.0, k.belt - gap * (BELT.sp - 1.0))
 		k.cd += gap
 		k.muz = 0.05
 		var dx: float = GUN.dx
@@ -503,6 +526,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			var ms: Dictionary = g.A.fx["rivetta-muzzle"]
 			D.fx_rot(c, ms, int((0.05 - k.muz) * 40.0), UP, p.x + sd * dx, p.y - 7.0, Color.WHITE, 0.6)
 	_draw_stars(c, g, p)
+	# 긴 탄띠: 재어 둔 만큼 기체 왼쪽에 놋쇠 탄이 늘어선다
+	for i in ceili(k.belt / (BELT.max * BELT.k) * 8.0): c.draw_rect(Rect2(p.x - 25.0 + i % 2, p.y + 9.0 - i * 2.5, 3.0, 1.5), GOLD)
 
 ## 롤 로켓: 붉은 몸통, 흰 띠, 놋쇠 날개. fire 가 0 이면 장전된 모습(불꽃 없음)
 func _draw_rocket(c: CanvasItem, h: Vector2, ang: float, fire: float) -> void:

@@ -68,6 +68,8 @@ const BORN := {"t": 6.0, "k": 0.83}                                     # 폭풍
 const EYE := {"win": 1.3}                                               # 밝은 눈: 예지가 길어지고, 한 번 더 이어진다
 const FLURRY := {"n": 3}                                                # 깃보라: 도약의 깃이 늘고, 예지로 피할 때도 뿌린다
 const TAIL := {"cd": 0.85}                                              # 순풍: 예지로 피하면 대시가 바로 돌아온다
+const REIN := {"k": 1.22, "dx": 8.0}                                    # 바람 고삐(상점): 날아간 칼바람이 기체의 좌우 움직임을 그대로 따른다. k 피해 배율, dx 한 프레임에 따라가는 한도 (임시값)
+const DRY := {"dmg": [15.0, 22.0], "range": 340.0, "sc": 0.7}           # 마른벼락(상점): 예지가 쓰이지 않고 끝나면 가까운 적에게 벼락 (임시값)
 const GALEBEAK := {"dps": 10.0, "r": 9.0}                                # 진화 질풍 부리: 부리가 쫀 자리에 이는 작은 회오리 (머무는 시간·느림은 CYC, 임시값)
 
 var stats := {"speed": 156.0, "focus_speed": 70.0, "max_hp": 3, "hit_r": 1.6}
@@ -97,9 +99,9 @@ func upgrades() -> Array:
 		{"id": "longwing", "branch": "보조", "name": "긴 날개", "max": 2, "cat": "atk",
 			"desc": func(lv): return ("칼바람이 %d%% 커지고 적을 %d명 더 꿰뚫는다." % [roundi((LONG.size - 1.0) * 100.0), LONG.pen]) if lv == 1 \
 				else "날갯짓이 %d%% 잦아진다." % roundi((1.0 / LONG.gap - 1.0) * 100.0)},
-		{"id": "cyclone", "branch": "보조 · 변형", "name": "회오리", "max": 1, "cat": "atk", "excl": ["shear"],
+		{"id": "cyclone", "branch": "보조 · 변형", "name": "회오리", "max": 1, "cat": "atk", "excl": ["shear", "mumyeong_rein"],
 			"desc": func(_lv): return "칼바람 대신 %.1f초마다 회오리를 보낸다. 적에게 닿으면 %.1f초 머물며 휘감아 초당 %d 피해를 주고 느리게 한다. 거리와 상관없이 같다." % [CYC.gap, CYC.stay, CYC.dps]},
-		{"id": "shear", "branch": "보조 · 변형", "name": "칼날 돌풍", "max": 1, "cat": "atk", "excl": ["cyclone"],
+		{"id": "shear", "branch": "보조 · 변형", "name": "칼날 돌풍", "max": 1, "cat": "atk", "excl": ["cyclone", "mumyeong_rein"],
 			"desc": func(_lv): return "칼바람이 좁고 날카로워진다: %d%% 빠르고, 적을 %d명 더 꿰뚫고, 멀어도 거의 약해지지 않는다(먼 곳 피해 %d%% → %d%%)." % [roundi((SHEAR.sp - 1.0) * 100.0), SHEAR.pen, roundi(BLADE.far * 100.0), roundi(SHEAR.far * 100.0)]},
 		{"id": "eyewall", "branch": "버스트 · 변형", "name": "눈벽", "max": 1, "cat": "atk", "excl": ["thunder"],
 			"desc": func(_lv): return "폭풍의 눈이 %d%% 넓어지고 %d%% 더 오래 분다. 눈벽에 닿은 적은 초당 %d 피해를 더 받는다." % [roundi((WALL.eye - 1.0) * 100.0), roundi((WALL.dur - 1.0) * 100.0), WALL.dps]},
@@ -123,10 +125,20 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "부리가 쫀 자리에 작은 회오리가 일어 %.1f초 머물며 휘감는다(초당 %d, 느리게 함)." % [CYC.stay, GALEBEAK.dps]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "mumyeong_rein", "branch": "보조 · 변형", "name": "바람 고삐", "max": 1, "cat": "atk", "excl": ["cyclone", "shear"],
+			"desc": func(_lv): return "날아가는 칼바람이 기체가 좌우로 움직인 만큼 함께 움직인다. 칼바람 피해 +%d%%." % roundi((REIN.k - 1.0) * 100.0)},
+		{"id": "mumyeong_drybolt", "branch": "특성", "name": "마른벼락", "max": 2, "cat": "atk",
+			"desc": func(lv): return ("대시 뒤의 '예지'가 쓰이지 않고 끝나면 가까운 적에게 벼락이 떨어진다(피해 %d)." % DRY.dmg[0]) if lv == 1 \
+				else "마른벼락 피해 %d → %d." % [DRY.dmg[0], DRY.dmg[1]]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "bl_cd": 0.25, "bn": 0, "flap": 9.0,
 		"fore_t": 0.0, "fore_n": 0, "fore_max": FORE.win, "auto": false, "auto_next": false, "saved": {}, "lead": {},
-		"gust": {}, "st": {}, "born_t": 0.0, "bolts": [], "gale": {}}
+		"gust": {}, "st": {}, "born_t": 0.0, "bolts": [], "gale": {}, "fresh": false, "px": p.x}
 	var k: Dictionary = p.kit
 	k.draw_feather = func(c, s): _draw_feather(c, g, s)
 	k.draw_blade = func(c, s): _draw_blade(c, g, s)
@@ -210,9 +222,13 @@ func _update_feathers(g, p, dt: float) -> void:
 # ══ 보조: 칼바람 (강화 '회오리'면 회오리)
 func _update_blades(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
+	# 바람 고삐: 날아가는 칼날이 기체의 좌우 움직임을 따른다
+	var drag: float = clampf(p.x - k.px, -REIN.dx, REIN.dx) if p.up.mumyeong_rein > 0 else 0.0
+	k.px = p.x
 	for s in g.shots:
 		if s.dead or s.owner != p.idx: continue
 		if s.get("wb", false):
+			s.x += drag
 			# 날아간 거리에 따라 피해가 준다 (가까울수록 셈)
 			var d: float = s.t * s.sp
 			s.dmg = s.d0 * lerp(1.0, s.far, clamp((d - BLADE.d0) / (BLADE.d1 - BLADE.d0), 0.0, 1.0))
@@ -247,6 +263,7 @@ func _update_blades(g, p, dt: float) -> void:
 	var sp: float = BLADE.sp
 	var far: float = BLADE.far
 	var thin := false
+	var near: float = BLADE.near * (REIN.k if p.up.mumyeong_rein > 0 else 1.0)
 	if p.up.shear > 0:
 		sp *= SHEAR.sp
 		far = SHEAR.far
@@ -256,7 +273,7 @@ func _update_blades(g, p, dt: float) -> void:
 		thin = true
 	var spread: float = BLADE.spread * (1.0 - p.focus)
 	for sd in [-1.0, 1.0]:
-		g.add_shot({"x": p.x + sd * BLADE.dx, "y": p.y + BLADE.dy, "ang": UP + sd * spread, "sp": sp, "dmg": BLADE.near, "d0": BLADE.near, "far": far,
+		g.add_shot({"x": p.x + sd * BLADE.dx, "y": p.y + BLADE.dy, "ang": UP + sd * spread, "sp": sp, "dmg": near, "d0": near, "far": far,
 			"r": r, "pen": pen, "turn": BLADE.turn, "range": BLADE.range, "life": BLADE.life * BLADE.sp / sp, "owner": p.idx, "src": "sub", "wb": true, "sc": sc, "thin": thin,
 			"seed": (k.n + int(sd)) % 8, "draw": k.draw_blade})
 
@@ -264,7 +281,11 @@ func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
 	k.flap += dt
 	k.born_t = max(0.0, k.born_t - dt)
-	if p.dash_t <= 0.0: k.fore_t = max(0.0, k.fore_t - dt)
+	if p.dash_t <= 0.0:
+		k.fore_t = max(0.0, k.fore_t - dt)
+		if k.fresh and k.fore_t <= 0.0:
+			k.fresh = false
+			if p.up.mumyeong_drybolt > 0: _dry_bolt(g, p)
 	# ── 기본: 바람깃
 	var rate: float = p.mods.rate * (BORN.k if k.born_t > 0.0 and p.up.stormborn >= 2 else 1.0)
 	k.fire_cd -= dt
@@ -276,6 +297,14 @@ func update(g, p, dt: float) -> void:
 	_update_blades(g, p, dt)
 	_update_fx(g, p, dt)
 	_update_storm(g, p, dt)
+
+## 마른벼락: 쓰이지 않은 예지가 벼락이 되어 가까운 적에게 떨어진다
+func _dry_bolt(g, p) -> void:
+	var e = g.nearest(p.x, p.y, DRY.range)
+	if e == null: return
+	p.kit.bolts.append({"x": e.x, "y": e.y, "t": 0.0, "sc": DRY.sc, "flip": int(e.x) % 2 == 0})
+	g.hurt(e, DRY.dmg[mini(p.up.mumyeong_drybolt, 2) - 1], p.idx, "kit")
+	_sfx(g, "mumyeong-thunder", 0.12, 0.45)
 
 # ══ 대시: 순풍 도약 + 예지
 ## 깃을 부채꼴로 흩뿌린다 (적을 쫓는다)
@@ -290,6 +319,7 @@ func on_dash(g, p) -> void:
 	k.auto = k.auto_next
 	k.auto_next = false
 	k.fore_t = 0.0
+	k.fresh = false
 	k.gust = {"x": at.x, "y": at.y, "t": 0.0}
 	if k.auto:
 		# 예지로 피한다: 베드르폴니르가 울고, 맞을 뻔한 자리에 잔상과 예지의 눈이 남고, 바람 모습의 새가 앞장서 난다
@@ -311,6 +341,7 @@ func on_dash_end(_g, p) -> void:
 		k.fore_n = FORE.n + (1 if p.up.brighteye >= 2 else 0)
 		k.fore_t = win
 		k.fore_max = win
+		k.fresh = true
 	elif k.fore_n > 0:
 		# 밝은 눈: 예지로 피한 뒤에도 한 번 더
 		k.fore_t = win
@@ -324,6 +355,7 @@ func on_hit(g, p, src) -> bool:
 	if k.fore_t <= 0.0 or k.fore_n <= 0 or p.deny_dash: return false
 	k.fore_n -= 1
 	k.fore_t = 0.0
+	k.fresh = false
 	k.auto_next = true
 	var dir: Vector2 = _safe_dir(g, p, src)
 	if g.auth: g.gain(p, FORE_GAIN, true)   # 버스트는 예지가 발동할 때만 찬다 (게스트의 것은 호스트가 on_kit 에서 채운다)
@@ -337,6 +369,7 @@ func on_kit(_g, p, data) -> void:
 	if data is Array and data.size() > 0 and data[0] == "fore":
 		if _g.auth: _g.gain(p, FORE_GAIN, true)
 		p.kit.auto_next = true
+		p.kit.fresh = false
 		p.kit.fore_n = max(0, p.kit.fore_n - 1)
 
 ## 자동 대시의 방향: 둘레 방향마다 도착할 자리를 보고, 내려앉을 무렵 그 둘레에 올 탄·켜질 광선·적의 몸이 가장 적은 쪽.
@@ -468,6 +501,7 @@ func _update_storm(g, p, dt: float) -> void:
 			k.fore_n = max(k.fore_n, 1)
 			k.fore_t = bt
 			k.fore_max = bt
+			k.fresh = false
 			k.born_t = bt
 
 # ══ 그리기

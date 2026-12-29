@@ -45,6 +45,11 @@ const SNOWFIELD := {"life": 4.0, "guard": 6, "r": 12.0, "letters": 16}    # 설�
 const ROLL := {"dmg": 24.0, "body": 10.0, "dist": 140.0, "sp": 260.0, "guard": 5, "ball_dmg": 20.0, "r": 9.0}   # 데굴데굴
 const TAIL := {"life": 0.5, "w": 12.0, "back": 20.0, "guard": 8, "letters": 4, "dmg": 1.5}   # 눈보라 꼬리
 const JOG := {"rise": 0.75}                                                 # 제자리 뜀박질: 저속 중 기세가 오르는 빠르기 배율
+# ── 상점 카드 (extras)
+# 우편 분류: 편지가 결정의 r 안을 지나면 두 통으로 갈라진다(사이 각 fan, 한 통 피해 k 배). 결정이 막는 탄은 guard 발이고, 다 막아도 녹을 때까지 남는다
+const SORT := {"r": 14.0, "fan": 0.22, "k": 0.7, "guard": 1}
+# 속달: 기세가 가득한 동안 편지 피해 +k(단계별)
+const EXPRESS := [0.18, 0.3]
 const FROSTBALL := {"half": 26.0, "mul": 1.3}                              # 진화 '서리 눈덩이': 터진 자리 서리 길 반길이, 눈덩이 피해 배율 (임시값)
 var stats := {"speed": 176.0, "focus_speed": 80.0, "max_hp": 3, "hit_r": 1.6}
 var quotes := {"win": "\"배달 완료! 서명은 여기, 아 여기도, 그리고 여기!\"", "lose": "\"편지가 다 젖었네. ……다시 쓰면 돼. 반송은 없으니까.\""}
@@ -68,9 +73,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "기세와 함께 머리 위 눈덩이가 커진다. 멈추며 쏟을 때 편지 대신 눈덩이를 던져 %d 피해, 둘레에 절반." % SNOWBALL.dmg},
 		{"id": "redeliver", "branch": "기본", "name": "재배송", "max": 2, "cat": "atk",
 			"desc": func(lv): return "적을 쓰러뜨린 편지가 넘친 피해로 다음 적에게 간다." if lv < 2 else "다시 가는 편지가 두 통으로 나뉘어 서로 다른 적을 쫓는다."},
-		{"id": "icewall", "branch": "보조 · 변형", "name": "얼음 벽", "max": 1, "cat": "def", "excl": ["postbox"],
+		{"id": "icewall", "branch": "보조 · 변형", "name": "얼음 벽", "max": 1, "cat": "def", "excl": ["postbox", "tobi_sort"],
 			"desc": func(_lv): return "결정 대신 대시한 길 전체에 얼음 벽이 %d초 선다. 탄 %d발까지 막는다." % [WALL.life, WALL.guard]},
-		{"id": "postbox", "branch": "보조 · 변형", "name": "우체통", "max": 1, "cat": "atk", "excl": ["icewall"],
+		{"id": "postbox", "branch": "보조 · 변형", "name": "우체통", "max": 1, "cat": "atk", "excl": ["icewall", "tobi_sort"],
 			"desc": func(_lv): return "결정 대신 우체통이 선다. 편지가 초당 %d통 쌓이고, 토비가 다가가면 한꺼번에 발송." % POSTBOX.rate},
 		{"id": "frostpath", "branch": "보조", "name": "서리 길", "max": 2, "cat": "atk",
 			"desc": func(lv): return ("대시한 길이 %d초 얼어, 그 위 적은 느려지고 초당 %d 피해." % [FROST.life, FROST.dps]) if lv < 2 else "서리 길 위에서는 서 있어도 기세가 %.1f배로 차고, 결정·벽·우체통이 녹지 않는다." % FROST.rise},
@@ -89,6 +94,15 @@ func upgrades() -> Array:
 		# 진화: 눈덩이 굴리기와 서리 길을 모두 최대로 모으면 나온다
 		{"id": "evo_tobi", "branch": "진화", "cat": "atk", "name": "서리 눈덩이", "max": 1, "evo": ["snowball", "frostpath"],
 			"desc": func(_lv): return "눈덩이가 %d%% 더 세고, 터진 자리에 서리 길이 깔려 적을 느리게 하고 피해를 준다." % roundi((FROSTBALL.mul - 1.0) * 100)},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "tobi_sort", "branch": "보조 · 변형", "name": "우편 분류", "max": 1, "cat": "atk", "excl": ["icewall", "postbox"],
+			"desc": func(_lv): return "편지가 얼음 결정을 지나면 두 통으로 나뉜다(한 통 피해 %.1f배). 결정은 탄을 %d발만 막지만 녹을 때까지 남는다." % [SORT.k, SORT.guard]},
+		{"id": "tobi_express", "branch": "기본", "name": "속달", "max": 2, "cat": "atk",
+			"desc": func(lv): return "기세가 가득한 동안 편지 피해 +%d%%. 쏟으면 다시 찰 때까지 없다." % roundi(EXPRESS[lv - 1] * 100.0)},
 	]
 
 func init(g, p) -> void:
@@ -186,7 +200,13 @@ func update(g, p, dt: float) -> void:
 		k.fire_cd += LETTER_GAP * p.mods.rate
 		k.vol += 1
 		k.side = -k.side
-		g.add_shot(_letter(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * (0.03 if p.focus_in else 0.12)))
+		var ls: Dictionary = _letter(g, p, p.x + k.side * 7.0, p.y - 12.0, UP + k.side * (0.03 if p.focus_in else 0.12))
+		if p.up.tobi_express > 0 and k.full:
+			ls.dmg *= 1.0 + EXPRESS[p.up.tobi_express - 1]
+			ls.sc = 1.35
+			ls.sp = 540.0
+		g.add_shot(ls)
+	if p.up.tobi_sort > 0 and not k.crystals.is_empty(): _sort_mail(g, p)
 	# 재배송: 적을 쓰러뜨린 편지가 넘친 피해를 싣고 다음 적에게
 	for s in k.redo:
 		if s.dead: continue
@@ -212,8 +232,9 @@ func update(g, p, dt: float) -> void:
 		cr.t += age
 		_guard_circle(g, cr, 9.0)
 	k.crystals = k.crystals.filter(func(cr):
-		if cr.t >= cr.life or cr.guard <= 0: g.add_fx("hit", cr.x, cr.y, p.fx)
-		return cr.t < cr.life and cr.guard > 0)
+		var on: bool = cr.t < cr.life and (cr.guard > 0 or p.up.tobi_sort > 0)
+		if not on: g.add_fx("hit", cr.x, cr.y, p.fx)
+		return on)
 	_update_wall(g, p, k, age)
 	_update_boxes(g, p, k, dt, age)
 	# 서리 길: 그 위의 적이 느려지고 언다
@@ -226,6 +247,23 @@ func update(g, p, dt: float) -> void:
 	k.frost = k.frost.filter(func(fr): return fr.t < FROST.life)
 	_update_burst(g, p, k, dt)
 	_update_dash_fx(g, p, k, dt)
+
+## 우편 분류: 결정을 지나는 편지가 두 통으로 갈라진다 (한 편지는 한 번만)
+func _sort_mail(g, p) -> void:
+	var k: Dictionary = p.kit
+	var more: Array = []
+	for s in g.shots:
+		if s.dead or s.owner != p.idx or s.src != "main" or s.get("sorted", false) or s.get("re", false) or s.get("draw") != k.draw_snow: continue
+		for cr in k.crystals:
+			if Vector2(s.x - cr.x, s.y - cr.y).length() > SORT.r: continue
+			s.sorted = true
+			s.dmg *= SORT.k
+			var s2: Dictionary = _letter(g, p, s.x, s.y, s.ang + SORT.fan, {"dmg": s.dmg, "sc": s.get("sc", 1.0), "sp": s.sp, "sorted": true})
+			s.ang -= SORT.fan
+			more.append(s2)
+			cr.flash = 0.06
+			break
+	for s2 in more: g.add_shot(s2)
 
 ## 가방의 편지를 한꺼번에 쏟는다 (눈덩이 굴리기면 큰 눈덩이 하나). 기세는 0이 된다
 func _dump(g, p) -> void:
@@ -449,7 +487,7 @@ func on_dash(g, p) -> void:
 			old.t = old.life     # 가장 오래된 우체통은 남은 편지를 보내고 사라진다
 			k.boxes.push_front(old)
 	else:
-		k.crystals.append({"x": a.x, "y": a.y - 4.0, "t": 0.0, "life": CRYSTAL_LIFE, "guard": CRYSTAL_GUARD, "flash": 0.0})
+		k.crystals.append({"x": a.x, "y": a.y - 4.0, "t": 0.0, "life": CRYSTAL_LIFE, "guard": SORT.guard if p.up.tobi_sort > 0 else CRYSTAL_GUARD, "flash": 0.0})
 		if k.crystals.size() > 8: k.crystals = k.crystals.slice(k.crystals.size() - 8)
 	g.add_fx("hit", a.x, a.y, p.fx)
 	if p.up.frostpath > 0:

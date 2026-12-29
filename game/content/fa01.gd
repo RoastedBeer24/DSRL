@@ -36,6 +36,11 @@ const ORBIT := {"t": 2.2, "n": 3, "w": 20.0, "dps": 300.0}
 const VENT := {"per": 0.35, "extra": 2}
 const OVERLOAD := {"step": 0.08, "cap": 0.8, "k": 1.2}
 const SEEKER := {"turn": 6.0, "extra": 2, "life": 1.2}
+# ── 상점 카드 (extras)
+# 가변 출력: 버스트 기둥의 반폭과 초당 피해. 저속이면 가늘고 세게, 놓으면 넓고 약하게 (기본은 23·420)
+const VARY := {"half": [34.0, 10.0], "dps": [330.0, 530.0]}
+# 반동 포격: 아래쪽(기울기 down 넘게)으로 뛰면 위로 굵은 관통탄 한 발. 피해 dmg(단계별)
+const RECOIL := {"down": 0.5, "dmg": [40.0, 65.0], "sp": 520.0, "pen": 3}
 # 진화 '열폭주'(피드백 회로 + 과부하): 빔에 닿은 적에 열이 쌓이고(최대 cap 초), 빔이 끝나면 터진다.
 # 닿은 1초당 피해 per, 터지는 자리 반지름 r 안의 탄을 지운다 (임시값)
 const MELT := {"per": 38.0, "cap": 1.5, "r": 18.0}
@@ -71,9 +76,9 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "펄스탄 대신 0.6초마다 미사일 4발. 옆으로 퍼졌다 적에게 꺾여 들어가 작게 터진다(발당 %d)." % MISSILE.dmg},
 		{"id": "fullfire", "branch": "보조 · 변형", "cat": "atk", "name": "동시 사격", "max": 1, "excl": ["missile"],
 			"desc": func(_lv): return "빔을 쏘는 동안에도 펄스탄이 쉬지 않고 나간다. 대신 펄스 간격이 조금 길어진다."},
-		{"id": "overdrive", "branch": "버스트 · 변형", "cat": "atk", "name": "오버드라이브", "max": 1, "excl": ["orbital"],
+		{"id": "overdrive", "branch": "버스트 · 변형", "cat": "atk", "name": "오버드라이브", "max": 1, "excl": ["orbital", "fa01_vary"],
 			"desc": func(_lv): return "버스트를 쓰면 8초 동안 빔이 쉬지 않고 나간다(폭 0.8배, 피해 1.2배)."},
-		{"id": "orbital", "branch": "버스트 · 변형", "cat": "atk", "name": "궤도 포격", "max": 1, "excl": ["overdrive"],
+		{"id": "orbital", "branch": "버스트 · 변형", "cat": "atk", "name": "궤도 포격", "max": 1, "excl": ["overdrive", "fa01_vary"],
 			"desc": func(_lv): return "버스트가 위성 빔 세 줄이 되어 화면을 왼쪽에서 오른쪽으로 쓸어 간다. 닿은 탄은 사라진다."},
 		{"id": "ventjump", "branch": "대시", "cat": "util", "name": "배기 대시", "max": 2,
 			"desc": func(lv): return "대시할 때마다 빔 충전 +%d%%." % roundi(VENT.per * 100.0 * lv) + (" 도약 산탄 +%d발." % VENT.extra if lv >= 2 else "")},
@@ -84,6 +89,15 @@ func upgrades() -> Array:
 		# 진화: 피드백 회로와 과부하를 모두 최대로 모으면 나온다
 		{"id": "evo_fa01", "branch": "진화", "cat": "atk", "name": "열폭주", "max": 1, "evo": ["feedback", "overload"],
 			"desc": func(_lv): return "빔에 닿은 적이 달아올라 빔이 끝날 때 터진다. 닿은 1초당 피해 %d, 둘레 탄을 지운다." % MELT.per},
+	]
+
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "fa01_vary", "branch": "버스트 · 변형", "cat": "atk", "name": "가변 출력", "max": 1, "excl": ["overdrive", "orbital"],
+			"desc": func(_lv): return "버스트 빔이 저속 중에는 가늘고 세지며(초당 %d), 놓으면 넓게 퍼져 탄을 더 많이 지운다(초당 %d)." % [VARY.dps[1], VARY.dps[0]]},
+		{"id": "fa01_recoil", "branch": "대시", "cat": "atk", "name": "반동 포격", "max": 2,
+			"desc": func(lv): return "아래쪽으로 뛰면 떠난 자리에서 위로 굵은 관통탄이 나간다(피해 %d)." % RECOIL.dmg[lv - 1]},
 	]
 
 func init(g, p) -> void:
@@ -178,9 +192,14 @@ func update(g, p, dt: float) -> void:
 ## 버스트: 최대 출력. 기둥 안의 탄을 계속 지운다
 func _burst_tick(g, p, dt: float) -> void:
 	p.kit.burst_t -= dt
-	_burn(g, p, 23.0, 420.0, 0.0, "burst")
+	var half: float = _burst_half(p)
+	_burn(g, p, half, 420.0 if p.up.fa01_vary <= 0 else lerpf(VARY.dps[0], VARY.dps[1], p.focus), 0.0, "burst")
 	for b in g.bul:
-		if not b.dead and b.y < p.y and abs(b.x - p.x) < 23.0 + b.b.r: g.block_bullet(b)
+		if not b.dead and b.y < p.y and abs(b.x - p.x) < half + b.b.r: g.block_bullet(b)
+
+## 버스트 기둥의 반폭 (가변 출력이면 저속에 따라 달라진다)
+func _burst_half(p) -> float:
+	return 23.0 if p.up.fa01_vary <= 0 else lerpf(VARY.half[0], VARY.half[1], p.focus)
 
 ## 추적 빔: 가까운 적 쪽으로 기운다
 func _track(g, p, dt: float) -> void:
@@ -317,6 +336,9 @@ func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.leap_n = 1
 	_leap_volley(g, p, p.dash_from, _leap_n(p))
+	if p.up.fa01_recoil > 0 and (p.dash_to - p.dash_from).normalized().y > RECOIL.down:
+		g.add_shot({"x": p.dash_from.x, "y": p.dash_from.y - 14.0, "ang": UP, "sp": RECOIL.sp, "dmg": RECOIL.dmg[p.up.fa01_recoil - 1], "r": 8.0,
+			"pen": RECOIL.pen, "life": 1.0, "sc": 2.4, "owner": p.idx, "src": "dash", "draw": k.draw_pulse})
 	if p.up.ventjump > 0 and k.beam_t <= 0.0 and k.burst_t <= 0.0: k.charge = min(1.0, k.charge + VENT.per * p.up.ventjump)
 
 func _leap_n(p) -> int:
@@ -360,7 +382,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	if k.rail_t > 0.0:
 		var rk: float = k.rail_t / RAIL.flash
 		D.beam(c, g, Vector2(k.rail_x, p.y - 16.0), UP, 560.0, RAIL.w * rk, Color(1.0, 0.86, 0.5), rk)
-	if k.burst_t > 0.0: _column(c, g, p, 46.0 * min(1.0, k.burst_t * 4.0), true)
+	if k.burst_t > 0.0: _column(c, g, p, 2.0 * _burst_half(p) * min(1.0, k.burst_t * 4.0), true)
 	elif (k.beam_t > 0.0 or k.od_t > 0.0) and p.firing:
 		for a in _beam_angles(p): _column(c, g, p, PRISM.w if p.up.prism > 0 and a != 0.0 else _width(p), false, a, _beam_tint(p))
 	if k.beam_t <= 0.0 and k.burst_t <= 0.0 and k.od_t <= 0.0: _draw_charge(c, g, p)

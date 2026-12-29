@@ -36,6 +36,11 @@ const FEAST := {"t": 5.0, "every": 0.6, "soul": 0.5, "clear_cd": 0.2, "orb": 6.0
 const HOP3 := {"r": 13.0, "dmg": 22.0}
 const HEAVY := {"r": 26.0, "pool_t": 1.5, "pool_r": 20.0, "soul": 0.03}
 const STIFF := {"still": 1.0, "cd": 6.0, "soul": 0.15}
+# ── 상점 카드 (extras)
+# 발 구르기: 혼을 SOUL_READY 이상 모아 뛰면 착지에 모두 쏟는다. 반지름 r, 더하는 피해 = dmg × 혼
+const STOMP := {"r": 36.0, "dmg": 200.0}
+# 혼불 자국: 혼 full 이상으로 쏜 큰 혼불에 맞은 적은 t 초 동안 혼불 피해 +k(단계별)
+const SCAR := {"full": 0.95, "t": 5.0, "k": [0.25, 0.4]}
 # 진화 '혼백 폭발'(넘치는 혼 + 혼 사슬): 큰 혼불 피해 k 배. 맞으면 터져 혼 조각 n 개가 다른 적을 쫓는다(한 조각 = 큰 혼불 피해 × share) (임시값)
 const SHATTER := {"k": 1.15, "n": 4, "share": 0.25, "range": 200.0}
 
@@ -81,7 +86,7 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "혼 폭발 대신 꼬마 강시 여섯이 4초 동안 적에게 폴짝폴짝 뛰어가 내려앉으며 치고 탄을 지운다."},
 		{"id": "feast", "branch": "버스트", "cat": "atk", "name": "만두 한 상", "max": 2,
 			"desc": func(lv): return "버스트 뒤 5초 동안 0.6초마다 큰 혼불이 함께 나간다." + (" 그동안 스친 탄은 혼불이 되어 적을 노린다." if lv >= 2 else "")},
-		{"id": "three_hops", "branch": "대시 · 변형", "cat": "atk", "name": "강시 뜀", "max": 1,
+		{"id": "three_hops", "branch": "대시 · 변형", "cat": "atk", "name": "강시 뜀", "max": 1, "excl": ["lingling_stomp"],
 			"desc": func(_lv): return "대시가 낮은 도약 세 번으로 바뀌고, 내려앉을 때마다 충격(%d)." % HOP3.dmg},
 		{"id": "heavy_land", "branch": "대시", "cat": "util", "name": "무거운 착지", "max": 2,
 			"desc": func(lv): return "착지 충격이 넓어지고 그 안의 적 탄을 지운다." + (" 착지 자리에 혼 웅덩이가 남아 들어온 탄을 혼으로 바꾼다." if lv >= 2 else "")},
@@ -92,10 +97,19 @@ func upgrades() -> Array:
 			"desc": func(_lv): return "큰 혼불 피해 +%d%%. 맞으면 터져 혼 조각 %d개가 다른 적을 쫓는다(조각마다 %d%%)." % [roundi((SHATTER.k - 1.0) * 100.0), SHATTER.n, roundi(SHATTER.share * 100.0)]},
 	]
 
+## 상점에서 사서 카드 구성에 끼우는 카드 (deck.gd). 수치는 임시
+func extras() -> Array:
+	return [
+		{"id": "lingling_stomp", "branch": "대시 · 변형", "cat": "atk", "name": "발 구르기", "max": 1, "excl": ["three_hops"],
+			"desc": func(_lv): return "혼을 모아 뛰면 착지에 모두 쏟는다. 충격이 넓어지고, 혼이 가득하면 피해 +%d. 큰 혼불은 나가지 않는다." % STOMP.dmg},
+		{"id": "lingling_scar", "branch": "기본", "cat": "atk", "name": "혼불 자국", "max": 2,
+			"desc": func(lv): return "혼을 가득 모은 큰 혼불에 맞은 적은 %d초 동안 혼불 피해를 %d%% 더 받는다." % [SCAR.t, roundi(SCAR.k[lv - 1] * 100.0)]},
+	]
+
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "soul": 0.0, "n": 0, "land": 0.0, "hit": {}, "kills": 0, "dumps": [], "full_t": 0.0,
 		"chains": [], "over_cd": 0.0, "horde": [], "feast": 0.0, "feast_cd": 0.0, "graze_cd": 0.0, "hop_i": 0,
-		"pools": [], "still": 0.0, "stiff_cd": 0.0, "lands": []}
+		"pools": [], "still": 0.0, "stiff_cd": 0.0, "lands": [], "scar": {}}
 	var k: Dictionary = p.kit
 	var fxs: Dictionary = p.fx
 	k.draw_orb = func(c, s): D.fx_frame(c, fxs["ling-orb"], D.loop_frame(g, fxs["ling-orb"], s.seed), s.x, s.y, s.get("sc", 1.0))
@@ -117,11 +131,14 @@ func init(g, p) -> void:
 				s.ang = -PI / 2.0 + (0.6 if nx.x > e.x else -0.6)
 				s.dmg_next = s.dmg * BOUNCE.k
 				s.on_hit = k.orb_hit2
+		if s.get("full", false): k.scar[e.id] = g.time + SCAR.t
+		elif p.up.lingling_scar > 0 and not s.get("big", false) and k.scar.get(e.id, 0.0) > g.time: s.dmg *= 1.0 + SCAR.k[p.up.lingling_scar - 1]
 	k.orb_hit2 = func(s, e):
 		k.hit[e.id] = g.time
 		if s.has("dmg_next"): s.dmg = s.dmg_next
 	k.big_hit = func(s, e):
 		k.hit[e.id] = g.time
+		if s.get("full", false): k.scar[e.id] = g.time + SCAR.t
 		# 혼백 폭발: 터지며 혼 조각이 흩어져 가까운 다른 적들을 나눠 쫓는다 (맞은 적은 건너뛴다. 다른 적이 없으면 조각도 없다)
 		if p.up.get("evo_lingling", 0) > 0:
 			g.add_fx("hit", e.x, e.y, p.fx)
@@ -179,6 +196,7 @@ func _orb(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 ## 큰 혼불 (혼 sv 만큼). 혼 소나기면 작은 혼불 여럿으로 흩뿌린다
 func _big(g, p, sv: float) -> void:
 	var k: Dictionary = p.kit
+	var full: bool = p.up.lingling_scar > 0 and sv >= SCAR.full
 	var mul: float = SLEEVE.k if p.up.sleeve > 0 else 1.0
 	var total: float = (ORB_DMG + SOUL_DMG * sv) * mul * (SHATTER.k if p.up.get("evo_lingling", 0) > 0 else 1.0)
 	if p.up.soul_rain > 0:
@@ -186,10 +204,10 @@ func _big(g, p, sv: float) -> void:
 		for i in n:
 			var o: float = (i - (n - 1) / 2.0) / max(1.0, (n - 1) / 2.0)
 			g.add_shot(_orb(g, p, p.x, p.y - 16.0, UP + o * RAIN.fan, {"sp": 300.0, "dmg": total * RAIN.k / n, "turn": 4.0, "range": 420.0,
-				"sc": 1.0 + 0.4 * min(sv, 1.0), "src": "sub", "big": true}))
+				"sc": 1.0 + 0.4 * min(sv, 1.0), "src": "sub", "big": true, "full": full}))
 		return
 	g.add_shot(_orb(g, p, p.x, p.y - 16.0, UP, {"sp": 300.0, "dmg": total, "r": 4.0 + 5.0 * sv, "sc": 1.2 + 1.3 * sv, "turn": 3.0,
-		"range": 420.0, "src": "sub", "big": true, "on_hit": k.big_hit}))
+		"range": 420.0, "src": "sub", "big": true, "full": full, "on_hit": k.big_hit}))
 
 func update(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
@@ -197,6 +215,9 @@ func update(g, p, dt: float) -> void:
 	k.full_t = max(0.0, k.full_t - dt)
 	k.feast = max(0.0, k.feast - dt)
 	k.graze_cd -= dt
+	if k.scar.size() > 40:
+		for eid in k.scar.keys():
+			if k.scar[eid] < g.time: k.scar.erase(eid)
 	var cap: float = _cap(p)
 	# 보조: 저속 중에는 쏘지 않고 혼을 모은다 (대시 중에는 모으지 않는다)
 	var gather: bool = p.focus_in and p.firing
@@ -313,7 +334,7 @@ func _update_extras(g, p, dt: float) -> void:
 func _land(g, p, at: Vector2, r: float, dmg: float) -> void:
 	var k: Dictionary = p.kit
 	if p.up.heavy_land > 0:
-		r = HEAVY.r * (0.7 if p.up.three_hops > 0 else 1.0)
+		r = max(r, HEAVY.r) * (0.7 if p.up.three_hops > 0 else 1.0)
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - at.x, b.y - at.y).length() < r + b.b.r:
 				g.dash_dodge(p, b)
@@ -373,6 +394,11 @@ func dash_tick(g, p, kk: float) -> void:
 func on_dash_end(g, p) -> void:
 	p.kit.land = 0.3
 	if p.up.three_hops > 0: _land(g, p, p.dash_to, HOP3.r, HOP3.dmg)
+	elif p.up.lingling_stomp > 0 and p.kit.soul >= SOUL_READY:
+		var sv: float = p.kit.soul
+		p.kit.soul = 0.0
+		g.add_fx("ling-blast", p.dash_to.x, p.dash_to.y, p.fx)
+		_land(g, p, p.dash_to, STOMP.r, LAND_DMG + STOMP.dmg * sv)
 	else: _land(g, p, p.dash_to, LAND_R, LAND_DMG)
 
 func draw_under(c: CanvasItem, g, p) -> void:
@@ -384,6 +410,12 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.dot(c, Rect2(q.x - 3.0, q.y - 2.0, 6, 4), Color("fff4e0"), 1.0)
 		D.dot(c, Rect2(q.x - 2.0, q.y - 3.0, 4, 1), Color("fff4e0"), 1.0)
 		D.dot(c, Rect2(q.x - 1.0, q.y - 2.0, 2, 1), Color("d8b890"), 1.0)
+	# 혼불 자국: 적 둘레를 도는 옥빛 호 (1초 남으면 깜빡인다)
+	for eid in k.scar:
+		var left: float = k.scar[eid] - g.time
+		var se = g._foe_by_id.get(eid)
+		if left <= 0.0 or se == null or se.dead or (left < 1.0 and int(g.time * 10.0) % 2 == 0): continue
+		for j in 2: D.ring(c, Vector2(se.x, se.y), se.r + 4.0, JADE, 0.7, g.time * 4.0 + j * PI, g.time * 4.0 + j * PI + 1.1, 1.5)
 	# 혼 사슬: 묶인 적 사이를 옥빛 선으로
 	for ch in k.chains:
 		var pts: Array = []
