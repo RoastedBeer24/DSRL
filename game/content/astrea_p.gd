@@ -122,7 +122,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "slot": 0, "n": 0, "ln_cd": 0.4, "cast": {}, "beams": [], "nets": [], "marks": {}, "book": {}, "hush_t": 0.0,
 		"shown": true, "lines": [], "obl": 0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_glyph = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
@@ -132,11 +132,11 @@ func init(g, p) -> void:
 			D.streak(c, tr[1], Vector2(s.x, s.y), PGOLD, 0.7 * a, 1.2 * sc)
 		var sh = fxs.get("astreap-glyph")
 		if sh: D.fx_frame(c, sh, D.loop_frame(g, sh, s.seed), s.x, s.y, 0.72 * sc, Color(1, 1, 1, a))
-		else: c.draw_circle(Vector2(s.x, s.y), 2.0 * sc, PGOLD)
+		else: c.draw_circle(Vector2(s.x, s.y), 2.0 * sc, D.tc(PGOLD))
 	k.draw_mark = func(c, s):
 		var sh = fxs.get("astreap-bookmark")
 		if sh: D.fx_rot(c, sh, D.loop_frame(g, sh, s.seed), s.ang, s.x, s.y, Color.WHITE, 0.7)
-		else: c.draw_circle(Vector2(s.x, s.y), 3.0, VIOLET)
+		else: c.draw_circle(Vector2(s.x, s.y), 3.0, D.tc(VIOLET))
 	k.draw_sheet = func(c, s):
 		var sh = fxs.get(s.fx)
 		if sh == null: return
@@ -152,7 +152,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, rev := false, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "sc": sc, "rev": rev, "mod": mod, "draw": p.kit.draw_sheet})
@@ -532,12 +532,12 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var t: float = bk.t
 	var a: float = clamp(t / 0.4, 0.0, 1.0) * clamp((bk.end - t) / 0.5, 0.0, 1.0)
 	# 서고의 밤: 남보라로 어두워지고 별이 반짝인다
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(NAVY, 0.42 * a))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(NAVY, 0.42 * a)))
 	for i in 40:
 		var x: float = fposmod(i * 67.0 + bk.seed * 13.0, C.W)
 		var y: float = fposmod(i * 113.0 + bk.seed * 7.0, C.H)
 		var tw: float = 0.4 + 0.6 * (0.5 + 0.5 * sin(g.time * (2.0 + i % 5) + i))
-		c.draw_rect(Rect2(x, y, 1, 1), Color(PGOLD if i % 4 == 0 else LAV, 0.7 * a * tw))
+		c.draw_rect(Rect2(x, y, 1, 1), D.tc(Color(PGOLD if i % 4 == 0 else LAV, 0.7 * a * tw)))
 	# 금서에서 하늘 끝으로 솟는 별빛 기둥 (책장이 넘어가는 동안)
 	if t > BOOK.open * 0.4 and t < bk.seal_at:
 		var la: float = clamp((t - BOOK.open * 0.4) / 0.3, 0.0, 1.0) * clamp((bk.seal_at - t) / 0.3, 0.0, 1.0)
@@ -554,7 +554,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		if pg.done: continue
 		var curl: float = 10.0 + 6.0 * sin(clamp((t - pg.t0) / BOOK.flip, 0.0, 1.0) * PI)
 		# 종이 면 (넘어온 곳)
-		c.draw_rect(Rect2(0, 0, C.W, max(0.0, y - curl)), Color(PAPER, 0.13 * fade))
+		c.draw_rect(Rect2(0, 0, C.W, max(0.0, y - curl)), D.tc(Color(PAPER, 0.13 * fade)))
 		# 글줄: 짧은 획들이 줄지어 있고 군데군데 빈칸
 		var ly := 14.0
 		while ly < y - curl - 4.0:
@@ -562,7 +562,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 			var row: int = int(ly / 12.0)
 			while x < C.W - 10.0:
 				var w: float = 3.0 + fposmod(x * 0.37 + row * 5.3, 6.0)
-				if fposmod(x * 0.11 + row * 1.7 + i, 5.0) > 0.7: c.draw_rect(Rect2(x, ly, w, 1), Color(VIOLET, 0.35 * fade))
+				if fposmod(x * 0.11 + row * 1.7 + i, 5.0) > 0.7: c.draw_rect(Rect2(x, ly, w, 1), D.tc(Color(VIOLET, 0.35 * fade)))
 				x += w + 3.0
 			ly += 12.0
 		# 별자리 자수: 책장마다 다른 다섯 별과 선
@@ -571,10 +571,10 @@ func draw_back(c: CanvasItem, g, p) -> void:
 			var sx: float = fposmod(j * 53.0 + i * 91.0 + bk.seed * 11.0, C.W - 60.0) + 30.0
 			var sy: float = 30.0 + fposmod(j * 71.0 + i * 37.0, 200.0)
 			if sy < y - curl - 6.0: pts.append(Vector2(sx, sy))
-		for j in range(1, pts.size()): c.draw_line(pts[j - 1], pts[j], Color(GOLD, 0.35 * fade), 1.0)
+		for j in range(1, pts.size()): c.draw_line(pts[j - 1], pts[j], D.tc(Color(GOLD, 0.35 * fade)), 1.0)
 		for q in pts:
-			c.draw_rect(Rect2(q.x - 1, q.y, 3, 1), Color(PGOLD, 0.8 * fade))
-			c.draw_rect(Rect2(q.x, q.y - 1, 1, 3), Color(PGOLD, 0.8 * fade))
+			c.draw_rect(Rect2(q.x - 1, q.y, 3, 1), D.tc(Color(PGOLD, 0.8 * fade)))
+			c.draw_rect(Rect2(q.x, q.y - 1, 1, 3), D.tc(Color(PGOLD, 0.8 * fade)))
 		# 말린 가장자리: 밝은 띠 + 흰 심지 + 아래 그림자. 한쪽으로 조금 기울어 넘어가는 느낌
 		var tilt: float = pg.dir * 10.0 * (1.0 - clamp((t - pg.t0) / BOOK.flip, 0.0, 1.0))
 		var l0 := Vector2(-4, y - curl + tilt)
@@ -582,14 +582,14 @@ func draw_back(c: CanvasItem, g, p) -> void:
 		var l1 := Vector2(-4, y + tilt)
 		var r1 := Vector2(C.W + 4, y - tilt)
 		# 말린 종이 띠: 위(종이 안쪽, 연보라)에서 아래(밝은 종이)로
-		c.draw_polygon(PackedVector2Array([l0, r0, r1, l1]), PackedColorArray([Color(LAV, 0.25), Color(LAV, 0.25), Color(PAPER, 0.7), Color(PAPER, 0.7)]))
+		c.draw_polygon(PackedVector2Array([l0, r0, r1, l1]), PackedColorArray([D.tc(Color(LAV, 0.25)), D.tc(Color(LAV, 0.25)), D.tc(Color(PAPER, 0.7)), D.tc(Color(PAPER, 0.7))]))
 		# 가장자리를 따라 흐르는 글자 반짝임
 		for j in 9:
 			var gx: float = fposmod(j * 31.0 + g.time * 90.0 * pg.dir, C.W)
 			var gy: float = lerp(l1.y, r1.y, gx / C.W) - 2.0
-			c.draw_rect(Rect2(gx, gy, 2, 1), Color(PGOLD if j % 3 == 0 else VIOLET, 0.9))
+			c.draw_rect(Rect2(gx, gy, 2, 1), D.tc(Color(PGOLD if j % 3 == 0 else VIOLET, 0.9)))
 		c.draw_line(l1, r1, Color(1, 1, 1, 0.95), 1.5)
-		c.draw_line(l0, r0, Color(LAV, 0.8), 1.0)
+		c.draw_line(l0, r0, D.tc(Color(LAV, 0.8)), 1.0)
 		c.draw_polygon(PackedVector2Array([l1, r1, r1 + Vector2(0, 10), l1 + Vector2(0, 10)]),
 			PackedColorArray([Color(NAVY, 0.45), Color(NAVY, 0.45), Color(NAVY, 0.0), Color(NAVY, 0.0)]))
 		D.streak(c, l1, r1, LAV, 0.9, 2.5)
@@ -597,12 +597,12 @@ func draw_back(c: CanvasItem, g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var hidden: bool = p.dash_t > 0.0 and g.dash_k(p) < 0.5
 	# 머리 위 초승달과 글줄 자리: 쏘는 동안 옅게
 	if p.firing and not hidden:
 		var o: Vector2 = _origin(p)
-		c.draw_arc(o + Vector2(0, -1), 3.0, PI * 0.35, PI * 1.65, 10, Color(GOLD, 0.8), 1.0, true)
+		c.draw_arc(o + Vector2(0, -1), 3.0, PI * 0.35, PI * 1.65, 10, D.tc(Color(GOLD, 0.8)), 1.0, true)
 	# 별 새김: 적 둘레에 새겨진 별 (모인 수만큼)
 	if p.up.engrave > 0:
 		var need: int = ENGRAVE.need[mini(p.up.engrave, 2) - 1]
@@ -614,7 +614,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			for i in m.n:
 				var an: float = -g.time * 1.2 + i * TAU / need
 				var q := Vector2(e.x, e.y) + Vector2(cos(an), sin(an) * 0.6) * rr
-				c.draw_rect(Rect2(q.x, q.y, 1, 1), PGOLD if i % 2 == 0 else LAV)
+				c.draw_rect(Rect2(q.x, q.y, 1, 1), D.tc(PGOLD) if i % 2 == 0 else D.tc(LAV))
 			if m.n >= need - 2: D.ring(c, Vector2(e.x, e.y), rr + 2.0, GOLD, 0.35 + 0.3 * sin(g.time * 18.0), 0.0, TAU, 1.0)
 	# 별자리 예고: 별이 박히는 동안 점선이 흘러가며 이어진다
 	if not k.cast.is_empty():
@@ -633,13 +633,13 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.streak(c, bm.a, bm.b, LAV, 0.7 * kk, w * 0.6)
 		for q in [bm.a, bm.b]:
 			var L: float = 5.0 * kk + 1.0
-			c.draw_line(q - Vector2(0, L), q + Vector2(0, L), Color(PGOLD, kk), 1.0)
-			c.draw_line(q - Vector2(L * 0.6, 0), q + Vector2(L * 0.6, 0), Color(PGOLD, kk), 1.0)
+			c.draw_line(q - Vector2(0, L), q + Vector2(0, L), D.tc(Color(PGOLD, kk)), 1.0)
+			c.draw_line(q - Vector2(L * 0.6, 0), q + Vector2(L * 0.6, 0), D.tc(Color(PGOLD, kk)), 1.0)
 	# 천구 그물: 남은 선이 숨쉬듯 빛난다
 	for nt in k.nets:
 		var na: float = clamp(nt.t / 0.3, 0.0, 1.0) * (0.55 + 0.25 * sin(g.time * 12.0))
-		c.draw_line(nt.a, nt.b, Color(VIOLET, 0.4 * na), 3.0, true)
-		c.draw_line(nt.a, nt.b, Color(LAV, 0.9 * na), 1.0, true)
+		c.draw_line(nt.a, nt.b, D.tc(Color(VIOLET, 0.4 * na)), 3.0, true)
+		c.draw_line(nt.a, nt.b, D.tc(Color(LAV, 0.9 * na)), 1.0, true)
 	# 순간이동: 흩어진 별가루가 도착점으로 흘러가고, 도착 자리에 책장 범위가 맺힌다
 	if p.dash_t > 0.0 and p.dash_kind == "teleport" and not k.shown:
 		var dk: float = clamp(g.dash_k(p) / 0.5, 0.0, 1.0)
@@ -648,7 +648,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		for i in 7:
 			var q3: float = clamp(dk * 1.3 - i * 0.05, 0.0, 1.0)
 			var mp: Vector2 = fr.lerp(to, q3) + Vector2(sin(i * 2.3 + q3 * 6.0) * 5.0, cos(i * 1.7 + q3 * 5.0) * 4.0) * (1.0 - q3)
-			c.draw_rect(Rect2(roundf(mp.x), roundf(mp.y), 1, 1), PGOLD if i % 3 == 0 else LAV)
+			c.draw_rect(Rect2(roundf(mp.x), roundf(mp.y), 1, 1), D.tc(PGOLD) if i % 3 == 0 else D.tc(LAV))
 		var lr: float = ARRIVE.r * (NEXT.r_k if p.up.nextpage > 0 else 1.0)
 		D.ring(c, to, lr * (1.0 - 0.5 * dk), VIOLET, 0.3 + 0.4 * dk, 0.0, TAU, 1.0)
 	# 금서: 머리 위에서 열리고, 책장이 넘어가는 동안 펼친 채로 떠 있다
@@ -671,5 +671,5 @@ func _dotted(c: CanvasItem, a: Vector2, b: Vector2, tm: float, k: float) -> void
 	var s: float = fposmod(tm * 40.0, 6.0)
 	while s < L:
 		var q: Vector2 = a + dir * s
-		c.draw_line(q, a + dir * min(s + 2.5, L), Color(LAV, 0.8 * k), 1.0)
+		c.draw_line(q, a + dir * min(s + 2.5, L), D.tc(Color(LAV, 0.8 * k)), 1.0)
 		s += 6.0

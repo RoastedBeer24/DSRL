@@ -96,7 +96,7 @@ func init(g, p) -> void:
 		"addr": -1, "streak": 0, "slide": 0.0, "full": false, "was_focus": false, "redo": [], "wall": {}, "boxes": [], "frost": [], "big": {},
 		"storm": 0.0, "storm_t": 0.0, "storm_cd": 0.0, "cells": [], "rolled": {}, "rolls": [], "tails": [], "frozen": false}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_snow = func(c, s):   # 크게 던지는 눈덩이는 네 배로 곱게 구운 그림(tobi-snow-big)
 		var sc: float = s.get("sc", 1.0)
 		var big: bool = sc > 1.4
@@ -120,7 +120,7 @@ func init(g, p) -> void:
 				k.redo.append(s)
 	# 던진 눈덩이: 맞은 적에게 전부, 둘레 적에게 절반
 	k.snow_hit = func(s, e):
-		g.add_fx("pop", s.x, s.y)
+		g.add_fx("pop", s.x, s.y, p.fx)
 		# 서리 눈덩이: 터진 자리에 가로로 서리 길 (서리 길 강화의 피해·감속을 그대로 쓴다)
 		if p.up.get("evo_tobi", 0) > 0:
 			k.frost.append({"a": Vector2(e.x - FROSTBALL.half, e.y), "b": Vector2(e.x + FROSTBALL.half, e.y), "t": 0.0})
@@ -212,7 +212,7 @@ func update(g, p, dt: float) -> void:
 		cr.t += age
 		_guard_circle(g, cr, 9.0)
 	k.crystals = k.crystals.filter(func(cr):
-		if cr.t >= cr.life or cr.guard <= 0: g.add_fx("hit", cr.x, cr.y)
+		if cr.t >= cr.life or cr.guard <= 0: g.add_fx("hit", cr.x, cr.y, p.fx)
 		return cr.t < cr.life and cr.guard > 0)
 	_update_wall(g, p, k, age)
 	_update_boxes(g, p, k, dt, age)
@@ -233,7 +233,7 @@ func _dump(g, p) -> void:
 	k.mom = 0.0
 	k.full = false
 	k.slide = SLIDE.t
-	g.add_fx("hit", p.x, p.y - 10.0)
+	g.add_fx("hit", p.x, p.y - 10.0, p.fx)
 	g.sfx("dash", 0.05, 0.8)
 	if p.up.snowball > 0:
 		var evo: bool = p.up.get("evo_tobi", 0) > 0
@@ -269,7 +269,7 @@ func _guard_circle(g, o: Dictionary, rad: float) -> void:
 		o.flash = 0.1
 		if o.guard <= 0: break
 
-func _update_wall(g, _p, k: Dictionary, age: float) -> void:
+func _update_wall(g, p, k: Dictionary, age: float) -> void:
 	var w: Dictionary = k.wall
 	if w.is_empty(): return
 	w.t += age
@@ -281,7 +281,7 @@ func _update_wall(g, _p, k: Dictionary, age: float) -> void:
 		w.guard -= 1
 		w.flash = 0.1
 	if w.t >= w.life or w.guard <= 0:
-		for i in 3: g.add_fx("hit", w.a.lerp(w.b, i / 2.0).x, w.a.lerp(w.b, i / 2.0).y)
+		for i in 3: g.add_fx("hit", w.a.lerp(w.b, i / 2.0).x, w.a.lerp(w.b, i / 2.0).y, p.fx)
 		k.wall = {}
 
 func _update_boxes(g, p, k: Dictionary, dt: float, age: float) -> void:
@@ -294,7 +294,7 @@ func _update_boxes(g, p, k: Dictionary, dt: float, age: float) -> void:
 		if n > 0 and (gone or Vector2(p.x - bx.x, p.y - bx.y).length() < POSTBOX.near):
 			bx.acc -= n
 			_fan(g, p, bx.x, bx.y - 8.0, n, {"dmg": LETTER_DMG * POSTBOX.dmg, "turn": 6.0, "range": 400.0, "src": "sub", "sc": 1.2})
-			g.add_fx("hit", bx.x, bx.y - 8.0)
+			g.add_fx("hit", bx.x, bx.y - 8.0, p.fx)
 	k.boxes = k.boxes.filter(func(bx): return bx.t < bx.life and bx.guard > 0)
 
 func _update_burst(g, p, k: Dictionary, dt: float) -> void:
@@ -336,7 +336,7 @@ func _update_burst(g, p, k: Dictionary, dt: float) -> void:
 				if not e.dead and Vector2(e.x - bg.x, e.y - bg.y).length() < rr + e.r: g.hurt(e, BIGBALL.pop, p.idx, "burst")
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - bg.x, b.y - bg.y).length() < rr: g.block_bullet(b)
-			g.add_fx("burst", bg.x, max(bg.y, 10.0))
+			g.add_fx("burst", bg.x, max(bg.y, 10.0), p.fx)
 			g.shake = 0.2
 			k.big = {}
 	# 우편 대방출: 둘레로 돌아가며 편지를 쏟는다 (각도는 경과 시간으로 정해 양쪽이 같다)
@@ -380,9 +380,9 @@ func _update_dash_fx(g, p, k: Dictionary, dt: float) -> void:
 			if e.dead or rl.hit.has(e.id) or Vector2(e.x - rl.x, e.y - rl.y).length() > ROLL.r + e.r: continue
 			rl.hit[e.id] = true
 			g.hurt(e, ROLL.ball_dmg, p.idx, "dash")
-			g.add_fx("hit", rl.x, rl.y)
+			g.add_fx("hit", rl.x, rl.y, p.fx)
 	k.rolls = k.rolls.filter(func(rl):
-		if rl.d >= ROLL.dist: g.add_fx("pop", rl.x, rl.y)
+		if rl.d >= ROLL.dist: g.add_fx("pop", rl.x, rl.y, p.fx)
 		return rl.d < ROLL.dist and rl.x > -10.0 and rl.x < g.W + 10.0 and rl.y > -10.0 and rl.y < g.H + 10.0)
 	# 눈보라 꼬리: 돌진한 길에 잠깐 남아 탄을 지운다. 2단계는 가라앉으며 편지가 된다
 	for tl in k.tails:
@@ -406,7 +406,7 @@ func _update_dash_fx(g, p, k: Dictionary, dt: float) -> void:
 ## 버스트: 눈사태(기본) · 큰 눈덩이 · 우편 대방출. 처음에 둘레 탄을 지우는 고리는 모두 같다.
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.35
 	k.cells.clear()
@@ -451,7 +451,7 @@ func on_dash(g, p) -> void:
 	else:
 		k.crystals.append({"x": a.x, "y": a.y - 4.0, "t": 0.0, "life": CRYSTAL_LIFE, "guard": CRYSTAL_GUARD, "flash": 0.0})
 		if k.crystals.size() > 8: k.crystals = k.crystals.slice(k.crystals.size() - 8)
-	g.add_fx("hit", a.x, a.y)
+	g.add_fx("hit", a.x, a.y, p.fx)
 	if p.up.frostpath > 0:
 		k.frost.append({"a": a, "b": b, "t": 0.0})
 		if k.frost.size() > FROST.n: k.frost.pop_front()
@@ -465,7 +465,7 @@ func dash_tick(g, p, kk: float) -> void:
 			if e.dead or k.rolled.has(e.id) or Vector2(e.x - body.x, e.y - body.y).length() > ROLL.body + e.r: continue
 			k.rolled[e.id] = true
 			g.hurt(e, ROLL.dmg, p.idx, "dash")
-			g.add_fx("hit", e.x, e.y)
+			g.add_fx("hit", e.x, e.y, p.fx)
 	var back: Vector2 = (p.dash_from - p.dash_to).normalized()
 	for i in 2:
 		var side: Vector2 = Vector2(-back.y, back.x) * g.vrng.randf_range(-7.0, 7.0)
@@ -484,12 +484,12 @@ func on_dash_end(_g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var snow: Dictionary = g.A.fx["tobi-snow"]
-	var big: Dictionary = g.A.fx["tobi-snow-big"]   # 네 배로 곱게 구운 큰 눈덩이
+	var snow: Dictionary = p.fx["tobi-snow"]
+	var big: Dictionary = p.fx["tobi-snow-big"]   # 네 배로 곱게 구운 큰 눈덩이
 	# 서리 길: 얼어붙은 띠
 	for fr in k.frost:
 		var a: float = clamp((FROST.life - fr.t) * 2.0, 0.0, 1.0)
-		c.draw_line(fr.a, fr.b, Color(ICE, 0.16 * a), FROST.w)
+		c.draw_line(fr.a, fr.b, D.tc(Color(ICE, 0.16 * a)), FROST.w)
 		D.streak(c, fr.a, fr.b, ICE, 0.35 * a, 1.0)
 	# 설원: 쌓인 눈
 	for ce in k.cells:
@@ -508,7 +508,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var a4: float = 1.0 - sp.t / 0.4
 		D.fx_frame(c, snow, sp.seed % snow.n, sp.x, sp.y, 0.5 + 0.5 * a4, Color(1, 1, 1, a4))
 	# 얼음 결정
-	var cf: Dictionary = g.A.fx["tobi-crystal"]
+	var cf: Dictionary = p.fx["tobi-crystal"]
 	for cr in k.crystals:
 		if cr.life - cr.t < 0.8 and int(g.time * 12.0) % 2 == 0: continue
 		var m := Color(1.6, 1.6, 1.6) if cr.flash > 0.0 else Color.WHITE
@@ -516,7 +516,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 얼음 벽: 결정을 줄지어 세운 벽
 	var w: Dictionary = k.wall
 	if not w.is_empty() and not (w.life - w.t < 0.8 and int(g.time * 12.0) % 2 == 0):
-		c.draw_line(w.a, w.b, Color(ICE, 0.35), WALL.w)
+		c.draw_line(w.a, w.b, D.tc(Color(ICE, 0.35)), WALL.w)
 		D.streak(c, w.a, w.b, ICE, 1.0 if w.flash > 0.0 else 0.6, 1.5)
 		var n: int = maxi(2, int(w.a.distance_to(w.b) / 14.0))
 		for i in n + 1:
@@ -526,9 +526,9 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	for bx in k.boxes:
 		if bx.life - bx.t < 0.8 and int(g.time * 12.0) % 2 == 0: continue
 		var body := Rect2(bx.x - 4.0, bx.y - 8.0, 8.0, 12.0)
-		c.draw_rect(body.grow(1.0), Color("5a1a2a"))
-		c.draw_rect(body, Color("ffffff") if bx.flash > 0.0 else MAIL)
-		c.draw_rect(Rect2(bx.x - 3.0, bx.y - 5.0, 6.0, 1.0), Color("5a1a2a"))
+		c.draw_rect(body.grow(1.0), D.tc(Color("5a1a2a")))
+		c.draw_rect(body, D.tc(Color("ffffff")) if bx.flash > 0.0 else D.tc(MAIL))
+		c.draw_rect(Rect2(bx.x - 3.0, bx.y - 5.0, 6.0, 1.0), D.tc(Color("5a1a2a")))
 		for i in int(bx.acc):
 			D.dot(c, Rect2(bx.x - 9.0 + (i % 5) * 4.0, bx.y - 13.0 - (i / 5) * 3.0, 2.0, 2.0), Color.WHITE)
 	# 눈사태 · 큰 눈덩이 · 데굴데굴: 편지 그림을 크게 굴린다
@@ -555,7 +555,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var e = g._foe_by_id[k.addr]
 		var st := Rect2(e.x - 3.0, e.y - e.r - 10.0, 6.0, 7.0)
 		c.draw_rect(st.grow(1.0), Color.WHITE)
-		c.draw_rect(st, MAIL)
+		c.draw_rect(st, D.tc(MAIL))
 		for i in mini(k.streak, ADDR.max):
 			D.dot(c, Rect2(e.x - 8.0 + i * 2.0, e.y - e.r - 13.0, 1.0, 1.0), ICE)
 	# 기세: 발밑의 하늘빛 호 (제자리 뜀박질 중이면 통통 튄다)
@@ -575,6 +575,6 @@ func draw_over(c: CanvasItem, g, p) -> void:
 		var j: int = [2, 0, 4, 1, 3][i]     # 가운데부터 양옆으로
 		var up: float = 5.0 + (j % 2) * 1.5 + (abs(sin(g.time * 16.0 + j * 1.7)) * 2.0 if full else 0.0)
 		var r := Rect2(p.x - 6.0 + j * 2.5, p.y - 5.0 - up, 3.5, 5.0)
-		c.draw_rect(r.grow(0.5), Color("3a2030"))
-		c.draw_rect(r, Color("fffaf0"))
-		c.draw_rect(Rect2(r.position + Vector2(1.0, 1.0), Vector2(1.5, 1.5)), MAIL)
+		c.draw_rect(r.grow(0.5), D.tc(Color("3a2030")))
+		c.draw_rect(r, D.tc(Color("fffaf0")))
+		c.draw_rect(Rect2(r.position + Vector2(1.0, 1.0), Vector2(1.5, 1.5)), D.tc(MAIL))

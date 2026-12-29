@@ -102,12 +102,18 @@ const SUMMON := {"gap": 4.0}
 const STORY_DELAY := 1.1
 const ZONE_TALK_DELAY := 0.9   # 구역 이름이 뜬 뒤 입장 대화까지 (임시값)
 const BANNER := {"base": 1.6, "per_char": 0.055}   # 페이즈 전환 한마디 한 줄이 떠 있는 시간: 기본 + 글자당 (임시값)
+const REACT := {"burst": 1.5}   # 보스의 반응: 버스트를 쓴 지 이만큼(초) 안에 페이즈가 넘어가면 버스트로 끝낸 것으로 친다 (임시값)
+const SKIN_BURST := {"n": 16, "t": 0.9, "r": 120.0, "a": 0.6}   # 스킨 버스트 때 흩날리는 소품: 수, 시간(초), 퍼지는 거리, 불투명도 (보기용, 임시값)
 # 코옵 (LAN, 2인)
 # 시험장 (임시값): 허수아비 체력(비율로 듣는 카드의 기준, 1구역 보스 정도)·자리·흔들림[빠르기, 폭], 재는 구간(초), 목숨,
 # 버스트를 쓴 뒤 자동으로 가득 차기까지(refill), 탄 간격·빠르기, 졸개 간격·다시 나오기까지
 const LAB := {"hp": 5000.0, "y": 130.0, "sway": [0.8, 70.0], "win": 5.0, "lives": 3, "refill": 6.0, "fan_iv": 1.6, "ring_iv": 3.4, "sp": 75.0, "mob_dx": 78.0, "mob_gap": 1.5, "loot": 8}
 ## 결과 화면 기록. step: 딜량 그래프 한 칸(초)
 const STATS := {"step": 5.0}
+# 보스 맡기 (content/duel.gd). 모두 임시값. zone 난이도(구역 번호), hp 보스 체력, time 제한 시간, skill 기술 하나가 이어지는 초, wind 이름이 뜨고 시작할 때까지,
+# cd 쓴 기술의 대기, gap 기술 사이, first·haz_first 처음 쓸 수 있을 때까지, haz 기믹 간격, third 셋째 기술이 열리는 체력 비율, fire_slow 쏘는 동안 이동 배율, shot_iv·shot_iv2 겨눈 탄 간격(평소, 기술 중), bot_react 봇이 방향을 바꾸는 간격
+const DUEL := {"lives": 3, "cards": 4, "time": 120.0, "zone": 2, "hp": 9500.0, "skill": 8.0, "wind": 0.7, "cd": 12.0, "gap": 2.0, "first": 2.0, "haz": 15.0, "haz_first": 6.0,
+	"third": 0.5, "sp": 110.0, "edge": 34.0, "fire_slow": 0.5, "shot_iv": 0.55, "shot_iv2": 1.1, "shot_sp": 128.0, "bot_react": 0.12}
 const COOP := {"players": 2, "lives": 3, "foe_hp": 1.7, "boss_hp": 1.8, "reject_lock": 60.0,
 	"port": 47270, "beacon_port": 47271, "snap_hz": 30.0}
 const SFX_VOL := {"pop": 0.3, "danger": 0.6, "hurt": 0.7, "burst": 0.7, "boom": 0.7, "select": 0.4, "powerup": 0.5, "warn": 0.6, "clear": 0.6, "ready": 0.45, "dash": 0.5, "shift": 0.7, "timestop": 0.8, "timeresume": 0.75, "tick": 0.45, "cutin": 0.6,

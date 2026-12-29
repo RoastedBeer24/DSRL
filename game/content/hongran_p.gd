@@ -119,7 +119,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "big_cd": 0.15, "side": 1.0, "n": 0, "thrown": 0, "sum_cd": FIRE_K.first, "fires": [], "fid": 0, "burn": {},
 		"hx": {}, "twin_t": 0.0, "twin_cd": 0.0, "got": 0, "club_t": 0.0, "dash_on": false}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 엽전: 돌며 날아가고, 지나온 길에 짧은 금빛 줄
 	k.draw_coin = func(c, s):
 		var sc: float = s.get("sc", 1.0)
@@ -160,7 +160,7 @@ func _sfx(g, n: String, gap := 0.05, vol := 1.0) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE, rot := 0.0) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "sc": sc, "mod": mod, "rot": rot, "draw": p.kit.draw_sheet})
@@ -518,7 +518,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	if hx.is_empty(): return
 	var t: float = hx.t
 	var a: float = clamp(t / 0.25, 0.0, 1.0) * clamp((hx.end - t) / 0.5, 0.0, 1.0)
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.09, 0.01, 0.06, 0.34 * a))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(0.09, 0.01, 0.06, 0.34 * a)))
 	var pp: Vector2 = Vector2(p.x, p.y) + D.off
 	var jp: Vector2 = _jack_pos(hx) + D.off
 	D.glow.append(func(c2: CanvasItem):
@@ -541,16 +541,16 @@ func _smoke_ring(c: CanvasItem, g, pos: Vector2, r: float, k: float) -> void:
 		var a: float = i * TAU / n
 		pts.append(pos + Vector2.from_angle(a) * (r + 3.0 * sin(a * 9.0 + g.time * 7.0)))
 		pts2.append(pos + Vector2.from_angle(a) * (r * 0.93 + 2.0 * sin(a * 7.0 - g.time * 9.0)))
-	c.draw_polyline(pts2, Color(RED, 0.55 * k), 3.0, true)
-	c.draw_polyline(pts, Color(GOLD, 0.85 * k), 2.0, true)
-	c.draw_polyline(pts, Color(PALEG, k), 1.0, true)
+	c.draw_polyline(pts2, D.tc(Color(RED, 0.55 * k)), 3.0, true)
+	c.draw_polyline(pts, D.tc(Color(GOLD, 0.85 * k)), 2.0, true)
+	c.draw_polyline(pts, D.tc(Color(PALEG, k)), 1.0, true)
 	# 연기 방울: 고리 둘레의 둥근 김
 	var m: int = clampi(int(r / 9.0), 8, 60)
 	for i in m:
 		var a2: float = i * TAU / m + g.time * 0.6
 		var q: Vector2 = pos + Vector2.from_angle(a2) * (r - 4.0)
 		var rad: float = 2.5 + 1.5 * sin(i * 1.7 + g.time * 5.0)
-		c.draw_circle(q, rad, Color(1.0, 0.75, 0.55, 0.22 * k))
+		c.draw_circle(q, rad, D.tc(Color(1.0, 0.75, 0.55, 0.22 * k)))
 	var gp := PackedVector2Array()
 	for q2 in pts: gp.append(q2 + D.off)
 	var gc := Color(GOLD.r * 0.35 * k, GOLD.g * 0.3 * k, GOLD.b * 0.15 * k)
@@ -560,7 +560,7 @@ func _smoke_ring(c: CanvasItem, g, pos: Vector2, r: float, k: float) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 불똥: 불이 붙은 적 위의 작은 도깨비불
 	if p.up.spark > 0:
 		var ff: Dictionary = fxs["hongranp-fire"]
@@ -610,7 +610,7 @@ func _draw_hex(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var hx: Dictionary = k.hx
 	if hx.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var cs: Dictionary = fxs["hongranp-coin"]
 	var jp: Vector2 = _jack_pos(hx)
 	for cn in hx.coins:

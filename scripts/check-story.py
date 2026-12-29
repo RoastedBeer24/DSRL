@@ -96,7 +96,7 @@ def main():
     files = sorted(glob.glob(os.path.join(STORY, "*.json")))
     for path in files:
         cid = os.path.basename(path)[:-5]
-        if cid == "voices" or (want and cid not in want):
+        if cid in ("voices", "reacts") or (want and cid not in want):
             continue
         try:
             doc = json.load(open(path, encoding="utf-8"))
@@ -216,6 +216,26 @@ def main():
                     downs = {c for i, c in enumerate(conds) if k >> i & 1}
                     n = sum(len(s["lines"]) for s in scenes if set(s.get("when", [])) <= downs and not set(s.get("unless", [])) & downs)
                     if not 25 <= n <= 50: print(f"[{cid}/_endings/{last}] {'·'.join(sorted(downs)) or '아무도 안 만난'} 판: {n}줄 (권장 25~50)"); warn += 1
+    # 싸움 중 보스의 반응 (reacts.json): 구역·최종·히든 보스 전부, 상황 셋, 30자까지
+    if not want:
+        rx = json.load(open(os.path.join(STORY, "reacts.json"), encoding="utf-8"))
+        if set(rx) != BOSSES: print(f"[reacts] 보스 다름 {sorted(set(rx) ^ BOSSES)}"); bad += 1
+        seen = {}
+        for bid, whos in rx.items():
+            if "_" not in whos: print(f"[reacts/{bid}] 모르는 사이의 말이 없음"); bad += 1
+            for who, ls in whos.items():
+                tag = f"reacts/{bid}/{who}"
+                if who != "_" and who not in IDS["chars"]: print(f"[{tag}] 없는 캐릭터"); bad += 1
+                if set(ls) != {"clean", "last", "burst"}: print(f"[{tag}] 상황 다름 {sorted(ls)}"); bad += 1
+                for k, l in ls.items():
+                    if l["face"] not in boss_faces(bid): print(f"[{tag}/{k}] 없는 표정 {l['face']}"); bad += 1
+                    if len(l["text"]) > 30: print(f"[{tag}/{k}] 긴 줄 {len(l['text'])}자: {l['text']}"); warn += 1
+                    if l["text"] in seen: print(f"[{tag}/{k}] {seen[l['text']]} 와 같은 말: {l['text']}"); warn += 1
+                    seen[l["text"]] = tag
+                    m = NUM.search(l["text"])
+                    if m: print(f"[{tag}/{k}] 한글 숫자 '{m[0].strip()}': {l['text']}"); warn += 1
+                    for b2, r2, why in BANNED:
+                        if b2 in (None, bid) and r2.search(l["text"]): print(f"[{tag}/{k}] {why}: {l['text']}"); warn += 1
     print(f"오류 {bad}, 경고 {warn}")
     sys.exit(1 if bad else 0)
 

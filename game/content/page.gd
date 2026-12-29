@@ -88,15 +88,15 @@ func init(g, p) -> void:
 		"planes": [], "inks": [], "quills": [], "letters": {}, "qcd": {}, "turn": 0.0, "turn_i": 0, "sweeps": [], "stars": [], "star_t": 0.0,
 		"cleared": 0, "bursting": false, "hop": {}}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_quill = func(c, s): D.fx_rot(c, fxs["page-quill"], D.loop_frame(g, fxs["page-quill"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_plane = func(c, s):
 		var a: float = s.ang
 		var tip := Vector2(s.x, s.y) + Vector2(cos(a), sin(a)) * 5.0
 		var l := Vector2(s.x, s.y) + Vector2(cos(a + 2.5), sin(a + 2.5)) * 5.0
 		var r := Vector2(s.x, s.y) + Vector2(cos(a - 2.5), sin(a - 2.5)) * 5.0
-		c.draw_colored_polygon(PackedVector2Array([tip + D.off, l + D.off, Vector2(s.x, s.y) + D.off, r + D.off]), PAPER)
-		c.draw_line(Vector2(s.x, s.y) + D.off, tip + D.off, INK, 1.0)
+		c.draw_colored_polygon(PackedVector2Array([tip + D.off, l + D.off, Vector2(s.x, s.y) + D.off, r + D.off]), D.tc(PAPER))
+		c.draw_line(Vector2(s.x, s.y) + D.off, tip + D.off, D.tc(INK), 1.0)
 	k.quill_hit = func(s, e):
 		if s.has("ink_t"): k.inks.append({"a": Vector2(s.lx, s.ly), "b": Vector2(e.x, e.y), "t": INKL.t})
 		if s.has("carry") and s.carry.pop < 0.0:
@@ -109,7 +109,7 @@ func init(g, p) -> void:
 			var n: int = k.letters.get(e.id, 0) + 1
 			if n >= SENT.n:
 				n = 0
-				g.add_fx("talisman-hit", e.x, e.y)
+				g.add_fx("talisman-hit", e.x, e.y, p.fx)
 				for f in g.foes:
 					if not f.dead and Vector2(f.x - e.x, f.y - e.y).length() < SENT.r + f.r: g.hurt(f, SENT.dmg, p.idx, "main")
 				# 진화 퇴고: 완성된 문장 자리에 덫을 하나 써 둔다 (그 자리에 머문다)
@@ -171,7 +171,7 @@ func _pop(g, p, gl: Dictionary, mul := 1.0) -> void:
 			if e.boss: g.slow(e, QUEST.t, QUEST.boss_slow)
 			else: g.stun(e, QUEST.t)
 			g.vuln(e, QUEST.t, QUEST.vuln)
-	if g.fx.size() < 60: g.add_fx("talisman-hit", gl.x, gl.y)
+	if g.fx.size() < 60: g.add_fx("talisman-hit", gl.x, gl.y, p.fx)
 	# 표제어·3겹 덫: 둘레에 머무는 작은 덫 셋
 	if gl.get("head", false) or (p.up.overwrite >= 2 and layer >= OVER.max):
 		var sd: float = gl.get("dmg", GLYPH_DMG) * OVER.small if not gl.get("head", false) else HEAD.small
@@ -378,7 +378,7 @@ func _storm_r(p) -> float:
 ## 버스트: 책 폭풍. 책장이 페이지를 둘러싸고 휘몰아친다. 끝나면 깃펜이 사방으로 흩어진다. (변형: 책장 넘기기, 별자리 색인)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.3
 	k.cleared = 0
@@ -419,7 +419,7 @@ func dash_target(_g, p, to: Vector2) -> Vector2:
 ## 대시: 별빛 순간이동. 떠나는 자리에 반짝임 (도착점의 반짝임은 나타나는 순간 dash_tick 에서)
 func on_dash(g, p) -> void:
 	p.kit.arrived = false
-	g.add_fx("page-blink", p.dash_from.x, p.dash_from.y)
+	g.add_fx("page-blink", p.dash_from.x, p.dash_from.y, p.fx)
 	if p.up.sparkle > 0: _spark(g, p, p.dash_from, false)
 	if p.up.glyphhop <= 0: _bookmark(p)
 
@@ -457,7 +457,7 @@ func _spark(g, p, at: Vector2, hit: bool) -> void:
 func dash_tick(g, p, k: float) -> void:
 	if k >= 0.5 and not p.kit.arrived:
 		p.kit.arrived = true
-		g.add_fx("page-blink", p.dash_to.x, p.dash_to.y)
+		g.add_fx("page-blink", p.dash_to.x, p.dash_to.y, p.fx)
 		var hop: Dictionary = p.kit.hop
 		if not hop.is_empty() and hop.pop < 0.0: _pop(g, p, hop, HOP.k)
 		p.kit.hop = {}
@@ -483,7 +483,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.streak(c, gl.mv.a.lerp(at, 0.55), at, INK, 0.8, 2.0)
 		if rb != null: D.streak(c, rb, at, Color("ffe9a0"), 0.7, 1.0)
 		rb = at
-	var gf: Dictionary = g.A.fx["page-glyph"]
+	var gf: Dictionary = p.fx["page-glyph"]
 	for gl in k.glyphs:
 		var sc: float = gl.get("sc", 1.0) * pow(1.2, gl.get("layer", 1) - 1)
 		if gl.pop >= 0.0:
@@ -502,15 +502,15 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var w: float = 16.0
 		var x0: float = roundf(e.x - w / 2.0)
 		var y0: float = roundf(e.y - e.r - 6.0)
-		c.draw_rect(Rect2(x0, y0, w, 2), Color(0.1, 0.08, 0.2, 0.6))
-		c.draw_rect(Rect2(x0, y0, w * k.letters[id] / float(SENT.n), 2), Color(INK, 0.9))
+		c.draw_rect(Rect2(x0, y0, w, 2), D.tc(Color(0.1, 0.08, 0.2, 0.6)))
+		c.draw_rect(Rect2(x0, y0, w * k.letters[id] / float(SENT.n), 2), D.tc(Color(INK, 0.9)))
 	# 물음표
 	for id in k.qcd:
 		var e2 = g._foe_by_id.get(id)
 		if e2 and not e2.dead and g.time < k.qcd[id] - QUEST.again:
 			var q2 := Vector2(roundf(e2.x), roundf(e2.y - e2.r - 9.0))
-			c.draw_rect(Rect2(q2.x - 1, q2.y, 3, 1), PAPER); c.draw_rect(Rect2(q2.x + 1, q2.y + 1, 1, 1), PAPER)
-			c.draw_rect(Rect2(q2.x, q2.y + 2, 1, 1), PAPER); c.draw_rect(Rect2(q2.x, q2.y + 4, 1, 1), PAPER)
+			c.draw_rect(Rect2(q2.x - 1, q2.y, 3, 1), D.tc(PAPER)); c.draw_rect(Rect2(q2.x + 1, q2.y + 1, 1, 1), D.tc(PAPER))
+			c.draw_rect(Rect2(q2.x, q2.y + 2, 1, 1), D.tc(PAPER)); c.draw_rect(Rect2(q2.x, q2.y + 4, 1, 1), D.tc(PAPER))
 	# 책장 넘기기: 큰 책장이 반원을 쓴다
 	for sw in k.sweeps:
 		var u: float = clamp(sw.t / TURN.sweep, 0.0, 1.0)
@@ -549,8 +549,8 @@ func draw_under(c: CanvasItem, g, p) -> void:
 				D.streak(c, back, q, INK, 0.55 * a0, 1.0)
 				var flap: float = sin(g.time * 14.0 + i) * 0.5 + 0.5
 				c.draw_set_transform(q + D.off, a + PI / 2.0, Vector2(1.0, 0.45 + 0.55 * flap))
-				c.draw_rect(Rect2(-5, -3.5, 10, 7), Color(INK.darkened(0.4), a0))
-				c.draw_rect(Rect2(-4, -2.5, 8, 5), Color(PAPER, a0))
-				c.draw_line(Vector2(-3, -1), Vector2(3, -1), Color(INK, 0.8 * a0), 1.0)
-				c.draw_line(Vector2(-3, 1), Vector2(2, 1), Color(INK, 0.8 * a0), 1.0)
+				c.draw_rect(Rect2(-5, -3.5, 10, 7), D.tc(Color(INK.darkened(0.4), a0)))
+				c.draw_rect(Rect2(-4, -2.5, 8, 5), D.tc(Color(PAPER, a0)))
+				c.draw_line(Vector2(-3, -1), Vector2(3, -1), D.tc(Color(INK, 0.8 * a0)), 1.0)
+				c.draw_line(Vector2(-3, 1), Vector2(2, 1), D.tc(Color(INK, 0.8 * a0)), 1.0)
 				c.draw_set_transform(D.off, 0.0, Vector2.ONE)

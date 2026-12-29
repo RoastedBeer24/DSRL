@@ -96,7 +96,7 @@ func init(g, p) -> void:
 		"marks": {}, "frenzy": 0.0, "catch_cd": 0.0, "held": 0, "steal_t": 0.0, "steal_n": 0, "mirage": 0.0, "decoys": [],
 		"pit": {}, "plunder_t": 0.0, "plunder_n": 0, "chain": 0, "trails": [], "hold": false, "db": []}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_blade = func(c, s): D.fx_frame(c, fxs["saha-blade"], D.loop_frame(g, fxs["saha-blade"], s.seed), s.x, s.y, s.get("sc", 1.0))
 	k.draw_dagger = func(c, s):
 		D.fx_rot(c, fxs["saha-dagger"], D.loop_frame(g, fxs["saha-dagger"], s.seed), s.ang, s.x, s.y, s.get("mod", Color.WHITE), s.get("sc", 1.0))
@@ -115,7 +115,7 @@ func init(g, p) -> void:
 				m.n = 0
 				var dance: bool = p.up.get("evo_saha", 0) > 0
 				g.hurt(e, MARK.dmg * (DANCE.k if dance else 1.0), p.idx, "main")
-				g.add_fx("hit", e.x, e.y)
+				g.add_fx("hit", e.x, e.y, p.fx)
 				if g.auth: g.score += MARK.coin
 				if dance: _dance_blade(g, p, e)
 			k.marks[e.id] = m
@@ -328,7 +328,7 @@ func _catch(g, p) -> void:
 	if p.up.catch_throw >= 2:
 		for b in g.bul:
 			if not b.dead and Vector2(b.x - p.x, b.y - p.y).length() < CATCH.r + b.b.r: g.block_bullet(b)
-		g.add_fx("hit", p.x, p.y - 6.0)
+		g.add_fx("hit", p.x, p.y - 6.0, p.fx)
 
 func _update_burst(g, p, dt: float) -> void:
 	var k: Dictionary = p.kit
@@ -417,7 +417,7 @@ func burst(g, p) -> void:
 		if p.up.plunder >= 2:
 			k.plunder_n = n
 			k.plunder_t = 3.0 * p.mods.bdur
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.4)
 	g.shake = 0.3
 	if p.up.mirage > 0:
@@ -463,7 +463,7 @@ func dash_tick(g, p, k: float) -> void:
 	while kit.sand_n < mini(want, 5):
 		kit.sand_n += 1
 		var q: Vector2 = p.dash_from.lerp(p.dash_to, (kit.sand_n - 0.5) / 5.0)
-		g.add_fx("saha-sand", q.x, q.y)
+		g.add_fx("saha-sand", q.x, q.y, p.fx)
 	var bl: bool = _blading(kit)
 	if bl:
 		for b in g.bul:
@@ -496,7 +496,7 @@ func on_dash_end(g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var tw: Dictionary = g.A.fx["saha-tornado"]
+	var tw: Dictionary = p.fx["saha-tornado"]
 	var st_t: float = k.get("storm_t", 3.0)
 	for st in k.storms:
 		var a: float = clamp(st.t * 4.0, 0.0, 1.0) * clamp((st_t - st.t) * 2.0, 0.0, 1.0)
@@ -510,7 +510,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 			D.ring(c, Vector2(pit.x, pit.y), PIT.r * (0.4 + 0.3 * j), Color("ffc24a"), 0.6 * a2, a0, a0 + 2.4, 2.0)
 		D.ring(c, Vector2(pit.x, pit.y), PIT.r, Color("c89040"), 0.5 * a2, 0.0, TAU, 1.0)
 	# 모래 발자국
-	var sd: Dictionary = g.A.fx["saha-sand"]
+	var sd: Dictionary = p.fx["saha-sand"]
 	for tr in k.trails:
 		for j in 4:
 			var q: Vector2 = tr.a.lerp(tr.b, (j + 0.5) / 4.0)
@@ -528,10 +528,10 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		for dc in k.decoys:
 			var wob: float = roundf(sin(g.time * 9.0 + dc.x) * 1.0)
 			var a: float = 0.45 * clamp(k.mirage * 2.0, 0.0, 1.0)
-			c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, dc.x + wob, dc.y), src, Color(1.0, 0.85, 0.45, a))
+			c.draw_texture_rect_region(sheet.tex, g.A.char_dst(sheet, dc.x + wob, dc.y), src, D.tc(Color(1.0, 0.85, 0.45, a)))
 	# 저속 중: 두 손에 쥔 칼날. 다음 돌진이 칼날 돌진이라는 표시
 	if k.hold and k.db.is_empty():
-		var bs: Dictionary = g.A.fx["saha-blade"]
+		var bs: Dictionary = p.fx["saha-blade"]
 		for sg in [-1.0, 1.0]: D.fx_frame(c, bs, D.loop_frame(g, bs, 0 if sg < 0.0 else 3), p.x + sg * 15.0, p.y + 1.0, 0.9, Color(1, 1, 1, 1.0 if k.blades.is_empty() else 0.45))
 	# 칼날 돌진이 베는 자리
 	if _blading(k):

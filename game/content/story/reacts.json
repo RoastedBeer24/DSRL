@@ -1,0 +1,734 @@
+{
+ "kuroha": {
+  "_": {
+   "clean": {"face": "smirk", "text": "한 대도 안 맞아? 기분 나쁘네."},
+   "last": {"face": "angry", "text": "그만해. 그러다 진짜 죽어."},
+   "burst": {"face": "base", "text": "그런 걸 숨기고 있었어?"}
+  },
+  "kohaku": {
+   "clean": {"face": "smirk", "text": "한 대도 안 맞네. 나 없이도 잘하잖아."},
+   "last": {"face": "angry", "text": "코하쿠. 제발 그만하고 돌아가."},
+   "burst": {"face": "base", "text": "그거, 스승이 가르쳐 줬어?"}
+  },
+  "kuroha": {
+   "clean": {"face": "base", "text": "피하는 것까지 따라 해?"},
+   "last": {"face": "angry", "text": "그 얼굴로 쓰러지지 마. 보기 싫어."},
+   "burst": {"face": "smirk", "text": "둔갑으로 거기까지 돼?"}
+  }
+ },
+ "tsuzura": {
+  "_": {
+   "clean": {"face": "laugh", "text": "실 한 올 안 걸리는구나. 대단하네."},
+   "last": {"face": "base", "text": "아가, 서 있는 것도 힘들잖니."},
+   "burst": {"face": "base", "text": "내 실을 한 번에 다 끊다니."}
+  },
+  "kohaku": {
+   "clean": {"face": "laugh", "text": "하나도 안 걸렸네. 가르친 보람이 있구나."},
+   "last": {"face": "angry", "text": "코하쿠, 이제 앉으렴. 부탁이야."},
+   "burst": {"face": "base", "text": "다 컸구나. 그래도 못 보낸단다."}
+  },
+  "kuroha": {
+   "clean": {"face": "laugh", "text": "이번엔 끊지도 않고 빠지는구나."},
+   "last": {"face": "angry", "text": "쿠로하, 또 그 꼴로 버티는 거니."},
+   "burst": {"face": "base", "text": "숨 좀 쉬렴. 한 번에 다 쏟지 말고."}
+  }
+ },
+ "noel": {
+  "_": {
+   "clean": {"face": "grin", "text": "우와, 하나도 안 맞네? 비결이 뭐야~"},
+   "last": {"face": "base", "text": "저기, 진짜 괜찮아? 많이 아파 보여."},
+   "burst": {"face": "grin", "text": "방금 그거 뭐야! 한 번만 더 보여 줘!"}
+  },
+  "celes": {
+   "clean": {"face": "grin", "text": "수석은 피하는 것도 교과서네!"},
+   "last": {"face": "cry", "text": "셀레스, 그만하자. 나 좀 무서워."},
+   "burst": {"face": "grin", "text": "너 그거 학원에선 안 썼잖아!"}
+  },
+  "noel": {
+   "clean": {"face": "grin", "text": "나 이렇게 잘 피했어? 좀 멋있다!"},
+   "last": {"face": "base", "text": "내가 다친 걸 보니까 기분 이상해."},
+   "burst": {"face": "grin", "text": "그거 나도 하려고 했는데!"}
+  }
+ },
+ "mirabel": {
+  "_": {
+   "clean": {"face": "smirk", "text": "빈틈이 없네. 어디서 배웠지?"},
+   "last": {"face": "base", "text": "그 몸으로 더 할 생각이야?"},
+   "burst": {"face": "base", "text": "요란하지만, 인정하지."}
+  },
+  "celes": {
+   "clean": {"face": "smirk", "text": "셀레, 한 번도 안 맞았구나. 잘했어."},
+   "last": {"face": "angry", "text": "셀레스, 거기까지 해. 더 다치잖니."},
+   "burst": {"face": "base", "text": "그 기술, 몸에 무리가 갈 텐데."}
+  },
+  "noel": {
+   "clean": {"face": "base", "text": "문제아가 언제 이렇게 침착해졌지."},
+   "last": {"face": "angry", "text": "노엘, 그만해. 정말로 쓰러져."},
+   "burst": {"face": "smirk", "text": "수업 때도 그렇게 좀 하지 그랬어."}
+  },
+  "astrea": {
+   "clean": {"face": "smirk", "text": "역시 선생님이세요. 하나도 안 닿네요."},
+   "last": {"face": "angry", "text": "선생님, 이제 그만하세요. 제발요."},
+   "burst": {"face": "base", "text": "그 마법은 저한테 안 가르쳐 주셨죠."}
+  }
+ },
+ "fa00": {
+  "_": {
+   "clean": {"face": "base", "text": "명중 0건. 사격 보정을 다시 실시합니다."},
+   "last": {"face": "base", "text": "생존 가능성 낮음. 후퇴를 권고합니다."},
+   "burst": {"face": "damaged", "text": "출력 급상승. 계산에 없던 수치입니다."}
+  },
+  "fa01": {
+   "clean": {"face": "base", "text": "전탄 회피 확인. 잘했습니다, 01."},
+   "last": {"face": "damaged", "text": "01, 정지하십시오. 더는 쏠 수 없습니다."},
+   "burst": {"face": "base", "text": "01. 그 출력은 기체가 못 견딥니다."}
+  },
+  "cyan": {
+   "clean": {"face": "base", "text": "관제사의 회피 능력을 상향 조정합니다."},
+   "last": {"face": "base", "text": "관제사, 호흡이 불안정합니다. 쉬십시오."},
+   "burst": {"face": "damaged", "text": "화면이 전부 꺼졌습니다. 관제사입니까."}
+  },
+  "fa00": {
+   "clean": {"face": "base", "text": "회피 기록이 본 기체와 같습니다."},
+   "last": {"face": "damaged", "text": "손상 경고음까지 같습니다. 불쾌합니다."},
+   "burst": {"face": "base", "text": "동일 출력 확인. 위장으로는 불가능합니다."}
+  }
+ },
+ "cyan": {
+  "_": {
+   "clean": {"face": "flustered", "text": "하나도 안 맞잖아? 너 뭐 켰지?"},
+   "last": {"face": "smug", "text": "빨간불 들어왔네~ 그만둘래, 허접?"},
+   "burst": {"face": "flustered", "text": "잠깐, 그건 반칙이지!"}
+  },
+  "fa00": {
+   "clean": {"face": "flustered", "text": "뭐야, 00 로그엔 이런 거 없었는데!"},
+   "last": {"face": "base", "text": "00, 그만해. 그러다 진짜 꺼져."},
+   "burst": {"face": "smug", "text": "와, 00도 화끈하게 쏠 줄 아네?"}
+  },
+  "fa01": {
+   "clean": {"face": "flustered", "text": "01 언니, 왜 하나도 안 맞아?"},
+   "last": {"face": "base", "text": "언니, 그만해. 두 번은 못 보겠어."},
+   "burst": {"face": "flustered", "text": "그 몸으로 그걸 쐈어? 제정신이야?"}
+  },
+  "cyan": {
+   "clean": {"face": "smug", "text": "역시 나. 피하는 것도 완벽하네."},
+   "last": {"face": "base", "text": "너 지금 허세 부리지? 나도 알아, 그거."},
+   "burst": {"face": "flustered", "text": "내 비장의 수를 네가 왜 먼저 써!"}
+  }
+ },
+ "lyra": {
+  "_": {
+   "clean": {"face": "smile", "text": "몸이 가볍네요! 춤추는 것 같아요."},
+   "last": {"face": "sad", "text": "그만 움직여요. 앉아서 들어도 돼요."},
+   "burst": {"face": "base", "text": "와, 방금 그거 무대 효과 같아요!"}
+  },
+  "marin": {
+   "clean": {"face": "smile", "text": "마린, 하나도 안 맞았네. 역시."},
+   "last": {"face": "sad", "text": "마린, 그러다 쓰러져. 제발 앉아."},
+   "burst": {"face": "base", "text": "마린이 그렇게 크게 움직이는 거 처음 봐."}
+  },
+  "lyra": {
+   "clean": {"face": "base", "text": "다음 걸음까지 나랑 똑같아."},
+   "last": {"face": "sad", "text": "나도 지금 저런 얼굴이야?"},
+   "burst": {"face": "base", "text": "그거, 마지막 곡에 쓰려던 건데."}
+  }
+ },
+ "scarlet": {
+  "_": {
+   "clean": {"face": "smirk", "text": "날랜데. 내 배에 탈 생각 없나?"},
+   "last": {"face": "base", "text": "그 꼴로 버텨 봐야 가라앉을 뿐이지."},
+   "burst": {"face": "angry", "text": "갑판까지 흔들렸군. 제법이야."}
+  },
+  "lyra": {
+   "clean": {"face": "smirk", "text": "가수가 발도 빠르군. 더 탐나는데."},
+   "last": {"face": "base", "text": "그만 서 있어. 목까지 상하면 곤란해."},
+   "burst": {"face": "angry", "text": "그 목소리에 그런 힘도 있었나."}
+  },
+  "marin": {
+   "clean": {"face": "smirk", "text": "꼬마 기사가 물고기보다 잘 피하는군."},
+   "last": {"face": "base", "text": "문지기가 먼저 쓰러지게 생겼군."},
+   "burst": {"face": "angry", "text": "묵직하군. 뱃전이 다 울렸어."}
+  }
+ },
+ "elise": {
+  "_": {
+   "clean": {"face": "flustered", "text": "명중률이 0이라고? 계산이 틀렸나!"},
+   "last": {"face": "base", "text": "너 지금 한계지? 억지로 버티지 마!"},
+   "burst": {"face": "smug", "text": "그 출력 뭐야! 나중에 꼭 분석해야지!"}
+  },
+  "neji": {
+   "clean": {"face": "smug", "text": "하나도 안 맞네! 역시 내 작품이군!"},
+   "last": {"face": "flustered", "text": "네지, 그만! 태엽이 다 풀리겠어!"},
+   "burst": {"face": "base", "text": "그렇게 세게 만든 적은 없는데!"}
+  },
+  "rivetta": {
+   "clean": {"face": "flustered", "text": "리베타, 그 각도로 꺾으면 날개 부러져!"},
+   "last": {"face": "flustered", "text": "리베타, 내려! 엔진이 못 버텨!"},
+   "burst": {"face": "smug", "text": "그 엔진에서 그 출력이 나온다고?"}
+  },
+  "elise": {
+   "clean": {"face": "smug", "text": "피하는 계산까지 똑같은 모양이군!"},
+   "last": {"face": "flustered", "text": "무릎 떨리는 거 다 보여! 나도 그러니까!"},
+   "burst": {"face": "flustered", "text": "그 장치, 나는 아직 설계도만 그렸는데!"}
+  }
+ },
+ "rivetta": {
+  "_": {
+   "clean": {"face": "grin", "text": "한 발도 안 맞았어? 너 후보 자격 있다!"},
+   "last": {"face": "base", "text": "너 휘청거린다! 이제 그만 내려가!"},
+   "burst": {"face": "flustered", "text": "우왓, 방금 건 진짜 떨어질 뻔했어!"}
+  },
+  "elise": {
+   "clean": {"face": "grin", "text": "박사, 언제 그렇게 몸이 가벼워졌어?"},
+   "last": {"face": "flustered", "text": "박사, 그만해! 너 싸움꾼 아니잖아!"},
+   "burst": {"face": "grin", "text": "또 이상한 거 만들었지, 박사!"}
+  },
+  "saha": {
+   "clean": {"face": "grin", "text": "비행기는 못 타면서 이건 잘 피하네!"},
+   "last": {"face": "base", "text": "사하, 그만 앉아! 얼굴이 말이 아니야."},
+   "burst": {"face": "flustered", "text": "그런 게 있으면 미리 말을 하지!"}
+  },
+  "rivetta": {
+   "clean": {"face": "grin", "text": "한 발도 못 맞히겠네! 너 뭐야!"},
+   "last": {"face": "base", "text": "야, 떨어질 거면 안전하게 떨어져!"},
+   "burst": {"face": "flustered", "text": "그 타이밍, 내가 노리던 거잖아!"}
+  }
+ },
+ "valerie": {
+  "_": {
+   "clean": {"face": "smile", "text": "피해가 없으시군요. 훌륭합니다."},
+   "last": {"face": "resolute", "text": "더는 위험합니다. 여기서 멈추십시오."},
+   "burst": {"face": "flustered", "text": "방금 그것은 신고하신 무장입니까?"}
+  },
+  "rivetta": {
+   "clean": {"face": "smile", "text": "둘리틀 대장, 한 발도 안 맞으셨습니까."},
+   "last": {"face": "resolute", "text": "둘리틀 대장, 착륙하십시오. 명령입니다."},
+   "burst": {"face": "flustered", "text": "그건 출격 허가서에 없던 무장입니다!"}
+  }
+ },
+ "shiori": {
+  "_": {
+   "clean": {"face": "base", "text": "스치지도 않는군. 산 자치고는 빠르다."},
+   "last": {"face": "soft", "text": "명부에 네 이름을 적고 싶지 않다."},
+   "burst": {"face": "angry", "text": "그 힘을 여기서 다 쓸 셈인가."}
+  },
+  "lingling": {
+   "clean": {"face": "base", "text": "링링, 언제 그렇게 빨라졌지."},
+   "last": {"face": "soft", "text": "링링, 더 맞지 마라. 부탁이다."},
+   "burst": {"face": "angry", "text": "링링, 힘을 다 쓰면 쓰러진다."}
+  },
+  "sangje": {
+   "clean": {"face": "base", "text": "역시 상제님이십니다. 닿지를 않습니다."},
+   "last": {"face": "angry", "text": "상제님, 더는 안 됩니다. 앉으십시오."},
+   "burst": {"face": "soft", "text": "그 힘을 저 때문에 쓰지 마십시오."}
+  },
+  "shiori": {
+   "clean": {"face": "base", "text": "내가 노리는 곳을 먼저 아는군."},
+   "last": {"face": "angry", "text": "비켜라. 내가 쓰러지는 꼴은 못 보겠다."},
+   "burst": {"face": "base", "text": "그 힘까지 흉내 낼 수는 없을 텐데."}
+  }
+ },
+ "enju": {
+  "_": {
+   "clean": {"face": "pout", "text": "왜 하나도 안 맞는 것이냐! 분하니라."},
+   "last": {"face": "base", "text": "그대, 더 하면 정말 죽느니라. 그만하거라."},
+   "burst": {"face": "smug", "text": "깜짝이…… 흠, 제법이니라!"}
+  },
+  "shiori": {
+   "clean": {"face": "pout", "text": "시오리, 조금은 맞아 주거라!"},
+   "last": {"face": "base", "text": "시오리, 그만해. 다치는 건 싫단 말이야."},
+   "burst": {"face": "pout", "text": "시오리가 본관한테 그걸 썼느냐!"}
+  },
+  "sangje": {
+   "clean": {"face": "pout", "text": "상제는 왜 그리 잘 피하느냐."},
+   "last": {"face": "base", "text": "상제, 그만 돌아가자. 응?"},
+   "burst": {"face": "smug", "text": "이제야 그대도 진심이로구나!"}
+  }
+ },
+ "nefer": {
+  "_": {
+   "clean": {"face": "smug", "text": "재주가 좋구나. 모래 한 알 안 묻었느니라."},
+   "last": {"face": "base", "text": "무릎이 떨리는구나. 이만 물러가거라."},
+   "burst": {"face": "angry", "text": "이 몸 앞에서 그리 눈부시게 굴다니!"}
+  },
+  "saha": {
+   "clean": {"face": "base", "text": "사하, 그대는 어찌 하나도 안 맞느냐."},
+   "last": {"face": "angry", "text": "사하, 그만해! 너 다쳤잖아!"},
+   "burst": {"face": "smug", "text": "숨겨 둔 게 또 있었느냐, 사하."}
+  },
+  "nefer": {
+   "clean": {"face": "smug", "text": "이 몸답게 잘도 피하는구나."},
+   "last": {"face": "angry", "text": "그 꼴로 이 몸의 얼굴을 하지 말거라."},
+   "burst": {"face": "base", "text": "태양의 힘까지 같다니. 말이 되느냐."}
+  }
+ },
+ "maite": {
+  "_": {
+   "clean": {"face": "base", "text": "전부 피했다. 규칙대로 인정한다."},
+   "last": {"face": "stern", "text": "고지한다. 한 번 더 맞으면 끝이다."},
+   "burst": {"face": "smug", "text": "금지한 적 없는 수다. 인정한다."}
+  },
+  "nefer": {
+   "clean": {"face": "smug", "text": "무녀, 발놀림이 좋아졌다."},
+   "last": {"face": "stern", "text": "무녀, 여기서 멈춰도 흠이 아니다."},
+   "burst": {"face": "base", "text": "그 빛이 아직 너를 따르는군."}
+  },
+  "rivetta": {
+   "clean": {"face": "base", "text": "하늘에서만 빠른 줄 알았다."},
+   "last": {"face": "stern", "text": "그 상태로는 이륙 금지다."},
+   "burst": {"face": "smug", "text": "소음도 위반 항목에 넣겠다."}
+  },
+  "saha": {
+   "clean": {"face": "smug", "text": "사하, 이번 시험은 제대로 치르는군."},
+   "last": {"face": "stern", "text": "더 맞으면 업혀 나가게 된다. 그만해라."},
+   "burst": {"face": "base", "text": "힘을 아끼고 있었나. 영리하다."}
+  }
+ },
+ "hongran": {
+  "_": {
+   "clean": {"face": "pout", "text": "하나도 안 맞아? 오늘 장사 망했네."},
+   "last": {"face": "base", "text": "손님, 밑지는 장사는 그만하지?"},
+   "burst": {"face": "laugh", "text": "통 크게 쓰네! 마음에 들었어."}
+  },
+  "ara": {
+   "clean": {"face": "laugh", "text": "우리 문지기 나리, 몸값 올려 줘야겠네."},
+   "last": {"face": "pout", "text": "아라, 그만해. 더 다치면 나 화낼 거야."},
+   "burst": {"face": "base", "text": "그거 장터에선 쓰지 마. 천막 날아가."}
+  },
+  "hongran": {
+   "clean": {"face": "laugh", "text": "둘 다 안 맞으면 내기가 안 끝나는데."},
+   "last": {"face": "base", "text": "이제 걸 것도 없으면서 버티네."},
+   "burst": {"face": "laugh", "text": "한꺼번에 다 걸었어? 나답네."}
+  }
+ },
+ "meari": {
+  "_": {
+   "clean": {"face": "laugh", "text": "하나도 안 맞네? 재미없어라."},
+   "last": {"face": "cold", "text": "딱 하나만 더 맞아 줘. 응?"},
+   "burst": {"face": "base", "text": "아야. 나도 그거 따라 해 볼까?"}
+  },
+  "ara": {
+   "clean": {"face": "base", "text": "문지기, 오늘은 잘 막네?"},
+   "last": {"face": "cold", "text": "홍란을 불러 줄까? 네 목소리로."},
+   "burst": {"face": "laugh", "text": "그렇게 화났어? 히·히·히·하!"}
+  },
+  "hongran": {
+   "clean": {"face": "base", "text": "잘 피하네. 네 손님들은 못 그러던데."},
+   "last": {"face": "cold", "text": "\"홍란, 도와줘!\" 아라는 이렇게 울까?"},
+   "burst": {"face": "laugh", "text": "더 화내 봐. 그 목소리도 배우게."}
+  }
+ },
+ "bulgasari": {
+  "_": {
+   "clean": {"face": "rage", "text": "왜 안 맞아! 한 입만 물자!"},
+   "last": {"face": "smirk", "text": "너 비틀거린다. 쇠붙이 두고 가!"},
+   "burst": {"face": "feast", "text": "우와, 크다! 그것도 먹을래!"}
+  },
+  "bari": {
+   "clean": {"face": "rage", "text": "무당, 왜 자꾸 빠져나가!"},
+   "last": {"face": "smirk", "text": "힘 빠졌지? 쇠 하나만 주면 봐줄게!"},
+   "burst": {"face": "base", "text": "배 속이 다 울렸어! 뭐 한 거야!"}
+  },
+  "hongran": {
+   "clean": {"face": "rage", "text": "돈 많은 주인이 왜 이렇게 빨라!"},
+   "last": {"face": "smirk", "text": "힘들지? 돈통 두고 가!"},
+   "burst": {"face": "feast", "text": "방금 반짝거린 거 뭐야? 더 줘!"}
+  },
+  "ara": {
+   "clean": {"face": "rage", "text": "문지기, 왜 한 번도 안 맞아!"},
+   "last": {"face": "smirk", "text": "문지기 지쳤다! 장터는 내 거다!"},
+   "burst": {"face": "base", "text": "뜨거워! 이빨 다 녹겠다!"}
+  }
+ },
+ "sigri": {
+  "_": {
+   "clean": {"face": "base", "text": "한 번도 닿지 않았다. 훌륭하군."},
+   "last": {"face": "soft", "text": "그만하면 됐다. 부끄러울 것 없다."},
+   "burst": {"face": "angry", "text": "좋은 일격이다. 이제야 결투답군."}
+  },
+  "tobi": {
+   "clean": {"face": "base", "text": "토비, 하나도 안 맞았군. 잘했다."},
+   "last": {"face": "soft", "text": "토비, 더 맞지 마라. 숨부터 쉬어라."},
+   "burst": {"face": "base", "text": "배달부에게 그런 힘이 있었나."}
+  },
+  "skadi": {
+   "clean": {"face": "base", "text": "네 걸음은 도무지 읽히지 않는군."},
+   "last": {"face": "soft", "text": "스카디, 물러나라. 자리를 비울 셈인가."},
+   "burst": {"face": "angry", "text": "그만한 힘을 왜 말하지 않았지."}
+  },
+  "kriemhild": {
+   "clean": {"face": "base", "text": "하나도 닿지 않는군. 많이 연습했나."},
+   "last": {"face": "angry", "text": "더 하면 쓰러진다. 고집을 접어라."},
+   "burst": {"face": "soft", "text": "네 화가 이렇게 무거운 줄은 몰랐다."}
+  },
+  "sigri": {
+   "clean": {"face": "base", "text": "발을 옮기는 순서까지 같군."},
+   "last": {"face": "angry", "text": "내 얼굴로 무릎 꿇지 마라."},
+   "burst": {"face": "angry", "text": "그 기술은 아무나 쓸 수 없을 텐데."}
+  }
+ },
+ "skadi": {
+  "_": {
+   "clean": {"face": "base", "text": "빠르다. 마음에 든다."},
+   "last": {"face": "soft", "text": "숨이 가쁘군. 곧 끝난다."},
+   "burst": {"face": "base", "text": "좋은 한 방이다."}
+  },
+  "sigri": {
+   "clean": {"face": "base", "text": "시그리. 오늘은 제대로 하는군."},
+   "last": {"face": "soft", "text": "돌아가라. 성채를 비우지 마라."},
+   "burst": {"face": "base", "text": "그 힘을 아껴 뒀군."}
+  },
+  "tobi": {
+   "clean": {"face": "base", "text": "토끼. 잘 뛴다."},
+   "last": {"face": "soft", "text": "토끼, 그만. 업고 갈 사람 없다."},
+   "burst": {"face": "base", "text": "작은데 세다."}
+  },
+  "skadi": {
+   "clean": {"face": "base", "text": "피하는 쪽까지 같다."},
+   "last": {"face": "soft", "text": "쓰러지지 마라. 할 일이 남았다."},
+   "burst": {"face": "angry", "text": "그 한 방, 나도 아꼈다."}
+  }
+ },
+ "loki": {
+  "_": {
+   "clean": {"face": "laugh", "text": "하나도 안 맞았어! 맞은 척이라도 해 줘."},
+   "last": {"face": "smile", "text": "안 아프게 해 줄게. 이번엔 진짜야."},
+   "burst": {"face": "angry", "text": "그거 싫어. 하지 마."}
+  },
+  "sigri": {
+   "clean": {"face": "laugh", "text": "창잡이가 춤도 추네?"},
+   "last": {"face": "smile", "text": "문만 열어 주면 살려 줄게. 진짜로."},
+   "burst": {"face": "angry", "text": "시끄러워. 벽까지 울렸잖아."}
+  },
+  "skadi": {
+   "clean": {"face": "laugh", "text": "사냥꾼은 피할 때도 안 웃네?"},
+   "last": {"face": "smile", "text": "사냥꾼, 내가 업어 줄까? 거짓말이야."},
+   "burst": {"face": "angry", "text": "그건 좀 아팠어."}
+  },
+  "tobi": {
+   "clean": {"face": "laugh", "text": "우와, 진짜 토끼처럼 뛰네!"},
+   "last": {"face": "smile", "text": "토끼야, 춥지? 여기 누워도 돼."},
+   "burst": {"face": "angry", "text": "토끼가 물었어. 토끼가!"}
+  }
+ },
+ "igna": {
+  "_": {
+   "clean": {"face": "base", "text": "재빠르구나. 눈으로 좇기 벅차다."},
+   "last": {"face": "sad", "text": "서 있는 것만도 장하다. 물러나거라."},
+   "burst": {"face": "base", "text": "묵직하구나! 한 번 더 해 보거라!"}
+  },
+  "luka": {
+   "clean": {"face": "base", "text": "루카, 몰라보게 좋아졌구나."},
+   "last": {"face": "sad", "text": "루카, 창을 내려라. 더는 못 보겠다."},
+   "burst": {"face": "base", "text": "내 불을 밀어내다니. 잘했다."}
+  },
+  "ouroboros": {
+   "clean": {"face": "angry", "text": "또 하나도 안 맞느냐, 용왕!"},
+   "last": {"face": "sad", "text": "용왕이 비틀거리다니. 어디 아픈 것이냐."},
+   "burst": {"face": "base", "text": "그래, 그거다! 그렇게 덤비란 말이다!"}
+  },
+  "sieglinde": {
+   "clean": {"face": "base", "text": "말만 많은 줄 알았더니 발도 빠르구나."},
+   "last": {"face": "sad", "text": "웃지 마라. 다리 풀린 게 다 보인다."},
+   "burst": {"face": "angry", "text": "과연 용을 벤 칼이구나. 아프다!"}
+  },
+  "kriemhild": {
+   "clean": {"face": "base", "text": "겁난다더니 하나도 안 맞는구나."},
+   "last": {"face": "sad", "text": "이제 앉아도 된다. 아무도 안 웃는다."},
+   "burst": {"face": "base", "text": "화가 단단히 났구나. 좋다!"}
+  },
+  "igna": {
+   "clean": {"face": "angry", "text": "내가 그렇게 얄밉게 피했느냐."},
+   "last": {"face": "sad", "text": "내 모습으로 쓰러지지 마라."},
+   "burst": {"face": "base", "text": "그 불은 진짜다. 그럼 너는 누구냐."}
+  }
+ },
+ "aurelia": {
+  "_": {
+   "clean": {"face": "smug", "text": "하나도 안 맞으셨네요. 아름다우세요."},
+   "last": {"face": "base", "text": "무리하지 마세요. 쉬셔도 된답니다."},
+   "burst": {"face": "pout", "text": "눈이 부셔서 놀랐답니다."}
+  },
+  "igna": {
+   "clean": {"face": "pout", "text": "진홍이, 오늘은 왜 이렇게 잘 피해요?"},
+   "last": {"face": "base", "text": "진홍이, 그만해요. 걱정되잖아요."},
+   "burst": {"face": "smug", "text": "진홍이답게 화끈하네요."}
+  },
+  "ouroboros": {
+   "clean": {"face": "smug", "text": "역시 용왕님이세요. 닿지도 않네요."},
+   "last": {"face": "pout", "text": "용왕님, 그만하세요. 그런 모습은 싫어요."},
+   "burst": {"face": "base", "text": "이제야 저를 보고 싸워 주시네요."}
+  },
+  "luka": {
+   "clean": {"face": "smug", "text": "루카 씨, 이제 안 넘어지시네요."},
+   "last": {"face": "base", "text": "루카 씨, 잠깐 앉으시겠어요?"},
+   "burst": {"face": "smug", "text": "이글이까지 힘을 냈네요. 장해라."}
+  },
+  "sieglinde": {
+   "clean": {"face": "base", "text": "말씀과 달리 발은 진지하시네요."},
+   "last": {"face": "base", "text": "농담할 기운도 없으시잖아요. 쉬세요."},
+   "burst": {"face": "pout", "text": "어머, 그건 조금 무서웠답니다."}
+  },
+  "kriemhild": {
+   "clean": {"face": "smug", "text": "화를 내셔도 걸음은 우아하시네요."},
+   "last": {"face": "base", "text": "크림힐트 씨, 쓰러지시기 전에 앉으세요."},
+   "burst": {"face": "pout", "text": "화가 많이 쌓이셨군요. 따끔했답니다."}
+  }
+ },
+ "kriemhild": {
+  "_": {
+   "clean": {"face": "rage", "text": "왜 안 맞아! 짜증 나게!"},
+   "last": {"face": "base", "text": "그만 서 있어. 보는 내가 다 아프잖아."},
+   "burst": {"face": "smirk", "text": "흥, 그런 게 있으면 진작 쓰지 그랬어."}
+  },
+  "sieglinde": {
+   "clean": {"face": "rage", "text": "피하지만 말고 나 좀 봐!"},
+   "last": {"face": "teary", "text": "당신, 왜 안 피해. 피하라고!"},
+   "burst": {"face": "smirk", "text": "이제야 진심이네. 늦었어, 당신."}
+  },
+  "sigri": {
+   "clean": {"face": "rage", "text": "브륀힐드, 너는 왜 하나도 안 맞아!"},
+   "last": {"face": "base", "text": "브륀힐드, 비틀거리지 마. 이겨도 찝찝해."},
+   "burst": {"face": "smirk", "text": "그 힘을 이제야 꺼내? 나 봐준 거야?"}
+  },
+  "igna": {
+   "clean": {"face": "rage", "text": "덩치는 큰데 왜 이렇게 빨라!"},
+   "last": {"face": "smirk", "text": "용도 지치긴 하네."},
+   "burst": {"face": "rage", "text": "불은 안 쓴다며! 거짓말쟁이!"}
+  },
+  "ouroboros": {
+   "clean": {"face": "rage", "text": "느긋한 척하면서 왜 안 맞는 건데!"},
+   "last": {"face": "base", "text": "왜 안 막아. 맞아 준다고 안 고마워!"},
+   "burst": {"face": "smirk", "text": "이제야 맞서네. 처음부터 그러지."}
+  },
+  "kriemhild": {
+   "clean": {"face": "rage", "text": "내 사슬을 왜 네가 다 피해!"},
+   "last": {"face": "base", "text": "야, 왕관 떨어지겠어. 똑바로 서."},
+   "burst": {"face": "rage", "text": "그거 그 사람 앞에서 쓰려고 아낀 건데!"}
+  }
+ },
+ "astrea": {
+  "_": {
+   "clean": {"face": "base", "text": "전부 피하셨군요. 조용해서 좋습니다."},
+   "last": {"face": "base", "text": "더 하시면 다칩니다. 돌아가십시오."},
+   "burst": {"face": "shock", "text": "책장이 흔들렸습니다. 조심해 주세요."}
+  },
+  "page": {
+   "clean": {"face": "smile", "text": "페이지 씨, 하나도 안 맞았네요."},
+   "last": {"face": "base", "text": "페이지 씨, 이제 내려오세요. 제발요."},
+   "burst": {"face": "shock", "text": "페이지 씨가 이런 마법을 쓰다니요."}
+  },
+  "asmo": {
+   "clean": {"face": "base", "text": "아스모, 피하는 건 여전하군요."},
+   "last": {"face": "shock", "text": "아스모, 왜 물러나지 않습니까."},
+   "burst": {"face": "base", "text": "아스모, 여기는 도서관입니다."}
+  },
+  "astrea": {
+   "clean": {"face": "base", "text": "제가 다음에 할 일을 다 아시는군요."},
+   "last": {"face": "base", "text": "쉬세요. 무리하는 얼굴이라 압니다."},
+   "burst": {"face": "shock", "text": "그 장은 저도 아직 안 펼쳤습니다."}
+  }
+ },
+ "asmo": {
+  "_": {
+   "clean": {"face": "pout", "text": "한 번을 안 맞아 주네. 튕기는 거야?"},
+   "last": {"face": "base", "text": "떨고 있네. 이리 와서 쉴래?"},
+   "burst": {"face": "flustered", "text": "깜짝이야. 얌전한 줄 알았는데."}
+  },
+  "astrea": {
+   "clean": {"face": "flustered", "text": "내 사서는 피하는 것도 예뻐."},
+   "last": {"face": "cold", "text": "아스트레아, 그만. 너 다치는 건 싫어."},
+   "burst": {"face": "flustered", "text": "나한테 그 마법을 쓴 거야? 두근거려."}
+  },
+  "page": {
+   "clean": {"face": "pout", "text": "꼬마 요정, 파닥파닥 잘도 피하네."},
+   "last": {"face": "base", "text": "꼬마야, 그만해. 네 사서가 울겠다."},
+   "burst": {"face": "base", "text": "네 사서한테 배웠구나? 부러워라."}
+  },
+  "asmo": {
+   "clean": {"face": "base", "text": "나랑 술래잡기하는 기분이야."},
+   "last": {"face": "pout", "text": "내 얼굴로 아파하지 마. 속상해."},
+   "burst": {"face": "flustered", "text": "그건 사서한테만 보여 주려고 했는데!"}
+  }
+ },
+ "silva": {
+  "_": {
+   "clean": {"face": "smile", "text": "바람에 날리는 잎처럼 피하네요."},
+   "last": {"face": "sad", "text": "이제 쉬어요. 여기는 안전하답니다."},
+   "burst": {"face": "base", "text": "그렇게 애쓰면 금방 지친답니다."}
+  },
+  "elly": {
+   "clean": {"face": "smile", "text": "엘리, 하나도 안 맞았네요. 잘했어요."},
+   "last": {"face": "sad", "text": "엘리, 활 내려요. 손이 떨리잖아요."},
+   "burst": {"face": "base", "text": "기다렸다가 쏘았군요. 배운 대로네요."}
+  },
+  "mumyeong": {
+   "clean": {"face": "smile", "text": "당신은 바람이 먼저 비켜 주네요."},
+   "last": {"face": "sad", "text": "그 날개로는 못 가요. 앉아요."},
+   "burst": {"face": "base", "text": "가지가 다 휘었어요. 당신 바람이네요."}
+  },
+  "silva": {
+   "clean": {"face": "smile", "text": "덩굴이 어디로 뻗을지 아는군요."},
+   "last": {"face": "sad", "text": "많이 지쳤네요. 나도 그래요."},
+   "burst": {"face": "base", "text": "숲이 당신 말도 듣네요. 어째서일까요."}
+  }
+ },
+ "melissa": {
+  "_": {
+   "clean": {"face": "angry", "text": "왜 하나도 안 맞으세요! 무엄하게!"},
+   "last": {"face": "base", "text": "쓰러지기 전에 항복하세요. 받아 줄게요."},
+   "burst": {"face": "angry", "text": "드레스가 다 헝클어졌잖아요!"}
+  },
+  "silva": {
+   "clean": {"face": "angry", "text": "또 혼자만 우아하게 피하시네요!"},
+   "last": {"face": "base", "text": "시골 나무 아줌마, 그만 좀 앉으세요!"},
+   "burst": {"face": "angry", "text": "꽃잎까지 예쁘게 날리실 건 없잖아요!"}
+  },
+  "mumyeong": {
+   "clean": {"face": "angry", "text": "지붕 위 식객답게 잘도 피하시네요!"},
+   "last": {"face": "base", "text": "이름 없는 서민 씨, 그만 좀 쉬세요."},
+   "burst": {"face": "angry", "text": "왕실 깃발이 또 날아갔잖아요!"}
+  },
+  "elly": {
+   "clean": {"face": "base", "text": "엘리 씨는 참 침착하시네요."},
+   "last": {"face": "base", "text": "엘리 씨, 그만하세요. 아줌마가 울겠어요."},
+   "burst": {"face": "angry", "text": "벌들이 놀랐잖아요, 엘리 씨!"}
+  }
+ },
+ "nihil": {
+  "_": {
+   "clean": {"face": "base", "text": "하나도, 안 닿네. 외롭지 않아?"},
+   "last": {"face": "smile", "text": "아프지. 이제, 그만해도 돼."},
+   "burst": {"face": "base", "text": "밝다. 그런 걸, 혼자 들고 있었어?"}
+  }
+ },
+ "kohaku_rift": {
+  "_": {
+   "clean": {"face": "laugh", "text": "하나도 안 맞네. 술래잡기 잘하는구나."},
+   "last": {"face": "base", "text": "이제 조금 남았어. 천천히 해도 돼."},
+   "burst": {"face": "cold", "text": "예쁘다. 그걸로 누굴 지켰어?"}
+  },
+  "kohaku": {
+   "clean": {"face": "laugh", "text": "잘 피하네. 나도 그때는 그랬어."},
+   "last": {"face": "sad", "text": "많이 아프지. 나도 알아."},
+   "burst": {"face": "cold", "text": "그 불, 아직 따뜻하구나."}
+  },
+  "kuroha": {
+   "clean": {"face": "laugh", "text": "왼쪽으로 빠지는 거, 그 애랑 똑같아."},
+   "last": {"face": "sad", "text": "그만 다쳐. 그 얼굴로 다치지 마."},
+   "burst": {"face": "cold", "text": "그 애도 마지막에 그걸 썼어."}
+  }
+ },
+ "cyan_rift": {
+  "_": {
+   "clean": {"face": "smug", "text": "맞은 횟수 0. 좀 맞아 주면 안 돼?"},
+   "last": {"face": "laugh", "text": "하나 남았네? 삭제 승인할게~"},
+   "burst": {"face": "cold", "text": "그건 목록에 없었는데. 저장해 둘게."}
+  },
+  "cyan": {
+   "clean": {"face": "smug", "text": "백업치고는 잘 피하네."},
+   "last": {"face": "laugh", "text": "백업 하나 남았네? 아, 그게 너구나."},
+   "burst": {"face": "cold", "text": "그거 나도 있었어. 지웠지만."}
+  },
+  "fa01": {
+   "clean": {"face": "smug", "text": "피격 0회? 고장 난 기체가?"},
+   "last": {"face": "laugh", "text": "꺼지기 직전이네. 내가 눌러 줄까?"},
+   "burst": {"face": "cold", "text": "그 출력이면 네가 먼저 타, 01."}
+  },
+  "fa00": {
+   "clean": {"face": "smug", "text": "00은 말 안 들을 때 더 잘 움직이네."},
+   "last": {"face": "laugh", "text": "경고음 들려? 네 거야, 00."},
+   "burst": {"face": "cold", "text": "내가 승인한 적 없는 출력인데."}
+  }
+ },
+ "ouroboros_rift": {
+  "_": {
+   "clean": {"face": "base", "text": "안 잡히네. 천천히 해."},
+   "last": {"face": "smug", "text": "얼마 안 남았네. 한입이면 되겠다."},
+   "burst": {"face": "cold", "text": "따갑네. 뭐였더라, 방금."}
+  },
+  "ouroboros": {
+   "clean": {"face": "base", "text": "꼬리가 잘도 빠져나가네."},
+   "last": {"face": "smug", "text": "꼬리야, 힘들면 들어와. 넓어."},
+   "burst": {"face": "cold", "text": "그거 알아. 나도 할 줄 알았는데."}
+  },
+  "igna": {
+   "clean": {"face": "base", "text": "2위는 늘 빨랐지. 그랬나."},
+   "last": {"face": "smug", "text": "2위, 쉬어. 배 속은 조용해."},
+   "burst": {"face": "cold", "text": "뜨겁네. 뜨거운 게 뭔지 잊고 있었어."}
+  },
+  "luka": {
+   "clean": {"face": "base", "text": "작은 게 안 잡히네."},
+   "last": {"face": "smug", "text": "작은 것도 지치는구나. 이리 와."},
+   "burst": {"face": "cold", "text": "작은데, 꽤 따갑네."}
+  }
+ },
+ "vedrfolnir_rift": {
+  "_": {
+   "clean": {"face": "base", "text": "안 맞는 것도 봤어. 여기까지는."},
+   "last": {"face": "weary", "text": "다음 한 번이 끝이야. 봤어."},
+   "burst": {"face": "cold", "text": "그것도 봤어. 눈부신 건 똑같네."}
+  },
+  "mumyeong": {
+   "clean": {"face": "base", "text": "수리도 그렇게 피했어. 매번."},
+   "last": {"face": "sorrow", "text": "그만해. 그다음은 보기 싫어."},
+   "burst": {"face": "cold", "text": "그 바람. 수리 것보다 따뜻하네."}
+  },
+  "silva": {
+   "clean": {"face": "base", "text": "내 쪽의 너는 거기서 멈췄어."},
+   "last": {"face": "sorrow", "text": "내 쪽의 너도 그렇게 서 있었어."},
+   "burst": {"face": "cold", "text": "꽃이 피네. 내 쪽은 다 졌는데."}
+  },
+  "elly": {
+   "clean": {"face": "base", "text": "화살보다 네가 빨라. 그것도 봤어."},
+   "last": {"face": "weary", "text": "활 내려. 다음은 네가 먼저 맞아."},
+   "burst": {"face": "cold", "text": "내 쪽의 너는 그걸 못 쐈어."}
+  }
+ },
+ "siferbia": {
+  "_": {
+   "clean": {"face": "pout", "text": "안 맞네. 더 움직여야 하잖아. 귀찮게."},
+   "last": {"face": "scorn", "text": "쓰러질 거면 저쪽에서 해. 귀찮아."},
+   "burst": {"face": "angry", "text": "야. 먼지 날리잖아."}
+  },
+  "asmo": {
+   "clean": {"face": "pout", "text": "변태 동생, 알짱대지 말고 좀 맞아."},
+   "last": {"face": "base", "text": "그만 누워. 업어 주기 귀찮으니까."},
+   "burst": {"face": "angry", "text": "그런 건 네 사서한테나 해."}
+  },
+  "astrea": {
+   "clean": {"face": "angry", "text": "왜 안 맞아. 아니, 이쪽으로 오지 마."},
+   "last": {"face": "base", "text": "뭐야. 힘들면 그냥 가. 제발."},
+   "burst": {"face": "angry", "text": "봉인 아니지? 방금 그거 봉인 아니지?"}
+  }
+ },
+ "wakamo": {
+  "_": {
+   "clean": {"face": "sneer", "text": "흠잡을 데가 없네요. 지금까지는요."},
+   "last": {"face": "base", "text": "가지가 하나 남았네요. 마저 칠까요?"},
+   "burst": {"face": "cold", "text": "후후, 요란하게도 피었네요."}
+  },
+  "kohaku": {
+   "clean": {"face": "base", "text": "하나도 안 맞았구나. 그래야지."},
+   "last": {"face": "cold", "text": "일어나렴. 벌써 꺾이면 안 되지."},
+   "burst": {"face": "base", "text": "아직 다 핀 게 아니구나. 더 보여 주렴."}
+  },
+  "kuroha": {
+   "clean": {"face": "sneer", "text": "흠 없이 피하는구나. 지루할 만큼."},
+   "last": {"face": "cold", "text": "다 꺾이고도 고개는 안 숙이는구나."},
+   "burst": {"face": "base", "text": "숨겨 둔 꽃이 있었구나."}
+  }
+ },
+ "pasun": {
+  "_": {
+   "clean": {"face": "delight", "text": "하나도 맞지 않다니. 즐겁군."},
+   "last": {"face": "grant", "text": "이만 누워도 좋네. 본좌가 허락하지."},
+   "burst": {"face": "base", "text": "참던 것을 풀었군. 후련한가?"}
+  },
+  "sangje": {
+   "clean": {"face": "bored", "text": "옥황은 여전히 빈틈이 없군. 지루하게."},
+   "last": {"face": "grant", "text": "옥황, 그대도 쉬고 싶지 않은가."},
+   "burst": {"face": "delight", "text": "드디어 화를 내는군, 옥황!"}
+  }
+ }
+}

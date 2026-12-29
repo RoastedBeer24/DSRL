@@ -108,7 +108,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "pot_cd": 0.3, "n": 0, "pot_n": 0, "bag": [], "stars": [], "pots": [], "puddles": [], "bolts": [], "dstars": [],
 		"dash_d": 0.0, "met": {}, "fam_t": 0.0, "fam_cd": 0.0, "rain": false, "auras": []}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_star = func(c, s):
 		var sh: Dictionary = fxs["noel-star"]
 		var m: Color = s.get("ec", Color(1.0 + 0.25 * s.get("bn", 0), 1.0, 1.0))
@@ -134,7 +134,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -435,7 +435,7 @@ func _update_dash_stars(g, p, dt: float) -> void:
 ## 버스트: 유성 마법진
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("noel-star-hit", p.x, p.y)
+	g.add_fx("noel-star-hit", p.x, p.y, p.fx)
 	g.shake = 0.25
 	g.clear_ring(p.x, p.y, 300.0, 0.3)
 	var more: float = AFTER.more if p.up.afterglow > 0 else 1.0
@@ -500,7 +500,7 @@ func _fam_pos(g, p) -> Vector2:
 ## 적 아래에 그린다: 마법진이 보스를 가리지 않게
 func draw_back(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 버스트: 하늘의 마법진
 	var m: Dictionary = k.met
 	if not m.is_empty():
@@ -513,7 +513,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 독 웅덩이
 	var pf: Dictionary = fxs["noel-poison"]
 	for pd in k.puddles:

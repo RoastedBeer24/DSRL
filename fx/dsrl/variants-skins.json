@@ -1,0 +1,524 @@
+{
+ "skin-gold-fan": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "fan",
+   "palette": [
+    "#7a4a10",
+    "#ffc83c",
+    "#fff0a8",
+    "#d8243c",
+    "#ff8a70"
+   ],
+   "s": 0.75
+  }
+ },
+ "skin-red-lantern": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "lantern",
+   "palette": [
+    "#5a0818",
+    "#f04048",
+    "#ffb878",
+    "#ffcf5a",
+    "#fff0a8"
+   ]
+  }
+ },
+ "skin-gold-petal": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "petal",
+   "palette": [
+    "#9a5a10",
+    "#ffc83c",
+    "#fff0a8",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-wisteria": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "wisteria",
+   "palette": [
+    "#4a2088",
+    "#a06cff",
+    "#dcb8ff",
+    "#ffc83c",
+    "#fff0a8"
+   ]
+  }
+ },
+ "skin-eye-disc": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "eyedisc",
+   "palette": [
+    "#1a3a5a",
+    "#ffc030",
+    "#fff0a0",
+    "#1ab0a8",
+    "#8af4e8"
+   ]
+  }
+ },
+ "skin-fang": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "fang",
+   "palette": [
+    "#6a4a20",
+    "#d8b878",
+    "#fff0d0",
+    "#ffc030",
+    "#fff0a8"
+   ]
+  }
+ },
+ "skin-sun-blade": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "sunblade",
+   "palette": [
+    "#7a5a28",
+    "#f0d090",
+    "#fff8dc",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-hex-shot": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "hexshot",
+   "palette": [
+    "#1c2c5c",
+    "#ff8a2a",
+    "#ffd8a0",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-hex-ring": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "hexring",
+   "palette": [
+    "#1c2c5c",
+    "#ff8a2a",
+    "#ffd8a0",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-mini-drone": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "minidrone",
+   "palette": [
+    "#4a5a78",
+    "#b8c8dc",
+    "#ffffff",
+    "#28d0d0",
+    "#a0fff8"
+   ]
+  }
+ },
+ "skin-bell-tassel": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "belltassel",
+   "palette": [
+    "#2a0408",
+    "#d82838",
+    "#ff9a90",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-slip-fire": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "slipfire",
+   "palette": [
+    "#141a5a",
+    "#4a80ff",
+    "#b8d8ff",
+    "#ffcf48",
+    "#fff0b0"
+   ]
+  }
+ },
+ "skin-slip": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "slip",
+   "palette": [
+    "#8a6010",
+    "#ffcf48",
+    "#fff0b0",
+    "#ffcf48",
+    "#fff0b0"
+   ]
+  }
+ },
+ "skin-clock-gear": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "clockgear",
+   "palette": [
+    "#1a2446",
+    "#8aa4d8",
+    "#e8f2ff",
+    "#2a4a9a",
+    "#ffb070"
+   ]
+  }
+ },
+ "skin-wind-key": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "key",
+   "palette": [
+    "#4a2a10",
+    "#c88a40",
+    "#ffe0a0",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-pocket-watch": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "watch",
+   "palette": [
+    "#4a2a10",
+    "#c88a40",
+    "#ffe0a0",
+    "#b03020",
+    "#fff4d8"
+   ]
+  }
+ },
+ "skin-glass-scale": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "glassscale",
+   "palette": [
+    "#14040a",
+    "#c01028",
+    "#ff6a50",
+    "#8a3ae0",
+    "#ffd060"
+   ]
+  }
+ },
+ "skin-ember-star": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "daystar",
+   "palette": [
+    "#7a4a10",
+    "#ffc83a",
+    "#fff4b8",
+    "#ffe08a",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-drop-note": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "dropnote",
+   "palette": [
+    "#0a4a5a",
+    "#34d8d0",
+    "#c8fff4",
+    "#ff8aa0",
+    "#ffdce0"
+   ]
+  }
+ },
+ "skin-jelly": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "jelly",
+   "palette": [
+    "#0a4a5a",
+    "#58d8e0",
+    "#d8fff8",
+    "#ff9ab0",
+    "#ffe0e4"
+   ]
+  }
+ },
+ "skin-trident": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "trident",
+   "palette": [
+    "#0a0c18",
+    "#2a3450",
+    "#7a90b8",
+    "#4ad0f0",
+    "#d0faff"
+   ]
+  }
+ },
+ "skin-ghost-anchor": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "anchor",
+   "palette": [
+    "#0a1438",
+    "#3a88c8",
+    "#a8ecff",
+    "#a8ecff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-moon-shot": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "moonshot",
+   "palette": [
+    "#141a4a",
+    "#6a8cff",
+    "#c8e4ff",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-white-feather": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "feather",
+   "palette": [
+    "#6a78b0",
+    "#b8c8ff",
+    "#f0f4ff",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-day-star": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "daystar",
+   "palette": [
+    "#6a5aa8",
+    "#b8c4ff",
+    "#eef0ff",
+    "#ffd8c0",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-tassel-coin": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "tasselcoin",
+   "palette": [
+    "#7a2008",
+    "#ffb83a",
+    "#fff0b0",
+    "#e02830",
+    "#ff7a60"
+   ]
+  }
+ },
+ "skin-blue-red-lantern": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "bluered",
+   "palette": [
+    "#4a0c18",
+    "#f03840",
+    "#ffb090",
+    "#2a58d0",
+    "#a8d0ff"
+   ]
+  }
+ },
+ "skin-five-cord": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "fivecord",
+   "palette": [
+    "#0a4a44",
+    "#2ad8a8",
+    "#c8fff0",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-tag-seed": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "tagseed",
+   "palette": [
+    "#3a6a20",
+    "#9ad05a",
+    "#e8ffb0",
+    "#fff0c8",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-glass-pot": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "glasspot",
+   "palette": [
+    "#2a5a20",
+    "#7ac050",
+    "#d8ffa0",
+    "#ffb0c8",
+    "#fff0f4"
+   ]
+  }
+ },
+ "skin-leaf-arrow": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "leafarrow",
+   "palette": [
+    "#0c3a1c",
+    "#4ab048",
+    "#d8ffa0",
+    "#26382a",
+    "#f0ffd0"
+   ]
+  }
+ },
+ "skin-leaf-bolt": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "leafbolt",
+   "palette": [
+    "#0c3a1c",
+    "#4ab048",
+    "#d8ffa0",
+    "#26382a",
+    "#f0ffd0"
+   ]
+  }
+ },
+ "skin-leaf": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "leaf",
+   "palette": [
+    "#0c3a1c",
+    "#4ab048",
+    "#d8ffa0",
+    "#26382a",
+    "#f0ffd0"
+   ]
+  }
+ },
+ "skin-snowflake": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "snowflake",
+   "palette": [
+    "#5a7ab8",
+    "#a0d8ff",
+    "#e8f8ff",
+    "#ffffff",
+    "#ffffff"
+   ]
+  }
+ },
+ "skin-crystal-spear": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "crystalspear",
+   "palette": [
+    "#4a6ab0",
+    "#90c8ff",
+    "#e4f6ff",
+    "#5affc8",
+    "#d8fff0"
+   ]
+  }
+ },
+ "skin-letter": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "letter",
+   "palette": [
+    "#9a8a6a",
+    "#fff4dc",
+    "#ffffff",
+    "#e03040",
+    "#ff9a90"
+   ]
+  }
+ },
+ "skin-letter-big": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "letter",
+   "palette": [
+    "#9a8a6a",
+    "#fff4dc",
+    "#ffffff",
+    "#e03040",
+    "#ff9a90"
+   ],
+   "s": 2
+  }
+ },
+ "skin-lamp-crystal": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "lampcrystal",
+   "palette": [
+    "#3a5a9a",
+    "#7ab0f0",
+    "#d0ecff",
+    "#ffb838",
+    "#fff0b8"
+   ]
+  }
+ },
+ "skin-moon-ribbon": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "moonribbon",
+   "palette": [
+    "#8a2a6a",
+    "#ff78c0",
+    "#ffd0ec",
+    "#9a7aff",
+    "#f0e4ff"
+   ]
+  }
+ },
+ "skin-wing-quill": {
+  "from": "skin-item",
+  "opts": {
+   "kind": "wingquill",
+   "palette": [
+    "#4a8a5a",
+    "#90e0a0",
+    "#f0ffe8",
+    "#ffe0b0",
+    "#fffaf0"
+   ]
+  }
+ }
+}

@@ -87,7 +87,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "lance_cd": 0.0, "foam_cd": 0.0, "n": 0, "ln": 0, "waves": [], "surf_hit": {},
 		"whirls": [], "barbs": [], "spring": 0.0, "whale": {}}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_harpoon = func(c, s): D.fx_rot(c, fxs["marin-harpoon"], D.loop_frame(g, fxs["marin-harpoon"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	k.draw_bubble = func(c, s):
 		D.ring(c, Vector2(s.x, s.y), 2.6 * s.get("sc", 1.0), Color(0.55, 0.95, 1.0, 0.75), 0.5, 0.0, TAU, 1.0)
@@ -109,7 +109,7 @@ func init(g, p) -> void:
 			if k.barbs.filter(func(b): return b.id == e.id).size() >= BARB.pop:
 				for b in k.barbs:
 					if b.id == e.id: b.t = 0.0
-		if g.fx.size() < 60 and k.n % 3 == 0: g.add_fx("hit", s.x, s.y)
+		if g.fx.size() < 60 and k.n % 3 == 0: g.add_fx("hit", s.x, s.y, p.fx)
 	# 포경포: 맞으면 뒤쪽으로 파편
 	k.whaler_hit = func(s, e):
 		k.harpoon_hit.call(s, e)
@@ -124,7 +124,7 @@ func init(g, p) -> void:
 			s.dmg *= 1.0 + DEEP.per * s.get("pierced", 0)
 			s.pierced = s.get("pierced", 0) + 1
 			if p.up.deeppierce >= 2:
-				g.add_fx("hit", e.x, e.y)
+				g.add_fx("hit", e.x, e.y, p.fx)
 				for f in g.foes:
 					if not f.dead and f != e and Vector2(f.x - e.x, f.y - e.y).length() < DEEP.splash_r + f.r: g.hurt(f, DEEP.splash, p.idx, "main")
 		if p.up.whirl > 0 and k.whirls.size() < WHIRL.max: k.whirls.append({"x": e.x, "y": e.y, "t": WHIRL.t})
@@ -242,7 +242,7 @@ func _update_extras(g, p, dt: float) -> void:
 			if not e.dead and Vector2(e.x - v.x, e.y - v.y).length() < wr + e.r: g.hurt(e, WHIRL.dps * dt, p.idx, "main")
 		# 심해 와류: 사라지는 순간 안쪽으로 무너진다
 		if deep and v.t <= 0.0:
-			if g.fx.size() < 60: g.add_fx("hit", v.x, v.y)
+			if g.fx.size() < 60: g.add_fx("hit", v.x, v.y, p.fx)
 			for b in g.bul:
 				if not b.dead and Vector2(b.x - v.x, b.y - v.y).length() < MAELSTROM.r + b.b.r: g.block_bullet(b)
 			for e in g.foes:
@@ -254,7 +254,7 @@ func _update_extras(g, p, dt: float) -> void:
 			var e = g._foe_by_id.get(b.id)
 			if e and not e.dead:
 				g.hurt(e, b.dmg, p.idx, "sub")
-				if g.fx.size() < 60: g.add_fx("hit", e.x, e.y)
+				if g.fx.size() < 60: g.add_fx("hit", e.x, e.y, p.fx)
 	k.barbs = k.barbs.filter(func(b): return b.t > 0.0)
 	var wh: Dictionary = k.whale
 	if not wh.is_empty():
@@ -272,7 +272,7 @@ func _update_extras(g, p, dt: float) -> void:
 ## 버스트: 해일. 화면 폭 전체의 파도가 아래에서 밀려 올라가며 탄을 쓸어 내고 적을 친다. (변형: 고래의 길)
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 420.0, 0.35)
 	g.shake = 0.35
 	if p.up.springtide > 0: k.spring = SPRING.t * p.mods.bdur
@@ -292,7 +292,7 @@ func burst(g, p) -> void:
 ## 양쪽 화면에서 불리고 위치는 출발·도착점으로 똑같이 계산한다. 피해는 g.hurt 가 호스트에서만 준다.
 func on_dash(g, p) -> void:
 	p.kit.surf_hit = {}
-	g.add_fx("hit", p.dash_from.x, p.dash_from.y + 6.0)
+	g.add_fx("hit", p.dash_from.x, p.dash_from.y + 6.0, p.fx)
 
 func dash_tick(g, p, k: float) -> void:
 	var pos: Vector2 = g.dash_at(p, k)
@@ -308,7 +308,7 @@ func dash_tick(g, p, k: float) -> void:
 		if pos.distance_to(Vector2(e.x, e.y)) < hr + e.r or front.distance_to(Vector2(e.x, e.y)) < hr + e.r:
 			p.kit.surf_hit[e.id] = true
 			g.hurt(e, SURF.dmg, p.idx, "dash")
-			g.add_fx("hit", e.x, e.y)
+			g.add_fx("hit", e.x, e.y, p.fx)
 
 func on_dash_end(g, p) -> void:
 	var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
@@ -334,18 +334,18 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 고래: 물빛 덩어리와 물보라 (그림 자원 대신 파도 시트를 크게)
 	if not k.whale.is_empty():
 		var wh: Dictionary = k.whale
-		var sf: Dictionary = g.A.fx["marin-surf"]
+		var sf: Dictionary = p.fx["marin-surf"]
 		D.fx_rot(c, sf, D.loop_frame(g, sf), atan2(wh.dy, wh.dx) + PI / 2.0, wh.x, wh.y, Color(0.8, 1.0, 1.2), 3.0)
 		D.ring(c, Vector2(wh.x, wh.y), WHALE.w / 2.0, Color(0.55, 0.95, 1.0), 0.6, 0.0, TAU, 2.0)
 	if p.dash_t > 0.0:
 		# 파도 타기: 진행 방향으로 돌린 파도가 발밑에서 밀어 준다. 끝나 갈수록 잦아든다
-		var sf2: Dictionary = g.A.fx["marin-surf"]
+		var sf2: Dictionary = p.fx["marin-surf"]
 		var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
 		var at: Vector2 = Vector2(p.x, p.y + 10.0) + dir * 8.0   # 발치에서 조금 앞: 마루와 양 끝이 몸 밖으로 보이게
 		var kk: float = g.dash_k(p)
 		D.fx_rot(c, sf2, D.loop_frame(g, sf2), dir.angle() + PI / 2.0, at.x, at.y, Color(1, 1, 1, 1.0 - kk * kk * 0.6), 1.5 if p.up.bigwave > 0 else 1.0)
 	# 해일: 뒤쪽 물결(느리고 어둡다)과 앞쪽 물마루 두 겹이 서로 반대로 흐른다. 썰물은 위아래를 뒤집는다
-	var wv: Dictionary = g.A.fx["strip-tide"]
+	var wv: Dictionary = p.fx["strip-tide"]
 	for w in k.waves:
 		var dn: float = w.get("dir", -1.0)
 		var at := Vector2(-4.0, w.y - 12.0) if dn < 0.0 else Vector2(C.W + 4.0, w.y + 32.0)

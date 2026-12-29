@@ -116,7 +116,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "turrets": [], "walk": 0.0, "last": Vector2(p.x, p.y), "salvo": 0.0, "n": 0,
 		"mag": {}, "drills": [], "gears": [], "wires": [], "shells": [], "big": {}, "fly": [], "springs": [], "swing": 0.0, "swing_dir": Vector2.UP}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_shot = func(c, s):
 		D.fx_rot(c, fxs["neji-shot"], D.loop_frame(g, fxs["neji-shot"], s.seed), s.ang + (g.time * 20.0 if s.get("gear", false) else 0.0), s.x, s.y,
 			COPPER if s.get("gear", false) else Color.WHITE, s.get("sc", 1.0))
@@ -129,7 +129,7 @@ func init(g, p) -> void:
 		if p.up.screw_drill > 0: _drill(g, p, s, e)
 	# 큰 포탄·스프링: 맞은 자리 둘레도 터진다
 	k.splash = func(s, e):
-		g.add_fx("pop", s.x, s.y)
+		g.add_fx("pop", s.x, s.y, p.fx)
 		for f in g.foes:
 			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < s.splash + f.r: g.hurt(f, s.dmg, p.idx, s.src)
 
@@ -145,7 +145,7 @@ func _place(g, p, x: float, y: float, life := -1.0) -> void:
 		k.fly.append({"x": old.x, "y": old.y, "t": 0.0})
 	var lf: float = life if life > 0.0 else (MARCH.life if march else TURRET_LIFE)
 	tl.append({"x": x, "y": y, "t": 0.0, "life": lf, "cd": 0.2, "boost": 0.0, "march": march, "tuned": false, "idle": false, "send": 0.0, "wait": 0.0, "dir": Vector2.UP})
-	g.add_fx("pop", x, y)
+	g.add_fx("pop", x, y, p.fx)
 
 ## 포탑 하나를 쳐 보낸다. 태엽이 새로 감기고, 가장 새 포탑이 된다(다음 설치 때 밀려나지 않게)
 func _send(g, p, t: Dictionary, dir: Vector2, wait: float) -> void:
@@ -158,7 +158,7 @@ func _send(g, p, t: Dictionary, dir: Vector2, wait: float) -> void:
 	t.send = KICK.dist
 	t.wait = wait
 	t.dir = dir
-	g.add_fx("hit", t.x, t.y)
+	g.add_fx("hit", t.x, t.y, p.fx)
 
 ## 대시한 길의 포탑을 친다 (자기 기체에서만 정한다)
 func _kick(g, p) -> void:
@@ -217,7 +217,7 @@ func _fly_turret(g, p, t: Dictionary, dt: float) -> void:
 		break
 	if t.send <= 0.0:
 		t.cd = 0.1
-		g.add_fx("pop", t.x, t.y)
+		g.add_fx("pop", t.x, t.y, p.fx)
 
 ## 나사 드릴: 리벳이 적에 박힌다. 한 적에 DRILL.n 개가 모이면 조여서 한꺼번에 터진다 (남은 지속 피해도 함께)
 func _drill(g, p, s: Dictionary, e) -> void:
@@ -229,7 +229,7 @@ func _drill(g, p, s: Dictionary, e) -> void:
 	for d in mine:
 		left += d.t * DRILL.dps
 		d.t = 0.0
-	g.add_fx("pop", e.x, e.y)
+	g.add_fx("pop", e.x, e.y, p.fx)
 	g.hurt(e, DRILL.pop + left, p.idx, "main")
 
 ## 포탑이 노릴 적: 자석 표지가 붙은 적이 있으면 그중 가장 가까운 적
@@ -393,7 +393,7 @@ func update(g, p, dt: float) -> void:
 			t.t = t.life + 1.0
 			k.fly.append({"x": t.x, "y": t.y, "t": 0.0})
 			if p.up.recover >= 2:
-				g.add_fx("pop", t.x, t.y)
+				g.add_fx("pop", t.x, t.y, p.fx)
 				for b in g.bul:
 					if not b.dead and Vector2(b.x - t.x, b.y - t.y).length() < RECOVER.boom_r + b.b.r: g.block_bullet(b)
 				for e in g.foes:
@@ -403,7 +403,7 @@ func update(g, p, dt: float) -> void:
 	for sh in k.shells:
 		sh.t += dt
 		if sh.t < MORTAR.fly: continue
-		g.add_fx("pop", sh.x1, sh.y1)
+		g.add_fx("pop", sh.x1, sh.y1, p.fx)
 		for e in g.foes:
 			if not e.dead and Vector2(e.x - sh.x1, e.y - sh.y1).length() < MORTAR.r + e.r: g.hurt(e, sh.dmg, p.idx, sh.src)
 	k.shells = k.shells.filter(func(sh): return sh.t < MORTAR.fly)
@@ -438,7 +438,7 @@ func update(g, p, dt: float) -> void:
 ## 총력 합체면 대신 포탑을 모두 모아 큰 포탑 하나를 띄운다.
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 480.0, 0.6)
 	g.shake = 0.3
 	if p.up.combine > 0:
@@ -484,7 +484,7 @@ func on_dash_end(g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var tf: Dictionary = g.A.fx["neji-turret"]
+	var tf: Dictionary = p.fx["neji-turret"]
 	# 구리선: 지글거리는 초록 번개
 	for w in k.wires:
 		if w[2] < 1.0 and int(g.time * 12.0) % 2 == 0: continue
@@ -520,26 +520,26 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		D.fx_frame(c, tf, D.loop_frame(g, tf), p.x, p.y - 30.0, 1.0 + bk, Color(1, 1, 1, bk))
 		D.ring(c, Vector2(p.x, p.y - 30.0), 14.0, GREEN, 0.4 * bk, g.time * 4.0, g.time * 4.0 + PI, 1.0)
 	# 박격 포탄: 포물선 + 떨어질 자리 십자 예고
-	var sh_f: Dictionary = g.A.fx["neji-shot"]
+	var sh_f: Dictionary = p.fx["neji-shot"]
 	for sh in k.shells:
 		var q2: float = sh.t / MORTAR.fly
 		var pos := Vector2(lerp(float(sh.x0), float(sh.x1), q2), lerp(float(sh.y0), float(sh.y1), q2) - sin(q2 * PI) * 40.0)
 		D.fx_rot(c, sh_f, 0, -PI / 2.0 + q2 * PI, pos.x, pos.y, COPPER, 1.4)
 		var cx := Vector2(sh.x1, sh.y1)
-		c.draw_line(cx - Vector2(4, 0), cx + Vector2(4, 0), Color(COPPER, 0.5 + 0.5 * q2), 1.0)
-		c.draw_line(cx - Vector2(0, 4), cx + Vector2(0, 4), Color(COPPER, 0.5 + 0.5 * q2), 1.0)
+		c.draw_line(cx - Vector2(4, 0), cx + Vector2(4, 0), D.tc(Color(COPPER, 0.5 + 0.5 * q2)), 1.0)
+		c.draw_line(cx - Vector2(0, 4), cx + Vector2(0, 4), D.tc(Color(COPPER, 0.5 + 0.5 * q2)), 1.0)
 	# 떨어진 스프링 (튀기 직전에 눌린다)
 	for sp in k.springs:
 		var sq: float = 1.0 - 0.4 * clamp(sp.t / SPRING.delay, 0.0, 1.0)
 		for j in 3:
-			c.draw_line(Vector2(sp.x - 3, sp.y + 2 - j * 2.0 * sq), Vector2(sp.x + 3, sp.y + 1 - j * 2.0 * sq), GREEN, 1.0)
+			c.draw_line(Vector2(sp.x - 3, sp.y + 2 - j * 2.0 * sq), Vector2(sp.x + 3, sp.y + 1 - j * 2.0 * sq), D.tc(GREEN), 1.0)
 	# 박힌 드릴: 적을 따라 붙어 돈다
 	for d in k.drills:
 		var e = g._foe_by_id.get(d.id)
 		if e == null: continue
 		var ang: float = d.a + g.time * 30.0
 		var at := Vector2(e.x + d.ox * 0.6, e.y + d.oy * 0.6)
-		c.draw_line(at - Vector2(cos(ang), sin(ang)) * 2.0, at + Vector2(cos(ang), sin(ang)) * 2.0, COPPER, 1.0)
+		c.draw_line(at - Vector2(cos(ang), sin(ang)) * 2.0, at + Vector2(cos(ang), sin(ang)) * 2.0, D.tc(COPPER), 1.0)
 	# 자석 표지: 적 위 말굽자석 (2초 남으면 깜빡인다)
 	for eid in k.mag:
 		var left2: float = k.mag[eid] - g.time

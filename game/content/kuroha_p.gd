@@ -103,7 +103,7 @@ func upgrades() -> Array:
 func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "fan_cd": 0.3, "n": 0, "marks": {}, "echo": [], "dots": {}, "clouds": [], "wisps": [], "moon": {}, "cres": [], "cres_t": 0.0, "cres_cd": 0.0, "shown": true}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_tal = func(c, s):
 		D.fx_rot(c, fxs["kuroha-talisman"], D.loop_frame(g, fxs["kuroha-talisman"], s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
 	# 먹물 방울: 날아갈수록 조금 줄고, 끝에서 옅어진다
@@ -116,7 +116,7 @@ func init(g, p) -> void:
 		var fwd := Vector2.from_angle(s.ang)
 		var cp: Vector2 = Vector2(s.x, s.y) - fwd * 18.0
 		var fade: float = clamp((s.life - s.t) / 0.2, 0.0, 1.0)
-		c.draw_arc(cp, 20.0, s.ang - 0.8, s.ang + 0.8, 16, Color(0.03, 0.02, 0.05, 0.9 * fade), 5.0, true)
+		c.draw_arc(cp, 20.0, s.ang - 0.8, s.ang + 0.8, 16, D.tc(Color(0.03, 0.02, 0.05, 0.9 * fade)), 5.0, true)
 		D.ring(c, cp, 22.0, VIOLET, 0.8 * fade, s.ang - 0.8, s.ang + 0.8, 1.2)
 		D.ring(c, cp, 18.0, CRIMSON, 0.5 * fade, s.ang - 0.5, s.ang + 0.5, 1.0)
 	k.draw_drop = func(c, s):   # 먹물 비
@@ -148,7 +148,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음). rot 이 0 이 아니면 돌려 그린다
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh: Dictionary = g.A.fx[fx_name]
+	var sh: Dictionary = p.fx[fx_name]
 	if g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -164,7 +164,7 @@ func _tal(g, p, x: float, y: float, ang: float, o := {}) -> Dictionary:
 ## 부적 명중: 표식을 쌓고, 그림자 부적이면 잠시 뒤 한 번 더
 func _tal_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
-	if (k.n % 3 == 0 or s.get("big", false)) and g.fx.size() < 60: g.add_fx("talisman-hit", s.x, s.y)
+	if (k.n % 3 == 0 or s.get("big", false)) and g.fx.size() < 60: g.add_fx("talisman-hit", s.x, s.y, p.fx)
 	if p.up.shadowtal > 0 and not s.get("child", false): k.echo.append({"e": e, "t": ECHO.t, "dmg": s.dmg * ECHO.k, "x": s.x - e.x, "y": s.y - e.y})
 	_mark(g, p, e, s.get("marks", 1))
 
@@ -348,7 +348,7 @@ func _update_moon(g, p, dt: float) -> void:
 		return
 	if not m.broke:
 		m.broke = true
-		g.add_fx("kuroha-moon-break", m.x, m.y)
+		g.add_fx("kuroha-moon-break", m.x, m.y, p.fx)
 		g.shake = max(g.shake, 0.35)
 		var extra: int = min(BLOOD.cap, m.n) if p.up.bloodmoon > 0 else min(MOON.extra, m.n / MOON.per)
 		m.left = MOON.base + extra
@@ -376,7 +376,7 @@ func burst(g, p) -> void:
 	var k: Dictionary = p.kit
 	var mx: float = clamp(p.x, 60.0, C.W - 60.0)
 	k.moon = {"x": mx, "y": MOON.y, "t": 0.0, "n": 0, "broke": false, "brk": MOON.brk + (ECLIPSE.more if p.up.eclipse > 0 else 0.0)}
-	g.add_fx("kuroha-shade", p.x, p.y)
+	g.add_fx("kuroha-shade", p.x, p.y, p.fx)
 	g.shake = 0.2
 	# 몸 둘레는 바로 지운다 (달이 다 빨아들이기 전에 맞지 않게)
 	g.clear_ring(p.x, p.y, 260.0, 0.25)
@@ -388,7 +388,7 @@ func burst(g, p) -> void:
 func on_dash(g, p) -> void:
 	var k: Dictionary = p.kit
 	k.shown = false
-	g.add_fx("kuroha-shade", p.dash_from.x, p.dash_from.y)
+	g.add_fx("kuroha-shade", p.dash_from.x, p.dash_from.y, p.fx)
 	k.wisps.append({"x": p.dash_from.x, "y": p.dash_from.y, "t": WISP.t, "t0": WISP.t})
 
 func dash_tick(g, p, kk: float) -> void:
@@ -399,7 +399,7 @@ func on_dash_end(g, p) -> void:
 
 func _appear(g, p) -> void:
 	p.kit.shown = true
-	g.add_fx("kuroha-shade", p.dash_to.x, p.dash_to.y)
+	g.add_fx("kuroha-shade", p.dash_to.x, p.dash_to.y, p.fx)
 	if p.up.shadowstep <= 0: return
 	for b in g.bul:
 		if not b.dead and Vector2(b.x - p.dash_to.x, b.y - p.dash_to.y).length() < STEP.clear_r + b.b.r:
@@ -408,7 +408,7 @@ func _appear(g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 저주 표식: 적 둘레를 도는 붉은 점 (쌓인 수만큼). 터지는 순간 고리가 번쩍
 	var need: int = DEEP.need if p.up.deepcurse > 0 else CURSE.need
 	for eid in k.marks:
@@ -427,7 +427,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		var a2: float = clamp(cl.t / 0.4, 0.0, 1.0)
 		for i in 5:
 			var q2: Vector2 = Vector2(cl.x, cl.y) + Vector2.from_angle(i * TAU / 5.0 + g.time * 1.5) * 6.0
-			c.draw_circle(q2, 5.0, Color(0.03, 0.02, 0.06, 0.55 * a2))
+			c.draw_circle(q2, 5.0, D.tc(Color(0.03, 0.02, 0.06, 0.55 * a2)))
 		D.ring(c, Vector2(cl.x, cl.y), CLOUD.r, VIOLET, 0.35 * a2, 0.0, TAU, 1.0)
 	# 여우불: 터질 때가 다가오면 커지며 깜빡인다
 	var wf: Dictionary = fxs["kuroha-wisp"]
@@ -442,13 +442,13 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		for i in p.up.crescent:
 			var cp2: Vector2 = _cres_pos(g, p, i)
 			var fade: float = clamp(k.cres_t / 0.5, 0.0, 1.0)
-			c.draw_circle(cp2, 5.0, Color(0.02, 0.01, 0.04, 0.9 * fade))
+			c.draw_circle(cp2, 5.0, D.tc(Color(0.02, 0.01, 0.04, 0.9 * fade)))
 			D.ring(c, cp2, 5.5, CRIMSON, 0.9 * fade, -2.4, 0.8, 1.2)
 
 ## 적 아래에 그린다: 흑월이 보스를 가리지 않게
 func draw_back(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 흑월: 떠오르며 커지고, 빨아들이는 동안 둘레에 먹 고리가 조여든다
 	var mo: Dictionary = k.moon
 	if not mo.is_empty() and not mo.broke:

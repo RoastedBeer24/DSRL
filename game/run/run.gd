@@ -8,12 +8,14 @@ const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Pat = preload("res://game/run/patterns.gd")
 const Shop = preload("res://game/content/shop.gd")
+const SkinFx = preload("res://game/content/skinfx.gd")
 const Loot = preload("res://game/content/loot.gd")
 const Relics = preload("res://game/content/relics.gd")
 const Waves = preload("res://game/content/waves.gd")
 const WaveMove = preload("res://game/run/wavemove.gd")
 const Envs = preload("res://game/content/envs.gd")
 const Lab = preload("res://game/content/lab.gd")
+const Duel = preload("res://game/content/duel.gd")
 
 class Bullet:
 	var id := 0
@@ -119,6 +121,12 @@ class Player:
 	var idx := 0
 	var def                    # 캐릭터 스크립트
 	var look := ""             # 그릴 모습: assets.chars 의 키 (캐릭터 id 또는 장착한 스킨 id). 그림은 A.chars[p.look]
+	var fx := {}               # 쓸 이펙트 표: 스킨이면 색·생김새를 바꾼 것 (content/skinfx.gd). 캐릭터 코드는 g.A.fx 대신 이것을 쓴다
+	var tint: Array = []       # 코드로 그리는 색을 옮기는 규칙 (draw.gd 의 tc)
+	var tint_cache := {}
+	var skin_item := ""        # 버스트 때 흩날리는 소품
+	var skin_t := -99.0        # 마지막으로 버스트를 쓴 시각과 자리
+	var skin_at := Vector2.ZERO
 	var local := true
 	var gone := false
 	var x := 0.0
@@ -261,6 +269,7 @@ var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으�
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
 var lab := {}                  # 시험장에서 재고 있는 피해 (content/lab.gd). 시험장이 아니면 비어 있다
+var duel := {}                 # 보스 맡기의 상태 (content/duel.gd). 비어 있으면 보통 판
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
 var test_mid := -1             # 테스트 전투의 상대가 중간보스면 그 번호
 var rush_used := {}            # 보스 러시: 이번 판에 나온 보스 id
@@ -274,7 +283,7 @@ var practice := {}             # 보스 연습: { boss 보스 id, phase 시작 �
 var practice_phase := 0
 
 ## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
-## opt: { depth 심도, practice 보스 연습(위 practice 참고) }
+## opt: { depth 심도, practice 보스 연습(위 practice 참고), duel 보스 맡기(duel.gd setup) }
 func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names := [], looks := [], rush_ := false, opt := {}) -> void:
 	app = app_
 	rush = rush_
@@ -294,6 +303,9 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		if i < looks.size(): p.look = Shop.valid_look(p.def.id, str(looks[i]))
 		else: p.look = Shop.look(sv.d, p.def.id) if sv != null else p.def.id
 		if not A.chars.has(p.look): p.look = p.def.id
+		p.fx = SkinFx.table(app, p.look)
+		p.tint = SkinFx.maps(p.look)
+		p.skin_item = SkinFx.burst_item(p.look)
 		p.local = i == me_idx
 		p.x = W / 2 + (0 if chars.size() == 1 else (i * 2 - 1) * 36)
 		p.y = H - 80
@@ -318,6 +330,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 	Relics.init(self)
 	if auth: begin_zone()
 	if not practice.is_empty(): _setup_practice()
+	if opt.has("duel"): Duel.setup(self, opt.duel)
 
 ## 심도 d 의 조건을 모은다 (cfg DEPTH.rules: 단계 lv 이하의 것을 모두)
 static func depth_rules(d: int) -> Dictionary:
@@ -397,7 +410,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 	shake = max(0.0, shake - dt)
 	flash = max(0.0, flash - dt)
 	# 보스 페이즈에 딸린 환경 (호스트·게스트 모두 보스 페이즈로 계산한다)
-	var bf: bool = boss != null and boss.state == "fight"
+	var bf: bool = boss != null and boss.state == "fight" and (duel.is_empty() or duel.act >= 0)
 	dark = move_toward(dark, 1.0 if bf and boss.def.get("dark", []).has(boss.phase) else 0.0, dt * 1.2)
 	sand = move_toward(sand, 1.0 if bf and boss.def.get("sand", []).has(boss.phase) else 0.0, dt * 1.2)
 	ice = move_toward(ice, 1.0 if bf and boss.def.get("ice", []).has(boss.phase) else 0.0, dt * 1.5)
@@ -421,6 +434,7 @@ func update(dt_: float, ctrl: Dictionary) -> void:
 				var nd: String = boss.def.dim_now.call(self, boss)
 				if nd != "": dim_id = nd
 	_update_tstop()
+	if not duel.is_empty(): Duel.tick(self)
 	if auth: _update_director()
 	else: pt += dt
 	Envs.update(self)
@@ -549,7 +563,7 @@ func pick_zone_boss() -> void:
 ## 이 보스에 지금 더할 패턴 겹 수 (구역이 깊을수록 늘어난다. cfg LAYERS)
 func layer_n(e: Foe) -> int:
 	var ls = e.def.get("layers")
-	if ls == null or ls.is_empty() or e.def.has("dims"): return 0
+	if ls == null or ls.is_empty() or e.def.has("dims") or not duel.is_empty(): return 0
 	var n: int
 	if layer_force >= 0: n = layer_force
 	else:
@@ -719,6 +733,10 @@ func set_stats(a: Array) -> void:
 
 func _end(result: String) -> void:
 	ended = result
+	if not duel.is_empty():
+		duel.res = {"dmg": 1.0 - clampf(boss.hp / boss.mx, 0.0, 1.0) if boss else 1.0, "t": minf(duel.t, C.DUEL.time), "down": result == "test"}
+		out.append(["e", result, score, stats(), duel.res])
+		return
 	out.append(["e", result, score, stats()])
 
 ## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만). way: 다음 일반 구역으로 고른 세계 id
@@ -933,6 +951,7 @@ func do_burst(p: Player) -> void:
 	burst_anim(p)
 	var prev_who := _clr_who
 	_clr_who = p.idx
+	_skin_mark(p)
 	p.def.burst(self, p)
 	_clr_who = prev_who
 	emit("burst", p)
@@ -1109,6 +1128,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 	var base: float = def.hp if def.has("hp") else Array(def.phase_t).reduce(func(a, b): return a + b, 0.0) * C.BOSS_REF_DPS
 	e.hp = base * (1.0 + zone * C.BOSS_HP_SCALE) * (C.COOP.boss_hp if _present() > 1 else 1.0) * (C.MIDBOSS.hp_k if mid >= 0 else 1.0)
 	e.hp *= dep.mid_hp if mid >= 0 else dep.boss_hp
+	if not duel.is_empty(): e.hp = C.DUEL.hp
 	e.mx = e.hp
 	# 보스 연습: 고른 페이즈의 체력에서 시작한다 (싸움이 시작되면 그 페이즈로 넘어간다)
 	if test_tb and practice_phase > 0:
@@ -1168,6 +1188,7 @@ func _update_boss(e: Foe) -> void:
 			e.x = W / 2
 			e.y = lerp(-40.0, 84.0, 1.0 - pow(1.0 - k, 3.0))
 			if e.st >= C.BOSS.enter: _boss_state(e, "fight")
+		"fight" when not duel.is_empty(): Duel.step(self, e)
 		"fight":
 			var tgt := Vector2(bx, by)
 			if e.v.has("pos"): tgt = e.v.pos
@@ -1265,6 +1286,7 @@ func dim_open(e: Foe) -> String:
 
 ## 보스 페이즈 이름. 최종보스는 연 차원의 이름을 붙인다
 func phase_name(e: Foe) -> String:
+	if not duel.is_empty(): return Duel.skill_name(self)
 	var names: Array = e.def.get("phase_names", [])
 	var nm: String = names[e.phase] if e.phase < names.size() else ""
 	if e.def.has("low_name") and e.state == "fight" and e.phase == names.size() - 1 and e.hp / e.mx < 0.12: return e.def.low_name   # 바닥에 이름이 따로 있는 보스(니힐)
@@ -1348,8 +1370,8 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		var m: Dictionary = players[owner].mods
 		k = m.dmg
 		if src == "sub": k *= m.sub
-		if players[owner].env_hot: k *= C.ENV.updraft.dmg   # 용의 숨길
 		elif src == "burst": k *= m.burst
+		if players[owner].env_hot: k *= C.ENV.updraft.dmg   # 용의 숨길
 		if e.hp < e.mx * m.fin_th: k *= 1.0 + m.finish
 		if e.boss: k *= 1.0 + m.boss
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
@@ -1469,7 +1491,7 @@ func kill(e: Foe, owner := -1) -> void:
 	out.append(["k", e.id])
 	Envs.on_kill(self, e)
 	if e.v.get("prize", false): Envs.prize(self, e.x, e.y)   # 도망치는 돈주머니
-	elif not summon and rng.randf() < C.HEART.chance * dep.heart: _drop_heart(e.x, e.y)
+	elif not summon and duel.is_empty() and rng.randf() < C.HEART.chance * dep.heart: _drop_heart(e.x, e.y)
 
 # ══ 하트: 일반 적이 가끔 떨어뜨린다. 주우면 체력 1 회복, 가득이면 점수
 func _drop_heart(x: float, y: float) -> void:
@@ -2032,8 +2054,15 @@ func tstop_view() -> Dictionary:
 
 # ══ 이펙트
 ## 이펙트 재생. name 은 assets/fx/ 의 시트 이름.
-func add_fx(fx_name: String, x: float, y: float) -> void:
-	if A.fx.has(fx_name): fx.append({"s": A.fx[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
+## 스킨 버스트 소품이 흩날릴 때와 자리를 적는다 (보기용)
+func _skin_mark(p) -> void:
+	p.skin_t = time
+	p.skin_at = Vector2(p.x, p.y)
+
+## 이펙트 한 번. set 은 쓸 이펙트 표(스킨을 장착한 플레이어의 p.fx). 비우면 기본 표
+func add_fx(fx_name: String, x: float, y: float, set := {}) -> void:
+	var fs: Dictionary = set if not set.is_empty() else A.fx
+	if fs.has(fx_name): fx.append({"s": fs[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
 
 ## 보스 패턴 이펙트 (보기용, 판정 없음). 호스트가 부르면 게스트에게도 알린다(코옵에서 같은 장면).
 ## o: sc 크기, rot 방향(라디안, 시트는 오른쪽을 보고 그린다), a 불투명도(기본 C.EFX.a), col 색 곱하기("ffffff"),
@@ -2299,10 +2328,14 @@ func apply_snapshot(s: Array) -> void:
 
 ## 게스트 → 호스트: 자기 기체 상태.
 func guest_state() -> Array:
-	return [me.x, me.y, me.focus_in, me.graze_n]
+	return [me.x, me.y, me.focus_in, me.graze_n] + ([duel.tx, duel.fire] if duel.get("side", "") == "boss" else [])
 
 func apply_guest_state(idx: int, s: Array) -> void:
 	var p: Player = players[idx]
+	if s.size() > 5 and duel.get("side", "") == "ch":   # 보스를 맡은 게스트: 가고 싶은 자리와 쏘기
+		if not duel.own: duel.tx = float(s[4])
+		duel.fire = bool(s[5])
+		return
 	p.tx = s[0]; p.ty = s[1]; p.focus_in = s[2]
 	var n: int = int(s[3]) - p.graze_n
 	if n > 0:
@@ -2320,6 +2353,7 @@ func apply_request(idx: int, r: Array) -> void:
 				_drop_bullet(b)
 				_cleared.append(b.id)
 			hit_player(p)
+		"dc": if duel.get("side", "") == "ch": Duel.command(self, str(r[1]), float(r[2]), float(r[3]))
 		"burst": do_burst(p)
 		"dash": remote_dash(idx, r[1], r[2], r[3], r[4])
 		"kv":   # 게스트가 알린 캐릭터 고유 사건 (kit_tell)
@@ -2436,6 +2470,9 @@ func apply_event(e: Array) -> void:
 			ended = e[1]
 			score = e[2]
 			if e.size() > 3: set_stats(e[3])
+			if e.size() > 4: duel.res = e[4]
+		"du": Duel.apply(self, e)
+		"dw": players[e[1]].ward = e[2]
 		"ph":
 			var p: Player = players[e[1]]
 			lives = e[2]
@@ -2448,6 +2485,7 @@ func apply_event(e: Array) -> void:
 			p2.gauge = 0.0
 			p2.inv = max(p2.inv, 3.0)
 			burst_anim(p2)
+			_skin_mark(p2)
 			p2.def.burst(self, p2)
 			emit("burst", p2)
 		"d":

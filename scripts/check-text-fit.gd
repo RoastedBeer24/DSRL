@@ -162,6 +162,9 @@ func _screens() -> void:
 		chk("강화 화면 이름", c.name, "s", C.W - 132.0)
 		# 대화 (dialogue.gd): 보통 글씨 폭 C.W-32 로 4줄, 넘치면 작은 글씨 5줄까지
 		for bid in _story_bosses(c.id):
+			for k in Story.REACTS:   # 싸움 중의 반응 (hud.gd 한마디 상자): 두 줄까지
+				for l in Story.react(c.id, bid, k):
+					if ui.wrap(l.text, C.W - 88.0, "s").count("\n") > 1: bad.append("반응 %s: 세 줄 이상" % l.id)
 			for sc in _story_scenes(c.id, bid):
 				var all: Array = Story.lines(c.id, bid, sc)
 				for k in Story.met_any(c.id, bid): all += Story.lines(c.id, bid, sc, [k])   # 어떤 보스를 먼저 쓰러뜨린 판의 대사까지

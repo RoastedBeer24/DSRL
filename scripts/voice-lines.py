@@ -9,7 +9,7 @@ voices = json.load(open(os.path.join(ROOT, 'game/content/story/voices.json'), en
 rows = []
 for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
     char = os.path.basename(path)[:-5]
-    if char == 'voices': continue
+    if char in ('voices', 'reacts'): continue
     doc = json.load(open(path, encoding='utf-8'))
     def add(prefix, lines, boss=None):
         for i, l in enumerate(lines):
@@ -31,6 +31,13 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'game/content/story/*.json'))):
         if not boss.startswith('_'): add_boss(boss, scenes)
     for first, bosses in doc.get('_met', {}).items():
         for boss, scenes in bosses.items(): add_boss(boss, scenes, '-met-' + first)
+for boss, whos in json.load(open(os.path.join(ROOT, 'game/content/story/reacts.json'), encoding='utf-8')).items():   # 싸움 중 보스의 반응
+    v = voices.get(boss, {})
+    for who, ls in whos.items():
+        for kind, l in ls.items():
+            lid = f"{'any' if who == '_' else who}-{boss}-react-{kind}"
+            rows.append([lid, v.get('name', boss), v.get('voice_id', ''), l['face'], l['text'],
+                         'O' if os.path.exists(os.path.join(ROOT, 'assets/voice', lid + '.mp3')) else ''])
 out = os.path.join(ROOT, 'docs/voice-lines.csv')
 with open(out, 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)

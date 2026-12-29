@@ -89,7 +89,9 @@ func _build_story() -> void:
 			var ids: Array = ["meet"]
 			for i in n: ids.append("shift%d" % (i + 1))
 			ids.append("defeat")
-			_add(b.name, ids.map(func(s): return _pick(cid, b.id, s)), b, w, _met(b.id))
+			var reacts: Array = Story.REACTS.map(func(k): return Story.react(cid, b.id, k))   # 싸움 중의 반응은 격파 앞에
+			var sc: Array = ids.map(func(s): return _pick(cid, b.id, s))
+			_add(b.name, sc.slice(0, -1) + reacts + sc.slice(-1), b, w, _met(b.id))
 			for k in Story.met_for(cid, b.id):    # 장면이 통째로 다른 판은 한 줄 더 (전환 대사는 같으므로 뺀다)
 				_add(b.name + _tag([k]), ["meet", "defeat"].map(func(s): return Story.lines(cid, b.id, s, [k])).filter(func(ls): return "-met-" in ls[0].id), b, w, _met(b.id))
 	for last in Story.ending_bosses(cid):        # 후일담은 장면마다 한 줄

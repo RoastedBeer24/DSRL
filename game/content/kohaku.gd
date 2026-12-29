@@ -107,7 +107,7 @@ func init(g, p) -> void:
 	p.kit = {"fox_a": 0.0, "fox": [], "fire_cd": 0.0, "bolt_cd": 0.0, "ret": 0, "hit_n": 0, "shot_n": 0, "volley": 0, "ward_cd": [], "fs": [], "tails": [], "shown": true,
 		"seal": {}, "burn": {}, "emb_hit": {}, "nine": 0.0, "linger": [], "linger_t": 0.0, "lt_a": 0.0, "clone": {}}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 탄 그리기: 부적과 여우불 화살은 이펙트 시트를 진행 방향으로 돌려 그린다. 탄마다 시작 프레임을 달리해 한꺼번에 깜빡이지 않게 한다.
 	k.draw_talisman = func(c, s):
 		D.fx_rot(c, fxs.talisman, D.loop_frame(g, fxs.talisman, s.seed), s.ang, s.x, s.y, Color.WHITE, s.get("sc", 1.0))
@@ -129,7 +129,7 @@ func init(g, p) -> void:
 	k.talisman_hit = func(s, e): _talisman_hit(g, p, s, e)
 	# 진화 '여우불 부적': 불씨가 된 작은 부적은 맞은 적을 태운다 (화상은 호스트만 센다)
 	k.foxcharm_hit = func(s, e):
-		if g.fx.size() < 60 and k.hit_n % 3 == 0: g.add_fx("talisman-hit", s.x, s.y)
+		if g.fx.size() < 60 and k.hit_n % 3 == 0: g.add_fx("talisman-hit", s.x, s.y, p.fx)
 		k.hit_n += 1
 		if g.auth: k.burn[e.id] = {"e": e, "t": FOXCHARM.burn_t, "dps": FOXCHARM.burn}
 	# 쓰러뜨린 적 (호스트에서만 온다): 번지는 여우불
@@ -159,9 +159,9 @@ func _talisman_hit(g, p, s: Dictionary, e) -> void:
 	var k: Dictionary = p.kit
 	k.hit_n += 1
 	var big: bool = s.get("big", false)
-	if (k.hit_n % 2 == 0 or big) and g.fx.size() < 60: g.add_fx("talisman-hit", s.x, s.y)
+	if (k.hit_n % 2 == 0 or big) and g.fx.size() < 60: g.add_fx("talisman-hit", s.x, s.y, p.fx)
 	if big:
-		g.add_fx("pop", s.x, s.y)
+		g.add_fx("pop", s.x, s.y, p.fx)
 		for f in g.foes:
 			if f != e and not f.dead and Vector2(f.x - s.x, f.y - s.y).length() < GREAT.blast_r + f.r: g.hurt(f, GREAT.blast, p.idx, "main")
 	if p.up.get("evo_kohaku", 0) > 0 and g.auth and not s.get("child", false):
@@ -185,8 +185,8 @@ func _seal_add(g, p, e, n: int, pop: bool) -> void:
 	k.seal[e.id] = m
 	if not pop or m.n < (SEAL.need2 if p.up.sealcharm >= 2 else SEAL.need): return
 	m.n = 0
-	g.add_fx("pop", e.x, e.y)
-	g.add_fx("talisman-hit", e.x, e.y)
+	g.add_fx("pop", e.x, e.y, p.fx)
+	g.add_fx("talisman-hit", e.x, e.y, p.fx)
 	g.hurt(e, SEAL.dmg, p.idx, "main")
 	if p.up.sealcharm < 2: return
 	for f in g.foes:
@@ -290,7 +290,7 @@ func _update_fox(g, p, dt: float) -> void:
 					var to := Vector2(e.x, e.y)
 					pos = pos.move_toward(to, FOX_SEEK.go * dt)
 					if pos.distance_to(to) < e.r + 5.0:
-						if g.fx.size() < 60: g.add_fx("talisman-hit", pos.x, pos.y)
+						if g.fx.size() < 60: g.add_fx("talisman-hit", pos.x, pos.y, p.fx)
 						if p.up.bewitch > 0:
 							f.st = "stick"
 							f.stick = BEWITCH.t
@@ -406,7 +406,7 @@ func _update_linger(g, p, dt: float) -> void:
 ## '구미 강림'은 꼬리를 날리지 않고 잠시 구미호로 변한다.
 func burst(g, p) -> void:
 	var k: Dictionary = p.kit
-	g.add_fx("burst", p.x, p.y)
+	g.add_fx("burst", p.x, p.y, p.fx)
 	g.clear_ring(p.x, p.y, 520.0, 0.8)
 	g.shake = 0.3
 	if p.up.lingertail > 0:
@@ -425,7 +425,7 @@ func burst(g, p) -> void:
 ## '여우 분신': 떠난 자리에 분신이 남는다. '벚꽃 회오리': 나타나는 자리의 탄을 지운다.
 func on_dash(g, p) -> void:
 	p.kit.shown = false
-	g.add_fx("kohaku-sakura", p.dash_from.x, p.dash_from.y)
+	g.add_fx("kohaku-sakura", p.dash_from.x, p.dash_from.y, p.fx)
 	if p.up.foxdouble > 0: p.kit.clone = {"x": p.dash_from.x, "y": p.dash_from.y, "t": DOUBLE.t, "cd": 0.0}
 
 func dash_tick(g, p, k: float) -> void:
@@ -436,7 +436,7 @@ func on_dash_end(g, p) -> void:
 
 func _appear(g, p) -> void:
 	p.kit.shown = true
-	g.add_fx("kohaku-sakura", p.dash_to.x, p.dash_to.y)
+	g.add_fx("kohaku-sakura", p.dash_to.x, p.dash_to.y, p.fx)
 	if p.up.sakurastorm <= 0: return
 	for b in g.bul:
 		if not b.dead and Vector2(b.x - p.dash_to.x, b.y - p.dash_to.y).length() < STORM.r + b.b.r:
@@ -449,7 +449,7 @@ func _appear(g, p) -> void:
 ## 플레이어 스프라이트 바로 아래에 그릴 것.
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fox: Dictionary = g.A.fx.foxfire
+	var fox: Dictionary = p.fx.foxfire
 	# 여우 분신: 떠난 자리에 푸르스름한 반투명 모습
 	var cl: Dictionary = k.clone
 	if cl.get("t", 0.0) > 0.0:

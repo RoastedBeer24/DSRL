@@ -120,7 +120,7 @@ func init(g, p) -> void:
 		"rush_hit": {}, "cuts": [], "stay": [], "motes": [], "hv": {}, "lan": Vector2(p.x, p.y - HARV.lan_dy), "lr_t": 0.0, "lr_cd": 0.0,
 		"souls": 0, "reaped": 0, "step_n": 0, "ghosts": [], "gk": 0.0, "dash_on": false}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	k.draw_wisp = func(c, s):
 		var sc: float = s.get("sc", 1.0)
 		var tr: Array = s.get("trail", [])
@@ -166,7 +166,7 @@ func _fx_flip(c: CanvasItem, sh: Dictionary, frame: int, ang: float, x: float, y
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -613,7 +613,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var t: float = hv.t
 	var end_t: float = hv.cut_t + HARV.end - HARV.cut
 	var a: float = clamp(t / 0.3, 0.0, 1.0) * clamp((end_t - t) / 0.5, 0.0, 1.0)
-	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), Color(0.01, 0.02, 0.07, 0.38 * a))
+	c.draw_rect(Rect2(-8, -8, C.W + 16, C.H + 16), D.tc(Color(0.01, 0.02, 0.07, 0.38 * a)))
 	var lp: Vector2 = k.lan
 	var lit: float = a * (1.0 + (0.6 if not hv.cut and t > hv.cut_t - 0.3 else 0.0))
 	D.light(g, lp, 120.0, Color(0.25, 0.42, 1.0), 0.42 * lit)
@@ -627,7 +627,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	_draw_ghosts(c, g, p)
 	# 넋 표식: 적 둘레를 도는 작은 혼불 (쌓인 수만큼)
 	if p.up.soulmark > 0:
@@ -681,7 +681,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		for i in LEDGER.per:
 			var px: float = roundf(p.x) - LEDGER.per * 2 + i * 4 + 1
 			if i < got: D.dot(c, Rect2(px, roundf(p.y) + 22, 2, 2), PALE, 0.4)
-			else: c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), Color(0.25, 0.3, 0.45, 0.6))
+			else: c.draw_rect(Rect2(px, roundf(p.y) + 22, 2, 2), D.tc(Color(0.25, 0.3, 0.45, 0.6)))
 
 ## 갈라진 자국: 가운데가 두껍고 양끝이 뾰족한 초승달 띠. 바깥 푸른 몸 → 밝은 속 → 흰 심지 (+ 붉은 실 한 줄)
 func _draw_gash(c: CanvasItem, a: Vector2, b: Vector2, w: float, al: float, bend: float, n := 12) -> void:
@@ -709,14 +709,14 @@ func _draw_gash(c: CanvasItem, a: Vector2, b: Vector2, w: float, al: float, bend
 	for i in range(cbot.size() - 1, -1, -1): core.append(cbot[i])
 	for i in n + 1: inner.append((top[i] + ctop[i]) * 0.5)
 	for i in range(n, -1, -1): inner.append(cbot[i])
-	c.draw_colored_polygon(outer, Color(SOUL, 0.75 * al))
-	c.draw_colored_polygon(inner, Color(PALE, 0.9 * al))
+	c.draw_colored_polygon(outer, D.tc(Color(SOUL, 0.75 * al)))
+	c.draw_colored_polygon(inner, D.tc(Color(PALE, 0.9 * al)))
 	c.draw_colored_polygon(core, Color(1, 1, 1, al))
 	var thread := PackedVector2Array()
 	for i in range(1, n):
 		var u: float = float(i) / n
 		thread.append(a.lerp(b, u) + nrm * (bend * sin(PI * u) + w * pow(sin(PI * u), 0.7) * 0.2))
-	c.draw_polyline(thread, Color(CRIMSON, 0.7 * al), 1.0, true)
+	c.draw_polyline(thread, D.tc(Color(CRIMSON, 0.7 * al)), 1.0, true)
 	var oo: Vector2 = D.off
 	var gc := Color(SOUL.r * 0.5 * al, SOUL.g * 0.5 * al, SOUL.b * 0.5 * al)
 	var pts := PackedVector2Array()
@@ -730,7 +730,7 @@ func _draw_harvest(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
 	var hv: Dictionary = k.hv
 	if hv.is_empty(): return
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var t: float = hv.t
 	var lan: Vector2 = k.lan
 	# 혼 사슬: 적에서 등불까지 일렁이는 푸른 실, 혼이 실을 타고 흘러든다
@@ -748,8 +748,8 @@ func _draw_harvest(c: CanvasItem, g, p) -> void:
 				var u: float = float(i) / n
 				var sw: float = sin(u * 9.0 - g.time * 10.0 + j) * 3.0 * sin(PI * u)
 				pts.append(a + d * u + nrm * sw)
-			c.draw_polyline(pts, Color(SOUL, 0.45 * ta), 2.0, true)
-			c.draw_polyline(pts, Color(PALE, 0.7 * ta), 1.0, true)
+			c.draw_polyline(pts, D.tc(Color(SOUL, 0.45 * ta)), 2.0, true)
+			c.draw_polyline(pts, D.tc(Color(PALE, 0.7 * ta)), 1.0, true)
 			for f in 3:
 				var u2: float = fposmod(g.time * 1.6 + f / 3.0 + j * 0.17, 1.0)
 				var q: Vector2 = pts[mini(n, int(u2 * n))]
@@ -805,11 +805,11 @@ func _draw_ghosts(c: CanvasItem, g, p) -> void:
 		var a: float = pow(1.0 - u, 1.6)
 		var src: Rect2 = g.A.char_src(sheet, gh.fr)
 		var dst: Rect2 = g.A.char_dst(sheet, gh.x, gh.y - 2.0 * u)
-		c.draw_texture_rect_region(wt, dst, src, Color(SOUL, a * 0.45))
-		D.glow.append([wt, src, dst, Transform2D(0.0, D.off), Color(SOUL.r * a * 0.5, SOUL.g * a * 0.5, SOUL.b * a * 0.5)])
+		c.draw_texture_rect_region(wt, dst, src, D.tc(Color(SOUL, a * 0.45)))
+		D.glow.append([wt, src, dst, Transform2D(0.0, D.off), D.tc(Color(SOUL.r * a * 0.5, SOUL.g * a * 0.5, SOUL.b * a * 0.5))])
 	# 돌진 중: 낫이 앞을 쓸어 가는 호
 	if p.dash_t > 0.0:
 		var dir: Vector2 = (p.dash_to - p.dash_from).normalized()
-		var sh: Dictionary = g.A.fx["shiorip-slash"]
+		var sh: Dictionary = p.fx["shiorip-slash"]
 		var kk: float = g.dash_k(p)
 		_fx_flip(c, sh, int(kk * 0.5 * sh.n), dir.angle(), p.x, p.y, -1.0, 0.8)

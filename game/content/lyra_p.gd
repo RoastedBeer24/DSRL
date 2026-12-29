@@ -108,7 +108,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "big_cd": 0.2, "ring_cd": 0.5, "n": 0, "rings": [], "echo": [], "charm": {}, "bubs": [], "amps": [], "amp_y": p.y,
 		"pearls": [], "con": {}, "chorus_t": 0.0, "chorus_cd": 0.0, "stage_t": 0.0, "confetti": [], "ring_fl": 0.0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 하트 음표: 똑바로 세워 그리고, 꼬리는 지나온 방향으로 빛줄기
 	k.draw_note = func(c, s):
 		var sh: Dictionary = fxs["lyrap-heart" + COLS[s.col]]
@@ -147,7 +147,7 @@ func _sfx(g, n: String, v := 1.0) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음)
 func _vfx(g, p, fx_name: String, x: float, y: float, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh = g.A.fx.get(fx_name)
+	var sh = p.fx.get(fx_name)
 	if sh == null or g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -393,7 +393,7 @@ func _update_concert(g, p, dt: float) -> void:
 		var cx: float = C.W / 2.0
 		var cy := 190.0
 		# 같은 피날레를 두 크기로 겹친다: 작은 하트가 큰 하트 안에서 한 번 더 터져 보인다
-		g.add_fx("lyrap-finale", cx, cy)
+		g.add_fx("lyrap-finale", cx, cy, p.fx)
 		_vfx(g, p, "lyrap-finale", cx, cy, 2.0)
 		g.shake = max(g.shake, 0.4)
 		if p.local and g.app != null and g.app.get("save") != null and g.app.save.d.display.flash: g.flash = max(g.flash, 0.12)
@@ -464,8 +464,8 @@ func _wring(c: CanvasItem, pos: Vector2, r: float, amp: float, lobes: int, ph: f
 	for i in n + 1:
 		var a: float = i * TAU / n
 		pts.append(pos + Vector2.from_angle(a) * (r + amp * sin(a * lobes + ph)))
-	c.draw_polyline(pts, Color(col, 0.8 * k), w + 1.0, true)
-	c.draw_polyline(pts, Color(col.lerp(Color.WHITE, 0.7), k), max(0.8, w - 0.5), true)
+	c.draw_polyline(pts, D.tc(Color(col, 0.8 * k)), w + 1.0, true)
+	c.draw_polyline(pts, D.tc(Color(col.lerp(Color.WHITE, 0.7), k)), max(0.8, w - 0.5), true)
 	var gp := PackedVector2Array()
 	for q in pts: gp.append(q + D.off)
 	var g1 := Color(col.r * 0.3 * k, col.g * 0.3 * k, col.b * 0.3 * k)
@@ -475,7 +475,7 @@ func _wring(c: CanvasItem, pos: Vector2, r: float, amp: float, lobes: int, ph: f
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 음파 고리: 청록·분홍 두 겹이 엇갈려 출렁이고, 둘레에 작은 음표가 타고 돈다
 	for rg in k.rings:
 		if rg.get("con", false) or not rg.has("r"): continue
@@ -554,11 +554,11 @@ func draw_under(c: CanvasItem, g, p) -> void:
 		if q3.heart:
 			D.dot(c, Rect2(roundf(q3.x) - 1, roundf(q3.y), 1, 1), q3.col, 0.3 * fa)
 			D.dot(c, Rect2(roundf(q3.x) + 1, roundf(q3.y), 1, 1), q3.col, 0.3 * fa)
-			c.draw_rect(Rect2(roundf(q3.x) - 1, roundf(q3.y) + 1, 3, 1), Color(q3.col, fa))
-			c.draw_rect(Rect2(roundf(q3.x), roundf(q3.y) + 2, 1, 1), Color(q3.col, fa))
+			c.draw_rect(Rect2(roundf(q3.x) - 1, roundf(q3.y) + 1, 3, 1), D.tc(Color(q3.col, fa)))
+			c.draw_rect(Rect2(roundf(q3.x), roundf(q3.y) + 2, 1, 1), D.tc(Color(q3.col, fa)))
 		else:
 			var w: float = absf(sin(q3.t * 9.0 + q3.ph)) * 2.0 + 0.5
-			c.draw_rect(Rect2(q3.x - w / 2.0, q3.y - 1.0, w, 2.0), Color(q3.col, fa))
+			c.draw_rect(Rect2(q3.x - w / 2.0, q3.y - 1.0, w, 2.0), D.tc(Color(q3.col, fa)))
 
 ## 적 아래에 그린다: 콘서트장 (어둠, 스포트라이트, 레이저, 응원봉, 박자 고리)
 func draw_back(c: CanvasItem, g, p) -> void:
@@ -572,7 +572,7 @@ func draw_back(c: CanvasItem, g, p) -> void:
 	var beat_ph: float = fmod(max(0.0, t - CON.open), CON.beat) / CON.beat if t >= CON.open and t < cn.fin else 1.0
 	var thump: float = (1.0 - beat_ph) if t >= CON.open and t < cn.fin else 0.0
 	# 무대 어둠
-	c.draw_rect(Rect2(0, 0, W, H), Color(0.03, 0.0, 0.08, 0.5 * a))
+	c.draw_rect(Rect2(0, 0, W, H), D.tc(Color(0.03, 0.0, 0.08, 0.5 * a)))
 	# 스포트라이트: 위에서 네 줄기가 처음엔 리라에게 모였다가, 박자에 맞춰 흔들린다
 	var cols := [PINK, AQUA, LILAC, GOLD]
 	for i in 4:
@@ -611,6 +611,6 @@ func draw_back(c: CanvasItem, g, p) -> void:
 			var sw: float = sin(t * TAU / (CON.beat * 2.0) + i * 0.4 + row) * 0.5
 			var col2: Color = cols[(i + row * 2) % 4]
 			var tip2: Vector2 = Vector2(x + sin(sw) * 9.0, by - cos(sw) * 9.0)
-			c.draw_circle(Vector2(x, by + 3.0), 3.0, Color(0.02, 0.0, 0.05, 0.8 * a))
+			c.draw_circle(Vector2(x, by + 3.0), 3.0, D.tc(Color(0.02, 0.0, 0.05, 0.8 * a)))
 			D.streak(c, Vector2(x, by), tip2, col2, (0.55 + 0.45 * thump) * a, 1.6)
 			if row == 0: D.light(g, tip2, 9.0 + 3.0 * thump, col2, 0.4 * a)

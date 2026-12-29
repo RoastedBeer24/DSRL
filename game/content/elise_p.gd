@@ -120,7 +120,7 @@ func init(g, p) -> void:
 	p.kit = {"fire_cd": 0.0, "side": 1.0, "n": 0, "punch_cd": 0.3, "rocket_cd": 0.5, "arm_i": 0, "punches": [], "grinds": [], "wind": {},
 		"bs": {}, "hands": [], "slots": {}, "stored": {}, "haste_t": 0.0, "dk": 0.0, "veils": [], "shat": -1.0, "shat_x": 0.0, "shat_y": 0.0}
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	# 톱니: 시트는 2배 밀도라 0.5배로 돌려 그린다. 돌기는 g.time 으로 (멈춘 시간에도 엘리제의 톱니는 돈다)
 	k.draw_gear = func(c, s):
 		var tr: Array = s.get("trail", [])
@@ -136,7 +136,7 @@ func init(g, p) -> void:
 		var tr: Array = s.get("trail", [])
 		for i in range(1, tr.size()):
 			var u: float = float(i) / tr.size()
-			c.draw_circle(tr[i], 1.5 + 2.5 * u, Color(STEAM, 0.35 * (1.0 - u)))
+			c.draw_circle(tr[i], 1.5 + 2.5 * u, D.tc(Color(STEAM, 0.35 * (1.0 - u))))
 		D.fx_rot(c, fxs["elisep-fist"], D.loop_frame(g, fxs["elisep-fist"]), s.ang, s.x, s.y, Color.WHITE, 0.6)
 	# 시트 이펙트 한 번 재생 (돌리기·키우기)
 	k.draw_sheet = func(c, s):
@@ -163,7 +163,7 @@ func init(g, p) -> void:
 
 ## 보기용 이펙트 한 번 (판정 없음). rot 이 0 이 아니면 돌려 그린다
 func _vfx(g, p, fx_name: String, x: float, y: float, rot := 0.0, sc := 1.0, mod := Color.WHITE) -> void:
-	var sh: Dictionary = g.A.fx[fx_name]
+	var sh: Dictionary = p.fx[fx_name]
 	if g.shots.size() > 420: return
 	g.add_shot({"x": x, "y": y, "ang": 0.0, "sp": 0.0, "dmg": 0.0, "r": -999.0, "life": sh.n / sh.fps, "owner": -1,
 		"fx": fx_name, "rot": rot, "sc": sc, "mod": mod, "draw": p.kit.draw_sheet})
@@ -595,7 +595,7 @@ func on_dash_end(g, p) -> void:
 # ══ 그리기 (플레이어 스프라이트 바로 아래). 멈춘 시간에는 잿빛 위 층에서 한 번 더 불린다
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	_draw_burst(c, g, p)
 	# 멈춘 시간: 엘리제가 쏘아 둔 톱니도 색 그대로 (잿빛 위 층에서도 보이게 다시 그린다)
 	if _my_freeze(g, p) or (not k.bs.is_empty() and not k.bs.res and g.frozen):
@@ -621,7 +621,7 @@ func draw_under(c: CanvasItem, g, p) -> void:
 	# 증기 장막
 	for v in k.veils:
 		var a: float = clampf(v.t / 0.3, 0.0, 1.0)
-		c.draw_circle(Vector2(v.x, v.y), VEIL.r, Color(STEAM, 0.16 * a))
+		c.draw_circle(Vector2(v.x, v.y), VEIL.r, D.tc(Color(STEAM, 0.16 * a)))
 	# 무적 깜빡임으로 몸이 숨는 순간에도 멈춘 시간 속 엘리제는 보이게 (조금 옅게)
 	if not k.bs.is_empty() and not k.bs.res and p.inv > 0.0 and p.dash_t <= 0.0 and int(g.time * 15.0) % 2 == 0 and not p.gone:
 		var sheet: Dictionary = g.A.chars[p.look].sheet
@@ -635,18 +635,18 @@ func _draw_arm(c: CanvasItem, g, p, pu: Dictionary) -> void:
 	var ln: float = dir.length()
 	var ang: float = dir.angle() if ln > 0.5 else UP
 	var u: Vector2 = Vector2.from_angle(ang)
-	c.draw_circle(root, 3.0, COPPER_D)
-	c.draw_circle(root, 2.0, COPPER)
+	c.draw_circle(root, 3.0, D.tc(COPPER_D))
+	c.draw_circle(root, 2.0, D.tc(COPPER))
 	# 마디: 뒤쪽이 굵다
 	var segs := [[0.0, 0.42, 3.4], [0.36, 0.74, 2.6], [0.68, 1.0, 2.0]]
 	for sg in segs:
 		var a0: Vector2 = root + u * ln * sg[0]
 		var a1: Vector2 = root + u * ln * sg[1]
-		c.draw_line(a0, a1, COPPER_D, sg[2] + 1.0)
-		c.draw_line(a0, a1, BRASS, sg[2])
-		c.draw_line(a0 + u.orthogonal() * (sg[2] * 0.3), a1 + u.orthogonal() * (sg[2] * 0.3), GOLD, 1.0)
-		c.draw_circle(a1, sg[2] * 0.55, COPPER)
-	var sh: Dictionary = g.A.fx["elisep-fist"]
+		c.draw_line(a0, a1, D.tc(COPPER_D), sg[2] + 1.0)
+		c.draw_line(a0, a1, D.tc(BRASS), sg[2])
+		c.draw_line(a0 + u.orthogonal() * (sg[2] * 0.3), a1 + u.orthogonal() * (sg[2] * 0.3), D.tc(GOLD), 1.0)
+		c.draw_circle(a1, sg[2] * 0.55, D.tc(COPPER))
+	var sh: Dictionary = p.fx["elisep-fist"]
 	D.fx_rot(c, sh, D.loop_frame(g, sh), ang, tip.x, tip.y, Color.WHITE, 0.6)
 	# 뻗는 순간의 속도선
 	if pu.t < PUNCH.out + 0.03: D.streak(c, root + u * ln * 0.3, tip - u * 4.0, GOLD, 0.5, 1.0)
@@ -655,7 +655,7 @@ func _draw_arm(c: CanvasItem, g, p, pu: Dictionary) -> void:
 ## 이펙트를 여기서 직접 그려(엔진 이펙트는 멈춘 동안 서 버린다) 엘리제를 따라다니고 잿빛 위에 색 그대로 보인다
 func _draw_burst(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit
-	var fxs: Dictionary = g.A.fx
+	var fxs: Dictionary = p.fx
 	var bs: Dictionary = k.bs
 	if not bs.is_empty() and not bs.res:
 		var t: float = bs.t
@@ -677,7 +677,7 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 			D.fx_rot(c, hs, D.loop_frame(g, hs), UP, cp.x, cp.y - 15.0, Color(1, 1, 1, da), 0.75)
 			var sec_k: float = 1.0 + 0.25 * clampf(1.0 - (t - ti - steps * BURST.vol) / 0.08, 0.0, 1.0)   # 똑딱하는 순간 살짝 커진다
 			D.fx_rot(c, hs, D.loop_frame(g, hs), sa, cp.x + cos(sa) * 22.0, cp.y + sin(sa) * 22.0, Color(1.3, 1.3, 1.3, minf(1.0, da * 1.6)), 0.95 * sec_k)
-			c.draw_circle(cp, 2.5, Color(GOLD, da * 1.5))
+			c.draw_circle(cp, 2.5, D.tc(Color(GOLD, da * 1.5)))
 			# 남은 시간: 테를 따라 줄어드는 금빛 호
 			var left: float = clampf(1.0 - (t - ti) / bs.hold, 0.0, 1.0)
 			if t >= ti: D.ring(c, cp, 64.0, GOLD, 0.7 * da / 0.6, UP, UP + TAU * left, 1.2)
@@ -689,7 +689,7 @@ func _draw_burst(c: CanvasItem, g, p) -> void:
 			var pr: float = 1.0 + s2.fl * 2.0
 			D.ring(c, Vector2(e.x, e.y), (e.r + 7.0) * pr, GOLD, 0.6, 0.0, TAU, 1.0)
 			var ha: float = UP + float(s2.dmg) * 0.2   # 쌓인 피해만큼 바늘이 돌아가 있다
-			c.draw_line(Vector2(e.x, e.y), Vector2(e.x, e.y) + Vector2.from_angle(ha) * (e.r + 4.0), Color(GOLD, 0.8), 1.0)
+			c.draw_line(Vector2(e.x, e.y), Vector2(e.x, e.y) + Vector2.from_angle(ha) * (e.r + 4.0), D.tc(Color(GOLD, 0.8)), 1.0)
 	# 꽂힌 시곗바늘 (멈춘 동안 떨린다)
 	var hsh: Dictionary = fxs["elisep-hand"]
 	for h in k.hands:

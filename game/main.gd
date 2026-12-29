@@ -41,6 +41,7 @@ var px := 2.0                     # 게임 1픽셀이 화면에서 차지하는 
 var view_rect := Rect2()
 var mobile := false
 var build := 0
+var btn_only: Array = []          # 화면 버튼 중 이것만 쓴다 (비어 있으면 모두). 플레이 장면이 정한다
 var buttons_on := false           # 플레이 중에만 화면 버튼을 보인다
 var burst_fill := 0.0             # 버스트 버튼 충전 표시 (0~1)
 var burst_icon := ""              # 버스트 버튼 아이콘 (assets/ui 의 이름)
@@ -230,6 +231,10 @@ func _input(ev: InputEvent) -> void:
 func _process(delta: float) -> void:
 	inp.now += delta
 	inp.buttons = overlay.btn if (buttons_on and inp.touch_seen) else {}
+	if not btn_only.is_empty() and not inp.buttons.is_empty():
+		var few := {}
+		for id in btn_only: few[id] = overlay.btn[id]
+		inp.buttons = few
 	inp.stick_on = buttons_on and inp.touch_seen and save.d.touch.get("move", "stick") == "stick"
 	acc += min(delta, 0.1)
 	while acc >= C.STEP:

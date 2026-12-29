@@ -29,6 +29,7 @@ names=("$@")
 bake_one() {
   local n="$1"
   [ -f "$ROOT/fx/dsrl/$n.js" ] || return 0
+  [ "$n" != skin-item ] || return 0   # 변형(variants-skins.json)으로만 쓰는 원본
   node tools/render.mjs "dsrl/$n" --sheet --all --zoom 3 >/dev/null
   cp "records/dsrl/$n/$n.png" "records/dsrl/$n/$n.json" "$ROOT/assets/fx/"
   put_density "$n" "$ROOT/assets/fx/$n.json"
