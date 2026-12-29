@@ -40,7 +40,7 @@ func _init(a) -> void:
 	ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
 	bg = Bg.new(Content.final_world(), 3)
-	items = [["혼자 하기", "solo"], ["보스 러시", "rush"], ["같이 하기 (LAN)", "coop"], ["보스 도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
+	items = [["혼자 하기", "solo"], ["보스 러시", "rush"], ["같이 하기 (LAN)", "coop"], ["도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
 	strip_o = float(Content.characters().find(ch))
 	app.snd.music("title")

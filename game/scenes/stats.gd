@@ -5,6 +5,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
+const Deck = preload("res://game/content/deck.gd")
 const PREV := Rect2(8, 40, 30, 22)
 const NEXT := Rect2(232, 40, 30, 22)
 const CLOSE := Rect2(85, 446, 100, 24)
@@ -51,10 +52,10 @@ func _sum(id: String) -> Dictionary:
 	return out_
 
 func _card_name(id: String) -> String:
-	for u in Content.common_upgrades() + preload("res://game/content/loot.gd").list():
+	for u in Content.common_upgrades() + Deck.common_extras() + preload("res://game/content/loot.gd").list():
 		if u.id == id: return u.name
 	for ch in Content.characters():
-		for u in ch.upgrades() + (Content.second(ch.id).upgrades() if Content.second(ch.id) else []):
+		for u in ch.upgrades() + Deck.own_extras(ch) + (Content.second(ch.id).upgrades() + Deck.own_extras(Content.second(ch.id)) if Content.second(ch.id) else []):
 			if u.id == id: return u.name
 	return id
 

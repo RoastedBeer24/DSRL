@@ -88,3 +88,47 @@ static func list() -> Array:
 	]
 	for u in l: u.common = true
 	return l
+
+## 상점에서 사서 카드 구성에 끼우는 공용 카드 (deck.gd). 기본 카드보다 센 것이 아니라 조건이 붙은 다른 것. 수치는 모두 임시.
+## 배율은 p.mods 에 두고 run.gd 의 _cond() 가 곱한다
+static func extras() -> Array:
+	var l := [
+		{"id": "opener", "branch": "공격", "cat": "atk", "name": "선제", "max": 1,
+			"desc": func(_lv): return "체력이 70% 위인 적에게 피해 +30%.",
+			"apply": func(_g, p, _lv): p.mods.open = 0.3},
+		{"id": "aimed", "branch": "공격", "cat": "atk", "name": "정조준", "max": 2,
+			"desc": func(lv): return "저속 이동 중에 주는 피해 +%d%%." % (15 * lv),
+			"apply": func(_g, p, lv): p.mods.aim = 0.15 * lv},
+		{"id": "brawl", "branch": "공격", "cat": "atk", "name": "근접전", "max": 2,
+			"desc": func(lv): return "적에게 다가갈수록 피해가 는다. 바로 앞에서 +%d%%." % [20, 35][lv - 1],
+			"apply": func(_g, p, lv): p.mods.near = [0.2, 0.35][lv - 1]},
+		{"id": "laststand", "branch": "공격", "cat": "atk", "name": "배수진", "max": 1,
+			"desc": func(_lv): return "목숨이 하나 남은 동안 피해 +50%.",
+			"apply": func(_g, p, _lv): p.mods.last = 0.5},
+		{"id": "afterheat", "branch": "버스트", "cat": "atk", "name": "남은 열기", "max": 2,
+			"desc": func(lv): return "버스트를 쓴 뒤 8초 동안 다른 공격의 피해 +%d%%." % [20, 35][lv - 1],
+			"apply": func(_g, p, lv): p.mods.heat = [0.2, 0.35][lv - 1]},
+		{"id": "reader", "branch": "버스트", "cat": "util", "name": "탄 읽기", "max": 2,
+			"desc": func(lv): return "탄을 스치거나 대시로 피해서 차는 버스트 게이지 +%d%%." % (50 * lv),
+			"apply": func(_g, p, lv): p.mods.graze_gain = 1.0 + 0.5 * lv},
+		{"id": "flawless", "branch": "수비", "cat": "def", "name": "무결", "max": 1,
+			"desc": func(_lv): return "맞지 않고 웨이브 셋이나 보스 하나를 넘기면 체력 1 회복. 가득하면 결계 하나. 구역마다 한 번.",
+			"apply": func(_g, p, _lv): p.flaw_n = 0},
+		{"id": "twostep", "branch": "대시", "cat": "def", "name": "두 걸음", "max": 1,
+			"desc": func(_lv): return "대시를 두 번까지 모아 둔다. 다시 쓰기까지의 시간은 30% 길어진다.",
+			"apply": func(_g, p, _lv): p.mods.dash_two = 1.3},
+		{"id": "evo_pierce", "branch": "진화", "cat": "atk", "name": "첫 수", "max": 1, "evo": ["opener", "aimed"],
+			"desc": func(_lv): return "선제가 체력 45% 위부터 걸리고 피해 +45%.",
+			"apply": func(_g, p, _lv):
+				p.mods.open = 0.45
+				p.mods.open_th = 0.45},
+		{"id": "evo_cinder", "branch": "진화", "cat": "atk", "name": "꺼지지 않는 불씨", "max": 1, "evo": ["afterheat", "reader"],
+			"desc": func(_lv): return "남은 열기가 도는 동안 탄을 스치면 0.3초씩 늘어난다 (8초까지). 피해 +10%.",
+			"apply": func(_g, p, _lv):
+				p.mods.heat += 0.1
+				p.mods.heat_up = 0.3},
+	]
+	for u in l:
+		u.common = true
+		u.shop = true
+	return l

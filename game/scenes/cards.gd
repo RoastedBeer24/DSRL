@@ -4,6 +4,7 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Ct = preload("res://game/content/index.gd")
 const Loot = preload("res://game/content/loot.gd")
+const Deck = preload("res://game/content/deck.gd")
 const ROW_H := 22.0
 const Y0 := 60.0
 
@@ -16,15 +17,15 @@ var _ptr := {}
 
 func _init(a) -> void:
 	app = a
-	var com: Array = Ct.common_upgrades()
+	var com: Array = Ct.common_upgrades() + Deck.common_extras()
 	groups.append(["공용 카드", Color("ffe9a0"), com.filter(func(u): return not u.has("evo"))])
 	groups.append(["공용 진화", Color("ffb0ff"), com.filter(func(u): return u.has("evo"))])
 	groups.append(["보스 카드", Color("ffd24a"), Loot.list()])
 	for ch in Ct.characters():
-		groups.append([ch.name, ch.color, ch.upgrades()])
+		groups.append([ch.name, ch.color, ch.upgrades() + Deck.own_extras(ch)])
 		# 두 번째 전투 방식: 새로 생기거나 효과가 바뀌는 카드만
 		var f = Ct.second(ch.id)
-		if f != null: groups.append(["%s · %s" % [ch.name, f.form_name], ch.color, f.upgrades().filter(func(u): return u.get("form", false))])
+		if f != null: groups.append(["%s · %s" % [ch.name, f.form_name], ch.color, (f.upgrades() + Deck.own_extras(f)).filter(func(u): return u.get("form", false))])
 
 func _cards(i: int) -> Array:
 	return groups[i][2]

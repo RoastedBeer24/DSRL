@@ -305,7 +305,7 @@ func update(g, p, dt: float) -> void:
 		k.chain_win -= dt
 		if k.chain_win <= 0.0 and p.dash_t <= 0.0:
 			k.chain = 0
-			p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd * CHAIN.cd_k
+			p.dash_cd = g.dash_wait(p) * CHAIN.cd_k
 	_update_fire(g, p, dt, dr)
 
 ## 부채꼴(가운데 ang, 반각 half, 길이 len) 안의 탄을 지우고 적에게 dmg
@@ -459,7 +459,7 @@ func on_dash_end(g, p) -> void:
 			p.dash_cd = 0.0
 		else:
 			k.chain = 0
-			p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd * CHAIN.cd_k
+			p.dash_cd = g.dash_wait(p) * CHAIN.cd_k
 
 func draw_under(c: CanvasItem, g, p) -> void:
 	var k: Dictionary = p.kit

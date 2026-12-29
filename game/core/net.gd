@@ -19,6 +19,7 @@ var partner := 0            # 연결된 상대의 peer id (없으면 0)
 var partner_name := ""
 var partner_char := ""        # 호스트: 게스트가 고른 캐릭터 id
 var partner_look := ""        # 호스트: 게스트가 장착한 스킨 id (없으면 캐릭터 id). 시작 신호에 실어 양쪽이 같은 모습으로 그린다
+var partner_deck := {}        # 호스트: 게스트의 카드 구성 (content/deck.gd 바꿈표)
 var my_look := ""             # 게스트: 참여 요청에 실을 내 모습 id (로비가 정한다)
 var pending := {}           # 호스트: 승인 대기 중인 요청 { peer, name, device }
 var hosts := {}             # 게스트: 찾은 방. id → { name, ip, port, build, t }
@@ -91,6 +92,7 @@ func answer(ok: bool) -> void:
 		partner_name = p.name
 		partner_char = p.char
 		partner_look = p.get("look", p.char)
+		partner_deck = {}   # 방에 들어온 뒤 "char" 로 알려 온다
 		_reply.rpc_id(p.peer, "ok", 0.0, app.save.d["name"])
 		joined.emit(p)
 	else:

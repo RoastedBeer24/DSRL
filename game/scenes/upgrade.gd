@@ -422,7 +422,7 @@ func _draw_result() -> void:
 	if t > 0.4: ui.text("눌러서 계속", C.W / 2, 440, {"size": "s", "align": "center", "color": Color("b8a8c8"), "alpha": 0.6 + 0.4 * sin(t * 4.0)})
 
 func state() -> Dictionary:
-	return {"screen": "upgrade", "stage": stage, "choices": choices.map(func(u): return u.id), "picked": picked, "ways": ways, "way": way}
+	return {"screen": "upgrade", "shop": play.g.players.map(func(q): return q.upgrades.filter(func(u): return u.get("shop", false)).map(func(u): return u.id)), "stage": stage, "choices": choices.map(func(u): return u.id), "picked": picked, "ways": ways, "way": way}
 
 ## 효과 글: 이미 가진 카드면 바뀌는 숫자를 '지금→다음'으로 (글의 나머지가 같을 때만)
 func _cmp(u: Dictionary, lv: int) -> String:

@@ -4,6 +4,7 @@
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
+const Deck = preload("res://game/content/deck.gd")
 const Owned = preload("res://game/scenes/owned.gd")
 const LH := 13.0          # 작은 글자 한 줄 높이
 const PAD := 10.0         # 상자 안쪽 여백
@@ -26,7 +27,7 @@ var _names := {}          # 카드 id → 이름 (진화 재료를 적을 때)
 ## own: 판을 하는 중인 기체. 주면 지금 단계의 효과만, 진화는 모은 재료 단계와 함께 보인다
 func _init(a, title_: String, color: Color, cards: Array, seen = null, own = null) -> void:
 	app = a
-	for u in preload("res://game/content/index.gd").common_upgrades() + cards: _names[u.id] = u.name
+	for u in preload("res://game/content/index.gd").common_upgrades() + Deck.common_extras() + cards: _names[u.id] = u.name
 	title = title_
 	col = color
 	view = Rect2(box.position.x + 4.0, 60.0, box.size.x - 8.0, close_btn.position.y - 6.0 - 60.0)
@@ -59,6 +60,9 @@ func _init(a, title_: String, color: Color, cards: Array, seen = null, own = nul
 		elif u.has("evo"):
 			var ms: Array = u.evo.map(func(id): return _names.get(id, id))
 			body.append(["재료: " + " + ".join(ms) + " (둘 다 최대 단계)", x + 8.0, y, Color("ffb0ff")])
+			y += LH
+		if u.get("shop", false) and seen != null and not got:
+			body.append(["상점의 카드 칸에서 사서 카드 구성에 끼우면 나온다", x + 8.0, y, Color("7fe8ff")])
 			y += LH
 		if u.has("loot") and own == null:
 			var bd = preload("res://game/content/index.gd").find_boss(u.loot)

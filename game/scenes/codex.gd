@@ -8,6 +8,7 @@ extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
+const CodexList = preload("res://game/scenes/codex_list.gd")   # 적·기믹 칸과 위의 칸 단추
 const HEAD := 13.0        # 세계 이름 줄 높이
 const CH := 81.0          # 카드 높이
 const LG := 4.0           # 카드 줄 사이
@@ -21,7 +22,7 @@ var opaque := true     # 아래 장면(제목)은 그리지 않는다
 var rows: Array = []      # 카드 줄 [{world, head(세계 첫 줄인가), y(내용 안 위치), h, items:[{def, world, kind, i, row, col}]}]
 var total_h := 0.0        # 내용 전체 높이
 var list: Array = []      # 모든 항목 (순서대로)
-var view := Rect2(0, 52, C.W, 388.0)
+var view := Rect2(0, 56, C.W, 384.0)
 var close_btn := Rect2(140, 446, 100, 24)
 var cards_btn := Rect2(30, 446, 100, 24)   # 카드 도감 (cards.gd)
 var scroll := 0.0
@@ -161,6 +162,7 @@ func update(dt: float) -> void:
 		app.snd.play("select")
 		app.pop()
 		return
+	if CodexList.tab_input(app, 0): return
 	if inp.tapped(cards_btn):
 		app.snd.play("select")
 		var Ct = preload("res://game/content/index.gd")
@@ -204,8 +206,7 @@ func draw(c: CanvasItem) -> void:
 	var found := 0
 	for it in list:
 		if known(it.def.id): found += 1
-	ui.text("보스 도감", C.W / 2, 10, {"size": "l", "align": "center", "color": Color("ffe9a0")})
-	ui.text("발견 %d / %d" % [found, list.size()], C.W / 2, 36, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+	CodexList.draw_tabs(app, 0, found, list.size())
 	# 넘치면 오른쪽에 스크롤 막대
 	var ms := _max_scroll()
 	if ms > 0.0:

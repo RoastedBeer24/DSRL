@@ -61,6 +61,10 @@ const SCORE := {"graze": 20, "clear": 10}
 const UNLOCK_PRICE := 100
 # 보스였던 캐릭터(쿠로하·노엘·FA-00)의 해금 가격: 다른 캐릭터의 3배 (확정). 그 보스를 한 번 쓰러뜨려야 살 수 있다
 const BOSS_UNLOCK_PRICE := 300
+# 카드 상점: 공용·전용 카드 값 (임시값)
+const CARD_SHOP := {"common": 150, "own": 100}
+# 상점 공용 카드의 조건 (upgrades.gd extras): 근접전이 걸리는 거리 [가득, 끝], 남은 열기 초, 무결이 세는 웨이브 수 (임시값)
+const COND := {"near": [90.0, 240.0], "heat": 8.0, "flaw": 3}
 # 두 번째 전투 방식: 그 캐릭터로 서로 다른 최종보스(니힐·히든 보스)를 need 종 쓰러뜨린 뒤 차원석 price (확정: 사용자 결정)
 const FORM := {"need": 2, "price": 300}
 # 상점 (game/content/shop.gd 가 상품 목록을 가진다). 스킨 한 벌 가격(확정 300)과 세트 할인율(확정 15%)

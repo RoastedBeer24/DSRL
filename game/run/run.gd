@@ -10,6 +10,7 @@ const Pat = preload("res://game/run/patterns.gd")
 const Shop = preload("res://game/content/shop.gd")
 const SkinFx = preload("res://game/content/skinfx.gd")
 const Loot = preload("res://game/content/loot.gd")
+const Deck = preload("res://game/content/deck.gd")
 const Relics = preload("res://game/content/relics.gd")
 const Waves = preload("res://game/content/waves.gd")
 const WaveMove = preload("res://game/run/wavemove.gd")
@@ -140,6 +141,11 @@ class Player:
 	var firing := true         # 대시 중에는 false: 직접 쏘는 공격이 멈춘다
 	var dash_t := 0.0
 	var dash_cd := 0.0
+	var dash_two := 0           # 두 걸음: 모아 둔 대시 (0~1)와 다시 차기까지 남은 초
+	var dash_two_t := 0.0
+	var heat_t := 0.0           # 남은 열기가 도는 초
+	var flaw_n := 0             # 무결: 맞지 않고 넘긴 웨이브 수. 이번 구역에 이미 받았으면 -1
+	var flaw_hit := false       # 지금 웨이브(보스)에서 맞았다
 	var ward := 0               # 남은 수호 결계 (공용 강화 '수호 결계'). 구역마다 다시 채운다
 	var deny_dash := false       # 지금 대시 금지 구역 안에 있다 (자기 기체만 따진다. HUD 와 그림이 본다)
 	var deny_focus := false      # 지금 저속 금지 구역 안에 있다
@@ -268,6 +274,7 @@ var _shooter: Foe = null      # 지금 패턴을 돌리는 적 (shoot 가 쏜 �
 var decoys: Array = []         # 미끼 { x, y, t }: 적의 조준이 이쪽으로 간다 (호스트만 쓴다)
 var pick_n := 0                # 지금까지 고른 강화 차례 (코옵에서 모두 골랐는지 셀 때)
 var mid_done := false          # 이번 구역의 중간 강화를 이미 골랐나
+var flaw_w := false            # 무결: 방금 나온 웨이브를 아직 다 치우지 않았다
 var lab := {}                  # 시험장에서 재고 있는 피해 (content/lab.gd). 시험장이 아니면 비어 있다
 var duel := {}                 # 보스 맡기의 상태 (content/duel.gd). 비어 있으면 보통 판
 var test_tb := false           # 콘솔 /tb 테스트 전투: 보스 하나와만 싸우고 끝난다 (차원석·도감·격파 기록 없음)
@@ -315,9 +322,18 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		# 공용 강화가 바꾸는 배율. dmg 모든 피해, rate 기본 공격 발사 간격, sub 보조 피해, burst 버스트 피해, bdur 버스트 지속,
 		# finish 약한 적 추가 피해, boss 보스 추가 피해, mom 대시 뒤 추가 피해
 		p.mods = {"spd": 1.0, "charge": 1.0, "inv": 0.0, "clear": 0.0, "graze_r": 0.0, "graze_gain": 1.0, "dash_cd": 1.0,
-			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0, "fin_th": 0.3, "mom_t": 1.5}
-		p.upgrades = p.def.upgrades() + Content.common_upgrades() + Loot.list()
-		for u in p.upgrades: p.up[u.id] = 0
+			"dmg": 1.0, "rate": 1.0, "sub": 1.0, "burst": 1.0, "bdur": 1.0, "finish": 0.0, "boss": 0.0, "mom": 0.0, "fin_th": 0.3, "mom_t": 1.5,
+			# 상점 공용 카드의 조건 (_cond): open 선제, aim 정조준, near 근접전, last 배수진, heat 남은 열기, dash_two 두 걸음의 대기 배율(0 이면 없음)
+			"open": 0.0, "open_th": 0.7, "aim": 0.0, "near": 0.0, "last": 0.0, "heat": 0.0, "heat_up": 0.0, "dash_two": 0.0}
+		# 나올 카드: 카드 구성대로 (deck.gd). 코옵은 시작 신호에 실린 두 사람의 구성, 시험장은 모든 카드, 보스 맡기는 기본 구성.
+		# 단계표(p.up)에는 나오지 않는 카드도 0 으로 둔다 (캐릭터 코드가 읽는다)
+		var every: Array = Deck.every(p.def)
+		for u in every + Loot.list(): p.up[u.id] = 0
+		if practice.get("lab", false) or opt.get("all", false): p.upgrades = every   # all: 측정 스크립트
+		elif opt.has("decks"): p.upgrades = Deck.pool(p.def, Deck.clean(p.def, opt.decks[i] if i < opt.decks.size() else {}))
+		elif sv != null and not opt.has("duel") and mode == "solo": p.upgrades = Deck.pool(p.def, Deck.of(sv.d, p.def))
+		else: p.upgrades = Deck.pool(p.def, {})
+		p.upgrades += Loot.list()
 		if not dep.noreroll:
 			p.rerolls = C.REROLL.reroll
 			p.banish = C.REROLL.banish
@@ -586,7 +602,10 @@ func _enter_zone() -> void:
 	wave_t = 0.5
 	phase = "intro"
 	pt = 0.0
-	for p in players: p.ward = int(p.up.get("ward", 0))
+	for p in players:
+		p.ward = int(p.up.get("ward", 0))
+		p.flaw_n = 0
+		p.flaw_hit = false
 	Envs.enter(self)
 	emit("zoneStart", world)
 
@@ -627,8 +646,12 @@ func _update_director() -> void:
 				if s.i >= s.u.size():
 					spawner = null
 					wave_t = 4.2
+					flaw_w = true
 			else:
 				wave_t -= dt
+				if flaw_w and foes_clear():
+					flaw_w = false
+					_flaw(1)
 				# 화면이 비면 다음 웨이브를 당겨 온다
 				# 구역 중간 강화: 정해진 수의 웨이브가 끝나고 화면이 비면 한 번 고른다
 				if not mid_done and queue.size() <= C.WAVES_PER_ZONE - C.PICK.mid_after and foes_clear() and wave_t < 3.4:
@@ -769,7 +792,13 @@ func _update_player(p: Player, ctrl: Dictionary) -> void:
 	var mvx := 0.0
 	p.inv = max(0.0, p.inv - dt)
 	p.contact_t = max(0.0, p.contact_t - dt)
-	p.dash_cd = max(0.0, p.dash_cd - dt * (C.ENV.pad.rate if p.env_dash > 0.0 else 1.0))
+	var dr: float = dt * (C.ENV.pad.rate if p.env_dash > 0.0 else 1.0)
+	# 두 걸음: 첫 대시가 다 찬 뒤에 하나를 더 모은다
+	if p.mods.dash_two > 0.0 and p.dash_cd <= 0.0 and p.dash_two == 0:
+		p.dash_two_t -= dr
+		if p.dash_two_t <= 0.0: p.dash_two = 1
+	p.dash_cd = max(0.0, p.dash_cd - dr)
+	p.heat_t = maxf(0.0, p.heat_t - dt)
 	if p.local and not dead:
 		var px := p.x
 		_ctrl_zone(p)
@@ -916,13 +945,21 @@ func _dash_setup(p: Player) -> void:
 func extra_dash(p: Player, dir: Vector2) -> void:
 	if p.local and not dead and not p.gone: _start_dash(p, dir, true)
 
+## 대시를 다시 쓰기까지의 초
+func dash_wait(p: Player) -> float:
+	return C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd * (p.mods.dash_two if p.mods.dash_two > 0.0 else 1.0)
+
 ## free 면 대기 시간을 건드리지 않는다 (extra_dash)
 func _start_dash(p: Player, dir: Vector2, free := false) -> void:
 	if dir == Vector2.ZERO: dir = Vector2.UP     # 방향 입력이 없으면 위로
 	dir = dir.normalized()
 	_dash_setup(p)
 	p.dodge_n = 0
-	if not free: p.dash_cd = C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd
+	if not free:
+		if p.dash_two > 0:   # 두 걸음: 모아 둔 것을 쓰고, 첫 대시는 남긴다
+			p.dash_two = 0
+			p.dash_two_t = dash_wait(p)
+		else: p.dash_cd = dash_wait(p)
 	p.dash_from = Vector2(p.x, p.y)
 	p.dash_to = Vector2(clamp(p.x + dir.x * C.DASH.dist, 8.0, W - 8.0), clamp(p.y + dir.y * C.DASH.dist, 20.0, floor_y() - C.SPRITE_H * 0.45))
 	# 캐릭터가 도착점을 바꿀 수 있다 (강화). 바뀐 도착점은 상대에게도 그대로 간다
@@ -954,6 +991,7 @@ func do_burst(p: Player) -> void:
 	_skin_mark(p)
 	p.def.burst(self, p)
 	_clr_who = prev_who
+	if p.mods.heat > 0.0: p.heat_t = C.COND.heat
 	emit("burst", p)
 	out.append(["u", p.idx])
 
@@ -1153,6 +1191,7 @@ func spawn_boss(mid := -1, zdef: Dictionary = {}) -> void:
 	_foe_by_id[e.id] = e
 	boss = e
 	out.append(["B", e.id, world.id, e.mx, e.dims, mid, def.id, e.eord])
+	for p in players: p.flaw_hit = false   # 무결: 보스전은 따로 센다
 	emit("bossSpawn", e)
 
 func _move_enemy(e: Foe) -> bool:
@@ -1375,6 +1414,7 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 		if e.hp < e.mx * m.fin_th: k *= 1.0 + m.finish
 		if e.boss: k *= 1.0 + m.boss
 		if players[owner].mom_t > 0.0: k *= 1.0 + m.mom
+		k *= _cond(players[owner], e, src)
 	if e.vuln_t > 0.0: k *= 1.0 + e.vuln_k
 	var base := dmg
 	dmg *= k
@@ -1390,6 +1430,35 @@ func hurt(e: Foe, dmg: float, owner := -1, src := "") -> void:
 	if owner >= 0 and src != "burst": gain(players[owner], dmg * C.GAUGE.per_damage)
 	# 맞은 뒤의 유물 효과가 이미 쓰러뜨렸으면 다시 쓰러뜨리지 않는다
 	if e.hp <= 0.0 and not e.dead and not (e.boss and e.state == "down"): kill(e, owner)
+
+## 상점 공용 카드의 조건 배율 (upgrades.gd extras)
+func _cond(p: Player, e: Foe, src: String) -> float:
+	var m: Dictionary = p.mods
+	var k := 1.0
+	if m.open > 0.0 and e.hp > e.mx * m.open_th: k *= 1.0 + m.open
+	if m.aim > 0.0 and p.focus_in: k *= 1.0 + m.aim
+	if m.near > 0.0: k *= 1.0 + m.near * clampf(inverse_lerp(C.COND.near[1], C.COND.near[0], Vector2(e.x - p.x, e.y - p.y).length() - e.r), 0.0, 1.0)
+	if m.last > 0.0 and lives == 1: k *= 1.0 + m.last
+	if m.heat > 0.0 and p.heat_t > 0.0 and src != "burst": k *= 1.0 + m.heat
+	return k
+
+## 무결 (호스트): 맞지 않고 웨이브나 보스를 넘겼다. n 은 웨이브로 친 수
+func _flaw(n: int) -> void:
+	if not auth or dead: return
+	for p in players:
+		if p.up.get("flawless", 0) == 0 or p.flaw_n < 0 or p.gone: continue
+		p.flaw_n = 0 if p.flaw_hit else p.flaw_n + n
+		p.flaw_hit = false
+		if p.flaw_n < C.COND.flaw: continue
+		p.flaw_n = -1
+		if lives < max_lives: lives += 1
+		else: p.ward += 1
+		out.append(["fl", p.idx, lives, p.ward])
+		_flaw_fx(p)
+
+func _flaw_fx(p: Player) -> void:
+	add_fx("celes-shield-hit", p.x, p.y)
+	emit("heal", p)
 
 # ══ 적 상태 (호스트가 건다. 게스트에는 그림용으로 알린다)
 ## t 초 묶는다. 보스는 묶이지 않는다
@@ -1479,6 +1548,7 @@ func kill(e: Foe, owner := -1) -> void:
 				add_fx("pop", f.x, f.y)
 				out.append(["k", f.id])
 		add_fx("boom", e.x, e.y)
+		_flaw(C.COND.flaw)
 		emit("bossDown", e)
 		out.append(["bd"])
 		return
@@ -1755,6 +1825,7 @@ func _graze(p: Player, n: int, b = null) -> void:
 func apply_graze(p: Player, n: int) -> void:
 	score += C.SCORE.graze * n
 	gain(p, C.GAUGE.per_graze * n * p.mods.graze_gain)
+	if p.mods.heat_up > 0.0 and p.heat_t > 0.0: p.heat_t = minf(C.COND.heat, p.heat_t + p.mods.heat_up * n)
 
 func _update_beams() -> void:
 	var p := me
@@ -1928,6 +1999,7 @@ func hit_player(p: Player) -> void:
 	var cr: float = C.HIT_CLEAR_RADIUS + p.mods.clear
 	for b in bul:
 		if Vector2(b.x - p.x, b.y - p.y).length() < cr: clear_bullet(b, -2)
+	p.flaw_hit = true
 	gain(p, C.GAUGE.on_hit)
 	emit("playerHit", p)
 	out.append(["ph", p.idx, lives])
@@ -2463,6 +2535,10 @@ func apply_event(e: Array) -> void:
 			if e.size() > 1: lives = e[1]
 			emit("zoneClear")
 		"hl": lives = e[1]
+		"fl":
+			lives = e[2]
+			players[e[1]].ward = e[3]
+			_flaw_fx(players[e[1]])
 		"pl":
 			polar = int(e[1])
 			emit("polar", polar)
@@ -2524,5 +2600,5 @@ func state() -> Dictionary:
 		"player": {"x": roundi(p.x), "y": roundi(p.y), "gauge": roundi(p.gauge), "dash_cd": p.dash_cd},
 		"foes": foes.size(), "bullets": bul.size(), "shots": shots.size(), "beams": beams.size(),
 		"boss": {"name": boss.def.name, "hp": roundi(boss.hp), "phase": boss.phase, "state": boss.state} if boss else null,
-		"score": score, "upgrades": p.picked,
+		"score": score, "shop": players.map(func(q): return q.upgrades.filter(func(u): return u.get("shop", false)).map(func(u): return u.id)), "upgrades": p.picked,
 	}

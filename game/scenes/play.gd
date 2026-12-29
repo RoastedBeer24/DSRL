@@ -10,6 +10,7 @@ const Dialogue = preload("res://game/scenes/dialogue.gd")
 const Cutin = preload("res://game/scenes/cutin.gd")
 const Owned = preload("res://game/scenes/owned.gd")
 const Duel = preload("res://game/content/duel.gd")
+const Bestiary = preload("res://game/content/bestiary.gd")
 const OWN_Y := 262.0        # 방장이 멈춘 동안 보유 카드가 시작하는 높이
 
 const IDLE := {"ax": 0, "ay": 0, "drag": Vector2.ZERO, "focus": false, "dash": false, "dash_dir": Vector2.ZERO, "burst": false, "pause": false}
@@ -49,6 +50,8 @@ var tut = null            # 첫 플레이 안내 (tutorial.gd)
 var dn: Array = []        # 피해 숫자 { x, y, v, t }
 var dn_hp := {}           # 적 id → 지난번에 본 체력
 var dn_t := 0.0
+var foe_ids := {}         # 도감이 세는 적 그림 이름
+var see_t := 0.0
 
 func _init(a, run) -> void:
 	app = a
@@ -101,7 +104,10 @@ func _init(a, run) -> void:
 		if not e.def.get("mid", false): snd.music("")
 		if _queue_story(e, "defeat", func(): g.story_hold = false; g.boss_leave()): g.story_hold = true)
 	g.on("bossGone", func(e, _b): g.add_fx("pop", e.x, e.y))
-	g.on("kill", func(_e, _b): snd.play("pop", 0.06))
+	for q in Bestiary.foe_ids(): foe_ids[q] = true
+	g.on("kill", func(e, _b):
+		snd.play("pop", 0.06)
+		if _count_foes() and foe_ids.has(e.def.get("spr", "")): app.save.d.foes[e.def.spr] = int(app.save.d.foes.get(e.def.spr, 0)) + 1)
 	g.on("zoneClear", func(_a, _b): snd.play("clear"))
 	g.on("playerHit", func(p, _b):
 		if p.local:
@@ -200,6 +206,21 @@ func _codex(id: String, kind: String) -> void:
 		if not by.has(g.me.def.id): by.append(g.me.def.id)
 		r.by = by
 	app.save.flush()
+
+## 적·기믹 도감에 적는 판인가 (시험장·미리보기·테스트 전투·보스 맡기는 아니다)
+func _count_foes() -> bool:
+	return not g.test_tb and g.lab.is_empty() and g.duel.is_empty()
+
+## 화면에 나온 적과 기믹을 도감에 적는다 (0.5초마다. 양쪽 기기에서 각자, 저장은 다른 기록과 함께)
+func _see(dt: float) -> void:
+	see_t -= dt
+	if see_t > 0.0 or not _count_foes(): return
+	see_t = 0.5
+	var d: Dictionary = app.save.d
+	for e in g.foes:
+		var sp: String = e.def.get("spr", "")
+		if not e.dead and foe_ids.has(sp) and not d.foes.has(sp) and e.y > 0.0: d.foes[sp] = 0
+	if g.env.get("tip", "") != "": d.envs[g.env.tip] = true
 
 ## 배지: 보스를 쓰러뜨렸을 때 내 기체의 이번 보스전 기록으로 (보스 러시·연습·테스트 전투는 빼고, 코옵은 넣는다).
 ## 같은 배지는 더 높은 심도에서 따면 심도만 갱신된다. 처음 딴 배지마다 차원석
@@ -400,6 +421,7 @@ func tick(dt: float, c: Dictionary) -> void:
 	_danger()
 	dt = gdt
 	_dmg_numbers(dt)
+	_see(dt)
 	if track:
 		var tgt = g.boss if g.boss else g.nearest(g.me.x, g.me.y)
 		if tgt: g.me.x = clamp(tgt.x, 8.0, C.W - 8.0)

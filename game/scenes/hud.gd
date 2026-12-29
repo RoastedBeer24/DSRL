@@ -41,7 +41,7 @@ static func draw(app, g, play) -> void:
 		var col: Color = (Color.WHITE if int(g.time * 6.0) % 2 == 1 else Color("ff8ab8")) if full else (C.P_COLORS[q.idx] if coop else Color("5fb4ff"))
 		ui.rect(x0, gy, roundf(w0 * q.gauge / 100.0), 4, col)
 	# 대시: 다시 쓸 수 있을 때까지 차오르는 작은 막대
-	var dk: float = 1.0 - clamp(p.dash_cd / (C.DASH.cd * p.mods.dash_cd * p.cm.dash_cd), 0.0, 1.0)
+	var dk: float = 1.0 - clamp(p.dash_cd / g.dash_wait(p), 0.0, 1.0)
 	# 대시 금지 구역 안에서는 붉게 잠긴다 (금지된 대시를 누르면 깜빡인다)
 	var lock: bool = p.deny_dash
 	var lk: bool = lock and (p.deny_t <= 0.0 or int(g.time * 20.0) % 2 == 0)
@@ -49,6 +49,9 @@ static func draw(app, g, play) -> void:
 		ui.tex(ic["dash"], gx - 14, gy - 12, Color("ff4a6a") if lk else Color(1, 1, 1, 1.0 if dk >= 1.0 and not lock else 0.4))
 		ui.rect(gx, gy - 8, 40, 3, Color("08060c"))
 		ui.rect(gx, gy - 8, roundf(40 * dk), 3, (Color("ff4a6a") if lk else Color("5a1a2a")) if lock else (Color("9affc8") if dk >= 1.0 else Color("4a7a6a")))
+		if p.mods.dash_two > 0.0:   # 두 걸음: 하나 더 모은 대시
+			ui.rect(gx + 42, gy - 8, 20, 3, Color("08060c"))
+			ui.rect(gx + 42, gy - 8, 20 if p.dash_two > 0 else roundf(20 * (1.0 - clampf(p.dash_two_t / g.dash_wait(p), 0.0, 1.0))), 3, Color("9affc8") if p.dash_two > 0 else Color("4a7a6a"))
 
 	if not g.lab.is_empty(): _lab(ui, g)
 	elif g.boss:
