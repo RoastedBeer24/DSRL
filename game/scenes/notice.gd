@@ -1,4 +1,4 @@
-# 한 줄 알림. 누르면 제목으로 돌아간다.
+# 한 줄 알림. 누르면 타이틀로 돌아간다.
 extends RefCounted
 
 const C = preload("res://game/core/cfg.gd")
@@ -17,4 +17,4 @@ func update(_dt: float) -> void:
 
 func draw(_c: CanvasItem) -> void:
 	app.ui.text(app.ui.wrap(msg, C.W - 40), C.W / 2, 200, {"align": "center"})
-	app.ui.button(btn, "제목으로", true)
+	app.ui.button(btn, "타이틀로", true)

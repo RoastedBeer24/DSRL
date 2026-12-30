@@ -234,7 +234,7 @@ func _bead_hit(g, p, s: Dictionary, e) -> void:
 	if s.last:
 		if p.up.strandknot >= 2 and st.hits >= st.n:
 			s.dmg *= KNOT.last
-			g.efx("efx-pop-green", s.x, s.y, {"sc": 0.8})
+			g.efx("efx-pop-green", s.x, s.y, {"sc": 0.8, "my": true})
 		g.add_fx("hit", s.x, s.y)
 
 # ══ 보조: 기승전결
@@ -280,7 +280,7 @@ func _update_poem(g, p, dt: float) -> void:
 			if not m.done:
 				m.done = true
 				_blast(g, p, q, POEM.r * _size(p), POEM.land * kk, "sub")
-				g.efx("efx-forest-spore", m.x, m.y + 6.0, {"sc": 0.5, "col": "d8fff0", "under": true})
+				g.efx("efx-forest-spore", m.x, m.y + 6.0, {"sc": 0.5, "col": "d8fff0", "under": true, "my": true})
 		1:
 			m.tick += dd / sp * POEM.step
 			if u < POEM.rain_t + 0.05 and m.tick >= POEM.tick:
@@ -322,7 +322,7 @@ func _moon_burst(g, p, q: Vector2, kk: float) -> void:
 	var r: float = POEM.moon_r * _size(p)
 	_blast(g, p, q, r, POEM.moon * kk, "sub")
 	k.moons.append({"p": q, "t": 0.0, "r": r})
-	g.efx("efx-flash-green", q.x, q.y, {"sc": 1.4})
+	g.efx("efx-flash-green", q.x, q.y, {"sc": 1.4, "my": true})
 	_sfx(g, "boom", 0.08, 0.45)
 	g.shake = maxf(g.shake, 0.12)
 	if p.up.get("evo_sangje", 0) == 0: return
@@ -388,7 +388,7 @@ func _update_yard(g, p, dt: float) -> void:
 # ══ 대시: 구름길
 func on_dash(g, p) -> void:
 	if p.up.stormcloud > 0: p.kit.storms.append({"x": p.dash_from.x, "y": p.dash_from.y, "t": 0.0})
-	g.efx("efx-forest-spore", p.dash_from.x, p.dash_from.y + 14.0, {"sc": 0.6, "col": "eafff6", "under": true})
+	g.efx("efx-forest-spore", p.dash_from.x, p.dash_from.y + 14.0, {"sc": 0.6, "col": "eafff6", "under": true, "my": true})
 
 func on_dash_end(g, p) -> void:
 	p.kit.clouds.append({"x": p.dash_to.x, "y": p.dash_to.y, "t": 0.0, "b": 0.0})
@@ -448,7 +448,7 @@ func _update_gate(g, p, dt: float) -> void:
 		y.set = []
 		g.clear_ring(C.W / 2.0, GATE.y, 760.0, 0.9)
 		g.shake = maxf(g.shake, 0.3)
-		g.efx("efx-flash-gold", C.W / 2.0, GATE.y + 20.0, {"sc": 3.0})
+		g.efx("efx-flash-gold", C.W / 2.0, GATE.y + 20.0, {"sc": 3.0, "my": true})
 		_sfx(g, "boom", 0.05, 0.8)
 		if p.up.decree > 0:
 			for e in g.foes:
@@ -483,7 +483,7 @@ func _update_gate(g, p, dt: float) -> void:
 				if n >= GATE.cap: continue
 				y.hits[e.id] = n + 1
 			g.hurt(e, GATE.dmg * h.k, p.idx, "burst")
-			g.efx("efx-pop-green", h.x, e.y, {"sc": 0.7})
+			g.efx("efx-pop-green", h.x, e.y, {"sc": 0.7, "my": true})
 		for b in g.bul:
 			if not b.dead and absf(b.x - h.x) < GATE.w + b.b.r: g.block_bullet(b)
 	y.threads = y.threads.filter(func(h): return h.t < GATE.fall + 0.55)

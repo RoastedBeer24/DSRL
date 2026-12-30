@@ -1,4 +1,5 @@
-# 제목 화면: 혼자 하기, 같이 하기(LAN), 보스 도감, 상점, 설정.
+# 타이틀 화면: 출격(방식 고르기), 같이 하기(LAN), 기록실(도감·배지·회상록·기록), 상점, 설정. 출격과 기록실은 menu.gd 창을 연다.
+# 배경은 고른 캐릭터의 고향 구역 하늘이다 (content/index.gd HOME)
 # 캐릭터는 초상화 양옆 화살표(좌우 키)로 하나씩 넘기거나, 초상화 아래 얼굴 아이콘 줄에서 눌러 바로 고른다
 # (줄은 끌어서 넘겨 볼 수 있고, 고른 캐릭터가 가운데로 온다).
 # '무작위'(R, 패드 Y)는 해금한 캐릭터를 잠깐 돌리다가 하나를 고른다
@@ -7,13 +8,15 @@ extends RefCounted
 const C = preload("res://game/core/cfg.gd")
 const Content = preload("res://game/content/index.gd")
 const Bg = preload("res://game/run/bg.gd")
-const Run = preload("res://game/run/run.gd")
 const Shop = preload("res://game/content/shop.gd")
 
 var app
 var t := 0.0
 var sel := 0
-var bg
+var bg                     # 고향 구역 하늘
+var bg_id := ""
+var bg_old = null          # 바뀌는 동안 아래에 남는 옛 하늘
+var bg_k := 1.0
 var ch
 var items: Array = []
 var msg := ""
@@ -26,21 +29,18 @@ var _sdrag := 0.0         # 끈 뒤 잠시 그 자리에 둔다 (남은 초)
 const STRIP := Rect2(8, 236, 254, 22)   # 아이콘 줄 칸
 const SLOT := 22.0                      # 아이콘 사이 (아이콘은 18)
 const FACE := Rect2(64, 30, 128, 128)   # 초상화(256)에서 아이콘에 쓸 얼굴 부분
-const BADGE_BTN := Rect2(4, 92, 46, 18)       # 배지 (badges.gd)
-const DUEL_BTN := Rect2(4, 114, 46, 18)       # 보스 맡기 (duel.gd)
-const LAB_BTN := Rect2(4, 70, 46, 18)         # 시험장 (lab.gd): 허수아비 상대로 캐릭터·카드 써 보기
-const HIST_BTN := Rect2(220, 92, 46, 18)      # 판 기록 (history.gd)
-const MEMO_BTN := Rect2(220, 70, 46, 18)      # 회상록 (memoir.gd): 이야기 다시 보기·음악
 const RAND_BTN := Rect2(220, 190, 46, 24)     # 무작위 고르기. 심도 단추의 맞은편
 const ROLL := {"t": 0.55, "gap": 0.06}          # 무작위: 도는 시간과 얼굴이 바뀌는 간격 (임시값)
-const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누르면 심도 창(depth.gd). 키 [ ] 는 바로 한 단계씩
+const DEPTH_BTN := Rect2(4, 190, 46, 24)      # 심도: 누르면 심도 창(depth.gd). 키 [ ] 는 바로 한 단계씩. 잠긴 캐릭터면 이 자리가 시험장(해금 전에 써 보기)
+const SKY_T := 0.7                            # 고향 하늘이 바뀌는 시간 초 (임시값)
 
 func _init(a) -> void:
 	app = a
 	ch = Content.character(app.save.d["char"])
 	if ch == null: ch = Content.characters()[0]
-	bg = Bg.new(Content.final_world(), 3)
-	items = [["혼자 하기", "solo"], ["보스 러시", "rush"], ["같이 하기 (LAN)", "coop"], ["도감", "codex"], ["상점", "shop"], ["설정", "settings"]]
+	_sky()
+	bg_k = 1.0
+	items = [["출격", "go"], ["같이 하기 (LAN)", "coop"], ["기록실", "log"], ["상점", "shop"], ["설정", "settings"]]
 	if not app.mobile: items.append(["끝내기", "quit"])
 	strip_o = float(Content.characters().find(ch))
 	app.snd.music("title")
@@ -52,9 +52,18 @@ func _init(a) -> void:
 		msg_t = 7.0
 		app.save.note = ""
 
+## 고른 캐릭터의 고향 하늘로
+func _sky() -> void:
+	var w = Content.home(ch.id)
+	if w.id == bg_id: return
+	bg_old = bg
+	bg = Bg.new(w, 3)
+	bg_id = w.id
+	bg_k = 0.0
+
 ## 메뉴 줄. 줄이 여섯 개(PC: 끝내기까지)면 간격을 조금 줄여 아래 안내 글자 자리를 남긴다
 func _row(i: int) -> Rect2:
-	return Rect2(55, 262 + i * (30 if items.size() <= 5 else 27 if items.size() <= 6 else 25), 160, 24)
+	return Rect2(55, 262 + i * (30 if items.size() <= 5 else 27), 160, 24)
 
 func _arrow(dir: int) -> Rect2:
 	return Rect2(39, 124, 28, 52) if dir < 0 else Rect2(203, 124, 28, 52)
@@ -157,6 +166,8 @@ func _unlock() -> void:
 func update(dt: float) -> void:
 	t += dt
 	msg_t = max(0.0, msg_t - dt)
+	bg_k = minf(1.0, bg_k + dt / SKY_T)
+	if bg_k >= 1.0: bg_old = null
 	if msg_t <= 0.0:
 		msg = ""
 		buy = false
@@ -166,6 +177,7 @@ func update(dt: float) -> void:
 		return
 	# 설정에서 초기화하고 돌아오면 저장된 캐릭터가 바뀌어 있을 수 있다
 	if ch.id != app.save.d["char"] and Content.character(app.save.d["char"]) != null: ch = Content.character(app.save.d["char"])
+	_sky()
 	var inp = app.inp
 	sel = posmod(sel + inp.nav().y, items.size())
 	var turn: int = inp.nav().x
@@ -181,25 +193,9 @@ func update(dt: float) -> void:
 		app.snd.play("select")
 		app.push(load("res://game/scenes/charinfo.gd").new(app, ch))
 		return
-	if inp.tapped(BADGE_BTN):
-		app.snd.play("select")
-		app.push(load("res://game/scenes/badges.gd").new(app))
-		return
-	if inp.tapped(LAB_BTN):
+	if _locked() and inp.tapped(DEPTH_BTN):
 		app.snd.play("select")
 		app.push(load("res://game/scenes/lab.gd").new(app))
-		return
-	if inp.tapped(DUEL_BTN):
-		app.snd.play("select")
-		app.push(load("res://game/scenes/duel.gd").new(app))
-		return
-	if inp.tapped(MEMO_BTN):
-		app.snd.play("select")
-		app.push(load("res://game/scenes/memoir.gd").new(app))
-		return
-	if inp.tapped(HIST_BTN):
-		app.snd.play("select")
-		app.push(load("res://game/scenes/history.gd").new(app))
 		return
 	var dmax: int = int(app.save.d.get("depth_max", 0))
 	if dmax > 0:
@@ -222,29 +218,17 @@ func update(dt: float) -> void:
 		if inp.tapped(_row(i)):
 			sel = i
 			go = items[i][1]
-	if go == "rush" and not Content.rush_open(app.save.d):
-		app.snd.play("select")
-		_say("니힐을 한 번 쓰러뜨리면 열립니다")
-		return
-	if _locked() and go in ["solo", "coop", "rush"]:
-		if go == "solo": _unlock()
-		else: _say("먼저 해금해야 같이 할 수 있습니다" if go == "coop" else "먼저 해금해야 합니다")
+	if _locked() and go in ["go", "coop"]:
+		if go == "go": _unlock()
+		else: _say("먼저 해금해야 같이 할 수 있습니다")
 		return
 	match go:
-		"solo":
+		"go", "log":
 			app.snd.play("select")
-			var Play = load("res://game/scenes/play.gd")
-			app.replace(Play.new(app, Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], false, {"depth": _depth()})))
-		"rush":
-			app.snd.play("select")
-			var PlayR = load("res://game/scenes/play.gd")
-			app.replace(PlayR.new(app, Run.new(app, [Content.formed(app.save.d, ch)], randi(), "solo", 0, [app.save.d["name"]], [], true, {"depth": _depth()})))
+			app.push(load("res://game/scenes/menu.gd").new(app, go))
 		"coop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/lobby.gd").new(app))
-		"codex":
-			app.snd.play("select")
-			app.push(load("res://game/scenes/codex.gd").new(app))
 		"shop":
 			app.snd.play("select")
 			app.push(load("res://game/scenes/shop.gd").new(app))
@@ -310,7 +294,9 @@ func _draw_strip(c: CanvasItem) -> void:
 
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
-	bg.draw(c, t)
+	if bg_old != null: bg_old.draw(c, t)
+	bg.draw(c, t, bg_k)
+	c.draw_rect(Rect2(0, 0, C.W, C.H), Color(0.05, 0.02, 0.1, 0.35))   # 글자가 읽히게 조금 어둡게
 	ui.text("DSRL", C.W / 2, 34, {"size": "l", "align": "center", "color": Color("ffe9a0")})
 	ui.text("차원을 꿰매는 탄막 로그라이트", C.W / 2, 64, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 	var por: Dictionary = app.assets.chars[Shop.look(app.save.d, ch.id)].portraits
@@ -358,21 +344,16 @@ func draw(c: CanvasItem) -> void:
 	ui.text("%d" % app.save.d.stones, 20, 7, {"size": "s", "color": Color("7fe8ff")})
 	ui.text("최고 %07d" % app.save.d.best, C.W - 6, 7, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	_draw_strip(c)
-	ui.button(LAB_BTN, "시험장", false, {"size": "s"})
-	ui.button(DUEL_BTN, "대전", false, {"size": "s"})
-	ui.button(BADGE_BTN, "배지", false, {"size": "s"})
-	ui.button(MEMO_BTN, "회상록", false, {"size": "s"})
-	ui.button(HIST_BTN, "기록", false, {"size": "s"})
 	ui.button(RAND_BTN, "무작위", not _roll.is_empty(), {"size": "s"})
-	if int(app.save.d.get("depth_max", 0)) > 0:
+	if lk: ui.button(DEPTH_BTN, "시험장", false, {"size": "s"})
+	elif int(app.save.d.get("depth_max", 0)) > 0:
 		var dv: int = _depth()
 		ui.button(DEPTH_BTN, "심도 %d" % dv if dv > 0 else "심도 끔", dv > 0, {"size": "s", "color": Color("ff9a6a") if dv > 0 else Color("8a7a9a")})
 	for i in items.size():
 		var label: String = items[i][0]
-		if lk and items[i][1] == "solo":
+		if lk and items[i][1] == "go":
 			label = ("해금하기 (차원석 %d)" % Content.price(ch) if Content.price(ch) > 0 else "해금하기") if Content.unlock_ready(app.save.d, ch) else "%s 격파 후 해금" % _need_boss()
-		if items[i][1] == "rush" and not Content.rush_open(app.save.d): label = "보스 러시 (니힐 격파 후)"
-		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if (lk and items[i][1] == "coop") or (items[i][1] == "rush" and (lk or not Content.rush_open(app.save.d))) else {})
+		ui.button(_row(i), label, i == sel, {"color": Color("8a7a9a")} if lk and items[i][1] == "coop" else {})
 	var help: String
 	if app.inp.touch_seen: help = "조이스틱으로 이동 · 빈 곳을 쓸거나 대시 버튼으로 대시\n버스트 버튼으로 버스트"
 	else: help = "방향키 이동 · Ctrl 저속 · Shift 대시 · %s 버스트\n키는 설정에서 바꿀 수 있습니다" % app.inp.key_name(int(app.save.d["keys"].burst[0]))

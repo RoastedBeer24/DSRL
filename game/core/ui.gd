@@ -9,6 +9,7 @@ var hires: Array = []     # [tex, Rect2(게임 좌표), Color, flip, 자르는 �
 var clip := Rect2()       # 이 칸이 있으면 hires 초상화를 그 안만 그린다 (스크롤 목록에서 칸 밖으로 걸친 초상화)
 var inp
 var glow: Array = []      # 빛 번짐 층에 그릴 것 (run/draw.gd 참고)
+var glow_mine: Array = [] # 흐리게 그리는 내 공격의 빛 번짐 (run/draw.gd mine)
 var under: Array = []     # 맨 아래 층에 그릴 것: Callable(c)
 var post: Array = []      # 잿빛 화면(main.gd gray) 위에 그릴 것: Callable(c). 시간 정지 중 색이 남는 것들
 var gray := {}            # 이번 그림에서 화면을 잿빛으로: {x, y, r(물결 반지름), band}. 비면 끈다

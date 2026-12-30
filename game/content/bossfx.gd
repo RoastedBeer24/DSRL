@@ -197,7 +197,7 @@ static func _blit(c: CanvasItem, tex: Texture2D, src: Rect2, pv: Vector2, x: flo
 
 ## 한 번 재생하는 이펙트 (양쪽에서 각자. efx 는 호스트만 부르므로 쓰지 않는다)
 static func _fx(g, fx_name: String, x: float, y: float, sc := 1.0, ang := 0.0) -> void:
-	g._efx_local(fx_name, x, y, {"sc": sc, "rot": ang, "a": 0.75})
+	g._efx_local(fx_name, x, y, {"sc": sc, "rot": ang, "a": 0.75, "my": true})
 
 ## 호스트만 아는 일(맞힘·처치)로 시작하는 장면: 양쪽에서 같은 자리에 연다
 static func _tell(g, p, r: Dictionary, d: Array) -> void:

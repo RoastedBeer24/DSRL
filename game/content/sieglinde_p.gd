@@ -152,7 +152,7 @@ func _strong(g):
 
 ## 양쪽 화면이 각자 띄우는 이펙트 (캐릭터 코드는 양쪽에서 돌므로 알릴 필요가 없다)
 func _fx(g, n: String, x: float, y: float, sc := 1.0, o := {}) -> void:
-	var oo := {"sc": sc, "a": 1.0}
+	var oo := {"sc": sc, "a": 1.0, "my": true}
 	oo.merge(o, true)
 	g._efx_local(n, x, y, oo)
 
@@ -402,7 +402,7 @@ func _update_dash(g, p, dt: float) -> void:
 			k.dash_hit[e.id] = true
 			if p.up.sieglinde_kept > 0: k.marks = k.marks.filter(func(m): return m.id != e.id)   # 겹치지 않고 새로 남는다
 			k.marks.append({"id": e.id, "t": 0.0, "done": false})
-			g._efx_local("sieglinde-scar", 0.0, 0.0, {"follow": e.id, "sc": 1.0 if e.boss else 0.8, "a": 1.0})
+			g._efx_local("sieglinde-scar", 0.0, 0.0, {"follow": e.id, "sc": 1.0 if e.boss else 0.8, "a": 1.0, "my": true})
 	for m in k.marks:
 		m.t += dt
 		if p.up.sieglinde_kept > 0:

@@ -1,4 +1,4 @@
-# 설정: 소리, 조작(키 설정·터치), 화면, 대사, 기타. 제목 화면과 일시정지 메뉴에서 연다.
+# 설정: 소리, 조작(키 설정·터치), 화면, 대사, 기타. 타이틀 화면과 일시정지 메뉴에서 연다.
 # 항목 종류: slider(0~1), toggle, choice(값 목록), key(키 두 칸), action(누르면 실행), text(이름 입력)
 extends RefCounted
 
@@ -64,6 +64,7 @@ func _items() -> Array:
 			out2.append({"t": "toggle", "label": "화면 흔들림", "d": d.display, "k": "shake"})
 			if d.display.shake: out2.append({"t": "choice", "label": "흔들림 세기", "d": d.display, "k": "shake_lv", "vals": [1, 2], "names": ["약하게", "강하게"]})
 			out2.append({"t": "slider", "label": "배경 어둡게", "d": d.display, "k": "dim", "min": 0.0, "max": 0.5})
+			out2.append({"t": "choice", "label": "내 공격 진하기", "d": d.display, "k": "mine", "vals": [1.0, 0.7, 0.4], "names": ["100%", "70%", "40%"]})
 			out2.append({"t": "toggle", "label": "탄 테두리 강조", "d": d.display, "k": "outline"})
 			out2.append({"t": "toggle", "label": "피해 숫자", "d": d.display, "k": "dmgnum"})
 			out2.append({"t": "toggle", "label": "설명 강조 (색·밑줄)", "d": d.display, "k": "kw"})

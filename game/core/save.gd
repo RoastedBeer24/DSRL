@@ -9,7 +9,7 @@ const BAK := "user://save.bak"
 const BROKEN := "user://save-broken.json"
 const BAK_GAP := 300000      # 켜 둔 동안 지난 저장을 새로 남기는 간격 (밀리초)
 var d := {}
-var note := ""               # 저장을 되살렸을 때 제목 화면에 띄울 말
+var note := ""               # 저장을 되살렸을 때 타이틀 화면에 띄울 말
 var _bak_ms := 0
 
 static func defaults() -> Dictionary:
@@ -25,9 +25,10 @@ static func defaults() -> Dictionary:
 			# 단추 배치 (scenes/padedit.gd): 단추 id → [가로, 세로(쓸 수 있는 창 안의 비율), 크기 배율]. 없으면 기본 자리. mirror 면 단추가 왼쪽, 조이스틱이 오른쪽
 			"btn": {}, "btn_alpha": 1.0, "mirror": false},
 		"display": {"fullscreen": false, "fit": "auto", "shake": true, "shake_lv": 2, "flash": true, "glow": 1, "fps": false, "cutin": true,
-			"dim": 0.0, "outline": false, "dmgnum": false, "kw": true},
+			"dim": 0.0, "mine": 1.0, "outline": false, "dmgnum": false, "kw": true},
 		"dialogue": {"speed": 1, "auto": false, "skip_seen": false},
 		"name": "", "char": "kohaku", "stones": 0, "best": 0, "seen": {}, "device": "",
+		"go": "solo",     # 마지막에 고른 출격 방식 (scenes/menu.gd)
 		"unlocked": [],   # 해금한 것의 id (캐릭터 등)
 		# 도감: 보스 id → { met 만난 횟수, down 쓰러뜨린 횟수, by 쓰러뜨린 캐릭터 id 목록 }. codex_all 이면 만나지 않아도 전부 보인다 (/unlock all)
 		"codex": {}, "codex_all": false,

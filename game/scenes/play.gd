@@ -506,7 +506,7 @@ func _finish() -> void:
 		if coop: app.push(load("res://game/scenes/lobby.gd").new(app, true, false, g.practice))
 		else: app.push(load("res://game/scenes/practice.gd").new(app, g.practice, "승리" if g.ended == "test" else "패배"))
 		return
-	if g.test_tb:   # 콘솔 테스트 전투: 보상 없이 제목 화면으로
+	if g.test_tb:   # 콘솔 테스트 전투: 보상 없이 타이틀 화면으로
 		leave()
 		var tt = load("res://game/scenes/title.gd").new(app)
 		tt._say("테스트 전투 %s" % ("승리" if g.ended == "test" else "패배"))
@@ -697,7 +697,9 @@ func draw(c: CanvasItem) -> void:
 		c2.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	D.off = sh
 	c.draw_set_transform(sh, 0.0, Vector2.ONE)
+	D.mine_k = clampf(float(app.save.d.display.get("mine", 1.0)), 0.2, 1.0) if g.tstop_view().is_empty() else 1.0   # 멈춘 시간에는 잿빛 화면과 겹치므로 그대로 그린다
 	D.field(c, g)
+	D.mine_k = 1.0
 	_draw_dmg(c)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	D.off = Vector2.ZERO

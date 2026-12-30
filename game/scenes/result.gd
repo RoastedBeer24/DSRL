@@ -28,7 +28,7 @@ func _label(what: String) -> String:
 		"room": return "방으로"
 		"again": return "다시 하기"
 		"quit": return "나가기"
-	return "제목으로"
+	return "타이틀로"
 
 func update(dt: float) -> void:
 	t += dt
@@ -47,7 +47,7 @@ func update(dt: float) -> void:
 	match go:
 		"page": page = 1 - page
 		"room":
-			# 로비는 제목 화면 위에 쌓인다 (로비의 '뒤로'가 제목으로 돌아간다)
+			# 로비는 타이틀 화면 위에 쌓인다 (로비의 '뒤로'가 타이틀로 돌아간다)
 			app.replace(load("res://game/scenes/title.gd").new(app))
 			app.push(load("res://game/scenes/lobby.gd").new(app, true, r.get("rush", false)))
 		"again":

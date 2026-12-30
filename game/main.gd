@@ -31,6 +31,8 @@ var vp: SubViewport
 var screen: Node2D
 var under_layer: Node2D           # 게임 화면 맨 아래: 바탕색과 전장 배경
 var glow_layer: Node2D            # 그 위: 빛 번짐(더하기 합성). 그 위에 screen 이 본체를 그린다
+var mine_layer: Node2D            # glow 와 screen 사이: 흐리게 그리는 내 공격 (설정 '내 공격 흐리게'일 때만)
+var glow_mine: Node2D             # 그 공격의 빛 번짐
 var gray_rect: ColorRect          # screen 위: 시간 정지 때 그 아래를 잿빛으로 (물결 안쪽만, 물결 띠는 반전)
 var post_layer: Node2D            # 맨 위: 잿빛이 되지 않는 것 (ui.post)
 var view: TextureRect
@@ -108,6 +110,16 @@ func _ready() -> void:
 	glow_layer.material = add
 	glow_layer.scale = Vector2(C.DENSITY, C.DENSITY)
 	vp.add_child(glow_layer)
+	mine_layer = Node2D.new()
+	glow_mine = Node2D.new()
+	for q in [[glow_mine, "glow_mine"], [mine_layer, "mine"]]:
+		q[0].set_script(preload("res://game/core/layer.gd"))
+		q[0].app = self
+		q[0].kind = q[1]
+		q[0].z_index = -1
+		q[0].scale = Vector2(C.DENSITY, C.DENSITY)
+		vp.add_child(q[0])
+	glow_mine.material = add
 	D.glow = ui.glow
 	gray_rect = ColorRect.new()
 	gray_rect.size = Vector2(C.W, C.H) * C.DENSITY
@@ -267,6 +279,11 @@ func _process(delta: float) -> void:
 	var gk: float = C.GLOW_LEVELS[clampi(int(save.d.display.glow), 0, 2)]
 	glow_layer.modulate = Color(gk, gk, gk)
 	glow_layer.queue_redraw()
+	var mk: float = clampf(float(save.d.display.get("mine", 1.0)), 0.2, 1.0)
+	mine_layer.modulate = Color(1, 1, 1, mk)
+	glow_mine.modulate = Color(gk * mk, gk * mk, gk * mk)
+	mine_layer.queue_redraw()      # 그리면서 glow_mine 에 쌓으므로 이 차례여야 한다
+	glow_mine.queue_redraw()
 	post_layer.queue_redraw()
 	overlay.queue_redraw()
 	if tester: tester.process(delta)
@@ -285,11 +302,26 @@ func _step() -> void:
 	if scenes.size() > 0: scenes[-1].update(C.STEP)
 	inp.end_step()
 
+## 모아 둔 내 공격을 흐린 층에 그린다 (run/draw.gd _mine)
+func draw_mine(c: CanvasItem) -> void:
+	D.glow = ui.glow_mine
+	D.mine_k = 0.5            # 그리는 동안만: '내 공격만 골라 그린다'는 표시 (진하기는 층의 modulate)
+	for q in D.mine:
+		D.off = q[0]
+		c.draw_set_transform(q[0], 0.0, Vector2.ONE)
+		q[1].call(c)
+	D.off = Vector2.ZERO
+	D.mine_k = 1.0
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	D.glow = ui.glow
+
 func draw_game(c: CanvasItem) -> void:
 	ui.c = c
 	ui.hires.clear()
 	ui.rich_on = bool(save.d.display.get("kw", true))
 	ui.glow.clear()
+	ui.glow_mine.clear()
+	D.mine.clear()
 	ui.under.clear()
 	ui.post.clear()
 	ui.gray = {}

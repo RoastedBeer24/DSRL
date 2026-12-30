@@ -2173,11 +2173,11 @@ func _skin_mark(p) -> void:
 ## 이펙트 한 번. set 은 쓸 이펙트 표(스킨을 장착한 플레이어의 p.fx). 비우면 기본 표
 func add_fx(fx_name: String, x: float, y: float, set := {}) -> void:
 	var fs: Dictionary = set if not set.is_empty() else A.fx
-	if fs.has(fx_name): fx.append({"s": fs[fx_name], "x": x, "y": y, "t": 0.0, "dead": false})
+	if fs.has(fx_name): fx.append({"s": fs[fx_name], "x": x, "y": y, "t": 0.0, "dead": false, "my": fx_name != "boom"})
 
 ## 보스 패턴 이펙트 (보기용, 판정 없음). 호스트가 부르면 게스트에게도 알린다(코옵에서 같은 장면).
 ## o: sc 크기, rot 방향(라디안, 시트는 오른쪽을 보고 그린다), a 불투명도(기본 C.EFX.a), col 색 곱하기("ffffff"),
-##    under true 면 적 아래에, over true 면 광선 위에(탄 아래), flip true 면 좌우 뒤집기, sp 재생 속도 배율, dur 반복 시트를 이 초만큼(없으면 한 바퀴), follow 따라갈 적 id(x, y 는 그 적에서 떨어진 거리)
+##    under true 면 적 아래에, over true 면 광선 위에(탄 아래), flip true 면 좌우 뒤집기, sp 재생 속도 배율, dur 반복 시트를 이 초만큼(없으면 한 바퀴), my true 면 플레이어 공격(설정 '내 공격 흐리게'가 흐린다), follow 따라갈 적 id(x, y 는 그 적에서 떨어진 거리)
 ## 이름이 "-%c" 로 끝나면 %c 를 탄 색 이름으로 바꾼다 (efx_col 참고)
 func efx(fx_name: String, x: float, y: float, o := {}) -> void:
 	if not auth: return
@@ -2193,6 +2193,7 @@ func _efx_local(fx_name: String, x: float, y: float, o: Dictionary) -> bool:
 		"sc": float(o.get("sc", 1.0)), "rot": float(o.get("rot", 0.0)), "under": bool(o.get("under", false)), "over": bool(o.get("over", false)), "flip": bool(o.get("flip", false)),
 		"mod": Color(String(o.get("col", "ffffff")), float(o.get("a", C.EFX.a))), "sp": float(o.get("sp", 1.0))}
 	if o.has("dur"): e.dur = float(o.dur)
+	if o.get("my", false): e.my = true
 	if o.get("live", false): e.live = true   # 멈춘 시간에도 돈다 (시전자의 이펙트)
 	if fol != 0:
 		var ff: Foe = _foe_by_id.get(fol)

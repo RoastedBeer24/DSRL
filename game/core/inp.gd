@@ -219,7 +219,7 @@ func hit(action: String) -> bool:
 		if k and hit_keys.has(int(k)): return true
 	return false
 
-## 캐릭터 무작위 고르기 (제목 화면·코옵 방): R 키 또는 패드 Y
+## 캐릭터 무작위 고르기 (타이틀 화면·코옵 방): R 키 또는 패드 Y
 func random_hit() -> bool:
 	return hit_keys.has(KEY_R) or pad_hit.has("random")
 
