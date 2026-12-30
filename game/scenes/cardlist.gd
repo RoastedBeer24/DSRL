@@ -62,7 +62,7 @@ func _init(a, title_: String, color: Color, cards: Array, seen = null, own = nul
 			body.append(["재료: " + " + ".join(ms) + " (둘 다 최대 단계)", x + 8.0, y, Color("ffb0ff")])
 			y += LH
 		if u.get("shop", false) and seen != null and not got:
-			body.append(["상점의 카드 칸에서 사서 카드 구성에 끼우면 나온다", x + 8.0, y, Color("7fe8ff")])
+			body.append(["상점에서 사서 카드 구성에 끼우면 나온다", x + 8.0, y, Color("7fe8ff")])
 			y += LH
 		if u.has("loot") and own == null:
 			var bd = preload("res://game/content/index.gd").find_boss(u.loot)
