@@ -1,4 +1,4 @@
-# 보스 카드(전리품): 구역 보스를 쓰러뜨린 뒤의 강화에 그 보스의 카드 셋 가운데 하나가 한 장 더 나온다 (구역 보스만. 중간보스·최종·히든은 없다).
+# 보스 카드(전리품): 구역 보스를 쓰러뜨린 뒤의 강화에 그 보스의 카드 셋 가운데 하나가 한 장 더 나온다 (구역 보스만. 중간보스는 없다. 최종보스·히든 보스는 아래 FT).
 # 효과는 relics.gd 의 종류를 쓰거나, 문자열이면 bossfx.gd 의 고유 기술(이름과 수치 N). 수치는 모두 임시값.
 # 설명의 {이름} 은 bossfx.gd N 의 수치로 바뀐다. 한 판에 같은 보스는 한 번만 나오므로 단계는 1.
 extends RefCounted
@@ -128,7 +128,20 @@ const T := {
 }
 const COL := {"kuroha": "ff6a7a", "tsuzura": "e8e0ff", "noel": "8a9aff", "mirabel": "c8a8ff", "fa00": "5ff0ff", "cyan": "4af0e8", "lyra": "7fe8ff", "scarlet": "ff4a64",
 	"elise": "e8c070", "rivetta": "ff6a5a", "shiori": "e06a8a", "enju": "ff8a5a", "nefer": "ffd24a", "maite": "ffd98a", "hongran": "ff7a5e", "meari": "f0eef8", "bulgasari": "ff8a6a", "sigri": "7fd0f0",
-	"skadi": "b8e6ff", "valerie": "ffc86a", "loki": "5ad8ff", "igna": "ff7a2e", "aurelia": "ffd24a", "kriemhild": "ff6a80", "astrea": "a98bff", "asmo": "ff5ac8", "silva": "a8e06a", "melissa": "ffc23a"}
+	"skadi": "b8e6ff", "valerie": "ffc86a", "loki": "5ad8ff", "igna": "ff7a2e", "aurelia": "ffd24a", "kriemhild": "ff6a80", "astrea": "a98bff", "asmo": "ff5ac8", "silva": "a8e06a", "melissa": "ffc23a",
+	"nihil": "c8a0ff", "kohaku_rift": "e8e4f0", "cyan_rift": "ff6ac8", "ouroboros_rift": "9ae8d8", "vedrfolnir_rift": "ffe08a", "siferbia": "ffb04a", "pasun": "ff8ac0", "wakamo": "8ab4ff"}
+
+# 최종보스 카드: 니힐·히든 보스를 쓰러뜨리고 더 이어 갈 때(더 깊은 균열, 보스 러시 이어 가기) 고르지 않고 그냥 받는다. 보스마다 한 장. 수치는 모두 임시값
+const FT := {
+	"nihil": ["무(無)의 물결", "{every}초마다 화면의 적 탄이 {dur}초 동안 실체를 잃는다. 그동안은 몸을 지나간다.", "nihil1"],
+	"kohaku_rift": ["뒤집히는 음양", "{turn}초마다 음양이 뒤집힌다. 양일 때는 흰 구슬이 적을 쫓고 (피해 {dmg}), 음일 때는 다가온 적 탄을 하나씩 지운다.", "kohaku_rift1"],
+	"cyan_rift": ["탄막 탈취", "{every}초마다 가까운 적 탄 {n}발을 빼앗아 적에게 되돌린다 (피해 {dmg}).", "cyan_rift1"],
+	"ouroboros_rift": ["세계를 두른 뱀", "뱀이 화면 가장자리를 돌며 스친 적 탄을 삼킨다. {lap}초에 한 바퀴를 돌면 적을 덮쳐 문다 (피해 {dmg}).", "ouroboros_rift1"],
+	"vedrfolnir_rift": ["천리안", "맞기 직전의 탄을 알아채 둘레의 탄을 걷어 내고 깃 {n}장으로 되갚는다 (피해 {dmg}). 다시 눈뜨기까지 {cd}초.", "vedrfolnir_rift1"],
+	"siferbia": ["높은 자리", "화면 위쪽에 설수록 모든 피해가 오른다. 가운데보다 높이 서면 +{pct}%.", "siferbia1"],
+	"pasun": ["천마의 감로", "적을 {need}마리 쓰러뜨릴 때마다 감로 한 방울이 떨어진다. 받으면 버스트 게이지 +{v}.", "pasun1"],
+	"wakamo": ["아홉 꼬리 강신", "버스트를 쓰면 {life}초 동안 아홉 꼬리가 펼쳐져 여우불을 쉼 없이 쏟아 낸다 (피해 {dmg}).", "wakamo1"],
+}
 
 ## 카드 id: 첫째 loot_<보스>, 둘째·셋째 loot_<보스>_2·_3 (저장의 카드 도감이 이 id 를 쓴다)
 static func card_id(boss_id: String, i := 0) -> String:
@@ -154,4 +167,16 @@ static func list() -> Array:
 			l.append({"id": card_id(bid, i), "branch": "보스 카드", "cat": "atk", "name": e[0], "max": 1, "loot": bid, "col": COL[bid],
 				"desc": func(_lv): return txt,
 				"apply": func(_g, p, _lv): R.add(p, fx)})
+	return l + finals()
+
+## 최종보스 카드 목록 (heir: 강화 화면에는 나오지 않고 run.gd _heir 가 준다)
+static func finals() -> Array:
+	var l: Array = []
+	for bid in FT:
+		var e: Array = FT[bid]
+		var fx := BX.make(e[2])
+		var txt := _text(e[1], e[2])
+		l.append({"id": card_id(bid), "branch": "최종보스 카드", "cat": "atk", "name": e[0], "max": 1, "loot": bid, "heir": true, "col": COL[bid],
+			"desc": func(_lv): return txt,
+			"apply": func(_g, p, _lv): R.add(p, fx)})
 	return l

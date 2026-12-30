@@ -83,10 +83,10 @@ func _draw_result(ui) -> void:
 		["보유 차원석", "%d" % app.save.d.stones, Color("7fe8ff")],
 	]
 	if int(r.get("depth", 0)) > 0: rows.insert(3, ["심도", "%d" % int(r.depth), Color("ff9a6a")])
-	if int(r.get("deep", 0)) > 0: rows.insert(3, ["더 깊은 균열", "%d층 돌파%s" % [int(r.deep_clear), "  새 기록!" if r.deep_new else ""], Color("ffd24a") if r.deep_new else Color("c8a0ff")])
+	if int(r.get("deep", 0)) > 0: rows.insert(3, ["이어 가기" if r.get("rush", false) else "더 깊은 균열", ("%d단계 돌파%s" if r.get("rush", false) else "%d층 돌파%s") % [int(r.deep_clear), "  새 기록!" if r.deep_new else ""], Color("ffd24a") if r.deep_new else Color("c8a0ff")])
 	var rr: Dictionary = r.get("rush_rec", {})
 	if not rr.is_empty() and r.won:
-		rows.insert(2, ["러시 완주", "%s%s" % [_clock(int(r.get("time", 0))), "  새 기록!" if rr.new_time else "  (최고 %s)" % _clock(rr.time)], Color("ffd24a") if rr.new_time else Color("b8a8c8")])
+		rows.insert(2, ["러시 완주", "%s%s" % [_clock(int(r.get("clear_time", 0))), "  새 기록!" if rr.new_time else "  (최고 %s)" % _clock(rr.time)], Color("ffd24a") if rr.new_time else Color("b8a8c8")])
 	if int(r.get("depth_up", 0)) > 0: rows.append(["새 심도", "심도 %d 열림!" % int(r.depth_up), Color("ffd24a")])
 	ui.panel(30, top, C.W - 60, rows.size() * 18 + 10)
 	for i in rows.size():

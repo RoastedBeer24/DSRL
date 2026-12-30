@@ -187,7 +187,7 @@ func update(dt: float) -> void:
 	if inp.tapped(prac_btn):
 		if _beaten():
 			app.snd.play("select")
-			app.push(load("res://game/scenes/practice.gd").new(app, {"boss": def.id, "phase": 0, "zone": 1, "ups": false}))
+			app.push(load("res://game/scenes/practice.gd").new(app, {"boss": def.id, "phase": 0}))
 		else: app.snd.play("pop")
 		return
 	if inp.tapped(badge_btn):

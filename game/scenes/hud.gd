@@ -20,7 +20,7 @@ static func draw(app, g, play) -> void:
 	ui.text(("보스 맡음" if play.boss_side() else "도전자") if du else "%07d" % g.score, C.W - 30 if touch else C.W - 5, 4, {"size": "s", "align": "right"})
 	var dl: float = Duel.left(g) if du else 0.0
 	if du: ui.text("%d초" % int(ceilf(dl)), C.W / 2 + 10, 3, {"align": "center", "color": Color("ff8a7a") if dl <= 15.0 else Color("ffe46a")})
-	else: ui.text("시험장" if not g.lab.is_empty() else "깊이 %d층" % g.deep_n if g.deep_n > 0 else "최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
+	else: ui.text("시험장" if not g.lab.is_empty() else g.deep_name(g.deep_n) if g.deep_n > 0 else "최종 구역" if g.is_final else "구역 %d/%d" % [g.zone + 1, g.zones], C.W / 2 + 10, 4, {"size": "s", "align": "center", "color": Color("d8c8e8")})
 
 	# 버스트 게이지 (코옵은 두 사람 것을 나란히)
 	var gx := 62.0
@@ -96,6 +96,7 @@ static func draw(app, g, play) -> void:
 			var qn: String = q.name if q.name != "" else "P%d" % (q.idx + 1)
 			var qw: float = ui.width(qn, "s") / 2.0 + 2.0
 			ui.text(qn, clamp(q.x, qw, C.W - qw), q.y + 20, {"size": "s", "align": "center", "color": C.P_COLORS[q.idx], "alpha": 0.8 if q.local else 0.55})
+	if not play.heir.is_empty(): _heir(app, play)
 	if play.notice_t > 0.0: ui.text(play.notice, C.W / 2, 60, {"size": "s", "align": "center", "color": Color("ffd24a")})
 
 	if p.gauge >= 100.0 and g.phase != "intro" and not play.boss_side():
@@ -110,7 +111,7 @@ static func draw(app, g, play) -> void:
 			var rz: bool = g.rush and not g.is_final   # 보스 러시는 니힐 맵에서 단계만 센다
 			var w = load("res://game/content/index.gd").final_world() if rz else g.world
 			var a: float = clamp(min(g.pt / 0.3, (C.INTRO_TIME - g.pt) / 0.3), 0.0, 1.0)
-			ui.text("보스 맡기" if du else "깊이 %d층" % g.deep_n if g.deep_n > 0 else "최종 구역" if g.is_final else ("보스 러시 %d단계" if rz else "구역 %d") % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
+			ui.text("보스 맡기" if du else g.deep_name(g.deep_n) if g.deep_n > 0 else "최종 구역" if g.is_final else ("보스 러시 %d단계" if rz else "구역 %d") % (g.zone + 1), C.W / 2, 50, {"size": "s", "align": "center", "color": Color("ffd24a"), "alpha": a})
 			var wsz: String = ui.fit(w.name, C.W - 20.0, ["l", "m"])
 			ui.text(w.name, C.W / 2, 64 if wsz == "l" else 70, {"size": wsz, "align": "center", "alpha": a})
 			if not coop and not g.rush and g.deep_n == 0 and not play.zone_talk and Story.zone_line(p.def.id, w.id).get("text", "") != "":
@@ -127,7 +128,7 @@ static func draw(app, g, play) -> void:
 		"warn":
 			if int(g.pt * 5.0) % 2 == 0: ui.text("강한 기척이 다가온다…!", C.W / 2, 150, {"align": "center", "color": Color("ff8a7a")})
 		"clear":
-			ui.text("보스 격파!" if du else "깊이 %d층 돌파!" % g.deep_n if g.deep_n > 0 else "균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
+			ui.text("보스 격파!" if du else g.deep_name(g.deep_n) + " 돌파!" if g.deep_n > 0 else "균열이 닫힌다…" if g.is_final else "구역 돌파!", C.W / 2, 180, {"size": "l", "align": "center", "color": Color("ffe46a")})
 
 	# 큰 글자 알림 (윷 결과, 계절 이름 등)
 	if not g.ann.is_empty():
@@ -186,3 +187,17 @@ static func _lab(ui, g) -> void:
 		var s: String = "%s %d%%" % [k[1], int(roundf(r * 100.0))]
 		ui.text(s, x, 63, {"size": "s", "color": Color(k[2])})
 		x += ui.width(s, "s") + 8.0
+
+## 방금 받은 최종보스 카드: 화면 아래쪽에 잠시 띄운다 (게임은 멈추지 않는다)
+static func _heir(app, play) -> void:
+	var ui = app.ui
+	var u: Dictionary = play.heir.u
+	var k: float = clampf(minf(play.heir.t / 0.25, (C.HEIR_CARD - play.heir.t) / 0.4), 0.0, 1.0)
+	var ds: String = ui.wrap(u.desc.call(1), 218, "s")
+	var h: float = 40.0 + (ds.count("\n") + 1) * 12.0
+	var y := 232.0 + (1.0 - k) * 10.0
+	var col := Color(u.col)
+	ui.panel(18, y, C.W - 36, h, Color(col, k), Color(0.07, 0.05, 0.11, 0.88 * k))
+	ui.text("최종보스 카드를 받았다", 26, y + 5, {"size": "s", "color": col, "alpha": k})
+	ui.text(u.name, 26, y + 18, {"color": Color("ffe9a0"), "alpha": k})
+	ui.text(ds, 26, y + 35, {"size": "s", "color": Color("d8c8e8"), "lh": 12, "alpha": k})

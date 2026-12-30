@@ -124,9 +124,9 @@ func draw(c: CanvasItem) -> void:
 		for dk in rr[k]:
 			var v: Dictionary = rr[k][dk]
 			var nm: String = (Content.character(k).name + " ") if id == "" and Content.character(k) else ""
-			lines.append(["%s심도 %s" % [nm, dk], "%07d · %s" % [int(v.get("score", 0)), _clock(int(v.time)) if int(v.get("time", 0)) > 0 else "완주 없음"]])
+			lines.append(["%s심도 %s" % [nm, dk], "%07d · %s%s" % [int(v.get("score", 0)), _clock(int(v.time)) if int(v.get("time", 0)) > 0 else "완주 없음", " · +%d단계" % int(v.deep) if int(v.get("deep", 0)) > 0 else ""]])
 	if not lines.is_empty():
-		ui.text("보스 러시 (최고 점수 · 가장 빠른 완주)", 16, y, {"size": "s", "color": Color("ffd24a")})
+		ui.text("보스 러시 (점수 · 완주 · 이어 간 단계)", 16, y, {"size": "s", "color": Color("ffd24a")})
 		y += 15
 		for l in lines:
 			if y > CLOSE.position.y - 16: break

@@ -1,6 +1,7 @@
 # 시험장 고르기: 캐릭터(해금 전에도 된다)와 카드 단계를 골라 허수아비 앞에 선다. 타이틀 화면의 '시험장'에서 연다.
 # 카드는 누를 때마다 한 단계씩 오르고, 최대 다음은 빼기. 진화를 고르면 재료가 최대로 채워지고, 함께 못 고르는 카드는 빠진다.
 # 고른 것은 게임을 끌 때까지 기억한다. 판은 content/lab.gd 가 세운다
+# 보스 연습(practice.gd)도 카드를 고를 때 이 화면을 쓴다 (only: 지금 캐릭터로 고정하고 카드만). 고른 카드는 시험장과 같이 기억한다
 # 두 번째 전투 방식이 있으면 이름 옆 단추(R·패드 Y)로 바꾼다. 사기 전에도 써 볼 수 있다. 카드는 방식마다 따로 기억한다
 extends RefCounted
 
@@ -37,17 +38,24 @@ var lists: Array = []
 var _ptr := {}
 var _sp := {}
 var _hold := 0.0
+var only := false          # 카드만 고른다 (보스 연습)
 
-func _init(a) -> void:
+## 그 캐릭터(방식)로 고른 카드 {카드 id: 단계}
+static func cards_of(def) -> Dictionary:
+	return memo.cards.get(def.id + ("#2" if def.get("form") == 2 else ""), {})
+
+func _init(a, only_ := false) -> void:
 	app = a
+	only = only_
 	if not app.assets.bosses.has("dummy"): app.assets.load_boss("dummy")
-	ch = Content.character(memo.char if memo.char != "" else app.save.d["char"])
+	ch = Content.character(memo.char if memo.char != "" and not only else app.save.d["char"])
+	if ch != null and only and Content.locked(app.save.d, ch): ch = null
 	if ch == null: ch = Content.characters()[0]
 	off = float(Content.characters().find(ch))
 	_load()
 
 func _load() -> void:
-	memo.char = ch.id
+	if not only: memo.char = ch.id
 	var own: Array = _def_ch().upgrades() + Deck.own_extras(_def_ch())
 	var com: Array = (Content.common_upgrades() + Deck.common_extras()).filter(func(u): return not u.get("instant", false))
 	var plain := func(u): return not u.has("evo")
@@ -58,6 +66,7 @@ func _load() -> void:
 
 ## 지금 써 볼 방식의 정의. 처음에는 저장에서 고른 방식
 func _def_ch():
+	if only: return Content.formed(app.save.d, ch)
 	var f2 = Content.second(ch.id)
 	if f2 == null: return ch
 	return f2 if int(memo.form.get(ch.id, 2 if Content.formed(app.save.d, ch) == f2 else 1)) == 2 else ch
@@ -165,7 +174,7 @@ func update(dt: float) -> void:
 			_sp[id] = p.pos.x
 			_hold = 2.5
 		elif VIEW.has_point(p.start): _ptr[id] = p.pos.y
-		elif STRIP.has_point(p.start): _sp[id] = p.pos.x
+		elif not only and STRIP.has_point(p.start): _sp[id] = p.pos.x
 	for d in [_ptr, _sp]:
 		for id in d.keys():
 			if not inp.pointers.has(id): d.erase(id)
@@ -178,6 +187,7 @@ func update(dt: float) -> void:
 		if area == 2 and sel + nv.y >= 0 and sel + nv.y < list.size(): sel += nv.y
 		else:
 			area = posmod(area + nv.y, 5)
+			while only and area in [0, 3]: area = posmod(area + nv.y, 5)
 			col = 0
 			if area == 2: sel = 0 if nv.y > 0 else list.size() - 1
 		if area == 2: _reveal()
@@ -187,7 +197,7 @@ func update(dt: float) -> void:
 			1: _set_tab(tab + nv.x)
 			2: _bump(list[sel], nv.x)
 			3: col = posmod(col + nv.x, OPTS.size())
-			4: col = posmod(col + nv.x, 3)
+			4: col = posmod(col + nv.x, 2 if only else 3)
 		list = lists[tab]
 	scroll = clampf(scroll, 0.0, maxf(0.0, list.size() * ROW - VIEW.size.y))
 	var go := ""
@@ -198,7 +208,7 @@ func update(dt: float) -> void:
 			4: go = ["start", "clear", "close"][col]
 			_: go = "start"
 	for tp in inp.taps:
-		if STRIP.has_point(tp):
+		if not only and STRIP.has_point(tp):
 			for i in all.size():
 				if _icon(i).grow(2.0).has_point(tp):
 					_pick(i)
@@ -209,7 +219,7 @@ func update(dt: float) -> void:
 				area = 2
 				sel = i
 				_bump(list[i], 1)
-	if Content.second(ch.id) != null and (inp.random_hit() or inp.tapped(FORM_BTN)):
+	if not only and Content.second(ch.id) != null and (inp.random_hit() or inp.tapped(FORM_BTN)):
 		_swap()
 		return
 	for i in TABS.size():
@@ -217,12 +227,16 @@ func update(dt: float) -> void:
 			area = 1
 			_set_tab(i)
 	for i in OPTS.size():
-		if inp.tapped(_opt_r(i)): _toggle(i)
+		if not only and inp.tapped(_opt_r(i)): _toggle(i)
 	if inp.tapped(START): go = "start"
 	if inp.tapped(CLEAR): go = "clear"
 	if inp.tapped(CLOSE) or inp.back(): go = "close"
 	match go:
-		"start": _go()
+		"start":
+			if only:
+				app.snd.play("select")
+				app.pop()
+			else: _go()
 		"clear":
 			memo.cards[_key()] = {}
 			app.snd.play("select")
@@ -245,23 +259,24 @@ func _go() -> void:
 func draw(c: CanvasItem) -> void:
 	var ui = app.ui
 	ui.dim(0.94)
-	ui.text("시험장", C.W / 2, 8, {"size": "m", "align": "center", "color": Color("ffe9a0")})
-	ui.text("기록·보상 없음", C.W - 8, 11, {"size": "s", "align": "right", "color": Color("8a7a9a")})
+	ui.text("카드 고르기" if only else "시험장", C.W / 2, 8, {"size": "m", "align": "center", "color": Color("ffe9a0")})
+	if not only: ui.text("기록·보상 없음", C.W - 8, 11, {"size": "s", "align": "right", "color": Color("8a7a9a")})
 	# 얼굴 줄
 	var all: Array = Content.characters()
-	c.draw_rect(STRIP, Color(0.06, 0.04, 0.1, 0.8))
+	if only: ui.text("보스 연습에서 지닐 카드. 누를 때마다 한 단계씩 오른다", C.W / 2, 38, {"size": "s", "align": "center", "color": Color("b8a8c8")})
+	else: c.draw_rect(STRIP, Color(0.06, 0.04, 0.1, 0.8))
 	ui.clip = STRIP
-	for i in all.size():
+	for i in (0 if only else all.size()):
 		var r := _icon(i)
 		if r.end.x < STRIP.position.x or r.position.x > STRIP.end.x: continue
 		var por: Dictionary = app.assets.chars[Shop.look(app.save.d, all[i].id)].portraits
 		ui.face(por.get("base"), r, FACE, Color.WHITE if all[i] == ch else Color(0.6, 0.58, 0.7))
 	ui.clip = Rect2()
 	var rs := _icon(all.find(ch))
-	if STRIP.grow(2.0).encloses(rs): c.draw_rect(rs.grow(1.5), Color("ffd24a") if area == 0 else ch.color, false, 1.0)
+	if not only and STRIP.grow(2.0).encloses(rs): c.draw_rect(rs.grow(1.5), Color("ffd24a") if area == 0 else ch.color, false, 1.0)
 	var nm: String = ch.name + ("  (해금 전)" if Content.locked(app.save.d, ch) else "")
 	ui.text(nm, 10, 63, {"color": ch.color})
-	if Content.second(ch.id) != null: ui.button(FORM_BTN, "방식: " + _def_ch().form_name, false, {"size": "s"})
+	if not only and Content.second(ch.id) != null: ui.button(FORM_BTN, "방식: " + _def_ch().form_name, false, {"size": "s"})
 	ui.text("고른 카드 %d장" % _count(), C.W - 10, 65, {"size": "s", "align": "right", "color": Color("b8a8c8")})
 	for i in TABS.size():
 		var n: int = lists[i].filter(func(u): return _lv().has(u.id)).size()
@@ -298,13 +313,13 @@ func draw(c: CanvasItem) -> void:
 		if u2.has("evo"): ds += "\n재료: " + " + ".join(u2.evo.map(func(m): return _def(m).name if _def(m) != null else m)) + " (함께 채워짐)"
 		ui.text(ui.wrap(ds, C.W - 32, "s"), 15, 348, {"size": "s"})
 	# 상대와 아래 단추
-	for i in OPTS.size():
+	for i in (0 if only else OPTS.size()):
 		var o_on: bool = memo.opts.get(OPTS[i][0], false)
 		ui.button(_opt_r(i), OPTS[i][1], o_on, {"size": "s", "color": Color("9affc8") if o_on else Color("8a7a9a")})
 	if area == 3: c.draw_rect(_opt_r(col).grow(1.0), Color("ffd24a"), false, 1.0)
-	ui.button(START, "시작", area != 4 or col == 0)
+	ui.button(START, "고르기 마침" if only else "시작", area != 4 or col == 0)
 	ui.button(CLEAR, "비우기", area == 4 and col == 1, {"size": "s"})
-	ui.button(CLOSE, "닫기", area == 4 and col == 2, {"size": "s"})
+	if not only: ui.button(CLOSE, "닫기", area == 4 and col == 2, {"size": "s"})
 
 func state() -> Dictionary:
 	return {"screen": "lab", "char": ch.id, "cards": _lv(), "opts": memo.opts, "area": area}

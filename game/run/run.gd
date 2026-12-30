@@ -223,6 +223,7 @@ var is_final := false
 var deep_on := false           # 더 깊은 균열로 내려가기로 했다 (scenes/deeper.gd. 호스트)
 var deep_n := 0                # 더 깊은 균열의 층 (0 이면 보통 판). 층에서는 zone 이 마지막 일반 구역 값, 최종보스 층에서는 최종 구역 값이다
 var last_final := ""           # 방금 싸운 최종 구역의 세계 id (바로 다음 최종보스로 다시 나오지 않게)
+var final_used := {}           # 이번 판에 나온 최종 구역들 (보스 러시를 이어 갈 때 안 나온 히든 보스를 먼저)
 var met_bosses := {}           # 이번 판에 나온 구역 보스 id (깊은 층에서 안 만난 쪽부터)
 var diff := 1.0
 var score := 0
@@ -290,7 +291,7 @@ var rush := false              # 보스 러시: 웨이브 없이 보스만 잇�
 var deep_force := -1            # 시험용: 심도 패턴 강화를 이 값으로 (play.gd 의 deep0~2, scripts/deep-sim.gd)
 var depth := 0                 # 심도 (0 이면 없음). 양쪽이 같은 값으로 시작한다
 var dep := {}                  # 심도가 붙이는 조건을 모은 것 (depth_rules)
-var practice := {}             # 보스 연습: { boss 보스 id, phase 시작 페이즈, zone 구역 1~, ups 강화를 받나 }. 비어 있으면 아님
+var practice := {}             # 보스 연습: { boss 보스 id, phase 시작 페이즈, zone 구역 1~, ups 강화(0 없음, 1 무작위, 2 고른 카드 cards {카드 id: 단계}), depth 심도 }. 비어 있으면 아님
 var practice_phase := 0
 
 ## looks: 플레이어마다 모습 id (코옵에서 상대가 장착한 스킨). 비어 있으면 이 기기의 저장에서 장착한 스킨을 쓴다
@@ -299,7 +300,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 	app = app_
 	rush = rush_
 	practice = opt.get("practice", {})
-	depth = 0 if not practice.is_empty() else clampi(int(opt.get("depth", 0)), 0, C.DEPTH.max)
+	depth = clampi(int((opt if practice.is_empty() else practice).get("depth", 0)), 0, C.DEPTH.max)
 	dep = depth_rules(depth)
 	A = app.assets
 	mode = mode_
@@ -333,7 +334,7 @@ func _init(app_, chars: Array, seed_: int, mode_ := "solo", me_idx := 0, names :
 		# 단계표(p.up)에는 나오지 않는 카드도 0 으로 둔다 (캐릭터 코드가 읽는다)
 		var every: Array = Deck.every(p.def)
 		for u in every + Loot.list(): p.up[u.id] = 0
-		if practice.get("lab", false) or opt.get("all", false): p.upgrades = every   # all: 측정 스크립트
+		if practice.get("lab", false) or practice.has("cards") or opt.get("all", false): p.upgrades = every   # all: 측정 스크립트
 		elif opt.has("decks"): p.upgrades = Deck.pool(p.def, Deck.clean(p.def, opt.decks[i] if i < opt.decks.size() else {}))
 		elif sv != null and not opt.has("duel") and mode == "solo": p.upgrades = Deck.pool(p.def, Deck.of(sv.d, p.def))
 		else: p.upgrades = Deck.pool(p.def, {})
@@ -387,7 +388,8 @@ func _setup_practice() -> void:
 	var f := find_fight(str(practice.get("boss", "")))
 	if f.is_empty(): return
 	var zn: int = C.ZONES + 1 if f.world.final else clampi(int(practice.get("zone", 1)), 1, C.ZONES)
-	setup_test_battle(f.def, f.world, f.mid, zn, bool(practice.get("ups", false)) and players.size() == 1)
+	if players.size() == 1: Lab.give(self, me, practice.get("cards", {}))
+	setup_test_battle(f.def, f.world, f.mid, zn, int(practice.get("ups", 0)) == 1 and players.size() == 1)
 
 # ── 사건 (콘텐츠가 구독한다): kill, midWarn, bossSpawn, bossShift, bossDown, bossGone, zoneStart, zoneClear, bossWarn,
 #    playerHit, playerDown, burst, dash, gaugeFull, upgrade, bulletCleared, graze, ward
@@ -520,8 +522,9 @@ func begin_zone() -> void:
 	diff = 1.0 + zone * C.DIFF_SCALE
 	# 첫 구역은 무작위, 다음부터는 아직 안 나온 세계 중 무작위로 뽑힌 둘에서 고른 곳(zone_to, scenes/zonepick.gd) (확정 사양)
 	if is_final:
-		world = _deep_final() if deep_n > 0 else Content.world(route) if route != "" else Content.final_world()
+		world = _rush_final() if rush and deep_n > 0 else _deep_final() if deep_n > 0 else Content.world(route) if route != "" else Content.final_world()
 		last_final = world.id
+		final_used[world.id] = true
 	elif rush:
 		_rush_pick()
 	else:
@@ -543,9 +546,21 @@ func _deep_layer(n: int) -> void:
 	dep = depth_rules(depth)
 	dep.bspd = maxf(dep.bspd, minf(dep.bspd + minf(n * k.bspd, k.bspd_max), k.bspd_cap))
 
-## 이 층이 최종보스 층인가
-static func deep_is_final(n: int) -> bool:
-	return n > 0 and n % int(C.DEEPER.final) == 0
+## 이 층이 최종보스 층인가 (보스 러시를 이어 갈 때는 히든 보스 단계)
+func deep_is_final(n: int) -> bool:
+	return n > 0 and n % int(C.RUSH.final if rush else C.DEEPER.final) == 0
+
+## 화면에 적는 이름: "깊이 3층", 보스 러시를 이어 가는 중이면 "이어서 3단계"
+func deep_name(n: int) -> String:
+	return ("이어서 %d단계" if rush else "깊이 %d층") % n
+
+## 보스 러시를 이어 갈 때 네 번째마다 나오는 히든 보스: 이번 판에 아직 안 나온 쪽에서 무작위로, 다 나왔으면 방금 싸운 쪽만 빼고 다시
+func _rush_final():
+	var left: Array = Content.hidden_worlds().filter(func(w): return not final_used.has(w.id))
+	if left.is_empty():
+		final_used = {last_final: true}
+		left = Content.hidden_worlds().filter(func(w): return w.id != last_final)
+	return left[rng.randi() % left.size()]
 
 ## 깊은 층의 최종보스: 니힐과 지금까지 쓰러뜨린 히든 보스 가운데 무작위. 방금 싸운 쪽은 뺀다
 func _deep_final():
@@ -559,7 +574,7 @@ func _deep_final():
 
 ## 깊은 층에서 적·보스 체력에 곱하는 값
 func deep_hp() -> float:
-	return 1.0 + C.DEEPER.hp * deep_n
+	return 1.0 + (C.RUSH.hp if rush else C.DEEPER.hp) * deep_n
 
 ## 아직 안 나온 세계 중에서 무작위로 n 곳 (다 나왔으면 처음부터 다시)
 func roll_zones(n: int) -> Array:
@@ -732,8 +747,8 @@ func _update_director() -> void:
 		"boss":
 			if boss == null:
 				phase = "clear"; pt = 0.0
-				# 보스를 쓰러뜨리면 체력을 최대까지 회복 (확정). 더 깊은 균열에서는 하나만, 최종보스 층 뒤에는 최대까지
-				lives = max_lives if deep_n == 0 or is_final else mini(max_lives, lives + 1)
+				# 보스를 쓰러뜨리면 체력을 최대까지 회복 (확정). 더 깊은 균열에서는 하나만, 최종보스 층 뒤와 보스 러시에서는 최대까지
+				lives = max_lives if deep_n == 0 or is_final or rush else mini(max_lives, lives + 1)
 				emit("zoneClear")
 				out.append(["c", lives])
 		"clear":
@@ -800,6 +815,7 @@ func _end(result: String) -> void:
 
 ## 강화를 고른 뒤 다음 구역으로 (호스트). to: 갈림길에서 고른 히든 세계 id (최종 구역으로 갈 때만). way: 다음 일반 구역으로 고른 세계 id
 func next_zone(to := "", way := "") -> void:
+	_heir()
 	if to != "": route = to
 	zone_to = way
 	pick_n += 1
@@ -810,6 +826,24 @@ func next_zone(to := "", way := "") -> void:
 	bul.clear(); shots.clear(); beams.clear(); _bul_by_id.clear()
 	ended = ""
 	begin_zone()
+
+## 최종보스를 쓰러뜨리고 더 이어 간다: 모두가 그 보스의 카드를 받는다 (content/loot.gd FT). 구역이 넘어가기 직전에 양쪽에서 각자 부른다
+func _heir() -> void:
+	if not is_final or zone_boss.is_empty(): return
+	for p in players:
+		var u = heir_of(p)
+		if u == null: continue
+		p.up[u.id] = 1
+		p.picked.append(u.name)
+		u.apply.call(self, p, 1)
+		emit("heir", u, p)
+
+## 지금 최종보스를 쓰러뜨리면 받을 카드. 이미 가졌거나 없으면 null
+func heir_of(p: Player):
+	if not is_final or zone_boss.is_empty(): return null
+	for u in p.upgrades:
+		if u.get("heir", false) and u.loot == zone_boss.id and can_pick(p, u): return u
+	return null
 
 ## 출발 카드를 모두 골랐다: 첫 구역을 시작한다 (호스트)
 func resume_start() -> void:
@@ -2263,7 +2297,7 @@ func roll_upgrades(p: Player, n: int, salt := 0, loot := "") -> Array:
 	for u in p.upgrades:
 		if not can_pick(p, u): continue
 		if u.has("loot"):
-			if u.loot == loot: lt.append(u)
+			if u.loot == loot and not u.get("heir", false): lt.append(u)
 			continue
 		if u.has("evo"):
 			must.append(u)
@@ -2564,6 +2598,7 @@ func apply_event(e: Array) -> void:
 				boss = null
 				polar = 0
 		"z":
+			_heir()
 			zone = e[1]
 			is_final = zone >= C.ZONES
 			if e.size() > 4 and int(e[4]) > 0: _deep_layer(int(e[4]))
