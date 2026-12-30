@@ -1,4 +1,4 @@
-# 회상록: 본 이야기를 다시 보고, 들어 본 곡을 다시 듣는다. 제목 화면의 '회상록' 단추로 연다.
+# 회상록: 본 이야기를 다시 보고, 들어 본 곡을 다시 듣는다. 타이틀 화면의 '회상록' 단추로 연다.
 #   이야기  캐릭터(◀▶)마다 구역 입장·보스·후일담. 보스 한 줄에 만남·전환·격파가 들어 있고, 본 장면만 이어서 나온다.
 #           본 기록은 save.d.seen (줄 id). 첫 줄을 봤으면 본 장면으로 친다
 #   음악    들은 기록은 save.d.heard (sound.gd 의 music 이 적는다). 기록이 생기기 전에 만난 보스의 곡은 도감 기록으로 연다
@@ -134,8 +134,8 @@ func _track(nm: String, tr: String, open: bool) -> void:
 	rows.append({"name": nm if open else "???", "track": tr, "open": open})
 
 func _build_music() -> void:
-	rows.append({"head": "제목"})
-	_track("제목 화면", "title", true)
+	rows.append({"head": "타이틀"})
+	_track("타이틀 화면", "title", true)
 	rows.append({"head": "구역"})
 	for w in _worlds(): _track(w.name, w.music, _bosses(w).any(func(b): return _met(b.id)))
 	rows.append({"head": "보스"})

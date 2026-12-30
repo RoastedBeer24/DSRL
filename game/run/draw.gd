@@ -10,6 +10,10 @@ const SkinFx = preload("res://game/content/skinfx.gd")
 # 빛 번짐(블룸) 층. main 이 ui.glow 를 넣어 준다. 여기 쌓인 것은 더하기 합성 층에 그려져 본체 아래에서 빛난다.
 #   항목: [텍스처, 원본 Rect2, 그릴 Rect2, Transform2D, Color] 또는 Callable(c) (선 같은 것을 직접 그린다)
 static var glow: Array = []
+# 내 공격 흐리게 (설정 > 화면): mine_k 가 1보다 작으면 플레이어 공격을 바로 그리지 않고 mine 에 모은다.
+# main 이 흐린 층(적·탄 아래)에 한꺼번에 그린다. 공격의 빛 번짐도 따로 모아 같은 만큼 흐린다
+static var mine_k := 1.0
+static var mine: Array = []             # [화면 흔들림, Callable(c)]
 static var off := Vector2.ZERO          # 화면 흔들림 (play 가 정한다)
 # 스킨 색: 지금 그리는 플레이어의 색 옮기기 규칙(content/skinfx.gd). 비어 있으면 그대로. 아래 도구들이 받는 색과 tc() 로 감싼 색에만 쓴다
 static var tint: Array = []
@@ -26,6 +30,10 @@ static func tc(col: Color) -> Color:
 		if _tcache.size() > 2000: _tcache.clear()
 		_tcache[k] = Recolor.color(k, tint)
 	return Color(_tcache[k], col.a)
+
+static func _mine(c: CanvasItem, f: Callable) -> void:
+	if mine_k >= 1.0: f.call(c)
+	else: mine.append([off, f])
 
 const PAD := 8.0                        # assets.gd 의 GLOW_PAD
 
@@ -240,8 +248,9 @@ static func dot(c: CanvasItem, r: Rect2, col: Color, k := 0.35) -> void:
 		c2.draw_rect(gr, gc))
 
 ## 보스 패턴 이펙트 (run.gd 의 efx). under 는 적 아래, over 는 광선 위, 나머지는 광선 아래. 탄은 언제나 맨 위
-static func _efx(c: CanvasItem, g, under: bool, over := false) -> void:
+static func _efx(c: CanvasItem, g, under: bool, over := false, my := false) -> void:
 	for f in g.fx:
+		if mine_k < 1.0 and f.get("my", false) != my: continue
 		if not f.has("b") or f.get("under", false) != under or f.get("over", false) != over: continue
 		var fr: int = int(f.t * f.s.fps)
 		if f.has("dur"): fr = fr % f.s.n
@@ -263,37 +272,46 @@ static func loop_frame(g, s: Dictionary, off := 0) -> int:
 static func field(c: CanvasItem, g) -> void:
 	_portal(c, g)
 	_efx(c, g, true)
-	for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
-		if not p.gone and p.def.has_method("draw_back"):
-			use(p)
-			p.def.draw_back(c, g, p)
-	use(null)
 	Relics.BX.off = off
 	if Relics.BX.D == null: Relics.BX.D = load("res://game/run/draw.gd")   # 서로 부르는 사이라 여기서 넘겨준다
-	Relics.draw_under(c, g)
+	_mine(c, func(c2):
+		if mine_k < 1.0: _efx(c2, g, true, false, true)
+		for p in g.players:   # 캐릭터가 적 아래에 그리는 것 (보스를 가리지 않게: 흑월·마법진)
+			if not p.gone and p.def.has_method("draw_back"):
+				use(p)
+				p.def.draw_back(c2, g, p)
+		use(null)
+		Relics.draw_under(c2, g))
 	if Envs.D == null: Envs.D = load("res://game/run/draw.gd")
 	Envs.draw_under(c, g)
 	_foes(c, g)
-	for s in g.shots:
-		use(g.players[s.owner] if s.get("owner", -1) >= 0 and s.owner < g.players.size() else null)
-		s.draw.call(c, s)
-	use(null)
-	Relics.draw(c, g)
+	_mine(c, func(c2):
+		for s in g.shots:
+			use(g.players[s.owner] if s.get("owner", -1) >= 0 and s.owner < g.players.size() else null)
+			s.draw.call(c2, s)
+		use(null)
+		Relics.draw(c2, g))
 	_hearts(c, g)
 	for p in g.players: _player(c, g, p)
 	Envs.draw_over(c, g)
 	for f in g.fx:
-		if not f.has("b"): fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
+		if not f.has("b") and (mine_k >= 1.0 or not f.get("my", false)): fx_frame(c, f.s, int(f.t * f.s.fps), f.x, f.y)
 	_efx(c, g, false)
 	_beams(c, g)
 	_efx(c, g, false, true)
 	_bullets(c, g)
 	_env(c, g)
-	for p in g.players:   # 캐릭터가 탄 위에 그리는 것 (화면을 덮는 연출: 우로보로스의 턱)
-		if not p.gone and p.def.has_method("draw_over"):
-			use(p)
-			p.def.draw_over(c, g, p)
-	use(null)
+	_mine(c, func(c2):
+		if mine_k < 1.0:
+			for f in g.fx:
+				if not f.has("b") and f.get("my", false): fx_frame(c2, f.s, int(f.t * f.s.fps), f.x, f.y)
+			_efx(c2, g, false, false, true)
+			_efx(c2, g, false, true, true)
+		for p in g.players:   # 캐릭터가 탄 위에 그리는 것 (화면을 덮는 연출: 우로보로스의 턱)
+			if not p.gone and p.def.has_method("draw_over"):
+				use(p)
+				p.def.draw_over(c2, g, p)
+		use(null))
 	if g.polar != 0:
 		for p in g.players: _polar_aura(c, g, p)
 	for p in g.players: _hitbox(c, g, p)
@@ -546,10 +564,11 @@ static func _player(c: CanvasItem, g, p) -> void:
 		# 코옵: 발밑 표시로 누가 누구인지 구분한다
 		var pc: Color = C.P_COLORS[p.idx]
 		ring(c, Vector2(p.x, p.y + 4.0), 11.0, pc, 0.6 if p.local else 0.3, 0.0, TAU, 1.0)
-	use(p)
-	p.def.draw_under(c, g, p)
-	use(null)
-	_skin_burst(c, g, p)
+	_mine(c, func(c2):
+		use(p)
+		p.def.draw_under(c2, g, p)
+		use(null)
+		_skin_burst(c2, g, p))
 	# 대시 잔상: 빛으로 된 그림자. 번짐 층에 더해 그려 빛나 보인다
 	for i in p.trail.size():
 		var q: Vector2 = p.trail[i]

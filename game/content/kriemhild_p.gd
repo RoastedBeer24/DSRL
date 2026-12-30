@@ -153,7 +153,7 @@ func _strong(g):
 	return best
 
 func _fx(g, n: String, x: float, y: float, sc := 1.0, o := {}) -> void:
-	var oo := {"sc": sc, "a": 1.0}
+	var oo := {"sc": sc, "a": 1.0, "my": true}
 	oo.merge(o, true)
 	g._efx_local(n, x, y, oo)
 

@@ -10,6 +10,14 @@ static func def() -> Dictionary:
 	return {"id": "dummy", "name": "허수아비", "title": "시험장", "color": "e0b060", "dummy": true, "nocontact": true, "r": 15.0, "score": 0,
 		"phase_t": [1], "phases": [func(g, e): _step(g, e)]}
 
+## 고른 카드를 단계까지 단다 {카드 id: 단계}. 진화는 재료 뒤에 얹는다 (보스 연습도 쓴다)
+static func give(g, p, cards: Dictionary) -> void:
+	var ids: Array = p.upgrades.filter(func(u): return int(cards.get(u.id, 0)) > 0)
+	for evo in [false, true]:
+		for u in ids:
+			if u.has("evo") != evo: continue
+			for i in mini(int(cards[u.id]), int(u.max)): g.apply_upgrade(p, u.id)
+
 ## 판을 세운다 (run.gd _setup_practice)
 static func setup(g) -> void:
 	var o: Dictionary = g.practice
@@ -18,13 +26,7 @@ static func setup(g) -> void:
 	g.mid_done = true
 	g.phase = "lab"
 	g.max_lives = maxi(g.max_lives, C.LAB.lives)
-	var p = g.me
-	# 진화는 재료 뒤에 얹는다
-	var ids: Array = p.upgrades.filter(func(u): return int(o.get("cards", {}).get(u.id, 0)) > 0)
-	for evo in [false, true]:
-		for u in ids:
-			if u.has("evo") != evo: continue
-			for i in mini(int(o.cards[u.id]), int(u.max)): g.apply_upgrade(p, u.id)
+	give(g, g.me, o.get("cards", {}))
 	g.lives = g.max_lives
 	var e = g.Foe.new()
 	g._fid += 1

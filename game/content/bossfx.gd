@@ -103,6 +103,15 @@ const N := {
 	"melissa1": {"beat": 0.9, "dmg": 11.0},
 	"melissa2": {"every": 7.0, "dmg": 24.0, "r": 34.0},
 	"melissa3": {"every": 4.0, "dmg": 22.0, "step": 6.0, "max": 30.0},
+	# 최종보스 카드
+	"nihil1": {"every": 12.0, "dur": 1.6, "min": 5},
+	"kohaku_rift1": {"turn": 6.0, "gap": 0.5, "dmg": 13.0, "r": 64.0},
+	"cyan_rift1": {"every": 9.0, "n": 8, "dmg": 15.0, "r": 150.0},
+	"ouroboros_rift1": {"lap": 9.0, "w": 14.0, "seg": 12, "dmg": 110.0, "r": 34.0},
+	"vedrfolnir_rift1": {"cd": 14.0, "see": 9.0, "clear": 40.0, "n": 6, "dmg": 14.0},
+	"siferbia1": {"k": 0.3, "pct": 30, "lo": 410.0, "hi": 240.0, "step": 7},
+	"pasun1": {"need": 5, "v": 12, "fall": 46.0, "pick": 20.0, "pull": 60.0},
+	"wakamo1": {"life": 5.0, "gap": 0.25, "dmg": 14.0},
 }
 # 종이 탈이 흉내 내는 기술 (메아리)
 const MIMIC := ["noel3", "mirabel1", "fa002", "scarlet1", "rivetta2", "sigri1", "skadi2", "valerie2", "loki2", "igna3", "melissa2", "asmo3"]
@@ -197,7 +206,7 @@ static func _blit(c: CanvasItem, tex: Texture2D, src: Rect2, pv: Vector2, x: flo
 
 ## 한 번 재생하는 이펙트 (양쪽에서 각자. efx 는 호스트만 부르므로 쓰지 않는다)
 static func _fx(g, fx_name: String, x: float, y: float, sc := 1.0, ang := 0.0) -> void:
-	g._efx_local(fx_name, x, y, {"sc": sc, "rot": ang, "a": 0.75})
+	g._efx_local(fx_name, x, y, {"sc": sc, "rot": ang, "a": 0.75, "my": true})
 
 ## 호스트만 아는 일(맞힘·처치)로 시작하는 장면: 양쪽에서 같은 자리에 연다
 static func _tell(g, p, r: Dictionary, d: Array) -> void:
@@ -678,6 +687,88 @@ static func update(g, p, r: Dictionary, dt: float) -> void:
 					r.t = 0.0; r.k += 1
 					r.br = 0.0
 					r.ba = atan2(e.y - p.y, e.x - p.x)
+		"nihil1":   # 무(無)의 물결: 적 탄이 잠시 흐려져 판정이 사라진다 (탄 수는 호스트가 세고 양쪽에서 함께 흐려진다)
+			if g.auth and r.t >= n.every and g.bul.size() >= n.min and not g.frozen:
+				r.t = 0.0
+				_tell(g, p, r, ["void"])
+		"kohaku_rift1":   # 뒤집히는 음양
+			if r.t >= n.turn:
+				r.t = 0.0; r.k += 1; r.s = 0.0
+				_fx(g, "efx-pop-violet" if r.k % 2 else "efx-pop-gold", p.x, p.y - 34.0, 0.6)
+			r.s = r.get("s", 0.0) + dt
+			if r.s < n.gap: return
+			if r.k % 2 == 0:
+				if p.firing and _near(g, p) != null:
+					r.s = 0.0
+					_shard(g, p, p.x, p.y - 34.0, UP + 0.6 * sin(r.t * 9.0), n.dmg, "yang:white", {"sp": 250.0})
+			elif g.auth:
+				var b = null
+				var bd: float = n.r
+				for q in g.bul:
+					if q.dead or q.t < q.ghost: continue
+					var d := Vector2(q.x - p.x, q.y - p.y).length()
+					if d < bd: bd = d; b = q
+				if b != null:
+					r.s = 0.0
+					_tell(g, p, r, ["yin", b.x, b.y])
+					g.clear_bullet(b, p.idx)
+		"cyan_rift1":   # 탄막 탈취: 가까운 적 탄부터 빼앗는다
+			if g.auth and r.t >= n.every and not g.frozen and _near(g, p) != null:
+				var near: Array = g.bul.filter(func(b): return not b.dead and b.t >= b.ghost and Vector2(b.x - p.x, b.y - p.y).length() < n.r)
+				if near.size() < 3: return
+				r.t = 0.0
+				near.sort_custom(func(a, b): return Vector2(a.x - p.x, a.y - p.y).length_squared() < Vector2(b.x - p.x, b.y - p.y).length_squared())
+				var at: Array = []
+				for b in near.slice(0, n.n):
+					at.append([b.x, b.y])
+					g.clear_bullet(b, p.idx)
+				_tell(g, p, r, ["jack", at])
+		"ouroboros_rift1":   # 세계를 두른 뱀: 가장자리를 한 바퀴 돌 때마다 덮쳐 문다
+			var e = _near(g, p)
+			if r.t >= n.lap:
+				if e == null: r.t = n.lap - 0.3   # 물어뜯을 적이 나올 때까지 조금 더 돈다
+				else:
+					r.t = 0.0
+					_hit(r, e.x, e.y, n.r, n.dmg, 0.45, "9ae8d8", {"on": e.id, "fx": "ouro-chomp", "fsc": 0.9})
+			if g.auth:
+				var segs: Array = _snake(g, r, n)
+				for b in g.bul:
+					if b.dead or b.t < b.ghost or (b.x > n.w * 1.6 and b.x < g.W - n.w * 1.6 and b.y > n.w * 1.6 and b.y < g.H - n.w * 1.6): continue
+					for q in segs:
+						if Vector2(b.x - q.x, b.y - q.y).length() < n.w: g.clear_bullet(b, p.idx); break
+		"vedrfolnir_rift1":   # 천리안: 곧 맞을 탄을 알아채고 걷어 낸다
+			if g.auth and r.t >= n.cd and p.inv <= 0.0 and p.dash_t <= 0.0 and not g.frozen:
+				for b in g.bul:
+					if b.dead or b.t < b.ghost or Vector2(b.x - p.x, b.y - p.y).length() > n.see + b.b.r: continue
+					for q in g.bul:
+						if not q.dead and Vector2(q.x - p.x, q.y - p.y).length() < n.clear: g.clear_bullet(q, p.idx)
+					_tell(g, p, r, ["eye"])
+					break
+		"siferbia1":   # 높은 자리: 위에 설수록 피해가 오른다 (단계로 끊어 곱한다)
+			var lv := int(roundf(clampf((n.lo - p.y) / (n.lo - n.hi), 0.0, 1.0) * n.step))
+			if lv != r.k:
+				p.mods.dmg *= (1.0 + n.k * lv / n.step) / (1.0 + n.k * r.k / n.step)
+				r.k = lv
+		"pasun1":
+			for d in r.get("dew", []):
+				d.t += dt
+				var v := Vector2(p.x - d.x, p.y - d.y)
+				if v.length() < n.pull and not g.dead: d.x += v.normalized().x * 150.0 * dt; d.y += v.normalized().y * 150.0 * dt
+				else: d.y += n.fall * dt
+				if v.length() < n.pick and not g.dead:
+					d.gone = true
+					_fx(g, "ps-nectar", p.x, p.y, 0.5)
+					if g.auth: g.gain(p, n.v, true)
+				elif d.y > g.H + 10.0: d.gone = true
+			if r.has("dew"): r.dew = r.dew.filter(func(d): return not d.has("gone"))
+		"wakamo1":
+			if r.get("tails", 0.0) > 0.0:
+				r.tails -= dt
+				r.s = r.get("s", 0.0) + dt
+				if r.s >= n.gap and _near(g, p) != null:
+					r.s = 0.0; r.k += 1
+					var a: float = _tail_ang(r.k * 4 % 9, g.time)
+					_shard(g, p, p.x + cos(a) * 30.0, p.y + 4.0 + sin(a) * 30.0, a, n.dmg, "kitsune:blue", {"sp": 240.0, "turn": 6.0})
 		"kriemhild1":   # 앙갚음: 맞거나 버스트를 쓰면 가시가 터지고 한동안 피해가 오른다
 			if r.get("go", false):
 				r.go = false
@@ -1085,6 +1176,24 @@ static func _glitch(g, p, r: Dictionary, x: float, y: float, dmg: float) -> void
 	_fx(g, "cyan-glitch", q.x, q.y)
 	_shard(g, p, q.x, q.y, atan2(y - q.y, x - q.x), dmg, "packet:pink", {"sp": 260.0})
 
+## 화면 가장자리를 도는 뱀의 마디 자리 (머리가 먼저). 왼쪽 아래에서 위로 올라가 시계 방향으로 돈다
+static func _snake(g, r: Dictionary, n: Dictionary) -> Array:
+	var m := 5.0
+	var w: float = g.W - m * 2.0
+	var h: float = g.H - m * 2.0
+	var ln := (w + h) * 2.0
+	var a: Array = []
+	for i in n.seg:
+		var d: float = fposmod(r.t / n.lap * ln - i * 9.0, ln)
+		if d < h: a.append(Vector3(m, g.H - m - d, UP))
+		elif d < h + w: a.append(Vector3(m + d - h, m, 0.0))
+		elif d < h * 2.0 + w: a.append(Vector3(g.W - m, m + d - h - w, PI / 2.0))
+		else: a.append(Vector3(g.W - m - (d - h * 2.0 - w), g.H - m, PI))
+	return a
+
+static func _tail_ang(i: int, t: float) -> float:
+	return UP + (i - 4) * 0.3 + sin(t * 3.0 + i) * 0.05
+
 static func _breath_ang(r: Dictionary, n: Dictionary) -> float:
 	var k: float = r.get("br", 0.0) / n.life * 2.0 - 1.0
 	return r.ba + k * 0.5 * (1.0 if r.k % 2 == 0 else -1.0)
@@ -1097,7 +1206,7 @@ static func _bee_home(p, i: int, t: float) -> Vector2:
 static func after_hurt(g, e, p, r: Dictionary, src: String, dmg: float, base: float) -> void:
 	if src == "web": return
 	var n: Dictionary = N[r.id]
-	if e.boss and r.id in ["lyra2", "hongran1", "aurelia1", "bulgasari1"]:
+	if e.boss and r.id in ["lyra2", "hongran1", "aurelia1", "bulgasari1", "pasun1"]:
 		r.boss_acc = r.get("boss_acc", 0.0) + dmg
 		if r.boss_acc >= _kill_need(g):
 			r.boss_acc = 0.0
@@ -1158,6 +1267,9 @@ static func on_kill(g, p, r: Dictionary, e) -> void:
 		"hongran1":
 			r.cnt = r.get("cnt", 0) + 1
 			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["pouch", e.x, e.y, g.rng.randi() % 2])
+		"pasun1":
+			r.cnt = r.get("cnt", 0) + 1
+			if r.cnt >= n.need: r.cnt = 0; _tell(g, p, r, ["dew", e.x, e.y])
 		"bulgasari1":
 			if r.get("lv", 0) >= n.max: return
 			r.cnt = r.get("cnt", 0) + 1
@@ -1168,6 +1280,7 @@ static func on_kill(g, p, r: Dictionary, e) -> void:
 
 static func on_burst(r: Dictionary) -> void:
 	if r.id == "kriemhild1": r.go = true
+	if r.id == "wakamo1": r.tails = N.wakamo1.life
 	if r.id == "lyra3":
 		r.wait = N.lyra3.wait
 		r.acc = 0.0
@@ -1182,6 +1295,20 @@ static func on_net(g, p, r: Dictionary, d: Array) -> void:
 	var n: Dictionary = N[r.id]
 	match d[0]:
 		"gl": _glitch(g, p, r, d[1], d[2], d[3])
+		"void":
+			_fx(g, "efx-rift-bloom-white", p.x, p.y - 60.0, 1.3)
+			for b in g.bul: b.ghost = maxf(b.ghost, b.t + n.dur)
+		"yin":
+			_fx(g, "efx-pop-violet", d[1], d[2], 0.5)
+		"jack":
+			for q in d[1]:
+				_fx(g, "cyan-click", q[0], q[1], 0.7)
+				_shard(g, p, q[0], q[1], UP, n.dmg, "packet:pink", {"sp": 260.0, "turn": 9.0})
+		"eye":
+			r.t = 0.0
+			_fx(g, "vedr-eye-gold", p.x, p.y, 0.8)
+			for i in n.n: _shard(g, p, p.x, p.y, UP + (i - (n.n - 1) / 2.0) * 0.35, n.dmg, "feather:gold", {"sp": 330.0, "turn": 5.0})
+		"dew": r.get_or_add("dew", []).append({"x": clampf(d[1], 12.0, g.W - 12.0), "y": d[2], "t": 0.0})
 		"link":   # 흑철 고리가 한 마디 자란다. 이번 판이 끝날 때까지 줄지 않는다
 			var lv: int = r.get("lv", 0)
 			p.mods.dmg *= (1.0 + n.k * (lv + 1)) / (1.0 + n.k * lv)
@@ -1272,6 +1399,39 @@ static func draw(c: CanvasItem, g, p, r: Dictionary) -> void:
 	var n: Dictionary = N[r.id]
 	var t: float = g.time
 	match r.id:
+		"kohaku_rift1":
+			var q := Vector2(p.x, p.y - 34.0)
+			var yin: bool = r.k % 2 == 1
+			_pic(c, g, "yin:dark" if yin else "yang:white", q.x, q.y, 0.0, 1.0, A, t)
+			D.ring(c, q, 8.0, Color("b49aff") if yin else Color.WHITE, 0.8, UP, UP + TAU * clampf(1.0 - r.t / n.turn, 0.0, 1.0), 1.25)
+			if yin: D.ring(c, Vector2(p.x, p.y), n.r, Color("b49aff"), 0.09, 0.0, TAU, 1.25)
+		"ouroboros_rift1":
+			var segs: Array = _snake(g, r, n)
+			for i in range(segs.size() - 1, -1, -1): _pic(c, g, "serphead:cyan" if i == 0 else "serp:cyan", segs[i].x, segs[i].y, segs[i].z, 1.7 - 0.07 * i, 0.7, t)
+		"vedrfolnir_rift1":
+			_pic(c, g, "feather:gold", p.x + 20.0, p.y - 16.0 + sin(t * 3.0) * 1.5, UP, 0.8, 0.9 if r.t >= n.cd else 0.3, t)
+			if r.t < n.cd: D.ring(c, Vector2(p.x + 20.0, p.y - 16.0), 7.0, Color("ffe08a"), 0.6, UP, UP + TAU * r.t / n.cd, 1.25)
+		"siferbia1":
+			var k: float = r.k / float(n.step)
+			if k > 0.0:
+				var q := Vector2(p.x, p.y - 30.0)
+				var cc := Color("ffb04a").lerp(Color("fff0b8"), k)
+				c.draw_colored_polygon(PackedVector2Array([q + Vector2(-7, 3), q + Vector2(-8, -4), q + Vector2(-3.5, -0.5), q + Vector2(0, -6), q + Vector2(3.5, -0.5), q + Vector2(8, -4), q + Vector2(7, 3)]), Color(cc, 0.3 + 0.6 * k))
+				D.light(g, q, 16.0 + 8.0 * k, Color("ffb04a"), 0.5 * k)
+		"pasun1":
+			for d in r.get("dew", []):
+				D.light(g, Vector2(d.x, d.y), 16.0, Color("ffd98a"), 0.5)
+				_pic(c, g, "psdew:gold", d.x, d.y + sin(d.t * 5.0), 0.0, 1.3, 0.95, t)
+		"wakamo1":
+			var tl: float = r.get("tails", 0.0)
+			if tl > 0.0:
+				var al: float = clampf(minf(tl * 3.0, (n.life - tl) * 5.0), 0.0, 1.0)
+				for i in 9:
+					var a: float = _tail_ang(i, t)
+					var q := Vector2(p.x, p.y + 4.0)
+					var e := q + Vector2.from_angle(a) * 30.0 * al
+					c.draw_polyline(PackedVector2Array([q, q + Vector2.from_angle(a - 0.16) * 17.0 * al, e]), Color(0.86, 0.9, 1.0, 0.5 * al), 3.5)
+					_pic(c, g, "wk-foxfire", e.x, e.y, 0.0, 0.5, A * al, t + i * 0.1)
 		"kuroha2":
 			for i in r.k:
 				var a: float = UP + (i - 4) * 0.2 + sin(t * 3.0 + i) * 0.03

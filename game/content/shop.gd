@@ -1,4 +1,4 @@
-# 상점 상품 목록과 규칙. 제목 화면의 '상점'(scenes/shop.gd)과 콘솔(/unlock)이 이 목록을 그대로 쓴다.
+# 상점 상품 목록과 규칙. 타이틀 화면의 '상점'(scenes/shop.gd)과 콘솔(/unlock)이 이 목록을 그대로 쓴다.
 # 상품을 늘리려면 ITEMS 에 한 줄을 넣는다 (스킨은 그림을 assets/characters/skins/<asset>-* 로 넣기만 하면 된다).
 #
 # 종류(kind):

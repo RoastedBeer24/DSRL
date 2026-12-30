@@ -343,7 +343,7 @@ func _bloom(g, p, i: int, kk: float) -> void:
 
 ## 양쪽 화면이 각자 띄우는 이펙트 (캐릭터 코드는 양쪽에서 돌므로 알릴 필요가 없다)
 func _local_fx(g, n: String, x: float, y: float, sc: float, o := {}) -> void:
-	var oo := {"sc": sc, "a": 0.95}
+	var oo := {"sc": sc, "a": 0.95, "my": true}
 	oo.merge(o, true)
 	g._efx_local(n, x, y, oo)
 
@@ -424,7 +424,7 @@ func _update_field(g, p, dt: float) -> void:
 		var e = _strong(g, used)
 		if e == null: e = _strong(g)
 		f.dooms.append({"id": e.id if e else -1, "x": e.x if e else C.W / 2.0, "y": e.y if e else 110.0, "t": 0.0, "done": false})
-		if e: g._efx_local("bari-doom", 0.0, 0.0, {"follow": e.id, "a": 1.0, "sc": 1.0 if dn == 1 else 0.75, "over": true})
+		if e: g._efx_local("bari-doom", 0.0, 0.0, {"follow": e.id, "a": 1.0, "sc": 1.0 if dn == 1 else 0.75, "over": true, "my": true})
 		else: _local_fx(g, "bari-doom", C.W / 2.0, 110.0, 1.0)
 		f.doom += 1
 	for d in f.dooms:

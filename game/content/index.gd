@@ -69,6 +69,16 @@ const FORM_SCRIPTS := {
 const Common = preload("res://game/content/upgrades.gd")
 const C = preload("res://game/core/cfg.gd")
 
+## 캐릭터의 고향 구역 (타이틀 화면의 하늘. 근거는 docs/STORY.md 0.3·0.4)
+const HOME := {
+	"kohaku": "youkai", "kuroha": "youkai", "celes": "fantasy", "noel": "fantasy", "fa01": "scifi", "fa00": "scifi", "cyan": "scifi",
+	"marin": "temple", "lyra": "temple", "neji": "clockwork", "elise": "clockwork", "rivetta": "clockwork",
+	"lingling": "underworld", "shiori": "underworld", "sangje": "underworld", "saha": "desert", "nefer": "desert",
+	"ara": "dokkaebi", "hongran": "dokkaebi", "bari": "dokkaebi", "tobi": "aurora", "sigri": "aurora", "skadi": "aurora", "kriemhild": "aurora",
+	"luka": "dragon", "igna": "dragon", "ouroboros": "dragon", "sieglinde": "dragon",
+	"page": "library", "astrea": "library", "asmo": "library", "elly": "forest", "silva": "forest", "mumyeong": "forest",
+}
+
 static var _worlds: Array = []
 static var _chars: Array = []
 static var _forms := {}
@@ -181,6 +191,11 @@ static func codex_text() -> Dictionary:
 static func world(id: String):
 	for w in all_worlds():
 		if w.id == id: return w
+
+## 그 캐릭터의 고향 세계. 표에 없으면 균열의 근원
+static func home(cid: String):
+	var w = world(HOME.get(cid, "rift"))
+	return w if w != null else final_world()
 
 static func characters() -> Array:
 	_load()

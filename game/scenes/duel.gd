@@ -1,5 +1,5 @@
 # 보스 맡기의 고르기·역할 교대·결과 화면 (규칙은 content/duel.gd). 싸움은 play.gd 가 그대로 굴리고, 끝나면 after() 로 여기에 온다.
-#   혼자: 제목 화면의 '대전'. 첫 판은 내가 보스(봇이 내 캐릭터로 도전), 둘째 판은 내가 도전자(봇이 보스).
+#   혼자: 타이틀 화면의 '대전'. 첫 판은 내가 보스(봇이 내 캐릭터로 도전), 둘째 판은 내가 도전자(봇이 보스).
 #   LAN: 방에서 모드 '보스 맡기'(lobby.gd). 첫 판은 방장이 보스. 두 사람이 모두 교대 화면에 오면 방장이 "dstart" 로 둘째 판을 연다.
 # 판의 원래 값 data: { boss, cards, lan, round 1·2, r1 첫 판 결과, names, chars, looks }. 자리 0 은 방장(혼자면 나), 1 은 게스트(봇)
 extends RefCounted
@@ -35,7 +35,7 @@ func _init(a, mode_ := "pick", data_ := {}, me_ := 0) -> void:
 		var w := winner()
 		app.snd.music("title" if w >= 0 else "")
 		if w >= 0: app.snd.play("clear")
-		btns = [["방으로", "room"], ["나가기", "quit"]] if data.lan else [["다시 하기", "again"], ["보스 바꾸기", "pick"], ["제목으로", "title"]]
+		btns = [["방으로", "room"], ["나가기", "quit"]] if data.lan else [["다시 하기", "again"], ["보스 바꾸기", "pick"], ["타이틀로", "title"]]
 	if data.get("lan", false):
 		app.net.lost.connect(_on_lost)
 		app.net.message.connect(_on_msg)
@@ -87,7 +87,7 @@ func _on_lost() -> void:
 		app.replace(load("res://game/scenes/notice.gd").new(app, "호스트와 연결이 끊어졌습니다."))
 	else: _room()
 
-## 방으로 (로비는 제목 화면 위에 쌓인다)
+## 방으로 (로비는 타이틀 화면 위에 쌓인다)
 func _room() -> void:
 	app.replace(load("res://game/scenes/title.gd").new(app))
 	app.push(load("res://game/scenes/lobby.gd").new(app, true, false, {}, str(data.boss) if me == 0 else ""))

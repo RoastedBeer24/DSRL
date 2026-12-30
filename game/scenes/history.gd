@@ -92,7 +92,7 @@ static func _mode(m: String) -> String:
 	return {"solo": "혼자", "coop": "같이", "rush": "보스 러시"}.get(m, m)
 
 func _result(h: Dictionary) -> String:
-	if h.get("won", false): return "끝까지" + (" · 깊이 %d층" % int(h.deep) if int(h.get("deep", 0)) > 0 else "")
+	if h.get("won", false): return "끝까지" + ((" · 이어서 %d단계" if h.get("mode", "") == "rush" else " · 깊이 %d층") % int(h.deep) if int(h.get("deep", 0)) > 0 else "")
 	var k: String = h.get("killer", "")
 	return ("%s에게 쓰러짐" % k) if k != "" else "쓰러짐"
 

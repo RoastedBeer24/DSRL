@@ -20,7 +20,8 @@ func _init(a) -> void:
 	var com: Array = Ct.common_upgrades() + Deck.common_extras()
 	groups.append(["공용 카드", Color("ffe9a0"), com.filter(func(u): return not u.has("evo"))])
 	groups.append(["공용 진화", Color("ffb0ff"), com.filter(func(u): return u.has("evo"))])
-	groups.append(["보스 카드", Color("ffd24a"), Loot.list()])
+	groups.append(["보스 카드", Color("ffd24a"), Loot.list().filter(func(u): return not u.get("heir", false))])
+	groups.append(["최종보스 카드", Color("ffb08a"), Loot.finals()])
 	for ch in Ct.characters():
 		groups.append([ch.name, ch.color, ch.upgrades() + Deck.own_extras(ch)])
 		# 두 번째 전투 방식: 새로 생기거나 효과가 바뀌는 카드만
